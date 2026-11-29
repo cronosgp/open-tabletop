@@ -1,4 +1,4 @@
-# Full 11th-Edition Army Legality Validation (Space Marines & Necrons)
+# Full 11th-Edition Army Legality Validation (Space Marines, Necrons & Orks)
 
 ## Provenance and source boundary
 
@@ -21,7 +21,7 @@ Any detachment or faction not implemented in the runtime rules engine fails clos
 | **Battle Size & Points Ceiling** | `incursion` (1,000 pts), `strike_force` (2,000 pts), `onslaught` (3,000 pts), `training` (500 pts), or `custom` (explicit limit). Total points = base/tiered copies + wargear + Enhancements. |
 | **Datasheet Repetition Caps** | `incursion`: 2 copies (4 `BATTLELINE` / `DEDICATED TRANSPORT`). `strike_force`: 3 copies (6 `BATTLELINE` / `DEDICATED TRANSPORT`). `onslaught`: 3 copies (6 `BATTLELINE` / `DEDICATED TRANSPORT`). Conditional `BATTLELINE` grants (e.g., Darkflight Pursuit Outriders) apply. |
 | **Epic Hero Uniqueness** | At most 1 copy of any datasheet with `EPIC HERO`. |
-| **Warlord Eligibility** | At least 1 `CHARACTER` unit that is not restricted by `cannot_be_warlord` (e.g., Murderfang). Conflicting `SUPREME COMMANDER` units (e.g., Roboute Guilliman + Lion El'Jonson) are rejected; a single `SUPREME COMMANDER` (Guilliman, Lion El'Jonson, or The Silent King) must be the Warlord. |
+| **Warlord Eligibility** | At least 1 `CHARACTER` unit that is not restricted by `cannot_be_warlord` (e.g., Murderfang). Conflicting `SUPREME COMMANDER` units (e.g., Roboute Guilliman + Lion El'Jonson) are rejected; a single `SUPREME COMMANDER` (Guilliman, Lion El'Jonson, The Silent King, or Ghazghkull Thraka) must be the Warlord. |
 | **Enhancement Caps** | At most **3** Enhancements per army; at most 1 per Character; `EPIC HERO` units cannot take Enhancements; no duplicate Enhancement; Enhancement must belong to the player's declared detachment. |
 | **Space Marine Chapter Lock** | At most one Chapter Faction keyword across the roster; Chapter-locked detachments (`wrath-of-the-rock`, `darkflight-pursuit`, `inner-circle-task-force`, `fist-of-the-god-emperor`, `vow-sworn-crusaders`, `spearpoint-task-force`) bar conflicting Chapters. |
 | **Detachment Points (DP) Budget** | `incursion`: 2 DP (or 1 single 3 DP detachment exception); `strike_force`: 4 DP; `onslaught`: 6 DP. Multi-detachment DP math is validated; match execution remains single-detachment until multi-detachment runtime rules are implemented. |

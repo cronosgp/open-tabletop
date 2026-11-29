@@ -119,6 +119,7 @@ func run() -> void:
 	var source_support_roster_checks := 0
 	for support_variant: Variant in Supports.BODYGUARDS:
 		var support := str(support_variant)
+		if CurrentMarines.profile(support).is_empty(): continue
 		var target: String = Supports.BODYGUARDS[support][0]
 		var source_support_admission := admit_marine_entries([
 			marine_roster_entry("captain"), marine_roster_entry(support), marine_roster_entry(target)])

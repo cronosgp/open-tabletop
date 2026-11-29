@@ -23,6 +23,7 @@ func _initialize() -> void:
 	_test_chapters_and_supports()
 	_test_transports_and_reserves_seal()
 	_test_legends_gate()
+	_test_orks_legality()
 	_test_presenter_read_only()
 	print("Army legality checks: %d failures" % failures)
 	quit(0 if failures == 0 else 1)
@@ -35,6 +36,12 @@ func _marine(slug: String, models: int = 1, copies: int = 1, enhancement_id: Str
 
 func _necron(slug: String, models: int = 1, copies: int = 1) -> Dictionary:
 	return {"definition_id": "40kdc:11e:necrons:" + slug, "models": models, "copies": copies}
+
+func _ork(slug: String, models: int = 1, copies: int = 1, enhancement_id: String = "") -> Dictionary:
+	var entry := {"definition_id": "40kdc:11e:orks:" + slug, "models": models, "copies": copies}
+	if not enhancement_id.is_empty():
+		entry.enhancement_id = enhancement_id
+	return entry
 
 func _sel(faction: String, category: String, points_limit: int, entries: Array) -> Dictionary:
 	return {"schema_version": 2, "faction": faction, "category": category, "points_limit": points_limit, "entries": entries}
@@ -164,6 +171,38 @@ func _test_legends_gate() -> void:
 	check(not bool(matched.get("valid", false)), "Matched Play blocks Warhammer Legends units")
 	var casual := ArmyLegality.evaluate_selection(legends_list, {"detachment_id": "gladius", "legality_mode": "casual_legends"})
 	check(bool(casual.get("valid", false)) and not casual.get("warnings", []).is_empty(), "Casual/Legends mode allows Warhammer Legends units with advisory warning")
+
+func _test_orks_legality() -> void:
+	var war_horde := DetachmentCatalog.detachment_for("Orks", "war-horde")
+	check(war_horde.get("id", "") == "war-horde" and int(war_horde.get("dp", 0)) == 3 and war_horde.get("force_dispositions", []) == ["take-and-hold", "purge-the-foe"], "DetachmentCatalog exposes Orks War Horde with verified 3 DP and Force Dispositions")
+
+	var ork_incursion := _sel("Orks", "incursion", 1000, [
+		_ork("warboss", 1, 1, "headwoppas-killchoppa"),
+		_ork("boyz", 10, 2),
+	])
+	var ork_res := ArmyLegality.evaluate_selection(ork_incursion, {"detachment_id": "war-horde"})
+	check(bool(ork_res.get("valid", false)), "Valid Orks War Horde Incursion roster passes: %s" % str(ork_res.get("errors", [])))
+
+	var cross_enh := _sel("Orks", "incursion", 1000, [
+		_ork("warboss", 1, 1, StormlanceEnhancements.ADEPT_OF_THE_CODEX),
+		_ork("boyz", 10, 2),
+	])
+	check(not bool(ArmyLegality.evaluate_selection(cross_enh, {"detachment_id": "war-horde"}).get("valid", false)), "Rejects Space Marine enhancement in Orks roster")
+
+	var ghaz_seal_bad := {
+		"points_limit": 1000,
+		"unit_abilities": {"warlords": {1: 100}, "reserves": {}},
+		"squads": {1: {"owner": 1}, 2: {"owner": 1}},
+		"units": {
+			100: {"owner": 1, "squad": 1, "definition_id": "40kdc:11e:orks:warboss", "keywords": ["ORKS", "CHARACTER", "INFANTRY"], "name": "Warboss"},
+			101: {"owner": 1, "squad": 2, "definition_id": "40kdc:11e:orks:ghazghkull-thraka", "keywords": ["ORKS", "CHARACTER", "EPIC HERO", "INFANTRY"], "name": "Ghazghkull Thraka"},
+		},
+	}
+	check(not bool(ArmyLegality.seal_formations(ghaz_seal_bad, 1, {"require_occupied_dedicated_transports": false}).get("ok", false)), "Ghazghkull Thraka SUPREME COMMANDER blocks non-Ghazghkull Warlord")
+
+	var ghaz_seal_ok := ghaz_seal_bad.duplicate(true)
+	ghaz_seal_ok.unit_abilities.warlords[1] = 101
+	check(bool(ArmyLegality.seal_formations(ghaz_seal_ok, 1, {"require_occupied_dedicated_transports": false}).get("ok", false)), "Ghazghkull Thraka accepted as Warlord")
 
 func _test_presenter_read_only() -> void:
 	var draft := Roster.new_list("11e", "Space Marines", "incursion", 1000)

@@ -2,6 +2,7 @@ extends RefCounted
 const SavedEquipment = preload("res://scripts/edition_11/saved_equipment_profiles.gd")
 ## Local list planning, independent of the implemented match rules.
 const MarineEnhancements = preload("res://scripts/edition_11/stormlance_enhancements.gd")
+const WarHorde = preload("res://scripts/edition_11/war_horde.gd")
 const CanoptekMacrocytes = preload("res://scripts/edition_11/canoptek_macrocytes.gd")
 const CanoptekSpyders = preload("res://scripts/edition_11/canoptek_spyders.gd")
 const CanoptekTombCrawlers = preload("res://scripts/edition_11/canoptek_tomb_crawlers.gd")
@@ -147,7 +148,11 @@ static func entry_cost(entries: Array, index: int) -> Variant:
 	return result
 
 static func enhancement_cost(enhancement_id: String) -> int:
-	return int(MarineEnhancements.RECORDS.get(enhancement_id, {}).get("cost", 0))
+	if MarineEnhancements.RECORDS.has(enhancement_id):
+		return int(MarineEnhancements.RECORDS[enhancement_id].get("cost", 0))
+	if WarHorde.ENHANCEMENTS.has(enhancement_id):
+		return int(WarHorde.ENHANCEMENTS[enhancement_id].get("cost", 0))
+	return 0
 
 static func summary(list: Dictionary) -> Dictionary:
 	var points := 0

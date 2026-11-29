@@ -1,5 +1,5 @@
 extends RefCounted
-## Unified 11th-edition Muster Your Army legality validator for Space Marines and Necrons.
+## Unified 11th-edition Muster Your Army legality validator for Space Marines, Necrons, and Orks.
 ## Pure rules-layer module: zero UI or node dependencies.
 
 const A = preload("res://scripts/edition_11/army_capabilities.gd")
@@ -10,6 +10,7 @@ const CurrentMarines = preload("res://scripts/edition_11/current_reference_marin
 const CurrentNecrons = preload("res://scripts/edition_11/current_reference_necron_profiles.gd")
 const Supports = preload("res://scripts/edition_11/support_attachments.gd")
 const StormlanceEnhancements = preload("res://scripts/edition_11/stormlance_enhancements.gd")
+const WarHorde = preload("res://scripts/edition_11/war_horde.gd")
 const UnitAbilities = preload("res://scripts/edition_11/unit_abilities.gd")
 const UnitAbilityCatalog = preload("res://scripts/edition_11/unit_ability_catalog.gd")
 const SavedEquipment = preload("res://scripts/edition_11/saved_equipment_profiles.gd")
@@ -17,7 +18,7 @@ const SavedEquipment = preload("res://scripts/edition_11/saved_equipment_profile
 const ID := "army-legality-11e-v1"
 const MAX_ENHANCEMENTS_PER_ARMY := 3
 const LEGACY_CANNOT_BE_WARLORD_SLUGS := ["murderfang"]
-const SUPREME_COMMANDER_SLUGS := ["roboute-guilliman", "lion-eljonson", "the-silent-king"]
+const SUPREME_COMMANDER_SLUGS := ["roboute-guilliman", "lion-eljonson", "the-silent-king", "ghazghkull-thraka"]
 
 static func current_profile_for_entry(faction: String, slug: String) -> Dictionary:
 	return A.current_reference_profile(faction, slug)
@@ -95,7 +96,17 @@ static func evaluate_selection(selection_or_report: Dictionary, context: Diction
 			if seen_enhancements.has(enhancement_id):
 				errors.append("Duplicate Enhancement selected: %s." % enhancement_id)
 			seen_enhancements[enhancement_id] = true
-			var enh_detachment := str(StormlanceEnhancements.RECORDS.get(enhancement_id, {}).get("detachment", ""))
+			var enh_detachment := ""
+			if StormlanceEnhancements.RECORDS.has(enhancement_id):
+				if faction != "Space Marines":
+					errors.append("Enhancement %s is only available to Space Marines." % enhancement_id)
+				enh_detachment = str(StormlanceEnhancements.RECORDS[enhancement_id].get("detachment", ""))
+			elif WarHorde.ENHANCEMENTS.has(enhancement_id):
+				if faction != "Orks":
+					errors.append("Enhancement %s is only available to Orks." % enhancement_id)
+				elif "CHARACTER" not in upper_keywords:
+					errors.append("Enhancement %s requires an Orks Character model." % enhancement_id)
+				enh_detachment = WarHorde.DETACHMENT_ID
 			if not detachments.is_empty() and not enh_detachment.is_empty():
 				var allowed_ids: Array[String] = []
 				for det: Dictionary in detachments:
@@ -176,8 +187,8 @@ static func evaluate_draft(list: Variant, context: Dictionary = {}) -> Dictionar
 	if bool(list.get("allow_allies", false)):
 		return _result(false, ["Allies are not supported in current 11e army legality."], [], [], {})
 	var faction := str(list.get("faction", ""))
-	if faction not in ["Space Marines", "Necrons"]:
-		return _result(false, ["Army legality currently supports Space Marines and Necrons only."], [], [], {})
+	if faction not in ["Space Marines", "Necrons", "Orks"]:
+		return _result(false, ["Army legality currently supports Space Marines, Necrons, and Orks only."], [], [], {})
 	var entries: Array[Dictionary] = []
 	for item: Dictionary in list.get("entries", []):
 		if str(item.get("faction", "")) != faction:

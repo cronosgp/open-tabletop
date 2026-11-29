@@ -1,5 +1,5 @@
 extends RefCounted
-## Authoritative catalog of implemented Space Marine and Necron detachments, DP costs, and Force Dispositions.
+## Authoritative catalog of implemented Space Marine, Necron, and Orks detachments, DP costs, and Force Dispositions.
 ## Values transcribed from verified local Wahapedia 11e Detachments.csv (sha256 d323c5cc7e025ba8c3c004805fedf1adfbf0126305a770e448287d6280b4c536).
 
 const ChapterRules = preload("res://scripts/edition_11/chapter_rules.gd")
@@ -46,6 +46,10 @@ const NECRON_DETACHMENTS := {
 	"awakened-dynasty": {"id": "awakened-dynasty", "source_id": "000000756", "name": "Awakened Dynasty", "dp": 3, "force_dispositions": ["take-and-hold", "priority-assets"]},
 }
 
+const ORK_DETACHMENTS := {
+	"war-horde": {"id": "war-horde", "source_id": "000000852", "name": "War Horde", "dp": 3, "force_dispositions": ["take-and-hold", "purge-the-foe"]},
+}
+
 static func dp_allowance(category: String) -> int:
 	return int(DP_ALLOWANCE.get(category, 2))
 
@@ -66,12 +70,16 @@ static func detachment_for(faction: String, selected_id: String = "") -> Diction
 		if key in ["", "none"]:
 			key = "awakened-dynasty"
 		return NECRON_DETACHMENTS.get(key, {}).duplicate(true)
+	if faction == "Orks":
+		if key in ["", "none"]:
+			key = "war-horde"
+		return ORK_DETACHMENTS.get(key, {}).duplicate(true)
 	return {}
 
 static func all_for_faction(faction: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var seen: Dictionary = {}
-	var table: Dictionary = MARINE_DETACHMENTS if faction == "Space Marines" else (NECRON_DETACHMENTS if faction == "Necrons" else {})
+	var table: Dictionary = MARINE_DETACHMENTS if faction == "Space Marines" else (NECRON_DETACHMENTS if faction == "Necrons" else (ORK_DETACHMENTS if faction == "Orks" else {}))
 	for key: String in table:
 		var record: Dictionary = table[key]
 		var canonical_id := str(record.get("id", key))
