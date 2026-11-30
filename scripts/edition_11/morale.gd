@@ -10,6 +10,7 @@ const FenrisianWolves = preload("res://scripts/edition_11/fenrisian_wolves.gd")
 const Scarabs = preload("res://scripts/edition_11/canoptek_scarab_swarms.gd")
 const SilentKing = preload("res://scripts/edition_11/silent_king.gd")
 const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_rules.gd")
+const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd")
 
 static func living(state: Dictionary, squad: int) -> Array[int]:
 	var ids: Array[int] = []
@@ -74,7 +75,7 @@ static func objective_control(state: Dictionary, id: int) -> int:
 	if Scarabs.cryptek_sets_unit_oc(state, int(state.units[id].squad)): value = 1
 	var chittering := Scarabs.chittering_penalty(state, id)
 	if chittering > 0 and value > 0: value = maxi(1, value - chittering)
-	value += Ancient.honour(state, state.units[id].squad) + AncientFury.objective_control_bonus(state, int(state.units[id].squad)) + ImperialKnightsRules.oc_bonus(state, id)
+	value += Ancient.honour(state, state.units[id].squad) + AncientFury.objective_control_bonus(state, int(state.units[id].squad)) + ImperialKnightsRules.oc_bonus(state, id) + GreyKnightsRules.oc_bonus(state, id)
 	if bool(state.units[id].get("drukhari_kabalite_icon", false)): value += 1
 	value += UnitAbilities.carrier_wave_oc_bonus(state, id)
 	value += FenrisianWolves.hunting_hounds_bonus(state, id)

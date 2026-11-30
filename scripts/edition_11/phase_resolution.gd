@@ -36,6 +36,7 @@ const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
 const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
 const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_children_rules.gd")
 const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
+const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd")
 
 ## The facade supplies journal/fight hooks to keep this coordinator below it in the dependency graph.
 static func advance_after_admission(state: Dictionary, roller: Callable, hooks: Dictionary) -> String:
@@ -122,12 +123,14 @@ static func _advance_once(state: Dictionary, roller: Callable, hooks: Dictionary
 		DrukhariRules.end_command(state)
 		EmperorsChildrenRules.end_command(state)
 		GenestealerCultsRules.end_command(state)
+		GreyKnightsRules.end_command(state)
 	if state.phase == "end_turn":
 		Actions.complete_end_turn(state)
 		VotannRules.end_turn(state)
 		DrukhariRules.end_turn(state)
 		EmperorsChildrenRules.end_turn(state)
 		GenestealerCultsRules.end_turn(state)
+		GreyKnightsRules.end_turn(state)
 	if state.phase == "command":
 		for healed: Dictionary in MarineEnhancements.ironstorm_command_healing(state, state.active):
 			emit_event.call(state, "Redoubtable Machine Spirit restores 1 wound to %s." % str(state.squads[healed.squad].get("name", "Vehicle")))

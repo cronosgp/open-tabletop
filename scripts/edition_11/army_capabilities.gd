@@ -19,6 +19,8 @@ const CurrentEmperorsChildren = preload("res://scripts/edition_11/current_refere
 const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_children_rules.gd")
 const CurrentGenestealerCults = preload("res://scripts/edition_11/current_reference_genestealer_cults_profiles.gd")
 const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
+const CurrentGreyKnights = preload("res://scripts/edition_11/current_reference_grey_knights_profiles.gd")
+const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd")
 const CanoptekMacrocytes = preload("res://scripts/edition_11/canoptek_macrocytes.gd")
 const CanoptekSpyders = preload("res://scripts/edition_11/canoptek_spyders.gd")
 const CanoptekTombCrawlers = preload("res://scripts/edition_11/canoptek_tomb_crawlers.gd")
@@ -466,7 +468,32 @@ const SPECS := {
 	"atalan-jackals": {"faction": "Genestealer Cults", "folder": "genestealer-cults", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001574", "source_name": "Atalan Jackals", "source_scope": "Genestealer Cults App v1.1", "construction_model_sizes": [5, 9, 10]},
 	"reductus-saboteur": {"faction": "Genestealer Cults", "folder": "genestealer-cults", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000002525", "source_name": "Reductus Saboteur", "source_scope": "Genestealer Cults App v1.1", "construction_model_sizes": [1]},
 	"benefictus": {"faction": "Genestealer Cults", "folder": "genestealer-cults", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000003715", "source_name": "Benefictus", "source_scope": "Genestealer Cults App v1.1", "construction_model_sizes": [1]},
-	"acolyte-hybrids-with-hand-flamers": {"faction": "Genestealer Cults", "folder": "genestealer-cults", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000003716", "source_name": "Acolyte Hybrids With Hand Flamers", "source_scope": "Genestealer Cults App v1.1", "construction_model_sizes": [5, 10]}}
+	"acolyte-hybrids-with-hand-flamers": {"faction": "Genestealer Cults", "folder": "genestealer-cults", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000003716", "source_name": "Acolyte Hybrids With Hand Flamers", "source_scope": "Genestealer Cults App v1.1", "construction_model_sizes": [5, 10]},
+	"grand-master-voldus": {"faction": "Grey Knights", "folder": "grey-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000374", "source_name": "Grand Master Voldus", "source_scope": "Grey Knights App v1.1", "construction_model_sizes": [1], "max_supported_copies": 1},
+	"grand-master": {"faction": "Grey Knights", "folder": "grey-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000375", "source_name": "Grand Master", "source_scope": "Grey Knights App v1.1", "construction_model_sizes": [1]},
+	"brother-captain": {"faction": "Grey Knights", "folder": "grey-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000376", "source_name": "Brother-captain", "source_scope": "Grey Knights App v1.1", "construction_model_sizes": [1]},
+	"brotherhood-champion": {"faction": "Grey Knights", "folder": "grey-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000379", "source_name": "Brotherhood Champion", "source_scope": "Grey Knights App v1.1", "construction_model_sizes": [1]},
+	"castellan-crowe": {"faction": "Grey Knights", "folder": "grey-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000380", "source_name": "Castellan Crowe", "source_scope": "Grey Knights App v1.1", "construction_model_sizes": [1], "max_supported_copies": 1},
+	"strike-squad": {"faction": "Grey Knights", "folder": "grey-knights", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000381", "source_name": "Strike Squad", "source_scope": "Grey Knights App v1.1", "construction_model_sizes": [5, 10]},
+	"brotherhood-terminator-squad": {"faction": "Grey Knights", "folder": "grey-knights", "models": 4, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000382", "source_name": "Brotherhood Terminator Squad", "source_scope": "Grey Knights App v1.1", "construction_model_sizes": [4, 5, 8, 10]},
+	"purifier-squad": {"faction": "Grey Knights", "folder": "grey-knights", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000383", "source_name": "Purifier Squad", "source_scope": "Grey Knights App v1.1", "construction_model_sizes": [5, 10]},
+	"paladin-squad": {"faction": "Grey Knights", "folder": "grey-knights", "models": 4, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000384", "source_name": "Paladin Squad", "source_scope": "Grey Knights App v1.1", "construction_model_sizes": [4, 5, 8, 10]},
+	"interceptor-squad": {"faction": "Grey Knights", "folder": "grey-knights", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000387", "source_name": "Interceptor Squad", "source_scope": "Grey Knights App v1.1", "construction_model_sizes": [5, 10]},
+	"purgation-squad": {"faction": "Grey Knights", "folder": "grey-knights", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000388", "source_name": "Purgation Squad", "source_scope": "Grey Knights App v1.1", "construction_model_sizes": [5, 10]},
+	"nemesis-dreadknight": {"faction": "Grey Knights", "folder": "grey-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000389", "source_name": "Nemesis Dreadknight", "source_scope": "Grey Knights App v1.1", "construction_model_sizes": [1]},
+	"grey-knights-land-raider": {"faction": "Grey Knights", "folder": "grey-knights", "models": 1, "template": 1, "aliases": ["land-raider"], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000391", "source_name": "Land Raider", "source_scope": "Grey Knights App v1.1", "construction_model_sizes": [1]},
+	"grey-knights-land-raider-crusader": {"faction": "Grey Knights", "folder": "grey-knights", "models": 1, "template": 1, "aliases": ["land-raider-crusader"], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000392", "source_name": "Land Raider Crusader", "source_scope": "Grey Knights App v1.1", "construction_model_sizes": [1]},
+	"grey-knights-land-raider-redeemer": {"faction": "Grey Knights", "folder": "grey-knights", "models": 1, "template": 1, "aliases": ["land-raider-redeemer"], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000393", "source_name": "Land Raider Redeemer", "source_scope": "Grey Knights App v1.1", "construction_model_sizes": [1]},
+	"grey-knights-razorback": {"faction": "Grey Knights", "folder": "grey-knights", "models": 1, "template": 1, "aliases": ["razorback"], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000395", "source_name": "Razorback", "source_scope": "Grey Knights App v1.1", "construction_model_sizes": [1]},
+	"grey-knights-rhino": {"faction": "Grey Knights", "folder": "grey-knights", "models": 1, "template": 1, "aliases": ["rhino"], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000396", "source_name": "Rhino", "source_scope": "Grey Knights App v1.1", "construction_model_sizes": [1]},
+	"stormraven-gunship": {"faction": "Grey Knights", "folder": "grey-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000398", "source_name": "Stormraven Gunship", "source_scope": "Grey Knights App v1.1", "construction_model_sizes": [1]},
+	"brotherhood-techmarine": {"faction": "Grey Knights", "folder": "grey-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000399", "source_name": "Brotherhood Techmarine", "source_scope": "Grey Knights App v1.1", "construction_model_sizes": [1]},
+	"grey-knights-venerable-dreadnought": {"faction": "Grey Knights", "folder": "grey-knights", "models": 1, "template": 1, "aliases": ["venerable-dreadnought"], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000400", "source_name": "Venerable Dreadnought", "source_scope": "Grey Knights App v1.1", "construction_model_sizes": [1]},
+	"grand-master-in-nemesis-dreadknight": {"faction": "Grey Knights", "folder": "grey-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001360", "source_name": "Grand Master In Nemesis Dreadknight", "source_scope": "Grey Knights App v1.1", "construction_model_sizes": [1]},
+	"brotherhood-librarian": {"faction": "Grey Knights", "folder": "grey-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001361", "source_name": "Brotherhood Librarian", "source_scope": "Grey Knights App v1.1", "construction_model_sizes": [1]},
+	"brotherhood-chaplain": {"faction": "Grey Knights", "folder": "grey-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001362", "source_name": "Brotherhood Chaplain", "source_scope": "Grey Knights App v1.1", "construction_model_sizes": [1]},
+	"grey-knights-stormhawk-interceptor": {"faction": "Grey Knights", "folder": "grey-knights", "models": 1, "template": 1, "aliases": ["stormhawk-interceptor"], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001363", "source_name": "Stormhawk Interceptor", "source_scope": "Grey Knights App v1.1", "construction_model_sizes": [1]},
+	"grey-knights-stormtalon-gunship": {"faction": "Grey Knights", "folder": "grey-knights", "models": 1, "template": 1, "aliases": ["stormtalon-gunship"], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001364", "source_name": "Stormtalon Gunship", "source_scope": "Grey Knights App v1.1", "construction_model_sizes": [1]}}
 
 static func weapon(unit: Dictionary, choice: Array) -> Dictionary:
 	for item: Dictionary in unit.get("source_weapon_definitions", []):
@@ -484,7 +511,8 @@ static func canonical_id(faction: String, identity: String) -> String:
 		var spec: Dictionary = SPECS[source]
 		if spec.faction != faction: continue
 		for alias: String in spec.get("aliases", []):
-			if identity == "openhammer:11e:%s:%s" % [faction.uri_encode(), alias]: return "40kdc:11e:%s:%s" % [spec.folder, source]
+			if identity == "openhammer:11e:%s:%s" % [faction.uri_encode(), alias] or identity == "40kdc:11e:%s:%s" % [spec.folder, alias]:
+				return "40kdc:11e:%s:%s" % [spec.folder, source]
 	return identity
 
 static func current_reference_profile(faction: String, source: String) -> Dictionary:
@@ -497,6 +525,7 @@ static func current_reference_profile(faction: String, source: String) -> Dictio
 	if faction == "Drukhari": return CurrentDrukhari.profile(source)
 	if faction == "Emperor's Children": return CurrentEmperorsChildren.profile(source)
 	if faction == "Genestealer Cults": return CurrentGenestealerCults.profile(source)
+	if faction == "Grey Knights": return CurrentGreyKnights.profile(source)
 	return {}
 
 static func current_reference_digest(faction: String) -> String:
@@ -509,6 +538,7 @@ static func current_reference_digest(faction: String) -> String:
 	if faction == "Drukhari": return CurrentDrukhari.digest()
 	if faction == "Emperor's Children": return CurrentEmperorsChildren.digest()
 	if faction == "Genestealer Cults": return CurrentGenestealerCults.digest()
+	if faction == "Grey Knights": return CurrentGreyKnights.digest()
 	return ""
 
 static func standard_unit_copy_limit(category: String, keywords: Array) -> int:
@@ -525,7 +555,7 @@ static func local_copy_limit(profile: Dictionary, spec: Dictionary) -> int:
 
 static func current_catalog_choice(unit: Dictionary) -> Dictionary:
 	var faction := str(unit.get("faction", ""))
-	if unit.get("edition", "") != "11e" or faction not in ["Space Marines", "Necrons", "Orks", "Chaos Knights", "Imperial Knights", "Leagues of Votann", "Drukhari", "Emperor's Children", "Genestealer Cults"]: return {}
+	if unit.get("edition", "") != "11e" or faction not in ["Space Marines", "Necrons", "Orks", "Chaos Knights", "Imperial Knights", "Leagues of Votann", "Drukhari", "Emperor's Children", "Genestealer Cults", "Grey Knights"]: return {}
 	var identity := canonical_id(faction, str(unit.get("id", "")))
 	var source := identity.get_slice(":", 3)
 	if identity != "40kdc:11e:%s:%s" % [str(SPECS.get(source, {}).get("folder", "")), source]: return {}
@@ -982,6 +1012,9 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 				elif GenestealerCultsRules.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Genestealer Cults":
 					enh_eligible = GenestealerCultsRules.enhancement_allowed_for_unit(enhancement_id, identity, resolved.unit.get("keywords", []))
 					enh_cost = int(GenestealerCultsRules.ENHANCEMENTS[enhancement_id].cost)
+				elif GreyKnightsRules.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Grey Knights":
+					enh_eligible = GreyKnightsRules.enhancement_allowed_for_unit(enhancement_id, identity, resolved.unit.get("keywords", []))
+					enh_cost = int(GreyKnightsRules.ENHANCEMENTS[enhancement_id].cost)
 				elif StormlanceEnhancements.valid_for(identity, enhancement_id, str(StormlanceEnhancements.RECORDS.get(enhancement_id, {}).get("detachment", ""))):
 					enh_eligible = true
 					enh_cost = int(StormlanceEnhancements.RECORDS[enhancement_id].cost)
@@ -1070,7 +1103,7 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 				var model_wargear_cost := 0
 				if copy_variant.has("saved_model_equipment"):
 					model_wargear_cost += SavedEquipment.points_for_loadout(identity, copy_variant.saved_model_equipment, int(entry.models))
-				elif (identity.begins_with("40kdc:11e:drukhari:") or identity.begins_with("40kdc:11e:emperors-children:") or identity.begins_with("40kdc:11e:genestealer-cults:")) and SavedEquipment.supports(identity):
+				elif (identity.begins_with("40kdc:11e:drukhari:") or identity.begins_with("40kdc:11e:emperors-children:") or identity.begins_with("40kdc:11e:genestealer-cults:") or identity.begins_with("40kdc:11e:grey-knights:")) and SavedEquipment.supports(identity):
 					var default_loadout: Variant = SavedEquipment.defaults(identity)
 					if SavedEquipment.is_model_scoped(identity):
 						var model_loadouts: Array = []

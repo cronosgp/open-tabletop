@@ -38,10 +38,24 @@ static func detection_range(state: Dictionary, model: int, grounded: bool) -> fl
 static func stealth(state: Dictionary, squad: int) -> bool:
 	if _has_trifold_path(state, squad): return true
 	if _has_timesplinter_mantle(state, squad): return true
+	if _has_grey_knights_stealth(state, squad): return true
 	var darkflight_record: Dictionary = state.get("detachment_stratagems", {}).get("wings_shadow", {}).get(squad, {})
 	var target_squad: Dictionary = state.get("squads", {}).get(squad, {})
 	if not target_squad.is_empty() and int(darkflight_record.get("owner", -1)) == int(target_squad.get("owner", -2)) and state.get("phase", "") == "shooting" and darkflight_record.get("phase_key", "") == "%d:%s" % [int(state.get("turn", 0)), str(state.get("phase", ""))]: return true
 	return _every_model_has_stealth(state, squad) or _darkshroud_stealth_aura(state, squad)
+
+static func _has_grey_knights_stealth(state: Dictionary, squad: int) -> bool:
+	var gk: Dictionary = state.get("grey_knights", {})
+	if str(gk.get("implementation", "")) != "grey-knights-11e-brotherhood-strike-v1": return false
+	for model: Variant in state.get("units", {}).values():
+		if int(model.get("squad", -1)) == squad and int(model.get("wounds", 0)) > 0 and bool(model.get("on_battlefield", true)) and str(model.get("definition_id", "")).get_slice(":", 3) == "grand-master-voldus":
+			return true
+	var sv_bucket: Dictionary = gk.get("active_stratagems", {}).get("shining-veil", {})
+	var sv: Variant = sv_bucket.get(squad, {})
+	if sv is Dictionary and not sv.is_empty():
+		if int(sv.get("turn", -1)) == int(state.get("turn", -2)) and str(sv.get("phase", "")) == str(state.get("phase", "")):
+			return true
+	return false
 
 static func _darkshroud_stealth_aura(state: Dictionary, target_squad: int) -> bool:
 	if state.get("unit_abilities", {}).get("implementation", "") != ABILITY_IMPLEMENTATION_ID or not state.get("squads", {}).has(target_squad): return false

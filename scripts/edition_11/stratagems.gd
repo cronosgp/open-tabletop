@@ -13,6 +13,7 @@ const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_
 const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
 const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
 const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_children_rules.gd")
+const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd")
 const ID := "core-stratagem-windows-v1"
 const REROLL_ID := "command-reroll-movement-v1"
 const ATTACK_REROLL_ID := "command-reroll-hit-wound-v1"
@@ -118,6 +119,7 @@ static func pending_decision(state: Dictionary) -> Dictionary:
 			if window.get("linebreaker_onslaught", false): stratagems.append("linebreaker-onslaught")
 			if window.get("deathwatch_terminatus_assault", false): stratagems.append("deathwatch-terminatus-assault")
 			if window.get("dru_charge_reroll", false): stratagems.append("drukhari-reroll")
+			if window.get("gk_charge_reroll", false): stratagems.append("grey-knights-reroll")
 		var die_options: Array = window.get("eligible", []) if window.kind in ["after_hit_roll", "after_wound_roll", "after_save_roll", "after_damage_roll", "after_hazardous_roll", "after_transport_hazard_roll", "after_attack_count_roll", "after_escape_roll"] else [-1]
 		for stratagem: String in stratagems:
 			for die_value: Variant in die_options:
@@ -176,7 +178,7 @@ static func choice_error(state: Dictionary, player: int, squad: int, revision: i
 		if state.phase != "charge" or int(window.get("squad", -1)) != squad or window.get("current_result", {}).is_empty(): return "This Deathwatch Terminatus Assault Battle-shock result is no longer pending."
 	elif window.kind in ["after_advance_roll", "after_charge_roll"]:
 		if squad != window.squad: return "This roll belongs to another unit or ability."
-		if window.kind == "after_charge_roll" and not (state.stratagems.get("movement_rerolls", false) or window.get("valour", false) or window.get("relentless_combatants", false) or window.get("master_shadows", false) or window.get("lord_of_the_ravenwing", false) or window.get("linebreaker_onslaught", false) or window.get("deathwatch_terminatus_assault", false) or window.get("bestial_fury", false) or window.get("ik_charge_reroll", false) or window.get("lov_charge_reroll", false) or window.get("dru_charge_reroll", false) or window.get("phaeron_of_the_blades", false)): return "This roll belongs to another unit or ability."
+		if window.kind == "after_charge_roll" and not (state.stratagems.get("movement_rerolls", false) or window.get("valour", false) or window.get("relentless_combatants", false) or window.get("master_shadows", false) or window.get("lord_of_the_ravenwing", false) or window.get("linebreaker_onslaught", false) or window.get("deathwatch_terminatus_assault", false) or window.get("bestial_fury", false) or window.get("ik_charge_reroll", false) or window.get("lov_charge_reroll", false) or window.get("dru_charge_reroll", false) or window.get("gk_charge_reroll", false) or window.get("phaeron_of_the_blades", false)): return "This roll belongs to another unit or ability."
 		if window.kind == "after_charge_roll" and window.get("lord_of_the_ravenwing", false) and not StormlanceEnhancements.lord_of_the_ravenwing_active(state, squad): return "Lord of the Ravenwing is no longer active for this Charge."
 		if window.kind == "after_charge_roll" and window.get("linebreaker_onslaught", false) and not StormlanceEnhancements.linebreaker_onslaught_active(state, squad): return "Linebreaker Onslaught is no longer active for this Charge."
 		if window.kind == "after_advance_roll" and not (state.stratagems.get("movement_rerolls", false) or window.get("overcharged_engines", false) or window.get("waaagh_advance", false) or window.get("sudden", false) or window.get("supercharged", false) or window.get("honour_vigilance", false) or window.get("wrath_chapter", false) or window.get("stormseers_wisdom", false) or window.get("righteous_fervour", false) or window.get("bestial_fury", false) or window.get("ik_advance_reroll", false) or window.get("lov_advance_reroll", false) or window.get("dru_advance_reroll", false)): return "This roll belongs to another unit or ability."
@@ -228,6 +230,10 @@ static func use_error(state: Dictionary, player: int, squad: int, stratagem: Str
 		if window.kind == "after_advance_roll" and window.get("dru_advance_reroll", false): return ""
 		if window.kind == "after_charge_roll" and window.get("dru_charge_reroll", false): return ""
 		return "Drukhari Advance or Charge re-roll is not available."
+	if stratagem in ["grey-knights-reroll", "purity-of-purpose", "zealous-path"]:
+		var window := pending(state)
+		if window.kind == "after_charge_roll" and window.get("gk_charge_reroll", false): return ""
+		return "Grey Knights Charge re-roll is not available."
 	if stratagem not in SUPPORTED: return "Stratagem is not implemented in this window."
 	var rule: Dictionary = SUPPORTED[stratagem]
 	if pending(state).kind not in rule.get("windows", [rule.get("window", "")]): return "Stratagem unavailable in this window."
@@ -269,13 +275,14 @@ static func open_roll(state: Dictionary, player: int, squad: int, kind: String, 
 	var lov_charge_reroll: bool = kind == "after_charge_roll" and VotannRules.can_reroll_charge(state, squad)
 	var dru_advance_reroll: bool = kind == "after_advance_roll" and DrukhariRules.can_reroll_advance(state, squad)
 	var dru_charge_reroll: bool = kind == "after_charge_roll" and DrukhariRules.can_reroll_charge(state, squad)
+	var gk_charge_reroll: bool = kind == "after_charge_roll" and GreyKnightsRules.can_reroll_charge(state, squad)
 	var phaeron_of_the_blades: bool = kind == "after_charge_roll" and SilentKing.charge_reroll_active(state, squad)
 	var overcharged_engines: bool = kind == "after_advance_roll" and UnitAbilities.has(state, squad, "overcharged-engines")
 	var waaagh_advance: bool = kind == "after_advance_roll" and OrksWaaagh.can_reroll_advance(state, squad)
 	var command_reroll: bool = state.get("stratagems", {}).get("movement_rerolls", false) and eligibility_error(state, player, squad, "command-re-roll").is_empty()
-	if not command_reroll and not overcharged_engines and not waaagh_advance and not master_shadows and not lord_of_the_ravenwing and not linebreaker_onslaught and not deathwatch_terminatus_assault and not supercharged and not honour_vigilance and not wrath_chapter and not stormseers_wisdom and not righteous_fervour and not bestial_fury and not ik_advance_reroll and not ik_charge_reroll and not lov_advance_reroll and not lov_charge_reroll and not dru_advance_reroll and not dru_charge_reroll and not phaeron_of_the_blades: return false
+	if not command_reroll and not overcharged_engines and not waaagh_advance and not master_shadows and not lord_of_the_ravenwing and not linebreaker_onslaught and not deathwatch_terminatus_assault and not supercharged and not honour_vigilance and not wrath_chapter and not stormseers_wisdom and not righteous_fervour and not bestial_fury and not ik_advance_reroll and not ik_charge_reroll and not lov_advance_reroll and not lov_charge_reroll and not dru_advance_reroll and not dru_charge_reroll and not gk_charge_reroll and not phaeron_of_the_blades: return false
 	if not state.has("stratagems"): state.stratagems = {"pending": {}, "uses": [], "command_done_turn": -1}
-	state.stratagems.pending = {"kind": kind, "player": player, "squad": squad, "phase_key": phase_key(state), "rolls": rolls.duplicate(), "draft": draft.duplicate(true), "master_shadows": master_shadows, "lord_of_the_ravenwing": lord_of_the_ravenwing, "linebreaker_onslaught": linebreaker_onslaught, "deathwatch_terminatus_assault": deathwatch_terminatus_assault, "supercharged": supercharged, "honour_vigilance": honour_vigilance, "wrath_chapter": wrath_chapter, "stormseers_wisdom": stormseers_wisdom, "righteous_fervour": righteous_fervour, "bestial_fury": bestial_fury, "ik_advance_reroll": ik_advance_reroll, "ik_charge_reroll": ik_charge_reroll, "lov_advance_reroll": lov_advance_reroll, "lov_charge_reroll": lov_charge_reroll, "dru_advance_reroll": dru_advance_reroll, "dru_charge_reroll": dru_charge_reroll, "phaeron_of_the_blades": phaeron_of_the_blades, "overcharged_engines": overcharged_engines, "waaagh_advance": waaagh_advance}
+	state.stratagems.pending = {"kind": kind, "player": player, "squad": squad, "phase_key": phase_key(state), "rolls": rolls.duplicate(), "draft": draft.duplicate(true), "master_shadows": master_shadows, "lord_of_the_ravenwing": lord_of_the_ravenwing, "linebreaker_onslaught": linebreaker_onslaught, "deathwatch_terminatus_assault": deathwatch_terminatus_assault, "supercharged": supercharged, "honour_vigilance": honour_vigilance, "wrath_chapter": wrath_chapter, "stormseers_wisdom": stormseers_wisdom, "righteous_fervour": righteous_fervour, "bestial_fury": bestial_fury, "ik_advance_reroll": ik_advance_reroll, "ik_charge_reroll": ik_charge_reroll, "lov_advance_reroll": lov_advance_reroll, "lov_charge_reroll": lov_charge_reroll, "dru_advance_reroll": dru_advance_reroll, "dru_charge_reroll": dru_charge_reroll, "gk_charge_reroll": gk_charge_reroll, "phaeron_of_the_blades": phaeron_of_the_blades, "overcharged_engines": overcharged_engines, "waaagh_advance": waaagh_advance}
 	return true
 
 static func consume(state: Dictionary, player: int, squad: int, stratagem: String, roller: Callable = Callable()) -> String:

@@ -272,7 +272,12 @@ static func detachment_for(state: Dictionary, owner: int) -> String:
 	if not enabled(state):
 		return ""
 	var owners: Array = state.genestealer_cults.get("owners", [])
-	if owner not in owners and str(owner) not in owners:
+	var is_owner := false
+	for entry_owner: Variant in owners:
+		if int(entry_owner) == owner:
+			is_owner = true
+			break
+	if not is_owner:
 		return ""
 	var detachments: Dictionary = state.genestealer_cults.get("detachments", {})
 	if detachments.has(owner):

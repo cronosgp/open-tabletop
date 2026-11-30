@@ -64,6 +64,14 @@ const ATTACHMENTS := {
 	"40kdc:11e:genestealer-cults:abominant": ["40kdc:11e:genestealer-cults:aberrants"],
 	"40kdc:11e:genestealer-cults:jackal-alphus": ["40kdc:11e:genestealer-cults:atalan-jackals"],
 	"40kdc:11e:genestealer-cults:benefictus": ["40kdc:11e:genestealer-cults:acolyte-hybrids-with-autopistols", "40kdc:11e:genestealer-cults:acolyte-hybrids-with-hand-flamers", "40kdc:11e:genestealer-cults:hybrid-metamorphs", "40kdc:11e:genestealer-cults:neophyte-hybrids"],
+	"40kdc:11e:grey-knights:grand-master-voldus": ["40kdc:11e:grey-knights:brotherhood-terminator-squad", "40kdc:11e:grey-knights:paladin-squad"],
+	"40kdc:11e:grey-knights:grand-master": ["40kdc:11e:grey-knights:brotherhood-terminator-squad", "40kdc:11e:grey-knights:paladin-squad"],
+	"40kdc:11e:grey-knights:brother-captain": ["40kdc:11e:grey-knights:brotherhood-terminator-squad", "40kdc:11e:grey-knights:paladin-squad"],
+	"40kdc:11e:grey-knights:brotherhood-champion": ["40kdc:11e:grey-knights:purgation-squad", "40kdc:11e:grey-knights:strike-squad"],
+	"40kdc:11e:grey-knights:castellan-crowe": ["40kdc:11e:grey-knights:purifier-squad"],
+	"40kdc:11e:grey-knights:brotherhood-techmarine": ["40kdc:11e:grey-knights:purgation-squad", "40kdc:11e:grey-knights:purifier-squad", "40kdc:11e:grey-knights:strike-squad"],
+	"40kdc:11e:grey-knights:brotherhood-librarian": ["40kdc:11e:grey-knights:brotherhood-terminator-squad", "40kdc:11e:grey-knights:paladin-squad"],
+	"40kdc:11e:grey-knights:brotherhood-chaplain": ["40kdc:11e:grey-knights:brotherhood-terminator-squad", "40kdc:11e:grey-knights:paladin-squad"],
 }
 
 static func army_has_calgar(state: Dictionary, player: int) -> bool:
