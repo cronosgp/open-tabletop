@@ -27,6 +27,7 @@ const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_
 const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
 const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
 const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_children_rules.gd")
+const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
 const ID := AbilityCatalog.ID
 const RULES := AbilityCatalog.RULES
 const CHAPLAIN_MODEL_IDENTITIES := ["chaplain", "chaplain-in-terminator-armour", "chaplain-on-bike", "chaplain-with-jump-pack", "astorath", "lemartes", "chaplain-grimaldus", "execrator"]
@@ -413,7 +414,7 @@ static func carrier_wave_oc_bonus(state: Dictionary, model_id: int) -> int:
 	return 0
 
 static func charge_modifier(state: Dictionary, squad: int) -> int:
-	return int(has(state, squad, "angel-s-wrath")) + int(has(state, squad, "ravenwing-honour-or-death")) + int(has(state, squad, "sigismunds-heir")) + int(has(state, squad, "savage-fury")) + int(ChaplainGrimaldus.active_relic(state, squad, "advance-and-charge")) + int(_space_wolves_fervour_active(state, squad)) - Geomancer.charge_penalty(state, squad) + ImperialKnightsRules.charge_bonus(state, squad) + VotannRules.charge_bonus(state, squad) + DrukhariRules.nowhere_to_run_charge_penalty(state, squad) + EmperorsChildrenRules.charge_bonus(state, squad)
+	return int(has(state, squad, "angel-s-wrath")) + int(has(state, squad, "ravenwing-honour-or-death")) + int(has(state, squad, "sigismunds-heir")) + int(has(state, squad, "savage-fury")) + int(ChaplainGrimaldus.active_relic(state, squad, "advance-and-charge")) + int(_space_wolves_fervour_active(state, squad)) - Geomancer.charge_penalty(state, squad) + ImperialKnightsRules.charge_bonus(state, squad) + VotannRules.charge_bonus(state, squad) + DrukhariRules.nowhere_to_run_charge_penalty(state, squad) + EmperorsChildrenRules.charge_bonus(state, squad) + GenestealerCultsRules.charge_bonus(state, squad)
 
 static func _space_wolves_fervour_active(state: Dictionary, target_squad: int) -> bool:
 	if not enabled(state) or not state.squads.has(target_squad): return false
@@ -523,7 +524,7 @@ static func melee_attack_count(state: Dictionary, model: int, weapon: Dictionary
 	if state.get("unit_abilities", {}).get("banner_active", {}).has(int(state.units[model].squad)): bonus += 1
 	bonus += MarineEnhancements.standard_melee_attack_bonus(state, int(state.units[model].squad))
 	bonus += ImperialKnightsRules.melee_attack_bonus(state, model, weapon)
-	bonus += DrukhariRules.melee_attack_bonus(state, model, weapon) + EmperorsChildrenRules.melee_attack_bonus(state, model, weapon)
+	bonus += DrukhariRules.melee_attack_bonus(state, model, weapon) + EmperorsChildrenRules.melee_attack_bonus(state, model, weapon) + GenestealerCultsRules.melee_attack_bonus(state, model, weapon)
 	var base_attacks := int(weapon.attacks) * 3 if not (weapon.attacks is String) and the_stars_are_right_active(state, model) and str(weapon.get("name", "")) == "Staff of Tomorrow" else (1 if weapon.attacks is String else int(weapon.attacks))
 	if not (weapon.attacks is String) and identity(state.units[model]) == "the-silent-king" and str(state.units[model].get("silent_king_role", "")) == "szarekh" and int(state.units[model].get("wounds", 0)) > 0 and int(state.units[model].get("wounds", 0)) <= 6:
 		base_attacks = ceili(float(base_attacks) / 2.0)

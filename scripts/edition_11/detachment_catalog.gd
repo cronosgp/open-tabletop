@@ -5,6 +5,7 @@ extends RefCounted
 const ChapterRules = preload("res://scripts/edition_11/chapter_rules.gd")
 const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
 const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_children_rules.gd")
+const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
 
 const SOURCE_FILE := "Detachments.csv"
 const SOURCE_SHA256 := "d323c5cc7e025ba8c3c004805fedf1adfbf0126305a770e448287d6280b4c536"
@@ -82,6 +83,7 @@ const VOTANN_DETACHMENTS := {
 
 const DRUKHARI_DETACHMENTS := DrukhariRules.DETACHMENTS
 const EC_DETACHMENTS := EmperorsChildrenRules.DETACHMENTS
+const GSC_DETACHMENTS := GenestealerCultsRules.DETACHMENTS
 
 static func dp_allowance(category: String) -> int:
 	return int(DP_ALLOWANCE.get(category, 2))
@@ -127,12 +129,16 @@ static func detachment_for(faction: String, selected_id: String = "") -> Diction
 		if key in ["", "none"]:
 			key = "mercurial-host"
 		return EC_DETACHMENTS.get(key, {}).duplicate(true)
+	if faction == "Genestealer Cults":
+		if key in ["", "none"]:
+			key = "host-of-ascension"
+		return GSC_DETACHMENTS.get(key, {}).duplicate(true)
 	return {}
 
 static func all_for_faction(faction: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var seen: Dictionary = {}
-	var table: Dictionary = MARINE_DETACHMENTS if faction == "Space Marines" else (NECRON_DETACHMENTS if faction == "Necrons" else (ORK_DETACHMENTS if faction == "Orks" else (CHAOS_KNIGHTS_DETACHMENTS if faction == "Chaos Knights" else (IMPERIAL_KNIGHTS_DETACHMENTS if faction == "Imperial Knights" else (VOTANN_DETACHMENTS if faction == "Leagues of Votann" else (DRUKHARI_DETACHMENTS if faction == "Drukhari" else (EC_DETACHMENTS if faction == "Emperor's Children" else {})))))))
+	var table: Dictionary = MARINE_DETACHMENTS if faction == "Space Marines" else (NECRON_DETACHMENTS if faction == "Necrons" else (ORK_DETACHMENTS if faction == "Orks" else (CHAOS_KNIGHTS_DETACHMENTS if faction == "Chaos Knights" else (IMPERIAL_KNIGHTS_DETACHMENTS if faction == "Imperial Knights" else (VOTANN_DETACHMENTS if faction == "Leagues of Votann" else (DRUKHARI_DETACHMENTS if faction == "Drukhari" else (EC_DETACHMENTS if faction == "Emperor's Children" else (GSC_DETACHMENTS if faction == "Genestealer Cults" else {}))))))))
 	for key: String in table:
 		var record: Dictionary = table[key]
 		var canonical_id := str(record.get("id", key))

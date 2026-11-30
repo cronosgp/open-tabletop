@@ -57,6 +57,13 @@ const ATTACHMENTS := {
 	"40kdc:11e:emperors-children:lucius-the-eternal": ["40kdc:11e:emperors-children:flawless-blades"],
 	"40kdc:11e:emperors-children:lord-kakophonist": ["40kdc:11e:emperors-children:chaos-terminators", "40kdc:11e:emperors-children:noise-marines"],
 	"40kdc:11e:emperors-children:sorcerer": ["40kdc:11e:emperors-children:infractors", "40kdc:11e:emperors-children:noise-marines", "40kdc:11e:emperors-children:tormentors"],
+	"40kdc:11e:genestealer-cults:patriarch": ["40kdc:11e:genestealer-cults:purestrain-genestealers"],
+	"40kdc:11e:genestealer-cults:magus": ["40kdc:11e:genestealer-cults:acolyte-hybrids-with-autopistols", "40kdc:11e:genestealer-cults:acolyte-hybrids-with-hand-flamers", "40kdc:11e:genestealer-cults:hybrid-metamorphs", "40kdc:11e:genestealer-cults:neophyte-hybrids"],
+	"40kdc:11e:genestealer-cults:primus": ["40kdc:11e:genestealer-cults:acolyte-hybrids-with-autopistols", "40kdc:11e:genestealer-cults:acolyte-hybrids-with-hand-flamers", "40kdc:11e:genestealer-cults:hybrid-metamorphs", "40kdc:11e:genestealer-cults:neophyte-hybrids"],
+	"40kdc:11e:genestealer-cults:acolyte-iconward": ["40kdc:11e:genestealer-cults:acolyte-hybrids-with-autopistols", "40kdc:11e:genestealer-cults:acolyte-hybrids-with-hand-flamers", "40kdc:11e:genestealer-cults:hybrid-metamorphs", "40kdc:11e:genestealer-cults:neophyte-hybrids"],
+	"40kdc:11e:genestealer-cults:abominant": ["40kdc:11e:genestealer-cults:aberrants"],
+	"40kdc:11e:genestealer-cults:jackal-alphus": ["40kdc:11e:genestealer-cults:atalan-jackals"],
+	"40kdc:11e:genestealer-cults:benefictus": ["40kdc:11e:genestealer-cults:acolyte-hybrids-with-autopistols", "40kdc:11e:genestealer-cults:acolyte-hybrids-with-hand-flamers", "40kdc:11e:genestealer-cults:hybrid-metamorphs", "40kdc:11e:genestealer-cults:neophyte-hybrids"],
 }
 
 static func army_has_calgar(state: Dictionary, player: int) -> bool:

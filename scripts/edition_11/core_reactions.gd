@@ -18,6 +18,7 @@ const DefenderGroups = preload("res://scripts/edition_11/defender_groups.gd")
 const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
 const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
 const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_children_rules.gd")
+const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
 const ID := "core-reaction-stratagems-2026-10-high-marshal-helbrecht-v3-defensive-array"
 const SMOKE := "smokescreen"
 const EXPLOSIVES := "explosives"
@@ -152,6 +153,7 @@ static func cost_of(s: Dictionary, player: int, squad: int, rule: String) -> int
 	var lov_strat_id := "fire-overwatch" if rule == OVERWATCH else ("heroic-intervention" if rule in [HEROIC, FRAY] else rule)
 	discount = maxi(discount, VotannRules.stratagem_cp_discount(s, player, squad, lov_strat_id))
 	discount = maxi(discount, DrukhariRules.stratagem_cp_discount(s, player, squad))
+	discount = maxi(discount, GenestealerCultsRules.stratagem_cp_discount(s, player, squad, lov_strat_id))
 	if rule in [HEROIC, FRAY] and (A.has(s, squad, "honour-or-death") or A.has(s, squad, "ravenwing-honour-or-death")): discount = maxi(discount, 1)
 	var price := maxi(0, base - discount) + extra
 	if rule in [HEROIC, FRAY] and A.has(s, squad, "blackwing-mantle") and s.get("unit_abilities", {}).get("used", {}).get("blackwing:%d" % player, "") != phase_key(s): price = maxi(0, price - 1)
@@ -536,6 +538,7 @@ static func apply(s: Dictionary, player: int, selected: Dictionary, roller: Call
 	var lov_strat_id := "fire-overwatch" if rule == OVERWATCH else ("heroic-intervention" if rule in [HEROIC, FRAY] else rule)
 	if A.discount(s, player, selected.target) > 0: A.consume_discount(s, player, selected.target)
 	elif VotannRules.stratagem_cp_discount(s, player, selected.target, lov_strat_id) > 0: VotannRules.consume_stratagem_cp_discount(s, player, selected.target, lov_strat_id)
+	elif GenestealerCultsRules.stratagem_cp_discount(s, player, selected.target, lov_strat_id) > 0: GenestealerCultsRules.consume_stratagem_cp_discount(s, player, selected.target, lov_strat_id)
 	else: DrukhariRules.consume_stratagem_cp_discount(s, player, selected.target)
 	if laurels_discount > 0: MarineEnhancements.consume_laurels_vigilance(s, player)
 	var recorded := HEROIC if rule == FRAY else rule

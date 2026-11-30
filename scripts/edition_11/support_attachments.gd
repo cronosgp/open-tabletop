@@ -27,7 +27,11 @@ const BODYGUARDS := {
  "big-mek-with-shokk-attack-gun": ["nobz", "mek-gunz", "boyz", "tankbustas"],
  "mek": ["boyz", "nobz", "flash-gitz", "tankbustas", "mek-gunz"],
  "painboss": ["squighog-boyz", "beast-snagga-boyz"],
- "painboy": ["boyz", "flash-gitz", "nobz", "tankbustas", "breaka-boyz"]}
+ "painboy": ["boyz", "flash-gitz", "nobz", "tankbustas", "breaka-boyz"],
+ "clamavus": ["acolyte-hybrids-with-autopistols", "acolyte-hybrids-with-hand-flamers", "hybrid-metamorphs", "neophyte-hybrids"],
+ "locus": ["acolyte-hybrids-with-autopistols", "acolyte-hybrids-with-hand-flamers", "hybrid-metamorphs", "neophyte-hybrids"],
+ "nexos": ["acolyte-hybrids-with-autopistols", "acolyte-hybrids-with-hand-flamers", "hybrid-metamorphs", "neophyte-hybrids"],
+ "biophagus": ["aberrants", "acolyte-hybrids-with-autopistols", "acolyte-hybrids-with-hand-flamers", "hybrid-metamorphs", "neophyte-hybrids"]}
 const CONDITIONAL_BODYGUARDS := {"cato-sicarius": ["victrix-honour-guard"]}
 
 static func is_support_identity(identity: String, calgar_in_army: bool) -> bool:

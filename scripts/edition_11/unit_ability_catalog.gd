@@ -387,7 +387,31 @@ const RULES := {
 	"fiends": ["deep-strike", "pact-of-excess", "soporific-musk"],
 	"keeper-of-secrets": ["deadly-demise-d6", "deep-strike", "pact-of-excess", "daemon-lord-of-slaanesh", "mesmerising-form", "shining-aegis"],
 	"seekers": ["deep-strike", "scouts-9", "pact-of-excess", "unholy-speed", "daemonic-icon", "instrument-of-chaos"],
-	"defiler": ["deadly-demise-d6", "thrill-seekers", "scuttling-walker", "revel-in-desecration"]}
+	"defiler": ["deadly-demise-d6", "thrill-seekers", "scuttling-walker", "revel-in-desecration"],
+	"patriarch": ["deep-strike", "infiltrators", "leader", "might-from-beyond", "cosmic-horror", "psychic-familiar", "supreme-commander"],
+	"magus": ["deep-strike", "leader", "spiritual-leader", "mind-control", "psychic-familiar"],
+	"primus": ["deep-strike", "leader", "cult-demagogue", "decoys-and-misdirection"],
+	"acolyte-iconward": ["deep-strike", "leader", "scouts-6", "nexus-of-devotion", "summon-the-cult"],
+	"acolyte-hybrids-with-autopistols": ["deep-strike", "cult-ambush", "claimed-for-the-cult", "cult-icon"],
+	"neophyte-hybrids": ["deep-strike", "cult-ambush", "a-plan-generations-in-the-making", "cult-icon"],
+	"hybrid-metamorphs": ["deep-strike", "feel-no-pain-5", "scouts-6", "cult-ambush", "brood-surge", "cult-icon"],
+	"aberrants": ["deep-strike", "feel-no-pain-5", "cult-ambush", "hulking-bodyguards"],
+	"purestrain-genestealers": ["deep-strike", "infiltrators", "cult-ambush", "swift-and-deadly"],
+	"goliath-truck": ["deadly-demise-d3", "firing-deck", "fire-support"],
+	"goliath-rockgrinder": ["deadly-demise-d3", "firing-deck", "grinding-line-breaker"],
+	"abominant": ["deep-strike", "feel-no-pain-5", "leader", "the-chosen-one", "regenerating-gene-mass"],
+	"jackal-alphus": ["leader", "scouts-9", "stealth", "priority-target", "master-outrider"],
+	"clamavus": ["deep-strike", "support", "voice-of-new-truths", "scrambler-array"],
+	"locus": ["deep-strike", "fights-first", "support", "sudden-assault", "bodyguard"],
+	"sanctus": ["deep-strike", "infiltrators", "lone-operative", "stealth", "creeping-shadow", "cloaked-assassin", "psychic-spoor"],
+	"kelermorph": ["deep-strike", "lone-operative", "heroic-fusillade", "hypersensory-abilities"],
+	"nexos": ["deep-strike", "support", "battlefield-analysis", "cult-infiltration"],
+	"biophagus": ["deep-strike", "support", "twisted-science", "biological-warfare", "alchemicus-familiar"],
+	"achilles-ridgerunners": ["deadly-demise-1", "scouts-9", "crossfire", "flare-launcher", "spotter", "survey-augur"],
+	"atalan-jackals": ["scouts-9", "stealth", "cult-ambush", "outrider-gangs", "demolition-run"],
+	"reductus-saboteur": ["deep-strike", "infiltrators", "lone-operative", "stealth", "primed-and-ready", "planted-explosives", "one-shot"],
+	"benefictus": ["deep-strike", "leader", "bio-horror-disruption", "psionic-shield"],
+	"acolyte-hybrids-with-hand-flamers": ["deep-strike", "cult-ambush", "industrialised-destruction", "cult-icon", "one-shot"]}
 
 static func identity(unit: Dictionary) -> String:
 	return str(unit.get("definition_id", "")).get_slice(":", 3)

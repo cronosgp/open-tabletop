@@ -129,6 +129,7 @@ CURRENT_CATALOG_MATCH_SUITES = {
     "test_leagues_of_votann",
     "test_drukhari",
     "test_emperors_children",
+    "test_genestealer_cults",
     "test_indomitor_kill_team",
     "test_terminator_squad_current",
     "test_terminator_assault_squad",

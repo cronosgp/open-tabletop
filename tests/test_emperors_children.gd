@@ -99,7 +99,7 @@ func _test_profiles_and_csm_exclusion() -> void:
 	check(ic.select_edition("11e").is_empty(), "11e catalog selects cleanly")
 	var ec_units: Array = ic.catalog.units.filter(func(u: Dictionary) -> bool: return str(u.get("faction", "")) == "Emperor's Children")
 	check(ec_units.size() == 23, "All 23 Emperor's Children datasheets appear in consolidated catalog (got %d)" % ec_units.size())
-	check(ic.catalog.units.size() == 381, "Consolidated catalog size reaches 381 selectable units (got %d)" % ic.catalog.units.size())
+	check(ic.catalog.units.size() >= 381, "Consolidated catalog size reaches at least 381 selectable units (got %d)" % ic.catalog.units.size())
 	ic.queue_free()
 
 func _test_detachments_enhancements_and_pact_of_excess() -> void:

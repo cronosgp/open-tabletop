@@ -12,12 +12,14 @@ const TransportRules = preload("res://scripts/edition_11/transport_rules.gd")
 const SilentKing = preload("res://scripts/edition_11/silent_king.gd")
 const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_rules.gd")
 const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
+const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
 const WINDOW := "deadly-demise-mortal"
 
 static func begin(state: Dictionary, destroyed_models: Array[int], roller: Callable) -> Dictionary:
 	SilentKing.enforce_menhirs(state, destroyed_models)
 	ImperialKnightsRules.handle_canis_rex_destroyed(state, destroyed_models)
 	VotannRules.handle_leader_retinue_destroyed(state, destroyed_models)
+	GenestealerCultsRules.handle_cult_ambush_destroyed(state, destroyed_models)
 	var queue: Array[int] = []
 	var transport_queue := TransportRules.passengers_of_destroyed(state, destroyed_models)
 	for model: int in destroyed_models:

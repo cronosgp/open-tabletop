@@ -17,6 +17,8 @@ const CurrentDrukhari = preload("res://scripts/edition_11/current_reference_druk
 const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
 const CurrentEmperorsChildren = preload("res://scripts/edition_11/current_reference_emperors_children_profiles.gd")
 const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_children_rules.gd")
+const CurrentGenestealerCults = preload("res://scripts/edition_11/current_reference_genestealer_cults_profiles.gd")
+const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
 const CanoptekMacrocytes = preload("res://scripts/edition_11/canoptek_macrocytes.gd")
 const CanoptekSpyders = preload("res://scripts/edition_11/canoptek_spyders.gd")
 const CanoptekTombCrawlers = preload("res://scripts/edition_11/canoptek_tomb_crawlers.gd")
@@ -440,7 +442,31 @@ const SPECS := {
 	"fiends": {"faction": "Emperor's Children", "folder": "emperors-children", "models": 3, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004096", "source_name": "Fiends", "source_scope": "Emperor's Children App v1.2", "construction_model_sizes": [3, 6]},
 	"keeper-of-secrets": {"faction": "Emperor's Children", "folder": "emperors-children", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004097", "source_name": "Keeper of Secrets", "source_scope": "Emperor's Children App v1.2", "construction_model_sizes": [1]},
 	"seekers": {"faction": "Emperor's Children", "folder": "emperors-children", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004098", "source_name": "Seekers", "source_scope": "Emperor's Children App v1.2", "construction_model_sizes": [5, 10]},
-	"defiler": {"faction": "Emperor's Children", "folder": "emperors-children", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004208", "source_name": "Defiler", "source_scope": "Emperor's Children App v1.2", "construction_model_sizes": [1]}}
+	"defiler": {"faction": "Emperor's Children", "folder": "emperors-children", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004208", "source_name": "Defiler", "source_scope": "Emperor's Children App v1.2", "construction_model_sizes": [1]},
+	"patriarch": {"faction": "Genestealer Cults", "folder": "genestealer-cults", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000507", "source_name": "Patriarch", "source_scope": "Genestealer Cults App v1.1", "construction_model_sizes": [1], "max_supported_copies": 1},
+	"magus": {"faction": "Genestealer Cults", "folder": "genestealer-cults", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000508", "source_name": "Magus", "source_scope": "Genestealer Cults App v1.1", "construction_model_sizes": [1]},
+	"primus": {"faction": "Genestealer Cults", "folder": "genestealer-cults", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000509", "source_name": "Primus", "source_scope": "Genestealer Cults App v1.1", "construction_model_sizes": [1]},
+	"acolyte-iconward": {"faction": "Genestealer Cults", "folder": "genestealer-cults", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000510", "source_name": "Acolyte Iconward", "source_scope": "Genestealer Cults App v1.1", "construction_model_sizes": [1]},
+	"acolyte-hybrids-with-autopistols": {"faction": "Genestealer Cults", "folder": "genestealer-cults", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000511", "source_name": "Acolyte Hybrids With Autopistols", "source_scope": "Genestealer Cults App v1.1", "construction_model_sizes": [5, 10]},
+	"neophyte-hybrids": {"faction": "Genestealer Cults", "folder": "genestealer-cults", "models": 10, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000512", "source_name": "Neophyte Hybrids", "source_scope": "Genestealer Cults App v1.1", "construction_model_sizes": [10, 20]},
+	"hybrid-metamorphs": {"faction": "Genestealer Cults", "folder": "genestealer-cults", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000513", "source_name": "Hybrid Metamorphs", "source_scope": "Genestealer Cults App v1.1", "construction_model_sizes": [5, 10]},
+	"aberrants": {"faction": "Genestealer Cults", "folder": "genestealer-cults", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000514", "source_name": "Aberrants", "source_scope": "Genestealer Cults App v1.1", "construction_model_sizes": [5, 10]},
+	"purestrain-genestealers": {"faction": "Genestealer Cults", "folder": "genestealer-cults", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000515", "source_name": "Purestrain Genestealers", "source_scope": "Genestealer Cults App v1.1", "construction_model_sizes": [5, 10]},
+	"goliath-truck": {"faction": "Genestealer Cults", "folder": "genestealer-cults", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000516", "source_name": "Goliath Truck", "source_scope": "Genestealer Cults App v1.1", "construction_model_sizes": [1]},
+	"goliath-rockgrinder": {"faction": "Genestealer Cults", "folder": "genestealer-cults", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000521", "source_name": "Goliath Rockgrinder", "source_scope": "Genestealer Cults App v1.1", "construction_model_sizes": [1]},
+	"abominant": {"faction": "Genestealer Cults", "folder": "genestealer-cults", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001546", "source_name": "Abominant", "source_scope": "Genestealer Cults App v1.1", "construction_model_sizes": [1]},
+	"jackal-alphus": {"faction": "Genestealer Cults", "folder": "genestealer-cults", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001565", "source_name": "Jackal Alphus", "source_scope": "Genestealer Cults App v1.1", "construction_model_sizes": [1]},
+	"clamavus": {"faction": "Genestealer Cults", "folder": "genestealer-cults", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001567", "source_name": "Clamavus", "source_scope": "Genestealer Cults App v1.1", "construction_model_sizes": [1]},
+	"locus": {"faction": "Genestealer Cults", "folder": "genestealer-cults", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001568", "source_name": "Locus", "source_scope": "Genestealer Cults App v1.1", "construction_model_sizes": [1]},
+	"sanctus": {"faction": "Genestealer Cults", "folder": "genestealer-cults", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001569", "source_name": "Sanctus", "source_scope": "Genestealer Cults App v1.1", "construction_model_sizes": [1]},
+	"kelermorph": {"faction": "Genestealer Cults", "folder": "genestealer-cults", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001570", "source_name": "Kelermorph", "source_scope": "Genestealer Cults App v1.1", "construction_model_sizes": [1]},
+	"nexos": {"faction": "Genestealer Cults", "folder": "genestealer-cults", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001571", "source_name": "Nexos", "source_scope": "Genestealer Cults App v1.1", "construction_model_sizes": [1]},
+	"biophagus": {"faction": "Genestealer Cults", "folder": "genestealer-cults", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001572", "source_name": "Biophagus", "source_scope": "Genestealer Cults App v1.1", "construction_model_sizes": [1]},
+	"achilles-ridgerunners": {"faction": "Genestealer Cults", "folder": "genestealer-cults", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001573", "source_name": "Achilles Ridgerunners", "source_scope": "Genestealer Cults App v1.1", "construction_model_sizes": [1, 2]},
+	"atalan-jackals": {"faction": "Genestealer Cults", "folder": "genestealer-cults", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001574", "source_name": "Atalan Jackals", "source_scope": "Genestealer Cults App v1.1", "construction_model_sizes": [5, 9, 10]},
+	"reductus-saboteur": {"faction": "Genestealer Cults", "folder": "genestealer-cults", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000002525", "source_name": "Reductus Saboteur", "source_scope": "Genestealer Cults App v1.1", "construction_model_sizes": [1]},
+	"benefictus": {"faction": "Genestealer Cults", "folder": "genestealer-cults", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000003715", "source_name": "Benefictus", "source_scope": "Genestealer Cults App v1.1", "construction_model_sizes": [1]},
+	"acolyte-hybrids-with-hand-flamers": {"faction": "Genestealer Cults", "folder": "genestealer-cults", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000003716", "source_name": "Acolyte Hybrids With Hand Flamers", "source_scope": "Genestealer Cults App v1.1", "construction_model_sizes": [5, 10]}}
 
 static func weapon(unit: Dictionary, choice: Array) -> Dictionary:
 	for item: Dictionary in unit.get("source_weapon_definitions", []):
@@ -470,6 +496,7 @@ static func current_reference_profile(faction: String, source: String) -> Dictio
 	if faction == "Leagues of Votann": return CurrentVotann.profile(source)
 	if faction == "Drukhari": return CurrentDrukhari.profile(source)
 	if faction == "Emperor's Children": return CurrentEmperorsChildren.profile(source)
+	if faction == "Genestealer Cults": return CurrentGenestealerCults.profile(source)
 	return {}
 
 static func current_reference_digest(faction: String) -> String:
@@ -481,6 +508,7 @@ static func current_reference_digest(faction: String) -> String:
 	if faction == "Leagues of Votann": return CurrentVotann.digest()
 	if faction == "Drukhari": return CurrentDrukhari.digest()
 	if faction == "Emperor's Children": return CurrentEmperorsChildren.digest()
+	if faction == "Genestealer Cults": return CurrentGenestealerCults.digest()
 	return ""
 
 static func standard_unit_copy_limit(category: String, keywords: Array) -> int:
@@ -497,7 +525,7 @@ static func local_copy_limit(profile: Dictionary, spec: Dictionary) -> int:
 
 static func current_catalog_choice(unit: Dictionary) -> Dictionary:
 	var faction := str(unit.get("faction", ""))
-	if unit.get("edition", "") != "11e" or faction not in ["Space Marines", "Necrons", "Orks", "Chaos Knights", "Imperial Knights", "Leagues of Votann", "Drukhari", "Emperor's Children"]: return {}
+	if unit.get("edition", "") != "11e" or faction not in ["Space Marines", "Necrons", "Orks", "Chaos Knights", "Imperial Knights", "Leagues of Votann", "Drukhari", "Emperor's Children", "Genestealer Cults"]: return {}
 	var identity := canonical_id(faction, str(unit.get("id", "")))
 	var source := identity.get_slice(":", 3)
 	if identity != "40kdc:11e:%s:%s" % [str(SPECS.get(source, {}).get("folder", "")), source]: return {}
@@ -951,6 +979,9 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 				elif EmperorsChildrenRules.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Emperor's Children":
 					enh_eligible = EmperorsChildrenRules.enhancement_allowed_for_unit(enhancement_id, identity, resolved.unit.get("keywords", []))
 					enh_cost = int(EmperorsChildrenRules.ENHANCEMENTS[enhancement_id].cost)
+				elif GenestealerCultsRules.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Genestealer Cults":
+					enh_eligible = GenestealerCultsRules.enhancement_allowed_for_unit(enhancement_id, identity, resolved.unit.get("keywords", []))
+					enh_cost = int(GenestealerCultsRules.ENHANCEMENTS[enhancement_id].cost)
 				elif StormlanceEnhancements.valid_for(identity, enhancement_id, str(StormlanceEnhancements.RECORDS.get(enhancement_id, {}).get("detachment", ""))):
 					enh_eligible = true
 					enh_cost = int(StormlanceEnhancements.RECORDS[enhancement_id].cost)
@@ -1039,7 +1070,7 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 				var model_wargear_cost := 0
 				if copy_variant.has("saved_model_equipment"):
 					model_wargear_cost += SavedEquipment.points_for_loadout(identity, copy_variant.saved_model_equipment, int(entry.models))
-				elif (identity.begins_with("40kdc:11e:drukhari:") or identity.begins_with("40kdc:11e:emperors-children:")) and SavedEquipment.supports(identity):
+				elif (identity.begins_with("40kdc:11e:drukhari:") or identity.begins_with("40kdc:11e:emperors-children:") or identity.begins_with("40kdc:11e:genestealer-cults:")) and SavedEquipment.supports(identity):
 					var default_loadout: Variant = SavedEquipment.defaults(identity)
 					if SavedEquipment.is_model_scoped(identity):
 						var model_loadouts: Array = []

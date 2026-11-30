@@ -13,6 +13,7 @@ const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_
 const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
 const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
 const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_children_rules.gd")
+const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
 
 static func character(model: Dictionary) -> bool:
 	for keyword: Variant in model.get("keywords", []):
@@ -70,6 +71,10 @@ static func profile(state: Dictionary, model: int, melee: bool = false) -> Dicti
 			result.invulnerable_target = 0
 		elif dru_invuln > 0:
 			result.invulnerable_target = dru_invuln if int(result.invulnerable_target) == 0 else mini(dru_invuln, int(result.invulnerable_target))
+	if GenestealerCultsRules.is_genestealer_cults_model(unit):
+		var gsc_invuln := GenestealerCultsRules.invulnerable_save_override(state, unit, melee)
+		if gsc_invuln > 0:
+			result.invulnerable_target = gsc_invuln if int(result.invulnerable_target) == 0 else mini(gsc_invuln, int(result.invulnerable_target))
 	if result.invulnerable_target == null: result.invulnerable_target = 0
 	for key in ["wounds_per_model", "toughness", "save_target", "invulnerable_target", "melee_invulnerable_target"]:
 		var value: Variant = result[key]
