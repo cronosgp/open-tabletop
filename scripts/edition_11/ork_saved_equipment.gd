@@ -129,12 +129,17 @@ static func model_label(definition: String, models: int, model_index: int) -> St
 	return "Model %d" % (model_index + 1) if models > 1 else _identity(definition).replace("-", " ").capitalize()
 
 static func controls_for_model(definition: String, models: int, model_index: int) -> Array[Dictionary]:
-	if role(definition, models, model_index).is_empty(): return []
+	if role(definition, models, model_index).is_empty():
+		var empty: Array[Dictionary] = []
+		return empty
 	var all_ctrls: Array[Dictionary] = controls(definition)
 	if definition == BOYZ:
-		return [all_ctrls[0]] if model_index < int(models / 10) else [all_ctrls[1]]
+		var ctrl_idx: int = 0 if model_index < int(models / 10) else 1
+		var boyz_ctrl: Array[Dictionary] = [all_ctrls[ctrl_idx]]
+		return boyz_ctrl
 	if definition == STORMBOYZ and model_index > 0:
-		return [{"field": STORMBOYZ_NOB_FIELD, "label": "Stormboy Loadout", "choices": [{"id": "kustom-choppa", "label": "Slugga + Choppa (fixed)"}]}]
+		var stormboyz_ctrl: Array[Dictionary] = [{"field": STORMBOYZ_NOB_FIELD, "label": "Stormboy Loadout", "choices": [{"id": "kustom-choppa", "label": "Slugga + Choppa (fixed)"}]}]
+		return stormboyz_ctrl
 	return all_ctrls
 
 static func valid(definition: String, equipment: Variant, models: int) -> bool:
@@ -156,6 +161,8 @@ static func valid_for_model(definition: String, equipment: Variant, models: int,
 	if role(definition, models, model_index).is_empty() or not equipment is Dictionary: return false
 	var descriptors := controls_for_model(definition, models, model_index)
 	if equipment.size() != descriptors.size(): return false
+	if not is_model_scoped(definition):
+		return valid(definition, equipment, models)
 	var probe: Array[Dictionary] = []
 	for i in range(models):
 		probe.append(equipment.duplicate(true) if i == model_index else defaults_for_model(definition, models, i))

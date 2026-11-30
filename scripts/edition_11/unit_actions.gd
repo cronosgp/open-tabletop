@@ -3426,8 +3426,11 @@ static func choices(state: Dictionary, player: int) -> Array:
 				var shield: bool = unit.get("relic_shield", false)
 				result.append(choice("Chaplain %d: equip %s" % [model, "Storm Bolter" if shield else "Relic Shield (+1 W)"], "terminator-chaplain-shield", model, unit.squad, "bolter" if shield else "shield"))
 			var source := A.identity(unit)
-			if (source in ["lieutenant-in-phobos-armour", "librarian", "librarian-in-phobos-armour", "chief-librarian-tigurius", "kayvaan-shrike", "cato-sicarius", "aethon-shaan", "captain-in-phobos-armour", "captain-in-gravis-armour", "tor-garadon", "darnath-lysander", "iron-father-feirros", "caanok-var", "ancient-in-terminator-armour", "captain-in-terminator-armour", "chaplain-in-terminator-armour", "librarian-in-terminator-armour", "apothecary", "ancient", "bladeguard-ancient", "judiciar", "captain", "chaplain", "chaplain-on-bike", "captain-on-bike", "sammael", "suboden-khan", "chaplain-with-jump-pack", "lieutenant", "apothecary-biologis", "captain-with-jump-pack", "death-company-captain", "death-company-captain-with-jump-pack", "astorath", "lemartes", "adrax-agatone", "kaius-konorius", "vulkan-hestan", "asmodai", "lazarus", "azrael", "belial", "ezekiel", "overlord", "overlord-with-translocation-shroud", "royal-warden", "skorpekh-lord", "lokhust-lord", "imotekh-the-stormlord", "orikan-the-diviner", "plasmancer", "technomancer", "psychomancer", "chronomancer", "illuminor-szeras", "roboute-guilliman", "lion-eljonson", "emperor-s-champion", "castellan", "marshal", "marneus-calgar", "captain-titus", "techmarine", "arjac-rockfist", "logan-grimnar", "ragnar-blackmane", "ulrik-the-slayer", "njal-stormcaller"] or "transhuman-strategist" in A.RULES.get(source, [])) and source != "murderfang" and (source != "cato-sicarius" or not LeaderCatalog.army_has_calgar(state, player)) and (required_warlord == -1 or model == required_warlord): result.append(choice("Warlord: model %d" % model, "warlord", model))
-			if (MarineLeaderLinks.TARGETS.has(source) or MarineLeaderLinks.CHAPTER_TARGETS.has(source) or source in ["overlord", "overlord-with-translocation-shroud", "royal-warden", "skorpekh-lord", "lokhust-lord", "imotekh-the-stormlord"] or LeaderCatalog.ATTACHMENTS.has("40kdc:11e:necrons:" + source) or is_support_identity(state, unit) or source == CanoptekTombCrawlers.IDENTITY) and not unit.has("attachment_role"):
+			var unit_def_id: String = str(unit.get("definition_id", ""))
+			var legacy_warlord_list: bool = unit_def_id.begins_with("40kdc:11e:adeptus-astartes:") or unit_def_id.begins_with("40kdc:11e:necrons:")
+			var generic_character_warlord: bool = not legacy_warlord_list and "CHARACTER" in str(unit.get("keywords", [])).to_upper() and not A.cannot_be_warlord(state, model)
+			if (generic_character_warlord or source in ["lieutenant-in-phobos-armour", "librarian", "librarian-in-phobos-armour", "chief-librarian-tigurius", "kayvaan-shrike", "cato-sicarius", "aethon-shaan", "captain-in-phobos-armour", "captain-in-gravis-armour", "tor-garadon", "darnath-lysander", "iron-father-feirros", "caanok-var", "ancient-in-terminator-armour", "captain-in-terminator-armour", "chaplain-in-terminator-armour", "librarian-in-terminator-armour", "apothecary", "ancient", "bladeguard-ancient", "judiciar", "captain", "chaplain", "chaplain-on-bike", "captain-on-bike", "sammael", "suboden-khan", "chaplain-with-jump-pack", "lieutenant", "apothecary-biologis", "captain-with-jump-pack", "death-company-captain", "death-company-captain-with-jump-pack", "astorath", "lemartes", "adrax-agatone", "kaius-konorius", "vulkan-hestan", "asmodai", "lazarus", "azrael", "belial", "ezekiel", "overlord", "overlord-with-translocation-shroud", "royal-warden", "skorpekh-lord", "lokhust-lord", "imotekh-the-stormlord", "orikan-the-diviner", "plasmancer", "technomancer", "psychomancer", "chronomancer", "illuminor-szeras", "roboute-guilliman", "lion-eljonson", "emperor-s-champion", "castellan", "marshal", "marneus-calgar", "captain-titus", "techmarine", "arjac-rockfist", "logan-grimnar", "ragnar-blackmane", "ulrik-the-slayer", "njal-stormcaller"] or "transhuman-strategist" in A.RULES.get(source, [])) and source != "murderfang" and (source != "cato-sicarius" or not LeaderCatalog.army_has_calgar(state, player)) and (required_warlord == -1 or model == required_warlord): result.append(choice("Warlord: model %d" % model, "warlord", model))
+			if (MarineLeaderLinks.TARGETS.has(source) or MarineLeaderLinks.CHAPTER_TARGETS.has(source) or source in ["overlord", "overlord-with-translocation-shroud", "royal-warden", "skorpekh-lord", "lokhust-lord", "imotekh-the-stormlord"] or LeaderCatalog.ATTACHMENTS.has(unit_def_id) or LeaderCatalog.ATTACHMENTS.has("40kdc:11e:necrons:" + source) or is_support_identity(state, unit) or source == CanoptekTombCrawlers.IDENTITY) and not unit.has("attachment_role"):
 					for target: int in state.squads:
 						if attachment_allowed(state, model, target): result.append(choice("Attach %s %d to %s" % [source, model, state.squads[target].name], "attach", model, target))
 		for squad: int in state.squads:
@@ -3978,7 +3981,10 @@ static func attachment_allowed(state: Dictionary, model: int, target: int) -> bo
 	if name == CanoptekTombCrawlers.IDENTITY: return CanoptekTombCrawlers.retinue_error(state, model, target).is_empty()
 	if name == NecronCryptothralls.IDENTITY: return NecronCryptothralls.retinue_error(state, model, target).is_empty()
 	var allowed: Array = MarineLeaderLinks.targets(name)
-	for target_def in LeaderCatalog.ATTACHMENTS.get("40kdc:11e:necrons:" + name, []):
+	var leader_def_id: String = str(source.get("definition_id", ""))
+	var catalog_targets_raw: Variant = LeaderCatalog.ATTACHMENTS.get(leader_def_id, LeaderCatalog.ATTACHMENTS.get("40kdc:11e:necrons:" + name, []))
+	var catalog_targets: Array = catalog_targets_raw if catalog_targets_raw is Array else []
+	for target_def: Variant in catalog_targets:
 		var target_slug := str(target_def).get_slice(":", 3)
 		if target_slug not in allowed: allowed.append(target_slug)
 	if allowed.is_empty() and name in ["overlord", "overlord-with-translocation-shroud", "royal-warden"]: allowed = ["necron-warriors", "immortals", "lychguard"] if name != "royal-warden" else ["necron-warriors", "immortals"]
@@ -4015,7 +4021,11 @@ static func _attachment_role_for_target(state: Dictionary, source: Dictionary, t
 		for support_target: String in Supports.CONDITIONAL_BODYGUARDS.get(source_identity, []):
 			if support_target not in support_targets: support_targets.append(support_target)
 	if target_identity in support_targets: return "support"
-	if target_identity in MarineLeaderLinks.targets(source_identity) or ("40kdc:11e:necrons:" + target_identity) in LeaderCatalog.ATTACHMENTS.get("40kdc:11e:necrons:" + source_identity, []): return "leader"
+	var target_def_id: String = str(state.units[target_models[0]].get("definition_id", ""))
+	var source_def_id: String = str(source.get("definition_id", ""))
+	var catalog_for_source_raw: Variant = LeaderCatalog.ATTACHMENTS.get(source_def_id, LeaderCatalog.ATTACHMENTS.get("40kdc:11e:necrons:" + source_identity, []))
+	var catalog_for_source: Array = catalog_for_source_raw if catalog_for_source_raw is Array else []
+	if target_identity in MarineLeaderLinks.targets(source_identity) or target_def_id in catalog_for_source or ("40kdc:11e:necrons:" + target_identity) in catalog_for_source: return "leader"
 	return "support" if is_support_identity(state, source) else "leader"
 
 static func _scout_gun_options(state: Dictionary, model: int) -> Array[String]:

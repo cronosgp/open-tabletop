@@ -444,16 +444,34 @@ static func from_setup(setup: Variant) -> Dictionary:
 	if not setup is Dictionary or setup.size() != 3 or setup.get("schema_version") != 1 or not setup.get("options") is Dictionary or not setup.get("armies") is Dictionary: return {"error": "Invalid public training setup."}
 	return initial_state(setup.options, setup.armies)
 
+static func _faction_for_definition(definition_id: String) -> String:
+	if definition_id.contains(":necrons:"): return "Necrons"
+	if definition_id.contains(":orks:"): return "Orks"
+	if definition_id.contains(":chaos-knights:"): return "Chaos Knights"
+	if definition_id.contains(":imperial-knights:"): return "Imperial Knights"
+	if definition_id.contains(":leagues-of-votann:"): return "Leagues of Votann"
+	if definition_id.contains(":drukhari:"): return "Drukhari"
+	return "Space Marines"
+
+static func _saved_equipment_lock_key(faction: String) -> String:
+	match faction:
+		"Necrons": return "necron_saved_equipment_locked"
+		"Orks": return "ork_saved_equipment_locked"
+		"Chaos Knights": return "chaos_knights_saved_equipment_locked"
+	return ""
+
 static func _current_reference_setup(selections: Dictionary, legacy_necron_reference: bool = false) -> bool:
 	if selections.size() != 2: return false
 	var has_necrons := false
 	for owner in [1, 2]:
 		var selection: Variant = selections.get(owner, selections.get(str(owner), {}))
-		if not selection is Dictionary or int(selection.get("schema_version", 0)) != 2: return false
-		var faction := str(selection.get("faction", ""))
+		if not selection is Dictionary: return false
+		var selection_dict: Dictionary = selection
+		if int(selection_dict.get("schema_version", 0)) != 2: return false
+		var faction: String = str(selection_dict.get("faction", ""))
 		if faction == "Necrons":
 			has_necrons = true
-		elif faction != "Space Marines":
+		elif not faction in ["Space Marines", "Orks", "Chaos Knights", "Imperial Knights", "Leagues of Votann", "Drukhari"]:
 			return false
 	if has_necrons and legacy_necron_reference: return false
 	return true
@@ -1281,13 +1299,41 @@ static func _current_loadouts(state: Dictionary, reports: Dictionary = {}) -> St
 			if not admitted.is_empty():
 				cache[owner_source_key] = admitted
 			else:
-				var faction := "Necrons" if str(unit.definition_id).contains(":necrons:") else "Space Marines"
+				var inferred_faction: String = _faction_for_definition(str(unit.get("definition_id", "")))
 				# The fixed scenario and legacy training rosters stay on their historical pack unless admission supplied a current profile.
-				cache[owner_source_key] = Training.Capabilities.resolve(faction, unit.definition_id, faction != "Necrons")
+				cache[owner_source_key] = Training.Capabilities.resolve(inferred_faction, unit.definition_id, inferred_faction == "Space Marines")
 			if not cache[owner_source_key].get("error", "").is_empty(): return cache[owner_source_key].error
 		var resolved: Dictionary = cache[owner_source_key]
 		if resolved.get("requires_current_abilities", false):
 			current_reference_digests[str(resolved.spec.faction)] = str(resolved.get("pack_hash", ""))
+		var definition_id: String = str(unit.get("definition_id", ""))
+		var unit_faction: String = _faction_for_definition(definition_id)
+		if unit_faction != "Space Marines" and unit_faction != "Necrons" and bool(resolved.get("uses_current_reference", false)):
+			var current_profile: Dictionary = Training.Capabilities.current_reference_profile(unit_faction, source)
+			if current_profile.is_empty():
+				return "Missing verified 11e local profile for %s (%s)." % [source, unit_faction]
+			var profile_ranged: Variant = current_profile.get("ranged", [])
+			unit.ranged_weapons = profile_ranged.duplicate(true) if profile_ranged is Array else []
+			var profile_melee: Variant = current_profile.get("melee", [])
+			unit.melee_weapons = profile_melee.duplicate(true) if profile_melee is Array else []
+			var profile_keywords: Variant = current_profile.get("keywords", [])
+			if profile_keywords is Array:
+				unit.keywords = profile_keywords.duplicate(true)
+			var profile_transport: Variant = current_profile.get("transport", {})
+			if profile_transport is Dictionary and not profile_transport.is_empty():
+				unit.transport_profile = profile_transport.duplicate(true)
+			var profile_core: Variant = current_profile.get("core_abilities", [])
+			if profile_core is Array:
+				unit.core_abilities = profile_core.duplicate(true)
+			if unit.has("saved_model_equipment") and SavedEquipment.supports(definition_id):
+				var saved_squad_id: int = int(unit.get("squad", -1))
+				var saved_squad_raw: Variant = state.squads.get(saved_squad_id, {})
+				var saved_model_count: int = int(saved_squad_raw.get("starting_strength", 0)) if saved_squad_raw is Dictionary else 0
+				SavedEquipment.prepare(unit, definition_id, unit.saved_model_equipment, saved_model_count, int(unit.get("saved_equipment_model_index", -1)))
+				var lock_key: String = _saved_equipment_lock_key(unit_faction)
+				if not lock_key.is_empty() and not bool(unit.get(lock_key, false)):
+					return "The saved %s weapon choice is missing from the matching local datasheet profile." % unit_faction
+			continue
 		if source == "canoptek-macrocytes":
 			unit.canoptek_macrocytes_loadout = str(unit.get("canoptek_macrocytes_loadout", CanoptekMacrocytes.GAUSS_SCALPEL))
 			var macrocyte_weapons := CanoptekMacrocytes.weapons(str(unit.canoptek_macrocytes_loadout))
@@ -1354,7 +1400,6 @@ static func _current_loadouts(state: Dictionary, reports: Dictionary = {}) -> St
 			elif source == "lokhust-lord" and not unit.has("lokhust_lord_wargear"):
 				unit.wargear = []
 				unit.lokhust_lord_wargear = "none"
-		var definition_id := str(unit.get("definition_id", ""))
 		if definition_id.begins_with("40kdc:11e:necrons:") and unit.has("saved_model_equipment") and SavedEquipment.supports(definition_id):
 			if not resolved.get("uses_current_reference", false) or str(resolved.get("pack_hash", "")) != CurrentNecronProfiles.digest():
 				return "Saved Necron model equipment requires the matching verified 11e local profile."

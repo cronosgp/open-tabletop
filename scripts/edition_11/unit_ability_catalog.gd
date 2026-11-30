@@ -295,7 +295,18 @@ const RULES := {
 	"blitza-bommer": ["deadly-demise-d3", "damaged-4", "waaagh", "boom-bomb"],
 	"burna-bommer": ["deadly-demise-d3", "damaged-4", "waaagh", "burna-bomb"],
 	"dakkajet": ["deadly-demise-d3", "damaged-4", "waaagh", "strafing-run"],
-	"wazbom-blastajet": ["deadly-demise-d3", "damaged-4", "waaagh", "go-fer-da-weak-spot"]}
+	"wazbom-blastajet": ["deadly-demise-d3", "damaged-4", "waaagh", "go-fer-da-weak-spot"],
+	"knight-despoiler": ["deadly-demise-d6", "super-heavy-walker", "harbingers-of-dread", "damaged-9", "fearsome-aura"],
+	"knight-tyrant": ["deadly-demise-d6+2", "super-heavy-walker", "harbingers-of-dread", "damaged-10", "infernal-aegis", "bastion-of-corruption"],
+	"knight-desecrator": ["deadly-demise-d6", "super-heavy-walker", "harbingers-of-dread", "damaged-9", "taskmaster", "obsessive-ruthlessness"],
+	"knight-rampager": ["deadly-demise-d6", "super-heavy-walker", "harbingers-of-dread", "damaged-9", "frenzied-rampage", "bloodlust"],
+	"knight-abominant": ["deadly-demise-d6", "super-heavy-walker", "harbingers-of-dread", "damaged-9", "warp-storms", "vortex-terrors"],
+	"knight-ruinator": ["deadly-demise-d6", "super-heavy-walker", "harbingers-of-dread", "damaged-9", "methodical-destruction", "intimidating-haze"],
+	"war-dog-executioner": ["deadly-demise-d3", "harbingers-of-dread", "damaged-5", "executioner"],
+	"war-dog-stalker": ["deadly-demise-d3", "harbingers-of-dread", "damaged-5", "scouts-6", "stalker"],
+	"war-dog-karnivore": ["deadly-demise-d3", "harbingers-of-dread", "damaged-5", "karnivore"],
+	"war-dog-brigand": ["deadly-demise-d3", "harbingers-of-dread", "damaged-5", "brigand"],
+	"war-dog-huntsman": ["deadly-demise-d3", "harbingers-of-dread", "damaged-5", "daemonic-hunger"]}
 
 static func identity(unit: Dictionary) -> String:
 	return str(unit.get("definition_id", "")).get_slice(":", 3)
