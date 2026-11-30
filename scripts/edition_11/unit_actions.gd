@@ -94,6 +94,7 @@ const NecronObelisk = preload("res://scripts/edition_11/necron_obelisk.gd")
 const Geomancer = preload("res://scripts/edition_11/geomancer.gd")
 const NekrosorAmmentar = preload("res://scripts/edition_11/nekrosor_ammentar.gd")
 const TrazynTheInfinite = preload("res://scripts/edition_11/trazyn_the_infinite.gd")
+const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
 
 static func key(state: Dictionary) -> String:
 	return "%d:%s" % [state.turn, state.phase]
@@ -4192,9 +4193,11 @@ static func rapid_ingress_squads(state: Dictionary, player: int) -> Array[int]:
 		var squad := int(squad_value)
 		if not state.get("squads", {}).has(squad) or int(state.squads[squad].get("owner", -1)) != player: continue
 		if AircraftRules.is_aircraft(state, squad): continue
-		if used.get("ingress:%d:%s" % [player, key(state)], false) or state.squads[squad].get("battle_shocked", false): continue
+		var ac_bypass := AdeptusCustodesRules.rapid_ingress_bypasses_limit(state, player, squad)
+		if (used.get("ingress:%d:%s" % [player, key(state)], false) and not ac_bypass) or state.squads[squad].get("battle_shocked", false): continue
 		if not ingress_round_allowed(state, squad): continue
-		if int(state.get("cp", {}).get(player, 0)) >= 1 or homers.has(squad): result.append(squad)
+		var cp_cost := AdeptusCustodesRules.rapid_ingress_cp_cost(state, player, squad, 1)
+		if int(state.get("cp", {}).get(player, 0)) >= cp_cost or homers.has(squad): result.append(squad)
 	result.sort()
 	return result
 
@@ -4202,6 +4205,7 @@ static func first_movement_phase_ingress_enhancement(state: Dictionary, squad: i
 	if int(state.get("round", 0)) != 1 or str(state.get("phase", "")) != "movement": return ""
 	if not state.get("squads", {}).has(squad) or int(state.squads[squad].get("owner", -1)) != player: return ""
 	if int(state.get("active", -1)) != player: return ""
+	if AdeptusCustodesRules.allows_first_turn_ingress(state, squad): return "lightning-descent"
 	var enhancement_id := StormlanceEnhancements.first_movement_ingress_enhancement(state, squad)
 	if enhancement_id.is_empty(): return ""
 	if enhancement_id == StormlanceEnhancements.CORPOREUM_RELIQUARY: return enhancement_id
@@ -6685,6 +6689,9 @@ static func apply(state: Dictionary, player: int, selected: Dictionary, point: V
 			if guilliman >= 0 and lion >= 0: return {"error": "Roboute Guilliman and Lion El’jonson both require the Warlord role; this roster cannot include both."}
 			if guilliman != -1 and a.get("warlords", {}).get(player, -1) != guilliman: return {"error": "Roboute Guilliman must be your Warlord."}
 			if lion != -1 and a.get("warlords", {}).get(player, -1) != lion: return {"error": "Lion El’jonson must be your Warlord."}
+			for unit: Dictionary in state.units.values():
+				if int(unit.get("owner", -1)) == player and A.identity(unit) == "trajann-valoris" and a.get("warlords", {}).get(player, -1) != int(state.units.find_key(unit)):
+					return {"error": "Trajann Valoris (SUPREME COMMANDER) must be your Warlord."}
 			var roster_error := RosterValidation.seal(state, player)
 			if not roster_error.is_empty(): return {"error": roster_error}
 			if not a.has("setup_players"): a.setup_players = []
@@ -7125,13 +7132,16 @@ static func apply(state: Dictionary, player: int, selected: Dictionary, point: V
 			if a.has("high_king_fenris"): a.high_king_fenris.erase(window.squad)
 			end_move(state, window.squad)
 			if state.active != player and not bool(window.get("miraculous_saviour", false)):
-				state.cp[player] -= 0 if window.homer else 1
-				a.used["ingress:%d:%s" % [player, key(state)]] = true
+				var ac_rapid_override := AdeptusCustodesRules.consume_rapid_ingress_override(state, player, int(window.squad))
+				state.cp[player] -= 0 if (window.homer or ac_rapid_override) else 1
+				if not ac_rapid_override:
+					a.used["ingress:%d:%s" % [player, key(state)]] = true
 				if state.has("stratagems"):
 					state.stratagems.uses.append({"player": player, "squad": window.squad, "stratagem": "rapid-ingress", "phase_key": key(state), "turn": state.turn})
 					var orbital_error := A.resolve_orbital_comms_array(state, player, int(window.squad), "rapid-ingress", roller)
 					if not orbital_error.is_empty(): return {"error": orbital_error}
 				if window.homer: a.homers.erase(window.squad)
+			AdeptusCustodesRules.record_ingress_setup(state, int(window.squad))
 			a.window = window.return_window
 			var arrived_squad := int(window.squad)
 			var drop_pod := TransportRules.is_drop_pod(state, arrived_squad)
@@ -7234,7 +7244,7 @@ static func start_round(state: Dictionary) -> void:
 		var model: int = state.unit_abilities.warlords[owner]
 		if state.unit_abilities.used.get("warlord-cp:%d" % owner, -1) == state.round: continue
 		state.unit_abilities.used["warlord-cp:%d" % owner] = state.round
-		if state.units[model].wounds > 0 and "transhuman-strategist" in A.RULES.get(A.identity(state.units[model]), []): state.cp[owner] += 1
+		if state.units[model].wounds > 0 and ("transhuman-strategist" in A.RULES.get(A.identity(state.units[model]), []) or "aquila-commander" in A.RULES.get(A.identity(state.units[model]), [])): state.cp[owner] += 1
 
 static func logic_available(state: Dictionary, owner: int) -> bool:
 	for model: int in models(state, owner, "engrammatic-logic"):

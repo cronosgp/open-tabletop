@@ -60,6 +60,9 @@ static func clear_path(state: Dictionary, model_id: int, destination: Vector2, m
 	if state.get("squads", {}).get(int(model.get("squad", -1)), {}).get("reiver_grapnel_launchers", false): through_models = true
 	if Terrain.take_to_skies_active(state, model_id): through_models = true
 	if Terrain.translocation_shroud_active(state, model_id): through_models = true
+	var ac_katah: Variant = state.get("adeptus_custodes", {}).get("active_katah", {}).get(int(model.get("squad", -1)), {})
+	if ac_katah is Dictionary and str(ac_katah.get("stance", "")) == "calistus" and int(ac_katah.get("turn", -1)) == int(state.get("turn", -2)) and str(state.get("phase", "")) == "movement" and move_type in ["normal", "advance", "fall_back"]:
+		through_models = true
 	var target_elevation := float(model.get("elevation", 0.0)) if destination_elevation < 0.0 else destination_elevation
 	var ignores_vertical := Terrain.ignores_vertical_movement(state, model_id)
 	if not destination.is_finite() or Terrain.movement_distance(model.position, float(model.get("elevation", 0.0)), destination, target_elevation, ignores_vertical) > maximum + EPSILON: return false

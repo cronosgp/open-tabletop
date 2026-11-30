@@ -562,6 +562,7 @@ static func movement_choice_error_after_command(state: Dictionary, player: int, 
 	if standard_move_type in ["ordered_retreat", "desperate_escape"] and UnitAbilities.black_rage_restricted(state, squad): return "Black Rage prevents this unit from Falling Back unless it is within 6 inches of a Blood Angels Character and within 12 inches of a Chaplain."
 	if standard_move_type == "ordered_retreat" and UnitAbilities.sammael_forces_desperate_escape(state, squad): return "Cut Off Their Escape forces this unit to use Desperate Escape while engaged with Sammael."
 	if standard_move_type == "ordered_retreat" and UnitAbilities.savage_frenzy_forces_desperate_escape(state, squad): return "Savage Frenzy forces this unit to use Desperate Escape while engaged with Wulfen."
+	if standard_move_type == "ordered_retreat" and UnitAbilities.forces_desperate_escape(state, squad): return "Corner the Quarry forces this unit to use Desperate Escape while engaged with a Knight-Centura."
 	if standard_move_type == "ordered_retreat" and state.squads[squad].battle_shocked and not NecronConvergence.battle_shocked_ordered_retreat_allowed(state, squad): return "Battle-shocked squads must use Desperate Escape to Fall Back."
 	return ""
 

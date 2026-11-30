@@ -7,7 +7,7 @@ const RandomStat = preload("res://scripts/edition_11/random_characteristic.gd")
 const Traits = preload("res://scripts/edition_11/weapon_traits.gd")
 const Prevention = preload("res://scripts/edition_11/wound_prevention.gd")
 const IMPLEMENTATION := "11e-identical-attacks-v11-anti-psyker"
-const SUPPORTED_KEYWORDS := ["lethal-hits", "rapid-fire", "sustained-hits", "torrent", "heavy", "twin-linked", "assault", "ignores-cover", "blast", "hazardous", "close-quarters", "hunter", "extra-attacks", "devastating-wounds", "precision", "cleave", "melta", "psychic", "lance", "anti-fly", "anti-monster", "anti-vehicle", "anti-infantry", "anti-character", "anti-psyker", "anti-titanic", "anti-non-monster-vehicle", "indirect-fire", "one-shot", "devastating-wounds-infantry", "devastating-wounds-monster-vehicle", "lethal-hits-non-monster-vehicle", "sustained-hits-monster-vehicle"]
+const SUPPORTED_KEYWORDS := ["lethal-hits", "rapid-fire", "sustained-hits", "torrent", "heavy", "twin-linked", "assault", "ignores-cover", "blast", "hazardous", "close-quarters", "hunter", "extra-attacks", "devastating-wounds", "precision", "cleave", "melta", "psychic", "lance", "anti-fly", "anti-monster", "anti-vehicle", "anti-infantry", "anti-character", "anti-psyker", "anti-titanic", "anti-non-monster-vehicle", "indirect-fire", "one-shot", "devastating-wounds-infantry", "devastating-wounds-monster-vehicle", "devastating-wounds-psyker", "lethal-hits-non-monster-vehicle", "lethal-hits-monster-vehicle", "sustained-hits-monster-vehicle", "sustained-hits-non-monster-vehicle"]
 const ANTI_KEYWORDS := ["anti-fly", "anti-monster", "anti-vehicle", "anti-infantry", "anti-character", "anti-psyker", "anti-titanic", "anti-non-monster-vehicle"]
 
 class Dice:
@@ -77,11 +77,11 @@ static func _validate(weapon: Dictionary, defender: Dictionary, context: Diction
 	var keywords: Dictionary = weapon.get("keywords", {})
 	for keyword: Variant in weapon.get("keywords", {}):
 		if keyword not in SUPPORTED_KEYWORDS: return "Unsupported weapon mechanic: " + str(keyword)
-		if keyword in ["cleave", "melta", "sustained-hits-monster-vehicle"] or keyword in ANTI_KEYWORDS:
+		if keyword in ["cleave", "melta", "sustained-hits-monster-vehicle", "sustained-hits-non-monster-vehicle"] or keyword in ANTI_KEYWORDS:
 			if not _positive_integer(weapon.keywords[keyword]): return "Keyword requires a positive integer: " + keyword
 		if keyword in ["rapid-fire", "sustained-hits"] and not RandomStat.spec(weapon.keywords[keyword]).error.is_empty():
 			return "Invalid %s characteristic." % ("Rapid Fire" if keyword == "rapid-fire" else "Sustained Hits")
-		if keyword not in ["rapid-fire", "sustained-hits", "blast", "hunter", "cleave", "melta", "sustained-hits-monster-vehicle"] and keyword not in ANTI_KEYWORDS and not weapon.keywords[keyword] is bool:
+		if keyword not in ["rapid-fire", "sustained-hits", "blast", "hunter", "cleave", "melta", "sustained-hits-monster-vehicle", "sustained-hits-non-monster-vehicle"] and keyword not in ANTI_KEYWORDS and not weapon.keywords[keyword] is bool:
 			return "Keyword flag requires a boolean: " + keyword
 	var hunter_error := Traits.hunter_error(weapon, context.get("target_keywords"))
 	if not hunter_error.is_empty(): return hunter_error

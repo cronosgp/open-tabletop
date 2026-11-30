@@ -34,6 +34,7 @@ const DrukhariEquipment = preload("res://scripts/edition_11/drukhari_saved_equip
 const EmperorsChildrenEquipment = preload("res://scripts/edition_11/emperors_children_saved_equipment.gd")
 const GenestealerCultsEquipment = preload("res://scripts/edition_11/genestealer_cults_saved_equipment.gd")
 const GreyKnightsEquipment = preload("res://scripts/edition_11/grey_knights_saved_equipment.gd")
+const AdeptusCustodesEquipment = preload("res://scripts/edition_11/adeptus_custodes_saved_equipment.gd")
 const INVICTOR := "40kdc:11e:adeptus-astartes:invictor-tactical-warsuit"
 const DREADNOUGHT := "40kdc:11e:adeptus-astartes:dreadnought"
 const VENERABLE_DREADNOUGHT := "40kdc:11e:adeptus-astartes:venerable-dreadnought-legends"
@@ -89,6 +90,7 @@ static func supports(definition: String) -> bool:
 	if EmperorsChildrenEquipment.supports(definition): return true
 	if GenestealerCultsEquipment.supports(definition): return true
 	if GreyKnightsEquipment.supports(definition): return true
+	if AdeptusCustodesEquipment.supports(definition): return true
 	if Deathwing.supports(definition): return true
 	if Terminators.supports(definition): return true
 	if Deathwatch.supports(definition): return true
@@ -123,6 +125,7 @@ static func is_model_scoped(definition: String) -> bool:
 	if EmperorsChildrenEquipment.supports(definition): return EmperorsChildrenEquipment.is_model_scoped(definition)
 	if GenestealerCultsEquipment.supports(definition): return GenestealerCultsEquipment.is_model_scoped(definition)
 	if GreyKnightsEquipment.supports(definition): return GreyKnightsEquipment.is_model_scoped(definition)
+	if AdeptusCustodesEquipment.supports(definition): return AdeptusCustodesEquipment.is_model_scoped(definition)
 	if Deathwing.supports(definition): return true
 	if Terminators.supports(definition): return true
 	if Deathwatch.supports(definition): return true
@@ -157,6 +160,7 @@ static func defaults(definition: String) -> Dictionary:
 	if EmperorsChildrenEquipment.supports(definition): return EmperorsChildrenEquipment.defaults(definition)
 	if GenestealerCultsEquipment.supports(definition): return GenestealerCultsEquipment.defaults(definition)
 	if GreyKnightsEquipment.supports(definition): return GreyKnightsEquipment.defaults(definition)
+	if AdeptusCustodesEquipment.supports(definition): return AdeptusCustodesEquipment.defaults(definition)
 	if Deathwing.supports(definition): return Deathwing.defaults(definition)
 	if Terminators.supports(definition): return Terminators.defaults(definition)
 	if Deathwatch.supports(definition): return Deathwatch.defaults(definition)
@@ -236,6 +240,7 @@ static func defaults_for_model(definition: String, models: int, model_index: int
 	if EmperorsChildrenEquipment.supports(definition): return EmperorsChildrenEquipment.defaults_for_model(definition, models, model_index)
 	if GenestealerCultsEquipment.supports(definition): return GenestealerCultsEquipment.defaults_for_model(definition, models, model_index)
 	if GreyKnightsEquipment.supports(definition): return GreyKnightsEquipment.defaults_for_model(definition, models, model_index)
+	if AdeptusCustodesEquipment.supports(definition): return AdeptusCustodesEquipment.defaults_for_model(definition, models, model_index)
 	if Indomitor.supports(definition): return Indomitor.defaults_for_model(definition, models, model_index)
 	if Crusader.supports(definition): return Crusader.defaults_for_model(definition, models, model_index)
 	if Decimus.supports(definition): return Decimus.defaults_for_model(definition, models, model_index)
@@ -254,6 +259,7 @@ static func valid(definition: String, equipment: Variant, models: int) -> bool:
 	if EmperorsChildrenEquipment.supports(definition): return EmperorsChildrenEquipment.valid(definition, equipment, models)
 	if GenestealerCultsEquipment.supports(definition): return GenestealerCultsEquipment.valid(definition, equipment, models)
 	if GreyKnightsEquipment.supports(definition): return GreyKnightsEquipment.valid(definition, equipment, models)
+	if AdeptusCustodesEquipment.supports(definition): return AdeptusCustodesEquipment.valid(definition, equipment, models)
 	if Deathwing.supports(definition): return Deathwing.valid(definition, equipment, models)
 	if Terminators.supports(definition): return Terminators.valid(definition, equipment, models)
 	if Deathwatch.supports(definition): return Deathwatch.valid(definition, equipment, models)
@@ -380,6 +386,7 @@ static func valid_for_model(definition: String, model_index: int, equipment: Var
 	if EmperorsChildrenEquipment.supports(definition): return EmperorsChildrenEquipment.valid_for_model(definition, equipment, models, model_index)
 	if GenestealerCultsEquipment.supports(definition): return GenestealerCultsEquipment.valid_for_model(definition, equipment, models, model_index)
 	if GreyKnightsEquipment.supports(definition): return GreyKnightsEquipment.valid_for_model(definition, equipment, models, model_index)
+	if AdeptusCustodesEquipment.supports(definition): return AdeptusCustodesEquipment.valid_for_model(definition, equipment, models, model_index)
 	if Indomitor.supports(definition): return Indomitor.valid_for_model(definition, equipment, models, model_index)
 	if Crusader.supports(definition): return Crusader.valid_for_model(definition, equipment, models, model_index)
 	if Decimus.supports(definition): return Decimus.valid_for_model(definition, equipment, models, model_index)
@@ -398,6 +405,7 @@ static func valid_saved_loadout(definition: String, loadout: Variant, models: in
 	if EmperorsChildrenEquipment.supports(definition): return EmperorsChildrenEquipment.valid_saved(definition, loadout, models)
 	if GenestealerCultsEquipment.supports(definition): return GenestealerCultsEquipment.valid_saved(definition, loadout, models)
 	if GreyKnightsEquipment.supports(definition): return GreyKnightsEquipment.valid_saved(definition, loadout, models)
+	if AdeptusCustodesEquipment.supports(definition): return AdeptusCustodesEquipment.valid_saved(definition, loadout, models)
 	if Deathwing.supports(definition): return Deathwing.valid_saved(definition, loadout, models)
 	if Terminators.supports(definition): return Terminators.valid_saved(definition, loadout, models)
 	if Deathwatch.supports(definition): return Deathwatch.valid_saved(definition, loadout, models)
@@ -462,6 +470,7 @@ static func visual_model_role(definition: String, models: int, model_index: int)
 	if EmperorsChildrenEquipment.supports(definition): return EmperorsChildrenEquipment.role(definition, models, model_index)
 	if GenestealerCultsEquipment.supports(definition): return GenestealerCultsEquipment.role(definition, models, model_index)
 	if GreyKnightsEquipment.supports(definition): return GreyKnightsEquipment.role(definition, models, model_index)
+	if AdeptusCustodesEquipment.supports(definition): return AdeptusCustodesEquipment.role(definition, models, model_index)
 	if Deathwing.supports(definition): return Deathwing.role(definition, models, model_index)
 	if Terminators.supports(definition): return Terminators.role(definition, models, model_index)
 	if Deathwatch.supports(definition): return Deathwatch.role(definition, models, model_index)
@@ -491,6 +500,7 @@ static func model_label(definition: String, models: int, model_index: int) -> St
 	if EmperorsChildrenEquipment.supports(definition): return EmperorsChildrenEquipment.model_label(definition, models, model_index)
 	if GenestealerCultsEquipment.supports(definition): return GenestealerCultsEquipment.model_label(definition, models, model_index)
 	if GreyKnightsEquipment.supports(definition): return GreyKnightsEquipment.model_label(definition, models, model_index)
+	if AdeptusCustodesEquipment.supports(definition): return AdeptusCustodesEquipment.model_label(definition, models, model_index)
 	if Deathwing.supports(definition): return ("Knight Master" if definition == Deathwing.KNIGHTS else "Sergeant") if model_index == 0 else "Model %d" % (model_index + 1)
 	if Terminators.supports(definition): return ("Pack Leader" if definition == Terminators.WOLVES else "Sergeant") if model_index == 0 else "Model %d" % (model_index + 1)
 	if definition == Deathwatch.VETERANS: return "Watch Sergeant" if model_index == 0 else "Deathwatch Veteran %d" % (model_index + 1)
@@ -523,6 +533,7 @@ static func controls_for_model(definition: String, model_index: int, models: int
 	if EmperorsChildrenEquipment.supports(definition): return EmperorsChildrenEquipment.controls_for_model(definition, models, model_index)
 	if GenestealerCultsEquipment.supports(definition): return GenestealerCultsEquipment.controls_for_model(definition, models, model_index)
 	if GreyKnightsEquipment.supports(definition): return GreyKnightsEquipment.controls_for_model(definition, models, model_index)
+	if AdeptusCustodesEquipment.supports(definition): return AdeptusCustodesEquipment.controls_for_model(definition, models, model_index)
 	if Deathwing.supports(definition): return Deathwing.controls_for_model(definition, models, model_index)
 	if Terminators.supports(definition): return Terminators.controls_for_model(definition, models, model_index)
 	if Deathwatch.supports(definition): return Deathwatch.controls_for_model(definition, models, model_index)
@@ -555,6 +566,7 @@ static func controls(definition: String) -> Array[Dictionary]:
 	if EmperorsChildrenEquipment.supports(definition): return EmperorsChildrenEquipment.controls(definition)
 	if GenestealerCultsEquipment.supports(definition): return GenestealerCultsEquipment.controls(definition)
 	if GreyKnightsEquipment.supports(definition): return GreyKnightsEquipment.controls(definition)
+	if AdeptusCustodesEquipment.supports(definition): return AdeptusCustodesEquipment.controls(definition)
 	if Deathwing.supports(definition): return Deathwing.controls(definition)
 	if Terminators.supports(definition): return Terminators.controls(definition)
 	if Deathwatch.supports(definition): return Deathwatch.controls(definition)
@@ -770,6 +782,9 @@ static func prepare(unit: Dictionary, definition: String, equipment: Dictionary,
 		return
 	if GreyKnightsEquipment.supports(definition):
 		GreyKnightsEquipment.prepare(unit, definition, equipment, models, model_index)
+		return
+	if AdeptusCustodesEquipment.supports(definition):
+		AdeptusCustodesEquipment.prepare(unit, definition, equipment, models, model_index)
 		return
 	if Deathwing.supports(definition):
 		Deathwing.prepare(unit, definition, equipment, models, model_index)
@@ -1217,6 +1232,7 @@ static func points_for_loadout(definition: String, loadout: Variant, models: int
 	if EmperorsChildrenEquipment.supports(definition): return EmperorsChildrenEquipment.points(definition, loadout, models)
 	if GenestealerCultsEquipment.supports(definition): return GenestealerCultsEquipment.points(definition, loadout, models)
 	if GreyKnightsEquipment.supports(definition): return GreyKnightsEquipment.points(definition, loadout, models)
+	if AdeptusCustodesEquipment.supports(definition): return AdeptusCustodesEquipment.points(definition, loadout, models)
 	if Deathwing.supports(definition): return Deathwing.points(definition, loadout, models)
 	if Terminators.supports(definition): return Terminators.points(definition, loadout, models)
 	if Deathwatch.supports(definition): return Deathwatch.points(definition, loadout, models)
@@ -1259,6 +1275,7 @@ static func summary(definition: String, equipment: Dictionary, models: int = 0, 
 	if EmperorsChildrenEquipment.supports(definition) and model_index >= 0: descriptors = EmperorsChildrenEquipment.controls_for_model(definition, models, model_index)
 	if GenestealerCultsEquipment.supports(definition) and model_index >= 0: descriptors = GenestealerCultsEquipment.controls_for_model(definition, models, model_index)
 	if GreyKnightsEquipment.supports(definition) and model_index >= 0: descriptors = GreyKnightsEquipment.controls_for_model(definition, models, model_index)
+	if AdeptusCustodesEquipment.supports(definition) and model_index >= 0: descriptors = AdeptusCustodesEquipment.controls_for_model(definition, models, model_index)
 	if VanguardVeterans.supports(definition) and model_index >= 0: descriptors = VanguardVeterans.controls_for_model(definition, models, model_index)
 	if Indomitor.supports(definition) and model_index >= 0: descriptors = Indomitor.controls_for_model(definition, models, model_index)
 	if Decimus.supports(definition) and model_index >= 0: descriptors = Decimus.controls_for_model(definition, models, model_index)

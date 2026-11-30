@@ -21,6 +21,8 @@ const CurrentGenestealerCults = preload("res://scripts/edition_11/current_refere
 const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
 const CurrentGreyKnights = preload("res://scripts/edition_11/current_reference_grey_knights_profiles.gd")
 const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd")
+const CurrentAdeptusCustodes = preload("res://scripts/edition_11/current_reference_adeptus_custodes_profiles.gd")
+const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
 const CanoptekMacrocytes = preload("res://scripts/edition_11/canoptek_macrocytes.gd")
 const CanoptekSpyders = preload("res://scripts/edition_11/canoptek_spyders.gd")
 const CanoptekTombCrawlers = preload("res://scripts/edition_11/canoptek_tomb_crawlers.gd")
@@ -493,7 +495,34 @@ const SPECS := {
 	"brotherhood-librarian": {"faction": "Grey Knights", "folder": "grey-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001361", "source_name": "Brotherhood Librarian", "source_scope": "Grey Knights App v1.1", "construction_model_sizes": [1]},
 	"brotherhood-chaplain": {"faction": "Grey Knights", "folder": "grey-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001362", "source_name": "Brotherhood Chaplain", "source_scope": "Grey Knights App v1.1", "construction_model_sizes": [1]},
 	"grey-knights-stormhawk-interceptor": {"faction": "Grey Knights", "folder": "grey-knights", "models": 1, "template": 1, "aliases": ["stormhawk-interceptor"], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001363", "source_name": "Stormhawk Interceptor", "source_scope": "Grey Knights App v1.1", "construction_model_sizes": [1]},
-	"grey-knights-stormtalon-gunship": {"faction": "Grey Knights", "folder": "grey-knights", "models": 1, "template": 1, "aliases": ["stormtalon-gunship"], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001364", "source_name": "Stormtalon Gunship", "source_scope": "Grey Knights App v1.1", "construction_model_sizes": [1]}}
+	"grey-knights-stormtalon-gunship": {"faction": "Grey Knights", "folder": "grey-knights", "models": 1, "template": 1, "aliases": ["stormtalon-gunship"], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001364", "source_name": "Stormtalon Gunship", "source_scope": "Grey Knights App v1.1", "construction_model_sizes": [1]},
+	"trajann-valoris": {"faction": "Adeptus Custodes", "folder": "adeptus-custodes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001446", "source_name": "Trajann Valoris", "source_scope": "Adeptus Custodes App", "construction_model_sizes": [1], "max_supported_copies": 1},
+	"shield-captain": {"faction": "Adeptus Custodes", "folder": "adeptus-custodes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001447", "source_name": "Shield-Captain", "source_scope": "Adeptus Custodes App", "construction_model_sizes": [1]},
+	"shield-captain-in-allarus-terminator-armour": {"faction": "Adeptus Custodes", "folder": "adeptus-custodes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001448", "source_name": "Shield-Captain in Allarus Terminator Armour", "source_scope": "Adeptus Custodes App", "construction_model_sizes": [1]},
+	"shield-captain-on-dawneagle-jetbike": {"faction": "Adeptus Custodes", "folder": "adeptus-custodes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001449", "source_name": "Shield-Captain on Dawneagle Jetbike", "source_scope": "Adeptus Custodes App", "construction_model_sizes": [1]},
+	"custodian-wardens": {"faction": "Adeptus Custodes", "folder": "adeptus-custodes", "models": 2, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001450", "source_name": "Custodian Wardens", "source_scope": "Adeptus Custodes App", "construction_model_sizes": [2, 3]},
+	"allarus-custodians": {"faction": "Adeptus Custodes", "folder": "adeptus-custodes", "models": 2, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001453", "source_name": "Allarus Custodians", "source_scope": "Adeptus Custodes App", "construction_model_sizes": [2, 3]},
+	"vertus-praetors": {"faction": "Adeptus Custodes", "folder": "adeptus-custodes", "models": 2, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001454", "source_name": "Vertus Praetors", "source_scope": "Adeptus Custodes App", "construction_model_sizes": [2, 3]},
+	"contemptor-achillus-dreadnought": {"faction": "Adeptus Custodes", "folder": "adeptus-custodes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001458", "source_name": "Contemptor-Achillus Dreadnought", "source_scope": "Adeptus Custodes App", "construction_model_sizes": [1]},
+	"caladius-grav-tank": {"faction": "Adeptus Custodes", "folder": "adeptus-custodes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001460", "source_name": "Caladius Grav-Tank", "source_scope": "Adeptus Custodes App", "construction_model_sizes": [1]},
+	"coronus-grav-carrier": {"faction": "Adeptus Custodes", "folder": "adeptus-custodes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001461", "source_name": "Coronus Grav-Carrier", "source_scope": "Adeptus Custodes App", "construction_model_sizes": [1]},
+	"telemon-heavy-dreadnought": {"faction": "Adeptus Custodes", "folder": "adeptus-custodes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001479", "source_name": "Telemon Heavy Dreadnought", "source_scope": "Adeptus Custodes App", "construction_model_sizes": [1]},
+	"contemptor-galatus-dreadnought": {"faction": "Adeptus Custodes", "folder": "adeptus-custodes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001557", "source_name": "Contemptor-Galatus Dreadnought", "source_scope": "Adeptus Custodes App", "construction_model_sizes": [1]},
+	"pallas-grav-attack": {"faction": "Adeptus Custodes", "folder": "adeptus-custodes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000001562", "source_name": "Pallas Grav-Attack", "source_scope": "Adeptus Custodes App", "construction_model_sizes": [1]},
+	"blade-champion": {"faction": "Adeptus Custodes", "folder": "adeptus-custodes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000002518", "source_name": "Blade Champion", "source_scope": "Adeptus Custodes App", "construction_model_sizes": [1]},
+	"knight-centura": {"faction": "Adeptus Custodes", "folder": "adeptus-custodes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000002520", "source_name": "Knight-Centura", "source_scope": "Adeptus Custodes App", "construction_model_sizes": [1]},
+	"anathema-psykana-rhino": {"faction": "Adeptus Custodes", "folder": "adeptus-custodes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000002524", "source_name": "Anathema Psykana Rhino", "source_scope": "Adeptus Custodes App", "construction_model_sizes": [1]},
+	"custodian-guard-sodality": {"faction": "Adeptus Custodes", "folder": "adeptus-custodes", "models": 3, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004251", "source_name": "Custodian Guard Sodality", "source_scope": "Adeptus Custodes App", "construction_model_sizes": [3]},
+	"prosecutor-squad": {"faction": "Adeptus Custodes", "folder": "adeptus-custodes", "models": 4, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004252", "source_name": "Prosecutor Squad", "source_scope": "Adeptus Custodes App", "construction_model_sizes": [4, 5, 9, 10]},
+	"venatari-with-verutum-lances": {"faction": "Adeptus Custodes", "folder": "adeptus-custodes", "models": 3, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004253", "source_name": "Venatari with Verutum Lances", "source_scope": "Adeptus Custodes App", "construction_model_sizes": [3]},
+	"aquilon-terminators-with-solarite-power-gauntlets": {"faction": "Adeptus Custodes", "folder": "adeptus-custodes", "models": 3, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004254", "source_name": "Aquilon Terminators with Solarite Power Gauntlets", "source_scope": "Adeptus Custodes App", "construction_model_sizes": [3]},
+	"sentinel-guard-sodality": {"faction": "Adeptus Custodes", "folder": "adeptus-custodes", "models": 3, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004255", "source_name": "Sentinel Guard Sodality", "source_scope": "Adeptus Custodes App", "construction_model_sizes": [3]},
+	"witchseeker-squad": {"faction": "Adeptus Custodes", "folder": "adeptus-custodes", "models": 4, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004256", "source_name": "Witchseeker Squad", "source_scope": "Adeptus Custodes App", "construction_model_sizes": [4, 5, 9, 10]},
+	"gyrfalcon-jetbike-sodality": {"faction": "Adeptus Custodes", "folder": "adeptus-custodes", "models": 2, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004257", "source_name": "Gyrfalcon Jetbike Sodality", "source_scope": "Adeptus Custodes App", "construction_model_sizes": [2]},
+	"vigilator-squad": {"faction": "Adeptus Custodes", "folder": "adeptus-custodes", "models": 4, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004258", "source_name": "Vigilator Squad", "source_scope": "Adeptus Custodes App", "construction_model_sizes": [4, 5, 9, 10]},
+	"aquilon-terminators-with-solarite-power-talons": {"faction": "Adeptus Custodes", "folder": "adeptus-custodes", "models": 3, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004259", "source_name": "Aquilon Terminators with Solarite Power Talons", "source_scope": "Adeptus Custodes App", "construction_model_sizes": [3]},
+	"caladius-annihilator-grav-tank": {"faction": "Adeptus Custodes", "folder": "adeptus-custodes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004261", "source_name": "Caladius Annihilator Grav-Tank", "source_scope": "Adeptus Custodes App", "construction_model_sizes": [1]},
+	"venatari-with-kinetic-destroyers": {"faction": "Adeptus Custodes", "folder": "adeptus-custodes", "models": 3, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004262", "source_name": "Venatari with Kinetic Destroyers", "source_scope": "Adeptus Custodes App", "construction_model_sizes": [3]}}
 
 static func weapon(unit: Dictionary, choice: Array) -> Dictionary:
 	for item: Dictionary in unit.get("source_weapon_definitions", []):
@@ -526,6 +555,7 @@ static func current_reference_profile(faction: String, source: String) -> Dictio
 	if faction == "Emperor's Children": return CurrentEmperorsChildren.profile(source)
 	if faction == "Genestealer Cults": return CurrentGenestealerCults.profile(source)
 	if faction == "Grey Knights": return CurrentGreyKnights.profile(source)
+	if faction == "Adeptus Custodes": return CurrentAdeptusCustodes.profile(source)
 	return {}
 
 static func current_reference_digest(faction: String) -> String:
@@ -539,6 +569,7 @@ static func current_reference_digest(faction: String) -> String:
 	if faction == "Emperor's Children": return CurrentEmperorsChildren.digest()
 	if faction == "Genestealer Cults": return CurrentGenestealerCults.digest()
 	if faction == "Grey Knights": return CurrentGreyKnights.digest()
+	if faction == "Adeptus Custodes": return CurrentAdeptusCustodes.digest()
 	return ""
 
 static func standard_unit_copy_limit(category: String, keywords: Array) -> int:
@@ -555,7 +586,7 @@ static func local_copy_limit(profile: Dictionary, spec: Dictionary) -> int:
 
 static func current_catalog_choice(unit: Dictionary) -> Dictionary:
 	var faction := str(unit.get("faction", ""))
-	if unit.get("edition", "") != "11e" or faction not in ["Space Marines", "Necrons", "Orks", "Chaos Knights", "Imperial Knights", "Leagues of Votann", "Drukhari", "Emperor's Children", "Genestealer Cults", "Grey Knights"]: return {}
+	if unit.get("edition", "") != "11e" or faction not in ["Space Marines", "Necrons", "Orks", "Chaos Knights", "Imperial Knights", "Leagues of Votann", "Drukhari", "Emperor's Children", "Genestealer Cults", "Grey Knights", "Adeptus Custodes"]: return {}
 	var identity := canonical_id(faction, str(unit.get("id", "")))
 	var source := identity.get_slice(":", 3)
 	if identity != "40kdc:11e:%s:%s" % [str(SPECS.get(source, {}).get("folder", "")), source]: return {}
@@ -1015,6 +1046,9 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 				elif GreyKnightsRules.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Grey Knights":
 					enh_eligible = GreyKnightsRules.enhancement_allowed_for_unit(enhancement_id, identity, resolved.unit.get("keywords", []))
 					enh_cost = int(GreyKnightsRules.ENHANCEMENTS[enhancement_id].cost)
+				elif AdeptusCustodesRules.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Adeptus Custodes":
+					enh_eligible = AdeptusCustodesRules.enhancement_allowed_for_unit(enhancement_id, identity, resolved.unit.get("keywords", []))
+					enh_cost = int(AdeptusCustodesRules.ENHANCEMENTS[enhancement_id].cost)
 				elif StormlanceEnhancements.valid_for(identity, enhancement_id, str(StormlanceEnhancements.RECORDS.get(enhancement_id, {}).get("detachment", ""))):
 					enh_eligible = true
 					enh_cost = int(StormlanceEnhancements.RECORDS[enhancement_id].cost)
@@ -1103,7 +1137,7 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 				var model_wargear_cost := 0
 				if copy_variant.has("saved_model_equipment"):
 					model_wargear_cost += SavedEquipment.points_for_loadout(identity, copy_variant.saved_model_equipment, int(entry.models))
-				elif (identity.begins_with("40kdc:11e:drukhari:") or identity.begins_with("40kdc:11e:emperors-children:") or identity.begins_with("40kdc:11e:genestealer-cults:") or identity.begins_with("40kdc:11e:grey-knights:")) and SavedEquipment.supports(identity):
+				elif (identity.begins_with("40kdc:11e:drukhari:") or identity.begins_with("40kdc:11e:emperors-children:") or identity.begins_with("40kdc:11e:genestealer-cults:") or identity.begins_with("40kdc:11e:grey-knights:") or identity.begins_with("40kdc:11e:adeptus-custodes:")) and SavedEquipment.supports(identity):
 					var default_loadout: Variant = SavedEquipment.defaults(identity)
 					if SavedEquipment.is_model_scoped(identity):
 						var model_loadouts: Array = []

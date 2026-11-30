@@ -7,6 +7,7 @@ const Links = preload("res://scripts/edition_11/marine_leader_links.gd")
 const NecronProfiles = preload("res://scripts/edition_11/current_reference_necron_profiles.gd")
 const OrkProfiles = preload("res://scripts/edition_11/current_reference_orks_profiles.gd")
 const GscProfiles = preload("res://scripts/edition_11/current_reference_genestealer_cults_profiles.gd")
+const AcProfiles = preload("res://scripts/edition_11/current_reference_adeptus_custodes_profiles.gd")
 
 ## The six Cryptek Support identities, seven Ork Support identities, and four GSC Support
 ## identities are recorded in Supports.BODYGUARDS next to Space Marine Support identities.
@@ -33,6 +34,12 @@ const GSC_SUPPORT_DATASHEET_IDS := {
 	"000000513": "hybrid-metamorphs",
 	"000000514": "aberrants",
 	"000003716": "acolyte-hybrids-with-hand-flamers",
+}
+const AC_SUPPORT_SOURCES := ["knight-centura"]
+const AC_SUPPORT_DATASHEET_IDS := {
+	"000004252": "prosecutor-squad",
+	"000004256": "witchseeker-squad",
+	"000004258": "vigilator-squad",
 }
 
 var failures := 0
@@ -103,6 +110,9 @@ func ork_roster_entry(identity: String, copies: int = 1) -> Dictionary:
 func gsc_roster_entry(identity: String, copies: int = 1) -> Dictionary:
 	return {"definition_id": "40kdc:11e:genestealer-cults:" + identity, "copies": copies}
 
+func ac_roster_entry(identity: String, copies: int = 1) -> Dictionary:
+	return {"definition_id": "40kdc:11e:adeptus-custodes:" + identity, "copies": copies}
+
 func support_roster_entry(identity: String, source_hint: String = "", copies: int = 1) -> Dictionary:
 	var owner_source := source_hint if not source_hint.is_empty() else identity
 	if owner_source in NECRON_SUPPORT_SOURCES:
@@ -111,6 +121,8 @@ func support_roster_entry(identity: String, source_hint: String = "", copies: in
 		return ork_roster_entry(identity, copies)
 	if owner_source in GSC_SUPPORT_SOURCES:
 		return gsc_roster_entry(identity, copies)
+	if owner_source in AC_SUPPORT_SOURCES:
+		return ac_roster_entry(identity, copies)
 	return roster_entry(identity, copies)
 
 func _initialize() -> void:
@@ -179,6 +191,14 @@ func _initialize() -> void:
 				bodyguard_slugs.append(GSC_SUPPORT_DATASHEET_IDS.get(datasheet_id, ""))
 			check(sorted(bodyguard_slugs) == sorted(Supports.BODYGUARDS[source]), "%s Genestealer Cults Support bodyguard slugs match its source-listed targets" % source)
 			continue
+		if source in AC_SUPPORT_SOURCES:
+			var profile: Dictionary = AcProfiles.profile(source)
+			check(bool(profile.get("source_is_support", false)) and profile.get("supported_rule_ids", []).has("support"), "%s is exposed as Support in its Adeptus Custodes profile" % source)
+			var bodyguard_slugs: Array[String] = []
+			for datasheet_id: String in profile.get("source_bodyguard_datasheet_ids", []):
+				bodyguard_slugs.append(AC_SUPPORT_DATASHEET_IDS.get(datasheet_id, ""))
+			check(sorted(bodyguard_slugs) == sorted(Supports.BODYGUARDS[source]), "%s Adeptus Custodes Support bodyguard slugs match its source-listed targets" % source)
+			continue
 		var missing_support_targets: Array[String] = []
 		for target: String in Supports.BODYGUARDS[source]:
 			if target not in Links.targets(source): missing_support_targets.append(target)
@@ -189,6 +209,7 @@ func _initialize() -> void:
 	var necron_support_assignment_checks := 0
 	var ork_support_assignment_checks := 0
 	var gsc_support_assignment_checks := 0
+	var ac_support_assignment_checks := 0
 	for source_variant: Variant in Supports.BODYGUARDS:
 		var source := str(source_variant)
 		for target: String in Supports.BODYGUARDS[source]:
@@ -202,13 +223,16 @@ func _initialize() -> void:
 			elif source in GSC_SUPPORT_SOURCES:
 				entries = [gsc_roster_entry(source), gsc_roster_entry(target)]
 				gsc_support_assignment_checks += 1
+			elif source in AC_SUPPORT_SOURCES:
+				entries = [ac_roster_entry(source), ac_roster_entry(target)]
+				ac_support_assignment_checks += 1
 			else:
 				entries = [roster_entry(source), roster_entry(target)]
 				support_assignment_checks += 1
 			check(Supports.matching_error(entries).is_empty(), "%s can fill a Support slot using its source-listed %s bodyguard" % [source, target])
 	var cato_support_entries: Array = [roster_entry("cato-sicarius"), roster_entry("marneus-calgar"), roster_entry("victrix-honour-guard")]
 	check(Supports.matching_error(cato_support_entries).is_empty(), "Calgar enables Cato's conditional Support assignment to the source-listed Victrix Honour Guard")
-	check(support_assignment_checks == 96 and necron_support_assignment_checks == 14 and ork_support_assignment_checks == 26 and gsc_support_assignment_checks == 17, "The local matcher exercises all 96 Space Marine, 14 Necron, 26 Ork, and 17 Genestealer Cults static Support/bodyguard pairs (got %d, %d, %d, and %d)" % [support_assignment_checks, necron_support_assignment_checks, ork_support_assignment_checks, gsc_support_assignment_checks])
+	check(support_assignment_checks == 96 and necron_support_assignment_checks == 14 and ork_support_assignment_checks == 26 and gsc_support_assignment_checks == 17 and ac_support_assignment_checks == 3, "The local matcher exercises all 96 Space Marine, 14 Necron, 26 Ork, 17 Genestealer Cults, and 3 Adeptus Custodes static Support/bodyguard pairs (got %d, %d, %d, %d, and %d)" % [support_assignment_checks, necron_support_assignment_checks, ork_support_assignment_checks, gsc_support_assignment_checks, ac_support_assignment_checks])
 	var support_identities: Array[String] = []
 	for source_variant: Variant in Supports.BODYGUARDS: support_identities.append(str(source_variant))
 	support_identities.append("cato-sicarius")

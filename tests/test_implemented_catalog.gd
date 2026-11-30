@@ -9,6 +9,7 @@ const DrukhariProfiles = preload("res://scripts/edition_11/current_reference_dru
 const EmperorsChildrenProfiles = preload("res://scripts/edition_11/current_reference_emperors_children_profiles.gd")
 const GenestealerCultsProfiles = preload("res://scripts/edition_11/current_reference_genestealer_cults_profiles.gd")
 const GreyKnightsProfiles = preload("res://scripts/edition_11/current_reference_grey_knights_profiles.gd")
+const AdeptusCustodesProfiles = preload("res://scripts/edition_11/current_reference_adeptus_custodes_profiles.gd")
 var failures := 0
 func check(ok: bool, message: String) -> void:
 	if not ok:
@@ -22,7 +23,7 @@ func run() -> void:
 	Roster.write_json(source.cache_directory.path_join("11e.json"), {"canary": "External API cache must not be loaded or rewritten"})
 	var cache_before := FileAccess.get_file_as_string(source.cache_directory.path_join("11e.json"))
 	check(source.select_edition("11e").is_empty() and not source.catalog.units.is_empty(), "Local catalog loads without an API/cache")
-	check(source.catalog.units.size() == 430 and source.excluded.size() == 3, "The 85 shared-book and 76 Chapter profiles, twenty-four locally checked Legends profiles, all fifty-one locally checked Necron sheets, all fifty-four locally checked Orks sheets, all eleven locally checked Chaos Knights sheets, all twelve locally checked Imperial Knights muster sheets, all twenty-two locally checked Leagues of Votann sheets, all twenty-three locally checked Drukhari sheets, all twenty-three locally checked Emperor's Children sheets, all twenty-four locally checked Genestealer Cults sheets, and all twenty-five locally checked Grey Knights sheets publish; only Convergence of Dominion 1-model, conflicting Decimus 5-model sizes, and Sir Hekhtur companion stay excluded (got %d selectable, %d excluded: %s)" % [source.catalog.units.size(), source.excluded.size(), str(source.excluded)])
+	check(source.catalog.units.size() == 457 and source.excluded.size() == 3, "The 85 shared-book and 76 Chapter profiles, twenty-four locally checked Legends profiles, all fifty-one locally checked Necron sheets, all fifty-four locally checked Orks sheets, all eleven locally checked Chaos Knights sheets, all twelve locally checked Imperial Knights muster sheets, all twenty-two locally checked Leagues of Votann sheets, all twenty-three locally checked Drukhari sheets, all twenty-three locally checked Emperor's Children sheets, all twenty-four locally checked Genestealer Cults sheets, all twenty-five locally checked Grey Knights sheets, and all twenty-seven locally checked Adeptus Custodes sheets publish; only Convergence of Dominion 1-model, conflicting Decimus 5-model sizes, and Sir Hekhtur companion stay excluded (got %d selectable, %d excluded: %s)" % [source.catalog.units.size(), source.excluded.size(), str(source.excluded)])
 	check(source.excluded.has("sir-hekhtur") and ImperialKnightsProfiles.profile("sir-hekhtur").source_datasheet_id == "000002770", "Sir Hekhtur remains excluded from standalone muster catalog as Canis Rex companion")
 	for ik_slug: String in ImperialKnightsProfiles.SOURCE_SHEETS:
 		check(not source.excluded.has(ik_slug), "Imperial Knights datasheet %s is admitted into the consolidated 11e catalog" % ik_slug)
@@ -36,6 +37,10 @@ func run() -> void:
 		check(not source.excluded.has(gsc_slug), "Genestealer Cults datasheet %s is admitted into the consolidated 11e catalog" % gsc_slug)
 	for gk_slug: String in GreyKnightsProfiles.SOURCE_SHEETS:
 		check(not source.excluded.has(gk_slug), "Grey Knights datasheet %s is admitted into the consolidated 11e catalog" % gk_slug)
+	for ac_slug: String in AdeptusCustodesProfiles.SOURCE_SHEETS:
+		check(not source.excluded.has(ac_slug), "Adeptus Custodes datasheet %s is admitted into the consolidated 11e catalog" % ac_slug)
+	for excluded_ac: String in ["aleya", "valerian", "custodian-guard-sodality-with-adrasite-spears", "sagittarum-custodians-sodality", "custodian-guard-sodality-with-pyrithite-spears"]:
+		check(not AdeptusCustodesProfiles.SOURCE_SHEETS.has(excluded_ac) and not source.excluded.has(excluded_ac), "Adeptus Custodes Warhammer Legends sheet %s remains excluded from 000000024" % excluded_ac)
 	check(not GreyKnightsProfiles.SOURCE_SHEETS.has("kaldor-draigo") and not GreyKnightsProfiles.SOURCE_SHEETS.has("brother-captain-stern"), "Grey Knights Warhammer Legends characters remain excluded from 000000013")
 	check(EmperorsChildrenProfiles.profile("noise-marines").source_datasheet_id == "000004088", "Emperor's Children Noise Marines resolves exclusively to 000004088 and excludes CSM 000004099")
 	check(not DrukhariProfiles.SOURCE_SHEETS.has("urien-rakarth") and not source.excluded.has("urien-rakarth"), "Uncosted Warhammer Legends Urien Rakarth stays outside selectable 000000031 Drukhari profiles")

@@ -33,6 +33,8 @@ static func detection_range(state: Dictionary, model: int, grounded: bool) -> fl
 	if current_detachment_state and "stormlance" in detachment_state.get("modes", []) and detachment_state.get("spotted", {}).has(int(state.units[model].squad)): result += 3.0
 	var skyborne: Dictionary = detachment_state.get("skyborne_surveillance", {}).get(int(state.units[model].squad), {})
 	if current_detachment_state and "darkflight-pursuit" in detachment_state.get("modes", []) and skyborne.get("phase_key", "") == "%d:%s" % [int(state.turn), str(state.phase)] and int(skyborne.get("owner", -1)) != int(state.units[model].owner): result += 3.0
+	var ac_det: Variant = state.get("adeptus_custodes", {}).get("detected_targets", {}).get(int(state.units[model].squad), {})
+	if ac_det is Dictionary and not ac_det.is_empty() and int(ac_det.get("turn", -1)) == int(state.get("turn", -2)) and str(ac_det.get("phase", "")) == str(state.get("phase", "")): result += 3.0
 	return result
 
 static func stealth(state: Dictionary, squad: int) -> bool:

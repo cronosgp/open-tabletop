@@ -14,6 +14,7 @@ const UnitAbilities = preload("res://scripts/edition_11/unit_abilities.gd")
 const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
 const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
 const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd")
+const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
 const GRANTS := {
 	"chaplain-grimaldus": [{"target": 5, "against": "any"}],
 	"death-company-dreadnought": [{"target": 6, "against": "any"}],
@@ -109,6 +110,8 @@ static func rules(state: Dictionary, model: int) -> Variant:
  for rule: Dictionary in GenestealerCultsRules.feels_no_pain_for_unit(state, state.units[model]):
   if rule not in result: result.append(rule)
  for rule: Dictionary in GreyKnightsRules.feels_no_pain_for_unit(state, state.units[model]):
+  if rule not in result: result.append(rule)
+ for rule: Dictionary in AdeptusCustodesRules.feels_no_pain_for_unit(state, state.units[model]):
   if rule not in result: result.append(rule)
  for rule: Dictionary in NecronCryptothralls.bound_creation_grants(state, model):
   if rule not in result: result.append(rule.duplicate())

@@ -72,6 +72,11 @@ const ATTACHMENTS := {
 	"40kdc:11e:grey-knights:brotherhood-techmarine": ["40kdc:11e:grey-knights:purgation-squad", "40kdc:11e:grey-knights:purifier-squad", "40kdc:11e:grey-knights:strike-squad"],
 	"40kdc:11e:grey-knights:brotherhood-librarian": ["40kdc:11e:grey-knights:brotherhood-terminator-squad", "40kdc:11e:grey-knights:paladin-squad"],
 	"40kdc:11e:grey-knights:brotherhood-chaplain": ["40kdc:11e:grey-knights:brotherhood-terminator-squad", "40kdc:11e:grey-knights:paladin-squad"],
+	"40kdc:11e:adeptus-custodes:trajann-valoris": ["40kdc:11e:adeptus-custodes:allarus-custodians", "40kdc:11e:adeptus-custodes:aquilon-terminators-with-solarite-power-gauntlets", "40kdc:11e:adeptus-custodes:aquilon-terminators-with-solarite-power-talons", "40kdc:11e:adeptus-custodes:custodian-guard-sodality", "40kdc:11e:adeptus-custodes:custodian-wardens", "40kdc:11e:adeptus-custodes:sentinel-guard-sodality"],
+	"40kdc:11e:adeptus-custodes:shield-captain": ["40kdc:11e:adeptus-custodes:custodian-guard-sodality", "40kdc:11e:adeptus-custodes:custodian-wardens", "40kdc:11e:adeptus-custodes:sentinel-guard-sodality"],
+	"40kdc:11e:adeptus-custodes:shield-captain-in-allarus-terminator-armour": ["40kdc:11e:adeptus-custodes:allarus-custodians", "40kdc:11e:adeptus-custodes:aquilon-terminators-with-solarite-power-gauntlets", "40kdc:11e:adeptus-custodes:aquilon-terminators-with-solarite-power-talons"],
+	"40kdc:11e:adeptus-custodes:shield-captain-on-dawneagle-jetbike": ["40kdc:11e:adeptus-custodes:gyrfalcon-jetbike-sodality", "40kdc:11e:adeptus-custodes:vertus-praetors"],
+	"40kdc:11e:adeptus-custodes:blade-champion": ["40kdc:11e:adeptus-custodes:custodian-guard-sodality", "40kdc:11e:adeptus-custodes:custodian-wardens", "40kdc:11e:adeptus-custodes:sentinel-guard-sodality"],
 }
 
 static func army_has_calgar(state: Dictionary, player: int) -> bool:

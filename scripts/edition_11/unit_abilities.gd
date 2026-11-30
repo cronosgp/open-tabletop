@@ -29,6 +29,7 @@ const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
 const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_children_rules.gd")
 const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
 const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd")
+const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
 const ID := AbilityCatalog.ID
 const RULES := AbilityCatalog.RULES
 const CHAPLAIN_MODEL_IDENTITIES := ["chaplain", "chaplain-in-terminator-armour", "chaplain-on-bike", "chaplain-with-jump-pack", "astorath", "lemartes", "chaplain-grimaldus", "execrator"]
@@ -415,7 +416,7 @@ static func carrier_wave_oc_bonus(state: Dictionary, model_id: int) -> int:
 	return 0
 
 static func charge_modifier(state: Dictionary, squad: int) -> int:
-	return int(has(state, squad, "angel-s-wrath")) + int(has(state, squad, "ravenwing-honour-or-death")) + int(has(state, squad, "sigismunds-heir")) + int(has(state, squad, "savage-fury")) + int(ChaplainGrimaldus.active_relic(state, squad, "advance-and-charge")) + int(_space_wolves_fervour_active(state, squad)) - Geomancer.charge_penalty(state, squad) + ImperialKnightsRules.charge_bonus(state, squad) + VotannRules.charge_bonus(state, squad) + DrukhariRules.nowhere_to_run_charge_penalty(state, squad) + EmperorsChildrenRules.charge_bonus(state, squad) + GenestealerCultsRules.charge_bonus(state, squad) + GreyKnightsRules.charge_modifier(state, squad)
+	return int(has(state, squad, "angel-s-wrath")) + int(has(state, squad, "ravenwing-honour-or-death")) + int(has(state, squad, "sigismunds-heir")) + int(has(state, squad, "savage-fury")) + int(ChaplainGrimaldus.active_relic(state, squad, "advance-and-charge")) + int(_space_wolves_fervour_active(state, squad)) - Geomancer.charge_penalty(state, squad) + ImperialKnightsRules.charge_bonus(state, squad) + VotannRules.charge_bonus(state, squad) + DrukhariRules.nowhere_to_run_charge_penalty(state, squad) + EmperorsChildrenRules.charge_bonus(state, squad) + GenestealerCultsRules.charge_bonus(state, squad) + GreyKnightsRules.charge_modifier(state, squad) + AdeptusCustodesRules.charge_modifier(state, squad)
 
 static func _space_wolves_fervour_active(state: Dictionary, target_squad: int) -> bool:
 	if not enabled(state) or not state.squads.has(target_squad): return false
@@ -455,7 +456,7 @@ static func savage_frenzy_forces_desperate_escape(state: Dictionary, fleeing_squ
 	return _forces_desperate_escape_from(state, fleeing_squad, ["savage-frenzy"])
 
 static func forces_desperate_escape(state: Dictionary, fleeing_squad: int) -> bool:
-	return _forces_desperate_escape_from(state, fleeing_squad, ["cut-off-their-escape", "savage-frenzy"])
+	return _forces_desperate_escape_from(state, fleeing_squad, ["cut-off-their-escape", "savage-frenzy", "corner-the-quarry"])
 
 static func _forces_desperate_escape_from(state: Dictionary, fleeing_squad: int, ability_names: Array[String]) -> bool:
 	if not enabled(state) or not state.squads.has(fleeing_squad) or _unit_has_keyword(state, fleeing_squad, "MONSTER") or _unit_has_keyword(state, fleeing_squad, "VEHICLE"): return false
@@ -477,7 +478,7 @@ static func _unit_has_keyword(state: Dictionary, squad: int, keyword: String) ->
 static func sammael_escape_hazard_modifiers(state: Dictionary, fleeing_squad: int, hazard_count: int) -> Array[int]:
 	return forced_escape_hazard_modifiers(state, fleeing_squad, hazard_count, ["cut-off-their-escape"])
 
-static func forced_escape_hazard_modifiers(state: Dictionary, fleeing_squad: int, hazard_count: int, ability_names: Array[String] = ["cut-off-their-escape", "savage-frenzy"]) -> Array[int]:
+static func forced_escape_hazard_modifiers(state: Dictionary, fleeing_squad: int, hazard_count: int, ability_names: Array[String] = ["cut-off-their-escape", "savage-frenzy", "corner-the-quarry"]) -> Array[int]:
 	var result: Array[int] = []
 	if not state.squads.get(fleeing_squad, {}).get("battle_shocked", false) or not _forces_desperate_escape_from(state, fleeing_squad, ability_names): return result
 	for _die in range(hazard_count): result.append(-1)
@@ -525,7 +526,7 @@ static func melee_attack_count(state: Dictionary, model: int, weapon: Dictionary
 	if state.get("unit_abilities", {}).get("banner_active", {}).has(int(state.units[model].squad)): bonus += 1
 	bonus += MarineEnhancements.standard_melee_attack_bonus(state, int(state.units[model].squad))
 	bonus += ImperialKnightsRules.melee_attack_bonus(state, model, weapon)
-	bonus += DrukhariRules.melee_attack_bonus(state, model, weapon) + EmperorsChildrenRules.melee_attack_bonus(state, model, weapon) + GenestealerCultsRules.melee_attack_bonus(state, model, weapon) + GreyKnightsRules.melee_attack_bonus(state, model, weapon)
+	bonus += DrukhariRules.melee_attack_bonus(state, model, weapon) + EmperorsChildrenRules.melee_attack_bonus(state, model, weapon) + GenestealerCultsRules.melee_attack_bonus(state, model, weapon) + GreyKnightsRules.melee_attack_bonus(state, model, weapon) + AdeptusCustodesRules.melee_attack_bonus(state, model, weapon)
 	var base_attacks := int(weapon.attacks) * 3 if not (weapon.attacks is String) and the_stars_are_right_active(state, model) and str(weapon.get("name", "")) == "Staff of Tomorrow" else (1 if weapon.attacks is String else int(weapon.attacks))
 	if not (weapon.attacks is String) and identity(state.units[model]) == "the-silent-king" and str(state.units[model].get("silent_king_role", "")) == "szarekh" and int(state.units[model].get("wounds", 0)) > 0 and int(state.units[model].get("wounds", 0)) <= 6:
 		base_attacks = ceili(float(base_attacks) / 2.0)
@@ -899,6 +900,7 @@ static func damage(state: Dictionary, model: int, amount: int, damage_kind: Stri
 		if enabled(state):
 			reduced -= ImperialKnightsRules.bondsman_damage_reduction(state, model)
 		reduced -= GreyKnightsRules.damage_reduction(state, model, damage_kind)
+		reduced -= AdeptusCustodesRules.damage_reduction(state, model, damage_kind)
 	return maxi(1, reduced) if reduced < amount else amount
 
 static func damaged_attack_penalty(state: Dictionary, model: int) -> int:
