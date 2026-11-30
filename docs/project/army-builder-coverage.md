@@ -2,12 +2,16 @@
 
 Generated from the consolidated local construction catalog. This is schema discovery and source-review tracking, not rules certification or a count of fully migrated units.
 
-Admitted profiles: **358**. Profiles with detected saved equipment fields: **200**. Of those, schemas with an explicit source-option completeness review: **200**. Profiles source-reviewed as fixed equipment with no options: **158**. Profiles with source-reviewed equipment options awaiting migration: **0**. Profiles with a stale or unbound source review: **0**. Profiles with no fixed/option source classification yet: **0**.
+Admitted profiles: **457**. Profiles with detected saved equipment fields: **260**. Of those, schemas with an explicit source-option completeness review: **260**. Profiles source-reviewed as fixed equipment with no options: **197**. Profiles with source-reviewed equipment options awaiting migration: **0**. Profiles with a stale or unbound source review: **0**. Profiles with no fixed/option source classification yet: **0**.
 
 | Faction | Admitted profiles |
 |---|---:|
+| Adeptus Custodes | 27 |
 | Chaos Knights | 11 |
 | Drukhari | 23 |
+| Emperor's Children | 23 |
+| Genestealer Cults | 24 |
+| Grey Knights | 25 |
 | Imperial Knights | 12 |
 | Leagues of Votann | 22 |
 | Necrons | 51 |

@@ -39,13 +39,17 @@ Use the root [README](../README.md) for a project overview and clean-checkout st
 ## Data and sources
 
 - [Source policy and assessment](data/source-assessment.md) — authoritative local datasheet source, verification boundary, and pipeline status.
-- [Standard faction datasheet inventory](data/standard-faction-inventory.md) — current 11e source-book counts and admission status across the seven active factions (`358` profiles) and remaining books.
+- [Standard faction datasheet inventory](data/standard-faction-inventory.md) — current 11e source-book counts and admission status across the eleven active factions (`457` profiles) and remaining books.
 - [Necrons coverage ledger](data/necrons-coverage.md) — local App v1.2 snapshot identity, file hashes, per-profile scope, blockers and validation status.
 - [Orks coverage ledger](data/orks-coverage.md) — local App v1.2 snapshot identity, file hashes, per-profile scope, blockers and validation status.
 - [Chaos Knights coverage ledger](data/chaos-knights-coverage.md) — local App v1.2 snapshot identity, file hashes, per-profile scope, blockers and validation status.
 - [Imperial Knights coverage ledger](data/imperial-knights-coverage.md) — local App v1.2 snapshot identity, file hashes, per-profile scope, `Sir Hekhtur` companion boundary and validation status.
 - [Leagues of Votann coverage ledger](data/leagues-of-votann-coverage.md) — local Faction Pack v1.2 snapshot identity, file hashes, per-profile scope, blockers and validation status.
 - [Drukhari coverage ledger](data/drukhari-coverage.md) — local App v1.2 snapshot identity, file hashes, per-profile scope, Legends boundary and validation status.
+- [Emperor's Children coverage ledger](data/emperors-children-coverage.md) — local App v1.2 snapshot identity, file hashes, per-profile scope, CSM Noise Marines exclusion and validation status.
+- [Genestealer Cults coverage ledger](data/genestealer-cults-coverage.md) — local App v1.1 snapshot identity, file hashes, per-profile scope, Support/Leader links and validation status.
+- [Grey Knights coverage ledger](data/grey-knights-coverage.md) — local App v1.1 snapshot identity, file hashes, `grey-knights-*` slug disambiguation, Legends exclusions and validation status.
+- [Adeptus Custodes coverage ledger](data/adeptus-custodes-coverage.md) — local App snapshot identity, file hashes, Support/Leader links, Legends exclusions and validation status.
 - [Space Marine extended inventory](data/space-marine-extended-inventory.md) — all 193 indexed page entries, including 29 Legends sheets, twenty-four locally admitted Space Marines Legends profiles and two Forge World sheets awaiting separate admission.
 - [Rhino Primaris (Warhammer Legends) sheet audit](marine-rhino-primaris.md) · [machine-readable source/hash audit](marine-rhino-primaris-audit.json) — transport, weapons, ability profiles, repetition limits and event/footprint boundaries.
 - [Hammerfall Bunker (Warhammer Legends) sheet audit](marine-hammerfall-bunker.md) · [machine-readable source/hash audit](marine-hammerfall-bunker-audit.json) — current 175-point profile, complete weapon/loadout data, Fortification, Ceramite Cover, Defensive Array and declared placement boundary.
