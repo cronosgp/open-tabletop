@@ -232,12 +232,12 @@ func _test_prepared_training_match() -> void:
 
 	var expected_ck_rules: Dictionary = {
 		"knight-despoiler": ["deadly-demise-d6", "super-heavy-walker", "harbingers-of-dread", "damaged-9", "fearsome-aura"],
-		"knight-tyrant": ["deadly-demise-d6+2", "super-heavy-walker", "harbingers-of-dread", "damaged-10", "infernal-aegis", "bastion-of-corruption"],
+		"knight-tyrant": ["deadly-demise-d6-plus-two", "super-heavy-walker", "harbingers-of-dread", "damaged-10", "infernal-aegis", "bastion-of-corruption"],
 		"knight-desecrator": ["deadly-demise-d6", "super-heavy-walker", "harbingers-of-dread", "damaged-9", "taskmaster", "obsessive-ruthlessness"],
 		"knight-rampager": ["deadly-demise-d6", "super-heavy-walker", "harbingers-of-dread", "damaged-9", "frenzied-rampage", "bloodlust"],
 		"knight-abominant": ["deadly-demise-d6", "super-heavy-walker", "harbingers-of-dread", "damaged-9", "warp-storms", "vortex-terrors"],
 		"knight-ruinator": ["deadly-demise-d6", "super-heavy-walker", "harbingers-of-dread", "damaged-9", "methodical-destruction", "intimidating-haze"],
-		"war-dog-executioner": ["deadly-demise-d3", "harbingers-of-dread", "damaged-5", "executioner"],
+		"war-dog-executioner": ["deadly-demise-d3", "harbingers-of-dread", "damaged-5", "ck-executioner"],
 		"war-dog-stalker": ["deadly-demise-d3", "harbingers-of-dread", "damaged-5", "scouts-6", "stalker"],
 		"war-dog-karnivore": ["deadly-demise-d3", "harbingers-of-dread", "damaged-5", "karnivore"],
 		"war-dog-brigand": ["deadly-demise-d3", "harbingers-of-dread", "damaged-5", "brigand"],

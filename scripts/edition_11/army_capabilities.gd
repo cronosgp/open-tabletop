@@ -9,6 +9,8 @@ const CurrentNecrons = preload("res://scripts/edition_11/current_reference_necro
 const CurrentOrks = preload("res://scripts/edition_11/current_reference_orks_profiles.gd")
 const CurrentChaosKnights = preload("res://scripts/edition_11/current_reference_chaos_knights_profiles.gd")
 const ChaosKnightsRules = preload("res://scripts/edition_11/chaos_knights_rules.gd")
+const CurrentImperialKnights = preload("res://scripts/edition_11/current_reference_imperial_knights_profiles.gd")
+const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_rules.gd")
 const CanoptekMacrocytes = preload("res://scripts/edition_11/canoptek_macrocytes.gd")
 const CanoptekSpyders = preload("res://scripts/edition_11/canoptek_spyders.gd")
 const CanoptekTombCrawlers = preload("res://scripts/edition_11/canoptek_tomb_crawlers.gd")
@@ -351,7 +353,20 @@ const SPECS := {
 	"war-dog-brigand": {"faction": "Chaos Knights", "folder": "chaos-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000002565", "source_name": "War Dog Brigand", "source_scope": "Chaos Knights App v1.2", "construction_model_sizes": [1]},
 	"war-dog-huntsman": {"faction": "Chaos Knights", "folder": "chaos-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000002566", "source_name": "War Dog Huntsman", "source_scope": "Chaos Knights App v1.2", "construction_model_sizes": [1]},
 	"knight-abominant": {"faction": "Chaos Knights", "folder": "chaos-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000002567", "source_name": "Knight Abominant", "source_scope": "Chaos Knights App v1.2", "construction_model_sizes": [1]},
-	"knight-ruinator": {"faction": "Chaos Knights", "folder": "chaos-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000004134", "source_name": "Knight Ruinator", "source_scope": "Chaos Knights App v1.2", "construction_model_sizes": [1]}}
+	"knight-ruinator": {"faction": "Chaos Knights", "folder": "chaos-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000004134", "source_name": "Knight Ruinator", "source_scope": "Chaos Knights App v1.2", "construction_model_sizes": [1]},
+	"knight-paladin": {"faction": "Imperial Knights", "folder": "imperial-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000000855", "source_name": "Knight Paladin", "source_scope": "Imperial Knights App v1.2", "construction_model_sizes": [1]},
+	"knight-errant": {"faction": "Imperial Knights", "folder": "imperial-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000000856", "source_name": "Knight Errant", "source_scope": "Imperial Knights App v1.2", "construction_model_sizes": [1]},
+	"knight-warden": {"faction": "Imperial Knights", "folder": "imperial-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000000857", "source_name": "Knight Warden", "source_scope": "Imperial Knights App v1.2", "construction_model_sizes": [1]},
+	"knight-gallant": {"faction": "Imperial Knights", "folder": "imperial-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000000858", "source_name": "Knight Gallant", "source_scope": "Imperial Knights App v1.2", "construction_model_sizes": [1]},
+	"knight-crusader": {"faction": "Imperial Knights", "folder": "imperial-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000000859", "source_name": "Knight Crusader", "source_scope": "Imperial Knights App v1.2", "construction_model_sizes": [1]},
+	"armiger-helverin": {"faction": "Imperial Knights", "folder": "imperial-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000001481", "source_name": "Armiger Helverin", "source_scope": "Imperial Knights App v1.2", "construction_model_sizes": [1]},
+	"armiger-warglaive": {"faction": "Imperial Knights", "folder": "imperial-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000001482", "source_name": "Armiger Warglaive", "source_scope": "Imperial Knights App v1.2", "construction_model_sizes": [1]},
+	"knight-preceptor": {"faction": "Imperial Knights", "folder": "imperial-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000001483", "source_name": "Knight Preceptor", "source_scope": "Imperial Knights App v1.2", "construction_model_sizes": [1]},
+	"canis-rex": {"faction": "Imperial Knights", "folder": "imperial-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000001484", "source_name": "Canis Rex", "source_scope": "Imperial Knights App v1.2", "construction_model_sizes": [1], "max_supported_copies": 1},
+	"knight-castellan": {"faction": "Imperial Knights", "folder": "imperial-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000001485", "source_name": "Knight Castellan", "source_scope": "Imperial Knights App v1.2", "construction_model_sizes": [1]},
+	"knight-valiant": {"faction": "Imperial Knights", "folder": "imperial-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000001486", "source_name": "Knight Valiant", "source_scope": "Imperial Knights App v1.2", "construction_model_sizes": [1]},
+	"knight-defender": {"faction": "Imperial Knights", "folder": "imperial-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000004149", "source_name": "Knight Defender", "source_scope": "Imperial Knights App v1.2", "construction_model_sizes": [1]},
+	"sir-hekhtur": {"faction": "Imperial Knights", "folder": "imperial-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000002770", "source_name": "Sir Hekhtur", "source_scope": "Imperial Knights App v1.2", "construction_model_sizes": [], "companion_only": true}}
 
 static func weapon(unit: Dictionary, choice: Array) -> Dictionary:
 	for item: Dictionary in unit.get("source_weapon_definitions", []):
@@ -377,6 +392,7 @@ static func current_reference_profile(faction: String, source: String) -> Dictio
 	if faction == "Necrons": return CurrentNecrons.profile(source)
 	if faction == "Orks": return CurrentOrks.profile(source)
 	if faction == "Chaos Knights": return CurrentChaosKnights.profile(source)
+	if faction == "Imperial Knights": return CurrentImperialKnights.profile(source)
 	return {}
 
 static func current_reference_digest(faction: String) -> String:
@@ -384,6 +400,7 @@ static func current_reference_digest(faction: String) -> String:
 	if faction == "Necrons": return CurrentNecrons.digest()
 	if faction == "Orks": return CurrentOrks.digest()
 	if faction == "Chaos Knights": return CurrentChaosKnights.digest()
+	if faction == "Imperial Knights": return CurrentImperialKnights.digest()
 	return ""
 
 static func standard_unit_copy_limit(category: String, keywords: Array) -> int:
@@ -400,7 +417,7 @@ static func local_copy_limit(profile: Dictionary, spec: Dictionary) -> int:
 
 static func current_catalog_choice(unit: Dictionary) -> Dictionary:
 	var faction := str(unit.get("faction", ""))
-	if unit.get("edition", "") != "11e" or faction not in ["Space Marines", "Necrons", "Orks", "Chaos Knights"]: return {}
+	if unit.get("edition", "") != "11e" or faction not in ["Space Marines", "Necrons", "Orks", "Chaos Knights", "Imperial Knights"]: return {}
 	var identity := canonical_id(faction, str(unit.get("id", "")))
 	var source := identity.get_slice(":", 3)
 	if identity != "40kdc:11e:%s:%s" % [str(SPECS.get(source, {}).get("folder", "")), source]: return {}
@@ -569,7 +586,7 @@ static func resolve(faction: String, identity: String, prefer_current_reference:
 						expanded_ranged.append(ranged_copy)
 				unit.fixed_ranged_weapons = expanded_ranged
 			unit.source_scope = str(current.get("source_scope", ""))
-			return {"error": "", "unit": unit, "spec": spec, "cost": current.points, "models": current.models,
+			return {"error": "", "unit": unit, "spec": spec, "cost": int(current.get("points", 0)), "models": current.models,
 				"weapons": {"gun": gun, "blade": blade}, "uses_current_reference": true,
 				"pack_hash": current_reference_digest(faction), "unsupported_abilities": current.get("unsupported_abilities", []).duplicate(),
 				"unsupported_weapon_rules": current.get("unsupported_weapon_rules", []).duplicate(), "requires_current_abilities": true}
@@ -801,6 +818,8 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 		var composition_choice_id := str(entry.get("composition_choice_id", ""))
 		var composition_choice: Dictionary = {}
 		if resolved.get("uses_current_reference", false):
+			if identity == "40kdc:11e:imperial-knights:sir-hekhtur":
+				return {"error": "Sir Hekhtur cannot be selected independently; include Canis Rex instead."}
 			current_profile_data = current_reference_profile(selection.faction, identity.get_slice(":", 3))
 			if int(entry.models) not in construction_model_sizes(identity.get_slice(":", 3), current_profile_data):
 				return {"error": "This model-count configuration is blocked pending source reconciliation: %s (%d models)." % [resolved.unit.name, int(entry.models)]}
@@ -836,6 +855,10 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 					var ck_keywords := str(resolved.unit.get("keywords", [])).to_upper()
 					enh_eligible = "CHARACTER" in ck_keywords and "EPIC HERO" not in ck_keywords
 					enh_cost = int(ChaosKnightsRules.ENHANCEMENTS[enhancement_id].cost)
+				elif ImperialKnightsRules.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Imperial Knights":
+					var ik_keywords := str(resolved.unit.get("keywords", [])).to_upper()
+					enh_eligible = "CHARACTER" in ik_keywords and "EPIC HERO" not in ik_keywords
+					enh_cost = int(ImperialKnightsRules.ENHANCEMENTS[enhancement_id].cost)
 				elif StormlanceEnhancements.valid_for(identity, enhancement_id, str(StormlanceEnhancements.RECORDS.get(enhancement_id, {}).get("detachment", ""))):
 					enh_eligible = true
 					enh_cost = int(StormlanceEnhancements.RECORDS[enhancement_id].cost)

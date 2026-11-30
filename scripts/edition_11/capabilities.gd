@@ -665,6 +665,9 @@ const KNOWN := {
 	# Chaos Knights 11e faction rules and Traitoris Lance detachment.
 	"harbingers-of-dread": {"category": CATEGORY_FACTION, "name": "Harbingers of Dread", "supported": true, "source_status": "wahapedia_e11_chaos_knights_app_v1_2_20261031", "validation_status": "implemented_local_checks_pending", "scope": "Chaos Knights App v1.2; Deathly Terror from battle start plus Battle Round 1/3/5 Dread selections (Despair, Doom, Darkness, Dismay, Delirium, Dominion)."},
 	"traitoris-lance": {"category": CATEGORY_DETACHMENT, "name": "Traitoris Lance", "supported": true, "source_status": "wahapedia_e11_chaos_knights_app_v1_2_20261031", "validation_status": "implemented_local_checks_pending", "scope": "Chaos Knights App v1.2 detachment 000000806; Paragons of Terror, 4 Enhancements, and 6 Stratagems."},
+	# Imperial Knights 11e faction rules and Valourstrike Lance detachment.
+	"code-chivalric": {"category": CATEGORY_FACTION, "name": "Code Chivalric", "supported": true, "source_status": "wahapedia_e11_imperial_knights_app_v1_2_20261031", "validation_status": "implemented_local_checks_pending", "scope": "Imperial Knights App v1.2 faction rule 000008458; Deed/Quality Oath selection or random roll, Honoured state (+2 CP or +3 CP), and Martial Valour / Eager for the Challenge / Legacy Unsullied bonuses."},
+	"valourstrike-lance": {"category": CATEGORY_DETACHMENT, "name": "Valourstrike Lance", "supported": true, "source_status": "wahapedia_e11_imperial_knights_app_v1_2_20261031", "validation_status": "implemented_local_checks_pending", "scope": "Imperial Knights App v1.2 detachment 000001106; Bold Gallantry (Assault on Advance), 4 Enhancements, and 6 Stratagems."},
 }
 
 static func known(capability: String) -> bool:

@@ -46,6 +46,7 @@ const NecronConvergence = preload("res://scripts/edition_11/necron_convergence_o
 const NecronOphydian = preload("res://scripts/edition_11/necron_ophydian_destroyers.gd")
 const NecronSkorpekh = preload("res://scripts/edition_11/necron_skorpekh_destroyers.gd")
 const ChaosKnightsRules = preload("res://scripts/edition_11/chaos_knights_rules.gd")
+const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_rules.gd")
 
 static func _combine_rerolls(current: String, additional: String) -> String:
 	if current == "all" or additional == "all": return "all"
@@ -410,13 +411,28 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 		if big_dey_reroll != "none":
 			context.wound_reroll = _combine_wound_rerolls(str(context.get("wound_reroll", "none")), big_dey_reroll)
 		context.hit_modifier += ChaosKnightsRules.hit_bonus(state, squad, row.target)
-		if not melee and ChaosKnightsRules.unit_has_stealth(state, row.target):
+		context.hit_modifier += ImperialKnightsRules.hit_bonus(state, squad, row.target, melee)
+		if not melee and (ChaosKnightsRules.unit_has_stealth(state, row.target) or ImperialKnightsRules.unit_has_stealth(state, row.target)):
 			context.hit_modifier -= 1
 		if ChaosKnightsRules.hit_reroll_ones_from_aura(state, squad, melee) and not context.get("snap_shooting", false) and not context.get("indirect_fire", false):
 			context.hit_reroll = _combine_rerolls(str(context.get("hit_reroll", "none")), "ones")
+		var ik_hit_reroll := ImperialKnightsRules.hit_reroll(state, squad, melee)
+		if ik_hit_reroll != "none" and not context.get("snap_shooting", false) and not context.get("indirect_fire", false):
+			context.hit_reroll = _combine_rerolls(str(context.get("hit_reroll", "none")), ik_hit_reroll)
 		var ck_wound_reroll := ChaosKnightsRules.wound_reroll(state, squad, row.target)
 		if ck_wound_reroll != "none":
 			context.wound_reroll = _combine_wound_rerolls(str(context.get("wound_reroll", "none")), ck_wound_reroll)
+		var ik_wound_reroll := ImperialKnightsRules.wound_reroll(state, squad, row.target)
+		if ik_wound_reroll != "none":
+			context.wound_reroll = _combine_wound_rerolls(str(context.get("wound_reroll", "none")), ik_wound_reroll)
+		if ImperialKnightsRules.martial_valour_active(state, model) and not context.get("machine_spirit_power", false):
+			context.machine_spirit_power = true
+			context.machine_spirit_source = "Code Chivalric: Martial Valour"
+		if ImperialKnightsRules.titan_hunter_applies(state, model, row.target, melee):
+			context.free_damage_reroll = true
+			context.titan_hunter_damage_reroll = true
+		if not melee and ImperialKnightsRules.conversion_critical_applies(state, model, str(row.get("weapon", "")), float(sight.get("distance", 0.0)), melee):
+			context.critical_hit_threshold = mini(int(context.get("critical_hit_threshold", 6)), 4)
 		if not melee and NecronDoomScythe.stand_firm_active(state, row.target): context.critical_hit_threshold = 5
 		if not melee and (UnitAbilities.leading(state, squad, "destroyer-cult") or UnitAbilities.leading(state, squad, "harbinger-of-destruction")):
 			context.critical_hit_threshold = mini(int(context.get("critical_hit_threshold", 6)), 5)
@@ -564,7 +580,7 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 			var policy := DetachmentStratagems.hit_policy(state, squad, sight.distance, float(weapon.range_inches))
 			if not policy.is_empty() and not context.get("snap_shooting", false) and not indirect_attack: context.hit_reroll = policy
 			if Incursors.scanned(state, state.squads[squad].owner, row.target) and not context.get("snap_shooting", false) and not indirect_attack: context.hit_reroll = _combine_rerolls(str(context.get("hit_reroll", "none")), "ones")
-			if not indirect_attack: context.benefit_of_cover = (sight.cover or ChaosKnightsRules.infernal_aegis_cover(state, row.target)) and not profile.keywords.get("ignores-cover", false) and not ChaosKnightsRules.ignores_cover(state, squad, row.target, melee) and not UnitAbilities.cover_denial_mark_active(state, state.squads[squad].owner, row.target)
+			if not indirect_attack: context.benefit_of_cover = (sight.cover or ChaosKnightsRules.infernal_aegis_cover(state, row.target) or ImperialKnightsRules.ion_aegis_or_selfless_cover(state, row.target)) and not profile.keywords.get("ignores-cover", false) and not ChaosKnightsRules.ignores_cover(state, squad, row.target, melee) and not ImperialKnightsRules.ignores_cover(state, squad, melee) and not UnitAbilities.cover_denial_mark_active(state, state.squads[squad].owner, row.target)
 			if Doctrines.rapid_fire_active(state, squad, profile, sight.distance):
 				var rf_val: Variant = profile.keywords["rapid-fire"]
 				if rf_val is int or (rf_val is float and rf_val == floor(rf_val)): bonus += int(rf_val)
@@ -728,6 +744,7 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 		var ck_ap_bonus := ChaosKnightsRules.close_range_killers_ap_bonus(state, squad, row.target)
 		if ck_ap_bonus > 0:
 			profile.ap = int(profile.get("ap", 0)) - ck_ap_bonus
+		ImperialKnightsRules.apply_weapon_bonuses(state, squad, model, row.target, melee, str(row.get("weapon", "")), str(row.get("profile", "")), profile)
 		profile.ap = OrksBatch1.arrogant_invulnerability_ap(state, row.target, int(profile.get("ap", 0)))
 		var target_is_infantry: bool = "INFANTRY" in raw_context.target_keywords
 		var target_is_monster_or_vehicle: bool = "MONSTER" in raw_context.target_keywords or "VEHICLE" in raw_context.target_keywords

@@ -297,16 +297,29 @@ const RULES := {
 	"dakkajet": ["deadly-demise-d3", "damaged-4", "waaagh", "strafing-run"],
 	"wazbom-blastajet": ["deadly-demise-d3", "damaged-4", "waaagh", "go-fer-da-weak-spot"],
 	"knight-despoiler": ["deadly-demise-d6", "super-heavy-walker", "harbingers-of-dread", "damaged-9", "fearsome-aura"],
-	"knight-tyrant": ["deadly-demise-d6+2", "super-heavy-walker", "harbingers-of-dread", "damaged-10", "infernal-aegis", "bastion-of-corruption"],
+	"knight-tyrant": ["deadly-demise-d6-plus-two", "super-heavy-walker", "harbingers-of-dread", "damaged-10", "infernal-aegis", "bastion-of-corruption"],
 	"knight-desecrator": ["deadly-demise-d6", "super-heavy-walker", "harbingers-of-dread", "damaged-9", "taskmaster", "obsessive-ruthlessness"],
 	"knight-rampager": ["deadly-demise-d6", "super-heavy-walker", "harbingers-of-dread", "damaged-9", "frenzied-rampage", "bloodlust"],
 	"knight-abominant": ["deadly-demise-d6", "super-heavy-walker", "harbingers-of-dread", "damaged-9", "warp-storms", "vortex-terrors"],
 	"knight-ruinator": ["deadly-demise-d6", "super-heavy-walker", "harbingers-of-dread", "damaged-9", "methodical-destruction", "intimidating-haze"],
-	"war-dog-executioner": ["deadly-demise-d3", "harbingers-of-dread", "damaged-5", "executioner"],
+	"war-dog-executioner": ["deadly-demise-d3", "harbingers-of-dread", "damaged-5", "ck-executioner"],
 	"war-dog-stalker": ["deadly-demise-d3", "harbingers-of-dread", "damaged-5", "scouts-6", "stalker"],
 	"war-dog-karnivore": ["deadly-demise-d3", "harbingers-of-dread", "damaged-5", "karnivore"],
 	"war-dog-brigand": ["deadly-demise-d3", "harbingers-of-dread", "damaged-5", "brigand"],
-	"war-dog-huntsman": ["deadly-demise-d3", "harbingers-of-dread", "damaged-5", "daemonic-hunger"]}
+	"war-dog-huntsman": ["deadly-demise-d3", "harbingers-of-dread", "damaged-5", "daemonic-hunger"],
+	"knight-paladin": ["deadly-demise-d6", "super-heavy-walker", "code-chivalric", "damaged-9", "paladins-duty", "seasoned-noble"],
+	"knight-errant": ["deadly-demise-d6", "super-heavy-walker", "code-chivalric", "damaged-9", "errants-duty", "aggressive-assault"],
+	"knight-warden": ["deadly-demise-d6", "super-heavy-walker", "code-chivalric", "damaged-9", "wardens-duty", "thin-their-ranks"],
+	"knight-gallant": ["deadly-demise-d6", "super-heavy-walker", "code-chivalric", "damaged-9", "gallants-duty", "martial-pride"],
+	"knight-crusader": ["deadly-demise-d6", "super-heavy-walker", "code-chivalric", "damaged-9", "crusaders-duty", "punishing-salvoes"],
+	"armiger-helverin": ["deadly-demise-d3", "code-chivalric", "damaged-5", "suppression-protocols"],
+	"armiger-warglaive": ["deadly-demise-d3", "code-chivalric", "damaged-5", "impetuous-glory"],
+	"knight-preceptor": ["deadly-demise-d6", "super-heavy-walker", "code-chivalric", "damaged-9", "mentor", "exemplar-of-the-code"],
+	"canis-rex": ["deadly-demise-d6", "super-heavy-walker", "code-chivalric", "damaged-9", "legendary-freeblade", "chainbreaker"],
+	"knight-castellan": ["deadly-demise-d6-plus-two", "super-heavy-walker", "code-chivalric", "damaged-10", "ion-aegis", "titan-hunter"],
+	"knight-valiant": ["deadly-demise-d6-plus-two", "super-heavy-walker", "code-chivalric", "damaged-10", "ion-aegis", "thundershock"],
+	"knight-defender": ["deadly-demise-d6", "super-heavy-walker", "code-chivalric", "damaged-9", "defenders-duty", "selfless-protector", "conversion"],
+	"sir-hekhtur": ["lone-operative", "using-sir-hekhtur"]}
 
 static func identity(unit: Dictionary) -> String:
 	return str(unit.get("definition_id", "")).get_slice(":", 3)

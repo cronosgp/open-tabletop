@@ -125,6 +125,7 @@ CURRENT_CATALOG_MATCH_SUITES = {
     "test_orks_batch4",
     "test_orks_batch5_6",
     "test_chaos_knights",
+    "test_imperial_knights",
     "test_indomitor_kill_team",
     "test_terminator_squad_current",
     "test_terminator_assault_squad",

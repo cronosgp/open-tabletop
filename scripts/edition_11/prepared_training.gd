@@ -17,6 +17,7 @@ const ChapterRules = preload("res://scripts/edition_11/chapter_rules.gd")
 const StormlanceEnhancements = preload("res://scripts/edition_11/stormlance_enhancements.gd")
 const WarHorde = preload("res://scripts/edition_11/war_horde.gd")
 const ChaosKnightsRules = preload("res://scripts/edition_11/chaos_knights_rules.gd")
+const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_rules.gd")
 const ArmyLegality = preload("res://scripts/edition_11/army_legality.gd")
 const ID := "prepared-objective-training-v2"
 
@@ -183,7 +184,7 @@ static func initial_state(options: Dictionary = {}, selections: Dictionary = {},
 			if not report.error.is_empty(): return report
 			if bool(options.get("enforce_full_legality", false)) or str(options.get("legality_mode", "")) == "matched_play":
 				var r_faction := str(report.selection.get("faction", ""))
-				var legality_detachment := detachment_id if is_marine_roster else (str(options.get("ork_detachment", "war-horde")) if r_faction == "Orks" else (str(options.get("chaos_knights_detachment", "traitoris-lance")) if r_faction == "Chaos Knights" else str(options.get("necron_detachment", "awakened-dynasty"))))
+				var legality_detachment := detachment_id if is_marine_roster else (str(options.get("ork_detachment", "war-horde")) if r_faction == "Orks" else (str(options.get("chaos_knights_detachment", "traitoris-lance")) if r_faction == "Chaos Knights" else (str(options.get("imperial_knights_detachment", "valourstrike-lance")) if r_faction == "Imperial Knights" else str(options.get("necron_detachment", "awakened-dynasty")))))
 				var legality := ArmyLegality.evaluate_selection(report, {"detachment_id": legality_detachment, "legality_mode": str(options.get("legality_mode", "matched_play"))})
 				if not bool(legality.get("valid", false)):
 					return {"error": str(legality.get("error", "Roster failed 11e army legality validation."))}
@@ -197,6 +198,8 @@ static func initial_state(options: Dictionary = {}, selections: Dictionary = {},
 					if report.selection.faction == "Orks" and WarHorde.ENHANCEMENTS.has(enhancement_id):
 						continue
 					if report.selection.faction == "Chaos Knights" and ChaosKnightsRules.ENHANCEMENTS.has(enhancement_id):
+						continue
+					if report.selection.faction == "Imperial Knights" and ImperialKnightsRules.ENHANCEMENTS.has(enhancement_id):
 						continue
 					var enhancement: Dictionary = StormlanceEnhancements.RECORDS.get(enhancement_id, {})
 					var assigned_detachment := str(marine_detachments.get(owner, marine_detachments.get(str(owner), marine_detachment)))
@@ -458,6 +461,7 @@ static func _saved_equipment_lock_key(faction: String) -> String:
 		"Necrons": return "necron_saved_equipment_locked"
 		"Orks": return "ork_saved_equipment_locked"
 		"Chaos Knights": return "chaos_knights_saved_equipment_locked"
+		"Imperial Knights": return "imperial_knights_saved_equipment_locked"
 	return ""
 
 static func _current_reference_setup(selections: Dictionary, legacy_necron_reference: bool = false) -> bool:
@@ -1325,11 +1329,13 @@ static func _current_loadouts(state: Dictionary, reports: Dictionary = {}) -> St
 			var profile_core: Variant = current_profile.get("core_abilities", [])
 			if profile_core is Array:
 				unit.core_abilities = profile_core.duplicate(true)
-			if unit.has("saved_model_equipment") and SavedEquipment.supports(definition_id):
+			if (unit.has("saved_model_equipment") or unit_faction == "Imperial Knights") and SavedEquipment.supports(definition_id):
 				var saved_squad_id: int = int(unit.get("squad", -1))
 				var saved_squad_raw: Variant = state.squads.get(saved_squad_id, {})
 				var saved_model_count: int = int(saved_squad_raw.get("starting_strength", 0)) if saved_squad_raw is Dictionary else 0
-				SavedEquipment.prepare(unit, definition_id, unit.saved_model_equipment, saved_model_count, int(unit.get("saved_equipment_model_index", -1)))
+				var saved_model_index := int(unit.get("saved_equipment_model_index", 0 if unit_faction == "Imperial Knights" else -1))
+				var equip_payload: Dictionary = unit.saved_model_equipment if unit.has("saved_model_equipment") else SavedEquipment.defaults_for_model(definition_id, saved_model_count, saved_model_index)
+				SavedEquipment.prepare(unit, definition_id, equip_payload, saved_model_count, saved_model_index)
 				var lock_key: String = _saved_equipment_lock_key(unit_faction)
 				if not lock_key.is_empty() and not bool(unit.get(lock_key, false)):
 					return "The saved %s weapon choice is missing from the matching local datasheet profile." % unit_faction

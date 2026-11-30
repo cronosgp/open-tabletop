@@ -18,6 +18,7 @@ const ChapterRules = preload("res://scripts/edition_11/chapter_rules.gd")
 const Objectives = preload("res://scripts/edition_11/objectives.gd")
 const PendingDecision = preload("res://scripts/edition_11/pending_decision.gd")
 const TemplarVows = preload("res://scripts/edition_11/templar_vows.gd")
+const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_rules.gd")
 const ID := "combat-doctrines-11e-fist-of-the-god-emperor-v2"
 const DETACHMENTS := ["none", "gladius", "stormlance", "ironclad-champions", "gauntlet-task-force", "assault-brethren", "tactical-brethren", "devastator-brethren", "terminator-storm-force", "tacticus-firestorm-force", "tacticus-attack-force", "gravis-linebreaker-force", "gravis-siege-force", "wrath-of-the-rock", "spearpoint-task-force", "ironstorm-spearhead", "phobos-shock-force", "phobos-shadow-force", "darkflight-pursuit", "inner-circle-task-force", "medusa-wrath", "blade-of-ultramar", "fist-of-the-god-emperor", "vow-sworn-crusaders"]
 const REFERENCE := "https://wahapedia.ru/wh40k11ed/factions/space-marines/#Combat-Doctrines"
@@ -418,9 +419,10 @@ static func rapid_fire_active(state: Dictionary, squad: int, profile: Dictionary
 	return distance <= weapon_range / 2.0 or (codex_fire_patterns(state, squad) and distance <= weapon_range)
 
 static func movement_bonus(state: Dictionary, squad: int) -> float:
-	if not enabled(state) or not state.combat_doctrines.get("stormlance", false) or not state.squads.has(squad): return 0.0
+	var ik_bonus := ImperialKnightsRules.move_bonus(state, squad)
+	if not enabled(state) or not state.combat_doctrines.get("stormlance", false) or not state.squads.has(squad): return ik_bonus
 	var owner: int = state.squads[squad].owner
-	if owner not in state.combat_doctrines.owners or not Marines.marine_army(state, owner): return 0.0
+	if owner not in state.combat_doctrines.owners or not Marines.marine_army(state, owner): return ik_bonus
 	var found_model := false
 	for id: int in state.units:
 		if state.units[id].squad != squad or state.units[id].wounds <= 0: continue
@@ -428,8 +430,8 @@ static func movement_bonus(state: Dictionary, squad: int) -> float:
 		var keywords: Array = state.units[id].get("keywords", [])
 		var has_astra: bool = keywords.any(func(keyword: Variant) -> bool: return str(keyword).to_upper() == "ADEPTUS ASTARTES")
 		var fast_unit: bool = keywords.any(func(keyword: Variant) -> bool: return str(keyword).to_upper() in ["MOUNTED", "SPEEDER"])
-		if not has_astra or not fast_unit: return 0.0
-	return 2.0 if found_model else 0.0
+		if not has_astra or not fast_unit: return ik_bonus
+	return (2.0 if found_model else 0.0) + ik_bonus
 
 ## Ironclad Champions: friendly Adeptus Astartes Dreadnought units re-roll hit rolls of 1.
 static func enduring_vengeance(state: Dictionary, squad: int) -> bool:

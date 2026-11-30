@@ -54,6 +54,17 @@ const CHAOS_KNIGHTS_DETACHMENTS := {
 	"traitoris-lance": {"id": "traitoris-lance", "source_id": "000000806", "name": "Traitoris Lance", "dp": 2, "force_dispositions": ["purge-the-foe"]},
 }
 
+const IMPERIAL_KNIGHTS_DETACHMENTS := {
+	"questor-forgepact": {"id": "questor-forgepact", "source_id": "000000988", "name": "Questor Forgepact", "dp": 1, "force_dispositions": ["disruption"]},
+	"valourstrike-lance": {"id": "valourstrike-lance", "source_id": "000001106", "name": "Valourstrike Lance", "dp": 2, "force_dispositions": ["purge-the-foe"], "supported": true},
+	"gate-warden-lance": {"id": "gate-warden-lance", "source_id": "000001107", "name": "Gate Warden Lance", "dp": 2, "force_dispositions": ["take-and-hold"]},
+	"questoris-companions": {"id": "questoris-companions", "source_id": "000001108", "name": "Questoris Companions", "dp": 3, "force_dispositions": ["take-and-hold", "reconnaissance"]},
+	"spearhead-at-arms": {"id": "spearhead-at-arms", "source_id": "000001109", "name": "Spearhead-At-Arms", "dp": 2, "force_dispositions": ["reconnaissance"]},
+	"freeblade-company": {"id": "freeblade-company", "source_id": "000001145", "name": "Freeblade Company", "dp": 3, "force_dispositions": ["priority-assets", "purge-the-foe"]},
+	"dominus-foebreakers": {"id": "dominus-foebreakers", "source_id": "000001219", "name": "Dominus Foebreakers", "dp": 1, "force_dispositions": ["priority-assets"]},
+	"throne-bonded-outriders": {"id": "throne-bonded-outriders", "source_id": "000001167", "name": "Throne-Bonded Outriders", "dp": 1, "force_dispositions": ["reconnaissance"]},
+}
+
 static func dp_allowance(category: String) -> int:
 	return int(DP_ALLOWANCE.get(category, 2))
 
@@ -82,12 +93,16 @@ static func detachment_for(faction: String, selected_id: String = "") -> Diction
 		if key in ["", "none"]:
 			key = "traitoris-lance"
 		return CHAOS_KNIGHTS_DETACHMENTS.get(key, {}).duplicate(true)
+	if faction == "Imperial Knights":
+		if key in ["", "none"]:
+			key = "valourstrike-lance"
+		return IMPERIAL_KNIGHTS_DETACHMENTS.get(key, {}).duplicate(true)
 	return {}
 
 static func all_for_faction(faction: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var seen: Dictionary = {}
-	var table: Dictionary = MARINE_DETACHMENTS if faction == "Space Marines" else (NECRON_DETACHMENTS if faction == "Necrons" else (ORK_DETACHMENTS if faction == "Orks" else (CHAOS_KNIGHTS_DETACHMENTS if faction == "Chaos Knights" else {})))
+	var table: Dictionary = MARINE_DETACHMENTS if faction == "Space Marines" else (NECRON_DETACHMENTS if faction == "Necrons" else (ORK_DETACHMENTS if faction == "Orks" else (CHAOS_KNIGHTS_DETACHMENTS if faction == "Chaos Knights" else (IMPERIAL_KNIGHTS_DETACHMENTS if faction == "Imperial Knights" else {}))))
 	for key: String in table:
 		var record: Dictionary = table[key]
 		var canonical_id := str(record.get("id", key))

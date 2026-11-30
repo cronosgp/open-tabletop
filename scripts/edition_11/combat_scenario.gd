@@ -15,6 +15,7 @@ const GhostArk = preload("res://scripts/edition_11/ghost_ark.gd")
 const SilentKing = preload("res://scripts/edition_11/silent_king.gd")
 const AncientFury = preload("res://scripts/edition_11/medusa_ancient_fury.gd")
 const AdeptOfTheOmnissiah = preload("res://scripts/edition_11/adept_of_the_omnissiah.gd")
+const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_rules.gd")
 ## Restricted integration exercise, not a complete official 11e match.
 ## Individual movement, optional varied training equipment and defender allocation.
 
@@ -1182,6 +1183,8 @@ static func finish_movement_result(state: Dictionary, player: int, revision: int
 	Actions.interrupt(state, squad, "unit made a move")
 	state.squads[squad].move_type = move_type
 	state.squads[squad].advanced = move_type == "advance"
+	if move_type == "advance":
+		ImperialKnightsRules.record_advance(state, squad)
 	state.squads[squad].fell_back = move_type in ["ordered_retreat", "desperate_escape"]
 	if move_type == "normal":
 		state.squads[squad].normal_moved_this_turn = true
