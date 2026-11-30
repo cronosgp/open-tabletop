@@ -1,4 +1,4 @@
-# Full 11th-Edition Army Legality Validation (Space Marines, Necrons, Orks & Chaos Knights)
+# Full 11th-Edition Army Legality Validation (Space Marines, Necrons, Orks, Chaos Knights, Imperial Knights, Leagues of Votann & Drukhari)
 
 ## Provenance and source boundary
 
@@ -11,9 +11,21 @@ Army legality rules in `scripts/edition_11/army_legality.gd` and `scripts/editio
   - `Detachments.csv` SHA-256: `d323c5cc7e025ba8c3c004805fedf1adfbf0126305a770e448287d6280b4c536`
   - `Datasheets.csv` SHA-256: `39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c`
   - `Datasheets_enhancements.csv` SHA-256: `97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f`
-- **Chaos Knights snapshot**: `20261031T053336Z` (`.tools/wahapedia/11e/chaos-knights/20261031T053336Z-chaos-knights-slice/`).
+- **Orks snapshot**: `20261031T053336Z` (`.tools/wahapedia/11e/orks/20261031T053336Z-orks-slice/`, source book `000000046` App v1.2).
+  - Scoped slice manifest SHA-256: `e1b230898eedfa32c66ec839812270a6a3fc364eee9b95732585c204cf9d40f1`
+  - `Datasheets.csv` SHA-256: `353a6c7f769435cc4c3ff5b932a39e3b7bbbc9ed58c0f5316f1b60e98b2cd620`
+- **Chaos Knights snapshot**: `20261031T053336Z` (`.tools/wahapedia/11e/chaos-knights/20261031T053336Z-chaos-knights-slice/`, source book `000000070` App v1.2).
   - Scoped slice manifest SHA-256: `5723b9486fb7252183d9eddce1f1a01c09acf98a6357d29fcb7ce418e491cef2`
   - `Datasheets.csv` SHA-256: `4fc4d7a03919937bcb629e7631951c0082134d69ce00653a299507dd860bf9a8`
+- **Imperial Knights snapshot**: `20261031T053336Z` (`.tools/wahapedia/11e/imperial-knights/20261031T053336Z-imperial-knights-slice/`, source book `000000034` App v1.2).
+  - Scoped slice manifest SHA-256: `681cdc20389686dd3e59920e494580ae9bf61a2c21ca74832a5a42db87dbbc4c`
+  - `Datasheets.csv` SHA-256: `81e27202965aa68118b47193aa3279313135054e158203e6f3e953832867d590`
+- **Leagues of Votann snapshot**: `20261031T053336Z` (`.tools/wahapedia/11e/leagues-of-votann/20261031T053336Z-leagues-of-votann-slice/`, source book `000000203` Faction Pack v1.2).
+  - Scoped slice manifest SHA-256: `7c25aa71c29b35f1ca641cf95897559a0da2e99390d4b80fac4da15c20cac3f0`
+  - `Datasheets.csv` SHA-256: `70d7e49ed070f9808aa7c9de96ba85f5d0b638d5cc3d9a47a59763571b7ff149`
+- **Drukhari snapshot**: `20261031T053336Z` (`.tools/wahapedia/11e/drukhari/20261031T053336Z-drukhari-slice/`, source book `000000031` App v1.2).
+  - Scoped slice manifest SHA-256: `38f8abf4e699d3e8be1eb13446b36d1810ce9ab8ce179781e22380cc98878236`
+  - `Datasheets.csv` SHA-256: `92db99e3168670ef1ccf4835955bb32fd03af6382a653ad855634a43163dbf5f`
 
 Any detachment or faction not implemented in the runtime rules engine fails closed rather than silently substituting unverified rules.
 
@@ -21,11 +33,11 @@ Any detachment or faction not implemented in the runtime rules engine fails clos
 
 | Rule | Scope & Enforcement |
 |---|---|
-| **Battle Size & Points Ceiling** | `incursion` (1,000 pts), `strike_force` (2,000 pts), `onslaught` (3,000 pts), `training` (500 pts), or `custom` (explicit limit). Total points = base/tiered copies + wargear + Enhancements. |
+| **Battle Size & Points Ceiling** | `incursion` (1,000 pts), `strike_force` (2,000 pts), `onslaught` (3,000 pts), `training` (500 pts), or `custom` (explicit limit). Total points = base/tiered copies (`2nd+`, `3rd+`, `4th+`) + wargear surcharges + Enhancements. |
 | **Datasheet Repetition Caps** | `incursion`: 2 copies (4 `BATTLELINE` / `DEDICATED TRANSPORT`). `strike_force`: 3 copies (6 `BATTLELINE` / `DEDICATED TRANSPORT`). `onslaught`: 3 copies (6 `BATTLELINE` / `DEDICATED TRANSPORT`). Conditional `BATTLELINE` grants (e.g., Darkflight Pursuit Outriders) apply. |
 | **Epic Hero Uniqueness** | At most 1 copy of any datasheet with `EPIC HERO`. |
-| **Warlord Eligibility** | At least 1 `CHARACTER` unit that is not restricted by `cannot_be_warlord` (e.g., Murderfang). Conflicting `SUPREME COMMANDER` units (e.g., Roboute Guilliman + Lion El'Jonson) are rejected; a single `SUPREME COMMANDER` (Guilliman, Lion El'Jonson, The Silent King, or Ghazghkull Thraka) must be the Warlord. |
-| **Enhancement Caps** | At most **3** Enhancements per army; at most 1 per Character; `EPIC HERO` units cannot take Enhancements; no duplicate Enhancement; Enhancement must belong to the player's declared detachment. |
+| **Warlord Eligibility & Companions** | At least 1 `CHARACTER` unit that is not restricted by `cannot_be_warlord` (e.g., `murderfang`, `sir-hekhtur`). `sir-hekhtur` cannot be selected independently in muster lists (only via `canis-rex` runtime companion rules). Conflicting `SUPREME COMMANDER` units (e.g., Roboute Guilliman + Lion El'Jonson) are rejected; a single `SUPREME COMMANDER` (Guilliman, Lion El'Jonson, The Silent King, or Ghazghkull Thraka) must be the Warlord. |
+| **Enhancement Caps & Eligibility** | At most **3** Enhancements per army; at most 1 per Character; `EPIC HERO` units cannot take Enhancements; no duplicate Enhancement; Enhancement must belong to the player's declared detachment and eligible Character model (e.g., Leagues of Votann `iron-ambassador` requires an Autoch-pattern combi-bolter bearer; Drukhari Enhancements require non-Epic `archon`, `succubus`, or `haemonculus`). |
 | **Space Marine Chapter Lock** | At most one Chapter Faction keyword across the roster; Chapter-locked detachments (`wrath-of-the-rock`, `darkflight-pursuit`, `inner-circle-task-force`, `fist-of-the-god-emperor`, `vow-sworn-crusaders`, `spearpoint-task-force`) bar conflicting Chapters. |
 | **Detachment Points (DP) Budget** | `incursion`: 2 DP (or 1 single 3 DP detachment exception); `strike_force`: 4 DP; `onslaught`: 6 DP. Multi-detachment DP math is validated; match execution remains single-detachment until multi-detachment runtime rules are implemented. |
 | **Support-to-Bodyguard Matching** | Every Support unit (`SupportAttachments.BODYGUARDS` / `CONDITIONAL_BODYGUARDS` for Space Marines and Necron Crypteks) must have an eligible admitted bodyguard slot (allowing the Apothecary + Lieutenant pair). |
