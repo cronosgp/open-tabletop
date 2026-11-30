@@ -67,7 +67,7 @@ static func objective_control(state: Dictionary, id: int) -> int:
 	var squad: Dictionary = state.squads[state.units[id].squad]
 	if squad.battle_shocked: return 0
 	var value := int(state.units[id].get("objective_control", squad.stats.objective_control))
-	if UnitAbilities.has(state, int(state.units[id].squad), "damaged-5") and int(state.units[id].get("wounds", 0)) <= 5: value = maxi(0, value - 3)
+	if UnitAbilities.has(state, int(state.units[id].squad), "damaged-5") and UnitAbilities.identity(state.units[id]) != "hekaton-land-fortress" and int(state.units[id].get("wounds", 0)) <= 5: value = maxi(0, value - 3)
 	if UnitAbilities.has(state, int(state.units[id].squad), "damaged-7") and int(state.units[id].get("wounds", 0)) <= 7: value = maxi(0, value - 4)
 	if (UnitAbilities.has(state, int(state.units[id].squad), "damaged-8") or UnitAbilities.has(state, int(state.units[id].squad), "damaged-8-vault")) and int(state.units[id].get("wounds", 0)) <= 8: value = maxi(0, value - 4)
 	if (UnitAbilities.has(state, int(state.units[id].squad), "damaged-9") or UnitAbilities.has(state, int(state.units[id].squad), "damaged-10")) and int(state.units[id].get("wounds", 0)) <= (10 if UnitAbilities.has(state, int(state.units[id].squad), "damaged-10") else 9): value = maxi(0, value - 5)

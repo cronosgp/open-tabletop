@@ -11,6 +11,8 @@ const CurrentChaosKnights = preload("res://scripts/edition_11/current_reference_
 const ChaosKnightsRules = preload("res://scripts/edition_11/chaos_knights_rules.gd")
 const CurrentImperialKnights = preload("res://scripts/edition_11/current_reference_imperial_knights_profiles.gd")
 const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_rules.gd")
+const CurrentVotann = preload("res://scripts/edition_11/current_reference_votann_profiles.gd")
+const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
 const CanoptekMacrocytes = preload("res://scripts/edition_11/canoptek_macrocytes.gd")
 const CanoptekSpyders = preload("res://scripts/edition_11/canoptek_spyders.gd")
 const CanoptekTombCrawlers = preload("res://scripts/edition_11/canoptek_tomb_crawlers.gd")
@@ -366,7 +368,29 @@ const SPECS := {
 	"knight-castellan": {"faction": "Imperial Knights", "folder": "imperial-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000001485", "source_name": "Knight Castellan", "source_scope": "Imperial Knights App v1.2", "construction_model_sizes": [1]},
 	"knight-valiant": {"faction": "Imperial Knights", "folder": "imperial-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000001486", "source_name": "Knight Valiant", "source_scope": "Imperial Knights App v1.2", "construction_model_sizes": [1]},
 	"knight-defender": {"faction": "Imperial Knights", "folder": "imperial-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000004149", "source_name": "Knight Defender", "source_scope": "Imperial Knights App v1.2", "construction_model_sizes": [1]},
-	"sir-hekhtur": {"faction": "Imperial Knights", "folder": "imperial-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000002770", "source_name": "Sir Hekhtur", "source_scope": "Imperial Knights App v1.2", "construction_model_sizes": [], "companion_only": true}}
+	"sir-hekhtur": {"faction": "Imperial Knights", "folder": "imperial-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000002770", "source_name": "Sir Hekhtur", "source_scope": "Imperial Knights App v1.2", "construction_model_sizes": [], "companion_only": true},
+	"uthar-the-destined": {"faction": "Leagues of Votann", "folder": "leagues-of-votann", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000002593", "source_name": "Ûthar the Destined", "source_scope": "Leagues of Votann Faction Pack v1.2", "construction_model_sizes": [1], "max_supported_copies": 1},
+	"kahl": {"faction": "Leagues of Votann", "folder": "leagues-of-votann", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000002594", "source_name": "Kâhl", "source_scope": "Leagues of Votann Faction Pack v1.2", "construction_model_sizes": [1]},
+	"einhyr-champion": {"faction": "Leagues of Votann", "folder": "leagues-of-votann", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000002595", "source_name": "Einhyr Champion", "source_scope": "Leagues of Votann Faction Pack v1.2", "construction_model_sizes": [1]},
+	"grimnyr": {"faction": "Leagues of Votann", "folder": "leagues-of-votann", "models": 3, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000002596", "source_name": "Grimnyr", "source_scope": "Leagues of Votann Faction Pack v1.2", "construction_model_sizes": [3]},
+	"brokhyr-iron-master": {"faction": "Leagues of Votann", "folder": "leagues-of-votann", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000002597", "source_name": "Brôkhyr Iron-master", "source_scope": "Leagues of Votann Faction Pack v1.2", "construction_model_sizes": [5]},
+	"hearthkyn-warriors": {"faction": "Leagues of Votann", "folder": "leagues-of-votann", "models": 10, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000002598", "source_name": "Hearthkyn Warriors", "source_scope": "Leagues of Votann Faction Pack v1.2", "construction_model_sizes": [10]},
+	"einhyr-hearthguard": {"faction": "Leagues of Votann", "folder": "leagues-of-votann", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000002599", "source_name": "Einhyr Hearthguard", "source_scope": "Leagues of Votann Faction Pack v1.2", "construction_model_sizes": [5, 10]},
+	"cthonian-beserks": {"faction": "Leagues of Votann", "folder": "leagues-of-votann", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000002600", "source_name": "Cthonian Beserks", "source_scope": "Leagues of Votann Faction Pack v1.2", "construction_model_sizes": [5, 10]},
+	"hernkyn-pioneers": {"faction": "Leagues of Votann", "folder": "leagues-of-votann", "models": 3, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000002601", "source_name": "Hernkyn Pioneers", "source_scope": "Leagues of Votann Faction Pack v1.2", "construction_model_sizes": [3, 6]},
+	"sagitaur": {"faction": "Leagues of Votann", "folder": "leagues-of-votann", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000002602", "source_name": "Sagitaur", "source_scope": "Leagues of Votann Faction Pack v1.2", "construction_model_sizes": [1]},
+	"brokhyr-thunderkyn": {"faction": "Leagues of Votann", "folder": "leagues-of-votann", "models": 3, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000002603", "source_name": "Brôkhyr Thunderkyn", "source_scope": "Leagues of Votann Faction Pack v1.2", "construction_model_sizes": [3, 6]},
+	"hekaton-land-fortress": {"faction": "Leagues of Votann", "folder": "leagues-of-votann", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000002604", "source_name": "Hekaton Land Fortress", "source_scope": "Leagues of Votann Faction Pack v1.2", "construction_model_sizes": [1]},
+	"hernkyn-yaegirs": {"faction": "Leagues of Votann", "folder": "leagues-of-votann", "models": 10, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000003710", "source_name": "Hernkyn Yaegirs", "source_scope": "Leagues of Votann Faction Pack v1.2", "construction_model_sizes": [10]},
+	"buri-aegnirssen": {"faction": "Leagues of Votann", "folder": "leagues-of-votann", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000004140", "source_name": "Buri Aegnirssen", "source_scope": "Leagues of Votann Faction Pack v1.2", "construction_model_sizes": [1], "max_supported_copies": 1},
+	"memnyr-strategist": {"faction": "Leagues of Votann", "folder": "leagues-of-votann", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000004141", "source_name": "Memnyr Strategist", "source_scope": "Leagues of Votann Faction Pack v1.2", "construction_model_sizes": [1]},
+	"arkanyst-evaluator": {"faction": "Leagues of Votann", "folder": "leagues-of-votann", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000004142", "source_name": "Arkanyst Evaluator", "source_scope": "Leagues of Votann Faction Pack v1.2", "construction_model_sizes": [1]},
+	"ironkin-steeljacks-with-heavy-volkanite-disintegrators": {"faction": "Leagues of Votann", "folder": "leagues-of-votann", "models": 3, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000004143", "source_name": "Ironkin Steeljacks with Heavy Volkanite Disintegrators", "source_scope": "Leagues of Votann Faction Pack v1.2", "construction_model_sizes": [3, 6]},
+	"ironkin-steeljacks-with-melee-weapons": {"faction": "Leagues of Votann", "folder": "leagues-of-votann", "models": 3, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000004144", "source_name": "Ironkin Steeljacks with Melee Weapons", "source_scope": "Leagues of Votann Faction Pack v1.2", "construction_model_sizes": [3, 6]},
+	"cthonian-earthshakers": {"faction": "Leagues of Votann", "folder": "leagues-of-votann", "models": 2, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000004145", "source_name": "Cthonian Earthshakers", "source_scope": "Leagues of Votann Faction Pack v1.2", "construction_model_sizes": [2]},
+	"kapricus-defenders": {"faction": "Leagues of Votann", "folder": "leagues-of-votann", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000004146", "source_name": "Kapricus Defenders", "source_scope": "Leagues of Votann Faction Pack v1.2", "construction_model_sizes": [1, 2]},
+	"kapricus-carrier": {"faction": "Leagues of Votann", "folder": "leagues-of-votann", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000004147", "source_name": "Kapricus Carrier", "source_scope": "Leagues of Votann Faction Pack v1.2", "construction_model_sizes": [1]},
+	"berehk-stornbrow": {"faction": "Leagues of Votann", "folder": "leagues-of-votann", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000004201", "source_name": "Berehk Stornbröw", "source_scope": "Leagues of Votann Faction Pack v1.2", "construction_model_sizes": [1], "max_supported_copies": 1}}
 
 static func weapon(unit: Dictionary, choice: Array) -> Dictionary:
 	for item: Dictionary in unit.get("source_weapon_definitions", []):
@@ -393,6 +417,7 @@ static func current_reference_profile(faction: String, source: String) -> Dictio
 	if faction == "Orks": return CurrentOrks.profile(source)
 	if faction == "Chaos Knights": return CurrentChaosKnights.profile(source)
 	if faction == "Imperial Knights": return CurrentImperialKnights.profile(source)
+	if faction == "Leagues of Votann": return CurrentVotann.profile(source)
 	return {}
 
 static func current_reference_digest(faction: String) -> String:
@@ -401,6 +426,7 @@ static func current_reference_digest(faction: String) -> String:
 	if faction == "Orks": return CurrentOrks.digest()
 	if faction == "Chaos Knights": return CurrentChaosKnights.digest()
 	if faction == "Imperial Knights": return CurrentImperialKnights.digest()
+	if faction == "Leagues of Votann": return CurrentVotann.digest()
 	return ""
 
 static func standard_unit_copy_limit(category: String, keywords: Array) -> int:
@@ -417,7 +443,7 @@ static func local_copy_limit(profile: Dictionary, spec: Dictionary) -> int:
 
 static func current_catalog_choice(unit: Dictionary) -> Dictionary:
 	var faction := str(unit.get("faction", ""))
-	if unit.get("edition", "") != "11e" or faction not in ["Space Marines", "Necrons", "Orks", "Chaos Knights", "Imperial Knights"]: return {}
+	if unit.get("edition", "") != "11e" or faction not in ["Space Marines", "Necrons", "Orks", "Chaos Knights", "Imperial Knights", "Leagues of Votann"]: return {}
 	var identity := canonical_id(faction, str(unit.get("id", "")))
 	var source := identity.get_slice(":", 3)
 	if identity != "40kdc:11e:%s:%s" % [str(SPECS.get(source, {}).get("folder", "")), source]: return {}
@@ -859,6 +885,12 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 					var ik_keywords := str(resolved.unit.get("keywords", [])).to_upper()
 					enh_eligible = "CHARACTER" in ik_keywords and "EPIC HERO" not in ik_keywords
 					enh_cost = int(ImperialKnightsRules.ENHANCEMENTS[enhancement_id].cost)
+				elif VotannRules.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Leagues of Votann":
+					var lov_keywords := str(resolved.unit.get("keywords", [])).to_upper()
+					enh_eligible = "CHARACTER" in lov_keywords and "EPIC HERO" not in lov_keywords
+					if enh_eligible and enhancement_id == "iron-ambassador":
+						enh_eligible = identity.get_slice(":", 3) in ["kahl", "einhyr-champion"]
+					enh_cost = int(VotannRules.ENHANCEMENTS[enhancement_id].cost)
 				elif StormlanceEnhancements.valid_for(identity, enhancement_id, str(StormlanceEnhancements.RECORDS.get(enhancement_id, {}).get("detachment", ""))):
 					enh_eligible = true
 					enh_cost = int(StormlanceEnhancements.RECORDS[enhancement_id].cost)

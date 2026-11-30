@@ -319,7 +319,29 @@ const RULES := {
 	"knight-castellan": ["deadly-demise-d6-plus-two", "super-heavy-walker", "code-chivalric", "damaged-10", "ion-aegis", "titan-hunter"],
 	"knight-valiant": ["deadly-demise-d6-plus-two", "super-heavy-walker", "code-chivalric", "damaged-10", "ion-aegis", "thundershock"],
 	"knight-defender": ["deadly-demise-d6", "super-heavy-walker", "code-chivalric", "damaged-9", "defenders-duty", "selfless-protector", "conversion"],
-	"sir-hekhtur": ["lone-operative", "using-sir-hekhtur"]}
+	"sir-hekhtur": ["lone-operative", "using-sir-hekhtur"],
+	"uthar-the-destined": ["leader", "prioritised-efficiency", "ancestral-fortune", "grim-efficiency", "rampart-crest"],
+	"kahl": ["leader", "prioritised-efficiency", "kindred-hero", "seized-opportunity", "rampart-crest", "teleport-crest"],
+	"einhyr-champion": ["leader", "prioritised-efficiency", "exemplar-of-the-einhyr", "mass-driver-accelerators", "teleport-crest", "weavefield-crest"],
+	"grimnyr": ["leader", "prioritised-efficiency", "fortify-psychic", "grimnyrs-regard"],
+	"brokhyr-iron-master": ["leader", "prioritised-efficiency", "brokhyr-guild-support", "multispectral-visor", "forgewrought-expertise"],
+	"hearthkyn-warriors": ["feel-no-pain-6", "prioritised-efficiency", "luck-has-need-keeps-toil-earns", "panspectral-scanning", "weavefield-crest"],
+	"einhyr-hearthguard": ["prioritised-efficiency", "decisive-destruction", "teleport-crest", "weavefield-crest"],
+	"cthonian-beserks": ["feel-no-pain-4", "prioritised-efficiency", "cyberstimms", "subterranean-explosives"],
+	"hernkyn-pioneers": ["scouts-9", "prioritised-efficiency", "outflanking-mag-riders", "multiwave-comms-array", "panspectral-scanner", "rollbar-searchlight"],
+	"sagitaur": ["deadly-demise-1", "prioritised-efficiency", "blistering-advance"],
+	"brokhyr-thunderkyn": ["prioritised-efficiency", "breaching-fire", "conversion"],
+	"hekaton-land-fortress": ["deadly-demise-d6", "prioritised-efficiency", "damaged-5", "multicog-targeting", "panspectral-scanner", "conversion", "one-shot"],
+	"hernkyn-yaegirs": ["infiltrators", "prioritised-efficiency", "pragmatic-hunters"],
+	"buri-aegnirssen": ["lone-operative", "stealth", "prioritised-efficiency", "grudge-fuelled-fortitude", "unhinged-vengeance"],
+	"memnyr-strategist": ["leader", "prioritised-efficiency", "computational-mastermind", "predictive-guidance"],
+	"arkanyst-evaluator": ["deadly-demise-1", "prioritised-efficiency", "science-guild-support", "resource-transmutation", "overcharge"],
+	"ironkin-steeljacks-with-heavy-volkanite-disintegrators": ["prioritised-efficiency", "purge-response", "preymark-crest"],
+	"ironkin-steeljacks-with-melee-weapons": ["prioritised-efficiency", "merciless-eradication", "preymark-crest"],
+	"cthonian-earthshakers": ["prioritised-efficiency", "destabilising-quakes", "geomantic-hunters"],
+	"kapricus-defenders": ["deadly-demise-1", "scouts-9", "prioritised-efficiency", "opportunistic-manoeuvre", "smoke-launcher"],
+	"kapricus-carrier": ["deadly-demise-1", "firing-deck-5", "scouts-9", "prioritised-efficiency", "scanner-uplinks", "smoke-launcher"],
+	"berehk-stornbrow": ["feel-no-pain-4", "leader", "prioritised-efficiency", "break-the-foe", "relentless-avalanche"]}
 
 static func identity(unit: Dictionary) -> String:
 	return str(unit.get("definition_id", "")).get_slice(":", 3)
@@ -349,6 +371,9 @@ static func sources(state: Dictionary, squad: int, name: String) -> Array[int]:
 			if name == "leader": continue
 			if name == "support": result.append(model); continue
 		if name == "deep-strike" and int(state.get("unit_abilities", {}).get("thunderhawk_targets", {}).get(state.squads[squad].owner, -1)) == squad:
+			result.append(model)
+			continue
+		if name == "deep-strike" and _unit_has_votann_teleport_crest(state, squad):
 			result.append(model)
 			continue
 		if name == "deep-strike" and unit_identity == "reiver-squad" and not state.squads[squad].get("reiver_grav_chutes", false): continue
@@ -399,6 +424,12 @@ static func sources(state: Dictionary, squad: int, name: String) -> Array[int]:
 			if not has_macrocytes: continue
 		if name in RULES.get(identity(state.units[model]), []): result.append(model)
 	return result
+
+static func _unit_has_votann_teleport_crest(state: Dictionary, squad: int) -> bool:
+	for model: int in Geometry.alive(state, squad):
+		if str(state.units[model].get("votann_crest", "")) == "teleport-crest":
+			return true
+	return false
 
 static func has(state: Dictionary, squad: int, name: String) -> bool:
 	return not sources(state, squad, name).is_empty()

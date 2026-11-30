@@ -6,6 +6,7 @@ const CurrentMarines = preload("res://scripts/edition_11/current_reference_marin
 const CurrentOrks = preload("res://scripts/edition_11/current_reference_orks_profiles.gd")
 const CurrentChaosKnights = preload("res://scripts/edition_11/current_reference_chaos_knights_profiles.gd")
 const CurrentImperialKnights = preload("res://scripts/edition_11/current_reference_imperial_knights_profiles.gd")
+const CurrentVotann = preload("res://scripts/edition_11/current_reference_votann_profiles.gd")
 const A = preload("res://scripts/edition_11/army_capabilities.gd")
 const R = preload("res://scripts/army_roster.gd")
 const Registry = preload("res://scripts/edition_11/capabilities.gd")
@@ -21,7 +22,8 @@ const DETACHMENTS := {
 	"Necrons": {"id": "awakened-dynasty", "name": "Awakened Dynasty", "dp": 3, "force_dispositions": ["take-and-hold", "priority-assets"]},
 	"Orks": {"id": "war-horde", "name": "War Horde", "dp": 3, "force_dispositions": ["take-and-hold", "purge-the-foe"]},
 	"Chaos Knights": {"id": "traitoris-lance", "name": "Traitoris Lance", "dp": 2, "force_dispositions": ["purge-the-foe"]},
-	"Imperial Knights": {"id": "valourstrike-lance", "name": "Valourstrike Lance", "dp": 2, "force_dispositions": ["purge-the-foe"]}
+	"Imperial Knights": {"id": "valourstrike-lance", "name": "Valourstrike Lance", "dp": 2, "force_dispositions": ["purge-the-foe"]},
+	"Leagues of Votann": {"id": "needgaard-oathband", "name": "Needgaârd Oathband", "dp": 2, "force_dispositions": ["purge-the-foe"]},
 }
 const DETACHMENT_PROFILES := {
 	"fist-of-the-god-emperor": {"id": "fist-of-the-god-emperor", "name": "Fist of the God-Emperor", "dp": 1, "force_dispositions": ["take-and-hold"]},
@@ -59,6 +61,7 @@ static func _build_points() -> Dictionary:
 	profiles.merge(CurrentOrks.catalog(), false)
 	profiles.merge(CurrentChaosKnights.catalog(), false)
 	profiles.merge(CurrentImperialKnights.catalog(), false)
+	profiles.merge(CurrentVotann.catalog(), false)
 	for slug: String in profiles:
 		var profile: Dictionary = profiles[slug]
 		if not A.SPECS.get(slug, {}).get("current_reference", false) or not profile.has("points"): continue
@@ -122,7 +125,7 @@ static func inspect(list: Variant, detachment_id: String = "") -> Dictionary:
 static func admit(selection: Variant, detachment_id: String = "") -> Dictionary:
 	if not selection is Dictionary or selection.size() != 5 or selection.get("schema_version") != 2: return {"error": "Checked rosters require canonical mixed-list selections."}
 	if selection.get("category") != "incursion" or not R.integer(selection.get("points_limit"), 1000, 1000): return {"error": "Checked rosters currently support 1000-point Incursion only."}
-	if selection.get("faction") not in DETACHMENTS: return {"error": "Checked rosters support Space Marines, Necrons, Orks, Chaos Knights, and Imperial Knights only."}
+	if selection.get("faction") not in DETACHMENTS: return {"error": "Checked rosters support Space Marines, Necrons, Orks, Chaos Knights, Imperial Knights, and Leagues of Votann only."}
 	var detachment := detachment_for(str(selection.faction), detachment_id)
 	if detachment.is_empty(): return {"error": "Checked rosters do not support the selected %s detachment." % str(selection.faction)}
 	# Validate and canonicalize known fixed profiles without using historical prices.

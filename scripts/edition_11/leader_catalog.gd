@@ -39,6 +39,13 @@ const ATTACHMENTS := {
 	"40kdc:11e:orks:nazdreg": ["40kdc:11e:orks:meganobz"],
 	"40kdc:11e:orks:zodgrod-wortsnagga": ["40kdc:11e:orks:gretchin"],
 	"40kdc:11e:orks:deffkilla-wartrike": ["40kdc:11e:orks:warbikers"],
+	"40kdc:11e:leagues-of-votann:uthar-the-destined": ["40kdc:11e:leagues-of-votann:hearthkyn-warriors", "40kdc:11e:leagues-of-votann:einhyr-hearthguard"],
+	"40kdc:11e:leagues-of-votann:kahl": ["40kdc:11e:leagues-of-votann:hearthkyn-warriors", "40kdc:11e:leagues-of-votann:einhyr-hearthguard"],
+	"40kdc:11e:leagues-of-votann:einhyr-champion": ["40kdc:11e:leagues-of-votann:einhyr-hearthguard"],
+	"40kdc:11e:leagues-of-votann:grimnyr": ["40kdc:11e:leagues-of-votann:hearthkyn-warriors"],
+	"40kdc:11e:leagues-of-votann:brokhyr-iron-master": ["40kdc:11e:leagues-of-votann:hearthkyn-warriors", "40kdc:11e:leagues-of-votann:brokhyr-thunderkyn"],
+	"40kdc:11e:leagues-of-votann:memnyr-strategist": ["40kdc:11e:leagues-of-votann:ironkin-steeljacks-with-heavy-volkanite-disintegrators", "40kdc:11e:leagues-of-votann:ironkin-steeljacks-with-melee-weapons"],
+	"40kdc:11e:leagues-of-votann:berehk-stornbrow": ["40kdc:11e:leagues-of-votann:cthonian-beserks"],
 }
 
 static func army_has_calgar(state: Dictionary, player: int) -> bool:

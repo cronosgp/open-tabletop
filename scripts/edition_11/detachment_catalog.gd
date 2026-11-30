@@ -65,6 +65,19 @@ const IMPERIAL_KNIGHTS_DETACHMENTS := {
 	"throne-bonded-outriders": {"id": "throne-bonded-outriders", "source_id": "000001167", "name": "Throne-Bonded Outriders", "dp": 1, "force_dispositions": ["reconnaissance"]},
 }
 
+const VOTANN_DETACHMENTS := {
+	"hearthband": {"id": "hearthband", "source_id": "000001001", "name": "Hearthband", "dp": 3, "force_dispositions": ["reconnaissance", "priority-assets"]},
+	"needgaard-oathband": {"id": "needgaard-oathband", "source_id": "000001096", "name": "Needgaârd Oathband", "dp": 2, "force_dispositions": ["purge-the-foe"], "supported": true},
+	"persecution-prospect": {"id": "persecution-prospect", "source_id": "000001097", "name": "Persecution Prospect", "dp": 2, "force_dispositions": ["disruption"]},
+	"delve-assault-shift": {"id": "delve-assault-shift", "source_id": "000001098", "name": "Dêlve Assault Shift", "dp": 2, "force_dispositions": ["purge-the-foe"]},
+	"brandfast-oathband": {"id": "brandfast-oathband", "source_id": "000001099", "name": "Brandfast Oathband", "dp": 2, "force_dispositions": ["take-and-hold"]},
+	"hearthfyre-arsenal": {"id": "hearthfyre-arsenal", "source_id": "000001100", "name": "Hearthfyre Arsenal", "dp": 2, "force_dispositions": ["priority-assets"]},
+	"mercenary-oathband": {"id": "mercenary-oathband", "source_id": "000001137", "name": "Mercenary Oathband", "dp": 2, "force_dispositions": ["take-and-hold"]},
+	"armoured-trailblazers": {"id": "armoured-trailblazers", "source_id": "000001194", "name": "Armoured Trailblazers", "dp": 1, "force_dispositions": ["disruption"]},
+	"farseekers": {"id": "farseekers", "source_id": "000001195", "name": "Farseekers", "dp": 1, "force_dispositions": ["reconnaissance"]},
+	"hearthguard-covenant": {"id": "hearthguard-covenant", "source_id": "000001196", "name": "Hearthguard Covenant", "dp": 1, "force_dispositions": ["priority-assets"]},
+}
+
 static func dp_allowance(category: String) -> int:
 	return int(DP_ALLOWANCE.get(category, 2))
 
@@ -97,12 +110,16 @@ static func detachment_for(faction: String, selected_id: String = "") -> Diction
 		if key in ["", "none"]:
 			key = "valourstrike-lance"
 		return IMPERIAL_KNIGHTS_DETACHMENTS.get(key, {}).duplicate(true)
+	if faction == "Leagues of Votann":
+		if key in ["", "none"]:
+			key = "needgaard-oathband"
+		return VOTANN_DETACHMENTS.get(key, {}).duplicate(true)
 	return {}
 
 static func all_for_faction(faction: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var seen: Dictionary = {}
-	var table: Dictionary = MARINE_DETACHMENTS if faction == "Space Marines" else (NECRON_DETACHMENTS if faction == "Necrons" else (ORK_DETACHMENTS if faction == "Orks" else (CHAOS_KNIGHTS_DETACHMENTS if faction == "Chaos Knights" else (IMPERIAL_KNIGHTS_DETACHMENTS if faction == "Imperial Knights" else {}))))
+	var table: Dictionary = MARINE_DETACHMENTS if faction == "Space Marines" else (NECRON_DETACHMENTS if faction == "Necrons" else (ORK_DETACHMENTS if faction == "Orks" else (CHAOS_KNIGHTS_DETACHMENTS if faction == "Chaos Knights" else (IMPERIAL_KNIGHTS_DETACHMENTS if faction == "Imperial Knights" else (VOTANN_DETACHMENTS if faction == "Leagues of Votann" else {})))))
 	for key: String in table:
 		var record: Dictionary = table[key]
 		var canonical_id := str(record.get("id", key))

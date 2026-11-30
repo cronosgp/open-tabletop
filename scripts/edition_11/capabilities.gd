@@ -668,6 +668,9 @@ const KNOWN := {
 	# Imperial Knights 11e faction rules and Valourstrike Lance detachment.
 	"code-chivalric": {"category": CATEGORY_FACTION, "name": "Code Chivalric", "supported": true, "source_status": "wahapedia_e11_imperial_knights_app_v1_2_20261031", "validation_status": "implemented_local_checks_pending", "scope": "Imperial Knights App v1.2 faction rule 000008458; Deed/Quality Oath selection or random roll, Honoured state (+2 CP or +3 CP), and Martial Valour / Eager for the Challenge / Legacy Unsullied bonuses."},
 	"valourstrike-lance": {"category": CATEGORY_DETACHMENT, "name": "Valourstrike Lance", "supported": true, "source_status": "wahapedia_e11_imperial_knights_app_v1_2_20261031", "validation_status": "implemented_local_checks_pending", "scope": "Imperial Knights App v1.2 detachment 000001106; Bold Gallantry (Assault on Advance), 4 Enhancements, and 6 Stratagems."},
+	# Leagues of Votann 11e faction rules and Needgaârd Oathband detachment.
+	"prioritised-efficiency": {"category": CATEGORY_FACTION, "name": "Prioritised Efficiency", "supported": true, "source_status": "wahapedia_e11_leagues_of_votann_v1_2_20261031", "validation_status": "implemented_local_checks_pending", "scope": "Leagues of Votann Faction Pack v1.2 faction rule 000010432; Yield Points pool, Hostile Acquisition (< 7 YP: +1 to Hit near objectives, Advance/Charge re-rolls), and Fortify Takeover (>= 7 YP: +1 to Hit from controlled objectives, -1 to Wound when S > T on non-VEHICLE units)."},
+	"needgaard-oathband": {"category": CATEGORY_DETACHMENT, "name": "Needgaârd Oathband", "supported": true, "source_status": "wahapedia_e11_leagues_of_votann_v1_2_20261031", "validation_status": "implemented_local_checks_pending", "scope": "Leagues of Votann Faction Pack v1.2 detachment 000001096; Martial Leverage (+1 YP on enemy unit destruction), 4 Enhancements, and 6 Stratagems."},
 }
 
 static func known(capability: String) -> bool:
