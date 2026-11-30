@@ -12,6 +12,7 @@ const ChaosKnightsRules = preload("res://scripts/edition_11/chaos_knights_rules.
 const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_rules.gd")
 const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
 const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
+const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_children_rules.gd")
 const ID := "core-stratagem-windows-v1"
 const REROLL_ID := "command-reroll-movement-v1"
 const ATTACK_REROLL_ID := "command-reroll-hit-wound-v1"

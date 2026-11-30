@@ -15,6 +15,8 @@ const CurrentVotann = preload("res://scripts/edition_11/current_reference_votann
 const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
 const CurrentDrukhari = preload("res://scripts/edition_11/current_reference_drukhari_profiles.gd")
 const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
+const CurrentEmperorsChildren = preload("res://scripts/edition_11/current_reference_emperors_children_profiles.gd")
+const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_children_rules.gd")
 const CanoptekMacrocytes = preload("res://scripts/edition_11/canoptek_macrocytes.gd")
 const CanoptekSpyders = preload("res://scripts/edition_11/canoptek_spyders.gd")
 const CanoptekTombCrawlers = preload("res://scripts/edition_11/canoptek_tomb_crawlers.gd")
@@ -415,7 +417,30 @@ const SPECS := {
 	"ravager": {"faction": "Drukhari", "folder": "drukhari", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000665", "source_name": "Ravager", "source_scope": "Drukhari App v1.2", "construction_model_sizes": [1]},
 	"lady-malys": {"faction": "Drukhari", "folder": "drukhari", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004155", "source_name": "Lady Malys", "source_scope": "Drukhari App v1.2", "construction_model_sizes": [1], "max_supported_copies": 1},
 	"hand-of-the-archon": {"faction": "Drukhari", "folder": "drukhari", "models": 10, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004156", "source_name": "Hand of the Archon", "source_scope": "Drukhari App v1.2", "construction_model_sizes": [10]},
-	"scourges-with-shardcarbines": {"faction": "Drukhari", "folder": "drukhari", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004157", "source_name": "Scourges with Shardcarbines", "source_scope": "Drukhari App v1.2", "construction_model_sizes": [5]}}
+	"scourges-with-shardcarbines": {"faction": "Drukhari", "folder": "drukhari", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004157", "source_name": "Scourges with Shardcarbines", "source_scope": "Drukhari App v1.2", "construction_model_sizes": [5]},
+	"fulgrim": {"faction": "Emperor's Children", "folder": "emperors-children", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004077", "source_name": "Fulgrim", "source_scope": "Emperor's Children App v1.2", "construction_model_sizes": [1], "max_supported_copies": 1},
+	"lord-exultant": {"faction": "Emperor's Children", "folder": "emperors-children", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004078", "source_name": "Lord Exultant", "source_scope": "Emperor's Children App v1.2", "construction_model_sizes": [1]},
+	"tormentors": {"faction": "Emperor's Children", "folder": "emperors-children", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004079", "source_name": "Tormentors", "source_scope": "Emperor's Children App v1.2", "construction_model_sizes": [5, 10]},
+	"infractors": {"faction": "Emperor's Children", "folder": "emperors-children", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004080", "source_name": "Infractors", "source_scope": "Emperor's Children App v1.2", "construction_model_sizes": [5, 10]},
+	"chaos-terminators": {"faction": "Emperor's Children", "folder": "emperors-children", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004081", "source_name": "Chaos Terminators", "source_scope": "Emperor's Children App v1.2", "construction_model_sizes": [5]},
+	"chaos-land-raider": {"faction": "Emperor's Children", "folder": "emperors-children", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004082", "source_name": "Chaos Land Raider", "source_scope": "Emperor's Children App v1.2", "construction_model_sizes": [1]},
+	"lucius-the-eternal": {"faction": "Emperor's Children", "folder": "emperors-children", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004083", "source_name": "Lucius the Eternal", "source_scope": "Emperor's Children App v1.2", "construction_model_sizes": [1], "max_supported_copies": 1},
+	"lord-kakophonist": {"faction": "Emperor's Children", "folder": "emperors-children", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004084", "source_name": "Lord Kakophonist", "source_scope": "Emperor's Children App v1.2", "construction_model_sizes": [1]},
+	"sorcerer": {"faction": "Emperor's Children", "folder": "emperors-children", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004085", "source_name": "Sorcerer", "source_scope": "Emperor's Children App v1.2", "construction_model_sizes": [1]},
+	"daemon-prince-of-slaanesh": {"faction": "Emperor's Children", "folder": "emperors-children", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004086", "source_name": "Daemon Prince of Slaanesh", "source_scope": "Emperor's Children App v1.2", "construction_model_sizes": [1]},
+	"daemon-prince-of-slaanesh-with-wings": {"faction": "Emperor's Children", "folder": "emperors-children", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004087", "source_name": "Daemon Prince of Slaanesh with Wings", "source_scope": "Emperor's Children App v1.2", "construction_model_sizes": [1]},
+	"noise-marines": {"faction": "Emperor's Children", "folder": "emperors-children", "models": 6, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004088", "source_name": "Noise Marines", "source_scope": "Emperor's Children App v1.2", "construction_model_sizes": [6]},
+	"flawless-blades": {"faction": "Emperor's Children", "folder": "emperors-children", "models": 3, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004089", "source_name": "Flawless Blades", "source_scope": "Emperor's Children App v1.2", "construction_model_sizes": [3, 6]},
+	"chaos-spawn": {"faction": "Emperor's Children", "folder": "emperors-children", "models": 2, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004090", "source_name": "Chaos Spawn", "source_scope": "Emperor's Children App v1.2", "construction_model_sizes": [2]},
+	"maulerfiend": {"faction": "Emperor's Children", "folder": "emperors-children", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004091", "source_name": "Maulerfiend", "source_scope": "Emperor's Children App v1.2", "construction_model_sizes": [1]},
+	"heldrake": {"faction": "Emperor's Children", "folder": "emperors-children", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004092", "source_name": "Heldrake", "source_scope": "Emperor's Children App v1.2", "construction_model_sizes": [1]},
+	"chaos-rhino": {"faction": "Emperor's Children", "folder": "emperors-children", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004093", "source_name": "Chaos Rhino", "source_scope": "Emperor's Children App v1.2", "construction_model_sizes": [1]},
+	"shalaxi-helbane": {"faction": "Emperor's Children", "folder": "emperors-children", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004094", "source_name": "Shalaxi Helbane", "source_scope": "Emperor's Children App v1.2", "construction_model_sizes": [1], "max_supported_copies": 1},
+	"daemonettes": {"faction": "Emperor's Children", "folder": "emperors-children", "models": 10, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004095", "source_name": "Daemonettes", "source_scope": "Emperor's Children App v1.2", "construction_model_sizes": [10]},
+	"fiends": {"faction": "Emperor's Children", "folder": "emperors-children", "models": 3, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004096", "source_name": "Fiends", "source_scope": "Emperor's Children App v1.2", "construction_model_sizes": [3, 6]},
+	"keeper-of-secrets": {"faction": "Emperor's Children", "folder": "emperors-children", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004097", "source_name": "Keeper of Secrets", "source_scope": "Emperor's Children App v1.2", "construction_model_sizes": [1]},
+	"seekers": {"faction": "Emperor's Children", "folder": "emperors-children", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004098", "source_name": "Seekers", "source_scope": "Emperor's Children App v1.2", "construction_model_sizes": [5, 10]},
+	"defiler": {"faction": "Emperor's Children", "folder": "emperors-children", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004208", "source_name": "Defiler", "source_scope": "Emperor's Children App v1.2", "construction_model_sizes": [1]}}
 
 static func weapon(unit: Dictionary, choice: Array) -> Dictionary:
 	for item: Dictionary in unit.get("source_weapon_definitions", []):
@@ -444,6 +469,7 @@ static func current_reference_profile(faction: String, source: String) -> Dictio
 	if faction == "Imperial Knights": return CurrentImperialKnights.profile(source)
 	if faction == "Leagues of Votann": return CurrentVotann.profile(source)
 	if faction == "Drukhari": return CurrentDrukhari.profile(source)
+	if faction == "Emperor's Children": return CurrentEmperorsChildren.profile(source)
 	return {}
 
 static func current_reference_digest(faction: String) -> String:
@@ -454,6 +480,7 @@ static func current_reference_digest(faction: String) -> String:
 	if faction == "Imperial Knights": return CurrentImperialKnights.digest()
 	if faction == "Leagues of Votann": return CurrentVotann.digest()
 	if faction == "Drukhari": return CurrentDrukhari.digest()
+	if faction == "Emperor's Children": return CurrentEmperorsChildren.digest()
 	return ""
 
 static func standard_unit_copy_limit(category: String, keywords: Array) -> int:
@@ -470,7 +497,7 @@ static func local_copy_limit(profile: Dictionary, spec: Dictionary) -> int:
 
 static func current_catalog_choice(unit: Dictionary) -> Dictionary:
 	var faction := str(unit.get("faction", ""))
-	if unit.get("edition", "") != "11e" or faction not in ["Space Marines", "Necrons", "Orks", "Chaos Knights", "Imperial Knights", "Leagues of Votann", "Drukhari"]: return {}
+	if unit.get("edition", "") != "11e" or faction not in ["Space Marines", "Necrons", "Orks", "Chaos Knights", "Imperial Knights", "Leagues of Votann", "Drukhari", "Emperor's Children"]: return {}
 	var identity := canonical_id(faction, str(unit.get("id", "")))
 	var source := identity.get_slice(":", 3)
 	if identity != "40kdc:11e:%s:%s" % [str(SPECS.get(source, {}).get("folder", "")), source]: return {}
@@ -921,6 +948,9 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 				elif DrukhariRules.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Drukhari":
 					enh_eligible = DrukhariRules.enhancement_allowed_for_unit(enhancement_id, identity, resolved.unit.get("keywords", []))
 					enh_cost = int(DrukhariRules.ENHANCEMENTS[enhancement_id].cost)
+				elif EmperorsChildrenRules.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Emperor's Children":
+					enh_eligible = EmperorsChildrenRules.enhancement_allowed_for_unit(enhancement_id, identity, resolved.unit.get("keywords", []))
+					enh_cost = int(EmperorsChildrenRules.ENHANCEMENTS[enhancement_id].cost)
 				elif StormlanceEnhancements.valid_for(identity, enhancement_id, str(StormlanceEnhancements.RECORDS.get(enhancement_id, {}).get("detachment", ""))):
 					enh_eligible = true
 					enh_cost = int(StormlanceEnhancements.RECORDS[enhancement_id].cost)
@@ -1009,7 +1039,7 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 				var model_wargear_cost := 0
 				if copy_variant.has("saved_model_equipment"):
 					model_wargear_cost += SavedEquipment.points_for_loadout(identity, copy_variant.saved_model_equipment, int(entry.models))
-				elif identity.begins_with("40kdc:11e:drukhari:") and SavedEquipment.supports(identity):
+				elif (identity.begins_with("40kdc:11e:drukhari:") or identity.begins_with("40kdc:11e:emperors-children:")) and SavedEquipment.supports(identity):
 					var default_loadout: Variant = SavedEquipment.defaults(identity)
 					if SavedEquipment.is_model_scoped(identity):
 						var model_loadouts: Array = []

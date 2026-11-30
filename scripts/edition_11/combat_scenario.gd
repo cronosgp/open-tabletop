@@ -16,6 +16,7 @@ const SilentKing = preload("res://scripts/edition_11/silent_king.gd")
 const AncientFury = preload("res://scripts/edition_11/medusa_ancient_fury.gd")
 const AdeptOfTheOmnissiah = preload("res://scripts/edition_11/adept_of_the_omnissiah.gd")
 const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_rules.gd")
+const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_children_rules.gd")
 ## Restricted integration exercise, not a complete official 11e match.
 ## Individual movement, optional varied training equipment and defender allocation.
 
@@ -1413,6 +1414,7 @@ static func charge_target_error(state: Dictionary, player: int, target: int, rev
 	var squad: int = state.pending_charge.squad
 	var enemy: int = state.units[target].squad
 	if not AircraftRules.may_charge_target(state, squad, enemy): return "Only FLYING units can select an AIRCRAFT unit as a Charge target."
+	if EmperorsChildrenRules.thrill_seekers_target_blocked(state, squad, enemy, "charge"): return "Thrill Seekers cannot target a unit engaged at turn start or already targeted this phase."
 	var nearest := INF
 	for id: int in living(state, squad): nearest = minf(nearest, Contact.distance_to_target(state, state.units[id], enemy))
 	if nearest > minf(12.0, state.pending_charge.maximum): return "Target must be within 12 inches and the full rolled distance."
@@ -1429,7 +1431,9 @@ static func select_charge_target(state: Dictionary, player: int, target: int, re
 	if not working.pending_charge.has("targets"): working.pending_charge.targets = []
 	var was_selected: bool = enemy in working.pending_charge.targets
 	if was_selected: working.pending_charge.targets.erase(enemy)
-	else: working.pending_charge.targets.append(enemy)
+	else:
+		working.pending_charge.targets.append(enemy)
+		EmperorsChildrenRules.record_phase_target(working, "charge", charging_squad, enemy)
 	var names: Array[String] = []
 	for target_squad: int in working.pending_charge.targets: names.append(working.squads[target_squad].name)
 	var message := "Charge targets: %s. Begin placement when ready." % (", ".join(names) if not names.is_empty() else "none")
@@ -2373,6 +2377,9 @@ static func _continue_attack_declaration(state: Dictionary, declaration: Diction
 
 static func _execute_attack_plan(state: Dictionary, player: int, attacker: int, entries: Array, melee: bool, roller: Callable, prepared: Dictionary) -> Dictionary:
 	var squad: int = state.units[attacker].squad
+	if not melee:
+		for target_sq: Variant in prepared.get("targets", []):
+			EmperorsChildrenRules.record_phase_target(state, str(state.get("phase", "shooting")), squad, int(target_sq))
 	var arcing_setup := AnnihilationBarge.prepare(state, squad, prepared, roller)
 	if not str(arcing_setup.get("error", "")).is_empty(): return arcing_setup
 	if not arcing_setup.get("effects", []).is_empty(): prepared.malevolent_arcing = arcing_setup.effects.duplicate(true)

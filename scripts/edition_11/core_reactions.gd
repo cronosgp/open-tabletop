@@ -17,6 +17,7 @@ const DeadlyDemise = preload("res://scripts/edition_11/deadly_demise.gd")
 const DefenderGroups = preload("res://scripts/edition_11/defender_groups.gd")
 const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
 const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
+const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_children_rules.gd")
 const ID := "core-reaction-stratagems-2026-10-high-marshal-helbrecht-v3-defensive-array"
 const SMOKE := "smokescreen"
 const EXPLOSIVES := "explosives"

@@ -1,0 +1,923 @@
+extends RefCounted
+## Emperor's Children App v1.2 (000000280) faction rules, Mercurial Host detachment,
+## Enhancements, Stratagems, and datasheet ability helpers.
+
+const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
+const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
+const Objectives = preload("res://scripts/edition_11/objectives.gd")
+
+const ID := "emperors-children-11e-mercurial-host-v1"
+const DETACHMENT_ID := "mercurial-host"
+const DEFINITION_PREFIX := "40kdc:11e:emperors-children:"
+const FACTION_NAME := "Emperor's Children"
+
+const THRILL_SEEKERS_ID := "000009994"
+const PACT_OF_EXCESS_ID := "000009995"
+
+const DETACHMENTS := {
+	"mercurial-host": {
+		"id": "mercurial-host",
+		"source_id": "000001033",
+		"name": "Mercurial Host",
+		"dp": 2,
+		"force_dispositions": ["reconnaissance"],
+		"ability_id": "000009997",
+		"ability_name": "Quicksilver Grace",
+		"supported": true,
+	},
+	"peerless-bladesmen": {
+		"id": "peerless-bladesmen",
+		"source_id": "000001034",
+		"name": "Peerless Bladesmen",
+		"dp": 2,
+		"force_dispositions": ["priority-assets"],
+		"ability_id": "000010001",
+		"ability_name": "Exquisite Swordsmanship",
+		"supported": false,
+	},
+	"rapid-evisceration": {
+		"id": "rapid-evisceration",
+		"source_id": "000001035",
+		"name": "Rapid Evisceration",
+		"dp": 2,
+		"force_dispositions": ["disruption"],
+		"ability_id": "000010005",
+		"ability_name": "Mechanised Murder",
+		"supported": false,
+	},
+	"carnival-of-excess": {
+		"id": "carnival-of-excess",
+		"source_id": "000001036",
+		"name": "Carnival of Excess",
+		"dp": 3,
+		"force_dispositions": ["priority-assets", "disruption"],
+		"ability_id": "000010009",
+		"ability_name": "Daemonic Empowerment",
+		"supported": false,
+	},
+	"coterie-of-the-conceited": {
+		"id": "coterie-of-the-conceited",
+		"source_id": "000001037",
+		"name": "Coterie of the Conceited",
+		"dp": 3,
+		"force_dispositions": ["priority-assets", "purge-the-foe"],
+		"ability_id": "000010013",
+		"ability_name": "Pledges to the Dark Prince",
+		"supported": false,
+	},
+	"slaaneshs-chosen": {
+		"id": "slaaneshs-chosen",
+		"source_id": "000001038",
+		"name": "Slaanesh's Chosen",
+		"dp": 1,
+		"force_dispositions": ["purge-the-foe"],
+		"ability_id": "000010017",
+		"ability_name": "Internal Rivalries",
+		"supported": false,
+	},
+	"court-of-the-phoenician": {
+		"id": "court-of-the-phoenician",
+		"source_id": "000001125",
+		"name": "Court of the Phoenician",
+		"dp": 2,
+		"force_dispositions": ["purge-the-foe"],
+		"ability_id": "000010652",
+		"ability_name": "Sensational Performance",
+		"secondary_ability_id": "000010653",
+		"secondary_ability_name": "Master of the Pageant",
+		"supported": false,
+	},
+	"elegant-brutes": {
+		"id": "elegant-brutes",
+		"source_id": "000001180",
+		"name": "Elegant Brutes",
+		"dp": 1,
+		"force_dispositions": ["take-and-hold"],
+		"ability_id": "000010951",
+		"ability_name": "Eager to Kill",
+		"supported": false,
+	},
+	"frenzied-host": {
+		"id": "frenzied-host",
+		"source_id": "000001181",
+		"name": "Frenzied Host",
+		"dp": 1,
+		"force_dispositions": ["reconnaissance"],
+		"ability_id": "000010955",
+		"ability_name": "Frantic Focus",
+		"supported": false,
+	},
+	"spectacle-of-slaughter": {
+		"id": "spectacle-of-slaughter",
+		"source_id": "000001182",
+		"name": "Spectacle of Slaughter",
+		"dp": 1,
+		"force_dispositions": ["disruption"],
+		"ability_id": "000010959",
+		"ability_name": "Entitled to Victory",
+		"supported": false,
+	},
+}
+
+const ENHANCEMENTS := {
+	"steeped-in-suffering": {
+		"id": "steeped-in-suffering",
+		"source_id": "000009998002",
+		"name": "Steeped in Suffering",
+		"detachment": "mercurial-host",
+		"cost": 20,
+	},
+	"intoxicating-musk": {
+		"id": "intoxicating-musk",
+		"source_id": "000009998003",
+		"name": "Intoxicating Musk",
+		"detachment": "mercurial-host",
+		"cost": 20,
+	},
+	"tactical-perfection": {
+		"id": "tactical-perfection",
+		"source_id": "000009998004",
+		"name": "Tactical Perfection",
+		"detachment": "mercurial-host",
+		"cost": 15,
+	},
+	"loathsome-dexterity": {
+		"id": "loathsome-dexterity",
+		"source_id": "000009998005",
+		"name": "Loathsome Dexterity",
+		"detachment": "mercurial-host",
+		"cost": 10,
+	},
+}
+
+## Non-Epic-Hero Emperor's Children Character slugs eligible for Mercurial Host enhancements.
+## Keeper of Secrets has LEGIONS OF EXCESS rather than EMPEROR'S CHILDREN, so it is excluded.
+const ENHANCEMENT_ELIGIBLE_SLUGS := [
+	"lord-exultant",
+	"lord-kakophonist",
+	"sorcerer",
+	"daemon-prince-of-slaanesh",
+	"daemon-prince-of-slaanesh-with-wings",
+]
+
+const LEGIONS_OF_EXCESS_SLUGS := [
+	"shalaxi-helbane",
+	"daemonettes",
+	"fiends",
+	"keeper-of-secrets",
+	"seekers",
+]
+
+const PACT_OF_EXCESS_LIMITS := {
+	"incursion": 500,
+	"strike_force": 1000,
+	"onslaught": 1500,
+}
+
+const STRATAGEMS := {
+	"violent-excess": {
+		"id": "violent-excess",
+		"source_id": "000009999002",
+		"name": "VIOLENT EXCESS",
+		"detachment": "mercurial-host",
+		"cp": 1,
+		"turn": "either",
+		"phase": "fight",
+		"type": "Battle Tactic",
+	},
+	"combat-stimms": {
+		"id": "combat-stimms",
+		"source_id": "000009999003",
+		"name": "COMBAT STIMMS",
+		"detachment": "mercurial-host",
+		"cp": 2,
+		"turn": "either",
+		"phase": "fight",
+		"type": "Battle Tactic",
+	},
+	"honour-the-prince": {
+		"id": "honour-the-prince",
+		"source_id": "000009999004",
+		"name": "HONOUR THE PRINCE",
+		"detachment": "mercurial-host",
+		"cp": 1,
+		"turn": "own",
+		"phase": "movement",
+		"type": "Battle Tactic",
+	},
+	"dark-vigour": {
+		"id": "dark-vigour",
+		"source_id": "000009999005",
+		"name": "DARK VIGOUR",
+		"detachment": "mercurial-host",
+		"cp": 1,
+		"turn": "opponent",
+		"phase": "movement",
+		"type": "Strategic Ploy",
+	},
+	"capricious-reactions": {
+		"id": "capricious-reactions",
+		"source_id": "000009999006",
+		"name": "CAPRICIOUS REACTIONS",
+		"detachment": "mercurial-host",
+		"cp": 1,
+		"turn": "opponent",
+		"phase": "shooting",
+		"type": "Battle Tactic",
+	},
+	"cruel-raiders": {
+		"id": "cruel-raiders",
+		"source_id": "000009999007",
+		"name": "CRUEL RAIDERS",
+		"detachment": "mercurial-host",
+		"cp": 1,
+		"turn": "opponent",
+		"phase": "fight",
+		"type": "Strategic Ploy",
+	},
+}
+
+static func _normalized_keywords(unit: Dictionary) -> Array[String]:
+	var result: Array[String] = []
+	for keyword: Variant in unit.get("keywords", []):
+		var norm := str(keyword).replace("’", "'").replace("_", " ").replace("-", " ").strip_edges().to_upper()
+		if not norm.is_empty() and norm not in result:
+			result.append(norm)
+	return result
+
+static func _unit_slug(unit: Dictionary) -> String:
+	return str(unit.get("definition_id", "")).get_slice(":", 3)
+
+static func is_emperors_children_model(unit: Dictionary) -> bool:
+	if str(unit.get("definition_id", "")).begins_with(DEFINITION_PREFIX):
+		return true
+	var kws := _normalized_keywords(unit)
+	return "EMPEROR'S CHILDREN" in kws or "LEGIONS OF EXCESS" in kws
+
+static func has_ec_faction_keyword(unit: Dictionary) -> bool:
+	return "EMPEROR'S CHILDREN" in _normalized_keywords(unit)
+
+static func is_legions_of_excess_model(unit: Dictionary) -> bool:
+	var kws := _normalized_keywords(unit)
+	return "LEGIONS OF EXCESS" in kws or _unit_slug(unit) in LEGIONS_OF_EXCESS_SLUGS
+
+static func is_emperors_children_player(state: Dictionary, owner: int) -> bool:
+	var squad_list: Dictionary = state.get("squads", {})
+	for squad_key: Variant in squad_list:
+		var squad: Dictionary = squad_list[squad_key]
+		if int(squad.get("owner", -1)) != owner:
+			continue
+		if str(squad.get("definition_id", "")).begins_with(DEFINITION_PREFIX):
+			return true
+	for unit_key: Variant in state.get("units", {}):
+		var unit: Dictionary = state.units[unit_key]
+		if int(unit.get("owner", -1)) == owner and is_emperors_children_model(unit):
+			return true
+	return false
+
+static func enabled(state: Dictionary) -> bool:
+	return str(state.get("emperors_children", {}).get("implementation", "")) == ID
+
+static func detachment_for(state: Dictionary, owner: int) -> String:
+	if not enabled(state):
+		return ""
+	var owners: Array = state.emperors_children.get("owners", [])
+	if owner not in owners and str(owner) not in owners:
+		return ""
+	var detachments: Dictionary = state.emperors_children.get("detachments", {})
+	if detachments.has(owner):
+		return str(detachments[owner])
+	if detachments.has(str(owner)):
+		return str(detachments[str(owner)])
+	return str(state.emperors_children.get("detachment", DETACHMENT_ID))
+
+static func enhancement_allowed_for_unit(enhancement_id: String, identity: String, keywords: Array) -> bool:
+	if not ENHANCEMENTS.has(enhancement_id):
+		return false
+	var slug := identity.get_slice(":", 3) if identity.count(":") >= 3 else identity
+	if slug not in ENHANCEMENT_ELIGIBLE_SLUGS:
+		return false
+	var upper_kw: Array[String] = []
+	for keyword: Variant in keywords:
+		upper_kw.append(str(keyword).replace("’", "'").strip_edges().to_upper())
+	return "CHARACTER" in upper_kw and "EPIC HERO" not in upper_kw and "EMPEROR'S CHILDREN" in upper_kw
+
+static func legions_of_excess_points_limit(category: String) -> int:
+	return int(PACT_OF_EXCESS_LIMITS.get(category, 500))
+
+## Validates Pact of Excess (000009995) and Carnival of Excess ally allowance (000001036).
+static func mustering_errors(faction: String, detachment_id: String, category: String, entries: Array, warlord_slug: String = "") -> Array[String]:
+	var errors: Array[String] = []
+	if faction == "Legions of Excess":
+		errors.append("Pact of Excess (000009995): you cannot select Legions of Excess as your Army Faction.")
+		return errors
+	if faction != FACTION_NAME:
+		return errors
+	var legions_points := 0
+	var legions_present := false
+	for entry: Variant in entries:
+		if not entry is Dictionary:
+			continue
+		var slug := str(entry.get("slug", str(entry.get("definition_id", "")).get_slice(":", 3)))
+		if slug in LEGIONS_OF_EXCESS_SLUGS:
+			legions_present = true
+			legions_points += int(entry.get("subtotal", entry.get("points", 0)))
+	if not detachment_id.is_empty() and detachment_id != "carnival-of-excess" and legions_present:
+		errors.append("Pact of Excess (000009995): Legions of Excess units can only be included in Carnival of Excess.")
+	if detachment_id == "carnival-of-excess" and legions_present:
+		var limit := legions_of_excess_points_limit(category)
+		if legions_points > limit:
+			errors.append("Carnival of Excess allows up to %d pts of Legions of Excess units for %s (got %d)." % [limit, category, legions_points])
+		if not warlord_slug.is_empty() and warlord_slug in LEGIONS_OF_EXCESS_SLUGS:
+			errors.append("Carnival of Excess: no Legions of Excess model can be your Warlord.")
+	return errors
+
+static func enable(state: Dictionary, detachment: Variant = DETACHMENT_ID) -> void:
+	var requested: Dictionary = detachment.duplicate(true) if detachment is Dictionary else {}
+	var legacy_detachment := str(detachment) if not detachment is Dictionary else DETACHMENT_ID
+	var owners: Array[int] = []
+	var detachments: Dictionary = {}
+	for owner: int in [1, 2]:
+		if not is_emperors_children_player(state, owner):
+			continue
+		owners.append(owner)
+		var selected := str(requested.get(owner, requested.get(str(owner), legacy_detachment)))
+		if selected.is_empty():
+			selected = DETACHMENT_ID
+		detachments[owner] = selected
+	var selected_values: Array[String] = []
+	for selected: Variant in detachments.values():
+		if str(selected) not in selected_values:
+			selected_values.append(str(selected))
+	var common_detachment := str(selected_values[0]) if selected_values.size() == 1 else ""
+	state.emperors_children = {
+		"implementation": ID,
+		"owners": owners,
+		"detachment": common_detachment,
+		"detachments": detachments,
+		"active_stratagems": {},
+		"stratagem_uses": {},
+		"turn_start_engaged": {},
+		"phase_attack_targets": {},
+		"phase_charge_targets": {},
+		"euphoric_used": {},
+		"euphoric_active": {},
+		"fulgrim_mode": {},
+		"daemonic_poisons": {},
+		"wracking_agonies": {},
+		"terrifying_crescendo": {},
+		"lethal_obsession": {},
+		"daemonic_patrons_active": {},
+		"monarch_quarry": {},
+		"icon_of_excess_used": {},
+	}
+	Capabilities.admit(state, "thrill-seekers", ID)
+	if DETACHMENT_ID in selected_values:
+		Capabilities.admit(state, "mercurial-host", ID)
+	record_turn_start_engagement(state)
+
+static func _squad_units(state: Dictionary, squad: int, only_living: bool = true) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for unit_id: Variant in state.get("units", {}):
+		var unit: Dictionary = state.units[unit_id]
+		if int(unit.get("squad", -1)) != squad:
+			continue
+		if only_living and int(unit.get("wounds", 0)) <= 0:
+			continue
+		result.append(unit)
+	return result
+
+static func _squad_has_ec_faction_keyword(state: Dictionary, squad: int) -> bool:
+	var units := _squad_units(state, squad, true)
+	if units.is_empty():
+		return false
+	for unit: Dictionary in units:
+		if has_ec_faction_keyword(unit):
+			return true
+	return false
+
+static func _squad_has_keyword(state: Dictionary, squad: int, keyword: String) -> bool:
+	var target := keyword.replace("’", "'").strip_edges().to_upper()
+	for unit: Dictionary in _squad_units(state, squad, true):
+		if target in _normalized_keywords(unit):
+			return true
+	return false
+
+static func _squad_has_slug(state: Dictionary, squad: int, slug: String) -> bool:
+	for unit: Dictionary in _squad_units(state, squad, true):
+		if _unit_slug(unit) == slug:
+			return true
+	return false
+
+static func _squad_is_attached_leader(state: Dictionary, squad: int, leader_slug: String) -> bool:
+	var has_leader := false
+	var has_other := false
+	for unit: Dictionary in _squad_units(state, squad, true):
+		if _unit_slug(unit) == leader_slug:
+			has_leader = true
+		else:
+			has_other = true
+	return has_leader and has_other
+
+static func has_enhancement(state: Dictionary, squad: int, enhancement_id: String) -> bool:
+	if not enabled(state) or not state.get("squads", {}).has(squad):
+		return false
+	for unit: Dictionary in _squad_units(state, squad, true):
+		if str(unit.get("enhancement_id", "")) == enhancement_id:
+			return true
+		if enhancement_id in unit.get("enhancements", []):
+			return true
+	return str(state.squads[squad].get("enhancement_id", "")) == enhancement_id
+
+static func _below_starting_strength(state: Dictionary, squad: int) -> bool:
+	var living := _squad_units(state, squad, true)
+	if living.is_empty():
+		return false
+	var all_units := _squad_units(state, squad, false)
+	var starting := maxi(all_units.size(), int(state.get("squads", {}).get(squad, {}).get("starting_strength", all_units.size())))
+	if starting == 1 and living.size() == 1:
+		var u: Dictionary = living[0]
+		return int(u.get("wounds", 0)) < int(u.get("max_wounds", u.get("wounds", 0)))
+	return living.size() < starting
+
+static func _below_half_strength(state: Dictionary, squad: int) -> bool:
+	var living := _squad_units(state, squad, true)
+	if living.is_empty():
+		return false
+	var all_units := _squad_units(state, squad, false)
+	var starting := maxi(all_units.size(), int(state.get("squads", {}).get(squad, {}).get("starting_strength", all_units.size())))
+	if starting == 1 and living.size() == 1:
+		var u: Dictionary = living[0]
+		var max_w := maxi(1, int(u.get("max_wounds", u.get("wounds", 1))))
+		return int(u.get("wounds", 0)) * 2 < max_w
+	return living.size() * 2 < starting
+
+static func thrill_seekers_applies(state: Dictionary, squad: int) -> bool:
+	if not enabled(state) or not state.get("squads", {}).has(squad):
+		return false
+	var owner := int(state.squads[squad].get("owner", -1))
+	if owner not in state.emperors_children.get("owners", []):
+		return false
+	return _squad_has_ec_faction_keyword(state, squad)
+
+static func shoot_after_advance(state: Dictionary, squad: int) -> bool:
+	return thrill_seekers_applies(state, squad)
+
+static func shoot_after_fallback(state: Dictionary, squad: int) -> bool:
+	return thrill_seekers_applies(state, squad)
+
+static func charge_after_advance(state: Dictionary, squad: int) -> bool:
+	return thrill_seekers_applies(state, squad)
+
+static func charge_after_fallback(state: Dictionary, squad: int) -> bool:
+	return thrill_seekers_applies(state, squad)
+
+static func record_turn_start_engagement(state: Dictionary, turn_override: int = -1) -> void:
+	if not enabled(state):
+		return
+	var engaged: Dictionary = {}
+	var turn := int(state.get("turn", 0)) if turn_override < 0 else turn_override
+	var squads: Dictionary = state.get("squads", {})
+	for squad_a: Variant in squads:
+		var sa := int(squad_a)
+		if int(squads[sa].get("owner", -1)) not in state.emperors_children.get("owners", []):
+			continue
+		var enemies: Array[int] = []
+		for squad_b: Variant in squads:
+			var sb := int(squad_b)
+			if int(squads[sb].get("owner", -1)) == int(squads[sa].get("owner", -2)):
+				continue
+			var is_engaged := false
+			for ua: Dictionary in _squad_units(state, sa, true):
+				for ub: Dictionary in _squad_units(state, sb, true):
+					if Geometry.within_engagement(ua, ub):
+						is_engaged = true
+						break
+				if is_engaged:
+					break
+			if is_engaged:
+				enemies.append(sb)
+		engaged[sa] = {"turn": turn, "targets": enemies}
+	state.emperors_children.turn_start_engaged = engaged
+	state.emperors_children.phase_attack_targets = {}
+	state.emperors_children.phase_charge_targets = {}
+
+static func record_phase_target(state: Dictionary, phase: String, attacker_squad: int, target_squad: int) -> void:
+	if not enabled(state) or target_squad < 0:
+		return
+	var turn := int(state.get("turn", 0))
+	var key := "phase_charge_targets" if phase == "charge" else "phase_attack_targets"
+	var bucket: Dictionary = state.emperors_children.get(key, {})
+	var phase_key := "%d:%s:%d" % [turn, phase, target_squad]
+	var attackers: Array = bucket.get(phase_key, [])
+	if attacker_squad not in attackers:
+		attackers.append(attacker_squad)
+	bucket[phase_key] = attackers
+	state.emperors_children[key] = bucket
+
+static func thrill_seekers_target_blocked(state: Dictionary, attacker_squad: int, target_squad: int, phase_kind: String) -> bool:
+	if not thrill_seekers_applies(state, attacker_squad):
+		return false
+	var sq: Dictionary = state.get("squads", {}).get(attacker_squad, {})
+	if not bool(sq.get("advanced", false)) and not bool(sq.get("fell_back", false)):
+		return false
+	var turn := int(state.get("turn", 0))
+	var start_entry: Dictionary = state.emperors_children.get("turn_start_engaged", {}).get(attacker_squad, {})
+	if int(start_entry.get("turn", -1)) == turn and target_squad in start_entry.get("targets", []):
+		return true
+	var bucket_key := "phase_charge_targets" if phase_kind == "charge" else "phase_attack_targets"
+	var phase_name := "charge" if phase_kind == "charge" else str(state.get("phase", phase_kind))
+	var phase_key := "%d:%s:%d" % [turn, phase_name, target_squad]
+	var attackers: Array = state.emperors_children.get(bucket_key, {}).get(phase_key, [])
+	for other: Variant in attackers:
+		if int(other) != attacker_squad:
+			return true
+	return false
+
+static func can_reroll_advance(state: Dictionary, squad: int) -> bool:
+	if not enabled(state) or not state.get("squads", {}).has(squad):
+		return false
+	var owner := int(state.squads[squad].get("owner", -1))
+	if detachment_for(state, owner) == DETACHMENT_ID and _squad_has_ec_faction_keyword(state, squad):
+		return true
+	return _squad_has_slug(state, squad, "shalaxi-helbane") or _squad_has_slug(state, squad, "seekers")
+
+static func can_reroll_charge(state: Dictionary, squad: int, target_squad: int = -1) -> bool:
+	if not enabled(state) or not state.get("squads", {}).has(squad):
+		return false
+	if _squad_has_slug(state, squad, "shalaxi-helbane") or _squad_has_slug(state, squad, "seekers"):
+		return true
+	if _squad_has_slug(state, squad, "chaos-terminators"):
+		var obs: Variant = state.emperors_children.get("lethal_obsession", {}).get(squad, {})
+		if obs is Dictionary and int(obs.get("turn", -1)) == int(state.get("turn", -2)):
+			var marked := int(obs.get("target", -1))
+			return marked >= 0 and (target_squad < 0 or target_squad == marked)
+	return false
+
+static func set_lethal_obsession_target(state: Dictionary, squad: int, target_squad: int) -> void:
+	if not enabled(state):
+		return
+	state.emperors_children.lethal_obsession[squad] = {"turn": int(state.get("turn", 0)), "target": target_squad}
+
+static func lord_of_the_host_active(state: Dictionary, squad: int) -> bool:
+	if not enabled(state):
+		return false
+	if not _squad_is_attached_leader(state, squad, "lord-exultant"):
+		return false
+	for unit: Dictionary in _squad_units(state, squad, true):
+		if _unit_slug(unit) == "lord-exultant":
+			continue
+		var kws := _normalized_keywords(unit)
+		if "EMPEROR'S CHILDREN" in kws and "BATTLELINE" in kws:
+			return true
+	return false
+
+static func lord_of_excess_lone_operative(state: Dictionary, model_id: int) -> bool:
+	if not enabled(state) or not state.get("units", {}).has(model_id):
+		return false
+	var dp: Dictionary = state.units[model_id]
+	if _unit_slug(dp) != "daemon-prince-of-slaanesh" or int(dp.get("wounds", 0)) <= 0:
+		return false
+	var owner := int(dp.get("owner", -1))
+	for other_id: Variant in state.get("units", {}):
+		var other: Dictionary = state.units[other_id]
+		if int(other_id) == model_id or int(other.get("owner", -2)) != owner or int(other.get("wounds", 0)) <= 0:
+			continue
+		var kws := _normalized_keywords(other)
+		if "SLAANESH" in kws and "INFANTRY" in kws:
+			if Geometry.edge(dp, other) <= 3.001:
+				return true
+	return false
+
+static func can_move_through_enemies(state: Dictionary, squad: int) -> bool:
+	if not enabled(state):
+		return false
+	if has_enhancement(state, squad, "loathsome-dexterity"):
+		return true
+	return _squad_has_slug(state, squad, "defiler")
+
+static func auto_pass_desperate_escape(state: Dictionary, squad: int) -> bool:
+	return can_move_through_enemies(state, squad)
+
+static func move_penalty(state: Dictionary, squad: int) -> float:
+	if not enabled(state):
+		return 0.0
+	var wrack: Variant = state.emperors_children.get("wracking_agonies", {}).get(squad, {})
+	if wrack is Dictionary and int(wrack.get("until_turn", -1)) > int(state.get("turn", 0)):
+		return -2.0
+	return 0.0
+
+static func charge_bonus(state: Dictionary, squad: int) -> int:
+	if not enabled(state):
+		return 0
+	var bonus := 0
+	for unit: Dictionary in _squad_units(state, squad, true):
+		if bool(unit.get("ec_instrument_of_chaos", false)):
+			bonus += 1
+			break
+	var wrack: Variant = state.emperors_children.get("wracking_agonies", {}).get(squad, {})
+	if wrack is Dictionary and int(wrack.get("until_turn", -1)) > int(state.get("turn", 0)):
+		bonus -= 2
+	return bonus
+
+static func leadership_override(state: Dictionary, squad: int, base_ld: int) -> int:
+	if not enabled(state):
+		return base_ld
+	for unit: Dictionary in _squad_units(state, squad, true):
+		if bool(unit.get("ec_daemonic_icon", false)):
+			return mini(base_ld, 6)
+	return base_ld
+
+static func leadership_roll_modifier(state: Dictionary, squad: int) -> int:
+	if not enabled(state):
+		return 0
+	var crescendo: Variant = state.emperors_children.get("terrifying_crescendo", {}).get(squad, {})
+	if crescendo is Dictionary and int(crescendo.get("expires_turn", -1)) >= int(state.get("turn", 0)):
+		return -1
+	return 0
+
+static func apply_wracking_agonies(state: Dictionary, target_squad: int) -> void:
+	if not enabled(state) or not _squad_has_keyword(state, target_squad, "INFANTRY"):
+		return
+	state.emperors_children.wracking_agonies[target_squad] = {"until_turn": int(state.get("turn", 0)) + 2}
+
+static func apply_terrifying_crescendo(state: Dictionary, target_squad: int) -> void:
+	if not enabled(state):
+		return
+	state.emperors_children.terrifying_crescendo[target_squad] = {"expires_turn": int(state.get("turn", 0)) + 2}
+
+static func activate_euphoric_strikes(state: Dictionary, model_id: int) -> String:
+	if not enabled(state) or not state.get("units", {}).has(model_id):
+		return "Euphoric Strikes requires Emperor's Children rules."
+	var unit: Dictionary = state.units[model_id]
+	if _unit_slug(unit) != "lord-exultant" or int(unit.get("wounds", 0)) <= 0:
+		return "Only a living Lord Exultant can use Euphoric Strikes."
+	if str(state.get("phase", "")) != "fight":
+		return "Euphoric Strikes can only be used at the start of the Fight phase."
+	if bool(state.emperors_children.euphoric_used.get(model_id, false)):
+		return "Euphoric Strikes can only be used once per battle."
+	state.emperors_children.euphoric_used[model_id] = true
+	state.emperors_children.euphoric_active[model_id] = {"turn": int(state.get("turn", 0)), "phase": "fight"}
+	return ""
+
+static func melee_attack_bonus(state: Dictionary, model_id: int, _weapon: Dictionary) -> int:
+	if not enabled(state):
+		return 0
+	var active: Variant = state.emperors_children.get("euphoric_active", {}).get(model_id, {})
+	if active is Dictionary and int(active.get("turn", -1)) == int(state.get("turn", -2)) and str(state.get("phase", "")) == "fight":
+		return 3
+	return 0
+
+static func select_fulgrim_mode(state: Dictionary, squad: int, mode: String) -> String:
+	if not enabled(state) or not _squad_has_slug(state, squad, "fulgrim"):
+		return "Daemon Primarch of Slaanesh requires Fulgrim."
+	if mode not in ["beguiling-form", "daemonic-speed", "enthralling-hypnosis"]:
+		return "Unknown Daemon Primarch of Slaanesh mode: " + mode
+	state.emperors_children.fulgrim_mode[squad] = mode
+	return ""
+
+static func fulgrim_mode(state: Dictionary, squad: int) -> String:
+	if not enabled(state):
+		return ""
+	return str(state.emperors_children.get("fulgrim_mode", {}).get(squad, ""))
+
+static func apply_daemonic_poison(state: Dictionary, target_squad: int) -> void:
+	if enabled(state):
+		state.emperors_children.daemonic_poisons[target_squad] = true
+
+static func activate_daemonic_patrons(state: Dictionary, squad: int) -> String:
+	if not enabled(state) or not _squad_has_slug(state, squad, "flawless-blades"):
+		return "Daemonic Patrons requires a Flawless Blades unit."
+	if str(state.get("phase", "")) != "fight":
+		return "Daemonic Patrons is selected when fighting in the Fight phase."
+	state.emperors_children.daemonic_patrons_active[squad] = {"turn": int(state.get("turn", 0))}
+	return ""
+
+static func set_monarch_quarry(state: Dictionary, shalaxi_squad: int, target_squad: int) -> void:
+	if enabled(state):
+		state.emperors_children.monarch_quarry[shalaxi_squad] = target_squad
+
+static func _stratagem_active_on_squad(state: Dictionary, stratagem_id: String, squad: int) -> bool:
+	if not enabled(state):
+		return false
+	var active: Variant = state.emperors_children.get("active_stratagems", {}).get(stratagem_id, {}).get(squad, {})
+	if not active is Dictionary:
+		return false
+	if int(active.get("turn", -1)) != int(state.get("turn", -2)):
+		return false
+	return str(active.get("phase", "")) == str(state.get("phase", ""))
+
+static func stratagem_error(state: Dictionary, player: int, squad: int, stratagem_id: String) -> String:
+	if not enabled(state):
+		return "Emperor's Children rules are not enabled."
+	if not STRATAGEMS.has(stratagem_id):
+		return "Unknown Emperor's Children stratagem."
+	if detachment_for(state, player) != DETACHMENT_ID:
+		return "Selected detachment is not Mercurial Host."
+	if not state.get("squads", {}).has(squad) or int(state.squads[squad].get("owner", -1)) != player:
+		return "Select a friendly Emperor's Children unit."
+	if _squad_units(state, squad, true).is_empty():
+		return "Target unit has no living models."
+	if not _squad_has_ec_faction_keyword(state, squad):
+		return "Target unit must have the EMPEROR'S CHILDREN faction keyword."
+	var spec: Dictionary = STRATAGEMS[stratagem_id]
+	var phase := str(state.get("phase", ""))
+	if phase != str(spec.phase):
+		return "%s can only be used in the %s phase." % [spec.name, spec.phase]
+	var active_player := int(state.get("active", -1))
+	if spec.turn == "own" and active_player != player:
+		return "%s can only be used in your own turn." % spec.name
+	if spec.turn == "opponent" and active_player == player:
+		return "%s can only be used in your opponent's turn." % spec.name
+	if stratagem_id in ["honour-the-prince", "combat-stimms"] and not _squad_has_keyword(state, squad, "INFANTRY"):
+		return "%s requires an Emperor's Children INFANTRY unit." % spec.name
+	if stratagem_id == "dark-vigour" and (_squad_has_keyword(state, squad, "BEAST") or _squad_has_keyword(state, squad, "VEHICLE")):
+		return "DARK VIGOUR cannot target Beasts or Vehicles."
+	if stratagem_id == "honour-the-prince" and bool(state.squads[squad].get("moved", false)):
+		return "HONOUR THE PRINCE must target a unit not yet selected to move."
+	var cp := int(state.get("cp", {}).get(player, 0))
+	if cp < int(spec.cp):
+		return "Insufficient CP for %s (%d CP required)." % [spec.name, int(spec.cp)]
+	return ""
+
+static func use_stratagem(state: Dictionary, player: int, squad: int, stratagem_id: String) -> String:
+	var err := stratagem_error(state, player, squad, stratagem_id)
+	if not err.is_empty():
+		return err
+	var spec: Dictionary = STRATAGEMS[stratagem_id]
+	state.cp[player] = int(state.cp[player]) - int(spec.cp)
+	if not state.emperors_children.active_stratagems.has(stratagem_id):
+		state.emperors_children.active_stratagems[stratagem_id] = {}
+	state.emperors_children.active_stratagems[stratagem_id][squad] = {"turn": int(state.get("turn", 0)), "phase": str(spec.phase)}
+	return ""
+
+static func honour_the_prince_advance_bonus(state: Dictionary, squad: int) -> int:
+	return 6 if _stratagem_active_on_squad(state, "honour-the-prince", squad) else 0
+
+static func _model_within_aura(state: Dictionary, squad: int, aura_slug: String, max_inches: float) -> bool:
+	var allies := _squad_units(state, squad, true)
+	if allies.is_empty():
+		return false
+	var owner := int(state.squads[squad].get("owner", -1))
+	for uid: Variant in state.get("units", {}):
+		var source: Dictionary = state.units[uid]
+		if int(source.get("owner", -2)) != owner or int(source.get("wounds", 0)) <= 0:
+			continue
+		if _unit_slug(source) != aura_slug:
+			continue
+		for ally: Dictionary in allies:
+			if Geometry.edge(source, ally) <= max_inches + 0.001:
+				return true
+	return false
+
+static func hit_bonus(state: Dictionary, squad: int, model: int, target_squad: int, melee: bool) -> int:
+	if not enabled(state):
+		return 0
+	var mod := 0
+	if has_enhancement(state, squad, "steeped-in-suffering") and _below_starting_strength(state, target_squad):
+		mod += 1
+	if state.get("units", {}).has(model):
+		var unit: Dictionary = state.units[model]
+		var slug := _unit_slug(unit)
+		if slug == "maulerfiend" and _below_starting_strength(state, squad):
+			mod += 1
+		elif slug == "defiler" and not _below_half_strength(state, target_squad):
+			mod += 1
+	if _squad_has_slug(state, target_squad, "fulgrim") and fulgrim_mode(state, target_squad) == "beguiling-form":
+		mod -= 1
+	elif _squad_has_slug(state, target_squad, "keeper-of-secrets"):
+		mod -= 1
+	elif not melee and _stratagem_active_on_squad(state, "capricious-reactions", target_squad):
+		mod -= 1
+	return mod
+
+static func hit_reroll(state: Dictionary, squad: int, model: int, target_squad: int, melee: bool, _keywords: Dictionary) -> String:
+	if not enabled(state) or not state.get("units", {}).has(model):
+		return "none"
+	var slug := _unit_slug(state.units[model])
+	if slug == "lucius-the-eternal":
+		if _squad_has_keyword(state, target_squad, "CHARACTER") or _squad_has_keyword(state, target_squad, "MONSTER") or _squad_has_keyword(state, target_squad, "WALKER"):
+			return "failed"
+	if slug == "shalaxi-helbane" and melee:
+		if int(state.emperors_children.get("monarch_quarry", {}).get(squad, -1)) == target_squad:
+			return "failed"
+	return "none"
+
+static func _squad_near_objective(state: Dictionary, squad: int) -> bool:
+	for objective: Variant in state.get("mission", {}).get("objectives", []):
+		if not objective is Dictionary:
+			continue
+		for unit: Dictionary in _squad_units(state, squad, true):
+			if Objectives.in_range(unit, objective):
+				return true
+	return false
+
+static func wound_reroll(state: Dictionary, squad: int, model: int, target_squad: int, melee: bool) -> String:
+	if not enabled(state) or not state.get("units", {}).has(model):
+		return "none"
+	var slug := _unit_slug(state.units[model])
+	if slug == "lucius-the-eternal":
+		if _squad_has_keyword(state, target_squad, "CHARACTER") or _squad_has_keyword(state, target_squad, "MONSTER") or _squad_has_keyword(state, target_squad, "WALKER"):
+			return "failed"
+	if slug == "shalaxi-helbane" and melee:
+		if int(state.emperors_children.get("monarch_quarry", {}).get(squad, -1)) == target_squad:
+			return "failed"
+	if melee and _squad_has_slug(state, squad, "infractors"):
+		return "failed" if _squad_near_objective(state, target_squad) else "ones"
+	return "none"
+
+static func attacker_wound_modifier(state: Dictionary, squad: int, model: int, target_squad: int, _melee: bool) -> int:
+	if not enabled(state):
+		return 0
+	var bonus := 0
+	if has_enhancement(state, squad, "steeped-in-suffering") and _below_half_strength(state, target_squad):
+		bonus += 1
+	if state.get("units", {}).has(model) and _unit_slug(state.units[model]) == "maulerfiend" and _below_half_strength(state, squad):
+		bonus += 1
+	return mini(1, bonus)
+
+static func defender_wound_modifier(state: Dictionary, target_squad: int, attack_strength: int, target_toughness: int, melee: bool) -> int:
+	if not enabled(state) or not melee:
+		return 0
+	var mod := 0
+	if has_enhancement(state, target_squad, "intoxicating-musk") and attack_strength > target_toughness:
+		mod -= 1
+	if _stratagem_active_on_squad(state, "combat-stimms", target_squad):
+		mod -= 1
+	return maxi(-1, mod)
+
+static func unit_has_cover(state: Dictionary, target_squad: int) -> bool:
+	return enabled(state) and _squad_is_attached_leader(state, target_squad, "sorcerer")
+
+static func damage_reduction(state: Dictionary, target_unit: Dictionary) -> int:
+	if not enabled(state):
+		return 0
+	return 1 if _unit_slug(target_unit) == "daemon-prince-of-slaanesh-with-wings" else 0
+
+static func save_target_override(state: Dictionary, unit: Dictionary, base_save: int) -> int:
+	if not enabled(state):
+		return base_save
+	if _unit_slug(unit) == "keeper-of-secrets" and bool(unit.get("ec_shining_aegis", false)):
+		return mini(base_save, 3)
+	return base_save
+
+static func fights_first(state: Dictionary, squad: int) -> bool:
+	if not enabled(state):
+		return false
+	if _squad_has_slug(state, squad, "lucius-the-eternal") and not _squad_is_attached_leader(state, squad, "lucius-the-eternal"):
+		return true
+	if _squad_has_slug(state, squad, "fulgrim") and fulgrim_mode(state, squad) == "daemonic-speed":
+		return true
+	return false
+
+static func apply_weapon_bonuses(state: Dictionary, squad: int, model: int, _target_squad: int, melee: bool, profile: Dictionary) -> void:
+	if not enabled(state):
+		return
+	var kw: Dictionary = profile.get("keywords", {})
+	if not profile.has("keywords"):
+		profile.keywords = kw
+	if not melee and thrill_seekers_applies(state, squad) and bool(state.squads.get(squad, {}).get("advanced", false)):
+		kw["assault"] = true
+	if _squad_is_attached_leader(state, squad, "lord-exultant"):
+		kw["lethal-hits"] = true
+	if not melee and _squad_is_attached_leader(state, squad, "lord-kakophonist"):
+		kw["sustained-hits"] = maxi(1, int(kw.get("sustained-hits", 0)))
+	if melee and _stratagem_active_on_squad(state, "violent-excess", squad):
+		kw["sustained-hits"] = maxi(1, int(kw.get("sustained-hits", 0)))
+	if melee and state.get("units", {}).has(model):
+		var euphoric: Variant = state.emperors_children.get("euphoric_active", {}).get(model, {})
+		if euphoric is Dictionary and int(euphoric.get("turn", -1)) == int(state.get("turn", -2)) and str(state.get("phase", "")) == "fight":
+			profile.ap = int(profile.get("ap", 0)) - 1
+	if melee and bool(state.squads.get(squad, {}).get("charged", false)) and _squad_has_keyword(state, squad, "SLAANESH"):
+		if _model_within_aura(state, squad, "daemon-prince-of-slaanesh", 6.0):
+			profile.ap = int(profile.get("ap", 0)) - 1
+	if melee and _squad_has_keyword(state, squad, "LEGIONS OF EXCESS"):
+		if _model_within_aura(state, squad, "keeper-of-secrets", 6.0):
+			profile.ap = int(profile.get("ap", 0)) - 1
+	if melee and _squad_has_slug(state, squad, "flawless-blades"):
+		var patrons: Variant = state.emperors_children.get("daemonic_patrons_active", {}).get(squad, {})
+		if patrons is Dictionary and int(patrons.get("turn", -1)) == int(state.get("turn", -2)):
+			for anti_key: String in ["anti-monster", "anti-vehicle", "anti-non-monster-vehicle"]:
+				var current := int(kw.get(anti_key, 0))
+				kw[anti_key] = mini(current, 3) if current > 0 else 3
+
+static func end_command(state: Dictionary) -> void:
+	if not enabled(state):
+		return
+
+static func end_turn(state: Dictionary) -> void:
+	if not enabled(state):
+		return
+	var current_turn := int(state.get("turn", 0))
+	for key: String in ["euphoric_active", "daemonic_patrons_active"]:
+		var bucket: Dictionary = state.emperors_children.get(key, {})
+		for k: Variant in bucket.keys():
+			if int(bucket[k].get("turn", -1)) <= current_turn:
+				bucket.erase(k)
+	for strat_id: Variant in state.emperors_children.get("active_stratagems", {}):
+		var sb: Dictionary = state.emperors_children.active_stratagems[strat_id]
+		for sq: Variant in sb.keys():
+			if int(sb[sq].get("turn", -1)) <= current_turn:
+				sb.erase(sq)
+	var next_turn := current_turn + (1 if str(state.get("phase", "")) == "end_turn" else 0)
+	record_turn_start_engagement(state, next_turn)

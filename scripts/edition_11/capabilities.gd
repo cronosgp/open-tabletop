@@ -675,6 +675,9 @@ const KNOWN := {
 	# Drukhari 11e faction rules and Skysplinter Assault detachment.
 	"power-from-pain": {"category": CATEGORY_FACTION, "name": "Power from Pain", "supported": true, "source_status": "wahapedia_e11_drukhari_app_v1_2_20261031", "validation_status": "implemented_local_checks_pending", "scope": "Drukhari App v1.2 faction rule 000008507; Pain token pool (Command phase +1, enemy destroyed +1, enemy Battle-shock fail +1) and per-phase Empowering of units with all Leader and Bodyguard Pain abilities."},
 	"skysplinter-assault": {"category": CATEGORY_DETACHMENT, "name": "Skysplinter Assault", "supported": true, "source_status": "wahapedia_e11_drukhari_app_v1_2_20261031", "validation_status": "implemented_local_checks_pending", "scope": "Drukhari App v1.2 detachment 000000831; Rain of Cruelty (disembark ranged [IGNORES COVER] and melee [LANCE]), 4 Enhancements, and 6 Stratagems."},
+	# Emperor's Children 11e faction rules and Mercurial Host detachment.
+	"thrill-seekers": {"category": CATEGORY_FACTION, "name": "Thrill Seekers", "supported": true, "source_status": "wahapedia_e11_emperors_children_app_v1_2_20261031", "validation_status": "implemented_local_checks_pending", "scope": "Emperor's Children App v1.2 faction rule 000009994; shoot and declare a charge after Advancing or Falling Back while barring targets engaged at turn start or already targeted this phase."},
+	"mercurial-host": {"category": CATEGORY_DETACHMENT, "name": "Mercurial Host", "supported": true, "source_status": "wahapedia_e11_emperors_children_app_v1_2_20261031", "validation_status": "implemented_local_checks_pending", "scope": "Emperor's Children App v1.2 detachment 000001033; Quicksilver Grace (re-roll Advance rolls), 4 Enhancements, and 6 Stratagems."},
 }
 
 static func known(capability: String) -> bool:

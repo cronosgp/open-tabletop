@@ -364,7 +364,30 @@ const RULES := {
 	"ravager": ["deadly-demise-d3", "deep-strike", "damaged-4", "power-from-pain", "agonising-suppression", "eradicate-the-foe"],
 	"lady-malys": ["feel-no-pain-5", "leader", "power-from-pain", "archon-of-the-poisoned-tongue", "precognisant", "mind-like-a-steel-trap"],
 	"hand-of-the-archon": ["scouts-7", "power-from-pain", "assassins-poisons", "archons-will", "kabalite-icon", "phantasm-grenade-launcher", "stimm-needler", "archons-retinue"],
-	"scourges-with-shardcarbines": ["deep-strike", "power-from-pain", "swooping-descent", "murderous-crossfire"]}
+	"scourges-with-shardcarbines": ["deep-strike", "power-from-pain", "swooping-descent", "murderous-crossfire"],
+	"fulgrim": ["deadly-demise-d6", "deep-strike", "thrill-seekers", "daemonic-poisons", "daemon-primarch-of-slaanesh", "beguiling-form", "daemonic-speed", "enthralling-hypnosis", "supreme-commander"],
+	"lord-exultant": ["leader", "thrill-seekers", "perfectionists", "euphoric-strikes", "lord-of-the-host"],
+	"tormentors": ["infiltrators", "thrill-seekers", "objective-defiled", "icon-of-excess"],
+	"infractors": ["scouts-6", "thrill-seekers", "excessive-assault", "icon-of-excess"],
+	"chaos-terminators": ["deep-strike", "thrill-seekers", "lethal-obsession"],
+	"chaos-land-raider": ["deadly-demise-d6", "thrill-seekers", "assault-ramp"],
+	"lucius-the-eternal": ["feel-no-pain-5", "leader", "lone-operative", "thrill-seekers", "a-challenge-worthy-of-skill", "duellists-hubris"],
+	"lord-kakophonist": ["leader", "thrill-seekers", "obsessive-annunciation", "doom-siren"],
+	"sorcerer": ["leader", "thrill-seekers", "warped-interference", "wracking-agonies"],
+	"daemon-prince-of-slaanesh": ["deadly-demise-d3", "thrill-seekers", "lord-of-excess", "excessive-vigour", "ecstatic-death"],
+	"daemon-prince-of-slaanesh-with-wings": ["deadly-demise-d3", "deep-strike", "thrill-seekers", "daemonic-destruction", "stimulated-by-pain"],
+	"noise-marines": ["thrill-seekers", "terrifying-crescendo"],
+	"flawless-blades": ["thrill-seekers", "daemonic-patrons"],
+	"chaos-spawn": ["feel-no-pain-5", "thrill-seekers", "scuttling-horrors"],
+	"maulerfiend": ["deadly-demise-d3", "thrill-seekers", "glutton-for-punishment"],
+	"heldrake": ["deadly-demise-d3", "hover", "thrill-seekers", "airborne-predator"],
+	"chaos-rhino": ["deadly-demise-d3", "firing-deck", "thrill-seekers", "assault-vehicle"],
+	"shalaxi-helbane": ["deadly-demise-d6", "deep-strike", "pact-of-excess", "no-prey-can-evade", "monarch-of-the-hunt"],
+	"daemonettes": ["deep-strike", "fights-first", "pact-of-excess", "horrifying-beauty", "daemonic-icon", "instrument-of-chaos"],
+	"fiends": ["deep-strike", "pact-of-excess", "soporific-musk"],
+	"keeper-of-secrets": ["deadly-demise-d6", "deep-strike", "pact-of-excess", "daemon-lord-of-slaanesh", "mesmerising-form", "shining-aegis"],
+	"seekers": ["deep-strike", "scouts-9", "pact-of-excess", "unholy-speed", "daemonic-icon", "instrument-of-chaos"],
+	"defiler": ["deadly-demise-d6", "thrill-seekers", "scuttling-walker", "revel-in-desecration"]}
 
 static func identity(unit: Dictionary) -> String:
 	return str(unit.get("definition_id", "")).get_slice(":", 3)

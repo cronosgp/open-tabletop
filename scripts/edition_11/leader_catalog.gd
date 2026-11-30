@@ -53,6 +53,10 @@ const ATTACHMENTS := {
 	"40kdc:11e:drukhari:urien-rakarth": ["40kdc:11e:drukhari:wracks"],
 	"40kdc:11e:drukhari:drazhar": ["40kdc:11e:drukhari:incubi"],
 	"40kdc:11e:drukhari:lady-malys": ["40kdc:11e:drukhari:hand-of-the-archon", "40kdc:11e:drukhari:incubi", "40kdc:11e:drukhari:kabalite-warriors"],
+	"40kdc:11e:emperors-children:lord-exultant": ["40kdc:11e:emperors-children:infractors", "40kdc:11e:emperors-children:tormentors"],
+	"40kdc:11e:emperors-children:lucius-the-eternal": ["40kdc:11e:emperors-children:flawless-blades"],
+	"40kdc:11e:emperors-children:lord-kakophonist": ["40kdc:11e:emperors-children:chaos-terminators", "40kdc:11e:emperors-children:noise-marines"],
+	"40kdc:11e:emperors-children:sorcerer": ["40kdc:11e:emperors-children:infractors", "40kdc:11e:emperors-children:noise-marines", "40kdc:11e:emperors-children:tormentors"],
 }
 
 static func army_has_calgar(state: Dictionary, player: int) -> bool:

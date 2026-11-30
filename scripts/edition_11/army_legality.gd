@@ -15,6 +15,7 @@ const ChaosKnightsRules = preload("res://scripts/edition_11/chaos_knights_rules.
 const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_rules.gd")
 const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
 const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
+const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_children_rules.gd")
 const UnitAbilities = preload("res://scripts/edition_11/unit_abilities.gd")
 const UnitAbilityCatalog = preload("res://scripts/edition_11/unit_ability_catalog.gd")
 const SavedEquipment = preload("res://scripts/edition_11/saved_equipment_profiles.gd")
@@ -22,7 +23,7 @@ const SavedEquipment = preload("res://scripts/edition_11/saved_equipment_profile
 const ID := "army-legality-11e-v1"
 const MAX_ENHANCEMENTS_PER_ARMY := 3
 const LEGACY_CANNOT_BE_WARLORD_SLUGS := ["murderfang", "sir-hekhtur"]
-const SUPREME_COMMANDER_SLUGS := ["roboute-guilliman", "lion-eljonson", "the-silent-king", "ghazghkull-thraka"]
+const SUPREME_COMMANDER_SLUGS := ["roboute-guilliman", "lion-eljonson", "the-silent-king", "ghazghkull-thraka", "fulgrim"]
 
 static func current_profile_for_entry(faction: String, slug: String) -> Dictionary:
 	return A.current_reference_profile(faction, slug)
@@ -139,6 +140,12 @@ static func evaluate_selection(selection_or_report: Dictionary, context: Diction
 				elif "CHARACTER" not in upper_keywords or "EPIC HERO" in upper_keywords or slug not in DrukhariRules.ENHANCEMENT_ELIGIBLE_SLUGS:
 					errors.append("Enhancement %s requires a non-Epic-Hero Drukhari Character model." % enhancement_id)
 				enh_detachment = DrukhariRules.DETACHMENT_ID
+			elif EmperorsChildrenRules.ENHANCEMENTS.has(enhancement_id):
+				if faction != "Emperor's Children":
+					errors.append("Enhancement %s is only available to Emperor's Children." % enhancement_id)
+				elif "CHARACTER" not in upper_keywords or "EPIC HERO" in upper_keywords or slug not in EmperorsChildrenRules.ENHANCEMENT_ELIGIBLE_SLUGS:
+					errors.append("Enhancement %s requires a non-Epic-Hero Emperor's Children Character model." % enhancement_id)
+				enh_detachment = EmperorsChildrenRules.DETACHMENT_ID
 			if not detachments.is_empty() and not enh_detachment.is_empty():
 				var allowed_ids: Array[String] = []
 				for det: Dictionary in detachments:
@@ -219,8 +226,8 @@ static func evaluate_draft(list: Variant, context: Dictionary = {}) -> Dictionar
 	if bool(list.get("allow_allies", false)):
 		return _result(false, ["Allies are not supported in current 11e army legality."], [], [], {})
 	var faction := str(list.get("faction", ""))
-	if faction not in ["Space Marines", "Necrons", "Orks", "Chaos Knights", "Imperial Knights", "Leagues of Votann", "Drukhari"]:
-		return _result(false, ["Army legality currently supports Space Marines, Necrons, Orks, Chaos Knights, Imperial Knights, Leagues of Votann, and Drukhari only."], [], [], {})
+	if faction not in ["Space Marines", "Necrons", "Orks", "Chaos Knights", "Imperial Knights", "Leagues of Votann", "Drukhari", "Emperor's Children"]:
+		return _result(false, ["Army legality currently supports Space Marines, Necrons, Orks, Chaos Knights, Imperial Knights, Leagues of Votann, Drukhari, and Emperor's Children only."], [], [], {})
 	var entries: Array[Dictionary] = []
 	for item: Dictionary in list.get("entries", []):
 		if str(item.get("faction", "")) != faction:

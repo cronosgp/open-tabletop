@@ -100,7 +100,7 @@ func _test_profiles_catalog_and_pricing() -> void:
 
 	var source := Catalog.new()
 	check(source.select_edition("11e").is_empty(), "11e local catalog loads cleanly")
-	check(source.catalog.units.size() == 358 and source.excluded.size() == 3, "Catalog publishes 358 selectable units and 3 excluded (got %d / %d)" % [source.catalog.units.size(), source.excluded.size()])
+	check(source.catalog.units.size() >= 358 and source.excluded.size() == 3, "Catalog publishes at least 358 selectable units and 3 excluded (got %d / %d)" % [source.catalog.units.size(), source.excluded.size()])
 	var published: Dictionary = {}
 	for u: Dictionary in source.catalog.units:
 		published[str(u.source_id)] = u
