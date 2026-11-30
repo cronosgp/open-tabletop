@@ -16,6 +16,7 @@ const MarineEnhancements = preload("res://scripts/edition_11/stormlance_enhancem
 const DeadlyDemise = preload("res://scripts/edition_11/deadly_demise.gd")
 const DefenderGroups = preload("res://scripts/edition_11/defender_groups.gd")
 const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
+const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
 const ID := "core-reaction-stratagems-2026-10-high-marshal-helbrecht-v3-defensive-array"
 const SMOKE := "smokescreen"
 const EXPLOSIVES := "explosives"
@@ -130,6 +131,7 @@ static func overwatch_targets(s: Dictionary, squad: int) -> Array[int]:
 	var result: Array[int] = []
 	for target: int in s.squads:
 		if s.squads[target].owner == s.squads[squad].owner or living(s, target).is_empty(): continue
+		if DrukhariRules.blocks_fire_overwatch(s, target): continue
 		if visible_within(s, squad, target, 24.0): result.append(target)
 	return result
 
@@ -148,6 +150,7 @@ static func cost_of(s: Dictionary, player: int, squad: int, rule: String) -> int
 	var discount := maxi(A.discount(s, player, squad), MarineEnhancements.laurels_vigilance_discount(s, player, squad, "heroic-intervention" if rule == FRAY else rule))
 	var lov_strat_id := "fire-overwatch" if rule == OVERWATCH else ("heroic-intervention" if rule in [HEROIC, FRAY] else rule)
 	discount = maxi(discount, VotannRules.stratagem_cp_discount(s, player, squad, lov_strat_id))
+	discount = maxi(discount, DrukhariRules.stratagem_cp_discount(s, player, squad))
 	if rule in [HEROIC, FRAY] and (A.has(s, squad, "honour-or-death") or A.has(s, squad, "ravenwing-honour-or-death")): discount = maxi(discount, 1)
 	var price := maxi(0, base - discount) + extra
 	if rule in [HEROIC, FRAY] and A.has(s, squad, "blackwing-mantle") and s.get("unit_abilities", {}).get("used", {}).get("blackwing:%d" % player, "") != phase_key(s): price = maxi(0, price - 1)
@@ -531,7 +534,8 @@ static func apply(s: Dictionary, player: int, selected: Dictionary, roller: Call
 	var laurels_discount := MarineEnhancements.laurels_vigilance_discount(s, player, selected.target, "heroic-intervention" if rule in [HEROIC, FRAY] else rule)
 	var lov_strat_id := "fire-overwatch" if rule == OVERWATCH else ("heroic-intervention" if rule in [HEROIC, FRAY] else rule)
 	if A.discount(s, player, selected.target) > 0: A.consume_discount(s, player, selected.target)
-	else: VotannRules.consume_stratagem_cp_discount(s, player, selected.target, lov_strat_id)
+	elif VotannRules.stratagem_cp_discount(s, player, selected.target, lov_strat_id) > 0: VotannRules.consume_stratagem_cp_discount(s, player, selected.target, lov_strat_id)
+	else: DrukhariRules.consume_stratagem_cp_discount(s, player, selected.target)
 	if laurels_discount > 0: MarineEnhancements.consume_laurels_vigilance(s, player)
 	var recorded := HEROIC if rule == FRAY else rule
 	if blackwing: s.unit_abilities.used["blackwing:%d" % player] = phase_key(s)

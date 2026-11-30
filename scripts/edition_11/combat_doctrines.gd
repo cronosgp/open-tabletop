@@ -20,6 +20,7 @@ const PendingDecision = preload("res://scripts/edition_11/pending_decision.gd")
 const TemplarVows = preload("res://scripts/edition_11/templar_vows.gd")
 const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_rules.gd")
 const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
+const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
 const ID := "combat-doctrines-11e-fist-of-the-god-emperor-v2"
 const DETACHMENTS := ["none", "gladius", "stormlance", "ironclad-champions", "gauntlet-task-force", "assault-brethren", "tactical-brethren", "devastator-brethren", "terminator-storm-force", "tacticus-firestorm-force", "tacticus-attack-force", "gravis-linebreaker-force", "gravis-siege-force", "wrath-of-the-rock", "spearpoint-task-force", "ironstorm-spearhead", "phobos-shock-force", "phobos-shadow-force", "darkflight-pursuit", "inner-circle-task-force", "medusa-wrath", "blade-of-ultramar", "fist-of-the-god-emperor", "vow-sworn-crusaders"]
 const REFERENCE := "https://wahapedia.ru/wh40k11ed/factions/space-marines/#Combat-Doctrines"
@@ -291,8 +292,8 @@ static func shoot_after_fallback(state: Dictionary, squad: int) -> bool:
 	return has_doctrine(state, squad, "tactical") or AbilityCatalog.has(state, squad, "adaptive-strategy") or AbilityCatalog.has(state, squad, "strategic-knowledge") or mobile_lethality_active or WarHorde.enhancement_shoot_and_charge_after_fallback(state, squad) or VotannRules.ordered_retreat_active(state, squad)
 
 static func charge_error(state: Dictionary, squad: int) -> String:
-	if state.squads[squad].advanced and not has_doctrine(state, squad, "assault") and not AbilityCatalog.has(state, squad, "spear-of-chogoris") and not AbilityCatalog.has(state, squad, "remorseless-persecution") and not AbilityCatalog.has(state, squad, "berserk-charge") and not AbilityCatalog.has(state, squad, "strategic-knowledge") and not RagnarBlackmane.headtakers_war_howl_active(state, squad) and not OrksWaaagh.riled_up_charge_after_advance(state, squad): return "A unit that Advanced needs Assault Doctrine to declare a charge."
-	if state.squads[squad].fell_back and not has_doctrine(state, squad, "tactical") and not AbilityCatalog.has(state, squad, "adaptive-strategy") and not AbilityCatalog.has(state, squad, "strategic-knowledge") and not AbilityCatalog.has(state, squad, "relentless-combatants") and not WarHorde.enhancement_shoot_and_charge_after_fallback(state, squad) and not VotannRules.ordered_retreat_active(state, squad): return "A unit that Fell Back needs Tactical Doctrine to declare a charge."
+	if state.squads[squad].advanced and not has_doctrine(state, squad, "assault") and not AbilityCatalog.has(state, squad, "spear-of-chogoris") and not AbilityCatalog.has(state, squad, "remorseless-persecution") and not AbilityCatalog.has(state, squad, "berserk-charge") and not AbilityCatalog.has(state, squad, "strategic-knowledge") and not RagnarBlackmane.headtakers_war_howl_active(state, squad) and not OrksWaaagh.riled_up_charge_after_advance(state, squad) and not DrukhariRules.charge_after_advance(state, squad): return "A unit that Advanced needs Assault Doctrine to declare a charge."
+	if state.squads[squad].fell_back and not has_doctrine(state, squad, "tactical") and not AbilityCatalog.has(state, squad, "adaptive-strategy") and not AbilityCatalog.has(state, squad, "strategic-knowledge") and not AbilityCatalog.has(state, squad, "relentless-combatants") and not WarHorde.enhancement_shoot_and_charge_after_fallback(state, squad) and not VotannRules.ordered_retreat_active(state, squad) and not DrukhariRules.charge_after_fallback(state, squad): return "A unit that Fell Back needs Tactical Doctrine to declare a charge."
 	return ""
 
 static func advance_bonus(state: Dictionary, squad: int) -> int:
@@ -420,7 +421,7 @@ static func rapid_fire_active(state: Dictionary, squad: int, profile: Dictionary
 	return distance <= weapon_range / 2.0 or (codex_fire_patterns(state, squad) and distance <= weapon_range)
 
 static func movement_bonus(state: Dictionary, squad: int) -> float:
-	var ik_bonus := ImperialKnightsRules.move_bonus(state, squad)
+	var ik_bonus := ImperialKnightsRules.move_bonus(state, squad) + float(DrukhariRules.nowhere_to_run_move_penalty(state, squad))
 	if not enabled(state) or not state.combat_doctrines.get("stormlance", false) or not state.squads.has(squad): return ik_bonus
 	var owner: int = state.squads[squad].owner
 	if owner not in state.combat_doctrines.owners or not Marines.marine_army(state, owner): return ik_bonus

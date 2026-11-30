@@ -91,6 +91,9 @@ static func rules(state: Dictionary, model: int) -> Variant:
  if AbilityCatalog.enabled(state) and model in AbilityCatalog.sources(state, int(state.units[model].get("squad", -1)), "feel-no-pain-4"):
   var fnp4 := {"target": 4, "against": "any"}
   if fnp4 not in result: result.append(fnp4)
+ if AbilityCatalog.enabled(state) and model in AbilityCatalog.sources(state, int(state.units[model].get("squad", -1)), "feel-no-pain-5"):
+  var fnp5 := {"target": 5, "against": "any"}
+  if fnp5 not in result: result.append(fnp5)
  if AbilityCatalog.enabled(state) and model in AbilityCatalog.sources(state, int(state.units[model].get("squad", -1)), "feel-no-pain-6"):
   var fnp6 := {"target": 6, "against": "any"}
   if fnp6 not in result: result.append(fnp6)

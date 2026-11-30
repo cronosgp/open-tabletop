@@ -25,6 +25,7 @@ const Geomancer = preload("res://scripts/edition_11/geomancer.gd")
 const NekrosorAmmentar = preload("res://scripts/edition_11/nekrosor_ammentar.gd")
 const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_rules.gd")
 const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
+const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
 const ID := AbilityCatalog.ID
 const RULES := AbilityCatalog.RULES
 const CHAPLAIN_MODEL_IDENTITIES := ["chaplain", "chaplain-in-terminator-armour", "chaplain-on-bike", "chaplain-with-jump-pack", "astorath", "lemartes", "chaplain-grimaldus", "execrator"]
@@ -97,6 +98,8 @@ static func scout_distance(state: Dictionary, squad: int) -> int:
 		var model_identity := identity(state.units[model])
 		if model_identity == "geomancer":
 			current = Geomancer.VANGUARD_SCOUT_DISTANCE if Geomancer.vanguard_protocols_active(state, model) else 0
+		elif bool(state.squads.get(squad, {}).get("attached", false)) and has(state, squad, "archons-retinue") and str(state.units[model].get("attachment_role", "")) in ["leader", "support"]:
+			current = 7
 		else:
 			for rule: String in RULES.get(model_identity, []):
 				if rule.begins_with("scouts-"): current = maxi(current, int(rule.get_slice("-", 1)))
@@ -383,7 +386,7 @@ static func melee_bonus(state: Dictionary, squad: int) -> int:
 	return int(has(state, squad, "deeds-of-legend") and near_objective(state, squad)) + int(has(state, squad, "vanguard-assault") and state.squads[squad].get("charged", false)) + int(has(state, squad, "book-of-salvation")) + int(has(state, squad, "crusade-of-wrath"))
 
 static func advance_modifier(state: Dictionary, squad: int) -> int:
-	return int(has(state, squad, "angel-s-wrath")) + int(has(state, squad, "ravenwing-honour-or-death")) + int(ChaplainGrimaldus.active_relic(state, squad, "advance-and-charge")) + int(_space_wolves_fervour_active(state, squad)) + ImperialKnightsRules.advance_bonus(state, squad) + VotannRules.advance_bonus(state, squad)
+	return int(has(state, squad, "angel-s-wrath")) + int(has(state, squad, "ravenwing-honour-or-death")) + int(ChaplainGrimaldus.active_relic(state, squad, "advance-and-charge")) + int(_space_wolves_fervour_active(state, squad)) + ImperialKnightsRules.advance_bonus(state, squad) + VotannRules.advance_bonus(state, squad) + DrukhariRules.matchless_swiftness_advance_bonus(state, squad)
 
 static func carrier_wave_oc_bonus(state: Dictionary, model_id: int) -> int:
 	if not enabled(state) or not state.get("units", {}).has(model_id): return 0
@@ -409,7 +412,7 @@ static func carrier_wave_oc_bonus(state: Dictionary, model_id: int) -> int:
 	return 0
 
 static func charge_modifier(state: Dictionary, squad: int) -> int:
-	return int(has(state, squad, "angel-s-wrath")) + int(has(state, squad, "ravenwing-honour-or-death")) + int(has(state, squad, "sigismunds-heir")) + int(has(state, squad, "savage-fury")) + int(ChaplainGrimaldus.active_relic(state, squad, "advance-and-charge")) + int(_space_wolves_fervour_active(state, squad)) - Geomancer.charge_penalty(state, squad) + ImperialKnightsRules.charge_bonus(state, squad) + VotannRules.charge_bonus(state, squad)
+	return int(has(state, squad, "angel-s-wrath")) + int(has(state, squad, "ravenwing-honour-or-death")) + int(has(state, squad, "sigismunds-heir")) + int(has(state, squad, "savage-fury")) + int(ChaplainGrimaldus.active_relic(state, squad, "advance-and-charge")) + int(_space_wolves_fervour_active(state, squad)) - Geomancer.charge_penalty(state, squad) + ImperialKnightsRules.charge_bonus(state, squad) + VotannRules.charge_bonus(state, squad) + DrukhariRules.nowhere_to_run_charge_penalty(state, squad)
 
 static func _space_wolves_fervour_active(state: Dictionary, target_squad: int) -> bool:
 	if not enabled(state) or not state.squads.has(target_squad): return false
@@ -519,6 +522,7 @@ static func melee_attack_count(state: Dictionary, model: int, weapon: Dictionary
 	if state.get("unit_abilities", {}).get("banner_active", {}).has(int(state.units[model].squad)): bonus += 1
 	bonus += MarineEnhancements.standard_melee_attack_bonus(state, int(state.units[model].squad))
 	bonus += ImperialKnightsRules.melee_attack_bonus(state, model, weapon)
+	bonus += DrukhariRules.melee_attack_bonus(state, model, weapon)
 	var base_attacks := int(weapon.attacks) * 3 if not (weapon.attacks is String) and the_stars_are_right_active(state, model) and str(weapon.get("name", "")) == "Staff of Tomorrow" else (1 if weapon.attacks is String else int(weapon.attacks))
 	if not (weapon.attacks is String) and identity(state.units[model]) == "the-silent-king" and str(state.units[model].get("silent_king_role", "")) == "szarekh" and int(state.units[model].get("wounds", 0)) > 0 and int(state.units[model].get("wounds", 0)) <= 6:
 		base_attacks = ceili(float(base_attacks) / 2.0)
@@ -914,6 +918,7 @@ static func discount(state: Dictionary, player: int, squad: int) -> int:
 	if not enabled(state): return 0
 	if ImperialKnightsRules.legendary_freeblade_discount(state, player, squad) > 0: return 1
 	if VotannRules.stratagem_cp_discount(state, player, squad) > 0: return 1
+	if DrukhariRules.stratagem_cp_discount(state, player, squad) > 0: return 1
 	if has(state, squad, "ancient-tactician") and int(state.unit_abilities.used.get("ancient-tactician:%d" % player, -1)) != int(state.turn): return 1
 	if has(state, squad, "rites-of-battle") and int(state.unit_abilities.used.get("rites-of-battle:%d" % player, -1)) != int(state.round): return 1
 	return 1 if has(state, squad, "my-will-be-done") and state.unit_abilities.discount_armed.get(squad, -1) == state.round and state.unit_abilities.discounts.get(player, -1) != state.round else 0
@@ -925,6 +930,9 @@ static func consume_discount(state: Dictionary, player: int, squad: int) -> void
 		return
 	if VotannRules.stratagem_cp_discount(state, player, squad) > 0:
 		VotannRules.consume_stratagem_cp_discount(state, player, squad)
+		return
+	if DrukhariRules.stratagem_cp_discount(state, player, squad) > 0:
+		DrukhariRules.consume_stratagem_cp_discount(state, player, squad)
 		return
 	if has(state, squad, "ancient-tactician") and int(state.unit_abilities.used.get("ancient-tactician:%d" % player, -1)) != int(state.turn):
 		state.unit_abilities.used["ancient-tactician:%d" % player] = int(state.turn)
@@ -986,6 +994,7 @@ static func lone_operative_active(state: Dictionary, model: int) -> bool:
 	if identity(state.units[model]) in ["techmarine", "iron-father-feirros", "iron-priest"]: return Techmarine.lone_operative_active(state, model)
 	if identity(state.units[model]) == "illuminor-szeras": return IlluminorSzeras.lone_operative_active(state, model)
 	if identity(state.units[model]) == "nekrosor-ammentar": return NekrosorAmmentar.lone_operative_active(state, model)
+	if has(state, own_squad, "shade-weavers"): return true
 	if has(state, own_squad, "lone-operative") and not state.squads[own_squad].get("attached", false): return true
 	if identity(state.units[model]) == "lion-eljonson":
 		var owner: int = int(state.units[model].owner)
@@ -1010,6 +1019,7 @@ static func lone_operative_range(state: Dictionary, model: int) -> float:
 	if not lone_operative_active(state, model): return 0.0
 	if identity(state.units[model]) == "illuminor-szeras": return IlluminorSzeras.LONE_OP_RANGE
 	if identity(state.units[model]) == "nekrosor-ammentar": return NekrosorAmmentar.LONE_OP_RANGE
+	if identity(state.units[model]) == "mandrakes": return 18.0
 	return 15.0 if identity(state.units[model]) == "ravenwing-darkshroud" else 12.0
 
 static func lone_operative(state: Dictionary, squad: int) -> bool:

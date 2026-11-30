@@ -14,6 +14,7 @@ const WarHorde = preload("res://scripts/edition_11/war_horde.gd")
 const ChaosKnightsRules = preload("res://scripts/edition_11/chaos_knights_rules.gd")
 const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_rules.gd")
 const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
+const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
 const UnitAbilities = preload("res://scripts/edition_11/unit_abilities.gd")
 const UnitAbilityCatalog = preload("res://scripts/edition_11/unit_ability_catalog.gd")
 const SavedEquipment = preload("res://scripts/edition_11/saved_equipment_profiles.gd")
@@ -132,6 +133,12 @@ static func evaluate_selection(selection_or_report: Dictionary, context: Diction
 				elif enhancement_id == "iron-ambassador" and slug not in ["kahl", "einhyr-champion"]:
 					errors.append("Enhancement iron-ambassador requires a Leagues of Votann model equipped with an Autoch-pattern combi-bolter.")
 				enh_detachment = VotannRules.DETACHMENT_ID
+			elif DrukhariRules.ENHANCEMENTS.has(enhancement_id):
+				if faction != "Drukhari":
+					errors.append("Enhancement %s is only available to Drukhari." % enhancement_id)
+				elif "CHARACTER" not in upper_keywords or "EPIC HERO" in upper_keywords or slug not in DrukhariRules.ENHANCEMENT_ELIGIBLE_SLUGS:
+					errors.append("Enhancement %s requires a non-Epic-Hero Drukhari Character model." % enhancement_id)
+				enh_detachment = DrukhariRules.DETACHMENT_ID
 			if not detachments.is_empty() and not enh_detachment.is_empty():
 				var allowed_ids: Array[String] = []
 				for det: Dictionary in detachments:
@@ -212,8 +219,8 @@ static func evaluate_draft(list: Variant, context: Dictionary = {}) -> Dictionar
 	if bool(list.get("allow_allies", false)):
 		return _result(false, ["Allies are not supported in current 11e army legality."], [], [], {})
 	var faction := str(list.get("faction", ""))
-	if faction not in ["Space Marines", "Necrons", "Orks", "Chaos Knights", "Imperial Knights", "Leagues of Votann"]:
-		return _result(false, ["Army legality currently supports Space Marines, Necrons, Orks, Chaos Knights, Imperial Knights, and Leagues of Votann only."], [], [], {})
+	if faction not in ["Space Marines", "Necrons", "Orks", "Chaos Knights", "Imperial Knights", "Leagues of Votann", "Drukhari"]:
+		return _result(false, ["Army legality currently supports Space Marines, Necrons, Orks, Chaos Knights, Imperial Knights, Leagues of Votann, and Drukhari only."], [], [], {})
 	var entries: Array[Dictionary] = []
 	for item: Dictionary in list.get("entries", []):
 		if str(item.get("faction", "")) != faction:

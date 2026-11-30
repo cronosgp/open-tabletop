@@ -11,6 +11,7 @@ const OrksWaaagh = preload("res://scripts/edition_11/orks_waaagh.gd")
 const ChaosKnightsRules = preload("res://scripts/edition_11/chaos_knights_rules.gd")
 const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_rules.gd")
 const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
+const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
 
 static func character(model: Dictionary) -> bool:
 	for keyword: Variant in model.get("keywords", []):
@@ -62,6 +63,12 @@ static func profile(state: Dictionary, model: int, melee: bool = false) -> Dicti
 	var lov_invuln := VotannRules.invulnerable_save_override(state, unit, melee)
 	if lov_invuln > 0:
 		result.invulnerable_target = lov_invuln if int(result.invulnerable_target) == 0 else mini(lov_invuln, int(result.invulnerable_target))
+	if DrukhariRules.is_drukhari_model(unit):
+		var dru_invuln := DrukhariRules.invulnerable_save_override(state, unit, melee)
+		if dru_invuln == 0 and str(unit.get("definition_id", "")).get_slice(":", 3) == "archon":
+			result.invulnerable_target = 0
+		elif dru_invuln > 0:
+			result.invulnerable_target = dru_invuln if int(result.invulnerable_target) == 0 else mini(dru_invuln, int(result.invulnerable_target))
 	if result.invulnerable_target == null: result.invulnerable_target = 0
 	for key in ["wounds_per_model", "toughness", "save_target", "invulnerable_target", "melee_invulnerable_target"]:
 		var value: Variant = result[key]

@@ -13,6 +13,8 @@ const CurrentImperialKnights = preload("res://scripts/edition_11/current_referen
 const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_rules.gd")
 const CurrentVotann = preload("res://scripts/edition_11/current_reference_votann_profiles.gd")
 const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
+const CurrentDrukhari = preload("res://scripts/edition_11/current_reference_drukhari_profiles.gd")
+const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
 const CanoptekMacrocytes = preload("res://scripts/edition_11/canoptek_macrocytes.gd")
 const CanoptekSpyders = preload("res://scripts/edition_11/canoptek_spyders.gd")
 const CanoptekTombCrawlers = preload("res://scripts/edition_11/canoptek_tomb_crawlers.gd")
@@ -390,7 +392,30 @@ const SPECS := {
 	"cthonian-earthshakers": {"faction": "Leagues of Votann", "folder": "leagues-of-votann", "models": 2, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000004145", "source_name": "Cthonian Earthshakers", "source_scope": "Leagues of Votann Faction Pack v1.2", "construction_model_sizes": [2]},
 	"kapricus-defenders": {"faction": "Leagues of Votann", "folder": "leagues-of-votann", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000004146", "source_name": "Kapricus Defenders", "source_scope": "Leagues of Votann Faction Pack v1.2", "construction_model_sizes": [1, 2]},
 	"kapricus-carrier": {"faction": "Leagues of Votann", "folder": "leagues-of-votann", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000004147", "source_name": "Kapricus Carrier", "source_scope": "Leagues of Votann Faction Pack v1.2", "construction_model_sizes": [1]},
-	"berehk-stornbrow": {"faction": "Leagues of Votann", "folder": "leagues-of-votann", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000004201", "source_name": "Berehk Stornbröw", "source_scope": "Leagues of Votann Faction Pack v1.2", "construction_model_sizes": [1], "max_supported_copies": 1}}
+	"berehk-stornbrow": {"faction": "Leagues of Votann", "folder": "leagues-of-votann", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000004201", "source_name": "Berehk Stornbröw", "source_scope": "Leagues of Votann Faction Pack v1.2", "construction_model_sizes": [1], "max_supported_copies": 1},
+	"archon": {"faction": "Drukhari", "folder": "drukhari", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000634", "source_name": "Archon", "source_scope": "Drukhari App v1.2", "construction_model_sizes": [1]},
+	"succubus": {"faction": "Drukhari", "folder": "drukhari", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000639", "source_name": "Succubus", "source_scope": "Drukhari App v1.2", "construction_model_sizes": [1]},
+	"lelith-hesperax": {"faction": "Drukhari", "folder": "drukhari", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000640", "source_name": "Lelith Hesperax", "source_scope": "Drukhari App v1.2", "construction_model_sizes": [1], "max_supported_copies": 1},
+	"haemonculus": {"faction": "Drukhari", "folder": "drukhari", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000641", "source_name": "Haemonculus", "source_scope": "Drukhari App v1.2", "construction_model_sizes": [1]},
+	"drazhar": {"faction": "Drukhari", "folder": "drukhari", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000643", "source_name": "Drazhar", "source_scope": "Drukhari App v1.2", "construction_model_sizes": [1], "max_supported_copies": 1},
+	"kabalite-warriors": {"faction": "Drukhari", "folder": "drukhari", "models": 10, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000644", "source_name": "Kabalite Warriors", "source_scope": "Drukhari App v1.2", "construction_model_sizes": [10]},
+	"wyches": {"faction": "Drukhari", "folder": "drukhari", "models": 10, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000646", "source_name": "Wyches", "source_scope": "Drukhari App v1.2", "construction_model_sizes": [10]},
+	"incubi": {"faction": "Drukhari", "folder": "drukhari", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000648", "source_name": "Incubi", "source_scope": "Drukhari App v1.2", "construction_model_sizes": [5, 10]},
+	"mandrakes": {"faction": "Drukhari", "folder": "drukhari", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000649", "source_name": "Mandrakes", "source_scope": "Drukhari App v1.2", "construction_model_sizes": [5, 10]},
+	"wracks": {"faction": "Drukhari", "folder": "drukhari", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000650", "source_name": "Wracks", "source_scope": "Drukhari App v1.2", "construction_model_sizes": [5, 8, 10]},
+	"raider": {"faction": "Drukhari", "folder": "drukhari", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000656", "source_name": "Raider", "source_scope": "Drukhari App v1.2", "construction_model_sizes": [1]},
+	"venom": {"faction": "Drukhari", "folder": "drukhari", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000657", "source_name": "Venom", "source_scope": "Drukhari App v1.2", "construction_model_sizes": [1]},
+	"reavers": {"faction": "Drukhari", "folder": "drukhari", "models": 3, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000658", "source_name": "Reavers", "source_scope": "Drukhari App v1.2", "construction_model_sizes": [3, 6]},
+	"hellions": {"faction": "Drukhari", "folder": "drukhari", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000659", "source_name": "Hellions", "source_scope": "Drukhari App v1.2", "construction_model_sizes": [5, 10]},
+	"razorwing-jetfighter": {"faction": "Drukhari", "folder": "drukhari", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000660", "source_name": "Razorwing Jetfighter", "source_scope": "Drukhari App v1.2", "construction_model_sizes": [1]},
+	"voidraven-bomber": {"faction": "Drukhari", "folder": "drukhari", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000661", "source_name": "Voidraven Bomber", "source_scope": "Drukhari App v1.2", "construction_model_sizes": [1]},
+	"scourges-with-heavy-weapons": {"faction": "Drukhari", "folder": "drukhari", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000662", "source_name": "Scourges with Heavy Weapons", "source_scope": "Drukhari App v1.2", "construction_model_sizes": [5]},
+	"talos": {"faction": "Drukhari", "folder": "drukhari", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000663", "source_name": "Talos", "source_scope": "Drukhari App v1.2", "construction_model_sizes": [1, 2]},
+	"cronos": {"faction": "Drukhari", "folder": "drukhari", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000664", "source_name": "Cronos", "source_scope": "Drukhari App v1.2", "construction_model_sizes": [1, 2]},
+	"ravager": {"faction": "Drukhari", "folder": "drukhari", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000000665", "source_name": "Ravager", "source_scope": "Drukhari App v1.2", "construction_model_sizes": [1]},
+	"lady-malys": {"faction": "Drukhari", "folder": "drukhari", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004155", "source_name": "Lady Malys", "source_scope": "Drukhari App v1.2", "construction_model_sizes": [1], "max_supported_copies": 1},
+	"hand-of-the-archon": {"faction": "Drukhari", "folder": "drukhari", "models": 10, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004156", "source_name": "Hand of the Archon", "source_scope": "Drukhari App v1.2", "construction_model_sizes": [10]},
+	"scourges-with-shardcarbines": {"faction": "Drukhari", "folder": "drukhari", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_30", "source_datasheet_id": "000004157", "source_name": "Scourges with Shardcarbines", "source_scope": "Drukhari App v1.2", "construction_model_sizes": [5]}}
 
 static func weapon(unit: Dictionary, choice: Array) -> Dictionary:
 	for item: Dictionary in unit.get("source_weapon_definitions", []):
@@ -418,6 +443,7 @@ static func current_reference_profile(faction: String, source: String) -> Dictio
 	if faction == "Chaos Knights": return CurrentChaosKnights.profile(source)
 	if faction == "Imperial Knights": return CurrentImperialKnights.profile(source)
 	if faction == "Leagues of Votann": return CurrentVotann.profile(source)
+	if faction == "Drukhari": return CurrentDrukhari.profile(source)
 	return {}
 
 static func current_reference_digest(faction: String) -> String:
@@ -427,6 +453,7 @@ static func current_reference_digest(faction: String) -> String:
 	if faction == "Chaos Knights": return CurrentChaosKnights.digest()
 	if faction == "Imperial Knights": return CurrentImperialKnights.digest()
 	if faction == "Leagues of Votann": return CurrentVotann.digest()
+	if faction == "Drukhari": return CurrentDrukhari.digest()
 	return ""
 
 static func standard_unit_copy_limit(category: String, keywords: Array) -> int:
@@ -443,7 +470,7 @@ static func local_copy_limit(profile: Dictionary, spec: Dictionary) -> int:
 
 static func current_catalog_choice(unit: Dictionary) -> Dictionary:
 	var faction := str(unit.get("faction", ""))
-	if unit.get("edition", "") != "11e" or faction not in ["Space Marines", "Necrons", "Orks", "Chaos Knights", "Imperial Knights", "Leagues of Votann"]: return {}
+	if unit.get("edition", "") != "11e" or faction not in ["Space Marines", "Necrons", "Orks", "Chaos Knights", "Imperial Knights", "Leagues of Votann", "Drukhari"]: return {}
 	var identity := canonical_id(faction, str(unit.get("id", "")))
 	var source := identity.get_slice(":", 3)
 	if identity != "40kdc:11e:%s:%s" % [str(SPECS.get(source, {}).get("folder", "")), source]: return {}
@@ -891,6 +918,9 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 					if enh_eligible and enhancement_id == "iron-ambassador":
 						enh_eligible = identity.get_slice(":", 3) in ["kahl", "einhyr-champion"]
 					enh_cost = int(VotannRules.ENHANCEMENTS[enhancement_id].cost)
+				elif DrukhariRules.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Drukhari":
+					enh_eligible = DrukhariRules.enhancement_allowed_for_unit(enhancement_id, identity, resolved.unit.get("keywords", []))
+					enh_cost = int(DrukhariRules.ENHANCEMENTS[enhancement_id].cost)
 				elif StormlanceEnhancements.valid_for(identity, enhancement_id, str(StormlanceEnhancements.RECORDS.get(enhancement_id, {}).get("detachment", ""))):
 					enh_eligible = true
 					enh_cost = int(StormlanceEnhancements.RECORDS[enhancement_id].cost)
@@ -979,6 +1009,14 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 				var model_wargear_cost := 0
 				if copy_variant.has("saved_model_equipment"):
 					model_wargear_cost += SavedEquipment.points_for_loadout(identity, copy_variant.saved_model_equipment, int(entry.models))
+				elif identity.begins_with("40kdc:11e:drukhari:") and SavedEquipment.supports(identity):
+					var default_loadout: Variant = SavedEquipment.defaults(identity)
+					if SavedEquipment.is_model_scoped(identity):
+						var model_loadouts: Array = []
+						for model_idx in range(int(entry.models)):
+							model_loadouts.append(SavedEquipment.defaults_for_model(identity, int(entry.models), model_idx))
+						default_loadout = model_loadouts
+					model_wargear_cost += SavedEquipment.points_for_loadout(identity, default_loadout, int(entry.models))
 				if identity == INVADER_ATV_ID and copy_variant.has("invader_atv_multi_melta_choices"):
 					var multi_melta_choices: Array = copy_variant.invader_atv_multi_melta_choices
 					var multi_melta_count := 0
@@ -989,7 +1027,7 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 				var second_sizes: Dictionary = source_points.get("second_plus_points_by_models", current_profile_data.get("second_plus_points_by_models", {}))
 				var second_base := int(second_sizes.get(entry.models, standard_cost - premium - banner_cost - model_wargear_cost))
 				var third_sizes: Dictionary = source_points.get("third_plus_points_by_models", current_profile_data.get("third_plus_points_by_models", {}))
-				var fourth_sizes: Dictionary = source_points.get("fourth_plus_points_by_models", third_sizes)
+				var fourth_sizes: Dictionary = source_points.get("fourth_plus_points_by_models", current_profile_data.get("fourth_plus_points_by_models", third_sizes))
 				pricing[configuration] = {"standard": standard_cost,
 					"second_plus": second_base + premium + banner_cost + model_wargear_cost,
 					"third_plus": int(third_sizes.get(entry.models, second_base)) + premium + banner_cost + model_wargear_cost,

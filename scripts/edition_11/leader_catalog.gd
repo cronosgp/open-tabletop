@@ -46,6 +46,13 @@ const ATTACHMENTS := {
 	"40kdc:11e:leagues-of-votann:brokhyr-iron-master": ["40kdc:11e:leagues-of-votann:hearthkyn-warriors", "40kdc:11e:leagues-of-votann:brokhyr-thunderkyn"],
 	"40kdc:11e:leagues-of-votann:memnyr-strategist": ["40kdc:11e:leagues-of-votann:ironkin-steeljacks-with-heavy-volkanite-disintegrators", "40kdc:11e:leagues-of-votann:ironkin-steeljacks-with-melee-weapons"],
 	"40kdc:11e:leagues-of-votann:berehk-stornbrow": ["40kdc:11e:leagues-of-votann:cthonian-beserks"],
+	"40kdc:11e:drukhari:archon": ["40kdc:11e:drukhari:hand-of-the-archon", "40kdc:11e:drukhari:incubi", "40kdc:11e:drukhari:kabalite-warriors"],
+	"40kdc:11e:drukhari:succubus": ["40kdc:11e:drukhari:wyches"],
+	"40kdc:11e:drukhari:lelith-hesperax": ["40kdc:11e:drukhari:wyches"],
+	"40kdc:11e:drukhari:haemonculus": ["40kdc:11e:drukhari:wracks"],
+	"40kdc:11e:drukhari:urien-rakarth": ["40kdc:11e:drukhari:wracks"],
+	"40kdc:11e:drukhari:drazhar": ["40kdc:11e:drukhari:incubi"],
+	"40kdc:11e:drukhari:lady-malys": ["40kdc:11e:drukhari:hand-of-the-archon", "40kdc:11e:drukhari:incubi", "40kdc:11e:drukhari:kabalite-warriors"],
 }
 
 static func army_has_calgar(state: Dictionary, player: int) -> bool:

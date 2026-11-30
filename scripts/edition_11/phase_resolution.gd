@@ -33,6 +33,7 @@ const StasisBomb = preload("res://scripts/edition_11/stasis_bomb.gd")
 const CanoptekMacrocytes = preload("res://scripts/edition_11/canoptek_macrocytes.gd")
 const TrazynTheInfinite = preload("res://scripts/edition_11/trazyn_the_infinite.gd")
 const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
+const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
 
 ## The facade supplies journal/fight hooks to keep this coordinator below it in the dependency graph.
 static func advance_after_admission(state: Dictionary, roller: Callable, hooks: Dictionary) -> String:
@@ -116,9 +117,11 @@ static func _advance_once(state: Dictionary, roller: Callable, hooks: Dictionary
 		emit_event.call(state, trazyn_note)
 	if state.phase == "command":
 		VotannRules.end_command(state)
+		DrukhariRules.end_command(state)
 	if state.phase == "end_turn":
 		Actions.complete_end_turn(state)
 		VotannRules.end_turn(state)
+		DrukhariRules.end_turn(state)
 	if state.phase == "command":
 		for healed: Dictionary in MarineEnhancements.ironstorm_command_healing(state, state.active):
 			emit_event.call(state, "Redoubtable Machine Spirit restores 1 wound to %s." % str(state.squads[healed.squad].get("name", "Vehicle")))

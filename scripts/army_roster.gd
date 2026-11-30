@@ -6,6 +6,7 @@ const WarHorde = preload("res://scripts/edition_11/war_horde.gd")
 const ChaosKnightsRules = preload("res://scripts/edition_11/chaos_knights_rules.gd")
 const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_rules.gd")
 const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
+const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
 const CanoptekMacrocytes = preload("res://scripts/edition_11/canoptek_macrocytes.gd")
 const CanoptekSpyders = preload("res://scripts/edition_11/canoptek_spyders.gd")
 const CanoptekTombCrawlers = preload("res://scripts/edition_11/canoptek_tomb_crawlers.gd")
@@ -161,6 +162,8 @@ static func enhancement_cost(enhancement_id: String) -> int:
 		return int(ImperialKnightsRules.ENHANCEMENTS[enhancement_id].get("cost", 0))
 	if VotannRules.ENHANCEMENTS.has(enhancement_id):
 		return int(VotannRules.ENHANCEMENTS[enhancement_id].get("cost", 0))
+	if DrukhariRules.ENHANCEMENTS.has(enhancement_id):
+		return int(DrukhariRules.ENHANCEMENTS[enhancement_id].get("cost", 0))
 	return 0
 
 static func summary(list: Dictionary) -> Dictionary:

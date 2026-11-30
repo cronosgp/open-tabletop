@@ -127,6 +127,7 @@ CURRENT_CATALOG_MATCH_SUITES = {
     "test_chaos_knights",
     "test_imperial_knights",
     "test_leagues_of_votann",
+    "test_drukhari",
     "test_indomitor_kill_team",
     "test_terminator_squad_current",
     "test_terminator_assault_squad",

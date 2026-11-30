@@ -341,7 +341,30 @@ const RULES := {
 	"cthonian-earthshakers": ["prioritised-efficiency", "destabilising-quakes", "geomantic-hunters"],
 	"kapricus-defenders": ["deadly-demise-1", "scouts-9", "prioritised-efficiency", "opportunistic-manoeuvre", "smoke-launcher"],
 	"kapricus-carrier": ["deadly-demise-1", "firing-deck-5", "scouts-9", "prioritised-efficiency", "scanner-uplinks", "smoke-launcher"],
-	"berehk-stornbrow": ["feel-no-pain-4", "leader", "prioritised-efficiency", "break-the-foe", "relentless-avalanche"]}
+	"berehk-stornbrow": ["feel-no-pain-4", "leader", "prioritised-efficiency", "break-the-foe", "relentless-avalanche"],
+	"archon": ["leader", "power-from-pain", "hatred-eternal", "overlord", "devious-mastermind", "shadowfield", "soul-trap"],
+	"succubus": ["leader", "power-from-pain", "lithe-agility", "storm-of-blades", "bloody-spectacle"],
+	"lelith-hesperax": ["fights-first", "leader", "power-from-pain", "brides-of-death", "blur-of-blades", "thrilling-spectacle"],
+	"haemonculus": ["feel-no-pain-5", "leader", "power-from-pain", "fleshcraft", "fear-incarnate", "pain-adept"],
+	"drazhar": ["leader", "power-from-pain", "master-of-blades", "onslaught", "silent-executioner"],
+	"kabalite-warriors": ["power-from-pain", "sadistic-raiders", "cruel-enforcers", "kabalite-icon", "phantasm-grenade-launcher"],
+	"wyches": ["power-from-pain", "acrobatic-gladiators", "no-escape"],
+	"incubi": ["power-from-pain", "decapitating-strikes", "tormentors", "incubi-shrine-token"],
+	"mandrakes": ["deep-strike", "infiltrators", "stealth", "power-from-pain", "fade-away", "shade-weavers"],
+	"wracks": ["power-from-pain", "experimental-enhancements", "torturers-craft"],
+	"raider": ["deadly-demise-d3", "deep-strike", "firing-deck", "power-from-pain", "splinter-racks", "vanguard-of-the-dark-city"],
+	"venom": ["deadly-demise-1", "deep-strike", "firing-deck", "stealth", "power-from-pain", "rapid-deployment", "aerialists"],
+	"reavers": ["power-from-pain", "matchless-swiftness", "eviscerating-fly-by", "cluster-caltrops", "grav-talon"],
+	"hellions": ["deep-strike", "power-from-pain", "battlefield-butchery", "skyboard-evasion", "phantasm-grenade-launcher"],
+	"razorwing-jetfighter": ["deadly-demise-d3", "stealth", "power-from-pain", "nowhere-to-run", "ground-attack-craft"],
+	"voidraven-bomber": ["deadly-demise-d3", "stealth", "damaged-4", "power-from-pain", "nowhere-to-hide", "void-mine"],
+	"scourges-with-heavy-weapons": ["deep-strike", "power-from-pain", "winged-strike", "airborne-evasion"],
+	"talos": ["deadly-demise-1", "feel-no-pain-5", "power-from-pain", "mindless-killing-machines", "devoted-to-pain", "torture-device"],
+	"cronos": ["deadly-demise-1", "feel-no-pain-5", "power-from-pain", "pain-parasite", "pain-engine"],
+	"ravager": ["deadly-demise-d3", "deep-strike", "damaged-4", "power-from-pain", "agonising-suppression", "eradicate-the-foe"],
+	"lady-malys": ["feel-no-pain-5", "leader", "power-from-pain", "archon-of-the-poisoned-tongue", "precognisant", "mind-like-a-steel-trap"],
+	"hand-of-the-archon": ["scouts-7", "power-from-pain", "assassins-poisons", "archons-will", "kabalite-icon", "phantasm-grenade-launcher", "stimm-needler", "archons-retinue"],
+	"scourges-with-shardcarbines": ["deep-strike", "power-from-pain", "swooping-descent", "murderous-crossfire"]}
 
 static func identity(unit: Dictionary) -> String:
 	return str(unit.get("definition_id", "")).get_slice(":", 3)

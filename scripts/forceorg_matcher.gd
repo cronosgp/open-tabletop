@@ -10,6 +10,7 @@ const CurrentOrks = preload("res://scripts/edition_11/current_reference_orks_pro
 const CurrentChaosKnights = preload("res://scripts/edition_11/current_reference_chaos_knights_profiles.gd")
 const CurrentImperialKnights = preload("res://scripts/edition_11/current_reference_imperial_knights_profiles.gd")
 const CurrentVotann = preload("res://scripts/edition_11/current_reference_votann_profiles.gd")
+const CurrentDrukhari = preload("res://scripts/edition_11/current_reference_drukhari_profiles.gd")
 const PROFILE_NAME_OVERRIDES := {
 	"adrax-agatone": "Adrax Agatone Salamanders",
 	"mephiston": "Chief Librarian Mephiston",
@@ -589,7 +590,7 @@ static func _profile_name(definition: String) -> String:
 static func _load_current_profile_names() -> void:
 	if _names_loaded: return
 	_names_loaded = true
-	for spec: Dictionary in [{"prefix": "40kdc:11e:adeptus-astartes:", "catalog": CurrentMarines.catalog()}, {"prefix": "40kdc:11e:necrons:", "catalog": CurrentNecrons.catalog()}, {"prefix": "40kdc:11e:orks:", "catalog": CurrentOrks.catalog()}, {"prefix": "40kdc:11e:chaos-knights:", "catalog": CurrentChaosKnights.catalog()}, {"prefix": "40kdc:11e:imperial-knights:", "catalog": CurrentImperialKnights.catalog()}, {"prefix": "40kdc:11e:imperial-knights:", "catalog": {"sir-hekhtur": CurrentImperialKnights.profile("sir-hekhtur")}}, {"prefix": "40kdc:11e:leagues-of-votann:", "catalog": CurrentVotann.catalog()}]:
+	for spec: Dictionary in [{"prefix": "40kdc:11e:adeptus-astartes:", "catalog": CurrentMarines.catalog()}, {"prefix": "40kdc:11e:necrons:", "catalog": CurrentNecrons.catalog()}, {"prefix": "40kdc:11e:orks:", "catalog": CurrentOrks.catalog()}, {"prefix": "40kdc:11e:chaos-knights:", "catalog": CurrentChaosKnights.catalog()}, {"prefix": "40kdc:11e:imperial-knights:", "catalog": CurrentImperialKnights.catalog()}, {"prefix": "40kdc:11e:imperial-knights:", "catalog": {"sir-hekhtur": CurrentImperialKnights.profile("sir-hekhtur")}}, {"prefix": "40kdc:11e:leagues-of-votann:", "catalog": CurrentVotann.catalog()}, {"prefix": "40kdc:11e:drukhari:", "catalog": CurrentDrukhari.catalog()}]:
 		for identity: String in spec.catalog:
 			var definition := str(spec.prefix) + identity
 			var profile: Dictionary = spec.catalog[identity]
