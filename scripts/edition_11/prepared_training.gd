@@ -16,6 +16,7 @@ const NecronVehicleLoadouts = preload("res://scripts/edition_11/necron_vehicle_l
 const ChapterRules = preload("res://scripts/edition_11/chapter_rules.gd")
 const StormlanceEnhancements = preload("res://scripts/edition_11/stormlance_enhancements.gd")
 const WarHorde = preload("res://scripts/edition_11/war_horde.gd")
+const ChaosKnightsRules = preload("res://scripts/edition_11/chaos_knights_rules.gd")
 const ArmyLegality = preload("res://scripts/edition_11/army_legality.gd")
 const ID := "prepared-objective-training-v2"
 
@@ -181,7 +182,8 @@ static func initial_state(options: Dictionary = {}, selections: Dictionary = {},
 			var report := Combat.RosterValidation.admit(selections[owner], detachment_id if is_marine_roster else "") if options.get("checked_rosters", false) else Training.admit(selections[owner], roster_context, prefer_current_reference)
 			if not report.error.is_empty(): return report
 			if bool(options.get("enforce_full_legality", false)) or str(options.get("legality_mode", "")) == "matched_play":
-				var legality_detachment := detachment_id if is_marine_roster else (str(options.get("ork_detachment", "war-horde")) if str(report.selection.get("faction", "")) == "Orks" else str(options.get("necron_detachment", "awakened-dynasty")))
+				var r_faction := str(report.selection.get("faction", ""))
+				var legality_detachment := detachment_id if is_marine_roster else (str(options.get("ork_detachment", "war-horde")) if r_faction == "Orks" else (str(options.get("chaos_knights_detachment", "traitoris-lance")) if r_faction == "Chaos Knights" else str(options.get("necron_detachment", "awakened-dynasty"))))
 				var legality := ArmyLegality.evaluate_selection(report, {"detachment_id": legality_detachment, "legality_mode": str(options.get("legality_mode", "matched_play"))})
 				if not bool(legality.get("valid", false)):
 					return {"error": str(legality.get("error", "Roster failed 11e army legality validation."))}
@@ -193,6 +195,8 @@ static func initial_state(options: Dictionary = {}, selections: Dictionary = {},
 				var enhancement_id := str(entry.get("enhancement_id", ""))
 				if enhancement_id != "":
 					if report.selection.faction == "Orks" and WarHorde.ENHANCEMENTS.has(enhancement_id):
+						continue
+					if report.selection.faction == "Chaos Knights" and ChaosKnightsRules.ENHANCEMENTS.has(enhancement_id):
 						continue
 					var enhancement: Dictionary = StormlanceEnhancements.RECORDS.get(enhancement_id, {})
 					var assigned_detachment := str(marine_detachments.get(owner, marine_detachments.get(str(owner), marine_detachment)))

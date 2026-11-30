@@ -109,6 +109,77 @@ static func defaults(definition: String) -> Dictionary:
 	if definition == WAZBOM: return {WAZBOM_MAIN_FIELD: "dual-wazbom-mega-kannon", WAZBOM_FIELD_FIELD: "none", WAZBOM_SUPA_FIELD: "none"}
 	return {}
 
+static func defaults_for_model(definition: String, models: int, model_index: int) -> Dictionary:
+	if definition == BOYZ:
+		return {BOYZ_NOB_FIELD: "kustom-choppa-kombi-skorcha"} if model_index < int(models / 10) else {BOYZ_RANGED_FIELD: "shoota"}
+	return defaults(definition)
+
+static func role(definition: String, models: int, model_index: int) -> String:
+	if not supports(definition) or not _size_supported(definition, models) or model_index < 0 or model_index >= models: return ""
+	if definition in [BOYZ, BEAST_SNAGGA_BOYZ]:
+		return "nob" if model_index < int(models / 10) else "boy"
+	if definition in [BREAKA_BOYZ, TANKBUSTAS, KOMMANDOS, STORMBOYZ]:
+		return "nob" if model_index == 0 else "boy"
+	return "model"
+
+static func model_label(definition: String, models: int, model_index: int) -> String:
+	var r := role(definition, models, model_index)
+	if r.is_empty(): return ""
+	if r == "nob": return "Boss Nob %d" % (model_index + 1) if models >= 20 and definition in [BOYZ, BEAST_SNAGGA_BOYZ] else "Boss Nob"
+	return "Model %d" % (model_index + 1) if models > 1 else _identity(definition).replace("-", " ").capitalize()
+
+static func controls_for_model(definition: String, models: int, model_index: int) -> Array[Dictionary]:
+	if role(definition, models, model_index).is_empty(): return []
+	var all_ctrls: Array[Dictionary] = controls(definition)
+	if definition == BOYZ:
+		return [all_ctrls[0]] if model_index < int(models / 10) else [all_ctrls[1]]
+	if definition == STORMBOYZ and model_index > 0:
+		return [{"field": STORMBOYZ_NOB_FIELD, "label": "Stormboy Loadout", "choices": [{"id": "kustom-choppa", "label": "Slugga + Choppa (fixed)"}]}]
+	return all_ctrls
+
+static func valid(definition: String, equipment: Variant, models: int) -> bool:
+	if not supports(definition) or not _size_supported(definition, models) or not equipment is Dictionary: return false
+	if not is_model_scoped(definition):
+		return validate_entry(definition, models, equipment).is_empty()
+	var descriptors := controls(definition)
+	if equipment.is_empty(): return false
+	var allowed_by_field := {}
+	for d: Dictionary in descriptors:
+		allowed_by_field[str(d.field)] = d.choices.map(func(c: Dictionary) -> String: return str(c.id))
+	for k: Variant in equipment.keys():
+		var field := str(k)
+		if not allowed_by_field.has(field) or not equipment[k] is String or str(equipment[k]) not in allowed_by_field[field]:
+			return false
+	return true
+
+static func valid_for_model(definition: String, equipment: Variant, models: int, model_index: int) -> bool:
+	if role(definition, models, model_index).is_empty() or not equipment is Dictionary: return false
+	var descriptors := controls_for_model(definition, models, model_index)
+	if equipment.size() != descriptors.size(): return false
+	var probe: Array[Dictionary] = []
+	for i in range(models):
+		probe.append(equipment.duplicate(true) if i == model_index else defaults_for_model(definition, models, i))
+	return valid(definition, equipment, models) and validate_entry(definition, models, probe).is_empty()
+
+static func valid_saved(definition: String, loadout: Variant, models: int) -> bool:
+	if not supports(definition) or not _size_supported(definition, models): return false
+	if not validate_entry(definition, models, loadout).is_empty(): return false
+	if is_model_scoped(definition):
+		if not loadout is Array or loadout.size() != models: return false
+		for i in range(models):
+			if not valid_for_model(definition, loadout[i], models, i): return false
+		return true
+	return valid(definition, loadout, models)
+
+static func points(definition: String, loadout: Variant, models: int) -> int:
+	if not valid_saved(definition, loadout, models): return 0
+	return wargear_cost(definition, loadout if is_model_scoped(definition) else [loadout])
+
+static func prepare(unit: Dictionary, definition: String, equipment: Dictionary, models: int, model_index: int) -> void:
+	if not valid_for_model(definition, equipment, models, model_index): return
+	unit.saved_model_equipment = equipment.duplicate(true)
+	unit.ork_saved_equipment_locked = true
+
 static func controls(definition: String) -> Array[Dictionary]:
 	if definition == BOYZ:
 		return [

@@ -50,6 +50,10 @@ const ORK_DETACHMENTS := {
 	"war-horde": {"id": "war-horde", "source_id": "000000852", "name": "War Horde", "dp": 3, "force_dispositions": ["take-and-hold", "purge-the-foe"]},
 }
 
+const CHAOS_KNIGHTS_DETACHMENTS := {
+	"traitoris-lance": {"id": "traitoris-lance", "source_id": "000000806", "name": "Traitoris Lance", "dp": 2, "force_dispositions": ["purge-the-foe"]},
+}
+
 static func dp_allowance(category: String) -> int:
 	return int(DP_ALLOWANCE.get(category, 2))
 
@@ -74,12 +78,16 @@ static func detachment_for(faction: String, selected_id: String = "") -> Diction
 		if key in ["", "none"]:
 			key = "war-horde"
 		return ORK_DETACHMENTS.get(key, {}).duplicate(true)
+	if faction == "Chaos Knights":
+		if key in ["", "none"]:
+			key = "traitoris-lance"
+		return CHAOS_KNIGHTS_DETACHMENTS.get(key, {}).duplicate(true)
 	return {}
 
 static func all_for_faction(faction: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var seen: Dictionary = {}
-	var table: Dictionary = MARINE_DETACHMENTS if faction == "Space Marines" else (NECRON_DETACHMENTS if faction == "Necrons" else (ORK_DETACHMENTS if faction == "Orks" else {}))
+	var table: Dictionary = MARINE_DETACHMENTS if faction == "Space Marines" else (NECRON_DETACHMENTS if faction == "Necrons" else (ORK_DETACHMENTS if faction == "Orks" else (CHAOS_KNIGHTS_DETACHMENTS if faction == "Chaos Knights" else {})))
 	for key: String in table:
 		var record: Dictionary = table[key]
 		var canonical_id := str(record.get("id", key))

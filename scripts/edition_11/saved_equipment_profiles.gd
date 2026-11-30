@@ -27,6 +27,7 @@ const TransportEquipment = preload("res://scripts/edition_11/transport_equipment
 const Marines = preload("res://scripts/edition_11/current_reference_marine_profiles.gd")
 const NecronEquipment = preload("res://scripts/edition_11/necron_saved_equipment.gd")
 const OrkEquipment = preload("res://scripts/edition_11/ork_saved_equipment.gd")
+const ChaosKnightsEquipment = preload("res://scripts/edition_11/chaos_knights_saved_equipment.gd")
 const INVICTOR := "40kdc:11e:adeptus-astartes:invictor-tactical-warsuit"
 const DREADNOUGHT := "40kdc:11e:adeptus-astartes:dreadnought"
 const VENERABLE_DREADNOUGHT := "40kdc:11e:adeptus-astartes:venerable-dreadnought-legends"
@@ -75,6 +76,7 @@ const WOLF_GUARD_BATTLE_LEADER := "40kdc:11e:adeptus-astartes:wolf-guard-battle-
 static func supports(definition: String) -> bool:
 	if NecronEquipment.supports(definition): return true
 	if OrkEquipment.supports(definition): return true
+	if ChaosKnightsEquipment.supports(definition): return true
 	if Deathwing.supports(definition): return true
 	if Terminators.supports(definition): return true
 	if Deathwatch.supports(definition): return true
@@ -102,6 +104,7 @@ static func supports(definition: String) -> bool:
 static func is_model_scoped(definition: String) -> bool:
 	if NecronEquipment.supports(definition): return NecronEquipment.is_model_scoped(definition)
 	if OrkEquipment.supports(definition): return OrkEquipment.is_model_scoped(definition)
+	if ChaosKnightsEquipment.supports(definition): return ChaosKnightsEquipment.is_model_scoped(definition)
 	if Deathwing.supports(definition): return true
 	if Terminators.supports(definition): return true
 	if Deathwatch.supports(definition): return true
@@ -128,6 +131,8 @@ static func uses_stacked_model_controls(definition: String) -> bool:
 
 static func defaults(definition: String) -> Dictionary:
 	if NecronEquipment.supports(definition): return NecronEquipment.defaults(definition)
+	if OrkEquipment.supports(definition): return OrkEquipment.defaults(definition)
+	if ChaosKnightsEquipment.supports(definition): return ChaosKnightsEquipment.defaults(definition)
 	if Deathwing.supports(definition): return Deathwing.defaults(definition)
 	if Terminators.supports(definition): return Terminators.defaults(definition)
 	if Deathwatch.supports(definition): return Deathwatch.defaults(definition)
@@ -199,6 +204,8 @@ static func defaults(definition: String) -> Dictionary:
 ## Some mixed-role units need a different schema-shaped default for each stable model.
 static func defaults_for_model(definition: String, models: int, model_index: int) -> Dictionary:
 	if NecronEquipment.supports(definition): return NecronEquipment.defaults(definition)
+	if OrkEquipment.supports(definition): return OrkEquipment.defaults_for_model(definition, models, model_index)
+	if ChaosKnightsEquipment.supports(definition): return ChaosKnightsEquipment.defaults_for_model(definition, models, model_index)
 	if Indomitor.supports(definition): return Indomitor.defaults_for_model(definition, models, model_index)
 	if Crusader.supports(definition): return Crusader.defaults_for_model(definition, models, model_index)
 	if Decimus.supports(definition): return Decimus.defaults_for_model(definition, models, model_index)
@@ -209,6 +216,8 @@ static func defaults_for_model(definition: String, models: int, model_index: int
 
 static func valid(definition: String, equipment: Variant, models: int) -> bool:
 	if NecronEquipment.supports(definition): return NecronEquipment.valid(definition, equipment, models)
+	if OrkEquipment.supports(definition): return OrkEquipment.valid(definition, equipment, models)
+	if ChaosKnightsEquipment.supports(definition): return ChaosKnightsEquipment.valid(definition, equipment, models)
 	if Deathwing.supports(definition): return Deathwing.valid(definition, equipment, models)
 	if Terminators.supports(definition): return Terminators.valid(definition, equipment, models)
 	if Deathwatch.supports(definition): return Deathwatch.valid(definition, equipment, models)
@@ -327,6 +336,8 @@ static func valid(definition: String, equipment: Variant, models: int) -> bool:
 
 static func valid_for_model(definition: String, model_index: int, equipment: Variant, models: int) -> bool:
 	if NecronEquipment.supports(definition): return NecronEquipment.valid_for_model(definition, equipment, models, model_index)
+	if OrkEquipment.supports(definition): return OrkEquipment.valid_for_model(definition, equipment, models, model_index)
+	if ChaosKnightsEquipment.supports(definition): return ChaosKnightsEquipment.valid_for_model(definition, equipment, models, model_index)
 	if Indomitor.supports(definition): return Indomitor.valid_for_model(definition, equipment, models, model_index)
 	if Crusader.supports(definition): return Crusader.valid_for_model(definition, equipment, models, model_index)
 	if Decimus.supports(definition): return Decimus.valid_for_model(definition, equipment, models, model_index)
@@ -337,6 +348,8 @@ static func valid_for_model(definition: String, model_index: int, equipment: Var
 
 static func valid_saved_loadout(definition: String, loadout: Variant, models: int) -> bool:
 	if NecronEquipment.supports(definition): return NecronEquipment.valid_saved(definition, loadout, models)
+	if OrkEquipment.supports(definition): return OrkEquipment.valid_saved(definition, loadout, models)
+	if ChaosKnightsEquipment.supports(definition): return ChaosKnightsEquipment.valid_saved(definition, loadout, models)
 	if Deathwing.supports(definition): return Deathwing.valid_saved(definition, loadout, models)
 	if Terminators.supports(definition): return Terminators.valid_saved(definition, loadout, models)
 	if Deathwatch.supports(definition): return Deathwatch.valid_saved(definition, loadout, models)
@@ -393,6 +406,8 @@ static func valid_saved_loadout(definition: String, loadout: Variant, models: in
 
 static func visual_model_role(definition: String, models: int, model_index: int) -> String:
 	if NecronEquipment.supports(definition): return NecronEquipment.role(definition, models, model_index)
+	if OrkEquipment.supports(definition): return OrkEquipment.role(definition, models, model_index)
+	if ChaosKnightsEquipment.supports(definition): return ChaosKnightsEquipment.role(definition, models, model_index)
 	if Deathwing.supports(definition): return Deathwing.role(definition, models, model_index)
 	if Terminators.supports(definition): return Terminators.role(definition, models, model_index)
 	if Deathwatch.supports(definition): return Deathwatch.role(definition, models, model_index)
@@ -414,6 +429,8 @@ static func visual_model_role(definition: String, models: int, model_index: int)
 
 static func model_label(definition: String, models: int, model_index: int) -> String:
 	if NecronEquipment.supports(definition): return NecronEquipment.model_label(definition, models, model_index)
+	if OrkEquipment.supports(definition): return OrkEquipment.model_label(definition, models, model_index)
+	if ChaosKnightsEquipment.supports(definition): return ChaosKnightsEquipment.model_label(definition, models, model_index)
 	if Deathwing.supports(definition): return ("Knight Master" if definition == Deathwing.KNIGHTS else "Sergeant") if model_index == 0 else "Model %d" % (model_index + 1)
 	if Terminators.supports(definition): return ("Pack Leader" if definition == Terminators.WOLVES else "Sergeant") if model_index == 0 else "Model %d" % (model_index + 1)
 	if definition == Deathwatch.VETERANS: return "Watch Sergeant" if model_index == 0 else "Deathwatch Veteran %d" % (model_index + 1)
@@ -438,6 +455,8 @@ static func model_label(definition: String, models: int, model_index: int) -> St
 
 static func controls_for_model(definition: String, model_index: int, models: int = 0) -> Array[Dictionary]:
 	if NecronEquipment.supports(definition): return NecronEquipment.controls_for_model(definition, models, model_index)
+	if OrkEquipment.supports(definition): return OrkEquipment.controls_for_model(definition, models, model_index)
+	if ChaosKnightsEquipment.supports(definition): return ChaosKnightsEquipment.controls_for_model(definition, models, model_index)
 	if Deathwing.supports(definition): return Deathwing.controls_for_model(definition, models, model_index)
 	if Terminators.supports(definition): return Terminators.controls_for_model(definition, models, model_index)
 	if Deathwatch.supports(definition): return Deathwatch.controls_for_model(definition, models, model_index)
@@ -462,6 +481,8 @@ static func controls_for_model(definition: String, model_index: int, models: int
 
 static func controls(definition: String) -> Array[Dictionary]:
 	if NecronEquipment.supports(definition): return NecronEquipment.controls(definition)
+	if OrkEquipment.supports(definition): return OrkEquipment.controls(definition)
+	if ChaosKnightsEquipment.supports(definition): return ChaosKnightsEquipment.controls(definition)
 	if Deathwing.supports(definition): return Deathwing.controls(definition)
 	if Terminators.supports(definition): return Terminators.controls(definition)
 	if Deathwatch.supports(definition): return Deathwatch.controls(definition)
@@ -653,6 +674,12 @@ static func controls(definition: String) -> Array[Dictionary]:
 static func prepare(unit: Dictionary, definition: String, equipment: Dictionary, models: int = 0, model_index: int = -1) -> void:
 	if NecronEquipment.supports(definition):
 		NecronEquipment.prepare(unit, definition, equipment, models, model_index)
+		return
+	if OrkEquipment.supports(definition):
+		OrkEquipment.prepare(unit, definition, equipment, models, model_index)
+		return
+	if ChaosKnightsEquipment.supports(definition):
+		ChaosKnightsEquipment.prepare(unit, definition, equipment, models, model_index)
 		return
 	if Deathwing.supports(definition):
 		Deathwing.prepare(unit, definition, equipment, models, model_index)
@@ -1092,6 +1119,8 @@ static func prepare(unit: Dictionary, definition: String, equipment: Dictionary,
 
 static func points_for_loadout(definition: String, loadout: Variant, models: int) -> int:
 	if NecronEquipment.supports(definition): return NecronEquipment.points(definition, loadout, models)
+	if OrkEquipment.supports(definition): return OrkEquipment.points(definition, loadout, models)
+	if ChaosKnightsEquipment.supports(definition): return ChaosKnightsEquipment.points(definition, loadout, models)
 	if Deathwing.supports(definition): return Deathwing.points(definition, loadout, models)
 	if Terminators.supports(definition): return Terminators.points(definition, loadout, models)
 	if Deathwatch.supports(definition): return Deathwatch.points(definition, loadout, models)
@@ -1126,6 +1155,8 @@ static func summary(definition: String, equipment: Dictionary, models: int = 0, 
 	var labels: Array[String] = []
 	var descriptors := controls(definition)
 	if NecronEquipment.supports(definition) and model_index >= 0: descriptors = NecronEquipment.controls_for_model(definition, models, model_index)
+	if OrkEquipment.supports(definition) and model_index >= 0: descriptors = OrkEquipment.controls_for_model(definition, models, model_index)
+	if ChaosKnightsEquipment.supports(definition) and model_index >= 0: descriptors = ChaosKnightsEquipment.controls_for_model(definition, models, model_index)
 	if VanguardVeterans.supports(definition) and model_index >= 0: descriptors = VanguardVeterans.controls_for_model(definition, models, model_index)
 	if Indomitor.supports(definition) and model_index >= 0: descriptors = Indomitor.controls_for_model(definition, models, model_index)
 	if Decimus.supports(definition) and model_index >= 0: descriptors = Decimus.controls_for_model(definition, models, model_index)

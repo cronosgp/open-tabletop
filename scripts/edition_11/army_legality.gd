@@ -11,6 +11,7 @@ const CurrentNecrons = preload("res://scripts/edition_11/current_reference_necro
 const Supports = preload("res://scripts/edition_11/support_attachments.gd")
 const StormlanceEnhancements = preload("res://scripts/edition_11/stormlance_enhancements.gd")
 const WarHorde = preload("res://scripts/edition_11/war_horde.gd")
+const ChaosKnightsRules = preload("res://scripts/edition_11/chaos_knights_rules.gd")
 const UnitAbilities = preload("res://scripts/edition_11/unit_abilities.gd")
 const UnitAbilityCatalog = preload("res://scripts/edition_11/unit_ability_catalog.gd")
 const SavedEquipment = preload("res://scripts/edition_11/saved_equipment_profiles.gd")
@@ -107,6 +108,12 @@ static func evaluate_selection(selection_or_report: Dictionary, context: Diction
 				elif "CHARACTER" not in upper_keywords:
 					errors.append("Enhancement %s requires an Orks Character model." % enhancement_id)
 				enh_detachment = WarHorde.DETACHMENT_ID
+			elif ChaosKnightsRules.ENHANCEMENTS.has(enhancement_id):
+				if faction != "Chaos Knights":
+					errors.append("Enhancement %s is only available to Chaos Knights." % enhancement_id)
+				elif "CHARACTER" not in upper_keywords:
+					errors.append("Enhancement %s requires a Chaos Knights Character model." % enhancement_id)
+				enh_detachment = ChaosKnightsRules.DETACHMENT_ID
 			if not detachments.is_empty() and not enh_detachment.is_empty():
 				var allowed_ids: Array[String] = []
 				for det: Dictionary in detachments:
@@ -187,8 +194,8 @@ static func evaluate_draft(list: Variant, context: Dictionary = {}) -> Dictionar
 	if bool(list.get("allow_allies", false)):
 		return _result(false, ["Allies are not supported in current 11e army legality."], [], [], {})
 	var faction := str(list.get("faction", ""))
-	if faction not in ["Space Marines", "Necrons", "Orks"]:
-		return _result(false, ["Army legality currently supports Space Marines, Necrons, and Orks only."], [], [], {})
+	if faction not in ["Space Marines", "Necrons", "Orks", "Chaos Knights"]:
+		return _result(false, ["Army legality currently supports Space Marines, Necrons, Orks, and Chaos Knights only."], [], [], {})
 	var entries: Array[Dictionary] = []
 	for item: Dictionary in list.get("entries", []):
 		if str(item.get("faction", "")) != faction:

@@ -8,6 +8,7 @@ const Doctrines = preload("res://scripts/edition_11/combat_doctrines.gd")
 const PendingDecision = preload("res://scripts/edition_11/pending_decision.gd")
 const SilentKing = preload("res://scripts/edition_11/silent_king.gd")
 const OrksWaaagh = preload("res://scripts/edition_11/orks_waaagh.gd")
+const ChaosKnightsRules = preload("res://scripts/edition_11/chaos_knights_rules.gd")
 const ID := "core-stratagem-windows-v1"
 const REROLL_ID := "command-reroll-movement-v1"
 const ATTACK_REROLL_ID := "command-reroll-hit-wound-v1"
@@ -237,7 +238,7 @@ static func open_roll(state: Dictionary, player: int, squad: int, kind: String, 
 	var honour_vigilance: bool = kind == "after_advance_roll" and Doctrines.has_doctrine(state, squad, "devastator") and StormlanceEnhancements.honour_of_vigilance_active(state, squad)
 	var stormseers_wisdom: bool = kind == "after_advance_roll" and StormlanceEnhancements.stormseers_wisdom_active(state, squad)
 	var righteous_fervour: bool = kind == "after_advance_roll" and StormlanceEnhancements.righteous_fervour_active(state, squad)
-	var bestial_fury: bool = UnitAbilities.has(state, squad, "bestial-fury")
+	var bestial_fury: bool = UnitAbilities.has(state, squad, "bestial-fury") or ChaosKnightsRules.can_reroll_advance_and_charge(state, squad)
 	var phaeron_of_the_blades: bool = kind == "after_charge_roll" and SilentKing.charge_reroll_active(state, squad)
 	var overcharged_engines: bool = kind == "after_advance_roll" and UnitAbilities.has(state, squad, "overcharged-engines")
 	var waaagh_advance: bool = kind == "after_advance_roll" and OrksWaaagh.can_reroll_advance(state, squad)

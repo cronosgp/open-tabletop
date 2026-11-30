@@ -8,6 +8,7 @@ const MarineEnhancements = preload("res://scripts/edition_11/stormlance_enhancem
 const AncientFury = preload("res://scripts/edition_11/medusa_ancient_fury.gd")
 const ChaplainGrimaldus = preload("res://scripts/edition_11/chaplain_grimaldus.gd")
 const OrksWaaagh = preload("res://scripts/edition_11/orks_waaagh.gd")
+const ChaosKnightsRules = preload("res://scripts/edition_11/chaos_knights_rules.gd")
 
 static func character(model: Dictionary) -> bool:
 	for keyword: Variant in model.get("keywords", []):
@@ -50,6 +51,9 @@ static func profile(state: Dictionary, model: int, melee: bool = false) -> Dicti
 	var riled_up_invuln := OrksWaaagh.riled_up_invulnerable(state, int(unit.get("squad", -1)))
 	if riled_up_invuln > 0:
 		result.invulnerable_target = riled_up_invuln if int(result.invulnerable_target) == 0 else mini(riled_up_invuln, int(result.invulnerable_target))
+	var ck_invuln := ChaosKnightsRules.invulnerable_save_override(unit, melee)
+	if ck_invuln > 0:
+		result.invulnerable_target = ck_invuln if int(result.invulnerable_target) == 0 else mini(ck_invuln, int(result.invulnerable_target))
 	if result.invulnerable_target == null: result.invulnerable_target = 0
 	for key in ["wounds_per_model", "toughness", "save_target", "invulnerable_target", "melee_invulnerable_target"]:
 		var value: Variant = result[key]

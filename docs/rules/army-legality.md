@@ -1,4 +1,4 @@
-# Full 11th-Edition Army Legality Validation (Space Marines, Necrons & Orks)
+# Full 11th-Edition Army Legality Validation (Space Marines, Necrons, Orks & Chaos Knights)
 
 ## Provenance and source boundary
 
@@ -11,6 +11,9 @@ Army legality rules in `scripts/edition_11/army_legality.gd` and `scripts/editio
   - `Detachments.csv` SHA-256: `d323c5cc7e025ba8c3c004805fedf1adfbf0126305a770e448287d6280b4c536`
   - `Datasheets.csv` SHA-256: `39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c`
   - `Datasheets_enhancements.csv` SHA-256: `97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f`
+- **Chaos Knights snapshot**: `20261031T053336Z` (`.tools/wahapedia/11e/chaos-knights/20261031T053336Z-chaos-knights-slice/`).
+  - Scoped slice manifest SHA-256: `5723b9486fb7252183d9eddce1f1a01c09acf98a6357d29fcb7ce418e491cef2`
+  - `Datasheets.csv` SHA-256: `4fc4d7a03919937bcb629e7631951c0082134d69ce00653a299507dd860bf9a8`
 
 Any detachment or faction not implemented in the runtime rules engine fails closed rather than silently substituting unverified rules.
 

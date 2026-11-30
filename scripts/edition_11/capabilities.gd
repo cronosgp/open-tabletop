@@ -662,6 +662,9 @@ const KNOWN := {
 	"war-horde": {"category": CATEGORY_DETACHMENT, "name": "War Horde", "supported": true, "source_status": "wahapedia_e11_orks_app_v1_2_20261031", "validation_status": "implemented_local_checks_pending", "scope": "Orks App v1.2 detachment 000000852; Get Stuck In (melee Sustained Hits 1), 4 Enhancements, and 6 Stratagems."},
 	"super-heavy-walker": {"category": CATEGORY_MOVEMENT, "name": "Super-heavy Walker", "supported": true, "source_status": "wahapedia_e11_core_rules_june_2026", "validation_status": "implemented_local_checks_pending", "scope": "Core Rules; Normal, Advance, and Fall Back moves may pass through non-TITANIC models and terrain features 4 inches or less in height."},
 	"cleave": {"category": CATEGORY_ATTACK_RULE, "name": "Cleave X", "supported": true, "source_status": "wahapedia_e11_core_rules_june_2026", "validation_status": "implemented_local_checks_pending", "scope": "Core Rules; melee weapons with [CLEAVE X] add X attack dice per 5 models in the target unit when all attacks of that weapon target a single unit."},
+	# Chaos Knights 11e faction rules and Traitoris Lance detachment.
+	"harbingers-of-dread": {"category": CATEGORY_FACTION, "name": "Harbingers of Dread", "supported": true, "source_status": "wahapedia_e11_chaos_knights_app_v1_2_20261031", "validation_status": "implemented_local_checks_pending", "scope": "Chaos Knights App v1.2; Deathly Terror from battle start plus Battle Round 1/3/5 Dread selections (Despair, Doom, Darkness, Dismay, Delirium, Dominion)."},
+	"traitoris-lance": {"category": CATEGORY_DETACHMENT, "name": "Traitoris Lance", "supported": true, "source_status": "wahapedia_e11_chaos_knights_app_v1_2_20261031", "validation_status": "implemented_local_checks_pending", "scope": "Chaos Knights App v1.2 detachment 000000806; Paragons of Terror, 4 Enhancements, and 6 Stratagems."},
 }
 
 static func known(capability: String) -> bool:

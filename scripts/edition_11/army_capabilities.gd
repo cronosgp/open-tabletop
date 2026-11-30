@@ -7,6 +7,8 @@ const Attacks = preload("res://scripts/edition_11/attack_sequence.gd")
 const CurrentMarines = preload("res://scripts/edition_11/current_reference_marine_profiles.gd")
 const CurrentNecrons = preload("res://scripts/edition_11/current_reference_necron_profiles.gd")
 const CurrentOrks = preload("res://scripts/edition_11/current_reference_orks_profiles.gd")
+const CurrentChaosKnights = preload("res://scripts/edition_11/current_reference_chaos_knights_profiles.gd")
+const ChaosKnightsRules = preload("res://scripts/edition_11/chaos_knights_rules.gd")
 const CanoptekMacrocytes = preload("res://scripts/edition_11/canoptek_macrocytes.gd")
 const CanoptekSpyders = preload("res://scripts/edition_11/canoptek_spyders.gd")
 const CanoptekTombCrawlers = preload("res://scripts/edition_11/canoptek_tomb_crawlers.gd")
@@ -338,7 +340,18 @@ const SPECS := {
 	"wartrakks": {"faction": "Orks", "folder": "orks", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_20", "source_datasheet_id": "000004240", "source_name": "Wartrakks", "source_scope": "Orks App v1.2", "construction_model_sizes": [1, 2]},
 	"gunwagon": {"faction": "Orks", "folder": "orks", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_20", "source_datasheet_id": "000004241", "source_name": "Gunwagon", "source_scope": "Orks App v1.2", "construction_model_sizes": [1]},
 	"nazdreg": {"faction": "Orks", "folder": "orks", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_20", "source_datasheet_id": "000004242", "source_name": "Nazdreg", "source_scope": "Orks App v1.2", "construction_model_sizes": [1], "max_supported_copies": 1},
-	"rukkatrukk-squigbuggies": {"faction": "Orks", "folder": "orks", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_20", "source_datasheet_id": "000004243", "source_name": "Rukkatrukk Squigbuggies", "source_scope": "Orks App v1.2", "construction_model_sizes": [1, 2]}}
+	"rukkatrukk-squigbuggies": {"faction": "Orks", "folder": "orks", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_20", "source_datasheet_id": "000004243", "source_name": "Rukkatrukk Squigbuggies", "source_scope": "Orks App v1.2", "construction_model_sizes": [1, 2]},
+	"knight-despoiler": {"faction": "Chaos Knights", "folder": "chaos-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000001658", "source_name": "Knight Despoiler", "source_scope": "Chaos Knights App v1.2", "construction_model_sizes": [1]},
+	"knight-tyrant": {"faction": "Chaos Knights", "folder": "chaos-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000001659", "source_name": "Knight Tyrant", "source_scope": "Chaos Knights App v1.2", "construction_model_sizes": [1]},
+	"knight-desecrator": {"faction": "Chaos Knights", "folder": "chaos-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000001660", "source_name": "Knight Desecrator", "source_scope": "Chaos Knights App v1.2", "construction_model_sizes": [1]},
+	"knight-rampager": {"faction": "Chaos Knights", "folder": "chaos-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000001661", "source_name": "Knight Rampager", "source_scope": "Chaos Knights App v1.2", "construction_model_sizes": [1]},
+	"war-dog-executioner": {"faction": "Chaos Knights", "folder": "chaos-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000002562", "source_name": "War Dog Executioner", "source_scope": "Chaos Knights App v1.2", "construction_model_sizes": [1]},
+	"war-dog-stalker": {"faction": "Chaos Knights", "folder": "chaos-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000002563", "source_name": "War Dog Stalker", "source_scope": "Chaos Knights App v1.2", "construction_model_sizes": [1]},
+	"war-dog-karnivore": {"faction": "Chaos Knights", "folder": "chaos-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000002564", "source_name": "War Dog Karnivore", "source_scope": "Chaos Knights App v1.2", "construction_model_sizes": [1]},
+	"war-dog-brigand": {"faction": "Chaos Knights", "folder": "chaos-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000002565", "source_name": "War Dog Brigand", "source_scope": "Chaos Knights App v1.2", "construction_model_sizes": [1]},
+	"war-dog-huntsman": {"faction": "Chaos Knights", "folder": "chaos-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000002566", "source_name": "War Dog Huntsman", "source_scope": "Chaos Knights App v1.2", "construction_model_sizes": [1]},
+	"knight-abominant": {"faction": "Chaos Knights", "folder": "chaos-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000002567", "source_name": "Knight Abominant", "source_scope": "Chaos Knights App v1.2", "construction_model_sizes": [1]},
+	"knight-ruinator": {"faction": "Chaos Knights", "folder": "chaos-knights", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_29", "source_datasheet_id": "000004134", "source_name": "Knight Ruinator", "source_scope": "Chaos Knights App v1.2", "construction_model_sizes": [1]}}
 
 static func weapon(unit: Dictionary, choice: Array) -> Dictionary:
 	for item: Dictionary in unit.get("source_weapon_definitions", []):
@@ -363,12 +376,14 @@ static func current_reference_profile(faction: String, source: String) -> Dictio
 	if faction == "Space Marines": return CurrentMarines.profile(source)
 	if faction == "Necrons": return CurrentNecrons.profile(source)
 	if faction == "Orks": return CurrentOrks.profile(source)
+	if faction == "Chaos Knights": return CurrentChaosKnights.profile(source)
 	return {}
 
 static func current_reference_digest(faction: String) -> String:
 	if faction == "Space Marines": return CurrentMarines.digest()
 	if faction == "Necrons": return CurrentNecrons.digest()
 	if faction == "Orks": return CurrentOrks.digest()
+	if faction == "Chaos Knights": return CurrentChaosKnights.digest()
 	return ""
 
 static func standard_unit_copy_limit(category: String, keywords: Array) -> int:
@@ -385,7 +400,7 @@ static func local_copy_limit(profile: Dictionary, spec: Dictionary) -> int:
 
 static func current_catalog_choice(unit: Dictionary) -> Dictionary:
 	var faction := str(unit.get("faction", ""))
-	if unit.get("edition", "") != "11e" or faction not in ["Space Marines", "Necrons", "Orks"]: return {}
+	if unit.get("edition", "") != "11e" or faction not in ["Space Marines", "Necrons", "Orks", "Chaos Knights"]: return {}
 	var identity := canonical_id(faction, str(unit.get("id", "")))
 	var source := identity.get_slice(":", 3)
 	if identity != "40kdc:11e:%s:%s" % [str(SPECS.get(source, {}).get("folder", "")), source]: return {}
@@ -817,6 +832,10 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 					var u_keywords := str(resolved.unit.get("keywords", [])).to_upper()
 					enh_eligible = "CHARACTER" in u_keywords and "EPIC HERO" not in u_keywords
 					enh_cost = int(WarHorde.ENHANCEMENTS[enhancement_id].cost)
+				elif ChaosKnightsRules.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Chaos Knights":
+					var ck_keywords := str(resolved.unit.get("keywords", [])).to_upper()
+					enh_eligible = "CHARACTER" in ck_keywords and "EPIC HERO" not in ck_keywords
+					enh_cost = int(ChaosKnightsRules.ENHANCEMENTS[enhancement_id].cost)
 				elif StormlanceEnhancements.valid_for(identity, enhancement_id, str(StormlanceEnhancements.RECORDS.get(enhancement_id, {}).get("detachment", ""))):
 					enh_eligible = true
 					enh_cost = int(StormlanceEnhancements.RECORDS[enhancement_id].cost)

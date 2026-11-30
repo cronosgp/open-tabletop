@@ -45,6 +45,7 @@ const OrksBatch56 = preload("res://scripts/edition_11/orks_batch5_6_abilities.gd
 const NecronConvergence = preload("res://scripts/edition_11/necron_convergence_of_dominion.gd")
 const NecronOphydian = preload("res://scripts/edition_11/necron_ophydian_destroyers.gd")
 const NecronSkorpekh = preload("res://scripts/edition_11/necron_skorpekh_destroyers.gd")
+const ChaosKnightsRules = preload("res://scripts/edition_11/chaos_knights_rules.gd")
 
 static func _combine_rerolls(current: String, additional: String) -> String:
 	if current == "all" or additional == "all": return "all"
@@ -408,6 +409,14 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 		var big_dey_reroll := OrksBatch3.da_bigger_dey_iz_reroll(state, squad, row.target, melee)
 		if big_dey_reroll != "none":
 			context.wound_reroll = _combine_wound_rerolls(str(context.get("wound_reroll", "none")), big_dey_reroll)
+		context.hit_modifier += ChaosKnightsRules.hit_bonus(state, squad, row.target)
+		if not melee and ChaosKnightsRules.unit_has_stealth(state, row.target):
+			context.hit_modifier -= 1
+		if ChaosKnightsRules.hit_reroll_ones_from_aura(state, squad, melee) and not context.get("snap_shooting", false) and not context.get("indirect_fire", false):
+			context.hit_reroll = _combine_rerolls(str(context.get("hit_reroll", "none")), "ones")
+		var ck_wound_reroll := ChaosKnightsRules.wound_reroll(state, squad, row.target)
+		if ck_wound_reroll != "none":
+			context.wound_reroll = _combine_wound_rerolls(str(context.get("wound_reroll", "none")), ck_wound_reroll)
 		if not melee and NecronDoomScythe.stand_firm_active(state, row.target): context.critical_hit_threshold = 5
 		if not melee and (UnitAbilities.leading(state, squad, "destroyer-cult") or UnitAbilities.leading(state, squad, "harbinger-of-destruction")):
 			context.critical_hit_threshold = mini(int(context.get("critical_hit_threshold", 6)), 5)
@@ -523,6 +532,8 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 		if methodical_wound_bonus > 0: context.wound_modifier = clampi(int(context.get("wound_modifier", 0)) + methodical_wound_bonus, -1, 1)
 		var deadly_stalkers_bonus := UnitAbilities.deadly_stalkers_wound_bonus(state, squad, row.target)
 		if deadly_stalkers_bonus > 0: context.wound_modifier = clampi(int(context.get("wound_modifier", 0)) + deadly_stalkers_bonus, -1, 1)
+		var ck_wound_bonus := ChaosKnightsRules.wound_bonus(state, squad, row.target)
+		if ck_wound_bonus > 0: context.wound_modifier = clampi(int(context.get("wound_modifier", 0)) + ck_wound_bonus, -1, 1)
 		if VowedTarget.bonus(state, squad, row.target): context.wound_modifier = clampi(int(context.get("wound_modifier", 0)) + 1, -1, 1)
 		if UnitAbilities.has(state, squad, "grand-master-of-the-deathwing") and UnitAbilities.has_target_keyword(state, row.target, "CHARACTER"):
 			context.wound_modifier = clampi(int(context.get("wound_modifier", 0)) + 1, -1, 1)
@@ -531,6 +542,7 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 		if TemplarVows.challenge_active(state, squad, melee) and int(profile.strength) < int(target_defense.toughness): context.wound_modifier = clampi(int(context.get("wound_modifier", 0)) + 1, -1, 1)
 		var slayer_oath_wound_bonus := UnitAbilities.slayer_oath_wound_bonus(state, squad, row.target, melee)
 		if slayer_oath_wound_bonus > 0: context.wound_modifier = clampi(int(context.get("wound_modifier", 0)) + slayer_oath_wound_bonus, -1, 1)
+		var rf_bonus_expr := ""
 		if not melee:
 			var hail_bonus := Hail.bonus(state, squad, row.target, hail_target, model, choice)
 			bonus += hail_bonus
@@ -552,8 +564,11 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 			var policy := DetachmentStratagems.hit_policy(state, squad, sight.distance, float(weapon.range_inches))
 			if not policy.is_empty() and not context.get("snap_shooting", false) and not indirect_attack: context.hit_reroll = policy
 			if Incursors.scanned(state, state.squads[squad].owner, row.target) and not context.get("snap_shooting", false) and not indirect_attack: context.hit_reroll = _combine_rerolls(str(context.get("hit_reroll", "none")), "ones")
-			if not indirect_attack: context.benefit_of_cover = sight.cover and not profile.keywords.get("ignores-cover", false) and not UnitAbilities.cover_denial_mark_active(state, state.squads[squad].owner, row.target)
-			if Doctrines.rapid_fire_active(state, squad, profile, sight.distance): bonus += int(profile.keywords["rapid-fire"])
+			if not indirect_attack: context.benefit_of_cover = (sight.cover or ChaosKnightsRules.infernal_aegis_cover(state, row.target)) and not profile.keywords.get("ignores-cover", false) and not ChaosKnightsRules.ignores_cover(state, squad, row.target, melee) and not UnitAbilities.cover_denial_mark_active(state, state.squads[squad].owner, row.target)
+			if Doctrines.rapid_fire_active(state, squad, profile, sight.distance):
+				var rf_val: Variant = profile.keywords["rapid-fire"]
+				if rf_val is int or (rf_val is float and rf_val == floor(rf_val)): bonus += int(rf_val)
+				else: rf_bonus_expr = str(rf_val)
 			if int(profile.keywords.get("melta", 0)) > 0 and sight.distance <= float(profile.range_inches) / 2.0 + Terrain.EPSILON: profile.damage = Attacks.RandomStat.add_bonus(profile.damage, int(profile.keywords.melta))
 			if profile.keywords.get("blast", false): bonus += (1 if profile.keywords.blast is bool else int(profile.keywords.blast)) * floori(float(raw_context.target_model_count) / 5.0)
 			var engaged_shooter := Queue.engaged(state, squad)
@@ -581,6 +596,9 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 			context.hit_modifier = 0
 			context.wound_modifier = 0
 		if weapon_sentinels:
+			context.hit_modifier = 0
+			context.wound_modifier = 0
+		if ChaosKnightsRules.ignores_hit_wound_modifiers(state, squad, row.target, melee):
 			context.hit_modifier = 0
 			context.wound_modifier = 0
 		if UnitAbilities.has(state, squad, "death-to-the-alien"):
@@ -705,6 +723,11 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 			profile.strength = int(profile.get("strength", 0)) + 1
 		if not melee and OrksBatch56.is_burna_bombed(state, row.target):
 			profile.keywords["ignores-cover"] = true
+		if ChaosKnightsRules.bloodlust_devastating_wounds(state, squad, melee):
+			profile.keywords["devastating-wounds"] = true
+		var ck_ap_bonus := ChaosKnightsRules.close_range_killers_ap_bonus(state, squad, row.target)
+		if ck_ap_bonus > 0:
+			profile.ap = int(profile.get("ap", 0)) - ck_ap_bonus
 		profile.ap = OrksBatch1.arrogant_invulnerability_ap(state, row.target, int(profile.get("ap", 0)))
 		var target_is_infantry: bool = "INFANTRY" in raw_context.target_keywords
 		var target_is_monster_or_vehicle: bool = "MONSTER" in raw_context.target_keywords or "VEHICLE" in raw_context.target_keywords
@@ -745,8 +768,10 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 		if context.get("successful_hits_are_critical", false): key += ":critical-hits"
 		if context.get("successful_wounds_are_critical", false): key += ":critical-wounds"
 		if not batches.has(key): batches[key] = {"target": row.target, "weapon": profile, "context": context, "labels": [], "count": 0}
-		batches[key].count += attacks + bonus
-		batches[key].context.attack_sources.append({"model": model, "weapon": choice.weapon, "expression": expression, "bonus": bonus})
+		batches[key].count += attacks + bonus + (Attacks.RandomStat.spec(rf_bonus_expr).maximum if not melee and not rf_bonus_expr.is_empty() else 0)
+		var atk_source := {"model": model, "weapon": choice.weapon, "expression": expression, "bonus": bonus}
+		if not melee and not rf_bonus_expr.is_empty(): atk_source.bonus_expression = rf_bonus_expr
+		batches[key].context.attack_sources.append(atk_source)
 		if choice.label not in batches[key].labels: batches[key].labels.append(choice.label)
 		if row.target not in order: order.append(row.target)
 	if indirect_shooting and indirect_assignments == 0: return {"error": "Indirect Shooting requires at least one assigned attack with an Indirect Fire weapon."}
@@ -916,7 +941,7 @@ static func _prepare_legacy(state: Dictionary, squad: int, melee: bool, entries:
 			var error := Attacks._validate(profile, defender(state, target, melee), context)
 			if not error.is_empty(): return {"error": error}
 			var count: int = profile.attacks * context.weapon_count
-			if batch.rapid_fire_active: count += int(profile.keywords.get("rapid-fire", 0)) * context.weapon_count
+			if batch.rapid_fire_active and profile.keywords.has("rapid-fire"): count += Attacks.RandomStat.spec(profile.keywords["rapid-fire"]).maximum * context.weapon_count
 			if count > 1000: return {"error": "Attack pool exceeds prototype limit."}
 			prepared.append({"target": target, "weapon": profile, "context": context})
 	return {"error": "", "batches": prepared, "targets": order, "hazardous_count": totals.size() if weapon.keywords.get("hazardous", false) else 0}
