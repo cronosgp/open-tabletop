@@ -11,6 +11,7 @@ const CombatFlowPresenter = preload("res://scripts/ui/combat_flow_presenter.gd")
 const SavedMatchLauncher = preload("res://scripts/ui/saved_match_launcher.gd")
 const GuidedSessionPresenter = preload("res://scripts/ui/guided_session_presenter.gd")
 const LayoutController = preload("res://scripts/ui/layout_controller.gd")
+const NetworkStateReceiver = preload("res://scripts/ui/network_state_receiver.gd")
 const MainUIBuilder = preload("res://scripts/ui/main_ui_builder.gd")
 const MatchPresenter = preload("res://scripts/ui/match_presenter.gd")
 
@@ -6327,122 +6328,7 @@ func _exit_tree() -> void:
 
 @rpc("authority", "call_remote", "reliable")
 func receive_state(snapshot: Dictionary) -> void:
-	if mode != "client": return
-	var pending_state_error := Combat.MatchActor.pending_state_error(snapshot)
-	if not pending_state_error.is_empty():
-		_offline("The host sent an invalid pending decision state.")
-		return
-	var expected: Dictionary = state
-	var setup_digest := JSON.stringify(snapshot.get("saved_army_setup", {})).sha256_text()
-	if saved_army_mode and snapshot.has("saved_army_setup") and (setup_digest != validated_saved_setup or snapshot.get("pack_hash") != state.get("pack_hash")):
-		if snapshot.saved_army_setup.get("options", {}).get("checked_rosters", false) != checked_rosters:
-			_offline("Players have different roster-validation settings.")
-			return
-		if snapshot.saved_army_setup.get("options", {}).get("official_mission", false) != official_mission:
-			_offline("Players have different mission settings.")
-			return
-		if official_mission:
-			var host_primary_ids: Variant = snapshot.saved_army_setup.get("options", {}).get("primary_missions", {})
-			if not host_primary_ids is Dictionary:
-				_offline("The host sent invalid per-player primary mission settings.")
-				return
-			for owner in [1, 2]:
-				var host_primary := str(host_primary_ids.get(owner, host_primary_ids.get(str(owner), "battlefield-dominance")))
-				if host_primary != _selected_official_primary_mission(owner):
-					_offline("Players have different primary mission choices.")
-					return
-		if official_mission and str(snapshot.saved_army_setup.get("options", {}).get("secondary_pair", Combat.Mission.DEFAULT_SECONDARY_PAIR)) != _selected_official_secondary_pair():
-			_offline("Players have different fixed secondary pair settings.")
-			return
-		if snapshot.saved_army_setup.get("options", {}).get("unit_abilities", false) != unit_abilities:
-			_offline("Players have different current unit ability settings.")
-			return
-		if snapshot.saved_army_setup.get("options", {}).get("awakened_dynasty", false) != awakened_dynasty:
-			_offline("Players have different Awakened Dynasty settings.")
-			return
-		if snapshot.saved_army_setup.get("options", {}).get("combat_doctrines", false) != combat_doctrines:
-			_offline("Players have different Combat Doctrines settings.")
-			return
-		var remote_detachments: Dictionary = snapshot.saved_army_setup.get("options", {}).get("marine_detachments", {1: snapshot.saved_army_setup.get("options", {}).get("marine_detachment", "gladius" if combat_doctrines else "none"), 2: snapshot.saved_army_setup.get("options", {}).get("marine_detachment", "gladius" if combat_doctrines else "none")})
-		var local_detachments: Dictionary = _selected_marine_detachments() if combat_doctrines else {1: "none", 2: "none"}
-		if not _marine_detachment_assignments_equal(remote_detachments, local_detachments):
-			_offline("Players have different Space Marine detachment selections.")
-			return
-		var remote_chapters: Dictionary = snapshot.saved_army_setup.get("options", {}).get("marine_chapters", {1: "", 2: ""})
-		var local_chapters: Dictionary = _selected_marine_chapters()
-		if not _marine_chapter_assignments_equal(remote_chapters, local_chapters):
-			_offline("Players have different Space Marine Chapter selections.")
-			return
-		if snapshot.saved_army_setup.get("options", {}).get("reanimation_protocols", false) != reanimation_protocols:
-			_offline("Players have different Reanimation Protocols settings.")
-			return
-		if snapshot.saved_army_setup.get("options", {}).get("oath_of_moment", false) != oath_of_moment:
-			_offline("Players have different Oath of Moment settings.")
-			return
-		if snapshot.saved_army_setup.get("options", {}).get("hail_of_bolts", false) != hail_of_bolts:
-			_offline("Players have different Hail of Bolts settings.")
-			return
-		if snapshot.saved_army_setup.get("options", {}).get("implacable_eradication", false) != implacable_eradication:
-			_offline("Players have different Implacable Eradication settings.")
-			return
-		if snapshot.saved_army_setup.get("options", {}).get("objective_secured", false) != objective_secured:
-			_offline("Players have different Objective Secured settings.")
-			return
-		if snapshot.saved_army_setup.get("options", {}).get("count_rerolls", false) != count_rerolls:
-			_offline("Players have different attack-count re-roll settings.")
-			return
-		if snapshot.saved_army_setup.get("options", {}).get("escape_rerolls", false) != escape_rerolls:
-			_offline("Players have different Desperate Escape re-roll settings.")
-			return
-		if snapshot.saved_army_setup.get("options", {}).get("hazard_rerolls", false) != hazard_rerolls:
-			_offline("Players have different Hazardous re-roll settings.")
-			return
-		if snapshot.saved_army_setup.get("options", {}).get("damage_rerolls", false) != damage_rerolls:
-			_offline("Players have different damage re-roll settings.")
-			return
-		if snapshot.saved_army_setup.get("options", {}).get("save_rerolls", false) != save_rerolls:
-			_offline("Players have different save re-roll settings.")
-			return
-		if snapshot.saved_army_setup.get("options", {}).get("attack_rerolls", false) != attack_rerolls:
-			_offline("Players have different attack re-roll settings.")
-			return
-		if snapshot.saved_army_setup.get("options", {}).get("movement_rerolls", false) != movement_rerolls:
-			_offline("The received Command Re-roll option differs from the selected settings.")
-			return
-		if snapshot.saved_army_setup.get("options", {}).get("core_stratagems", false) != core_stratagems:
-			_offline("The received stratagem option differs from the selected settings. Choose the same option as the host.")
-			return
-		expected = PreparedTraining.from_setup(snapshot.saved_army_setup)
-		if expected.has("error"):
-			_offline("The received list configuration is incompatible with the local data pack.")
-			return
-		if not submitted_army.is_empty():
-			if _selection_digest(expected.saved_army_setup.armies[2]) != _selection_digest(submitted_army):
-				_offline("The host changed its army selection; connection closed.")
-				return
-			var expected_declarations: Variant = expected.saved_army_setup.get("options", {}).get("army_declarations", {})
-			var expected_guest_declaration: Variant = expected_declarations.get(2, expected_declarations.get("2", {})) if expected_declarations is Dictionary else null
-			if not expected_guest_declaration is Dictionary or expected_guest_declaration != submitted_army_declaration:
-				_offline("The host's saved Warlord or Leader assignments do not match your submitted army profile.")
-				return
-	if snapshot.get("pack") != expected.get("pack") or snapshot.get("pack_hash") != expected.get("pack_hash"):
-		_offline("Incompatible rules pack.")
-		return
-	var replace_pieces: bool = snapshot.get("pack_hash") != state.get("pack_hash")
-	if saved_army_mode and snapshot.has("saved_army_setup"): validated_saved_setup = setup_digest
-	if awaiting_initial_authoritative_snapshot:
-		# The first host snapshot is a baseline; its recorded attack is not a new impact.
-		attack_feedback.reset()
-		combat_tray.reset()
-		_finish_casualty_feedback()
-		_clear_board_feedback()
-		board_presentation_state.clear()
-		awaiting_initial_authoritative_snapshot = false
-	state = snapshot
-	if replace_pieces: _spawn_pieces()
-	status.text = "State synchronized with host."
-	_refresh()
-	if history_panel.is_visible_in_tree(): _history_page(-1)
+	NetworkStateReceiver.receive(self, snapshot)
 
 @rpc("any_peer", "call_remote", "reliable")
 func request_move(id: int, target: Vector2, revision: int = -1, destination_elevation: float = -1.0) -> void:
