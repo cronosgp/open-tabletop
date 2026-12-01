@@ -10,6 +10,7 @@ const ActionFlowPresenter = preload("res://scripts/ui/action_flow_presenter.gd")
 const CombatFlowPresenter = preload("res://scripts/ui/combat_flow_presenter.gd")
 const SavedMatchLauncher = preload("res://scripts/ui/saved_match_launcher.gd")
 const GuidedSessionPresenter = preload("res://scripts/ui/guided_session_presenter.gd")
+const LayoutController = preload("res://scripts/ui/layout_controller.gd")
 const MainUIBuilder = preload("res://scripts/ui/main_ui_builder.gd")
 const MatchPresenter = preload("res://scripts/ui/match_presenter.gd")
 
@@ -1279,19 +1280,7 @@ func _build_mission_overview() -> void:
 	mission_overview_scroll.add_child(mission_overview_view)
 
 func _layout_tactical_overlay() -> void:
-	if tactical_overlay == null: return
-	var size := get_viewport().get_visible_rect().size
-	var frame := tactical_overlay.get_node_or_null("TacticalScreen") as PanelContainer
-	if frame == null: return
-	var workspace := tactical_overlay_content in [workshop_scroll, tools_scroll, new_match_scroll]
-	var maximum_width := 1840.0 if workspace else 1160.0
-	if tactical_overlay_content == mission_overview_scroll: maximum_width = 900.0
-	var width := minf(maximum_width, size.x - (16.0 if workspace else 48.0))
-	var height := size.y - (16.0 if workspace else 40.0) if workspace else minf(800.0, size.y - 40.0)
-	frame.offset_left = -width / 2.0
-	frame.offset_right = width / 2.0
-	frame.offset_top = -height / 2.0
-	frame.offset_bottom = height / 2.0
+	LayoutController.layout_tactical_overlay(self)
 
 func _build_army_panel(layer: CanvasLayer) -> void:
 	army_panel = PanelContainer.new()
@@ -2523,123 +2512,16 @@ func _refresh_blockers_help() -> void:
 	blockers_reference.text = "CURRENT UNAVAILABLE ACTIONS\n\n" + "\n\n".join(sections) if not sections.is_empty() else "No current action blockers to explain. Select an action in the Command panel to inspect its available choices."
 
 func _layout_ui() -> void:
-	var viewport_size := get_viewport().get_visible_rect().size
-	if match_tabs != null:
-		match_tabs.tabs_visible = not combat_enabled
-		for tab_index: int in range(match_tabs.get_tab_count()):
-			match_tabs.set_tab_hidden(tab_index, tab_index not in [0, 1] or (combat_enabled and tab_index == 0))
-	var workspace_tab := match_tabs != null and match_tabs.current_tab in [2, 3]
-	var mission_preparation := combat_enabled and Combat.Mission.actor(state) > 0
-	var army_preparation := combat_enabled and not mission_preparation and Combat.UnitActions.setup_actor(state) > 0
-	var entering_army_preparation := army_preparation and not army_preparation_layout_initialized
-	if entering_army_preparation:
-		army_preparation_layout_initialized = true
-		army_panel_open = false
-		compact_army_override = false
-	elif not army_preparation:
-		army_preparation_layout_initialized = false
-	var sidebar_width := clampf(viewport_size.x * (0.43 if workspace_tab else 0.22), 350.0 if not workspace_tab else 520.0, 420.0 if not workspace_tab else 860.0)
-	if workspace_tab:
-		sidebar_width = minf(1160.0, maxf(240.0, viewport_size.x - 64.0))
-	else:
-		sidebar_width = minf(sidebar_width, maxf(240.0, viewport_size.x - 32.0))
-	sidebar_panel.position = Vector2(16, 118)
-	if workspace_tab: sidebar_panel.position.x = (viewport_size.x - sidebar_width) / 2
-	sidebar_panel.size = Vector2(sidebar_width, maxf(300, viewport_size.y - 134))
-	if home_nav_button != null: home_nav_button.visible = not combat_enabled and not workspace_tab
-	if sidebar_title != null: sidebar_title.visible = not combat_enabled and not workspace_tab
-	if workspace_tab and action_groups.has("phase"): action_groups.phase.container.visible = false
-	if gameplay_scroll != null and command_panel_body != null and match_tabs != null:
-		if combat_enabled:
-			_fit_command_panel()
-			command_panel.visible = command_panel_open and (main_menu == null or not main_menu.visible) and tactical_overlay_content == null
-		else:
-			command_panel.visible = false
-		_place_selection_card()
-		if army_panel != null:
-			var army_width := clampf(viewport_size.x * 0.24, 248.0, 304.0)
-			army_panel.position = Vector2(16, _board_top())
-			army_panel.size.x = army_width
-			var crowded := command_panel_open and viewport_size.x - army_width - command_panel.size.x - 48.0 < 480.0
-			army_panel.visible = army_panel_open and (not crowded or compact_army_override) and combat_enabled and (main_menu == null or not main_menu.visible) and tactical_overlay_content == null
-			if combat_hud != null:
-				combat_hud.set_army_open(army_panel.visible)
-		if command_panel != null and combat_hud != null: combat_hud.set_command_panel_open(command_panel_open)
-		call_deferred("_sync_gameplay_workspace")
-	sidebar_panel.visible = not combat_enabled and main_menu != null and not main_menu.visible
-	if combat_hud != null: combat_hud.visible = combat_enabled and (main_menu == null or not main_menu.visible)
-	if guide_panel != null:
-		guide_panel.visible = combat_enabled and not workspace_tab and (main_menu == null or not main_menu.visible) and viewport_size.x >= 1600.0 and not command_panel_open
-		var guide_x := 16.0
-		if army_panel != null and army_panel.visible:
-			guide_x = army_panel.position.x + army_panel.size.x + 12.0
-		guide_panel.position = Vector2(guide_x, _board_top())
-		var guide_width := 280.0
-		var guide_height := minf(220.0, maxf(120.0, viewport_size.y - _board_top() - 32.0))
-		guide_panel.custom_minimum_size = Vector2(0, 0)
-		guide_panel.size = Vector2(guide_width, guide_height)
-		if guide_label != null: guide_label.custom_minimum_size.x = 0
-	if main_menu != null:
-		main_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		main_menu.set_in_match_mode(combat_enabled)
-	if tactical_overlay != null:
-		tactical_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		tactical_overlay.visible = tactical_overlay_content != null
-		_layout_tactical_overlay()
-		if tactical_overlay_content == history_scroll and history_panel != null: history_panel.visible = true
-	if army_preparation:
-		call_deferred("_fit_preparation_board_to_layout", entering_army_preparation)
-	else:
-		preparation_camera_layout_area = Rect2()
-	if auto_frame_toggle != null: call_deferred("_refresh_decision_camera")
-	_layout_combat_tray()
-	_layout_board_annotations()
+	LayoutController.layout_ui(self)
 
 func _fit_command_panel() -> void:
-	if not combat_enabled: return
-	var viewport_size := get_viewport().get_visible_rect().size
-	var mission_preparation := Combat.Mission.actor(state) > 0
-	var army_preparation := not mission_preparation and Combat.UnitActions.setup_actor(state) > 0
-	var panel_width := clampf(viewport_size.x * (0.29 if army_preparation else 0.40), 312.0 if army_preparation else 330.0, 420.0 if army_preparation else 420.0)
-	if army_preparation: panel_width = minf(panel_width, maxf(240.0, viewport_size.x - 32.0))
-	var top := _board_top()
-	command_panel.position = Vector2(viewport_size.x - panel_width - 16.0, top)
-	var available_height := maxf(300.0, viewport_size.y - top - 16.0)
-	var panel_height := available_height
-	if army_preparation:
-		panel_height = minf(available_height, 500.0) if not setup_equipment_open else available_height
-	command_panel.size = Vector2(panel_width, panel_height)
+	LayoutController.fit_command_panel(self)
 
 func _layout_combat_tray() -> void:
-	if combat_tray == null or not combat_tray.is_inside_tree(): return
-	var viewport_size := get_viewport().get_visible_rect().size
-	var command_open := command_panel != null and command_panel.visible
-	# The current decision keeps an action rail; optional roster/dice surfaces yield board space.
-	var right := command_panel.position.x - 16.0 if command_open else viewport_size.x - 16.0
-	var left := army_panel.position.x + army_panel.size.x + 12.0 if army_panel != null and army_panel.visible else 16.0
-	combat_hud.fit_asset_toast(left, right)
-	# Stay inside the open board gap. A fixed 280px floor overlaps the command rail when the roster is forced open at a small scale.
-	var tray_width := minf(640.0, maxf(0.0, right - left))
-	combat_tray.size = Vector2(tray_width, 0)
-	var tray_style := combat_tray.get_theme_stylebox("panel")
-	var tray_horizontal := 0.0
-	if tray_style != null:
-		tray_horizontal = tray_style.get_content_margin(SIDE_LEFT) + tray_style.get_content_margin(SIDE_RIGHT)
-	combat_tray.body.custom_minimum_size.x = maxf(0.0, tray_width - tray_horizontal)
-	# A width change can wrap labels and increase minimum height after the previous layout.
-	var preferred_height := combat_tray.content_height()
-	var tray_height := minf(preferred_height, maxf(180.0, viewport_size.y - _board_top() - 32.0))
-	combat_tray.custom_minimum_size = Vector2(tray_width, 0)
-	combat_tray.size = Vector2(tray_width, tray_height)
-	combat_tray.position = Vector2(left, maxf(_board_top(), viewport_size.y - tray_height - 32.0))
-	_fit_army_panel_height()
+	LayoutController.layout_combat_tray(self)
 
 func _fit_army_panel_height() -> void:
-	if army_panel == null or not army_panel.is_visible_in_tree(): return
-	var bottom := get_viewport().get_visible_rect().end.y - 16.0
-	var tray_open := combat_tray.is_visible_in_tree()
-	if tray_open: bottom = minf(bottom, combat_tray.position.y - 12.0)
-	army_panel.size.y = maxf(180.0 if tray_open else 220.0, bottom - army_panel.position.y)
+	LayoutController.fit_army_panel_height(self)
 
 func _board_top() -> float:
 	if combat_hud != null and combat_hud.header_panel != null:
