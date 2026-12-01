@@ -41,6 +41,7 @@ These are dependency boundaries, not a requirement to split the Godot project in
 - `scripts/ui/local_visual_variants.gd` owns read-only canonical identity, palette/copy lookup and equipment visual-variant ordering. Callers pass match state, local army drafts and the model-import service; the main scene keeps thin wrappers and no longer carries the lookup algorithms.
 - `scripts/ui/saved_roster_equipment_status.gd` owns the saved-list equipment summary shown during match preparation. It reads match state and returns display text without touching nodes; `main.gd` delegates through its existing status method.
 - `scripts/ui/main_ui_builder.gd` owns the one-shot UI construction previously inlined in `main.gd`. The builder receives the main scene as its host and assigns every control/handler back onto it, so `_build_ui()` in the controller is a single delegation and node ownership is unchanged.
+- `scripts/ui/match_presenter.gd` owns the whole-screen `_refresh` projection previously inlined in `main.gd`. It reads the host's controls and match state, and the controller delegates `_refresh()` to it.
 
 ## Authoritative command flow
 
