@@ -1,0 +1,268 @@
+extends RefCounted
+## `_build_settings_panel` extracted from main.gd; the host owns controls and state.
+
+static func build_settings_panel(host) -> void:
+	var WorkspaceTheme := preload("res://scripts/ui/workspace_theme.gd")
+	host.settings_panel = VBoxContainer.new()
+	host.settings_panel.theme = WorkspaceTheme.create()
+	host.settings_panel.add_theme_constant_override("separation", 10)
+	host.settings_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	host.settings_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	host.settings_panel.visible = false
+	host.tactical_overlay_body.add_child(host.settings_panel)
+	host.settings_scroll = ScrollContainer.new()
+	host.settings_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	host.settings_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	host.settings_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	host.settings_panel.add_child(host.settings_scroll)
+	host.settings_content = VBoxContainer.new()
+	host.settings_content.add_theme_constant_override("separation", 10)
+	host.settings_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	host.settings_scroll.add_child(host.settings_content)
+	host.control_draft = host._read_control_bindings_from_input_map()
+	var intro := Label.new()
+	intro.text = "Local preferences. Changing these settings does not alter match rules or state. An open LAN match continues."
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	host.settings_content.add_child(intro)
+	var display_heading := Label.new()
+	display_heading.text = "DISPLAY"
+	display_heading.add_theme_color_override("font_color", WorkspaceTheme.GOLD)
+	host.settings_content.add_child(display_heading)
+	var display_row := HBoxContainer.new()
+	display_row.add_theme_constant_override("separation", 12)
+	host.settings_content.add_child(display_row)
+	host.display_mode_picker = OptionButton.new()
+	host.display_mode_picker.add_item("Windowed", Window.MODE_WINDOWED)
+	host.display_mode_picker.add_item("Borderless fullscreen", Window.MODE_FULLSCREEN)
+	host.display_mode_picker.add_item("Exclusive fullscreen", Window.MODE_EXCLUSIVE_FULLSCREEN)
+	host.display_mode_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	display_row.add_child(host.display_mode_picker)
+	host.resolution_picker = OptionButton.new()
+	for resolution: Vector2i in host._display_resolution_choices():
+		host.resolution_picker.add_item("%d × %d" % [resolution.x, resolution.y], resolution.x)
+	host.resolution_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	display_row.add_child(host.resolution_picker)
+	var scale_row := HBoxContainer.new()
+	scale_row.add_theme_constant_override("separation", 12)
+	host.settings_content.add_child(scale_row)
+	var scale_label := Label.new()
+	scale_label.text = "Interface size"
+	scale_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scale_row.add_child(scale_label)
+	host.ui_scale_picker = OptionButton.new()
+	host.ui_scale_picker.tooltip_text = "Scales the 2D interface, including text and controls. The 3D tabletop keeps its size."
+	for percentage: int in host._ui_scale_percentages():
+		host.ui_scale_picker.add_item("%d%%" % percentage, percentage)
+	host.ui_scale_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scale_row.add_child(host.ui_scale_picker)
+	var controls_header := HBoxContainer.new()
+	controls_header.add_theme_constant_override("separation", 8)
+	host.settings_content.add_child(controls_header)
+	var controls_heading := Label.new()
+	controls_heading.text = "KEYBOARD CONTROLS"
+	controls_heading.add_theme_color_override("font_color", WorkspaceTheme.GOLD)
+	controls_heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	controls_header.add_child(controls_heading)
+	var reset_controls := Button.new()
+	reset_controls.text = "Reset controls"
+	reset_controls.tooltip_text = "Stage the default keyboard bindings. Apply to save them."
+	reset_controls.pressed.connect(host._reset_control_bindings)
+	WorkspaceTheme.decorate_button(reset_controls, "reload")
+	controls_header.add_child(reset_controls)
+	var controls_note := Label.new()
+	controls_note.text = "Choose an unmodified key. If another listed action already uses it, those two bindings swap. Apply saves; Escape cancels capture."
+	controls_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	controls_note.add_theme_color_override("font_color", WorkspaceTheme.MUTED)
+	host.settings_content.add_child(controls_note)
+	for action: String in host.REBINDABLE_ACTIONS:
+		var binding_row := HBoxContainer.new()
+		binding_row.add_theme_constant_override("separation", 8)
+		host.settings_content.add_child(binding_row)
+		var binding_label := Label.new()
+		binding_label.text = str(host.CONTROL_BINDING_LABELS[action])
+		binding_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		binding_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		binding_row.add_child(binding_label)
+		var binding_button := Button.new()
+		binding_button.custom_minimum_size = Vector2(128, 36)
+		binding_button.pressed.connect(host._start_binding_capture.bind(action))
+		binding_row.add_child(binding_button)
+		host.settings_binding_buttons[action] = binding_button
+	host._update_control_binding_buttons()
+	var options_heading := Label.new()
+	options_heading.text = "BOARD + DICE PRESENTATION"
+	options_heading.add_theme_color_override("font_color", WorkspaceTheme.GOLD)
+	host.settings_content.add_child(options_heading)
+	for entry: Dictionary in [
+		{"key": "health", "label": "Show Wounds and status above models", "source": "health_overlay_toggle"},
+		{"key": "board", "label": "Animate board and camera", "source": "board_feedback_toggle"},
+		{"key": "camera", "label": "Auto-frame decisions", "source": "auto_frame_toggle"},
+		{"key": "dice", "label": "Animate new dice results", "source": "dice_animation_toggle"},
+		{"key": "audio", "label": "Combat sound cues", "source": "combat_audio_toggle"}
+	]:
+		var toggle := CheckButton.new()
+		toggle.text = str(entry.label)
+		toggle.button_pressed = host._source_presentation_toggle(str(entry.source)).button_pressed
+		toggle.set_meta("source_key", str(entry.source))
+		host.settings_content.add_child(toggle)
+		host.settings_toggles[str(entry.key)] = toggle
+	var audio_note := Label.new()
+	audio_note.text = "Combat cues are optional. The confirm tick and the destruction or Hazardous tone use this toggle, and both stay silent when reduced motion is on. Dice and outcomes remain visible when muted."
+	audio_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	audio_note.add_theme_color_override("font_color", WorkspaceTheme.MUTED)
+	host.settings_content.add_child(audio_note)
+	var notice := Label.new()
+	notice.text = ""
+	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	notice.add_theme_color_override("font_color", WorkspaceTheme.GOLD_HIGHLIGHT)
+	host.settings_notice = notice
+	host.settings_panel.add_child(notice)
+	var actions := HBoxContainer.new()
+	host.settings_panel.add_child(actions)
+	var apply := Button.new()
+	apply.text = "Apply"
+	apply.custom_minimum_size = Vector2(120, 40)
+	apply.pressed.connect(host._apply_ui_preferences)
+	WorkspaceTheme.decorate_button(apply, "confirm", true)
+	actions.add_child(apply)
+	var revert := Button.new()
+	revert.text = "Revert"
+	revert.custom_minimum_size = Vector2(120, 40)
+	revert.pressed.connect(host._revert_ui_preferences)
+	WorkspaceTheme.decorate_button(revert, "reload")
+	actions.add_child(revert)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions.add_child(spacer)
+	host._categorize_settings()
+	host._capture_applied_display()
+	host._refresh_control_hints()
+
+static func capture_applied_display(host) -> void:
+	var window: Window = host.get_window()
+	host.applied_display_settings = {
+		"mode": window.mode,
+		"size": window.size,
+		"ui_scale_percent": int(round(window.content_scale_factor * 100.0)),
+		"presentation": {},
+		"controls": host._read_control_bindings_from_input_map(),
+	}
+	for key: String in host.settings_toggles:
+		var toggle: CheckButton = host.settings_toggles[key]
+		var source: Variant = host._source_presentation_toggle(str(toggle.get_meta("source_key")))
+		host.applied_display_settings.presentation[key] = source.button_pressed if source != null else false
+
+static func sync_settings_from_applied(host) -> void:
+	if host.settings_toggles.is_empty(): return
+	host.display_mode_picker.select(maxi(0, host.display_mode_picker.get_item_index(int(host.applied_display_settings.get("mode", Window.MODE_WINDOWED)))))
+	var size: Vector2i = host.applied_display_settings.get("size", Vector2i(1280, 800))
+	if size not in host._display_resolution_choices(): size = Vector2i(1280, 800)
+	host.resolution_picker.select(maxi(0, host.resolution_picker.get_item_index(size.x)))
+	var scale_percent: Variant = host._supported_ui_scale_percent(host.applied_display_settings.get("ui_scale_percent", 100))
+	host.ui_scale_picker.select(maxi(0, host.ui_scale_picker.get_item_index(scale_percent)))
+	for key: String in host.settings_toggles:
+		host.settings_toggles[key].set_pressed_no_signal(bool(host.applied_display_settings.get("presentation", {}).get(key, true)))
+	host.control_draft = host.applied_display_settings.get("controls", host.DEFAULT_CONTROL_BINDINGS).duplicate(true)
+	host._update_control_binding_buttons()
+	host.settings_notice.text = host.control_settings_warning
+
+static func apply_ui_preferences(host) -> void:
+	if not host.pending_binding_action.is_empty():
+		host.settings_notice.text = "Finish the key choice or press Escape before applying settings."
+		return
+	var validated_bindings: Variant = host._validated_control_bindings(host.control_draft)
+	if validated_bindings.is_empty():
+		host.settings_notice.text = "Keyboard bindings conflict with each other or menu controls. Reset controls or choose different keys."
+		return
+	var selected_mode: Variant = host.display_mode_picker.get_selected_id()
+	var resolution_width: Variant = host.resolution_picker.get_selected_id()
+	var scale_percent: Variant = host._supported_ui_scale_percent(host.ui_scale_picker.get_selected_id())
+	var resolutions := {}
+	for resolution: Vector2i in host._display_resolution_choices(): resolutions[resolution.x] = resolution
+	var window: Window = host.get_window()
+	window.mode = host._supported_display_mode(selected_mode)
+	if window.mode == Window.MODE_WINDOWED: window.size = resolutions.get(resolution_width, Vector2i(1280, 800))
+	window.content_scale_factor = float(scale_percent) / 100.0
+	for key: String in host.settings_toggles:
+		var toggle: CheckButton = host.settings_toggles[key]
+		var source: Variant = host._source_presentation_toggle(str(toggle.get_meta("source_key")))
+		if source != null: source.button_pressed = toggle.button_pressed
+	host._apply_control_bindings(validated_bindings)
+	host._capture_applied_display()
+	var save_error: Variant = host._save_ui_preferences()
+	if save_error == OK: host.control_settings_warning = ""
+	host.settings_notice.text = "Applied and saved on this computer." if save_error == OK else "Applied, but local preferences could not be saved (%s)." % error_string(save_error)
+	host._layout_ui()
+	host._layout_tactical_overlay()
+
+static func revert_ui_preferences(host) -> void:
+	if host.applied_display_settings.is_empty(): return
+	host._cancel_binding_capture()
+	var window: Window = host.get_window()
+	window.mode = int(host.applied_display_settings.mode)
+	window.size = host.applied_display_settings.size
+	window.content_scale_factor = float(host._supported_ui_scale_percent(host.applied_display_settings.get("ui_scale_percent", 100))) / 100.0
+	for key: String in host.settings_toggles:
+		var toggle: CheckButton = host.settings_toggles[key]
+		var source: Variant = host._source_presentation_toggle(str(toggle.get_meta("source_key")))
+		var pressed: Variant = bool(host.applied_display_settings.presentation.get(key, true))
+		toggle.set_pressed_no_signal(pressed)
+		if source != null: source.button_pressed = pressed
+	host._apply_control_bindings(host.applied_display_settings.get("controls", host.DEFAULT_CONTROL_BINDINGS))
+	host._sync_settings_from_applied()
+	host.settings_notice.text = "Reverted to the last applied preferences."
+	if not host.control_settings_warning.is_empty():
+		host.settings_notice.text += " " + host.control_settings_warning
+	host._layout_ui()
+	host._layout_tactical_overlay()
+
+static func save_ui_preferences(host) -> Error:
+	host.screen_settings.set_value("display", "mode", int(host.get_window().mode))
+	host.screen_settings.set_value("display", "width", host.get_window().size.x)
+	host.screen_settings.set_value("display", "height", host.get_window().size.y)
+	var ui_scale_percent: Variant = host._supported_ui_scale_percent(int(round(host.get_window().content_scale_factor * 100.0)))
+	host.screen_settings.set_value("display", "ui_scale_percent", ui_scale_percent)
+	var presentation: Dictionary = {}
+	for key: String in host.settings_toggles: presentation[key] = bool(host.settings_toggles[key].button_pressed)
+	host.screen_settings.set_value("presentation", "options", presentation)
+	host.screen_settings.set_value("presentation", "combat_speed", host.combat_tray.speed.selected)
+	host.screen_settings.set_value("controls", "bindings", host._read_control_bindings_from_input_map())
+	return host.screen_settings.save(host.ui_preferences_path)
+
+static func load_ui_preferences(host) -> void:
+	if host.screen_settings.load(host.ui_preferences_path) != OK: return
+	var saved_speed: Variant = host.screen_settings.get_value("presentation", "combat_speed", 0)
+	var speed_index := int(saved_speed) if typeof(saved_speed) == TYPE_INT else 0
+	host.combat_tray.speed.select(clampi(speed_index, 0, 2))
+	var window: Window = host.get_window()
+	var mode_value: Variant = host.screen_settings.get_value("display", "mode", Window.MODE_WINDOWED)
+	window.mode = host._supported_display_mode(mode_value)
+	var saved_scale: Variant = host.screen_settings.get_value("display", "ui_scale_percent", 100)
+	var scale_percent: Variant = host._supported_ui_scale_percent(saved_scale)
+	window.content_scale_factor = float(scale_percent) / 100.0
+	var saved_width: Variant = host.screen_settings.get_value("display", "width", window.size.x)
+	var saved_height: Variant = host.screen_settings.get_value("display", "height", window.size.y)
+	var current_size: Variant = window.size if window.size in host._display_resolution_choices() else Vector2i(1280, 800)
+	var saved_size: Vector2i = current_size
+	if typeof(saved_width) == TYPE_INT and typeof(saved_height) == TYPE_INT:
+		var requested_size := Vector2i(int(saved_width), int(saved_height))
+		if requested_size in host._display_resolution_choices(): saved_size = requested_size
+	if window.mode == Window.MODE_WINDOWED: window.size = saved_size
+	if host.ui_scale_picker != null:
+		host.ui_scale_picker.select(maxi(0, host.ui_scale_picker.get_item_index(scale_percent)))
+	var saved_presentation: Variant = host.screen_settings.get_value("presentation", "options", {})
+	var presentation: Dictionary = saved_presentation if typeof(saved_presentation) == TYPE_DICTIONARY else {}
+	for key: String in host.settings_toggles:
+		var saved_value: Variant = presentation.get(key, host.settings_toggles[key].button_pressed)
+		var pressed: bool = bool(saved_value) if typeof(saved_value) == TYPE_BOOL else host.settings_toggles[key].button_pressed
+		host.settings_toggles[key].set_pressed_no_signal(pressed)
+		var source: Variant = host._source_presentation_toggle(str(host.settings_toggles[key].get_meta("source_key")))
+		if source != null: source.button_pressed = pressed
+	var has_saved_bindings: Variant = host.screen_settings.has_section_key("controls", "bindings")
+	var saved_bindings: Variant = host.screen_settings.get_value("controls", "bindings", host.DEFAULT_CONTROL_BINDINGS)
+	var loaded_bindings: Variant = host._validated_control_bindings(saved_bindings)
+	host.control_settings_warning = ""
+	if has_saved_bindings and loaded_bindings.is_empty():
+		host.control_settings_warning = "Saved keyboard bindings were invalid or conflicting; defaults were loaded. Apply to save them."
+	host._apply_control_bindings(loaded_bindings if not loaded_bindings.is_empty() else host.DEFAULT_CONTROL_BINDINGS)
+	host._capture_applied_display()

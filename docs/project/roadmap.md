@@ -33,7 +33,7 @@ Open Tabletop is a free, open-source desktop application (Godot 4.7.2) for two p
 | **Catalog & Content** | Admitted standard 11e factions | **11 / 23** (`457` profiles, `3` exclusions) | `15 / 23` (after M1-A registry) |
 | | Saved-equipment schema hygiene | **260 / 260** reviewed (`197` fixed, `0` stale, `0` unclassified) | Maintain `100%` / `0` stale |
 | | Tracked capabilities (`capabilities.gd`) | **640** supported / **7** blocked | Keep 100% of admitted rules registered |
-| **Architecture** | Largest scripts (`main.gd` / `unit_actions.gd`) | **7,439 / 7,631 LOC** | **<3,500 / <1,500 LOC** |
+| **Architecture** | Largest scripts (`main.gd` / `unit_actions.gd`) | **7,195 / 7,631 LOC** | **<3,500 / <1,500 LOC** |
 | | Rules preload graph cycles (`test_architecture.py`) | **0** | Maintain **0** |
 | **Verification & CI** | PR CI coverage vs. total Godot suites | **Tier-1 PR gate** (upgraded in M0) / `519` suites | Tier-1 PR + nightly data-free sweep |
 | | Separate-machine LAN validation | **0** (deferred) | ≥1 full 5-round match + reconnect |

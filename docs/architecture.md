@@ -50,6 +50,7 @@ These are dependency boundaries, not a requirement to split the Godot project in
 - `scripts/ui/guided_session_presenter.gd` owns the guided first-session guide refresh. `main.gd` delegates `_refresh_first_session_guide()` to it.
 - `scripts/ui/layout_controller.gd` owns the screen-layout family (`_layout_ui`, command-panel fit, combat tray, army-panel height, tactical overlay). `main.gd` delegates the five layout entry points to it.
 - `scripts/ui/network_state_receiver.gd` owns guest snapshot application (`receive_state`). `main.gd` keeps the RPC endpoint and delegates the body; `@rpc` declarations and their functions stay in the controller.
+- `scripts/ui/settings_controller.gd` owns the settings panel build, applied-display capture/sync, apply/revert, and display/controls persistence. `main.gd` delegates the seven settings entry points to it.
 
 ## Authoritative command flow
 

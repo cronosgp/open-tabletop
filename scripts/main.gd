@@ -12,6 +12,7 @@ const SavedMatchLauncher = preload("res://scripts/ui/saved_match_launcher.gd")
 const GuidedSessionPresenter = preload("res://scripts/ui/guided_session_presenter.gd")
 const LayoutController = preload("res://scripts/ui/layout_controller.gd")
 const NetworkStateReceiver = preload("res://scripts/ui/network_state_receiver.gd")
+const SettingsController = preload("res://scripts/ui/settings_controller.gd")
 const MainUIBuilder = preload("res://scripts/ui/main_ui_builder.gd")
 const MatchPresenter = preload("res://scripts/ui/match_presenter.gd")
 
@@ -1670,141 +1671,7 @@ func _save_from_match_menu() -> void:
 	_open_saved_matches()
 
 func _build_settings_panel() -> void:
-	var WorkspaceTheme := preload("res://scripts/ui/workspace_theme.gd")
-	settings_panel = VBoxContainer.new()
-	settings_panel.theme = WorkspaceTheme.create()
-	settings_panel.add_theme_constant_override("separation", 10)
-	settings_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	settings_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	settings_panel.visible = false
-	tactical_overlay_body.add_child(settings_panel)
-	settings_scroll = ScrollContainer.new()
-	settings_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	settings_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	settings_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	settings_panel.add_child(settings_scroll)
-	settings_content = VBoxContainer.new()
-	settings_content.add_theme_constant_override("separation", 10)
-	settings_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	settings_scroll.add_child(settings_content)
-	control_draft = _read_control_bindings_from_input_map()
-	var intro := Label.new()
-	intro.text = "Local preferences. Changing these settings does not alter match rules or state. An open LAN match continues."
-	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	settings_content.add_child(intro)
-	var display_heading := Label.new()
-	display_heading.text = "DISPLAY"
-	display_heading.add_theme_color_override("font_color", WorkspaceTheme.GOLD)
-	settings_content.add_child(display_heading)
-	var display_row := HBoxContainer.new()
-	display_row.add_theme_constant_override("separation", 12)
-	settings_content.add_child(display_row)
-	display_mode_picker = OptionButton.new()
-	display_mode_picker.add_item("Windowed", Window.MODE_WINDOWED)
-	display_mode_picker.add_item("Borderless fullscreen", Window.MODE_FULLSCREEN)
-	display_mode_picker.add_item("Exclusive fullscreen", Window.MODE_EXCLUSIVE_FULLSCREEN)
-	display_mode_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	display_row.add_child(display_mode_picker)
-	resolution_picker = OptionButton.new()
-	for resolution: Vector2i in _display_resolution_choices():
-		resolution_picker.add_item("%d × %d" % [resolution.x, resolution.y], resolution.x)
-	resolution_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	display_row.add_child(resolution_picker)
-	var scale_row := HBoxContainer.new()
-	scale_row.add_theme_constant_override("separation", 12)
-	settings_content.add_child(scale_row)
-	var scale_label := Label.new()
-	scale_label.text = "Interface size"
-	scale_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scale_row.add_child(scale_label)
-	ui_scale_picker = OptionButton.new()
-	ui_scale_picker.tooltip_text = "Scales the 2D interface, including text and controls. The 3D tabletop keeps its size."
-	for percentage: int in _ui_scale_percentages():
-		ui_scale_picker.add_item("%d%%" % percentage, percentage)
-	ui_scale_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scale_row.add_child(ui_scale_picker)
-	var controls_header := HBoxContainer.new()
-	controls_header.add_theme_constant_override("separation", 8)
-	settings_content.add_child(controls_header)
-	var controls_heading := Label.new()
-	controls_heading.text = "KEYBOARD CONTROLS"
-	controls_heading.add_theme_color_override("font_color", WorkspaceTheme.GOLD)
-	controls_heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	controls_header.add_child(controls_heading)
-	var reset_controls := Button.new()
-	reset_controls.text = "Reset controls"
-	reset_controls.tooltip_text = "Stage the default keyboard bindings. Apply to save them."
-	reset_controls.pressed.connect(_reset_control_bindings)
-	WorkspaceTheme.decorate_button(reset_controls, "reload")
-	controls_header.add_child(reset_controls)
-	var controls_note := Label.new()
-	controls_note.text = "Choose an unmodified key. If another listed action already uses it, those two bindings swap. Apply saves; Escape cancels capture."
-	controls_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	controls_note.add_theme_color_override("font_color", WorkspaceTheme.MUTED)
-	settings_content.add_child(controls_note)
-	for action: String in REBINDABLE_ACTIONS:
-		var binding_row := HBoxContainer.new()
-		binding_row.add_theme_constant_override("separation", 8)
-		settings_content.add_child(binding_row)
-		var binding_label := Label.new()
-		binding_label.text = str(CONTROL_BINDING_LABELS[action])
-		binding_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		binding_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		binding_row.add_child(binding_label)
-		var binding_button := Button.new()
-		binding_button.custom_minimum_size = Vector2(128, 36)
-		binding_button.pressed.connect(_start_binding_capture.bind(action))
-		binding_row.add_child(binding_button)
-		settings_binding_buttons[action] = binding_button
-	_update_control_binding_buttons()
-	var options_heading := Label.new()
-	options_heading.text = "BOARD + DICE PRESENTATION"
-	options_heading.add_theme_color_override("font_color", WorkspaceTheme.GOLD)
-	settings_content.add_child(options_heading)
-	for entry: Dictionary in [
-		{"key": "health", "label": "Show Wounds and status above models", "source": "health_overlay_toggle"},
-		{"key": "board", "label": "Animate board and camera", "source": "board_feedback_toggle"},
-		{"key": "camera", "label": "Auto-frame decisions", "source": "auto_frame_toggle"},
-		{"key": "dice", "label": "Animate new dice results", "source": "dice_animation_toggle"},
-		{"key": "audio", "label": "Combat sound cues", "source": "combat_audio_toggle"}
-	]:
-		var toggle := CheckButton.new()
-		toggle.text = str(entry.label)
-		toggle.button_pressed = _source_presentation_toggle(str(entry.source)).button_pressed
-		toggle.set_meta("source_key", str(entry.source))
-		settings_content.add_child(toggle)
-		settings_toggles[str(entry.key)] = toggle
-	var audio_note := Label.new()
-	audio_note.text = "Combat cues are optional. The confirm tick and the destruction or Hazardous tone use this toggle, and both stay silent when reduced motion is on. Dice and outcomes remain visible when muted."
-	audio_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	audio_note.add_theme_color_override("font_color", WorkspaceTheme.MUTED)
-	settings_content.add_child(audio_note)
-	var notice := Label.new()
-	notice.text = ""
-	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	notice.add_theme_color_override("font_color", WorkspaceTheme.GOLD_HIGHLIGHT)
-	settings_notice = notice
-	settings_panel.add_child(notice)
-	var actions := HBoxContainer.new()
-	settings_panel.add_child(actions)
-	var apply := Button.new()
-	apply.text = "Apply"
-	apply.custom_minimum_size = Vector2(120, 40)
-	apply.pressed.connect(_apply_ui_preferences)
-	WorkspaceTheme.decorate_button(apply, "confirm", true)
-	actions.add_child(apply)
-	var revert := Button.new()
-	revert.text = "Revert"
-	revert.custom_minimum_size = Vector2(120, 40)
-	revert.pressed.connect(_revert_ui_preferences)
-	WorkspaceTheme.decorate_button(revert, "reload")
-	actions.add_child(revert)
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	actions.add_child(spacer)
-	_categorize_settings()
-	_capture_applied_display()
-	_refresh_control_hints()
+	SettingsController.build_settings_panel(self)
 
 func _source_presentation_toggle(source_key: String) -> CheckButton:
 	return get(source_key) as CheckButton
@@ -1941,133 +1808,22 @@ func _categorize_settings() -> void:
 	)
 
 func _capture_applied_display() -> void:
-	var window := get_window()
-	applied_display_settings = {
-		"mode": window.mode,
-		"size": window.size,
-		"ui_scale_percent": int(round(window.content_scale_factor * 100.0)),
-		"presentation": {},
-		"controls": _read_control_bindings_from_input_map(),
-	}
-	for key: String in settings_toggles:
-		var toggle: CheckButton = settings_toggles[key]
-		var source := _source_presentation_toggle(str(toggle.get_meta("source_key")))
-		applied_display_settings.presentation[key] = source.button_pressed if source != null else false
+	SettingsController.capture_applied_display(self)
 
 func _sync_settings_from_applied() -> void:
-	if settings_toggles.is_empty(): return
-	display_mode_picker.select(maxi(0, display_mode_picker.get_item_index(int(applied_display_settings.get("mode", Window.MODE_WINDOWED)))))
-	var size: Vector2i = applied_display_settings.get("size", Vector2i(1280, 800))
-	if size not in _display_resolution_choices(): size = Vector2i(1280, 800)
-	resolution_picker.select(maxi(0, resolution_picker.get_item_index(size.x)))
-	var scale_percent := _supported_ui_scale_percent(applied_display_settings.get("ui_scale_percent", 100))
-	ui_scale_picker.select(maxi(0, ui_scale_picker.get_item_index(scale_percent)))
-	for key: String in settings_toggles:
-		settings_toggles[key].set_pressed_no_signal(bool(applied_display_settings.get("presentation", {}).get(key, true)))
-	control_draft = applied_display_settings.get("controls", DEFAULT_CONTROL_BINDINGS).duplicate(true)
-	_update_control_binding_buttons()
-	settings_notice.text = control_settings_warning
+	SettingsController.sync_settings_from_applied(self)
 
 func _apply_ui_preferences() -> void:
-	if not pending_binding_action.is_empty():
-		settings_notice.text = "Finish the key choice or press Escape before applying settings."
-		return
-	var validated_bindings := _validated_control_bindings(control_draft)
-	if validated_bindings.is_empty():
-		settings_notice.text = "Keyboard bindings conflict with each other or menu controls. Reset controls or choose different keys."
-		return
-	var selected_mode := display_mode_picker.get_selected_id()
-	var resolution_width := resolution_picker.get_selected_id()
-	var scale_percent := _supported_ui_scale_percent(ui_scale_picker.get_selected_id())
-	var resolutions := {}
-	for resolution: Vector2i in _display_resolution_choices(): resolutions[resolution.x] = resolution
-	var window := get_window()
-	window.mode = _supported_display_mode(selected_mode)
-	if window.mode == Window.MODE_WINDOWED: window.size = resolutions.get(resolution_width, Vector2i(1280, 800))
-	window.content_scale_factor = float(scale_percent) / 100.0
-	for key: String in settings_toggles:
-		var toggle: CheckButton = settings_toggles[key]
-		var source := _source_presentation_toggle(str(toggle.get_meta("source_key")))
-		if source != null: source.button_pressed = toggle.button_pressed
-	_apply_control_bindings(validated_bindings)
-	_capture_applied_display()
-	var save_error := _save_ui_preferences()
-	if save_error == OK: control_settings_warning = ""
-	settings_notice.text = "Applied and saved on this computer." if save_error == OK else "Applied, but local preferences could not be saved (%s)." % error_string(save_error)
-	_layout_ui()
-	_layout_tactical_overlay()
+	SettingsController.apply_ui_preferences(self)
 
 func _revert_ui_preferences() -> void:
-	if applied_display_settings.is_empty(): return
-	_cancel_binding_capture()
-	var window := get_window()
-	window.mode = int(applied_display_settings.mode)
-	window.size = applied_display_settings.size
-	window.content_scale_factor = float(_supported_ui_scale_percent(applied_display_settings.get("ui_scale_percent", 100))) / 100.0
-	for key: String in settings_toggles:
-		var toggle: CheckButton = settings_toggles[key]
-		var source := _source_presentation_toggle(str(toggle.get_meta("source_key")))
-		var pressed := bool(applied_display_settings.presentation.get(key, true))
-		toggle.set_pressed_no_signal(pressed)
-		if source != null: source.button_pressed = pressed
-	_apply_control_bindings(applied_display_settings.get("controls", DEFAULT_CONTROL_BINDINGS))
-	_sync_settings_from_applied()
-	settings_notice.text = "Reverted to the last applied preferences."
-	if not control_settings_warning.is_empty():
-		settings_notice.text += " " + control_settings_warning
-	_layout_ui()
-	_layout_tactical_overlay()
+	SettingsController.revert_ui_preferences(self)
 
 func _save_ui_preferences() -> Error:
-	screen_settings.set_value("display", "mode", int(get_window().mode))
-	screen_settings.set_value("display", "width", get_window().size.x)
-	screen_settings.set_value("display", "height", get_window().size.y)
-	var ui_scale_percent := _supported_ui_scale_percent(int(round(get_window().content_scale_factor * 100.0)))
-	screen_settings.set_value("display", "ui_scale_percent", ui_scale_percent)
-	var presentation: Dictionary = {}
-	for key: String in settings_toggles: presentation[key] = bool(settings_toggles[key].button_pressed)
-	screen_settings.set_value("presentation", "options", presentation)
-	screen_settings.set_value("presentation", "combat_speed", combat_tray.speed.selected)
-	screen_settings.set_value("controls", "bindings", _read_control_bindings_from_input_map())
-	return screen_settings.save(ui_preferences_path)
+	return SettingsController.save_ui_preferences(self)
 
 func _load_ui_preferences() -> void:
-	if screen_settings.load(ui_preferences_path) != OK: return
-	var saved_speed: Variant = screen_settings.get_value("presentation", "combat_speed", 0)
-	var speed_index := int(saved_speed) if typeof(saved_speed) == TYPE_INT else 0
-	combat_tray.speed.select(clampi(speed_index, 0, 2))
-	var window := get_window()
-	var mode_value: Variant = screen_settings.get_value("display", "mode", Window.MODE_WINDOWED)
-	window.mode = _supported_display_mode(mode_value)
-	var saved_scale: Variant = screen_settings.get_value("display", "ui_scale_percent", 100)
-	var scale_percent := _supported_ui_scale_percent(saved_scale)
-	window.content_scale_factor = float(scale_percent) / 100.0
-	var saved_width: Variant = screen_settings.get_value("display", "width", window.size.x)
-	var saved_height: Variant = screen_settings.get_value("display", "height", window.size.y)
-	var current_size := window.size if window.size in _display_resolution_choices() else Vector2i(1280, 800)
-	var saved_size := current_size
-	if typeof(saved_width) == TYPE_INT and typeof(saved_height) == TYPE_INT:
-		var requested_size := Vector2i(int(saved_width), int(saved_height))
-		if requested_size in _display_resolution_choices(): saved_size = requested_size
-	if window.mode == Window.MODE_WINDOWED: window.size = saved_size
-	if ui_scale_picker != null:
-		ui_scale_picker.select(maxi(0, ui_scale_picker.get_item_index(scale_percent)))
-	var saved_presentation: Variant = screen_settings.get_value("presentation", "options", {})
-	var presentation: Dictionary = saved_presentation if typeof(saved_presentation) == TYPE_DICTIONARY else {}
-	for key: String in settings_toggles:
-		var saved_value: Variant = presentation.get(key, settings_toggles[key].button_pressed)
-		var pressed: bool = bool(saved_value) if typeof(saved_value) == TYPE_BOOL else settings_toggles[key].button_pressed
-		settings_toggles[key].set_pressed_no_signal(pressed)
-		var source := _source_presentation_toggle(str(settings_toggles[key].get_meta("source_key")))
-		if source != null: source.button_pressed = pressed
-	var has_saved_bindings := screen_settings.has_section_key("controls", "bindings")
-	var saved_bindings: Variant = screen_settings.get_value("controls", "bindings", DEFAULT_CONTROL_BINDINGS)
-	var loaded_bindings := _validated_control_bindings(saved_bindings)
-	control_settings_warning = ""
-	if has_saved_bindings and loaded_bindings.is_empty():
-		control_settings_warning = "Saved keyboard bindings were invalid or conflicting; defaults were loaded. Apply to save them."
-	_apply_control_bindings(loaded_bindings if not loaded_bindings.is_empty() else DEFAULT_CONTROL_BINDINGS)
-	_capture_applied_display()
+	SettingsController.load_ui_preferences(self)
 
 func _refresh_control_hints() -> void:
 	var bindings := _read_control_bindings_from_input_map()
