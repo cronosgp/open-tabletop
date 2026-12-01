@@ -33,7 +33,7 @@ Open Tabletop is a free, open-source desktop application (Godot 4.7.2) for two p
 | **Catalog & Content** | Admitted standard 11e factions | **11 / 23** (`457` profiles, `3` exclusions) | `15 / 23` (after M1-A registry) |
 | | Saved-equipment schema hygiene | **260 / 260** reviewed (`197` fixed, `0` stale, `0` unclassified) | Maintain `100%` / `0` stale |
 | | Tracked capabilities (`capabilities.gd`) | **640** supported / **7** blocked | Keep 100% of admitted rules registered |
-| **Architecture** | Largest scripts (`main.gd` / `unit_actions.gd`) | **9,110 / 7,631 LOC** | **<3,500 / <1,500 LOC** |
+| **Architecture** | Largest scripts (`main.gd` / `unit_actions.gd`) | **8,778 / 7,631 LOC** | **<3,500 / <1,500 LOC** |
 | | Rules preload graph cycles (`test_architecture.py`) | **0** | Maintain **0** |
 | **Verification & CI** | PR CI coverage vs. total Godot suites | **Tier-1 PR gate** (upgraded in M0) / `519` suites | Tier-1 PR + nightly data-free sweep |
 | | Separate-machine LAN validation | **0** (deferred) | ≥1 full 5-round match + reconnect |
@@ -55,7 +55,7 @@ For exact per-faction coverage and runtime boundaries, see [support-matrix.md](s
 - **Status:** In progress (network transport/handshake/session and `scripts/ui/*` extracted; `faction_registry.gd` now owns faction identity, detachment defaults, enhancement ownership and equipment-adapter resolution; 4 monoliths remain)
 - **Scope:**
   - **M1-A (`FactionModule` Registry):** **Complete for current dispatchers.** `faction_registry.gd` registers all 11 admitted factions and drives army-legality admission, enhancement ownership/eligibility, detachment defaults/tables, prepared-training detachment selection and saved-equipment adapter resolution. `unit_actions.gd` has no faction-name dispatch to migrate; remaining profile rows are data, not switchboards.
-  - **M1-B (Monolith Decomposition):** Split `scripts/main.gd` (9.1k LOC) into Board / HUD / MatchFlow / thin RPC shell; split faction-specific handlers out of `unit_actions.gd` (7.6k LOC) and `detachment_stratagems.gd` (3.7k LOC); modularize `army_builder_panel.gd` (4.4k LOC). **Landed slices:** board primitives, control bindings, local visual variants, saved-list equipment summary, one-shot UI construction, whole-screen match refresh and the unit-action window refresh now live outside the controller; `main.gd` keeps thin wrappers.
+  - **M1-B (Monolith Decomposition):** Split `scripts/main.gd` (8.8k LOC) into Board / HUD / MatchFlow / thin RPC shell; split faction-specific handlers out of `unit_actions.gd` (7.6k LOC) and `detachment_stratagems.gd` (3.7k LOC); modularize `army_builder_panel.gd` (4.4k LOC). **Landed slices:** board primitives, control bindings, local visual variants, saved-list equipment summary, one-shot UI construction, whole-screen match refresh, unit-action window refresh and saved-match loading now live outside the controller; `main.gd` keeps thin wrappers.
   - **M1-C (Static Data Separation):** Move large static datasheet/profile dictionaries out of hand-edited `.gd` files into schema-validated data definitions where policy permits.
 - **Exit criteria:** Adding a new faction requires registering one module without editing central switchboards; `main.gd` <3,500 LOC; `unit_actions.gd` <1,500 LOC; preload graph remains acyclic.
 

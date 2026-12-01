@@ -43,6 +43,7 @@ These are dependency boundaries, not a requirement to split the Godot project in
 - `scripts/ui/main_ui_builder.gd` owns the one-shot UI construction previously inlined in `main.gd`. The builder receives the main scene as its host and assigns every control/handler back onto it, so `_build_ui()` in the controller is a single delegation and node ownership is unchanged.
 - `scripts/ui/match_presenter.gd` owns the whole-screen `_refresh` projection previously inlined in `main.gd`. It reads the host's controls and match state, and the controller delegates `_refresh()` to it.
 - `scripts/ui/unit_action_presenter.gd` owns the unit-action window refresh (saved-army setup, warlord/attach/reserve choices, Surge and Crusader windows). `main.gd` delegates `_refresh_unit_actions()` to it.
+- `scripts/ui/match_loader.gd` owns saved-match loading (snapshot/backup selection, manifest checks, detachment and mission restoration). `main.gd` delegates `_load_match()` to it with the same parameters.
 
 ## Authoritative command flow
 
