@@ -5,7 +5,7 @@ extends RefCounted
 ## profile/equipment/rules slice, not edits to army legality, detachment defaults or training.
 ##
 ## Rules and datasheet facts remain owned by the faction slice files; this registry only
-## carries identity, detachment defaults and enhancement ownership metadata.
+## carries identity, detachment defaults, enhancement ownership and equipment-adapter metadata.
 
 const StormlanceEnhancements = preload("res://scripts/edition_11/stormlance_enhancements.gd")
 const WarHorde = preload("res://scripts/edition_11/war_horde.gd")
@@ -17,6 +17,16 @@ const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_childre
 const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
 const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd")
 const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
+const NecronEquipment = preload("res://scripts/edition_11/necron_saved_equipment.gd")
+const OrkEquipment = preload("res://scripts/edition_11/ork_saved_equipment.gd")
+const ChaosKnightsEquipment = preload("res://scripts/edition_11/chaos_knights_saved_equipment.gd")
+const ImperialKnightsEquipment = preload("res://scripts/edition_11/imperial_knights_saved_equipment.gd")
+const VotannEquipment = preload("res://scripts/edition_11/votann_saved_equipment.gd")
+const DrukhariEquipment = preload("res://scripts/edition_11/drukhari_saved_equipment.gd")
+const EmperorsChildrenEquipment = preload("res://scripts/edition_11/emperors_children_saved_equipment.gd")
+const GenestealerCultsEquipment = preload("res://scripts/edition_11/genestealer_cults_saved_equipment.gd")
+const GreyKnightsEquipment = preload("res://scripts/edition_11/grey_knights_saved_equipment.gd")
+const AdeptusCustodesEquipment = preload("res://scripts/edition_11/adeptus_custodes_saved_equipment.gd")
 
 const MODULES := {
 	"Space Marines": {
@@ -37,6 +47,7 @@ const MODULES := {
 		"id": "necrons",
 		"display_name": "Necrons",
 		"rules_handler": "scripts/edition_11/necron_rules.gd",
+		"equipment_adapter": NecronEquipment,
 		"enhancement_records": {},
 		"detachment_id": "awakened-dynasty",
 		"detachment_option_key": "necron_detachment",
@@ -51,6 +62,7 @@ const MODULES := {
 		"id": "orks",
 		"display_name": "Orks",
 		"rules_handler": "scripts/edition_11/war_horde.gd",
+		"equipment_adapter": OrkEquipment,
 		"enhancement_records": WarHorde.ENHANCEMENTS,
 		"detachment_id": WarHorde.DETACHMENT_ID,
 		"detachment_option_key": "ork_detachment",
@@ -65,6 +77,7 @@ const MODULES := {
 		"id": "chaos-knights",
 		"display_name": "Chaos Knights",
 		"rules_handler": "scripts/edition_11/chaos_knights_rules.gd",
+		"equipment_adapter": ChaosKnightsEquipment,
 		"enhancement_records": ChaosKnightsRules.ENHANCEMENTS,
 		"detachment_id": ChaosKnightsRules.DETACHMENT_ID,
 		"detachment_option_key": "chaos_knights_detachment",
@@ -79,6 +92,7 @@ const MODULES := {
 		"id": "imperial-knights",
 		"display_name": "Imperial Knights",
 		"rules_handler": "scripts/edition_11/imperial_knights_rules.gd",
+		"equipment_adapter": ImperialKnightsEquipment,
 		"enhancement_records": ImperialKnightsRules.ENHANCEMENTS,
 		"detachment_id": ImperialKnightsRules.DETACHMENT_ID,
 		"detachment_option_key": "imperial_knights_detachment",
@@ -93,6 +107,7 @@ const MODULES := {
 		"id": "leagues-of-votann",
 		"display_name": "Leagues of Votann",
 		"rules_handler": "scripts/edition_11/votann_rules.gd",
+		"equipment_adapter": VotannEquipment,
 		"enhancement_records": VotannRules.ENHANCEMENTS,
 		"detachment_id": VotannRules.DETACHMENT_ID,
 		"detachment_option_key": "votann_detachment",
@@ -107,6 +122,7 @@ const MODULES := {
 		"id": "drukhari",
 		"display_name": "Drukhari",
 		"rules_handler": "scripts/edition_11/drukhari_rules.gd",
+		"equipment_adapter": DrukhariEquipment,
 		"enhancement_records": DrukhariRules.ENHANCEMENTS,
 		"detachment_id": DrukhariRules.DETACHMENT_ID,
 		"detachment_option_key": "drukhari_detachment",
@@ -121,6 +137,7 @@ const MODULES := {
 		"id": "emperors-children",
 		"display_name": "Emperor's Children",
 		"rules_handler": "scripts/edition_11/emperors_children_rules.gd",
+		"equipment_adapter": EmperorsChildrenEquipment,
 		"enhancement_records": EmperorsChildrenRules.ENHANCEMENTS,
 		"detachment_id": EmperorsChildrenRules.DETACHMENT_ID,
 		"detachment_option_key": "emperors_children_detachment",
@@ -135,6 +152,7 @@ const MODULES := {
 		"id": "genestealer-cults",
 		"display_name": "Genestealer Cults",
 		"rules_handler": "scripts/edition_11/genestealer_cults_rules.gd",
+		"equipment_adapter": GenestealerCultsEquipment,
 		"enhancement_records": GenestealerCultsRules.ENHANCEMENTS,
 		"detachment_id": GenestealerCultsRules.DETACHMENT_ID,
 		"detachment_option_key": "genestealer_cults_detachment",
@@ -149,6 +167,7 @@ const MODULES := {
 		"id": "grey-knights",
 		"display_name": "Grey Knights",
 		"rules_handler": "scripts/edition_11/grey_knights_rules.gd",
+		"equipment_adapter": GreyKnightsEquipment,
 		"enhancement_records": GreyKnightsRules.ENHANCEMENTS,
 		"detachment_id": GreyKnightsRules.DETACHMENT_ID,
 		"detachment_option_key": "grey_knights_detachment",
@@ -163,6 +182,7 @@ const MODULES := {
 		"id": "adeptus-custodes",
 		"display_name": "Adeptus Custodes",
 		"rules_handler": "scripts/edition_11/adeptus_custodes_rules.gd",
+		"equipment_adapter": AdeptusCustodesEquipment,
 		"enhancement_records": AdeptusCustodesRules.ENHANCEMENTS,
 		"detachment_id": AdeptusCustodesRules.DETACHMENT_ID,
 		"detachment_option_key": "adeptus_custodes_detachment",
@@ -186,6 +206,20 @@ static func has_faction(faction: String) -> bool:
 
 static func module_for(faction: String) -> Dictionary:
 	return MODULES.get(faction, {})
+
+static func equipment_adapters() -> Array:
+	var adapters: Array = []
+	for faction: String in MODULES:
+		var adapter: Variant = module_for(faction).get("equipment_adapter")
+		if adapter != null and adapter not in adapters:
+			adapters.append(adapter)
+	return adapters
+
+static func equipment_adapter_for(definition: String) -> Variant:
+	for adapter: Variant in equipment_adapters():
+		if adapter.supports(definition):
+			return adapter
+	return null
 
 static func supported_factions_phrase() -> String:
 	var names := faction_names()

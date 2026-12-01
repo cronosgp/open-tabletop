@@ -2551,10 +2551,9 @@ func _render_sergeant_loadout_controls(preferred_copy: int = -1) -> void:
 				model_name.custom_minimum_size.x = 132
 				model_row.add_child(model_name)
 			for descriptor: Dictionary in descriptors:
-				if not (SavedEquipment.is_model_scoped(unit_id) and descriptors.size() == 1):
-					var field_label := Label.new()
-					field_label.text = str(descriptor.label)
-					controls_parent.add_child(field_label)
+				var field_label := Label.new()
+				field_label.text = str(descriptor.label)
+				controls_parent.add_child(field_label)
 				var picker := OptionButton.new()
 				picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				picker.fit_to_longest_item = false

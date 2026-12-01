@@ -1,5 +1,6 @@
 extends Node3D
 const SavedEquipment = preload("res://scripts/edition_11/saved_equipment_profiles.gd")
+const BoardPrimitives = preload("res://scripts/ui/board_primitives.gd")
 
 const TableCameraMotion = preload("res://scripts/ui/table_camera_motion.gd")
 
@@ -413,7 +414,6 @@ var last_hover_over_board := false
 var last_hover_pivot := Vector3.INF
 var last_hover_zoom := -1.0
 var last_hover_angle := -999.0
-var _material_cache: Dictionary = {}
 var framed_side_key := ""
 var side_anchor_key := ""
 var side_anchor_root: Node3D
@@ -721,24 +721,10 @@ func _ensure_tactical_input_actions() -> void:
 		InputMap.action_add_event(action_name, key_event)
 
 func _material(color: Color) -> StandardMaterial3D:
-	var key := color.to_rgba32()
-	if _material_cache.has(key):
-		return _material_cache[key]
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.85
-	_material_cache[key] = material
-	return material
+	return BoardPrimitives.material(color)
 
 func _box(size: Vector3, at: Vector3, color: Color, parent: Node3D = null) -> void:
-	var mesh := MeshInstance3D.new()
-	var shape := BoxMesh.new()
-	shape.size = size
-	mesh.mesh = shape
-	mesh.position = at
-	mesh.material_override = _material(color)
-	if parent == null: add_child(mesh)
-	else: parent.add_child(mesh)
+	BoardPrimitives.box(self, size, at, color, parent)
 
 func _build_board() -> void:
 	board_root = Node3D.new()
@@ -773,59 +759,7 @@ func _build_board() -> void:
 	add_child(guides)
 
 func _add_batched_boxes(boxes: Array[Dictionary], color: Color, parent: Node3D) -> void:
-	if boxes.is_empty(): return
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for entry: Dictionary in boxes:
-		var box_size: Vector3 = entry.size
-		var at: Vector3 = entry.at
-		var hx := box_size.x * 0.5
-		var hy := box_size.y * 0.5
-		var hz := box_size.z * 0.5
-		var min_p := at - Vector3(hx, hy, hz)
-		var max_p := at + Vector3(hx, hy, hz)
-		# Top (+Y)
-		st.set_normal(Vector3.UP)
-		st.add_vertex(Vector3(min_p.x, max_p.y, min_p.z))
-		st.add_vertex(Vector3(max_p.x, max_p.y, min_p.z))
-		st.add_vertex(Vector3(max_p.x, max_p.y, max_p.z))
-		st.add_vertex(Vector3(min_p.x, max_p.y, min_p.z))
-		st.add_vertex(Vector3(max_p.x, max_p.y, max_p.z))
-		st.add_vertex(Vector3(min_p.x, max_p.y, max_p.z))
-		# Sides (front/back/left/right) for thin elevation legibility
-		st.set_normal(Vector3.FORWARD)
-		st.add_vertex(Vector3(max_p.x, min_p.y, min_p.z))
-		st.add_vertex(Vector3(min_p.x, min_p.y, min_p.z))
-		st.add_vertex(Vector3(min_p.x, max_p.y, min_p.z))
-		st.add_vertex(Vector3(max_p.x, min_p.y, min_p.z))
-		st.add_vertex(Vector3(min_p.x, max_p.y, min_p.z))
-		st.add_vertex(Vector3(max_p.x, max_p.y, min_p.z))
-		st.set_normal(Vector3.BACK)
-		st.add_vertex(Vector3(min_p.x, min_p.y, max_p.z))
-		st.add_vertex(Vector3(max_p.x, min_p.y, max_p.z))
-		st.add_vertex(Vector3(max_p.x, max_p.y, max_p.z))
-		st.add_vertex(Vector3(min_p.x, min_p.y, max_p.z))
-		st.add_vertex(Vector3(max_p.x, max_p.y, max_p.z))
-		st.add_vertex(Vector3(min_p.x, max_p.y, max_p.z))
-		st.set_normal(Vector3.LEFT)
-		st.add_vertex(Vector3(min_p.x, min_p.y, min_p.z))
-		st.add_vertex(Vector3(min_p.x, min_p.y, max_p.z))
-		st.add_vertex(Vector3(min_p.x, max_p.y, max_p.z))
-		st.add_vertex(Vector3(min_p.x, min_p.y, min_p.z))
-		st.add_vertex(Vector3(min_p.x, max_p.y, max_p.z))
-		st.add_vertex(Vector3(min_p.x, max_p.y, min_p.z))
-		st.set_normal(Vector3.RIGHT)
-		st.add_vertex(Vector3(max_p.x, min_p.y, max_p.z))
-		st.add_vertex(Vector3(max_p.x, min_p.y, min_p.z))
-		st.add_vertex(Vector3(max_p.x, max_p.y, min_p.z))
-		st.add_vertex(Vector3(max_p.x, min_p.y, max_p.z))
-		st.add_vertex(Vector3(max_p.x, max_p.y, min_p.z))
-		st.add_vertex(Vector3(max_p.x, max_p.y, max_p.z))
-	var mesh_instance := MeshInstance3D.new()
-	mesh_instance.mesh = st.commit()
-	mesh_instance.material_override = _material(color)
-	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(mesh_instance)
+	BoardPrimitives.add_batched_boxes(self, boxes, color, parent)
 
 func _sync_board() -> void:
 	var size := Rules.half_board(state) * 2.0

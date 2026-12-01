@@ -33,7 +33,7 @@ Open Tabletop is a free, open-source desktop application (Godot 4.7.2) for two p
 | **Catalog & Content** | Admitted standard 11e factions | **11 / 23** (`457` profiles, `3` exclusions) | `15 / 23` (after M1-A registry) |
 | | Saved-equipment schema hygiene | **260 / 260** reviewed (`197` fixed, `0` stale, `0` unclassified) | Maintain `100%` / `0` stale |
 | | Tracked capabilities (`capabilities.gd`) | **640** supported / **7** blocked | Keep 100% of admitted rules registered |
-| **Architecture** | Largest scripts (`main.gd` / `unit_actions.gd`) | **11,458 / 7,434 LOC** | **<3,500 / <1,500 LOC** |
+| **Architecture** | Largest scripts (`main.gd` / `unit_actions.gd`) | **11,882 / 7,631 LOC** | **<3,500 / <1,500 LOC** |
 | | Rules preload graph cycles (`test_architecture.py`) | **0** | Maintain **0** |
 | **Verification & CI** | PR CI coverage vs. total Godot suites | **Tier-1 PR gate** (upgraded in M0) / `519` suites | Tier-1 PR + nightly data-free sweep |
 | | Separate-machine LAN validation | **0** (deferred) | ≥1 full 5-round match + reconnect |
@@ -52,10 +52,10 @@ For exact per-faction coverage and runtime boundaries, see [support-matrix.md](s
 - **Exit criteria:** Zero contradictory status numbers across top-level docs; living `roadmap.md` and `support-matrix.md` stay concise (<250 lines); every admitted faction has a CI-gated smoke check.
 
 ### M1 — Engine Modularization & Faction Platform
-- **Status:** In progress (network transport/handshake/session and `scripts/ui/*` extracted; `faction_registry.gd` now owns faction identity, detachment defaults and enhancement ownership for legality/detachments/prepared training; 4 monoliths remain)
+- **Status:** In progress (network transport/handshake/session and `scripts/ui/*` extracted; `faction_registry.gd` now owns faction identity, detachment defaults, enhancement ownership and equipment-adapter resolution; 4 monoliths remain)
 - **Scope:**
-  - **M1-A (`FactionModule` Registry):** Replace hardcoded multi-file faction dispatch (`saved_equipment_profiles.gd`, `unit_actions.gd`, `prepared_training.gd`, `detachment_catalog.gd`) with a single registered `FactionModule` contract before adding the remaining 12 factions. **Landed slice:** `faction_registry.gd` registers all 11 admitted factions and now drives army-legality faction admission, enhancement ownership/eligibility, detachment defaults/tables and prepared-training detachment selection. Profile/equipment and unit-action dispatch still need migration.
-  - **M1-B (Monolith Decomposition):** Split `scripts/main.gd` (11.5k LOC) into Board / HUD / MatchFlow / thin RPC shell; split faction-specific handlers out of `unit_actions.gd` (7.4k LOC) and `detachment_stratagems.gd` (3.5k LOC); modularize `army_builder_panel.gd` (4.3k LOC).
+  - **M1-A (`FactionModule` Registry):** **Complete for current dispatchers.** `faction_registry.gd` registers all 11 admitted factions and drives army-legality admission, enhancement ownership/eligibility, detachment defaults/tables, prepared-training detachment selection and saved-equipment adapter resolution. `unit_actions.gd` has no faction-name dispatch to migrate; remaining profile rows are data, not switchboards.
+  - **M1-B (Monolith Decomposition):** Split `scripts/main.gd` (11.9k LOC) into Board / HUD / MatchFlow / thin RPC shell; split faction-specific handlers out of `unit_actions.gd` (7.6k LOC) and `detachment_stratagems.gd` (3.7k LOC); modularize `army_builder_panel.gd` (4.4k LOC). **Landed slice:** 3D material, single-box and batched-box construction moved to `scripts/ui/board_primitives.gd`; `main.gd` delegates through thin wrappers.
   - **M1-C (Static Data Separation):** Move large static datasheet/profile dictionaries out of hand-edited `.gd` files into schema-validated data definitions where policy permits.
 - **Exit criteria:** Adding a new faction requires registering one module without editing central switchboards; `main.gd` <3,500 LOC; `unit_actions.gd` <1,500 LOC; preload graph remains acyclic.
 
