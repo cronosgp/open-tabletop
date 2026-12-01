@@ -38,6 +38,7 @@ These are dependency boundaries, not a requirement to split the Godot project in
 - The root RPC adapters now ask `scripts/network/match_session.gd` whether a sender owns the admitted guest seat; `main.gd` no longer repeats direct sender-ID comparisons. Focused verification also runs the static architecture and verification-runner tests so boundary regressions are caught during a narrow iteration.
 - `scripts/ui/board_primitives.gd` owns reusable 3D material and box/batched-box construction extracted from `main.gd`. The main scene keeps thin wrappers so existing board code and tests are unchanged while the rendering seam moves out of the controller.
 - `scripts/ui/control_bindings.gd` owns keyboard-binding read/validate/conflict/apply logic. `main.gd` keeps only draft/notice/focus orchestration and thin wrappers, so the settings screen and its parity check continue to exercise the same behavior.
+- `scripts/ui/local_visual_variants.gd` owns read-only canonical identity, palette/copy lookup and equipment visual-variant ordering. Callers pass match state, local army drafts and the model-import service; the main scene keeps thin wrappers and no longer carries the lookup algorithms.
 
 ## Authoritative command flow
 
