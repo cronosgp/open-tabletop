@@ -33,6 +33,7 @@ These are dependency boundaries, not a requirement to split the Godot project in
 - `unit_actions.gd` now surfaces eligible core and detachment reactions in an open end-of-phase choice window. `core_reactions.gd` can preflight timing eligibility before that window is created.
 - `scripts/edition_11/match_manifest.gd` builds match identity without preloading the combat orchestrator. The rules implementation identity has its own small module.
 - `scripts/edition_11/leader_catalog.gd` owns read-only leader identity facts shared by abilities, actions and attachment setup. It stays below those modules in the preload graph, avoiding the previous rules-to-setup cycle.
+- `scripts/edition_11/faction_registry.gd` is the single registration point for admitted factions. It carries faction identity, detachment defaults and enhancement ownership/eligibility metadata; `army_legality.gd`, `detachment_catalog.gd` and `prepared_training.gd` query it instead of repeating per-faction `if/elif` chains. Adding an admitted faction should add one module entry plus its profile/equipment/rules slice.
 - The prior rules preload cycle was removed: doctrine queries now depend on the low-level `unit_ability_catalog.gd`, and objective control calculations are passed into objective queries by their caller. `tests/test_architecture.py` checks that the edition rules preload graph stays acyclic. The large scene/controller in `scripts/main.gd` remains a separate migration task.
 - The root RPC adapters now ask `scripts/network/match_session.gd` whether a sender owns the admitted guest seat; `main.gd` no longer repeats direct sender-ID comparisons. Focused verification also runs the static architecture and verification-runner tests so boundary regressions are caught during a narrow iteration.
 
@@ -91,8 +92,9 @@ Maintain one high-quality shared battlefield during rules expansion. Add mission
 4. **Extracted:** seat challenge/proof decisions live in `scripts/network/seat_handshake.gd`; seat lifecycle/admission and guest command authorization live in `scripts/network/match_session.gd`. Root RPC endpoints remain as adapters.
 5. **In progress:** supported combat gameplay dispatch now goes through `scripts/edition_11/match_command_service.gd`, while `main.gd` retains RPC, presentation and legacy exercise handling. Preserve endpoint paths during migration. A shared command envelope, idempotency policy and negotiated endpoint manifest remain future work; revision and actor validation still lives in domain workflows and the common admission gate.
 6. **In progress:** the capability registry exists and feeds rules gates, but provenance/evidence consumption across setup, support UI and test discovery still needs consolidation.
-7. Move current fixed profiles to the versioned content format without changing their admitted rules or prices.
-8. Add a generic timing/choice/effect API and migrate one existing faction feature at a time.
-9. Continue with core rules, faction slices, missions and the shared battlefield. Build the map editor only after these are complete.
+7. **In progress:** `scripts/edition_11/faction_registry.gd` centralizes faction identity, detachment defaults and enhancement ownership for legality, detachments and prepared training. Profile/equipment adapters and faction action handlers still have per-faction dispatch to migrate.
+8. Move current fixed profiles to the versioned content format without changing their admitted rules or prices.
+9. Add a generic timing/choice/effect API and migrate one existing faction feature at a time.
+10. Continue with core rules, faction slices, missions and the shared battlefield. Build the map editor only after these are complete.
 
 Each step keeps historical training behavior isolated from current-edition certification. No bulk migration of every faction is planned in one change.

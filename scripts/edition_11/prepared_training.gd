@@ -25,6 +25,7 @@ const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cult
 const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd")
 const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
 const ArmyLegality = preload("res://scripts/edition_11/army_legality.gd")
+const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
 const ID := "prepared-objective-training-v2"
 
 static func quick_match_options() -> Dictionary:
@@ -190,7 +191,7 @@ static func initial_state(options: Dictionary = {}, selections: Dictionary = {},
 			if not report.error.is_empty(): return report
 			if bool(options.get("enforce_full_legality", false)) or str(options.get("legality_mode", "")) == "matched_play":
 				var r_faction := str(report.selection.get("faction", ""))
-				var legality_detachment := detachment_id if is_marine_roster else (str(options.get("ork_detachment", "war-horde")) if r_faction == "Orks" else (str(options.get("chaos_knights_detachment", "traitoris-lance")) if r_faction == "Chaos Knights" else (str(options.get("imperial_knights_detachment", "valourstrike-lance")) if r_faction == "Imperial Knights" else (str(options.get("votann_detachment", "needgaard-oathband")) if r_faction == "Leagues of Votann" else (str(options.get("drukhari_detachment", "skysplinter-assault")) if r_faction == "Drukhari" else (str(options.get("emperors_children_detachment", "mercurial-host")) if r_faction == "Emperor's Children" else (str(options.get("genestealer_cults_detachment", "host-of-ascension")) if r_faction == "Genestealer Cults" else (str(options.get("grey_knights_detachment", "brotherhood-strike")) if r_faction == "Grey Knights" else (str(options.get("adeptus_custodes_detachment", "lions-of-the-emperor")) if r_faction == "Adeptus Custodes" else str(options.get("necron_detachment", "awakened-dynasty")))))))))))
+				var legality_detachment := detachment_id if is_marine_roster else str(options.get(FactionRegistry.detachment_option_key(r_faction), FactionRegistry.default_detachment(r_faction)))
 				var legality := ArmyLegality.evaluate_selection(report, {"detachment_id": legality_detachment, "legality_mode": str(options.get("legality_mode", "matched_play"))})
 				if not bool(legality.get("valid", false)):
 					return {"error": str(legality.get("error", "Roster failed 11e army legality validation."))}
@@ -201,23 +202,8 @@ static func initial_state(options: Dictionary = {}, selections: Dictionary = {},
 			for entry: Dictionary in report.selection.get("entries", []):
 				var enhancement_id := str(entry.get("enhancement_id", ""))
 				if enhancement_id != "":
-					if report.selection.faction == "Orks" and WarHorde.ENHANCEMENTS.has(enhancement_id):
-						continue
-					if report.selection.faction == "Chaos Knights" and ChaosKnightsRules.ENHANCEMENTS.has(enhancement_id):
-						continue
-					if report.selection.faction == "Imperial Knights" and ImperialKnightsRules.ENHANCEMENTS.has(enhancement_id):
-						continue
-					if report.selection.faction == "Leagues of Votann" and VotannRules.ENHANCEMENTS.has(enhancement_id):
-						continue
-					if report.selection.faction == "Drukhari" and DrukhariRules.ENHANCEMENTS.has(enhancement_id):
-						continue
-					if report.selection.faction == "Emperor's Children" and EmperorsChildrenRules.ENHANCEMENTS.has(enhancement_id):
-						continue
-					if report.selection.faction == "Genestealer Cults" and GenestealerCultsRules.ENHANCEMENTS.has(enhancement_id):
-						continue
-					if report.selection.faction == "Grey Knights" and GreyKnightsRules.ENHANCEMENTS.has(enhancement_id):
-						continue
-					if report.selection.faction == "Adeptus Custodes" and AdeptusCustodesRules.ENHANCEMENTS.has(enhancement_id):
+					var enhancement_owner := FactionRegistry.enhancement_owner(enhancement_id)
+					if not enhancement_owner.is_empty() and enhancement_owner != "Space Marines" and enhancement_owner == report.selection.faction:
 						continue
 					var enhancement: Dictionary = StormlanceEnhancements.RECORDS.get(enhancement_id, {})
 					var assigned_detachment := str(marine_detachments.get(owner, marine_detachments.get(str(owner), marine_detachment)))

@@ -88,69 +88,46 @@ const EC_DETACHMENTS := EmperorsChildrenRules.DETACHMENTS
 const GSC_DETACHMENTS := GenestealerCultsRules.DETACHMENTS
 const GK_DETACHMENTS := GreyKnightsRules.DETACHMENTS
 const AC_DETACHMENTS := AdeptusCustodesRules.DETACHMENTS
+const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
+
+const DETACHMENT_TABLES := {
+	"Space Marines": MARINE_DETACHMENTS,
+	"Necrons": NECRON_DETACHMENTS,
+	"Orks": ORK_DETACHMENTS,
+	"Chaos Knights": CHAOS_KNIGHTS_DETACHMENTS,
+	"Imperial Knights": IMPERIAL_KNIGHTS_DETACHMENTS,
+	"Leagues of Votann": VOTANN_DETACHMENTS,
+	"Drukhari": DRUKHARI_DETACHMENTS,
+	"Emperor's Children": EC_DETACHMENTS,
+	"Genestealer Cults": GSC_DETACHMENTS,
+	"Grey Knights": GK_DETACHMENTS,
+	"Adeptus Custodes": AC_DETACHMENTS,
+}
 
 static func dp_allowance(category: String) -> int:
 	return int(DP_ALLOWANCE.get(category, 2))
 
 static func detachment_for(faction: String, selected_id: String = "") -> Dictionary:
+	var table: Dictionary = DETACHMENT_TABLES.get(faction, {})
+	if table.is_empty():
+		return {}
 	var key := selected_id.strip_edges().to_lower()
+	if key in ["", "none"]:
+		key = FactionRegistry.default_detachment(faction)
+	var record: Dictionary = table.get(key, {})
+	if record.is_empty():
+		return {}
+	var result := record.duplicate(true)
 	if faction == "Space Marines":
-		if key in ["", "none"]:
-			key = "gladius"
-		var record: Dictionary = MARINE_DETACHMENTS.get(key, {})
-		if record.is_empty():
-			return {}
-		var result := record.duplicate(true)
 		var required_chapter := ChapterRules.required_chapter_for_detachment(str(result.id))
 		if not required_chapter.is_empty():
 			result.required_chapter = required_chapter
-		return result
-	if faction == "Necrons":
-		if key in ["", "none"]:
-			key = "awakened-dynasty"
-		return NECRON_DETACHMENTS.get(key, {}).duplicate(true)
-	if faction == "Orks":
-		if key in ["", "none"]:
-			key = "war-horde"
-		return ORK_DETACHMENTS.get(key, {}).duplicate(true)
-	if faction == "Chaos Knights":
-		if key in ["", "none"]:
-			key = "traitoris-lance"
-		return CHAOS_KNIGHTS_DETACHMENTS.get(key, {}).duplicate(true)
-	if faction == "Imperial Knights":
-		if key in ["", "none"]:
-			key = "valourstrike-lance"
-		return IMPERIAL_KNIGHTS_DETACHMENTS.get(key, {}).duplicate(true)
-	if faction == "Leagues of Votann":
-		if key in ["", "none"]:
-			key = "needgaard-oathband"
-		return VOTANN_DETACHMENTS.get(key, {}).duplicate(true)
-	if faction == "Drukhari":
-		if key in ["", "none"]:
-			key = "skysplinter-assault"
-		return DRUKHARI_DETACHMENTS.get(key, {}).duplicate(true)
-	if faction == "Emperor's Children":
-		if key in ["", "none"]:
-			key = "mercurial-host"
-		return EC_DETACHMENTS.get(key, {}).duplicate(true)
-	if faction == "Genestealer Cults":
-		if key in ["", "none"]:
-			key = "host-of-ascension"
-		return GSC_DETACHMENTS.get(key, {}).duplicate(true)
-	if faction == "Grey Knights":
-		if key in ["", "none"]:
-			key = "brotherhood-strike"
-		return GK_DETACHMENTS.get(key, {}).duplicate(true)
-	if faction == "Adeptus Custodes":
-		if key in ["", "none"]:
-			key = "lions-of-the-emperor"
-		return AC_DETACHMENTS.get(key, {}).duplicate(true)
-	return {}
+	return result
 
 static func all_for_faction(faction: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var seen: Dictionary = {}
-	var table: Dictionary = MARINE_DETACHMENTS if faction == "Space Marines" else (NECRON_DETACHMENTS if faction == "Necrons" else (ORK_DETACHMENTS if faction == "Orks" else (CHAOS_KNIGHTS_DETACHMENTS if faction == "Chaos Knights" else (IMPERIAL_KNIGHTS_DETACHMENTS if faction == "Imperial Knights" else (VOTANN_DETACHMENTS if faction == "Leagues of Votann" else (DRUKHARI_DETACHMENTS if faction == "Drukhari" else (EC_DETACHMENTS if faction == "Emperor's Children" else (GSC_DETACHMENTS if faction == "Genestealer Cults" else (GK_DETACHMENTS if faction == "Grey Knights" else (AC_DETACHMENTS if faction == "Adeptus Custodes" else {}))))))))))
+	var table: Dictionary = DETACHMENT_TABLES.get(faction, {})
 	for key: String in table:
 		var record: Dictionary = table[key]
 		var canonical_id := str(record.get("id", key))

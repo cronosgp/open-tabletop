@@ -1,5 +1,6 @@
 extends RefCounted
-## Unified 11th-edition Muster Your Army legality validator for Space Marines, Necrons, and Orks.
+## Unified 11th-edition Muster Your Army legality validator for all admitted factions.
+## Faction identity, enhancement ownership and detachment defaults come from faction_registry.gd.
 ## Pure rules-layer module: zero UI or node dependencies.
 
 const A = preload("res://scripts/edition_11/army_capabilities.gd")
@@ -9,16 +10,7 @@ const ChapterRules = preload("res://scripts/edition_11/chapter_rules.gd")
 const CurrentMarines = preload("res://scripts/edition_11/current_reference_marine_profiles.gd")
 const CurrentNecrons = preload("res://scripts/edition_11/current_reference_necron_profiles.gd")
 const Supports = preload("res://scripts/edition_11/support_attachments.gd")
-const StormlanceEnhancements = preload("res://scripts/edition_11/stormlance_enhancements.gd")
-const WarHorde = preload("res://scripts/edition_11/war_horde.gd")
-const ChaosKnightsRules = preload("res://scripts/edition_11/chaos_knights_rules.gd")
-const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_rules.gd")
-const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
-const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
-const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_children_rules.gd")
-const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
-const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd")
-const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
+const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
 const UnitAbilities = preload("res://scripts/edition_11/unit_abilities.gd")
 const UnitAbilityCatalog = preload("res://scripts/edition_11/unit_ability_catalog.gd")
 const SavedEquipment = preload("res://scripts/edition_11/saved_equipment_profiles.gd")
@@ -107,66 +99,25 @@ static func evaluate_selection(selection_or_report: Dictionary, context: Diction
 				errors.append("Duplicate Enhancement selected: %s." % enhancement_id)
 			seen_enhancements[enhancement_id] = true
 			var enh_detachment := ""
-			if StormlanceEnhancements.RECORDS.has(enhancement_id):
-				if faction != "Space Marines":
-					errors.append("Enhancement %s is only available to Space Marines." % enhancement_id)
-				enh_detachment = str(StormlanceEnhancements.RECORDS[enhancement_id].get("detachment", ""))
-			elif WarHorde.ENHANCEMENTS.has(enhancement_id):
-				if faction != "Orks":
-					errors.append("Enhancement %s is only available to Orks." % enhancement_id)
-				elif "CHARACTER" not in upper_keywords:
-					errors.append("Enhancement %s requires an Orks Character model." % enhancement_id)
-				enh_detachment = WarHorde.DETACHMENT_ID
-			elif ChaosKnightsRules.ENHANCEMENTS.has(enhancement_id):
-				if faction != "Chaos Knights":
-					errors.append("Enhancement %s is only available to Chaos Knights." % enhancement_id)
-				elif "CHARACTER" not in upper_keywords:
-					errors.append("Enhancement %s requires a Chaos Knights Character model." % enhancement_id)
-				enh_detachment = ChaosKnightsRules.DETACHMENT_ID
-			elif ImperialKnightsRules.ENHANCEMENTS.has(enhancement_id):
-				if faction != "Imperial Knights":
-					errors.append("Enhancement %s is only available to Imperial Knights." % enhancement_id)
-				elif "CHARACTER" not in upper_keywords or "EPIC HERO" in upper_keywords:
-					errors.append("Enhancement %s requires a non-Epic-Hero Imperial Knights Character model." % enhancement_id)
-				enh_detachment = ImperialKnightsRules.DETACHMENT_ID
-			elif VotannRules.ENHANCEMENTS.has(enhancement_id):
-				if faction != "Leagues of Votann":
-					errors.append("Enhancement %s is only available to Leagues of Votann." % enhancement_id)
-				elif "CHARACTER" not in upper_keywords or "EPIC HERO" in upper_keywords:
-					errors.append("Enhancement %s requires a non-Epic-Hero Leagues of Votann Character model." % enhancement_id)
-				elif enhancement_id == "iron-ambassador" and slug not in ["kahl", "einhyr-champion"]:
-					errors.append("Enhancement iron-ambassador requires a Leagues of Votann model equipped with an Autoch-pattern combi-bolter.")
-				enh_detachment = VotannRules.DETACHMENT_ID
-			elif DrukhariRules.ENHANCEMENTS.has(enhancement_id):
-				if faction != "Drukhari":
-					errors.append("Enhancement %s is only available to Drukhari." % enhancement_id)
-				elif "CHARACTER" not in upper_keywords or "EPIC HERO" in upper_keywords or slug not in DrukhariRules.ENHANCEMENT_ELIGIBLE_SLUGS:
-					errors.append("Enhancement %s requires a non-Epic-Hero Drukhari Character model." % enhancement_id)
-				enh_detachment = DrukhariRules.DETACHMENT_ID
-			elif EmperorsChildrenRules.ENHANCEMENTS.has(enhancement_id):
-				if faction != "Emperor's Children":
-					errors.append("Enhancement %s is only available to Emperor's Children." % enhancement_id)
-				elif "CHARACTER" not in upper_keywords or "EPIC HERO" in upper_keywords or slug not in EmperorsChildrenRules.ENHANCEMENT_ELIGIBLE_SLUGS:
-					errors.append("Enhancement %s requires a non-Epic-Hero Emperor's Children Character model." % enhancement_id)
-				enh_detachment = EmperorsChildrenRules.DETACHMENT_ID
-			elif GenestealerCultsRules.ENHANCEMENTS.has(enhancement_id):
-				if faction != "Genestealer Cults":
-					errors.append("Enhancement %s is only available to Genestealer Cults." % enhancement_id)
-				elif "CHARACTER" not in upper_keywords or "EPIC HERO" in upper_keywords or slug not in GenestealerCultsRules.ENHANCEMENT_ELIGIBLE_SLUGS:
-					errors.append("Enhancement %s requires a non-Epic-Hero Genestealer Cults Character model." % enhancement_id)
-				enh_detachment = GenestealerCultsRules.DETACHMENT_ID
-			elif GreyKnightsRules.ENHANCEMENTS.has(enhancement_id):
-				if faction != "Grey Knights":
-					errors.append("Enhancement %s is only available to Grey Knights." % enhancement_id)
-				elif "CHARACTER" not in upper_keywords or "EPIC HERO" in upper_keywords or slug not in GreyKnightsRules.ENHANCEMENT_ELIGIBLE_SLUGS:
-					errors.append("Enhancement %s requires a non-Epic-Hero Grey Knights Character model." % enhancement_id)
-				enh_detachment = GreyKnightsRules.DETACHMENT_ID
-			elif AdeptusCustodesRules.ENHANCEMENTS.has(enhancement_id):
-				if faction != "Adeptus Custodes":
-					errors.append("Enhancement %s is only available to Adeptus Custodes." % enhancement_id)
-				elif "CHARACTER" not in upper_keywords or "EPIC HERO" in upper_keywords or slug not in AdeptusCustodesRules.ENHANCEMENT_ELIGIBLE_SLUGS:
-					errors.append("Enhancement %s requires a Shield-Captain in Allarus Terminator Armour model." % enhancement_id)
-				enh_detachment = AdeptusCustodesRules.DETACHMENT_ID
+			var enh_owner := FactionRegistry.enhancement_owner(enhancement_id)
+			if not enh_owner.is_empty():
+				if faction != enh_owner:
+					errors.append(FactionRegistry.enhancement_ownership_error(enh_owner, enhancement_id))
+				else:
+					var enhancement_rule: Dictionary = FactionRegistry.module_for(faction)
+					var ineligible := false
+					if bool(enhancement_rule.get("enhancement_requires_character", false)) and "CHARACTER" not in upper_keywords:
+						ineligible = true
+					if bool(enhancement_rule.get("enhancement_excludes_epic_hero", false)) and "EPIC HERO" in upper_keywords:
+						ineligible = true
+					var eligible_slugs: Array = enhancement_rule.get("enhancement_eligible_slugs", [])
+					if not eligible_slugs.is_empty() and slug not in eligible_slugs:
+						ineligible = true
+					if ineligible:
+						errors.append(FactionRegistry.enhancement_eligibility_error(faction, enhancement_id))
+					elif faction == "Leagues of Votann" and enhancement_id == "iron-ambassador" and slug not in ["kahl", "einhyr-champion"]:
+						errors.append("Enhancement iron-ambassador requires a Leagues of Votann model equipped with an Autoch-pattern combi-bolter.")
+				enh_detachment = FactionRegistry.enhancement_detachment(enh_owner, enhancement_id)
 			if not detachments.is_empty() and not enh_detachment.is_empty():
 				var allowed_ids: Array[String] = []
 				for det: Dictionary in detachments:
@@ -247,8 +198,8 @@ static func evaluate_draft(list: Variant, context: Dictionary = {}) -> Dictionar
 	if bool(list.get("allow_allies", false)):
 		return _result(false, ["Allies are not supported in current 11e army legality."], [], [], {})
 	var faction := str(list.get("faction", ""))
-	if faction not in ["Space Marines", "Necrons", "Orks", "Chaos Knights", "Imperial Knights", "Leagues of Votann", "Drukhari", "Emperor's Children", "Genestealer Cults", "Grey Knights", "Adeptus Custodes"]:
-		return _result(false, ["Army legality currently supports Space Marines, Necrons, Orks, Chaos Knights, Imperial Knights, Leagues of Votann, Drukhari, Emperor's Children, Genestealer Cults, Grey Knights, and Adeptus Custodes only."], [], [], {})
+	if not FactionRegistry.has_faction(faction):
+		return _result(false, ["Army legality currently supports %s only." % FactionRegistry.supported_factions_phrase()], [], [], {})
 	var entries: Array[Dictionary] = []
 	for item: Dictionary in list.get("entries", []):
 		if str(item.get("faction", "")) != faction:

@@ -52,9 +52,9 @@ For exact per-faction coverage and runtime boundaries, see [support-matrix.md](s
 - **Exit criteria:** Zero contradictory status numbers across top-level docs; living `roadmap.md` and `support-matrix.md` stay concise (<250 lines); every admitted faction has a CI-gated smoke check.
 
 ### M1 — Engine Modularization & Faction Platform
-- **Status:** In progress (network transport/handshake/session and `scripts/ui/*` extracted; 4 monoliths remain)
+- **Status:** In progress (network transport/handshake/session and `scripts/ui/*` extracted; `faction_registry.gd` now owns faction identity, detachment defaults and enhancement ownership for legality/detachments/prepared training; 4 monoliths remain)
 - **Scope:**
-  - **M1-A (`FactionModule` Registry):** Replace hardcoded multi-file faction dispatch (`saved_equipment_profiles.gd`, `unit_actions.gd`, `prepared_training.gd`, `detachment_catalog.gd`) with a single registered `FactionModule` contract before adding the remaining 12 factions.
+  - **M1-A (`FactionModule` Registry):** Replace hardcoded multi-file faction dispatch (`saved_equipment_profiles.gd`, `unit_actions.gd`, `prepared_training.gd`, `detachment_catalog.gd`) with a single registered `FactionModule` contract before adding the remaining 12 factions. **Landed slice:** `faction_registry.gd` registers all 11 admitted factions and now drives army-legality faction admission, enhancement ownership/eligibility, detachment defaults/tables and prepared-training detachment selection. Profile/equipment and unit-action dispatch still need migration.
   - **M1-B (Monolith Decomposition):** Split `scripts/main.gd` (11.5k LOC) into Board / HUD / MatchFlow / thin RPC shell; split faction-specific handlers out of `unit_actions.gd` (7.4k LOC) and `detachment_stratagems.gd` (3.5k LOC); modularize `army_builder_panel.gd` (4.3k LOC).
   - **M1-C (Static Data Separation):** Move large static datasheet/profile dictionaries out of hand-edited `.gd` files into schema-validated data definitions where policy permits.
 - **Exit criteria:** Adding a new faction requires registering one module without editing central switchboards; `main.gd` <3,500 LOC; `unit_actions.gd` <1,500 LOC; preload graph remains acyclic.
@@ -102,7 +102,7 @@ For exact per-faction coverage and runtime boundaries, see [support-matrix.md](s
 ## 5. Active Execution Queue (Next 4 Increments)
 
 1. **Finish M0:** Keep `README.md`, `support-matrix.md`, and `roadmap.md` synced; verify Tier-1 PR CI runs cleanly on Windows and Linux.
-2. **Start M1-A (`FactionModule` Registry):** Refactor the 11 admitted factions onto a unified module contract before adding faction #12 (`Imperial Agents`), so the remaining 12 books (especially Astra Militarum, Aeldari, CSM, and Tyranids) drop in without growing central monoliths.
+2. **Continue M1-A (`FactionModule` Registry):** The registry now registers all 11 admitted factions and drives legality, detachment defaults and prepared-training selection. Migrate remaining profile/equipment and unit-action dispatch before adding faction #12 (`Imperial Agents`), so the remaining 12 books (especially Astra Militarum, Aeldari, CSM, and Tyranids) drop in without growing central monoliths.
 3. **Run an Early M4/M5 Reality Check:** Complete one human 5-round playtest and one separate-machine LAN test using two admitted factions (e.g., Space Marines vs. Orks or Necrons) to catch real-world UX/sync friction before scaling to 23 factions.
 4. **Alternate Depth & Breadth:** Alternate one architecture/rules-depth increment (**M1/M2**: `main.gd` split, oval/hull geometry, Allies) with one faction batch (**M3**: 2–3 factions at a time) so structural debt stays bounded.
 
