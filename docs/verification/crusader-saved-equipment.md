@@ -13,7 +13,7 @@ The Army Workshop now saves Crusader Squad weapon choices for each stable model 
 - Runtime source digest: `2ccdd7fecb2d18b5e3be87712c0823ca301caf3afa970610cc9e185bb36a5d68`.
 - Relevant raw export file hashes: `Datasheets_options.csv` `642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853`; `Datasheets_unit_composition.csv` `f00a66fedc7b1df1a5a3907f763561db75789e3db82a0bd1f6a059fc2061e245`; `Datasheets_models_cost.csv` `2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e`; `Datasheets_wargear.csv` `565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d`.
 
-The local source lists four equipment-option rows and a fixed role sequence at both supported sizes. No network lookup was needed. The existing [Crusader datasheet audit](../marine-crusader-squad.md) records the separate official MFM comparison: the runtime keeps Wahapedia's 160/305-point values, while MFM v1.0 lists 150/290. The runtime totals are not certified for events using those MFM prices.
+The local source lists four equipment-option rows and a fixed role sequence at both supported sizes. No network lookup was needed. The existing [Crusader datasheet audit](../data/audits/space-marines/marine-crusader-squad.md) records the separate official MFM comparison: the runtime keeps Wahapedia's 160/305-point values, while MFM v1.0 lists 150/290. The runtime totals are not certified for events using those MFM prices.
 
 ## Saved choices and validation
 

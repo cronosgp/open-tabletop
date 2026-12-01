@@ -24,7 +24,7 @@ Current Space Marines 11th-edition datasheet from the pinned local Wahapedia ext
 
 The implementation is scoped to this local extraction and the listed bodyguard choices. It does not certify full Salamanders restrictions, faction legality or network integration.
 
-27 October current-catalog scope: the full profile, source identity, both weapon plans, Combat Doctrines, Warlord selection/CP timing, and both-player Marine roster materialization are checked in [the datasheet audit](marine-adrax-agatone.md), [machine audit](marine-adrax-agatone-audit.json) and `.tools/verification/20261027T121145243348Z/results.json`. The 19 October run and fixed-data comparison below are historical evidence; full Salamanders/army legality and network integration remain outside this scope.
+27 October current-catalog scope: the full profile, source identity, both weapon plans, Combat Doctrines, Warlord selection/CP timing, and both-player Marine roster materialization are checked in [the datasheet audit](data/audits/space-marines/marine-adrax-agatone.md), [machine audit](data/audits/space-marines/marine-adrax-agatone-audit.json) and `.tools/verification/20261027T121145243348Z/results.json`. The 19 October run and fixed-data comparison below are historical evidence; full Salamanders/army legality and network integration remain outside this scope.
 
 ---
 
@@ -41,7 +41,7 @@ The local ability inventory also lists Deep Strike, Lone Operative, Stealth, Com
 
 Master of Shadows selects one friendly Adeptus Astartes Infantry unit in the Command phase and lets it re-roll Charge rolls until the start of the next Command phase. Both dice are replaced together, and the final result is mandatory. Blackwing Mantle is usable once per phase per army; it permits a Heroic Intervention targeting Shaan's unit regardless of other uses that phase, reduces that use by 1 CP (to a minimum of 0), and does not consume or block Heroic Intervention uses on other units. The Charge phase can continue to offer other eligible Heroic Interventions after the special use resolves.
 
-The 27 October source-bounded scope passed **5/5 processes** at `.tools/verification/20261027T122224029113Z/results.json`. It checks the exact profile, both weapons through Equipment/AttackPlan, current Marine catalogs for both players, all seven listed abilities and both Blackwing/Master of Shadows command paths. See the [datasheet audit](marine-aethon-shaan.md) and [machine audit](marine-aethon-shaan-audit.json). The bounded source comparison has zero numeric or identity differences; Aethon passes its fixed-data checks.
+The 27 October source-bounded scope passed **5/5 processes** at `.tools/verification/20261027T122224029113Z/results.json`. It checks the exact profile, both weapons through Equipment/AttackPlan, current Marine catalogs for both players, all seven listed abilities and both Blackwing/Master of Shadows command paths. See the [datasheet audit](data/audits/space-marines/marine-aethon-shaan.md) and [machine audit](data/audits/space-marines/marine-aethon-shaan-audit.json). The bounded source comparison has zero numeric or identity differences; Aethon passes its fixed-data checks.
 
 This closes only Aethon's shared-book local datasheet scope. Raven Guard/Chapter rules, full army legality and network validation remain open; network checks are deferred to final integration.
 
@@ -72,7 +72,7 @@ Support compatibility now has one shared definition used by preparation and chec
 
 Deeds of Legend is included in the number of attacks the player must distribute. Default declarations and the planner use that modified count. Numeric melee rows do not add the same bonus again per target: a four-attack sword becomes five attacks total, including a split such as two plus three. The dedicated test checks a twenty-attack attached unit split across two enemy units, immutable source weapons, source death and changes in eligibility. Already prepared attack pools retain their declared characteristics during the existing attack resolution.
 
-The suite also covers both profiles’ checked admission and prices, OC propagation and morale precedence, own/enemy phase boundaries, tied control, later enemy capture, both banner sources, public Support declarations with actor checks, reversible equipment and historical-implementation isolation. The [audit](marine-ancients-audit.json) records 64 numeric runtime-versus-export comparisons and the local regression reports.
+The suite also covers both profiles’ checked admission and prices, OC propagation and morale precedence, own/enemy phase boundaries, tied control, later enemy capture, both banner sources, public Support declarations with actor checks, reversible equipment and historical-implementation isolation. The [audit](data/audits/space-marines/marine-ancients-audit.json) records 64 numeric runtime-versus-export comparisons and the local regression reports.
 
 ## UI brief and actual captures
 
@@ -107,7 +107,7 @@ The dedicated suite covers current-catalog admission for both players, profile/s
 
 The existing UI preserves the ability selector, X/Z placement fields and right-click placement. Earlier capture `.tools/apothecary-healing-after.png` uses a staged admitted-profile fixture with a fixed budget and one returned-model preview; it checks visible controls, not a completed match or every viewport.
 
-The [audit](marine-apothecary-audit.json) records local evidence. Game/network validation remains deferred to final integration by user instruction.
+The [audit](data/audits/space-marines/marine-apothecary-audit.json) records local evidence. Game/network validation remains deferred to final integration by user instruction.
 
 ---
 
@@ -120,14 +120,14 @@ The runtime profile is tied to Wahapedia 11e Space Marines book `000000139`, dat
 
 Every model starts with a Heavy Bolt Pistol and Chainsword. During setup, the Sergeant can replace the pistol with a Hand Flamer or Plasma Pistol, and can independently replace the Chainsword with a Power Fist, Power Weapon or Thunder Hammer. Choices use the public `SELECT_UNIT_CHOICE` path, retain the correct Sergeant-only boundary and can be restored. `Targeted Intercession` adds +1 Strength and +1 AP to the unit's melee attacks after it makes a charge move; it applies to replacement melee weapons without changing their printed profiles and does not modify ranged attacks.
 
-The [source-bounded datasheet audit](marine-assault-intercessor-squad.md) covers both compositions and prices, every weapon profile through Equipment and AttackPlan, the replacement/restore choices, command ownership and stale-option rejection, the post-charge Hammer interaction, the selectable Captain link, and current-catalog admission. The dedicated scope and 153-link relationship check passed 4/4 local processes. Network validation remains deferred; full faction/army legality is not certified.
+The [source-bounded datasheet audit](data/audits/space-marines/marine-assault-intercessor-squad.md) covers both compositions and prices, every weapon profile through Equipment and AttackPlan, the replacement/restore choices, command ownership and stale-option rejection, the post-charge Hammer interaction, the selectable Captain link, and current-catalog admission. The dedicated scope and 153-link relationship check passed 4/4 local processes. Network validation remains deferred; full faction/army legality is not certified.
 
 ---
 
 <a id="marine-ballistus-dreadnought"></a>
 ## Ballistus Dreadnought — 27 October 2026
 
-[Full source-bounded local scope](marine-ballistus-dreadnought.md) · [machine-readable audit](marine-ballistus-dreadnought-audit.json)
+[Full source-bounded local scope](data/audits/space-marines/marine-ballistus-dreadnought.md) · [machine-readable audit](data/audits/space-marines/marine-ballistus-dreadnought-audit.json)
 
 Source: Wahapedia 11th-edition shared Space Marines book `000000139`, datasheet `000000091`; checked against the pinned local export snapshot `20261021T130623Z`, specification revision `20260817b`. [Ballistus Dreadnought on Wahapedia](https://wahapedia.ru/wh40k11ed/factions/space-marines/Ballistus-Dreadnought).
 
@@ -169,9 +169,9 @@ The player must identify which unit responds, choose an effect or decline, and u
 
 Inspected real Godot captures at 1600x1000 use a staged Marine-versus-Marine training fixture: `.tools/bladeguard-before.png`, `.tools/bladeguard-after.png` and `.tools/bladeguard-defender.png`. The latter shows the defender’s response after the attacker chose its stance. The initial capture used a stale fixture priority annotation; the final fixture explicitly labels the remaining-fighters step. These captures verify the local controls and copy, not army legality, a completed match, network behavior or other viewport sizes. Checked admission is tested separately in the supported Marine-versus-Necron mission.
 
-28 October 2026 source-bounded scope closure: the current-catalog suite checks the verified `20261021T130623Z` export, both formations and cost tiers, 40 mm geometry, all characteristics and shared keywords, every fixed/optional pistol profile and the sword through `Equipment` plus the shared `AttackPlan` helper, Sergeant-only public setup choices, wrong-owner/stale rejection, and current catalogs for both players. The 153-relation suite verifies the eight common-book Leaders and six Supports. The clean run passed **4/4 processes** with `network: false` and no legacy starter at `.tools/verification/20261028T020001295731Z/results.json`. The Bladeguard ability regression passed **3/3** at `.tools/verification/20261028T015803358451Z/results.json`; its optional historical Necron training fixture means `legacy_starter_staged: true`. See the [source-bounded datasheet audit](marine-bladeguard-veteran-squad.md), [machine audit](marine-bladeguard-veteran-squad-audit.json) and [earlier combat audit](marine-bladeguard-audit.json). This closes only the shared-book local sheet scope; Chapter-context behavior, Strike Force admission, full army legality and network validation remain open.
+28 October 2026 source-bounded scope closure: the current-catalog suite checks the verified `20261021T130623Z` export, both formations and cost tiers, 40 mm geometry, all characteristics and shared keywords, every fixed/optional pistol profile and the sword through `Equipment` plus the shared `AttackPlan` helper, Sergeant-only public setup choices, wrong-owner/stale rejection, and current catalogs for both players. The 153-relation suite verifies the eight common-book Leaders and six Supports. The clean run passed **4/4 processes** with `network: false` and no legacy starter at `.tools/verification/20261028T020001295731Z/results.json`. The Bladeguard ability regression passed **3/3** at `.tools/verification/20261028T015803358451Z/results.json`; its optional historical Necron training fixture means `legacy_starter_staged: true`. See the [source-bounded datasheet audit](data/audits/space-marines/marine-bladeguard-veteran-squad.md), [machine audit](data/audits/space-marines/marine-bladeguard-veteran-squad-audit.json) and [earlier combat audit](data/audits/space-marines/marine-bladeguard-audit.json). This closes only the shared-book local sheet scope; Chapter-context behavior, Strike Force admission, full army legality and network validation remain open.
 
-The [audit](marine-bladeguard-audit.json) records numeric comparison and local regression results. Full faction, army and match certification remain incomplete. Network validation remains deferred to final integration by user instruction.
+The [audit](data/audits/space-marines/marine-bladeguard-audit.json) records numeric comparison and local regression results. Full faction, army and match certification remain incomplete. Network validation remains deferred to final integration by user instruction.
 
 ---
 
@@ -217,7 +217,7 @@ The local runtime implements Feel No Pain 5+, Deep Strike, Leader, Combat Doctri
 - **Cold and Calculating:** when his unit is selected to attack in the Shooting or Fight phase, choose Lethal Hits against MONSTER/VEHICLE targets or Sustained Hits 1 against other targets. If Tactical Doctrine is active for the unit, both target-conditional effects apply.
 - **Cerebrex Logic Engine:** during army preparation, optionally select one friendly Adeptus Astartes Infantry unit. The selected unit receives Scouts 6 for the pre-battle Scout workflow.
 
-The current [Wahapedia page](https://wahapedia.ru/wh40k11ed/factions/space-marines/Caanok-Var) and verified export snapshot `20261021T130623Z` were checked on 27 October 2026; the 85-profile fixed-data comparison reports no Caanok differences. The dedicated suite `tests/test_caanok_var.gd` checks the exact profile/cost/copy cap and fixed weapons through Equipment/AttackPlan, current-catalog materialization for both players, Deep Strike/FNP and all named abilities, both source-listed Leader targets plus a rejected target, Cerebrex's owner-checked preparation choice and Scouts 6 boundary, Cold and Calculating against real Vehicle/Infantry targets with Tactical Doctrine, and Warlord CP once per round. It passed 3/3 processes at `.tools/verification/20261027T224248107984Z/results.json` with no network or legacy starter staging. See [the local scope audit](marine-caanok-var.md) and [machine audit](marine-caanok-var-audit.json). This closes only Caanok's shared-book local scope; Iron Hands Chapter rules, network validation and full army legality are not certified.
+The current [Wahapedia page](https://wahapedia.ru/wh40k11ed/factions/space-marines/Caanok-Var) and verified export snapshot `20261021T130623Z` were checked on 27 October 2026; the 85-profile fixed-data comparison reports no Caanok differences. The dedicated suite `tests/test_caanok_var.gd` checks the exact profile/cost/copy cap and fixed weapons through Equipment/AttackPlan, current-catalog materialization for both players, Deep Strike/FNP and all named abilities, both source-listed Leader targets plus a rejected target, Cerebrex's owner-checked preparation choice and Scouts 6 boundary, Cold and Calculating against real Vehicle/Infantry targets with Tactical Doctrine, and Warlord CP once per round. It passed 3/3 processes at `.tools/verification/20261027T224248107984Z/results.json` with no network or legacy starter staging. See [the local scope audit](data/audits/space-marines/marine-caanok-var.md) and [machine audit](data/audits/space-marines/marine-caanok-var-audit.json). This closes only Caanok's shared-book local scope; Iron Hands Chapter rules, network validation and full army legality are not certified.
 
 ---
 
@@ -243,7 +243,7 @@ Current Space Marines 11th-edition profile from the pinned local Wahapedia extra
 
 The focused scope passed 4/4 processes, covering all four weapon packages through Equipment/AttackPlan, both-player current-catalog materialization, the three-copy limit, Outrider attachment, Warlord CP, owner-checked Strategic Acumen and the charged/uncharged Into the Fray boundary. The current fixed-data comparison reports no profile differences. Runtime placement uses a 90 x 52 mm bounding-circle proxy for the source oval; exact oval geometry remains outside this scope.
 
-Validation: `.tools/verification/20261028T010904565443Z/results.json`; [human scope audit](marine-captain-on-bike.md); [machine audit](marine-captain-on-bike-audit.json); fixed-data comparison: `.tools/marine-comparison-20261027-v12.json`.
+Validation: `.tools/verification/20261028T010904565443Z/results.json`; [human scope audit](data/audits/space-marines/marine-captain-on-bike.md); [machine audit](data/audits/space-marines/marine-captain-on-bike-audit.json); fixed-data comparison: `.tools/marine-comparison-20261027-v12.json`.
 
 ---
 
@@ -287,7 +287,7 @@ The shared-book Leader table contains six targets: Bladeguard Veteran Squad, Hel
 
 ## Local verification
 
-The 27 October source-bounded scope passed **5/5 processes** at `.tools/verification/20261027T122555251642Z/results.json`. It verifies the exact source profile and every weapon plan, both-player current Marine catalogs, Titus's six common-book Leader links, Feel No Pain 5+, Warlord CP, Press the Attack's Monster/Vehicle boundaries, Righteous Fury, Honour of Ultramar and Chainsword Anti thresholds. See the [datasheet audit](marine-captain-titus.md) and [machine audit](marine-captain-titus-audit.json). The Legends Leader target remains excluded; Ultramarines/army legality and network validation remain open.
+The 27 October source-bounded scope passed **5/5 processes** at `.tools/verification/20261027T122555251642Z/results.json`. It verifies the exact source profile and every weapon plan, both-player current Marine catalogs, Titus's six common-book Leader links, Feel No Pain 5+, Warlord CP, Press the Attack's Monster/Vehicle boundaries, Righteous Fury, Honour of Ultramar and Chainsword Anti thresholds. See the [datasheet audit](data/audits/space-marines/marine-captain-titus.md) and [machine audit](data/audits/space-marines/marine-captain-titus-audit.json). The Legends Leader target remains excluded; Ultramarines/army legality and network validation remain open.
 
 Focused offline verification passed 15/15 processes, including profile, ability, Fight-phase effects, anti-keyword resolution, attack windows, catalog publication, roster and saved-army regressions. Results: `.tools/verification/20261019T181223215266Z/results.json`. The local runtime export is `.tools/marine-runtime-v107.json`. Network checks were not run, and this does not certify full faction or army legality.
 
@@ -304,14 +304,14 @@ The public preparation selector represents the source choices and restoration: t
 
 The source lists Leader, Combat Doctrines, Transhuman Strategist, Strategic Acumen, Finest Hour and Relic Shield. The Captain can lead supported eligible units, can be selected as Warlord, and Strategic Acumen activates a locally available doctrine under the shared doctrine-selection limit. Transhuman Strategist grants its Warlord CP at the start of the battle round, once per round while the Warlord is alive. Finest Hour is once per battle and adds 3 attacks and Devastating Wounds to the Captain’s melee attacks for that Fight phase activation. Relic Shield is handled as a loadout and wound characteristic change.
 
-The source-bounded local scope passed on 28 October 2026. It checks all seven legal equipment packages through Equipment and AttackPlan, the Shield/Power Fist exclusion in both selection directions, Shield wound restoration, both-player current catalogs, all nine common-book Leader links, public Strategic Acumen timing, Finest Hour (+3 melee attacks and Devastating Wounds, once per battle), Transhuman Strategist CP and Warlord selection. The fixed-data comparison has no differences. See [the datasheet audit](marine-captain.md), [machine audit](marine-captain-audit.json) and `.tools/verification/20261028T005647625078Z/results.json`. This does not certify full faction or army legality; network validation remains deferred to final integration.
+The source-bounded local scope passed on 28 October 2026. It checks all seven legal equipment packages through Equipment and AttackPlan, the Shield/Power Fist exclusion in both selection directions, Shield wound restoration, both-player current catalogs, all nine common-book Leader links, public Strategic Acumen timing, Finest Hour (+3 melee attacks and Devastating Wounds, once per battle), Transhuman Strategist CP and Warlord selection. The fixed-data comparison has no differences. See [the datasheet audit](data/audits/space-marines/marine-captain.md), [machine audit](data/audits/space-marines/marine-captain-audit.json) and `.tools/verification/20261028T005647625078Z/results.json`. This does not certify full faction or army legality; network validation remains deferred to final integration.
 
 ---
 
 <a id="marine-cato-sicarius"></a>
 ## Cato Sicarius
 
-[Cato Sicarius audit](marine-cato-sicarius.md) · [machine audit](marine-cato-sicarius-audit.json)
+[Cato Sicarius audit](data/audits/space-marines/marine-cato-sicarius.md) · [machine audit](data/audits/space-marines/marine-cato-sicarius-audit.json)
 
 This profile uses the local Wahapedia 11th-edition export as its rules source. Cato Sicarius is shared-book datasheet `000004184` (`000000139`), a single 40 mm model for 115 points with M6, T5, Sv2+, 4+ invulnerable, 5W, Ld6+ and OC1. The Artisan Plasma Pistol and all three Talassarian Tempest Blade profiles are transcribed into the runtime profile.
 
@@ -349,7 +349,7 @@ Implemented from the local Wahapedia 11th-edition extraction. Source book `00000
 
 ## Validation
 
-The dedicated current-catalog suite checks its fixed profile, composition/cost, both common-book Leader links, attached-unit Deep Strike, complete Crozius attack planning and Exhortation above, at and below half-strength. Focused offline verification passed **5/5 processes** at `.tools/verification/20261027T103130253761Z/results.json`; see [the source-bounded scope record](marine-chaplain-with-jump-pack.md) and [audit](marine-chaplain-with-jump-pack-audit.json). Chapter-specific links, network validation and full faction/army legality remain outside this scope.
+The dedicated current-catalog suite checks its fixed profile, composition/cost, both common-book Leader links, attached-unit Deep Strike, complete Crozius attack planning and Exhortation above, at and below half-strength. Focused offline verification passed **5/5 processes** at `.tools/verification/20261027T103130253761Z/results.json`; see [the source-bounded scope record](data/audits/space-marines/marine-chaplain-with-jump-pack.md) and [audit](data/audits/space-marines/marine-chaplain-with-jump-pack-audit.json). Chapter-specific links, network validation and full faction/army legality remain outside this scope.
 
 ---
 
@@ -372,7 +372,7 @@ The local row is M12, T6, Sv3+, 4+ invulnerable save, W5, Ld5+ and OC2. Its base
 
 ## Validation boundary
 
-The focused current-catalog scope passed as part of the **5/5-process** offline run at `.tools/verification/20261027T103130253761Z/results.json`; see [the source-bounded scope record](marine-chaplain-on-bike.md) and [audit](marine-chaplain-on-bike-audit.json). The oval base remains a documented bounding-circle proxy. Network validation is deferred to final integration; full faction support and army legality are not certified.
+The focused current-catalog scope passed as part of the **5/5-process** offline run at `.tools/verification/20261027T103130253761Z/results.json`; see [the source-bounded scope record](data/audits/space-marines/marine-chaplain-on-bike.md) and [audit](data/audits/space-marines/marine-chaplain-on-bike-audit.json). The oval base remains a documented bounding-circle proxy. Network validation is deferred to final integration; full faction support and army legality are not certified.
 
 ---
 
@@ -401,16 +401,16 @@ The existing start-of-phase window offers the ability and an explicit decline. O
 
 The existing ability selector identifies the Chaplain and target, with a full-label tooltip and contextual help explaining range, round limit and zero CP. The inspected real Godot capture `.tools/chaplain-spiritual-leader.png` uses admitted profiles in a staged start-of-Movement fixture at 1600x1000. It is not a completed match or proof of other viewport sizes. The earlier start-window controls remain documented in [the marksmen increment](space-marines-profile-records.md#marine-eliminators).
 
-The [audit](marine-chaplain-audit.json) records the runtime-versus-export numeric comparison and the final local regression. Network validation remains deferred to final integration. Full army, faction, match and imported-mesh visibility certification remain false.
+The [audit](data/audits/space-marines/marine-chaplain-audit.json) records the runtime-versus-export numeric comparison and the final local regression. Network validation remains deferred to final integration. Full army, faction, match and imported-mesh visibility certification remain false.
 
-The 27 October current-catalog scope suite and the full 153-link relation suite passed 4/4 offline processes at `.tools/verification/20261027T100107251997Z/results.json`. The detailed audit now covers the fixed no-option profile, both weapon plans, all six common-book Leaders, Litany of Hate, Spiritual Leader timing/range/source limits and current-catalog admission. See [marine-chaplain.md](marine-chaplain.md). This is local sheet-scope evidence; whole-army legality and network validation remain open.
+The 27 October current-catalog scope suite and the full 153-link relation suite passed 4/4 offline processes at `.tools/verification/20261027T100107251997Z/results.json`. The detailed audit now covers the fixed no-option profile, both weapon plans, all six common-book Leaders, Litany of Hate, Spiritual Leader timing/range/source limits and current-catalog admission. See [marine-chaplain.md](data/audits/space-marines/marine-chaplain.md). This is local sheet-scope evidence; whole-army legality and network validation remain open.
 
 ---
 
 <a id="marine-chief-librarian-tigurius"></a>
 ## Chief Librarian Tigurius — source-bounded scope closed
 
-[Datasheet audit](marine-chief-librarian-tigurius.md) · [machine audit](marine-chief-librarian-tigurius-audit.json)
+[Datasheet audit](data/audits/space-marines/marine-chief-librarian-tigurius.md) · [machine audit](data/audits/space-marines/marine-chief-librarian-tigurius-audit.json)
 
 Wahapedia's local e11 export is the single rules source for this profile. Tigurius is shared-book datasheet `000001611` (`000000139`), one 40 mm model for 115 points, with M6, T5, Sv3+, 4+ invulnerable, 5W, Ld6+ and OC1. The fixed loadout is Bolt Pistol, Storm of the Emperor's Wrath and Rod of Tigurius. The weapon characteristics and traits are transcribed into [the runtime profile](../scripts/edition_11/current_reference_marine_profiles.gd).
 
@@ -434,7 +434,7 @@ The source lists Vanguard Veteran Squad as a Leader target, but that distinct no
 <a id="marine-combi-lieutenant"></a>
 ## Lieutenant with Combi-weapon — source-bounded scope closed
 
-[Lieutenant with Combi-weapon audit](marine-combi-lieutenant.md) · [machine audit](marine-combi-lieutenant-audit.json)
+[Lieutenant with Combi-weapon audit](data/audits/space-marines/marine-combi-lieutenant.md) · [machine audit](data/audits/space-marines/marine-combi-lieutenant-audit.json)
 
 The pinned Wahapedia 11th-edition export snapshot `20261021T130623Z` records shared-book datasheet `000000076`: one 85-point model on a 40 mm base, M8, T4, Sv3+, W4, Ld6+, OC1. The fixed loadout is a Combi-weapon with Bolter and Flamer modes plus Paired Combat Blades. Core abilities are Feel No Pain 5+, Infiltrators, Lone Operative and Stealth; the Army Rule is Combat Doctrines. Its datasheet abilities are Priority Target Identified and Evade and Survive. It has no equipment-option rows or Leader targets.
 
@@ -447,7 +447,7 @@ The existing grounded terrain and movement proxies remain the local boundaries. 
 <a id="marine-company-heroes"></a>
 ## Brutalis Dreadnought — current e11 implementation
 
-[Dedicated source-bounded scope audit](marine-brutalis-dreadnought.md)
+[Dedicated source-bounded scope audit](data/audits/space-marines/marine-brutalis-dreadnought.md)
 
 Implemented from the pinned local Wahapedia Space Marines App export (`000000139`), datasheet `000000136`. One model costs 160 points for each of the first two copies and 180 for the third-plus tier; the source profile has M10, T10, Sv2+, W12, Ld6+, OC4, a 90 mm base and Damaged 4. Its default Bolt Rifles, Twin Heavy Bolter, Twin Icarus Ironhail Heavy Stubber and Brutalis Fists materialize from the source profile. Options replace Bolt Rifles and Brutalis Fists with Brutalis Talons, or Twin Heavy Bolter with Twin Multi-melta.
 
@@ -458,7 +458,7 @@ Brutalis Charge grants an additional free Tank Shock use after the Brutalis comp
 <a id="marine-company-heroes"></a>
 ## Company Heroes — current e11 implementation
 
-[Dedicated source-bounded scope audit](marine-company-heroes.md)
+[Dedicated source-bounded scope audit](data/audits/space-marines/marine-company-heroes.md)
 
 Implemented 19 October 2026 from the pinned local Wahapedia Space Marines App export (`000000139`), datasheet `000002772`, revision `2026-10-16T21:03:46+03:00`. The sheet uses a fixed four-model composition: Ancient, Company Champion, Company Veteran with Bolt Rifle, and Company Veteran with Heavy Bolter. Each has M6, T5, Sv3+, W4, Ld6+, OC2 and a 40 mm base. The first two units cost 125 points each; a third or later unit costs 145.
 
@@ -469,7 +469,7 @@ Both current datasheet abilities are enabled:
 - **Raise the Banner:** at the end of the controlling player's Movement phase, secure an objective controlled by this unit.
 - **Command Squad:** attacks against this unit subtract 1 from Wound rolls. There is no weapon-Strength eligibility condition in the source, and the shared roll-modifier cap still applies.
 
-The 27 October dedicated scope run passed **4/4 processes** at `.tools/verification/20261027T060134565606Z/results.json` (`network: false`, `legacy_starter_staged: false`, no cleanup diagnostics). It checks each role-specific loadout and source weapon through AttackPlan, the Character keyword on the Ancient, Command Squad in an actual incoming attack plan, Raise the Banner control/timing, the Captain attachment predicate and the shared source Leader-link suite. That suite exposed the missing per-model Ancient `CHARACTER` keyword, now corrected. See [marine-company-heroes.md](marine-company-heroes.md) for source hashes, exact scope and limits. The fixed-data comparison `.tools/wahapedia-fixed-data-review-v63.json` remains bounded source-data evidence; the local suite closes the listed behavior for this datasheet only. Full army legality is not certified. Network validation remains deferred to final integration.
+The 27 October dedicated scope run passed **4/4 processes** at `.tools/verification/20261027T060134565606Z/results.json` (`network: false`, `legacy_starter_staged: false`, no cleanup diagnostics). It checks each role-specific loadout and source weapon through AttackPlan, the Character keyword on the Ancient, Command Squad in an actual incoming attack plan, Raise the Banner control/timing, the Captain attachment predicate and the shared source Leader-link suite. That suite exposed the missing per-model Ancient `CHARACTER` keyword, now corrected. See [marine-company-heroes.md](data/audits/space-marines/marine-company-heroes.md) for source hashes, exact scope and limits. The fixed-data comparison `.tools/wahapedia-fixed-data-review-v63.json` remains bounded source-data evidence; the local suite closes the listed behavior for this datasheet only. Full army legality is not certified. Network validation remains deferred to final integration.
 
 ---
 
@@ -482,7 +482,7 @@ Darnath Lysander is admitted from the local Wahapedia 11th-edition export for th
 
 The runtime implements the source-listed Deep Strike and Leader abilities; the two Leader targets are Terminator Squad and Terminator Assault Squad. Rampart can be activated once per battle per army in the start-of-phase decision window and gives Lysander a 2+ invulnerable save until that phase ends. Icon of Obstinacy subtracts 1 from hit rolls for attacks targeting his unit.
 
-`tests/test_darnath_lysander.gd` checks the exact profile, keywords, one-copy cap, fixed Fist of Dorn through Equipment/AttackPlan, both current-catalog sides, the two legal Leader targets and an ineligible target, all source-listed abilities, Warlord/Transhuman Strategist, Rampart at a non-Shooting phase start and phase expiry, and Icon of Obstinacy in ranged and melee attack contexts. The 27 October current-source closure is recorded in [the datasheet audit](marine-darnath-lysander.md) and [machine audit](marine-darnath-lysander-audit.json), with a passing offline report at `.tools/verification/20261027T223627402745Z/results.json`. Network validation remains deferred to final integration; full Chapter and army legality remain uncertified.
+`tests/test_darnath_lysander.gd` checks the exact profile, keywords, one-copy cap, fixed Fist of Dorn through Equipment/AttackPlan, both current-catalog sides, the two legal Leader targets and an ineligible target, all source-listed abilities, Warlord/Transhuman Strategist, Rampart at a non-Shooting phase start and phase expiry, and Icon of Obstinacy in ranged and melee attack contexts. The 27 October current-source closure is recorded in [the datasheet audit](data/audits/space-marines/marine-darnath-lysander.md) and [machine audit](data/audits/space-marines/marine-darnath-lysander-audit.json), with a passing offline report at `.tools/verification/20261027T223627402745Z/results.json`. Network validation remains deferred to final integration; full Chapter and army legality remain uncertified.
 
 ---
 
@@ -491,13 +491,13 @@ The runtime implements the source-listed Deep Strike and Leader abilities; the t
 
 `marine-desolation-squad.md`
 
-Current shared-book profile is tied to Wahapedia 11e book `000000139`, datasheet `000002270`, and export revision `2026-10-16T21:03:46+03:00`. The [Wahapedia datasheet](https://wahapedia.ru/wh40k11ed/factions/space-marines/Desolation-Squad) and verified local Data Export snapshot `20261021T130623Z` are the rules authority; the snapshot identity and hashes are recorded in [the machine audit](marine-desolation-squad-audit.json).
+Current shared-book profile is tied to Wahapedia 11e book `000000139`, datasheet `000002270`, and export revision `2026-10-16T21:03:46+03:00`. The [Wahapedia datasheet](https://wahapedia.ru/wh40k11ed/factions/space-marines/Desolation-Squad) and verified local Data Export snapshot `20261021T130623Z` are the rules authority; the snapshot identity and hashes are recorded in [the machine audit](data/audits/space-marines/marine-desolation-squad-audit.json).
 
 The unit has one Sergeant and four Desolation Marines at 140 points for each of the first two copies; the source retains 150 points for each third-plus copy. Every model has Bolt Pistol, Castellan Launcher, Ceramite Fists and Superfrag Rocket Launcher by default. Every model can replace Superfrag with Superkrak, while only the Sergeant can replace either rocket with a Vengor Launcher for 5 points. The profile records M6, T5, Sv3+, W2, Ld6+, OC1 and 32 mm bases. Incursion admission is capped at two copies; Strike Force admission is not implemented.
 
 Targeter Optics grants Ignores Cover to ranged attacks against visible targets. The Vengor's Indirect Fire path checks hidden-target selection, cover, hit re-roll restrictions and the hit-failure band, as well as the post-shot action restriction. The current suite uses the local Core Rules implementation and tests visible and hidden targets. All ranged and melee profiles are checked through Equipment and AttackPlan.
 
-The 28 October focused offline scope passed 4/4 processes. It checks both player catalogs, model roles and bases, all source options and reversals, the two-copy Incursion cap, source weapon paths, Targeter Optics, Vengor Indirect Shooting and all 153 common-book Leader/Support relations. See [the sheet audit](marine-desolation-squad.md) and [the machine audit](marine-desolation-squad-audit.json). Network validation remains deferred to final integration; full faction/army legality, complete matches and human playtesting are not certified.
+The 28 October focused offline scope passed 4/4 processes. It checks both player catalogs, model roles and bases, all source options and reversals, the two-copy Incursion cap, source weapon paths, Targeter Optics, Vengor Indirect Shooting and all 153 common-book Leader/Support relations. See [the sheet audit](data/audits/space-marines/marine-desolation-squad.md) and [the machine audit](data/audits/space-marines/marine-desolation-squad-audit.json). Network validation remains deferred to final integration; full faction/army legality, complete matches and human playtesting are not certified.
 
 ---
 
@@ -506,7 +506,7 @@ The 28 October focused offline scope passed 4/4 processes. It checks both player
 
 `marine-eliminator-squad.md`
 
-Reviewed 28 October 2026 against [Wahapedia Eliminator Squad](https://wahapedia.ru/wh40k11ed/factions/space-marines/Eliminator-Squad) and the verified local Data Export snapshot `20261021T130623Z`: datasheet `000001668`, shared book `000000139`, Space Marines App 2.8.1 / October 2026. The snapshot identity and SHA-256 records are in the [machine audit](marine-eliminator-squad-audit.json). Chapter and Boarding Actions variants remain outside this admission.
+Reviewed 28 October 2026 against [Wahapedia Eliminator Squad](https://wahapedia.ru/wh40k11ed/factions/space-marines/Eliminator-Squad) and the verified local Data Export snapshot `20261021T130623Z`: datasheet `000001668`, shared book `000000139`, Space Marines App 2.8.1 / October 2026. The snapshot identity and SHA-256 records are in the [machine audit](data/audits/space-marines/marine-eliminator-squad-audit.json). Chapter and Boarding Actions variants remain outside this admission.
 
 The builder admits one Sergeant and two ordinary Eliminators for 85 points, with 40 mm bases and M8/T4/Sv3+/W2/Ld6+/OC1. Each starts with a Bolt Sniper Rifle, Bolt Pistol and Ceramite Fists. The Sergeant independently chooses a Bolt Sniper Rifle, Las Fusil or Instigator Bolt Carbine; each ordinary model can independently exchange its rifle for a Las Fusil. Every choice can be reversed during preparation. Incursion permits two copies of this datasheet. The source-listed Leaders are Captain in Phobos Armour and Librarian in Phobos Armour; Lieutenant in Phobos Armour is the listed Support.
 
@@ -520,7 +520,7 @@ Special-issue Optics and Ammunition is optional in own Shooting. Choosing it sel
 
 Smokescreen is now available at the start of opponent Shooting through the existing decision window. It costs 1 CP with normal discounts, Battle-shock and phase/use restrictions. It grants phase-long cover to the selected SMOKE unit and units not fully visible because of an intervening living model in that unit, measured separately for each attacker in the existing ground-level cylindrical proxy. Dead/off-board models do not shield others, and Ignores Cover defeats the benefit. This does not certify imported miniature mesh visibility or unsupported upper-floor geometry.
 
-The shared-book local scope is closed by `tests/test_eliminators.gd` and the 153-link relation suite. The focused clean run passed 4/4 offline processes with no legacy starter staged; see the [source-bounded sheet audit](marine-eliminator-squad.md), [machine audit](marine-eliminator-squad-audit.json) and report `.tools/verification/20261028T023439939543Z/results.json`.
+The shared-book local scope is closed by `tests/test_eliminators.gd` and the 153-link relation suite. The focused clean run passed 4/4 offline processes with no legacy starter staged; see the [source-bounded sheet audit](data/audits/space-marines/marine-eliminator-squad.md), [machine audit](data/audits/space-marines/marine-eliminator-squad-audit.json) and report `.tools/verification/20261028T023439939543Z/results.json`.
 
 ## Controls and evidence
 
@@ -528,7 +528,7 @@ The existing Unit abilities selector remains the primary control; no new screen 
 
 Real Godot review captures are ignored artifacts under `.tools/`: `eliminators-optics-before.png` is the earlier synthetic controls baseline; `marksmen-optics.png`, `marksmen-sternguard.png` and `marksmen-smoke.png` use admitted profiles in staged match states; `eliminator-loadouts-after.png` shows the staged preparation list with the Sergeant and both trooper options at 1600x1000. The focused controls capture uses a different scroll position from the early baseline, so these are interaction evidence, not an identical-framing visual comparison. Other viewport sizes have not been visually checked in this increment.
 
-See the [Eliminator machine audit](marine-eliminator-squad-audit.json) for the closed shared-book sheet scope and [the Marksmen audit](marine-marksmen-audit.json) for earlier shared controls/visibility evidence. Older visibility/deployment reports remain in their original `.tools/verification/` directories. Full army/faction and match certification remain false; network validation is deferred to final integration by user instruction.
+See the [Eliminator machine audit](data/audits/space-marines/marine-eliminator-squad-audit.json) for the closed shared-book sheet scope and [the Marksmen audit](data/audits/space-marines/marine-marksmen-audit.json) for earlier shared controls/visibility evidence. Older visibility/deployment reports remain in their original `.tools/verification/` directories. Full army/faction and match certification remain false; network validation is deferred to final integration by user instruction.
 
 ---
 
@@ -548,7 +548,7 @@ The two sheets stay separate for repetition limits, prices and abilities. A Heav
 
 Melta uses the distance frozen when the target is selected. Hunter profiles can target only a unit that currently has Monster or Vehicle. The Multi-melta choice is available during army preparation, counts only Eradicator models, and can be reversed before preparations finish. Fixed pistol damage opens no re-roll. Keeping a roll spends no CP. A re-rolled Damage die cannot be re-rolled again by Command Re-roll.
 
-The Melta Rifle sheet closed its source-bounded local scope on 28 October. Focused offline verification passed 6/6 processes at `.tools/verification/20261028T044209175152Z/results.json`, covering the exact source profile, all weapon profiles, half-range Melta, Hunter gates, the public Total Obliteration reroll, reversible preparation choices, copy limits and current catalogs. The actual 1600×1000 preparation capture is `.tools/eradicator-melta-rifles-after.png`. See the [datasheet audit](marine-eradicator-melta-rifles.md) and [machine audit](marine-eradicator-melta-rifles-audit.json). Network checks are deferred; whole-army legality remains uncertified.
+The Melta Rifle sheet closed its source-bounded local scope on 28 October. Focused offline verification passed 6/6 processes at `.tools/verification/20261028T044209175152Z/results.json`, covering the exact source profile, all weapon profiles, half-range Melta, Hunter gates, the public Total Obliteration reroll, reversible preparation choices, copy limits and current catalogs. The actual 1600×1000 preparation capture is `.tools/eradicator-melta-rifles-after.png`. See the [datasheet audit](data/audits/space-marines/marine-eradicator-melta-rifles.md) and [machine audit](data/audits/space-marines/marine-eradicator-melta-rifles-audit.json). Network checks are deferred; whole-army legality remains uncertified.
 
 Network validation remains deferred. Full army and faction certification remain false.
 
@@ -572,7 +572,7 @@ New profiles resolve directly from project-owned current data and require curren
 
 Driven from Cover requires an actual hit, not a wound or casualty. A mandatory owner choice separates split-fire targets; the mark does not affect enemies, melee, another target, later phases or later turns. A resolved mark lasts through its phase if the source is subsequently lost. Hazard modifiers are captured per weapon at declaration, rather than applied to the whole unit's hazards; unrelated weapons and Desperate Escape receive no bonus. Pyreblaster has no printed BS; the engine's unused numeric skill placeholder is bypassed by Torrent.
 
-`tests/test_marine_fire_support.gd` covers actual shots, real terrain cover, split targets, effect expiry, source loss, serialization, plasma Hazard thresholds and rerolls, admission/prices/base sizes, mixed 5/10 configurations, combined repetition limits, permitted attachments, discovery overrides and Sergeant-only equipment. `tests/test_army_builder.gd` exercises the actual list controls and repricing. Validation evidence is in [the audit](marine-fire-support-audit.json). Network checks are deferred by user request; this increment does not certify remote play or complete faction/army legality.
+`tests/test_marine_fire_support.gd` covers actual shots, real terrain cover, split targets, effect expiry, source loss, serialization, plasma Hazard thresholds and rerolls, admission/prices/base sizes, mixed 5/10 configurations, combined repetition limits, permitted attachments, discovery overrides and Sergeant-only equipment. `tests/test_army_builder.gd` exercises the actual list controls and repricing. Validation evidence is in [the audit](data/audits/space-marines/marine-fire-support-audit.json). Network checks are deferred by user request; this increment does not certify remote play or complete faction/army legality.
 
 Preparation UI brief: reuse the existing Play → Mission and unit choices selector. Only the Sergeant gets a free sidearm replacement before army preparations finish; the inverse choice restores the Bolt Pistol. Preserve existing layout, colors, keyboard controls and confirmation button. The label names the model and destination weapon. Actual staged Godot captures at 1600×1000 were inspected: `.tools/marine-support-setup-before.png` and `marine-support-setup-after.png`. The final label fits; these are fixture captures, not a completed mission or a small-window usability claim.
 
@@ -597,14 +597,14 @@ Source: local Wahapedia 11th-edition export, Space Marines book `000000139`, dat
 
 Focused offline validation passed **9/9 processes** in `.tools/verification/20261019T044616562986Z/results.json`: import, Python checks, startup, `test_combat_scenario`, `test_core_reactions`, `test_current_unit_abilities`, `test_firestrike_servo_turrets`, `test_implemented_catalog`, and `test_reiver_squad`.
 
-The earlier bounded fixed-data comparison `.tools/wahapedia-fixed-data-review-v20.json` covers **20 profiles / 65 weapon profiles** and remains historical source-data evidence. Its 19/20 consistency result still records the Ancient in Terminator Armour shared-versus-Chapter `DEATHWING` issue. Firestrike's dedicated source-bounded local sheet scope subsequently passed **4/4 processes** on 27 October at `.tools/verification/20261027T055306196988Z/results.json`, including its current-catalog suite and the shared Core reaction regression. That work corrected Sentinel Protocols so a Firestrike extra Overwatch neither requires the ordinary use to remain available nor consumes another unit's ordinary use. See [marine-firestrike-servo-turrets.md](marine-firestrike-servo-turrets.md) for the pinned export hashes and scope limits. Network validation remains deferred to final integration; full faction and army legality are not certified.
+The earlier bounded fixed-data comparison `.tools/wahapedia-fixed-data-review-v20.json` covers **20 profiles / 65 weapon profiles** and remains historical source-data evidence. Its 19/20 consistency result still records the Ancient in Terminator Armour shared-versus-Chapter `DEATHWING` issue. Firestrike's dedicated source-bounded local sheet scope subsequently passed **4/4 processes** on 27 October at `.tools/verification/20261027T055306196988Z/results.json`, including its current-catalog suite and the shared Core reaction regression. That work corrected Sentinel Protocols so a Firestrike extra Overwatch neither requires the ordinary use to remain available nor consumes another unit's ordinary use. See [marine-firestrike-servo-turrets.md](data/audits/space-marines/marine-firestrike-servo-turrets.md) for the pinned export hashes and scope limits. Network validation remains deferred to final integration; full faction and army legality are not certified.
 
 ---
 
 <a id="marine-gladiator-lancer"></a>
 ## Gladiator Lancer — current e11 implementation
 
-[marine-gladiator-lancer.md](marine-gladiator-lancer.md)
+[marine-gladiator-lancer.md](data/audits/space-marines/marine-gladiator-lancer.md)
 
 Implemented from the verified local Wahapedia 11e snapshot `20261021T130623Z`, shared book `000000139`, datasheet `000002705`. The one-model profile uses a 100 mm circular base, M10, T10, Sv3+, W12, Ld6+ and OC3. Costs are 160 points for each of the first two copies and 180 for the third-plus tier; the current construction path admits up to three copies.
 
@@ -615,7 +615,7 @@ The fixed loadout is one Defensive Array, one Laser Destroyer and Armoured Hull.
 <a id="marine-gladiator-reaper"></a>
 ## Gladiator Reaper — current e11 implementation
 
-[marine-gladiator-reaper.md](marine-gladiator-reaper.md)
+[marine-gladiator-reaper.md](data/audits/space-marines/marine-gladiator-reaper.md)
 
 Implemented 19 October 2026 from the pinned local Wahapedia Space Marines App export (`000000139`), datasheet `000001667`, revision `2026-10-16T21:03:46+03:00`. The Gladiator Reaper is one 100 mm-base model with M10, T10, Sv3+, W12, Ld6+ and OC3. It costs 165 points for each of the first two copies and 185 for the third-plus price tier.
 
@@ -623,14 +623,14 @@ The model's fixed loadout is Armoured Hull, Defensive Array and Twin Heavy Onsla
 
 **Reaping Tally** improves the AP of the unit's ranged attacks by 1 when targeting a unit without the MONSTER or VEHICLE keyword. It does not modify melee attacks. The shared **Damaged 4** effect applies -1 to Hit while the model has 1–4 wounds remaining. **Deadly Demise D3** uses the shared destruction sequence: after destruction roll a D6; on 6, each unit within 6 inches suffers a separately rolled D3 mortal-wound packet.
 
-The 27 October source-bounded suite compares every weapon field through Equipment and AttackPlan, tests current-catalog construction on both players, copy pricing and the three-copy cap, Reaping Tally in an actual prepared attack and its MONSTER/VEHICLE/melee exclusions, conditional cannon traits and the Damaged 4 threshold. The shared focused run passed 7/7 processes at `.tools/verification/20261027T104505989012Z/results.json`; see [the Reaper scope audit](marine-gladiator-reaper.md). Full faction and army legality, network validation and complete-match certification remain open.
+The 27 October source-bounded suite compares every weapon field through Equipment and AttackPlan, tests current-catalog construction on both players, copy pricing and the three-copy cap, Reaping Tally in an actual prepared attack and its MONSTER/VEHICLE/melee exclusions, conditional cannon traits and the Damaged 4 threshold. The shared focused run passed 7/7 processes at `.tools/verification/20261027T104505989012Z/results.json`; see [the Reaper scope audit](data/audits/space-marines/marine-gladiator-reaper.md). Full faction and army legality, network validation and complete-match certification remain open.
 
 ---
 
 <a id="marine-gladiator-valiant"></a>
 ## Gladiator Valiant — current e11 implementation
 
-[marine-gladiator-valiant.md](marine-gladiator-valiant.md)
+[marine-gladiator-valiant.md](data/audits/space-marines/marine-gladiator-valiant.md)
 
 Implemented from the verified local Wahapedia 11e snapshot 20261021T130623Z, shared book 000000139, datasheet 000001825. The one-model profile uses a 100 mm circular base, M10, T10, Sv3+, W12, Ld6+ and OC3. Costs are 165 points for each of the first two copies and 185 for the third-plus tier; current construction admits up to three copies.
 
@@ -655,7 +655,7 @@ Default equipment is the heavy bolt rifle and power weapon. Each alternative rep
 
 The 75-point Terminator Ancient has a 40mm base, M5/T6/Sv2/W5/Ld6/OC2, 4+ invulnerable protection and fixed Storm Bolter/Master-crafted Power Weapon. It uses Support, Deep Strike and the existing Raise the Banner mechanism; its common-book Support targets are Terminator Assault Squad and Terminator Squad. Support construction matching includes these links while preserving a separate Leader slot. It does not receive the ordinary Ancient's OC bonus or Bladeguard Ancient's melee attack bonus.
 
-Never Shall the Standard Fall contributes -1 to wound when final attacking Strength exceeds the defending unit's Toughness and any living model in the Ancient's unit is in objective range. Control is not required. The effective weapon Strength and bodyguard Toughness feed declaration context before existing wound-modifier limits. Prepared batches keep their context for that attacking unit's resolution; later declarations recompute source/position eligibility. The 27 October source-bounded suite also checks exact source identity, characteristics, unconditional keywords and current-catalog admission/materialization for both players. Conditional `DEATHWING` remains excluded from shared runtime. See [the current sheet audit](marine-ancient-in-terminator-armour.md), [machine audit](marine-ancient-in-terminator-armour-audit.json) and `.tools/verification/20261027T115826825089Z/results.json`.
+Never Shall the Standard Fall contributes -1 to wound when final attacking Strength exceeds the defending unit's Toughness and any living model in the Ancient's unit is in objective range. Control is not required. The effective weapon Strength and bodyguard Toughness feed declaration context before existing wound-modifier limits. Prepared batches keep their context for that attacking unit's resolution; later declarations recompute source/position eligibility. The 27 October source-bounded suite also checks exact source identity, characteristics, unconditional keywords and current-catalog admission/materialization for both players. Conditional `DEATHWING` remains excluded from shared runtime. See [the current sheet audit](data/audits/space-marines/marine-ancient-in-terminator-armour.md), [machine audit](data/audits/space-marines/marine-ancient-in-terminator-armour-audit.json) and `.tools/verification/20261027T115826825089Z/results.json`.
 
 ## Written tests and final-run queue
 
@@ -691,7 +691,7 @@ Support preparation, formation sealing and Warlord selection now handle Biologis
 
 Prices come from the selected Wahapedia snapshot. Construction metadata now records a `points_source` per entry and distinguishes these additions from the original MFM reference prices. The list builder uses current curated composition and cost through the confirmed discovery-ID aliases, preserving the raw discovery catalog.
 
-Validation: `tests/test_aggressors.gd` covers Aggressor admission, sizes, prices, base geometry, 9-inch boundaries, living range sources, both weapon packages, engagement restrictions, attack generation and wound rerolls. `tests/test_biologis.gd` checks current-catalog Biologis admission, fixed profile and weapons, all four shared-book Support links, Vivispectral target/source lifetime and AttackPlan integration; its 6/6-process report is `.tools/verification/20261027T093653231740Z/results.json`. The standalone Aggressor scope now checks every ranged and melee profile against AttackPlan; see the [Aggressor Squad sheet audit](marine-aggressor-squad.md) for the verified snapshot hashes and the dedicated 3/3 offline artifact. [Combined Gravis audit evidence](marine-gravis-audit.json) records the earlier shared suites and source hashes. Network validation remains deferred by user request; full army and faction certification remain false.
+Validation: `tests/test_aggressors.gd` covers Aggressor admission, sizes, prices, base geometry, 9-inch boundaries, living range sources, both weapon packages, engagement restrictions, attack generation and wound rerolls. `tests/test_biologis.gd` checks current-catalog Biologis admission, fixed profile and weapons, all four shared-book Support links, Vivispectral target/source lifetime and AttackPlan integration; its 6/6-process report is `.tools/verification/20261027T093653231740Z/results.json`. The standalone Aggressor scope now checks every ranged and melee profile against AttackPlan; see the [Aggressor Squad sheet audit](data/audits/space-marines/marine-aggressor-squad.md) for the verified snapshot hashes and the dedicated 3/3 offline artifact. [Combined Gravis audit evidence](data/audits/space-marines/marine-gravis-audit.json) records the earlier shared suites and source hashes. Network validation remains deferred by user request; full army and faction certification remain false.
 
 Historical UI brief: the original setup flow exposed one whole-unit Aggressor change during preparations, with an inverse choice to restore Flamestorm. Its staged Godot captures at 1600×1000 (`.tools/gravis-setup-before.png` and `.tools/gravis-setup-after.png`) predate per-model configuration and do not show the current Army Workshop controls. Current saved-list configuration and standalone setup both operate on one miniature at a time; the focused regression covers the Builder controls and per-model command behavior.
 
@@ -704,7 +704,7 @@ The current Wahapedia datasheet and verified local export identify Roboute Guill
 
 A source/runtime mismatch was found and corrected during closure: the local rule had assigned Feel No Pain 6+, while the source lists 5+. The runtime and dedicated suite now use 5+.
 
-The focused offline scope run passed 5/5 processes, including the Guilliman suite, checked-roster validation and all 153 common-book Leader/Support relations. It used `network: false`; the verifier recorded `legacy_starter_staged: true`. Full army legality, Ultramarines/Gladius roster restrictions, network behavior and complete-match certification remain outside this datasheet scope. See [the detailed datasheet audit](marine-guilliman.md) and [machine-readable evidence](marine-guilliman-audit.json).
+The focused offline scope run passed 5/5 processes, including the Guilliman suite, checked-roster validation and all 153 common-book Leader/Support relations. It used `network: false`; the verifier recorded `legacy_starter_staged: true`. Full army legality, Ultramarines/Gladius roster restrictions, network behavior and complete-match certification remain outside this datasheet scope. See [the detailed datasheet audit](data/audits/space-marines/marine-guilliman.md) and [machine-readable evidence](data/audits/space-marines/marine-guilliman-audit.json).
 
 ---
 
@@ -718,7 +718,7 @@ During army preparation, one non-Sergeant model per five starting models can rep
 
 Unyielding in the Face of the Foe grants +1 to saving throws while the unit controls an objective. The combat save modifier checks that the Heavy Intercessor squad is among the contributing squads on a friendly-controlled objective. Being near a friendly objective controlled by another squad is insufficient. The existing damage-resolution hook snapshots the modifier for the attack sequence.
 
-Local validation: `tests/test_heavy_intercessor_current.gd` checks the source characteristics and six keywords, current-catalog prices/composition, all four weapons through Equipment and AttackPlan, the public Heavy Bolter setup/restore flow and one-per-five cap, the five source Leader/Support links, and Unyielding through the damage save resolver. The paired `test_space_marine_leader_links` suite checks the 153-link map. Focused verification passed 4/4 processes at `.tools/verification/20261027T073729361442Z/results.json`; see [the source-bounded sheet audit](marine-heavy-intercessor-squad.md). The fixed-data comparison `.tools/marine-comparison-20261027-v12.json` remains separate evidence for the bounded 85-profile comparison. Network validation remains deferred; this does not certify full army legality or the complete Space Marines faction.
+Local validation: `tests/test_heavy_intercessor_current.gd` checks the source characteristics and six keywords, current-catalog prices/composition, all four weapons through Equipment and AttackPlan, the public Heavy Bolter setup/restore flow and one-per-five cap, the five source Leader/Support links, and Unyielding through the damage save resolver. The paired `test_space_marine_leader_links` suite checks the 153-link map. Focused verification passed 4/4 processes at `.tools/verification/20261027T073729361442Z/results.json`; see [the source-bounded sheet audit](data/audits/space-marines/marine-heavy-intercessor-squad.md). The fixed-data comparison `.tools/marine-comparison-20261027-v12.json` remains separate evidence for the bounded 85-profile comparison. Network validation remains deferred; this does not certify full army legality or the complete Space Marines faction.
 
 ---
 
@@ -740,7 +740,7 @@ Local validation: `tests/test_heavy_intercessor_current.gd` checks the source ch
 
 ## Local checks
 
-The current source-bounded implementation is recorded in the [dedicated Inceptor scope audit](marine-inceptor-squad.md). Its offline run passed 3/3 processes at `.tools/verification/20261027T063205977865Z/results.json` (`network: false`, `legacy_starter_staged: false`, no cleanup diagnostics). It checks the current source snapshot, composition/cost tiers, individual Plasma choices, all weapon profiles through Equipment and AttackPlan, Meteoric Descent boundaries, Deep Strike ability/Ingress choice and Parabolic Jetleap reserve timing.
+The current source-bounded implementation is recorded in the [dedicated Inceptor scope audit](data/audits/space-marines/marine-inceptor-squad.md). Its offline run passed 3/3 processes at `.tools/verification/20261027T063205977865Z/results.json` (`network: false`, `legacy_starter_staged: false`, no cleanup diagnostics). It checks the current source snapshot, composition/cost tiers, individual Plasma choices, all weapon profiles through Equipment and AttackPlan, Meteoric Descent boundaries, Deep Strike ability/Ingress choice and Parabolic Jetleap reserve timing.
 
 The bounded offline comparison `.tools/wahapedia-fixed-data-review-v53.json` includes this as profile 30. It found no numeric or identity differences; the Inceptor profile passes its bounded fixed-data checks, including all four weapon profiles and the Adeptus Astartes keyword context. The full comparison is 29/30 because Ancient in Terminator Armour retains unresolved chapter-specific `DEATHWING` context. The raw source snapshot has structural warnings.
 
@@ -751,7 +751,7 @@ The declared Inceptor source-bounded shared-book local scope is closed. Final ne
 <a id="marine-incursor-squad"></a>
 ## Incursor Squad — local Wahapedia implementation
 
-[Dedicated source-bounded scope audit](marine-incursor-squad.md)
+[Dedicated source-bounded scope audit](data/audits/space-marines/marine-incursor-squad.md)
 
 Observed 19 October 2026 from the project's local 11th-edition Wahapedia export (book `000000139`, datasheet `000001159`, export timestamp `2026-10-16T21:03:46+03:00`). Wahapedia `/wh40k11ed/` is the sole rules authority for this implementation. The direct sheet is [Incursor Squad](https://wahapedia.ru/wh40k11ed/factions/space-marines/Incursor-Squad).
 
@@ -767,23 +767,23 @@ Observed 19 October 2026 from the project's local 11th-edition Wahapedia export 
 
 ## Validation boundary
 
-The historical focused run passed 15/15 processes in `.tools/verification/20261019T042405255660Z/results.json`, including combat, attack plans, roster/reserves, ability registry, catalog, Scout and Incursor behavior, and Phobos Leaders. The 27 October dedicated source-bounded run now passes 3/3 processes at `.tools/verification/20261027T061905870311Z/results.json`, using current Marine catalogs on both sides. It checks all three weapons through AttackPlan, all three Leader targets and both datasheet abilities, including rerolls, range, once-per-phase/battle limits and defender allocation. See [marine-incursor-squad.md](marine-incursor-squad.md) for the pinned export hashes, complete local scope and limits. Network validation remains deferred to final integration; full faction and army legality are not certified.
+The historical focused run passed 15/15 processes in `.tools/verification/20261019T042405255660Z/results.json`, including combat, attack plans, roster/reserves, ability registry, catalog, Scout and Incursor behavior, and Phobos Leaders. The 27 October dedicated source-bounded run now passes 3/3 processes at `.tools/verification/20261027T061905870311Z/results.json`, using current Marine catalogs on both sides. It checks all three weapons through AttackPlan, all three Leader targets and both datasheet abilities, including rerolls, range, once-per-phase/battle limits and defender allocation. See [marine-incursor-squad.md](data/audits/space-marines/marine-incursor-squad.md) for the pinned export hashes, complete local scope and limits. Network validation remains deferred to final integration; full faction and army legality are not certified.
 
-The bounded fixed-data comparison in `.tools/wahapedia-fixed-data-review-v17.json` covers 18 profiles and 59 weapon profiles. Incursor's numeric characteristics, weapon traits, default equipment, composition and price data match the local extraction. Seventeen profiles pass the full bounded comparison; Ancient in Terminator Armour remains unresolved for shared-versus-chapter `DEATHWING` context. The dedicated 27 October local scope is now closed; see [marine-incursor-squad.md](marine-incursor-squad.md) for its current evidence. Network validation and full faction/army legality remain uncertified.
+The bounded fixed-data comparison in `.tools/wahapedia-fixed-data-review-v17.json` covers 18 profiles and 59 weapon profiles. Incursor's numeric characteristics, weapon traits, default equipment, composition and price data match the local extraction. Seventeen profiles pass the full bounded comparison; Ancient in Terminator Armour remains unresolved for shared-versus-chapter `DEATHWING` context. The dedicated 27 October local scope is now closed; see [marine-incursor-squad.md](data/audits/space-marines/marine-incursor-squad.md) for its current evidence. Network validation and full faction/army legality remain uncertified.
 
 ---
 
 <a id="marine-intercessor-squad"></a>
 ## Intercessor Squad — 28 October 2026
 
-Implemented scope covers both source compositions and prices, characteristics, keywords, base, defaults, every Sergeant replacement and Grenade Launcher cap, all weapon profiles through Equipment/AttackPlan, Bolter Discipline, Tactical Mainstay, all fourteen common-book Leader/Support links and both-player catalog admission. The local Incursion validator's four-copy Battleline gate is recorded as a project limit, not full army-legality evidence. Focused verification passed 4/4 processes at `.tools/verification/20261028T051426845028Z/results.json`. See the [source-bounded sheet audit](marine-intercessor-squad.md) and [machine-readable audit](marine-intercessor-squad-audit.json). Network validation and full faction/army legality remain open.
+Implemented scope covers both source compositions and prices, characteristics, keywords, base, defaults, every Sergeant replacement and Grenade Launcher cap, all weapon profiles through Equipment/AttackPlan, Bolter Discipline, Tactical Mainstay, all fourteen common-book Leader/Support links and both-player catalog admission. The local Incursion validator's four-copy Battleline gate is recorded as a project limit, not full army-legality evidence. Focused verification passed 4/4 processes at `.tools/verification/20261028T051426845028Z/results.json`. See the [source-bounded sheet audit](data/audits/space-marines/marine-intercessor-squad.md) and [machine-readable audit](data/audits/space-marines/marine-intercessor-squad-audit.json). Network validation and full faction/army legality remain open.
 
 ---
 
 <a id="marine-invader-atvs"></a>
 ## Invader ATVs — current e11 implementation
 
-See the source-bounded [Invader ATVs scope audit](marine-invader-atvs.md) and [machine-readable source/hash audit](marine-invader-atvs-audit.json). This closes local profile, loadout, ability and construction checks against shared Space Marines book `000000139`, datasheet `000004247`, using snapshot `20261021T130623Z`.
+See the source-bounded [Invader ATVs scope audit](data/audits/space-marines/marine-invader-atvs.md) and [machine-readable source/hash audit](data/audits/space-marines/marine-invader-atvs-audit.json). This closes local profile, loadout, ability and construction checks against shared Space Marines book `000000139`, datasheet `000004247`, using snapshot `20261021T130623Z`.
 
 The source composition is one or two models at 65/130 points, with third-and-later copies at 75/140. Each ATV has M10, T6, Sv3+, W8, Ld6+, OC2 and no invulnerable save. It defaults to Bolt Pistol, Onslaught Gatling Cannon, Twin Bolt Rifle and Armoured Impact. Each model can replace its cannon with a 5-point Multi-melta. Aggressive Reconnaissance grants +1 to wound in the controlling player's Shooting phase against an isolated enemy target; the source 6-inch limit is checked edge to edge and excludes Overwatch. The exported RAVENWING keyword is applied only in Dark Angels context. Wahapedia says “Use model” for its base, so the 90 × 52 mm flat-board footprint is a documented runtime proxy, not a source base measurement.
 
@@ -810,7 +810,7 @@ The source-bounded local scope now checks the current catalog entry and all six 
 
 ## Local validation
 
-The earlier 19 October focused run passed **6/6 processes**; its report remains `.tools/verification/20261019T055549579499Z/results.json`. The 27 October source-bounded scope and full Leader/Support-map recheck passed **4/4 processes** at `.tools/verification/20261027T074848766922Z/results.json`; see [the dedicated audit](marine-invictor-tactical-warsuit.md). The run used no network, staged no legacy starter and reported no cleanup diagnostics.
+The earlier 19 October focused run passed **6/6 processes**; its report remains `.tools/verification/20261019T055549579499Z/results.json`. The 27 October source-bounded scope and full Leader/Support-map recheck passed **4/4 processes** at `.tools/verification/20261027T074848766922Z/results.json`; see [the dedicated audit](data/audits/space-marines/marine-invictor-tactical-warsuit.md). The run used no network, staged no legacy starter and reported no cleanup diagnostics.
 
 The bounded local comparison `.tools/wahapedia-fixed-data-review-v35.json` covers 24 runtime profiles and 91 weapon trait profiles; 23/24 pass all fixed-data checks with zero numeric or identity differences. Ancient in Terminator Armour remains unresolved for the shared-versus-chapter `DEATHWING` keyword context. This comparison does not certify optional wargear legality, full faction coverage or full army legality. Network validation remains deferred to final integration.
 
@@ -819,7 +819,7 @@ The bounded local comparison `.tools/wahapedia-fixed-data-review-v35.json` cover
 <a id="marine-iron-father-feirros"></a>
 ## Iron Father Feirros — source-bounded scope closed
 
-[Datasheet audit](marine-iron-father-feirros.md) · [machine audit](marine-iron-father-feirros-audit.json)
+[Datasheet audit](data/audits/space-marines/marine-iron-father-feirros.md) · [machine audit](data/audits/space-marines/marine-iron-father-feirros-audit.json)
 
 Iron Father Feirros is admitted from the local Wahapedia 11th-edition Space Marines export: shared book `000000139`, datasheet `000000127`, export timestamp `2026-10-16T21:03:46+03:00`. The one-model profile costs 85 points and uses the exported characteristics, 40 mm base, Bolt Pistol, Gorgon's Wrath, Harrowhand and Medusan Manipuli.
 
@@ -832,7 +832,7 @@ The runtime implements his four source-listed Leader links (Aggressor Squad, Hea
 <a id="marine-judiciar"></a>
 ## Judiciar — source-bounded local scope closed
 
-[Datasheet audit](marine-judiciar.md) · [machine audit](marine-judiciar-audit.json)
+[Datasheet audit](data/audits/space-marines/marine-judiciar.md) · [machine audit](data/audits/space-marines/marine-judiciar-audit.json)
 
 Reviewed on 27 October 2026 against the current [Wahapedia Judiciar page](https://wahapedia.ru/wh40k11ed/factions/space-marines/Judiciar), datasheet `000002707` in shared Space Marines App book `000000139`. The verified local export snapshot is `20261021T130623Z`; its manifest and relevant file hashes are recorded in the machine audit. The source has no equipment-option rows.
 
@@ -847,7 +847,7 @@ Focused verification passed 5/5 processes at `.tools/verification/20261027T23115
 <a id="marine-jump-pack-batch"></a>
 ## Assault Intercessors With Jump Packs — source-bounded local scope passed
 
-[Dedicated sheet audit](marine-assault-intercessors-with-jump-packs.md) · [machine-readable source and validation audit](marine-assault-intercessors-with-jump-packs-audit.json)
+[Dedicated sheet audit](data/audits/space-marines/marine-assault-intercessors-with-jump-packs.md) · [machine-readable source and validation audit](data/audits/space-marines/marine-assault-intercessors-with-jump-packs-audit.json)
 
 Initial catalog admission was recorded on 18 October 2026. This sheet's declared shared-book local scope closed on 28 October against the current Wahapedia 11th-edition Space Marines App page, datasheet `000002776`, book `000000139`, App 2.8.1 / October 2026. Datasheet facts were compared with verified local snapshot `20261021T130623Z`; the runtime profile keeps its earlier `2026-10-16T21:03:46+03:00` source stamp.
 
@@ -862,7 +862,7 @@ Focused current-catalog verification passed 6/6 processes at `.tools/verificatio
 
 `marine-captain-with-jump-pack.md`
 
-Scope closed 28 October 2026. The sole rules authority is the Wahapedia 11th-edition Space Marines App, datasheet `000000083`, book `000000139`, export revision `2026-10-16T21:03:46+03:00`. The exact snapshot, source fields, filenames and SHA-256 hashes are recorded in [the machine audit](marine-captain-with-jump-pack-audit.json).
+Scope closed 28 October 2026. The sole rules authority is the Wahapedia 11th-edition Space Marines App, datasheet `000000083`, book `000000139`, export revision `2026-10-16T21:03:46+03:00`. The exact snapshot, source fields, filenames and SHA-256 hashes are recorded in [the machine audit](data/audits/space-marines/marine-captain-with-jump-pack-audit.json).
 
 The one-model, 90-point profile uses a 40 mm base and matches the extracted characteristics and keywords. Its three option rows produce seven legal equipment sets. All eight weapon profiles/modes are checked against source fields and through Equipment and AttackPlan. The test covers both-player current-catalog construction, the three-copy cap, both common-book Jump Pack Leader targets, the assembled unit’s Deep Strike reserve choice, actual Angel’s Wrath Advance and Charge results, Strategic Acumen ownership/timing, Transhuman Strategist Warlord CP and the bearer-only Relic Shield wound/restore path. Sanguinary Guard and Talonstrike Kill Team remain excluded as Blood Angels and Deathwatch App targets.
 
@@ -890,7 +890,7 @@ Profile and rules transcribed from the pinned local Wahapedia 11th-edition expor
 - **Veteran Bodyguard** grants Feel No Pain 4+ against any wounds to other Character models in Kaius's attached unit.
 - Calgar's Champion lets Kaius re-roll hit and wound rolls of 1 against an enemy Character unit.
 
-The source-bounded local scope now passes in `tests/test_kaius_konorius.gd` and `.tools/verification/20261027T225347438197Z/results.json`. It checks Kaius's actual Support role and preparation choice, all four Support targets, both-player current catalogs, Combat Doctrines, all fixed weapons through Equipment/AttackPlan, the Captain Leader + Kaius Support attachment, Veteran Bodyguard's other-Character boundary and Calgar's Champion target filter. The 85-profile fixed-data comparison reports no Kaius differences in `.tools/marine-comparison-20261027-v12.json`. See [the local datasheet audit](marine-kaius-konorius.md) and [machine audit](marine-kaius-konorius-audit.json). This closes only the shared-book local scope; Ultramarines Chapter rules, network validation and full army legality remain outside this result.
+The source-bounded local scope now passes in `tests/test_kaius_konorius.gd` and `.tools/verification/20261027T225347438197Z/results.json`. It checks Kaius's actual Support role and preparation choice, all four Support targets, both-player current catalogs, Combat Doctrines, all fixed weapons through Equipment/AttackPlan, the Captain Leader + Kaius Support attachment, Veteran Bodyguard's other-Character boundary and Calgar's Champion target filter. The 85-profile fixed-data comparison reports no Kaius differences in `.tools/marine-comparison-20261027-v12.json`. See [the local datasheet audit](data/audits/space-marines/marine-kaius-konorius.md) and [machine audit](data/audits/space-marines/marine-kaius-konorius-audit.json). This closes only the shared-book local scope; Ultramarines Chapter rules, network validation and full army legality remain outside this result.
 
 ---
 
@@ -943,7 +943,7 @@ Kor’sarro Khan is one Epic Hero model at 80 points on a 40mm base: M6, T5, Sv3
 
 ## Local verification
 
-Historical offline verification passed 15/15 processes on 19 October. The 27 October current-catalog audit additionally checks exact profile and all weapon routes, Character-gated rerolls, attached-unit Assault/Lance, Anti thresholds through direct and interactive attacks, and current Marine rosters for both players; see [the datasheet audit](marine-kor-sarro-khan.md), [machine audit](marine-kor-sarro-khan-audit.json) and `.tools/verification/20261027T121145243348Z/results.json`. The Vanguard Veteran Squad target is from Warhammer Legends and remains outside the shared 85-sheet scope. Full White Scars/army legality and network validation remain open.
+Historical offline verification passed 15/15 processes on 19 October. The 27 October current-catalog audit additionally checks exact profile and all weapon routes, Character-gated rerolls, attached-unit Assault/Lance, Anti thresholds through direct and interactive attacks, and current Marine rosters for both players; see [the datasheet audit](data/audits/space-marines/marine-kor-sarro-khan.md), [machine audit](data/audits/space-marines/marine-kor-sarro-khan-audit.json) and `.tools/verification/20261027T121145243348Z/results.json`. The Vanguard Veteran Squad target is from Warhammer Legends and remains outside the shared 85-sheet scope. Full White Scars/army legality and network validation remain open.
 
 ---
 
@@ -977,7 +977,7 @@ Scouts resolution is a pre-battle window after deployment and the first-turn rol
 
 Focused local validation `.tools/verification/20261019T040442936488Z/results.json` passed 9/9 processes, including the Phobos and Terminator Librarian checks, catalog, roster, capabilities and reserves. Local fixed-data comparison `.tools/wahapedia-fixed-data-review-v14.json` has 16 profiles, 47 weapon profiles and 15/16 fixed-data passes; the remaining Ancient in Terminator Armour keyword context is unresolved. Full local regression and final network validation were not run.
 
-The 27 October source-bounded follow-up now checks all four fixed weapon profiles through Equipment and AttackPlan, exact exported profile data, current-catalog admission and materialization for both players, the source-listed Combat Doctrines metadata, attached Psychic Hood prevention, Soul Sight, Shrouding and both Scouts 6 paths. The paired Leader-link suite checks all five common-book targets. Focused offline verification passed 4/4 processes at `.tools/verification/20261027T113634638636Z/results.json`; network validation remains deferred. See [the Librarian in Phobos Armour audit](marine-librarian-phobos.md) for its declared limits and local export provenance.
+The 27 October source-bounded follow-up now checks all four fixed weapon profiles through Equipment and AttackPlan, exact exported profile data, current-catalog admission and materialization for both players, the source-listed Combat Doctrines metadata, attached Psychic Hood prevention, Soul Sight, Shrouding and both Scouts 6 paths. The paired Leader-link suite checks all five common-book targets. Focused offline verification passed 4/4 processes at `.tools/verification/20261027T113634638636Z/results.json`; network validation remains deferred. See [the Librarian in Phobos Armour audit](data/audits/space-marines/marine-librarian-phobos.md) for its declared limits and local export provenance.
 
 ---
 
@@ -994,14 +994,14 @@ The sheet's `DEATHWING` tag is conditional chapter context in the extraction, so
 
 Focused offline validation was initially recorded as 12/12 processes; that was an earlier increment. The current source-bounded scope closure and its exact verification evidence are recorded below. At the earlier increment, the local comparator covered 15 fixed profiles and 43 weapon profiles; the current comparator covers 16 profiles and 47 weapon profiles, with Ancient in Terminator Armour still unresolved for conditional `DEATHWING` context. Network validation remains deferred to final integration; full faction and army legality are not certified.
 
-**27 October 2026 source-bounded scope closure:** the dedicated current-catalog suite now checks the exact one-model/40 mm/80-point profile and unconditional keywords, all four fixed weapon profiles through Equipment and AttackPlan, current-catalog resolution and admission for both players, Deep Strike, Combat Doctrines, Psychic Hood and the two Librarius powers including the level-1 round limit. The paired relation suite covers the common-book Leader links. Focused offline verification passed 4/4 processes at `.tools/verification/20261027T114625824325Z/results.json`; see [the current datasheet audit](marine-librarian-terminator-armour.md). The shared profile keeps `DEATHWING` conditional and excluded. Only the declared common-book local scope is closed; network validation and full army legality remain open.
+**27 October 2026 source-bounded scope closure:** the dedicated current-catalog suite now checks the exact one-model/40 mm/80-point profile and unconditional keywords, all four fixed weapon profiles through Equipment and AttackPlan, current-catalog resolution and admission for both players, Deep Strike, Combat Doctrines, Psychic Hood and the two Librarius powers including the level-1 round limit. The paired relation suite covers the common-book Leader links. Focused offline verification passed 4/4 processes at `.tools/verification/20261027T114625824325Z/results.json`; see [the current datasheet audit](data/audits/space-marines/marine-librarian-terminator-armour.md). The shared profile keeps `DEATHWING` conditional and excluded. Only the declared common-book local scope is closed; network validation and full army legality remain open.
 
 ---
 
 <a id="marine-librarian"></a>
 ## Librarian (current Space Marines)
 
-See the [source-bounded datasheet audit](marine-librarian.md) and [machine-readable audit](marine-librarian-audit.json).
+See the [source-bounded datasheet audit](data/audits/space-marines/marine-librarian.md) and [machine-readable audit](data/audits/space-marines/marine-librarian-audit.json).
 
 The shared-book Wahapedia 11th-edition source is book `000000139`, datasheet `000002266`, checked on 27 October 2026 against verified local export snapshot `20261021T130623Z`. It defines one 75-point, 40 mm model with Bolt Pistol, both Smite profiles and Force Weapon, and no equipment-option rows. The fixed-data comparison reports no differences.
 
@@ -1014,7 +1014,7 @@ Network validation remains deferred to final integration.
 <a id="marine-lieutenant"></a>
 ## Lieutenant — Wahapedia e11 local profile
 
-See the [dedicated Lieutenant scope and source audit](marine-lieutenant.md).
+See the [dedicated Lieutenant scope and source audit](data/audits/space-marines/marine-lieutenant.md).
 
 Source: shared book `000000139`, datasheet `000001346`, from the local Wahapedia `/wh40k11ed/` export updated 16 October 2026.
 
@@ -1027,7 +1027,7 @@ Army preparation exposes every source weapon replacement, including the combined
 <a id="marine-marneus-calgar"></a>
 ## Marneus Calgar
 
-[Marneus Calgar audit](marine-marneus-calgar.md) · [machine audit](marine-marneus-calgar-audit.json)
+[Marneus Calgar audit](data/audits/space-marines/marine-marneus-calgar.md) · [machine audit](data/audits/space-marines/marine-marneus-calgar-audit.json)
 
 ## Source and admitted profile
 
@@ -1075,7 +1075,7 @@ Reviewed against [Wahapedia Lieutenant in Phobos Armour](https://wahapedia.ru/wh
 
 The dedicated scope checks the one-model 40-point/40 mm profile, full keywords, one pistol-to-carbine replacement, both ranged choices and retained blades through Equipment and AttackPlan, both-player current-catalog materialization and the three-copy cap. The four common-book Support links match the source and pass the paired 153-link regression. The suite also covers Deep Strike, Scouts and Infiltrators model-level eligibility, the mixed-unit Stealth boundary, reserve setup, Tactical Precision's target exclusion, reversible equipment while attached, and the public-command Demi-company Commander response to Strategic Acumen. Spectrus Kill Team and Wolf Scouts are source-listed but belong to Deathwatch and Space Wolves Apps, so remain outside the shared-book catalog.
 
-Focused offline verification passed 5/5 processes at `.tools/verification/20261028T013420957771Z/results.json` (`network: false`, `legacy_starter_staged: false`, no cleanup diagnostics). This closes only the shared-book local sheet scope; full Chapter/army legality, complete-match behavior, human playtesting and network validation remain outside the result. See the [dedicated audit](marine-lieutenant-phobos-armour.md).
+Focused offline verification passed 5/5 processes at `.tools/verification/20261028T013420957771Z/results.json` (`network: false`, `legacy_starter_staged: false`, no cleanup diagnostics). This closes only the shared-book local sheet scope; full Chapter/army legality, complete-match behavior, human playtesting and network validation remain outside the result. See the [dedicated audit](data/audits/space-marines/marine-lieutenant-phobos-armour.md).
 
 ---
 
@@ -1086,7 +1086,7 @@ Focused offline verification passed 5/5 processes at `.tools/verification/202610
 
 Targeted local validation ran on 18 October 2026. `test_infiltrator_squad.gd` and `test_phobos_lieutenant.gd` passed, alongside the local catalog, roster, reserve, capability, Infiltrators and Ancient regressions in verification run `.tools/verification/20261019T022024657123Z`. The runner passed 13 processes, including import, Python checks and startup. The full local suite and network validation remain pending; this batch does not establish full army legality.
 
-The 18 October batch is historical evidence. The current Infiltrator Squad sheet scope is recorded in the [dedicated audit](marine-infiltrator-squad.md); its source-checked offline run passed 3/3 processes on 27 October 2026 at `.tools/verification/20261027T065849306066Z/results.json`, using current Space Marines catalogs for both players. That scope closes composition/costs, weapons, the individual Helix option and healing path including destroyed non-Character return, Infiltrators placement, Omni-Scramblers and all three Leader links. It remains local scope evidence only; network validation and full army legality are still deferred.
+The 18 October batch is historical evidence. The current Infiltrator Squad sheet scope is recorded in the [dedicated audit](data/audits/space-marines/marine-infiltrator-squad.md); its source-checked offline run passed 3/3 processes on 27 October 2026 at `.tools/verification/20261027T065849306066Z/results.json`, using current Space Marines catalogs for both players. That scope closes composition/costs, weapons, the individual Helix option and healing path including destroyed non-Character return, Infiltrators placement, Omni-Scramblers and all three Leader links. It remains local scope evidence only; network validation and full army legality are still deferred.
 
 ## Sources and admitted scope
 
@@ -1118,14 +1118,14 @@ The current `test_phobos_lieutenant.gd` uses current Marine catalogs on both sid
 
 The UI preserves existing layout, typography and controls. Context help identifies the single optional Helix bearer, transfer/removal, the exclusive Lieutenant swap and detection duration. Healing displays the actual source name. The inspected real Godot capture `.tools/phobos-batch-preparation.png` shows a staged 1600x1000 preparation fixture, the selected Helix option and readable help. No pre-implementation capture or full interaction validation is claimed. It is not a completed match or test-pass report.
 
-Final-run queue: the complete Space Marine suite, including mixed-unit Stealth, detection/Optics, shared healing/Apothecary, Support matching, doctrines, preparation/UI startup and capability metadata. Game/network validation remains deferred to final integration. Runtime inventory is 27 shared-book Marines and four Necrons, with 58 shared-book Marine identities unimplemented. See the [audit](marine-phobos-batch-audit.json).
+Final-run queue: the complete Space Marine suite, including mixed-unit Stealth, detection/Optics, shared healing/Apothecary, Support matching, doctrines, preparation/UI startup and capability metadata. Game/network validation remains deferred to final integration. Runtime inventory is 27 shared-book Marines and four Necrons, with 58 shared-book Marine identities unimplemented. See the [audit](data/audits/space-marines/marine-phobos-batch-audit.json).
 
 ---
 
 <a id="marine-redemptor-dreadnought"></a>
 ## Redemptor Dreadnought — source-bounded local scope, 27 October 2026
 
-The Redemptor's one-model profile, copy costs and limit, all four source equipment rows, sixteen loadout packages, 64 ranged AttackPlan routes, melee Fist, weapon traits and target conditions, Damaged 4, Duty Eternal, Combat Doctrines, Deadly Demise and conditional Dark Angels `DEATHWING` context have a dedicated source-bounded suite. The detailed source snapshot, relevant file hashes, exact tested scope and limits are recorded in the [Redemptor datasheet audit](marine-redemptor-dreadnought.md).
+The Redemptor's one-model profile, copy costs and limit, all four source equipment rows, sixteen loadout packages, 64 ranged AttackPlan routes, melee Fist, weapon traits and target conditions, Damaged 4, Duty Eternal, Combat Doctrines, Deadly Demise and conditional Dark Angels `DEATHWING` context have a dedicated source-bounded suite. The detailed source snapshot, relevant file hashes, exact tested scope and limits are recorded in the [Redemptor datasheet audit](data/audits/space-marines/marine-redemptor-dreadnought.md).
 
 The focused offline run passed **3/3 processes** at `.tools/verification/20261027T051901469684Z/results.json` (`network: false`, `legacy_starter_staged: false`). This closes the Redemptor's local scope within the shared-book 85 only; it does not establish general roster legality or match/network certification.
 
@@ -1136,7 +1136,7 @@ The focused offline run passed **3/3 processes** at `.tools/verification/2026102
 
 `marine-reiver-squad.md`
 
-The initial implementation was recorded on 19 October 2026 using the profile's `2026-10-16T21:03:46+03:00` source stamp. Its current source-bounded scope is recorded in the [dedicated Reiver audit](marine-reiver-squad.md), verified 27 October against the 21 October local export snapshot. Wahapedia `/wh40k11ed/` is the sole rules authority. The source sheet is [Reiver Squad](https://wahapedia.ru/wh40k11ed/factions/space-marines/Reiver-Squad).
+The initial implementation was recorded on 19 October 2026 using the profile's `2026-10-16T21:03:46+03:00` source stamp. Its current source-bounded scope is recorded in the [dedicated Reiver audit](data/audits/space-marines/marine-reiver-squad.md), verified 27 October against the 21 October local export snapshot. Wahapedia `/wh40k11ed/` is the sole rules authority. The source sheet is [Reiver Squad](https://wahapedia.ru/wh40k11ed/factions/space-marines/Reiver-Squad).
 
 ## Runtime scope
 
@@ -1150,7 +1150,7 @@ The initial implementation was recorded on 19 October 2026 using the profile's `
 
 ## Validation boundary
 
-The current local focused suite covers both priced compositions, all weapon statistics through Equipment and AttackPlan, both independent equipment choices and their removal, all three source Leader links, all-model Scouts 6, model-level Terror Troops, Fight-phase Fearsome Assault and its persisted defender reroll, gear-dependent Deep Strike and Grapnel movement through models and the supported first-floor wall-access boundary. See the [dedicated audit](marine-reiver-squad.md) for snapshot hashes and the passing run. Network validation, full faction/army legality and human playtesting remain outside this scope.
+The current local focused suite covers both priced compositions, all weapon statistics through Equipment and AttackPlan, both independent equipment choices and their removal, all three source Leader links, all-model Scouts 6, model-level Terror Troops, Fight-phase Fearsome Assault and its persisted defender reroll, gear-dependent Deep Strike and Grapnel movement through models and the supported first-floor wall-access boundary. See the [dedicated audit](data/audits/space-marines/marine-reiver-squad.md) for snapshot hashes and the passing run. Network validation, full faction/army legality and human playtesting remain outside this scope.
 
 ---
 
@@ -1191,14 +1191,14 @@ Veteran Marksmen re-rolls ranged Hit rolls of 1, including attached Leader range
 
 The shared relation map retains eight common-book Leader and six `Supported by` identities. The paired relation suite checks all 153 common-book links. Each default and replacement weapon passes the shared Equipment/AttackPlan path; the focused suite also checks Rapid Fire, the inclusive Damnatus Melta boundary, Advance with Assault and Pyrecannon Blast 2/Torrent.
 
-Focused offline validation passed 4/4 processes at `.tools/verification/20261028T052655350303Z/results.json`; see the [source-bounded local scope report](marine-sternguard-veteran-squad.md) and [machine audit](marine-sternguard-veteran-squad-audit.json). Network validation is deferred to final integration. Full faction/army legality, Chapter adaptations, Strike Force admission and full-match certification remain outside this scope.
+Focused offline validation passed 4/4 processes at `.tools/verification/20261028T052655350303Z/results.json`; see the [source-bounded local scope report](data/audits/space-marines/marine-sternguard-veteran-squad.md) and [machine audit](data/audits/space-marines/marine-sternguard-veteran-squad-audit.json). Network validation is deferred to final integration. Full faction/army legality, Chapter adaptations, Strike Force admission and full-match certification remain outside this scope.
 
 ---
 
 <a id="marine-storm-speeder-hailstrike"></a>
 ## Storm Speeder Hailstrike — current e11 implementation
 
-[marine-storm-speeder-hailstrike.md](marine-storm-speeder-hailstrike.md)
+[marine-storm-speeder-hailstrike.md](data/audits/space-marines/marine-storm-speeder-hailstrike.md)
 
 Implemented 19 October 2026 from the pinned local Wahapedia Space Marines App export (`000000139`), datasheet `000000124`, revision `2026-10-16T21:03:46+03:00`. This is one 90 mm-base model with M14, T9, Sv3+, W11, Ld6+ and OC3. It costs 110 points for each of the first two copies and 120 for the third-plus tier. Its source keywords are RAVENWING, SPEEDER, IMPERIUM, FLY, VEHICLE and FRAME; ADEPTUS ASTARTES is also retained as its faction identity.
 
@@ -1206,14 +1206,14 @@ The fixed loadout is one Fragstorm Grenade Launcher (Blast 2, Ignores Cover), on
 
 **Hailstrike:** in its own Shooting phase, after it shoots, select one enemy unit hit by its attacks. Until the end of that phase, ranged attacks made by friendly ADEPTUS ASTARTES units against that target have Ignores Cover. The selection window only offers living enemy units hit by this Hailstrike's resolved attacks. The common cover-mark flow applies the effect to allied Astartes units, excludes the opposing side and melee attacks, and expires the mark at phase end. The datasheet also grants Deep Strike, Damaged 4 and Deadly Demise D3.
 
-`tests/test_storm_speeder_hailstrike.gd` checks every weapon field through Equipment and AttackPlan, current-catalog construction for both players, the tiered prices and three-copy cap, the conditional cannon trait and the public hit-target mark with allied ranged Ignores Cover, ownership/target/attack-type exclusions and phase expiry. It passed as part of the 7/7-process run `.tools/verification/20261027T104505989012Z/results.json`; see [the Hailstrike scope audit](marine-storm-speeder-hailstrike.md). This does not certify complete faction rules or army legality. Network validation remains deferred to final integration.
+`tests/test_storm_speeder_hailstrike.gd` checks every weapon field through Equipment and AttackPlan, current-catalog construction for both players, the tiered prices and three-copy cap, the conditional cannon trait and the public hit-target mark with allied ranged Ignores Cover, ownership/target/attack-type exclusions and phase expiry. It passed as part of the 7/7-process run `.tools/verification/20261027T104505989012Z/results.json`; see [the Hailstrike scope audit](data/audits/space-marines/marine-storm-speeder-hailstrike.md). This does not certify complete faction rules or army legality. Network validation remains deferred to final integration.
 
 ---
 
 <a id="marine-storm-speeder-hammerstrike"></a>
 ## Storm Speeder Hammerstrike — current e11 implementation
 
-[marine-storm-speeder-hammerstrike.md](marine-storm-speeder-hammerstrike.md)
+[marine-storm-speeder-hammerstrike.md](data/audits/space-marines/marine-storm-speeder-hammerstrike.md)
 
 Implemented 19 October 2026 from the pinned local Wahapedia Space Marines App export (`000000139`), datasheet `000000114`, revision `2026-10-16T21:03:46+03:00`. This is one 90 mm-base model with M14, T9, Sv3+, W11, Ld6+ and OC3. It costs 140 points for each of the first two copies and 150 for the third-plus price tier. Its source keywords are VEHICLE, FLY, FRAME, RAVENWING, IMPERIUM and SPEEDER; ADEPTUS ASTARTES is retained as the runtime faction identity tag.
 
@@ -1221,14 +1221,14 @@ The fixed loadout is one Hammerstrike Missile Launcher, one Krakstorm Grenade La
 
 **Hammerstrike** gives each ranged attack made by this unit Sustained Hits 1 when its target enemy unit is within a terrain area. The runtime uses the existing terrain-area geometry: any living target model whose base overlaps an area qualifies, including when its centre is outside the area. Existing Sustained Hits values are not reduced. The rule does not affect melee attacks. The 11e terrain layout is represented at ground level; upper-floor terrain geometry is not part of this increment.
 
-`tests/test_storm_speeder_hammerstrike.gd` checks every weapon field through Equipment and AttackPlan, current-catalog construction for both players, source price tiers and the three-copy cap, terrain-overlap Sustained Hits 1 in a prepared ranged attack, outside-terrain and melee exclusions, and the Damaged 4 threshold. It passed as part of the 7/7-process run `.tools/verification/20261027T104505989012Z/results.json`; see [the Hammerstrike scope audit](marine-storm-speeder-hammerstrike.md). Full faction/army legality and network validation remain open.
+`tests/test_storm_speeder_hammerstrike.gd` checks every weapon field through Equipment and AttackPlan, current-catalog construction for both players, source price tiers and the three-copy cap, terrain-overlap Sustained Hits 1 in a prepared ranged attack, outside-terrain and melee exclusions, and the Damaged 4 threshold. It passed as part of the 7/7-process run `.tools/verification/20261027T104505989012Z/results.json`; see [the Hammerstrike scope audit](data/audits/space-marines/marine-storm-speeder-hammerstrike.md). Full faction/army legality and network validation remain open.
 
 ---
 
 <a id="marine-storm-speeder-thunderstrike"></a>
 ## Storm Speeder Thunderstrike — current e11 implementation
 
-[marine-storm-speeder-thunderstrike.md](marine-storm-speeder-thunderstrike.md)
+[marine-storm-speeder-thunderstrike.md](data/audits/space-marines/marine-storm-speeder-thunderstrike.md)
 
 Implemented 19 October 2026 from the pinned local Wahapedia Space Marines export, shared book `000000139`, datasheet `000001610`, revision `2026-10-16T21:03:46+03:00`. The fixed reference is one 90 mm base proxy with M14, T9, Sv3+, W11, Ld6+ and OC3. Costs are 140 points for each of the first two copies and 150 for the third-plus tier, with a maximum of three copies represented by the current construction scope.
 
@@ -1238,14 +1238,14 @@ The fixed loadout is a Stormfury Missile Launcher (48", A2, BS3+, S10, AP-3, D3+
 
 **Shattered Defences:** in your Shooting phase, after this unit shoots, select one enemy MONSTER or VEHICLE unit hit by its attacks. Until phase end, friendly ADEPTUS ASTARTES ranged attacks against that unit gain +1 AP. The action prompt only offers a qualifying living target that was hit. The mark is owned by the Thunderstrike’s side, applies to allied Astartes ranged attacks, excludes melee and enemy attacks, and expires at phase end. Deep Strike, Damaged 4 and Deadly Demise D3 use the existing current core-rule implementations.
 
-`tests/test_storm_speeder_thunderstrike.gd` checks every weapon field through Equipment and AttackPlan, current-catalog construction for both players, source price tiers and the three-copy cap, Anti-Fly 2+, the +1 Wound modifier against a real current-catalog Vehicle and its ordinary/melee boundaries, and Shattered Defences through the public hit-target choice, AP recipient and phase limits. It passed as part of the 7/7-process run `.tools/verification/20261027T104505989012Z/results.json`; see [the Thunderstrike scope audit](marine-storm-speeder-thunderstrike.md). Full faction/army legality and network validation remain open.
+`tests/test_storm_speeder_thunderstrike.gd` checks every weapon field through Equipment and AttackPlan, current-catalog construction for both players, source price tiers and the three-copy cap, Anti-Fly 2+, the +1 Wound modifier against a real current-catalog Vehicle and its ordinary/melee boundaries, and Shattered Defences through the public hit-target choice, AP recipient and phase limits. It passed as part of the 7/7-process run `.tools/verification/20261027T104505989012Z/results.json`; see [the Thunderstrike scope audit](data/audits/space-marines/marine-storm-speeder-thunderstrike.md). Full faction/army legality and network validation remain open.
 
 ---
 
 <a id="marine-suboden-khan"></a>
 ## Suboden Khan
 
-[Dedicated scope audit](marine-suboden-khan-audit.json)
+[Dedicated scope audit](data/audits/space-marines/marine-suboden-khan-audit.json)
 
 Suboden Khan is admitted from the verified local Wahapedia 11th-edition Space Marines export: shared book 000000139, datasheet 000004167. Snapshot 20261021T130623Z was retrieved on 21 October 2026; the live 11e page was checked on 27 October. The fixed-data comparator reports no Suboden differences. The source lists one 105-point model on a 90 × 52 mm oval base, four fixed weapons and no equipment-option rows.
 
@@ -1273,14 +1273,14 @@ The bounded local comparison `.tools/wahapedia-fixed-data-review-v42.json` cover
 
 This is targeted local evidence, not full army or faction legality certification. Network validation remains deferred to final integration. The parent Wahapedia CSV snapshot retains its recorded structural warnings; this sheet-level work does not certify that snapshot as clean.
 
-**27 October 2026 scope closure:** the current source-bounded suite now covers all three weapons through Equipment and AttackPlan, both ability effects at their calibrated base-edge and phase boundaries, deferred movement timing, D3 healing, modifier expiry, saved movement continuation and current-catalog admission for both players. Focused offline verification passed 5/5 processes at `.tools/verification/20261027T085333172418Z/results.json`; see the [current Techmarine audit](marine-techmarine.md). This closes the shared-book local sheet scope only.
+**27 October 2026 scope closure:** the current source-bounded suite now covers all three weapons through Equipment and AttackPlan, both ability effects at their calibrated base-edge and phase boundaries, deferred movement timing, D3 healing, modifier expiry, saved movement continuation and current-catalog admission for both players. Focused offline verification passed 5/5 processes at `.tools/verification/20261027T085333172418Z/results.json`; see the [current Techmarine audit](data/audits/space-marines/marine-techmarine.md). This closes the shared-book local sheet scope only.
 
 ---
 
 <a id="marine-terminator-assault-squad"></a>
 ## Terminator Assault Squad
 
-[Current source-bounded sheet audit](marine-terminator-assault-squad.md) · [Machine audit](marine-terminator-assault-squad-audit.json)
+[Current source-bounded sheet audit](data/audits/space-marines/marine-terminator-assault-squad.md) · [Machine audit](data/audits/space-marines/marine-terminator-assault-squad-audit.json)
 
 The shared Space Marines 11th-edition profile comes from Wahapedia book 000000139, datasheet 000000118, local export timestamp 2026-10-16T21:03:46+03:00. One Terminator Sergeant and four to nine Terminators form five- or ten-model units. They cost 170/340 points for the first two copies and 210/380 for third-plus. Each 40 mm model has M5/T6/Sv2+/W3/Ld6+/OC1 and a 4+ invulnerable save. Each starts with Twin Lightning Claws; any model may replace them with a Storm Shield and Thunder Hammer. The shield adds one Wound and costs 5 points per model.
 
@@ -1314,7 +1314,7 @@ The player needs to distinguish accepting, paying for a reroll and using this fr
 
 Real Godot before/after captures at 1600x1000 were inspected: `.tools/terminator-captain-before.png` and `.tools/terminator-captain-after.png`. Both use the same staged attached-unit Charge fixture, fixed [1,1] dice, zero CP, camera and framing. Before UI integration the free rule was absent from the controls and the message pointed to a disabled paid reroll. After integration the free action and its consequences are visible. These are staged decision captures, not completed-match or network evidence; equipment-selector help and all viewport sizes were not separately captured.
 
-The 27 October current-catalog suite covers both-player admission/materialization, exact profile and source identity, default and alternate weapon routes through Equipment/AttackPlan, all three Combi modes, both independent replacements, Strategic Acumen, Unstoppable Valour and Transhuman Strategist timing/limits. The shared relation suite verifies both common-book Leader links. See the [current sheet audit](marine-terminator-captain.md), [machine audit](marine-terminator-captain-audit.json) and `.tools/verification/20261027T115826825089Z/results.json`. Historical charge-decision, actor/revision and regression evidence remains in the machine audit and earlier verification records.
+The 27 October current-catalog suite covers both-player admission/materialization, exact profile and source identity, default and alternate weapon routes through Equipment/AttackPlan, all three Combi modes, both independent replacements, Strategic Acumen, Unstoppable Valour and Transhuman Strategist timing/limits. The shared relation suite verifies both common-book Leader links. See the [current sheet audit](data/audits/space-marines/marine-terminator-captain.md), [machine audit](data/audits/space-marines/marine-terminator-captain-audit.json) and `.tools/verification/20261027T115826825089Z/results.json`. Historical charge-decision, actor/revision and regression evidence remains in the machine audit and earlier verification records.
 
 Network validation remains deferred to final integration by user instruction. Full faction, army and match certification remain incomplete.
 
@@ -1345,14 +1345,14 @@ The player needs to see exactly what the shield replaces and which model gains t
 
 Real Godot before/after captures at 1600x1000 were inspected: `.tools/terminator-chaplain-before.png` and `.tools/terminator-chaplain-after.png`. Both use the same staged admitted-profile preparation fixture, framing and unshielded bearer. The initial label was clipped and generic help omitted the replacement; the revised label and contextual explanation fit. A third real capture, `.tools/terminator-chaplain-shield.png`, shows the successful swap, W6/6 and the option to restore the Storm Bolter. These staged captures do not establish a completed match or every viewport size.
 
-The 27 October current-catalog suite covers both-player admission/materialization, the exact source profile, fixed weapons through Equipment/AttackPlan, Storm Bolter-to-Relic Shield replacement and Wound change, Leader/Deep Strike/Combat Doctrines metadata, Litany of Hate, Zealous Fortitude and reserve placement. The shared relation suite verifies both common-book Leader links. See the [current sheet audit](marine-terminator-chaplain.md), [machine audit](marine-terminator-chaplain-audit.json) and `.tools/verification/20261027T115826825089Z/results.json`. The machine audit preserves 22 earlier comparisons of runtime characteristics, weapon numbers, cost, base and scoped keywords. Network validation remains deferred to final integration; full army and match certification remain incomplete.
+The 27 October current-catalog suite covers both-player admission/materialization, the exact source profile, fixed weapons through Equipment/AttackPlan, Storm Bolter-to-Relic Shield replacement and Wound change, Leader/Deep Strike/Combat Doctrines metadata, Litany of Hate, Zealous Fortitude and reserve placement. The shared relation suite verifies both common-book Leader links. See the [current sheet audit](data/audits/space-marines/marine-terminator-chaplain.md), [machine audit](data/audits/space-marines/marine-terminator-chaplain-audit.json) and `.tools/verification/20261027T115826825089Z/results.json`. The machine audit preserves 22 earlier comparisons of runtime characteristics, weapon numbers, cost, base and scoped keywords. Network validation remains deferred to final integration; full army and match certification remain incomplete.
 
 ---
 
 <a id="marine-terminator-squad"></a>
 ## Terminator Squad — 28 October 2026
 
-[Terminator Squad source-bounded audit](marine-terminator-squad.md) · [machine audit](marine-terminator-squad-audit.json)
+[Terminator Squad source-bounded audit](data/audits/space-marines/marine-terminator-squad.md) · [machine audit](data/audits/space-marines/marine-terminator-squad-audit.json)
 
 The current 11th-edition record is sourced from the verified local Wahapedia export snapshot `20261021T130623Z`, revision `20260817b`, with the live shared Space Marines page checked on 28 October: Space Marines App (`000000139`), datasheet `000001183`, runtime export stamp `2026-10-16T21:03:46+03:00`. The unit has one Terminator Sergeant and four to nine Terminators, in five- or ten-model sizes. The first two units cost 190/380 points; later copies cost 230/420. Models use 40 mm bases and M5/T6/Sv2+/W3/Ld6+/OC1 with a 4+ invulnerable save. Deathwing remains Chapter-contextual and is not applied as a shared-book keyword.
 
@@ -1366,13 +1366,13 @@ Focused offline verification passed **7/7 processes** at `.tools/verification/20
 <a id="marine-tor-garadon"></a>
 ## Tor Garadon
 
-[Tor Garadon source-bounded audit](marine-tor-garadon.md) · `marine-tor-garadon-audit.json`
+[Tor Garadon source-bounded audit](data/audits/space-marines/marine-tor-garadon.md) · `marine-tor-garadon-audit.json`
 
 Tor Garadon is admitted from the local Wahapedia 11th-edition export: shared book `000000139`, datasheet `000002473`, export timestamp `2026-10-16T21:03:46+03:00`. The profile is 90 points for one model, with its extracted characteristics, 40 mm base, Artificer Grav-gun and Hand of Defiance. Faction keywords Adeptus Astartes and Imperial Fists remain identity tags; this does not implement an army-wide Imperial Fists rule.
 
 The runtime implements Leader with the four linked datasheets in the local export: Aggressor Squad, Heavy Intercessor Squad, Eradicator Squad with Heavy Bolters and Eradicator Squad with Melta Rifles. Siege Captain adds 2 Strength, AP and Damage to Tor's attacks against Fortification, Monster or Vehicle targets. Signum Array is selectable once during the owner's Shooting phase against a visible enemy within 18 inches and removes that target's benefit of cover for the phase.
 
-The source-bounded local scope passed on 27 October 2026. The focused run checks both fixed weapons through Equipment and AttackPlan; current Space Marines catalogs on both sides; one-copy admission; Warlord/CP timing; Siege Captain's Vehicle, Monster, Fortification and ordinary-target conditions in ranged/melee plans; Signum Array ownership, selected-target cover denial, use limit and phase expiry; and all 153 source Leader/Support relations. See the [Tor Garadon audit](marine-tor-garadon.md) and `.tools/verification/20261027T235102047086Z/results.json`. Network validation and full army legality remain outside this scope.
+The source-bounded local scope passed on 27 October 2026. The focused run checks both fixed weapons through Equipment and AttackPlan; current Space Marines catalogs on both sides; one-copy admission; Warlord/CP timing; Siege Captain's Vehicle, Monster, Fortification and ordinary-target conditions in ranged/melee plans; Signum Array ownership, selected-target cover denial, use limit and phase expiry; and all 153 source Leader/Support relations. See the [Tor Garadon audit](data/audits/space-marines/marine-tor-garadon.md) and `.tools/verification/20261027T235102047086Z/results.json`. Network validation and full army legality remain outside this scope.
 
 ---
 
@@ -1398,7 +1398,7 @@ Status: the eight shared-book transport profiles are admitted through the consol
 - The shared 3-inch set-up distance, passenger eligibility, capacity, placement and Rapid/Tactical/Combat/Assault/Shock state transitions have targeted local Godot checks.
 - An end-to-end local destruction test covers passenger Hazard, allocation, Emergency Disembark placement and resuming the destruction queue.
 - A local Rhino test covers Veiling Smoke's free use, per-Rhino limit, separate unit use and overlapping Smokescreen sources.
-- Drop Pod Assault automatically places each Drop Pod in Strategic Reserves during preparation, applies the half-army reserve cap, and offers its own ingress in the owner's first Movement phase. Arrival begins compulsory passenger Rapid Disembark; each passenger must be set up more than 8 inches from every enemy. This Rapid Disembark does not make Hazard rolls. Passenger units resolve in sequence, and Deployment Complete blocks later embarkation. The focused Drop Pod suite covers current-catalog admission for both players, the source profile and point tiers, reserve placement, ingress, passenger sequencing, saved continuation and phase-close identity. The optional Gauntlet Task Force Aggressive Disembarkation interaction is present in the choice path but still needs focused checks for CP, pass, multi-passenger continuation and save/restore. See [the Drop Pod audit](marine-drop-pod.md).
+- Drop Pod Assault automatically places each Drop Pod in Strategic Reserves during preparation, applies the half-army reserve cap, and offers its own ingress in the owner's first Movement phase. Arrival begins compulsory passenger Rapid Disembark; each passenger must be set up more than 8 inches from every enemy. This Rapid Disembark does not make Hazard rolls. Passenger units resolve in sequence, and Deployment Complete blocks later embarkation. The focused Drop Pod suite covers current-catalog admission for both players, the source profile and point tiers, reserve placement, ingress, passenger sequencing, saved continuation and phase-close identity. The optional Gauntlet Task Force Aggressive Disembarkation interaction is present in the choice path but still needs focused checks for CP, pass, multi-passenger continuation and save/restore. See [the Drop Pod audit](data/audits/space-marines/marine-drop-pod.md).
 - Repulsor Executioner's ranged attacks gain +1 to Hit against targets that are not below half-strength. The threshold follows the local Core Rules definition, so exactly half-strength still qualifies. The attack-plan check exercises both multi-model and single-model wound thresholds.
 - Repulsor Combat Embarkation opens a defending-player reaction after the charging unit's targets are selected and before any model moves. The defender may embark one selected, unengaged friendly ADEPTUS ASTARTES unit eligible to embark and wholly within 3 inches; a unit set up this turn is excluded. The charge target list is updated, and the charger may revise targets before placement. Passing is optional, and the reaction does not repeat for that charge. Local checks cover eligibility, player ownership, pass/embark, removing the embarked target, retargeting and resuming placement.
 - The Land Raider's Power of the Machine Spirit offers one optional Hit and one optional Wound re-roll across that unit's ranged attack activation; Hit re-rolls are unavailable for Snap Shooting and Indirect Fire. The Land Raider Crusader gains Lethal Hits against targets within 12 inches, and the Land Raider Redeemer gains Devastating Wounds against non-MONSTER, non-VEHICLE targets within 12 inches. These effects are resolved against each model's current transport profile and local attack checkpoints.
@@ -1425,7 +1425,7 @@ Wardens of Ultramar was added after the transport increment; see [its profile an
 
 The source-bounded local scope is closed against verified snapshot `20261021T130623Z`. It supports five- and ten-model configurations, correct first-two and third-plus prices, all four source option rows, Plasma Pistol limits and modes, bearer-specific Combat Shields, all six ranged/melee profile routes, Vanguard Assault, Deep Strike reserve assignment, its Jump Pack Captain Leader link and conditional Dark Angels `DEATHWING` context. The profile now uses the existing catalog's third-plus copy-cost tier and supports up to three copies.
 
-See the [Vanguard Veteran Squad With Jump Packs scope audit](marine-vanguard-veterans-jump-packs.md) for the verified export identity, hashes, complete test scope, exact command, artifact and limitations. Its dedicated offline run passed 3/3 processes with no network access or legacy starter data staged. This result does not certify full faction/army legality, every reserve ingress path, network behavior or full-match rules.
+See the [Vanguard Veteran Squad With Jump Packs scope audit](data/audits/space-marines/marine-vanguard-veterans-jump-packs.md) for the verified export identity, hashes, complete test scope, exact command, artifact and limitations. Its dedicated offline run passed 3/3 processes with no network access or legacy starter data staged. This result does not certify full faction/army legality, every reserve ingress path, network behavior or full-match rules.
 
 ---
 
@@ -1434,7 +1434,7 @@ See the [Vanguard Veteran Squad With Jump Packs scope audit](marine-vanguard-vet
 
 `marine-victrix-honour-guard.md`
 
-This profile uses the local Wahapedia 11th-edition export as its rules source. Datasheet 000004185 in shared book 000000139 has 3/6-model configurations at 120/250 points, with a 15-point Banner of Macragge equipped by the Chapter Ancient. Runtime construction exposes every legal combination of 0–1 Ancient, 0–1 Champion and 1–6 Guards at those sizes; it adds 15 points only when the Ancient is included. Third-plus costs are 150/280 without the Ancient and 165/295 with it. The current [sheet audit](marine-victrix-honour-guard.md) records the focused scope and evidence.
+This profile uses the local Wahapedia 11th-edition export as its rules source. Datasheet 000004185 in shared book 000000139 has 3/6-model configurations at 120/250 points, with a 15-point Banner of Macragge equipped by the Chapter Ancient. Runtime construction exposes every legal combination of 0–1 Ancient, 0–1 Champion and 1–6 Guards at those sizes; it adds 15 points only when the Ancient is included. Third-plus costs are 150/280 without the Ancient and 165/295 with it. The current [sheet audit](data/audits/space-marines/marine-victrix-honour-guard.md) records the focused scope and evidence.
 
 ## Profile and rules
 
@@ -1449,14 +1449,14 @@ This profile uses the local Wahapedia 11th-edition export as its rules source. D
 
 ## Local checks and limits
 
-`tests/test_victrix_honour_guard.gd` checks all eight role compositions, model-specific loadouts and keywords, 3/6 and third-plus prices, optional Banner cost, current-catalog admission/materialization, ability registration, the exact Cato attachment, Glory of Ultramar continuation and movement, Banner timing and its once-per-army fight effect. The Army Workshop suite also checks the Bannerless role selection. See the [source-bounded sheet audit](marine-victrix-honour-guard.md). Network validation remains deferred to final integration; full faction and army legality are not certified.
+`tests/test_victrix_honour_guard.gd` checks all eight role compositions, model-specific loadouts and keywords, 3/6 and third-plus prices, optional Banner cost, current-catalog admission/materialization, ability registration, the exact Cato attachment, Glory of Ultramar continuation and movement, Banner timing and its once-per-army fight effect. The Army Workshop suite also checks the Bannerless role selection. See the [source-bounded sheet audit](data/audits/space-marines/marine-victrix-honour-guard.md). Network validation remains deferred to final integration; full faction and army legality are not certified.
 
 ---
 
 <a id="marine-vulkan-hestan"></a>
 ## Vulkan He’stan
 
-[Source-bounded audit](marine-vulkan-hestan.md) · [machine-readable provenance](marine-vulkan-hestan-audit.json)
+[Source-bounded audit](data/audits/space-marines/marine-vulkan-hestan.md) · [machine-readable provenance](data/audits/space-marines/marine-vulkan-hestan-audit.json)
 
 Vulkan is a 105-point, one-model, 40 mm shared-book datasheet with no equipment-option rows. The three fixed weapons match the pinned export and pass through Equipment/AttackPlan. His source Feel No Pain 6+ is always active; Seeker of the Unfound changes it to 4+ while Vulkan is within range of his selected objective, alongside OC 10 and Leadership 5+. Forgefather selects one visible enemy within 24 inches once in the Shooting phase; friendly Adeptus Astartes Melta and Torrent attacks against it gain +2 Strength until that phase ends. Five common-book Leader targets are covered through the 153-link relation regression; the Legends Vanguard Veteran target is outside this scope.
 
@@ -1474,7 +1474,7 @@ The profile preserves every model's characteristics, keywords, base size and fix
 
 Implemented rules are **Support**, **Combat Doctrines**, **Raise the Banner** and **Strategium Command**. The four common-book Support targets are Assault Intercessor Squad, Bladeguard Veteran Squad, Intercessor Squad and Sternguard Veteran Squad. The separate Vanguard Veteran Squad target on Wahapedia is Legends and is excluded from the shared-book 85. Strategium Command resolves after both armies deploy and before Scouts; it selects up to three deployed friendly Adeptus Astartes units for normal redeployment or Strategic Reserves without the usual points cap.
 
-The focused offline scope passed 3/3 processes at `.tools/verification/20261028T003202038856Z/results.json` (`network: false`, `legacy_starter_staged: false`, no cleanup diagnostics). The dedicated audit checks the fixed profile and every weapon plan, both-player current catalogs, four Support links, Raise the Banner timing, and Strategium ownership, placement, reserve exception and three-unit limit. See [the detailed scope report](marine-wardens-ultramar.md) and [source/evidence audit](marine-wardens-ultramar-audit.json).
+The focused offline scope passed 3/3 processes at `.tools/verification/20261028T003202038856Z/results.json` (`network: false`, `legacy_starter_staged: false`, no cleanup diagnostics). The dedicated audit checks the fixed profile and every weapon plan, both-player current catalogs, four Support links, Raise the Banner timing, and Strategium ownership, placement, reserve exception and three-unit limit. See [the detailed scope report](data/audits/space-marines/marine-wardens-ultramar.md) and [source/evidence audit](data/audits/space-marines/marine-wardens-ultramar-audit.json).
 
 Network validation is deferred to final integration. This closure does not certify complete Space Marine faction coverage, full army legality, complete-match behavior or human playtesting.
 
@@ -1503,7 +1503,7 @@ The fixed profile, loadout choice, Storm of Vengeance reaction and Nightforged B
 <a id="marine-ravenwing-darkshroud"></a>
 ## Ravenwing Darkshroud (Dark Angels App)
 
-Implemented from the verified local Wahapedia 11e Data Export, snapshot `20261021T130623Z` (retrieved 21 October 2026, export revision `20260817b`; source update `2026-10-21T16:06:23+03:00`). The Dark Angels App sheet is `000000238` in book `000000023`, separate from the 85 shared-book identities. The current Space Marines page lists App revision 2.8.1 (October 2026). See the [source-bounded local scope](marine-ravenwing-darkshroud.md) and [machine-readable audit](marine-ravenwing-darkshroud-audit.json).
+Implemented from the verified local Wahapedia 11e Data Export, snapshot `20261021T130623Z` (retrieved 21 October 2026, export revision `20260817b`; source update `2026-10-21T16:06:23+03:00`). The Dark Angels App sheet is `000000238` in book `000000023`, separate from the 85 shared-book identities. The current Space Marines page lists App revision 2.8.1 (October 2026). See the [source-bounded local scope](data/audits/space-marines/marine-ravenwing-darkshroud.md) and [machine-readable audit](data/audits/space-marines/marine-ravenwing-darkshroud-audit.json).
 
 The one-model, 80-point profile records M14, T8, Sv3+, 5+ invulnerable, W10, Ld6+ and OC3, with all source keywords. It carries a Heavy Bolter and Armoured Hull; before deployment, the Heavy Bolter may be replaced by an Assault Cannon. The export identifies a Large Flying Base but does not give dimensions, so the local 60 mm circular geometry remains explicitly provisional.
 
@@ -1514,7 +1514,7 @@ The local profile registers Deep Strike, Deadly Demise D3 and Combat Doctrines o
 <a id="marine-azrael"></a>
 ## Azrael (Dark Angels App)
 
-Implemented from the verified local Wahapedia 11e Data Export, snapshot `20261021T130623Z` (retrieved 21 October 2026, export revision `20260817b`; source update `2026-10-21T16:06:23+03:00`). The Dark Angels App datasheet is `000000218` in book `000000023`, separate from the 85 shared-book identities. The current page was checked against App revision 2.8.1 (October 2026). See the [source-bounded local scope](marine-azrael.md) and [machine-readable audit](marine-azrael-audit.json).
+Implemented from the verified local Wahapedia 11e Data Export, snapshot `20261021T130623Z` (retrieved 21 October 2026, export revision `20260817b`; source update `2026-10-21T16:06:23+03:00`). The Dark Angels App datasheet is `000000218` in book `000000023`, separate from the 85 shared-book identities. The current page was checked against App revision 2.8.1 (October 2026). See the [source-bounded local scope](data/audits/space-marines/marine-azrael.md) and [machine-readable audit](data/audits/space-marines/marine-azrael-audit.json).
 
 The one-model, 150-point profile records M6, T5, Sv2+, 4+ invulnerable, W6, Ld6+, OC1 and a 50 mm base. Lion’s Wrath and the Sword of Secrets use the source profiles, including their weapon traits. The Deathwing keyword is preserved in Dark Angels Chapter context. Azrael can lead all eight source-listed units: Assault Intercessors, Bladeguard Veterans, Company Heroes, Hellblasters, Infernus Marines, Intercessors, Sternguard Veterans and Inner Circle Companions.
 
@@ -1525,7 +1525,7 @@ Masterful Tactician lets the player choose a visible friendly Adeptus Astartes u
 <a id="marine-belial"></a>
 ## Belial (Dark Angels App)
 
-Implemented from the verified local Wahapedia 11th-edition Data Export, snapshot `20261021T130623Z` (retrieved 21 October 2026, export revision `20260817b`; source update `2026-10-21T16:06:23+03:00`). Belial is datasheet `000000219` in the Dark Angels App book `000000023`. The current page was checked against Dark Angels App revision 2.8.1 (October 2026). See the [source-bounded local scope](marine-belial.md) and [machine-readable audit](marine-belial-audit.json).
+Implemented from the verified local Wahapedia 11th-edition Data Export, snapshot `20261021T130623Z` (retrieved 21 October 2026, export revision `20260817b`; source update `2026-10-21T16:06:23+03:00`). Belial is datasheet `000000219` in the Dark Angels App book `000000023`. The current page was checked against Dark Angels App revision 2.8.1 (October 2026). See the [source-bounded local scope](data/audits/space-marines/marine-belial.md) and [machine-readable audit](data/audits/space-marines/marine-belial-audit.json).
 
 The one-model, 100-point profile records M5, T6, Sv2+, 4+ invulnerable, W6, Ld6+, OC1 and a 50 mm base. Fixed equipment is Master-crafted Storm Bolter (24", A2, BS2+, S5, AP-1, D2, Precision) and The Sword of Silence (A6, WS2+, S6, AP-3, D2). The source keywords, including TERMINATOR and DEATHWING, are preserved in Dark Angels context.
 
@@ -1538,7 +1538,7 @@ The combined focused check passed 7/7 processes at `.tools/verification/20261028
 <a id="marine-deathwing-knights"></a>
 ## Deathwing Knights (Dark Angels App)
 
-Implemented from the verified local Wahapedia 11th-edition Data Export snapshot `20261021T130623Z`, retrieved `2026-10-21T19:46:58Z`, specification revision `20260817b`; source row timestamp `2026-10-21 16:06:23 GMT+3`. Deathwing Knights is datasheet `000000231` in Dark Angels App book `000000023`. The current page was checked on 28 October 2026 against App revision 2.8.1 (October 2026). See the [sheet audit](marine-deathwing-knights.md) and [machine audit](marine-deathwing-knights-audit.json).
+Implemented from the verified local Wahapedia 11th-edition Data Export snapshot `20261021T130623Z`, retrieved `2026-10-21T19:46:58Z`, specification revision `20260817b`; source row timestamp `2026-10-21 16:06:23 GMT+3`. Deathwing Knights is datasheet `000000231` in Dark Angels App book `000000023`. The current page was checked on 28 October 2026 against App revision 2.8.1 (October 2026). See the [sheet audit](data/audits/space-marines/marine-deathwing-knights.md) and [machine audit](data/audits/space-marines/marine-deathwing-knights-audit.json).
 
 The fixed five-model profile costs 255 points for the first two units and 275 for the third-plus tier. It records M5, T6, Sv2+, 4+ invulnerable, W4, Ld6+, OC1 and 40 mm bases. The Knight Master starts with the Great Weapon of the Unforgiven; the four other models start with Maces of Absolution. The Knight Master may select a Relic Weapon, and each other Knight may select a Power Weapon.
 
@@ -1551,7 +1551,7 @@ Focused offline verification passed 7/7 processes at `.tools/verification/202610
 <a id="marine-deathwing-terminator-squad"></a>
 ## Deathwing Terminator Squad (Dark Angels App)
 
-Implemented from the verified local Wahapedia 11e Data Export snapshot `20261021T130623Z`, retrieved `2026-10-21T19:46:58Z`, specification revision `20260817b`; source row timestamp `2026-10-21 16:06:23 GMT+3`. Deathwing Terminator Squad is datasheet `000000230` in Dark Angels App book `000000023`. The current page was checked on 28 October 2026 against App revision 2.8.1 (October 2026). See the [source-bounded local scope](marine-deathwing-terminator-squad.md) and [machine-readable audit](marine-deathwing-terminator-squad-audit.json).
+Implemented from the verified local Wahapedia 11e Data Export snapshot `20261021T130623Z`, retrieved `2026-10-21T19:46:58Z`, specification revision `20260817b`; source row timestamp `2026-10-21 16:06:23 GMT+3`. Deathwing Terminator Squad is datasheet `000000230` in Dark Angels App book `000000023`. The current page was checked on 28 October 2026 against App revision 2.8.1 (October 2026). See the [source-bounded local scope](data/audits/space-marines/marine-deathwing-terminator-squad.md) and [machine-readable audit](data/audits/space-marines/marine-deathwing-terminator-squad-audit.json).
 
 The five- or ten-model profile costs 190/380 points for the first two units and 230/420 for the third and later unit. Every model has M5, T6, Sv2+, W3, Ld6+, OC1, 4+ invulnerable and a 40 mm base, with a Power Fist and Storm Bolter by default. The Sergeant can replace its Power Fist with a Chainfist or Power Weapon; any regular model can take a Chainfist. One regular model per five can replace its Storm Bolter with an Assault Cannon, Heavy Flamer or Plasma Cannon, including Hazardous supercharge. A Cyclone Missile Launcher keeps the Storm Bolter and adds 10 points.
 
@@ -1572,7 +1572,7 @@ Source facts come from the verified Wahapedia 11e Space Marines Data Export snap
 <a id="marine-ezekiel"></a>
 ## Ezekiel (Dark Angels App)
 
-Implemented from the verified local Wahapedia 11e Data Export snapshot `20261021T130623Z`, retrieved `2026-10-21T19:46:58Z`, specification revision `20260817b`; source row timestamp `2026-10-21 16:06:23 GMT+3`. Ezekiel is datasheet `000000226` in Dark Angels App book `000000023`. The current page was checked on 28 October 2026 against App revision 2.8.1 (October 2026). See the [sheet audit](marine-ezekiel.md) and [machine audit](marine-ezekiel-audit.json).
+Implemented from the verified local Wahapedia 11e Data Export snapshot `20261021T130623Z`, retrieved `2026-10-21T19:46:58Z`, specification revision `20260817b`; source row timestamp `2026-10-21 16:06:23 GMT+3`. Ezekiel is datasheet `000000226` in Dark Angels App book `000000023`. The current page was checked on 28 October 2026 against App revision 2.8.1 (October 2026). See the [sheet audit](data/audits/space-marines/marine-ezekiel.md) and [machine audit](data/audits/space-marines/marine-ezekiel-audit.json).
 
 The fixed one-model profile costs 110 points and has a 25 mm base, M6, T5, Sv2+, W5, Ld6+, OC1, 4+ invulnerable save and PSYKER Level 3. Mind Wipe has Focused Witchfire and Witchfire profiles; he also carries The Deliverer and Traitor’s Bane. Book of Salvation adds one melee Attack to the unit. Psychic Hood provides Feel No Pain 4+ against Psychic attacks and mortal wounds. Engulfing Fear can force an enemy within 12 inches of Ezekiel to take a Battle-shock roll at -1 in the owner’s Shooting phase; on a Psychic roll of 1, his unit also becomes Battle-shocked. Whispers of the Shadow Forest reacts when an enemy targets his unit, with a -1 Hit effect through the phase after a successful Psychic roll and Battle-shock on a roll of 1. Core Rules §22.03.01 prevents using the same Psychic ability more than once per phase.
 
@@ -1581,7 +1581,7 @@ Ezekiel’s seven Leader links—Assault Intercessors, Bladeguard Veterans, Hell
 <a id="marine-sammael-ravenwing-command-squad"></a>
 ## Sammael and Ravenwing Command Squad (Dark Angels App)
 
-Implemented from the verified local Wahapedia 11e Data Export snapshot `20261021T130623Z`, retrieved `2026-10-21T19:46:58Z`, specification revision `20260817b`; source row timestamp `2026-10-21 16:06:23 GMT+3`. Sammael (`000002291`) and Ravenwing Command Squad (`000002748`) are in Dark Angels App book `000000023`. The current pages were checked on 28 October 2026 against App revision 2.8.1 (October 2026). See the [Sammael audit](marine-sammael.md), [Sammael machine audit](marine-sammael-audit.json), [Ravenwing Command Squad audit](marine-ravenwing-command-squad.md) and [Ravenwing Command Squad machine audit](marine-ravenwing-command-squad-audit.json).
+Implemented from the verified local Wahapedia 11e Data Export snapshot `20261021T130623Z`, retrieved `2026-10-21T19:46:58Z`, specification revision `20260817b`; source row timestamp `2026-10-21 16:06:23 GMT+3`. Sammael (`000002291`) and Ravenwing Command Squad (`000002748`) are in Dark Angels App book `000000023`. The current pages were checked on 28 October 2026 against App revision 2.8.1 (October 2026). See the [Sammael audit](data/audits/space-marines/marine-sammael.md), [Sammael machine audit](data/audits/space-marines/marine-sammael-audit.json), [Ravenwing Command Squad audit](data/audits/space-marines/marine-ravenwing-command-squad.md) and [Ravenwing Command Squad machine audit](data/audits/space-marines/marine-ravenwing-command-squad-audit.json).
 
 Sammael is a one-model, 120-point Epic Hero with a 60 mm flying base, M12, T6, Sv3+, W7, Ld6+, OC2 and 4+ invulnerable save. His three ranged profiles and The Raven Sword are source-linked. He can lead Outriders or Ravenwing Black Knights. The bounded rules scope includes Transhuman Strategist/Warlord CP, Cut Off Their Escape's forced Desperate Escape and Battle-shock hazard modifier, and Grand Master of the Ravenwing's selected Combat Doctrine through the start of his next Command phase.
 
@@ -1594,7 +1594,7 @@ Focused offline verification passed 9/9 processes at `.tools/verification/202610
 <a id="marine-nephilim-jetfighter-ravenwing-dark-talon"></a>
 ## Nephilim Jetfighter and Ravenwing Dark Talon (Dark Angels App)
 
-Implemented from the verified local Wahapedia 11e Data Export snapshot `20261021T130623Z`, retrieved `2026-10-21T19:46:58Z`, export revision `20260817b`; source row timestamp `2026-10-21 16:06:23 GMT+3`. Nephilim Jetfighter (`000000239`) and Ravenwing Dark Talon (`000000240`) are Dark Angels App datasheets in book `000000023`. The current pages were checked on 28 October 2026 against App revision 2.8.1. See the [Nephilim sheet audit](marine-nephilim-jetfighter.md), [Nephilim machine audit](marine-nephilim-jetfighter-audit.json), [Dark Talon sheet audit](marine-ravenwing-dark-talon.md) and [Dark Talon machine audit](marine-ravenwing-dark-talon-audit.json).
+Implemented from the verified local Wahapedia 11e Data Export snapshot `20261021T130623Z`, retrieved `2026-10-21T19:46:58Z`, export revision `20260817b`; source row timestamp `2026-10-21 16:06:23 GMT+3`. Nephilim Jetfighter (`000000239`) and Ravenwing Dark Talon (`000000240`) are Dark Angels App datasheets in book `000000023`. The current pages were checked on 28 October 2026 against App revision 2.8.1. See the [Nephilim sheet audit](data/audits/space-marines/marine-nephilim-jetfighter.md), [Nephilim machine audit](data/audits/space-marines/marine-nephilim-jetfighter-audit.json), [Dark Talon sheet audit](data/audits/space-marines/marine-ravenwing-dark-talon.md) and [Dark Talon machine audit](data/audits/space-marines/marine-ravenwing-dark-talon-audit.json).
 
 Both are one-model Aircraft with T8, Sv3+, 5+ invulnerable save, W11, Ld6+, OC0 and 120 × 92 mm source ovals represented by labelled 60 mm bounding-circle proxies. The Nephilim costs 200 points and can exchange its Twin Heavy Bolter for Nephilim Lascannons; the Dark Talon costs 190 points and keeps separately addressable Hurricane Bolters. Their fixed weapon profiles, keywords, Damaged 3 and Deadly Demise D3 parameter are source-linked. The Nephilim's Lightning-fast Manoeuvres subtracts 1 from ranged Wound rolls regardless of Strength and does not affect melee.
 
@@ -1607,9 +1607,9 @@ Focused offline verification passed 4/4 processes at `.tools/verification/202610
 <a id="marine-lion-eljonson"></a>
 ## Lion El’jonson (Dark Angels App)
 
-Lion is the 415-point, one-copy Dark Angels Epic Hero from datasheet `000002682` in App book `000000023`. Its 13 source ability records, fixed profile, weapons, Warlord restriction and bounded local effects are source-audited in [the sheet audit](marine-lion-eljonson.md) and [machine-readable record](marine-lion-eljonson-audit.json). Focused offline verification passed 3/3 processes, including the reserve-cap check for Mist-wreathed Shadow Realms. This completed all 16 Dark Angels datasheet scopes locally; it does not certify full army legality or network behavior.
+Lion is the 415-point, one-copy Dark Angels Epic Hero from datasheet `000002682` in App book `000000023`. Its 13 source ability records, fixed profile, weapons, Warlord restriction and bounded local effects are source-audited in [the sheet audit](data/audits/space-marines/marine-lion-eljonson.md) and [machine-readable record](data/audits/space-marines/marine-lion-eljonson-audit.json). Focused offline verification passed 3/3 processes, including the reserve-cap check for Mist-wreathed Shadow Realms. This completed all 16 Dark Angels datasheet scopes locally; it does not certify full army legality or network behavior.
 
 <a id="marine-emperors-champion"></a>
 ## Emperor’s Champion (Black Templars App)
 
-Emperor’s Champion is the 100-point, one-copy Black Templars Epic Hero from datasheet `000002795` in App book `000000162`. Its fixed profile, weapons, six ability records, source Leader targets, local admission and bounded rules checks are documented in [the sheet audit](marine-emperors-champion.md) and [machine-readable record](marine-emperors-champion-audit.json). Focused offline verification passed 5/5 processes. Sword Brethren is now a source-listed, admitted Leader target at the export-priced 4/5/9/10-model sizes; the source-unpriced 6–8 sizes remain blocked. Crusader Squad remains partial.
+Emperor’s Champion is the 100-point, one-copy Black Templars Epic Hero from datasheet `000002795` in App book `000000162`. Its fixed profile, weapons, six ability records, source Leader targets, local admission and bounded rules checks are documented in [the sheet audit](data/audits/space-marines/marine-emperors-champion.md) and [machine-readable record](data/audits/space-marines/marine-emperors-champion-audit.json). Focused offline verification passed 5/5 processes. Sword Brethren is now a source-listed, admitted Leader target at the export-priced 4/5/9/10-model sizes; the source-unpriced 6–8 sizes remain blocked. Crusader Squad remains partial.

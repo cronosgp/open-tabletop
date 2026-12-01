@@ -14,7 +14,7 @@ The five equipment rows allow up to two Heavy Bolt Pistols to become Hand Flamer
 
 Only the locally priced sizes 4, 5, 9 and 10 are offered. First/second copy prices remain 115, 140, 250 and 275 points; third-plus prices remain 135, 160, 270 and 295. The equipment rows add no points. Sizes 6–8 remain blocked because the verified export has no price rows; prices are not interpolated. Existing copy limits, Chapter/game-mode gates and the source profile are unchanged. This is not full Black Templars/Space Marines rules or army-legality certification.
 
-The older [datasheet audit](../marine-sword-brethren-squad.md) records the 21 October source extraction and the local rules/combat scope. This migration additionally binds its equipment review to the verified 30 October runtime snapshot above; it does not silently rewrite the historical audit's extraction identity.
+The older [datasheet audit](../data/audits/space-marines/marine-sword-brethren-squad.md) records the 21 October source extraction and the local rules/combat scope. This migration additionally binds its equipment review to the verified 30 October runtime snapshot above; it does not silently rewrite the historical audit's extraction identity.
 
 ## Saved behavior
 

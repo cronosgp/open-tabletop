@@ -12,7 +12,7 @@ The Army Workshop now saves Indomitor Kill Team replacement weapons by stable mo
 - Runtime source digest: `2ccdd7fecb2d18b5e3be87712c0823ca301caf3afa970610cc9e185bb36a5d68`.
 - Relevant export files and SHA-256: `Datasheets_options.csv` `642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853`; `Datasheets_unit_composition.csv` `f00a66fedc7b1df1a5a3907f763561db75789e3db82a0bd1f6a059fc2061e245`; `Datasheets_models_cost.csv` `2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e`; `Datasheets_wargear.csv` `565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d`.
 
-The older 21 October extraction in the existing [Indomitor audit](../marine-indomitor-kill-team-audit.json) remains historical evidence. This migration's source-review row binds separately to the 30 October verified-against parent and Deathwatch slice; the two provenance pairs are not mixed. No network lookup was needed to resolve these options.
+The older 21 October extraction in the existing [Indomitor audit](../data/audits/space-marines/marine-indomitor-kill-team-audit.json) remains historical evidence. This migration's source-review row binds separately to the 30 October verified-against parent and Deathwatch slice; the two provenance pairs are not mixed. No network lookup was needed to resolve these options.
 
 ## Saved choices and validation
 

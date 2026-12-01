@@ -125,7 +125,7 @@ It passed **4/4 processes** at `.tools/verification/20261113T205339544317Z/resul
 
 ## Blood Angels Captain saved-equipment follow-up — 13 November 2026
 
-The Blood Angels Captain now saves its independent pistol and melee replacements through the same registered one-model adapter. Its local source factory accepts the six combinations: two pistol choices crossed with three melee choices. Current catalog admission, pre-Deployment weapon materialization and setup locking are covered in the shared adapter regression. The source book, snapshot, datasheet ID, option rows and file hashes remain documented in the [existing Captain audit](../marine-blood-angels-captain.md); no rules-source refresh was performed during this implementation.
+The Blood Angels Captain now saves its independent pistol and melee replacements through the same registered one-model adapter. Its local source factory accepts the six combinations: two pistol choices crossed with three melee choices. Current catalog admission, pre-Deployment weapon materialization and setup locking are covered in the shared adapter regression. The source book, snapshot, datasheet ID, option rows and file hashes remain documented in the [existing Captain audit](../data/audits/space-marines/marine-blood-angels-captain.md); no rules-source refresh was performed during this implementation.
 
 The focused command was:
 
@@ -145,7 +145,7 @@ The focused command was:
 python tools/verify.py --godot .tools/godot/Godot_v4.7.2-stable_win64_console.exe --profile targeted --only test_captain_saved_loadout --only test_captain_current --timeout 300
 ```
 
-It passed **4/4 processes** at `.tools/verification/20261113T211416516160Z/results.json` (SHA-256 `FD2A703678BEBE0B348B8A42BB3D2741F82494884CB5B98DC7D47736602B5B25`; network disabled, legacy starter staged, no headless cleanup diagnostics). The source book, snapshot, datasheet ID, option rows and file hashes remain documented in the [existing Captain audit](../marine-captain.md); no rules-source refresh was performed. Full army legality, sculpt parity, separate-machine LAN and live Workshop capture remain open.
+It passed **4/4 processes** at `.tools/verification/20261113T211416516160Z/results.json` (SHA-256 `FD2A703678BEBE0B348B8A42BB3D2741F82494884CB5B98DC7D47736602B5B25`; network disabled, legacy starter staged, no headless cleanup diagnostics). The source book, snapshot, datasheet ID, option rows and file hashes remain documented in the [existing Captain audit](../data/audits/space-marines/marine-captain.md); no rules-source refresh was performed. Full army legality, sculpt parity, separate-machine LAN and live Workshop capture remain open.
 
 ## Captain With Jump Pack saved-equipment follow-up — 13 November 2026
 
@@ -171,7 +171,7 @@ Both audited Blood Angels squad profiles now save source-listed melee and pistol
 
 ## Tarantula Sentry Battery saved-equipment follow-up — 13 November 2026
 
-The shared adapter now treats Tarantula Sentry Battery's 1/2/3-model units as per-model loadout sets: stable identities retain each model's Twin Heavy Bolter/Twin Lascannon choice, independently across copies. It reuses the verified local Legends weapon factory and leaves existing prices, copy caps, rules and event labels unchanged. Focused controls, admission, saved materialization and disk-restart checks passed in a 7/7-process batch. At that implementation checkpoint, the ledger detected schemas in 57/204 profiles and had 147 profiles without source classifications. See the [verification record](../verification/verification-results.md#tarantula-sentry-battery-saved-equipment--13-november-2026) and [existing local audit](../marine-tarantula-sentry-battery.md). No source research was refreshed; exact physical footprint, full army legality, separate-machine LAN and human usability remain open.
+The shared adapter now treats Tarantula Sentry Battery's 1/2/3-model units as per-model loadout sets: stable identities retain each model's Twin Heavy Bolter/Twin Lascannon choice, independently across copies. It reuses the verified local Legends weapon factory and leaves existing prices, copy caps, rules and event labels unchanged. Focused controls, admission, saved materialization and disk-restart checks passed in a 7/7-process batch. At that implementation checkpoint, the ledger detected schemas in 57/204 profiles and had 147 profiles without source classifications. See the [verification record](../verification/verification-results.md#tarantula-sentry-battery-saved-equipment--13-november-2026) and [existing local audit](../data/audits/space-marines/marine-tarantula-sentry-battery.md). No source research was refreshed; exact physical footprint, full army legality, separate-machine LAN and human usability remain open.
 
 ## Fixed-equipment source review — 13 November 2026 (historical checkpoint)
 

@@ -11,7 +11,7 @@ The Army Workshop now saves the complete source-listed equipment options for Exe
 | Chaplain in Terminator Armour | Space Marines App `000000139` / `000000115` | Storm Bolter or Relic Shield; Crozius retained, shield bearer has exactly one extra Wound (5 → 6). Reapplying preparation does not accumulate Wounds. |
 | Rapier Carrier | Warhammer Legends `000000356` / `000000110` | Quad Heavy Bolter, Graviton Cannon, Laser Destroyer or Quad Launcher; fixed Boltgun/Armoured Hull and both Quad Launcher modes retained. |
 
-These are saved-equipment migrations, not new datasheet-rule implementations or full army-legality certification. Rapier retains its existing Legends/event and circular footprint-proxy boundaries. Earlier audits remain authoritative for abilities and geometry: [Execrator](../marine-execrator.md), [Phobos Lieutenant](../marine-lieutenant-phobos-armour.md), [Terminator Chaplain](../marine-terminator-chaplain.md) and [Rapier](../marine-rapier-carrier.md).
+These are saved-equipment migrations, not new datasheet-rule implementations or full army-legality certification. Rapier retains its existing Legends/event and circular footprint-proxy boundaries. Earlier audits remain authoritative for abilities and geometry: [Execrator](../data/audits/space-marines/marine-execrator.md), [Phobos Lieutenant](../data/audits/space-marines/marine-lieutenant-phobos-armour.md), [Terminator Chaplain](../data/audits/space-marines/marine-terminator-chaplain.md) and [Rapier](../data/audits/space-marines/marine-rapier-carrier.md).
 
 ## Source and schema review
 

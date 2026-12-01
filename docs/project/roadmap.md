@@ -47,7 +47,7 @@ For exact per-faction coverage and runtime boundaries, see [support-matrix.md](s
 ## 4. Unified Milestones (M0 – M6)
 
 ### M0 — Documentation, Metrics & CI Baseline
-- **Status:** In progress (canonical roadmap, support matrix, README sync, and Tier-1 CI gate landing 30 Nov 2026)
+- **Status:** Complete (30 Nov–1 Dec 2026): canonical docs synced, per-sheet Space Marine audits consolidated under `docs/data/audits/space-marines/`, and the Tier-1 CI gate configured. First remote GitHub Actions execution remains to be confirmed.
 - **Scope:** Separate living docs from historical logs; eliminate status contradictions across `README.md`, `roadmap.md`, and `support-matrix.md`; enforce Tier-1 PR checks in `.github/workflows/verify.yml` (demo + architecture + catalog + legality + per-faction smoke suites); optionally consolidate legacy `docs/marine-*` per-sheet audits under `docs/data/audits/space-marines/`.
 - **Exit criteria:** Zero contradictory status numbers across top-level docs; living `roadmap.md` and `support-matrix.md` stay concise (<250 lines); every admitted faction has a CI-gated smoke check.
 
@@ -101,7 +101,7 @@ For exact per-faction coverage and runtime boundaries, see [support-matrix.md](s
 
 ## 5. Active Execution Queue (Next 4 Increments)
 
-1. **Finish M0:** Keep `README.md`, `support-matrix.md`, and `roadmap.md` synced; verify Tier-1 PR CI runs cleanly on Windows and Linux.
+1. **Keep M0 green:** `README.md`, `support-matrix.md`, `roadmap.md`, and the audit archive stay synced; confirm the Tier-1 PR CI workflow runs cleanly on Windows and Linux at its first remote execution.
 2. **Continue M1-A (`FactionModule` Registry):** The registry now registers all 11 admitted factions and drives legality, detachment defaults and prepared-training selection. Migrate remaining profile/equipment and unit-action dispatch before adding faction #12 (`Imperial Agents`), so the remaining 12 books (especially Astra Militarum, Aeldari, CSM, and Tyranids) drop in without growing central monoliths.
 3. **Run an Early M4/M5 Reality Check:** Complete one human 5-round playtest and one separate-machine LAN test using two admitted factions (e.g., Space Marines vs. Orks or Necrons) to catch real-world UX/sync friction before scaling to 23 factions.
 4. **Alternate Depth & Breadth:** Alternate one architecture/rules-depth increment (**M1/M2**: `main.gd` split, oval/hull geometry, Allies) with one faction batch (**M3**: 2–3 factions at a time) so structural debt stays bounded.
