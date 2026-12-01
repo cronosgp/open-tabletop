@@ -249,14 +249,15 @@ Use the root [README](../README.md) for a project overview and clean-checkout st
 - [Army configuration plan completion gates](project/army-configuration-plan-status.md) — all original phases and twelve acceptance tests, with evidence and remaining work.
 - [Battle Readiness declaration feedback](project/battle-readiness-ui.md) — required/optional declarations, primary finish action, focused checks and actual Godot captures.
 
-- [Current assessment and tactical consolidation plan](project/current-assessment.md) — roadmap position, strengths, weaknesses and evidence gates.
+- [Canonical Roadmap](project/roadmap.md) — unified living plan (M0–M6), health scorecard, and active execution queue.
+- [Current support matrix](project/support-matrix.md) — living truth table of supported, partial, and open scope.
+- [Archived roadmap & support-matrix history (Oct–Nov 2026)](project/archive/roadmap-history-2026-10-to-11.md) · [support-matrix archive](project/archive/support-matrix-history-2026-10-to-11.md) — historical dated checkpoints moved out of the living docs.
+- [Current assessment and tactical consolidation plan (archived, 24 Oct 2026)](project/current-assessment.md) — historical snapshot; superseded by the canonical roadmap and support matrix.
 - [Tactical training UX audit](project/tactical-training-ux-audit.md) — prioritized feedback on guided layout, decisions, dice readability, movement feedback and combat feel.
 - [Tactical training experience correction plan](project/tactical-training-experience-plan.md) — implementation order, screen hierarchy, player agency, combat pacing, symbols and next-playtest gates based on human feedback.
 - [Tactical training experience correction progress](project/tactical-training-experience-progress.md) — implementation findings, local evidence and remaining human/integration gates.
 - [Selection responsiveness and datasheet review](project/selection-datasheet-review.md) — measured selection delay, projection reuse, compact model card and structured datasheet inspector.
-- [Current support matrix](project/support-matrix.md) — what is supported and what is not.
 - [Configuration UI redesign](project/ui-redesign.md) — repository audit, phases, implementation boundaries and verification.
-- [Roadmap](project/roadmap.md) — forward plan and completion criteria.
 
 ## Verification
 
