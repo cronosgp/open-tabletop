@@ -1,6 +1,7 @@
 extends Node3D
 const SavedEquipment = preload("res://scripts/edition_11/saved_equipment_profiles.gd")
 const BoardPrimitives = preload("res://scripts/ui/board_primitives.gd")
+const ControlBindings = preload("res://scripts/ui/control_bindings.gd")
 
 const TableCameraMotion = preload("res://scripts/ui/table_camera_motion.gd")
 
@@ -3535,81 +3536,25 @@ func _supported_display_mode(value: Variant) -> int:
 	return Window.MODE_WINDOWED
 
 func _read_control_bindings_from_input_map() -> Dictionary:
-	var bindings: Dictionary = {}
-	for action: String in REBINDABLE_ACTIONS:
-		var action_name := StringName(action)
-		var keycode := int(DEFAULT_CONTROL_BINDINGS[action])
-		for input_event: InputEvent in InputMap.action_get_events(action_name):
-			if input_event is InputEventKey:
-				var key_event := input_event as InputEventKey
-				var mapped_key := int(key_event.physical_keycode)
-				if mapped_key == 0: mapped_key = int(key_event.keycode)
-				if mapped_key > 0:
-					keycode = mapped_key
-					break
-		bindings[action] = keycode
-	return bindings
+	return ControlBindings.read_from_input_map(REBINDABLE_ACTIONS, DEFAULT_CONTROL_BINDINGS)
 
 func _control_key_label(keycode: int) -> String:
-	var label := OS.get_keycode_string(keycode)
-	return label if not label.is_empty() else str(keycode)
+	return ControlBindings.key_label(keycode)
 
 func _draft_action_for_key(keycode: int, except_action: String) -> String:
-	for other_action: String in REBINDABLE_ACTIONS:
-		if other_action != except_action and int(control_draft.get(other_action, 0)) == keycode:
-			return other_action
-	return ""
+	return ControlBindings.draft_action_for_key(control_draft, REBINDABLE_ACTIONS, keycode, except_action)
 
 func _is_supported_control_key(keycode: int) -> bool:
-	if keycode <= 0:
-		return false
-	return keycode not in [KEY_ESCAPE, KEY_TAB, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META]
+	return ControlBindings.is_supported_key(keycode)
 
 func _validated_control_bindings(value: Variant) -> Dictionary:
-	if typeof(value) != TYPE_DICTIONARY:
-		return {}
-	var source: Dictionary = value
-	var bindings: Dictionary = {}
-	for action: String in REBINDABLE_ACTIONS:
-		var key_value: Variant = source.get(action, null)
-		if typeof(key_value) != TYPE_INT or not _is_supported_control_key(int(key_value)):
-			return {}
-		var keycode := int(key_value)
-		if keycode in bindings.values():
-			return {}
-		bindings[action] = keycode
-	for action: String in REBINDABLE_ACTIONS:
-		var conflict := _external_control_binding_conflict(int(bindings[action]))
-		if not conflict.is_empty():
-			return {}
-	return bindings
+	return ControlBindings.validated(value, REBINDABLE_ACTIONS)
 
 func _external_control_binding_conflict(keycode: int) -> String:
-	for mapped_action: StringName in InputMap.get_actions():
-		var mapped_name := str(mapped_action)
-		if mapped_name in REBINDABLE_ACTIONS:
-			continue
-		for input_event: InputEvent in InputMap.action_get_events(mapped_action):
-			if not input_event is InputEventKey:
-				continue
-			var key_event := input_event as InputEventKey
-			if key_event.shift_pressed or key_event.ctrl_pressed or key_event.alt_pressed or key_event.meta_pressed:
-				continue
-			if int(key_event.physical_keycode) == keycode or int(key_event.keycode) == keycode:
-				return mapped_name
-	return ""
+	return ControlBindings.external_conflict(keycode, REBINDABLE_ACTIONS)
 
 func _apply_control_bindings(bindings: Dictionary) -> void:
-	for action: String in REBINDABLE_ACTIONS:
-		var action_name := StringName(action)
-		for input_event: InputEvent in InputMap.action_get_events(action_name):
-			if input_event is InputEventKey:
-				InputMap.action_erase_event(action_name, input_event)
-		var keycode := int(bindings.get(action, DEFAULT_CONTROL_BINDINGS[action]))
-		var key_event := InputEventKey.new()
-		key_event.physical_keycode = keycode
-		key_event.keycode = keycode
-		InputMap.action_add_event(action_name, key_event)
+	ControlBindings.apply(bindings, REBINDABLE_ACTIONS, DEFAULT_CONTROL_BINDINGS)
 	control_draft = bindings.duplicate(true)
 	_update_control_binding_buttons()
 	_refresh_control_hints()

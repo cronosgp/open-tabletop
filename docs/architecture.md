@@ -37,6 +37,7 @@ These are dependency boundaries, not a requirement to split the Godot project in
 - The prior rules preload cycle was removed: doctrine queries now depend on the low-level `unit_ability_catalog.gd`, and objective control calculations are passed into objective queries by their caller. `tests/test_architecture.py` checks that the edition rules preload graph stays acyclic. The large scene/controller in `scripts/main.gd` remains a separate migration task.
 - The root RPC adapters now ask `scripts/network/match_session.gd` whether a sender owns the admitted guest seat; `main.gd` no longer repeats direct sender-ID comparisons. Focused verification also runs the static architecture and verification-runner tests so boundary regressions are caught during a narrow iteration.
 - `scripts/ui/board_primitives.gd` owns reusable 3D material and box/batched-box construction extracted from `main.gd`. The main scene keeps thin wrappers so existing board code and tests are unchanged while the rendering seam moves out of the controller.
+- `scripts/ui/control_bindings.gd` owns keyboard-binding read/validate/conflict/apply logic. `main.gd` keeps only draft/notice/focus orchestration and thin wrappers, so the settings screen and its parity check continue to exercise the same behavior.
 
 ## Authoritative command flow
 
