@@ -151,6 +151,15 @@ func run() -> void:
 \t\trecovery_ok = game.resume_succeeded and game.state == saved_state and game.rng.state == saved_rng
 \tvar ok: bool = game.saved_army_mode and game.guided_first_session and points == {1: 290, 2: 235} and title_ok and guide_ok and setup_ok and inspect_id >= 0 and reference_absent and implemented_scope_visible and inspection_read_only and recovery_ok
 \tprint(\"PCK tactical smoke: %s (title=%s guide=%s setup=%s reference_absent=%s implemented_scope=%s inspection_read_only=%s save_recovery=%s save_error=%s)\" % [\"PASS\" if ok else \"FAIL\", title_ok, guide_ok, setup_ok, reference_absent, implemented_scope_visible, inspection_read_only, recovery_ok, save_error])
+\t# Let pending background preview reads finish before the scene is freed; a coroutine
+\t# resuming on a freed panel prints an engine error that verify.py counts as failure.
+\tif game.model_imports != null:
+\t\tvar pending_worker: Variant = game.model_imports.preview_worker
+\t\tif pending_worker != null and pending_worker.is_started(): pending_worker.wait_to_finish()
+\t\tgame.model_imports.preview_worker = null
+\t\tgame.model_imports.visual_preparation_busy = false
+\t\tawait process_frame
+\t\tawait process_frame
 \tgame.free()
 \tawait process_frame
 \tquit(0 if ok else 1)
