@@ -15,6 +15,7 @@ const NetworkStateReceiver = preload("res://scripts/ui/network_state_receiver.gd
 const SettingsController = preload("res://scripts/ui/settings_controller.gd")
 const BoardRefreshPresenter = preload("res://scripts/ui/board_refresh_presenter.gd")
 const MainControlBuilder = preload("res://scripts/ui/main_control_builder.gd")
+const MainCommandActions = preload("res://scripts/ui/main_command_actions.gd")
 const MainUIBuilder = preload("res://scripts/ui/main_ui_builder.gd")
 const MatchPresenter = preload("res://scripts/ui/match_presenter.gd")
 
@@ -1047,9 +1048,7 @@ func _build_army_panel(layer: CanvasLayer) -> void:
 	MainControlBuilder.build_army_panel(self, layer)
 
 func _toggle_army_models() -> void:
-	if army_roster == null:
-		return
-	army_roster.toggle_models()
+	MainCommandActions.toggle_army_models(self)
 
 func _sync_army_models_button(models_hidden: bool) -> void:
 	if army_models_button == null:
@@ -1320,10 +1319,7 @@ func _external_control_binding_conflict(keycode: int) -> String:
 	return ControlBindings.external_conflict(keycode, REBINDABLE_ACTIONS)
 
 func _apply_control_bindings(bindings: Dictionary) -> void:
-	ControlBindings.apply(bindings, REBINDABLE_ACTIONS, DEFAULT_CONTROL_BINDINGS)
-	control_draft = bindings.duplicate(true)
-	_update_control_binding_buttons()
-	_refresh_control_hints()
+	MainCommandActions.apply_control_bindings(self, bindings)
 
 func _update_control_binding_buttons() -> void:
 	for action: String in settings_binding_buttons:
@@ -1349,43 +1345,7 @@ func _cancel_binding_capture(show_notice: bool = false) -> void:
 		settings_notice.text = "Key capture cancelled."
 
 func _handle_pending_control_binding(event: InputEvent) -> bool:
-	if pending_binding_action.is_empty():
-		return false
-	if event.is_action_pressed("ui_cancel"):
-		_cancel_binding_capture(true)
-		return true
-	if not event is InputEventKey:
-		return false
-	var key_event := event as InputEventKey
-	if not key_event.pressed or key_event.echo:
-		return true
-	if key_event.shift_pressed or key_event.ctrl_pressed or key_event.alt_pressed or key_event.meta_pressed:
-		settings_notice.text = "Choose one unmodified key. Escape cancels capture."
-		return true
-	var keycode := int(key_event.physical_keycode)
-	if keycode == 0: keycode = int(key_event.keycode)
-	if not _is_supported_control_key(keycode):
-		settings_notice.text = "That key is reserved for menu navigation. Choose another key."
-		return true
-	var conflict := _external_control_binding_conflict(keycode)
-	if not conflict.is_empty():
-		settings_notice.text = "%s is already used by %s. Choose another key." % [_control_key_label(keycode), conflict]
-		return true
-	var changed_action := pending_binding_action
-	var old_keycode := int(control_draft.get(changed_action, DEFAULT_CONTROL_BINDINGS[changed_action]))
-	var other_action := _draft_action_for_key(keycode, changed_action)
-	if not other_action.is_empty():
-		control_draft[changed_action] = keycode
-		control_draft[other_action] = old_keycode
-		pending_binding_action = ""
-		_update_control_binding_buttons()
-		settings_notice.text = "%s and %s swapped (%s ↔ %s). Apply to save the new controls." % [str(CONTROL_BINDING_LABELS[changed_action]), str(CONTROL_BINDING_LABELS[other_action]), _control_key_label(keycode), _control_key_label(old_keycode)]
-		return true
-	control_draft[changed_action] = keycode
-	pending_binding_action = ""
-	_update_control_binding_buttons()
-	settings_notice.text = "%s is staged. Apply to save the new controls; Revert restores the last applied bindings." % _control_key_label(keycode)
-	return true
+	return MainCommandActions.handle_pending_control_binding(self, event)
 
 func _reset_control_bindings() -> void:
 	_cancel_binding_capture()
@@ -1655,10 +1615,7 @@ func _toggle_command_panel() -> void:
 	_set_command_panel_open(not command_panel_open)
 
 func _set_command_panel_open(open: bool) -> void:
-	command_panel_open = open
-	if command_panel != null: command_panel.visible = combat_enabled and command_panel_open and (main_menu == null or not main_menu.visible) and tactical_overlay_content == null
-	if combat_hud != null: combat_hud.set_command_panel_open(command_panel_open)
-	_layout_ui()
+	MainCommandActions.set_command_panel_open(self, open)
 
 func _has_pending_command() -> bool:
 	if not _pending_ui_decision(["awakened-attachment", "mission-preparation", "unit-actions", "combat-doctrines", "oath-of-moment", "vowed-target", "reanimation", "stratagems", "damage-allocation"]).is_empty(): return true
@@ -2160,22 +2117,7 @@ func _select_official_primary_overrides(primary_overrides: Dictionary) -> void:
 	_refresh_primary_mission_help(2)
 
 func _apply_official_primary_matchup_defaults() -> void:
-	var force_dispositions := _selected_official_force_dispositions()
-	if force_dispositions.size() != 2: return
-	var defaults_supported := true
-	for player in [1, 2]:
-		var own_disposition := str(force_dispositions.get(player, force_dispositions.get(str(player), "")))
-		var opponent_disposition := str(force_dispositions.get(3 - player, force_dispositions.get(str(3 - player), "")))
-		var default_primary := Combat.Mission.default_primary_mission(own_disposition, opponent_disposition)
-		if default_primary.is_empty():
-			defaults_supported = false
-		elif bool(official_primary_matchup_defaults.get(player, false)):
-			_select_official_primary_mission(default_primary, player)
-	if not defaults_supported:
-		for player in [1, 2]:
-			official_primary_matchup_defaults[player] = false
-			var checkbox: CheckBox = official_primary_matchup_default_p1 if player == 1 else official_primary_matchup_default_p2
-			if checkbox != null: checkbox.set_pressed_no_signal(false)
+	MainCommandActions.apply_official_primary_matchup_defaults(self)
 
 func _refresh_force_disposition_help() -> void:
 	BoardRefreshPresenter.refresh_force_disposition_help(self)
@@ -2270,9 +2212,7 @@ func _refresh_army_choices() -> void:
 	BoardRefreshPresenter.refresh_army_choices(self)
 
 func _set_training_swap(swapped: bool) -> void:
-	training_swap_sides = swapped
-	if training_swap_choice != null: training_swap_choice.set_pressed_no_signal(swapped)
-	if main_menu != null: main_menu.training_swap_choice.set_pressed_no_signal(swapped)
+	MainCommandActions.set_training_swap(self, swapped)
 
 func _start_guided_first_session() -> void:
 	if local_visual_preflight_pending:
@@ -2344,19 +2284,7 @@ func _load_tactical_visual_catalog() -> String:
 	return await model_imports.load_catalog_file_async(path)
 
 func _apply_tactical_visual_palettes() -> void:
-	if model_imports == null: return
-	var entries: Array = model_imports.catalog.get("entries", [])
-	var palettes := TrainingRoster.Tactical.visual_palettes(entries)
-	if palettes.is_empty(): return
-	for owner: int in [1, 2]:
-		var picker: OptionButton = saved_army_pickers[owner]
-		if picker.selected < 0: continue
-		var list := _picked_army(owner)
-		var appearance: Dictionary = palettes.get(str(list.get("id", "")), {})
-		var palette: Dictionary = appearance.get("palette", {})
-		if palette.is_empty(): continue
-		list["visual_palette"] = palette
-		picker.set_item_metadata(picker.selected, list)
+	MainCommandActions.apply_tactical_visual_palettes(self)
 
 func _mark_tactical_training_started() -> void:
 	if not saved_army_mode or not state.has("saved_army_setup") or state.saved_army_setup.get("armies", {}).size() != 2: return
@@ -2513,10 +2441,7 @@ func _saved_appearance_readiness(army: Dictionary) -> Dictionary:
 	return counts
 
 func _toggle_saved_army_details() -> void:
-	saved_army_details_open = not saved_army_details_open
-	if saved_army_details != null: saved_army_details.visible = saved_army_details_open
-	if saved_army_details_button != null:
-		saved_army_details_button.text = "Hide readiness details" if saved_army_details_open else "Review readiness details"
+	MainCommandActions.toggle_saved_army_details(self)
 
 func _open_saved_army_workshop() -> void:
 	if combat_enabled or workshop_tabs == null or workshop_scroll == null: return
@@ -2534,24 +2459,10 @@ func _selected_army_visual_digest() -> String:
 	return JSON.stringify({"lists": selected_lists, "swapped": training_swap_sides}).sha256_text()
 
 func _set_tactical_launch_button(label: String, disabled: bool, tooltip: String = "") -> void:
-	for button: Button in [tactical_start_button, main_menu.guided_button if main_menu != null else null, main_menu.compact_guided_button if main_menu != null else null]:
-		if button == null: continue
-		button.text = label
-		button.disabled = disabled
-		if not tooltip.is_empty(): button.tooltip_text = tooltip
-	if main_menu != null: main_menu.set_preparation_continue_action(label == "Start with available models")
+	MainCommandActions.set_tactical_launch_button(self, label, disabled, tooltip)
 
 func _set_visual_preflight_button(label: String, disabled: bool, tooltip: String = "") -> void:
-	if local_visual_preflight_tactical:
-		_set_tactical_launch_button(label, disabled, tooltip)
-	elif local_visual_preflight_quick_match and saved_army_quick_button != null:
-		saved_army_quick_button.text = label
-		saved_army_quick_button.disabled = disabled
-		if not tooltip.is_empty(): saved_army_quick_button.tooltip_text = tooltip
-	elif saved_army_start_button != null:
-		saved_army_start_button.text = label
-		saved_army_start_button.disabled = disabled
-		if not tooltip.is_empty(): saved_army_start_button.tooltip_text = tooltip
+	MainCommandActions.set_visual_preflight_button(self, label, disabled, tooltip)
 
 func _visual_preparation_for_selections(selections: Dictionary) -> Dictionary:
 	var definitions: Array[String] = []
@@ -2910,12 +2821,7 @@ func request_deployment_suggested(revision: int) -> void:
 	if mode == "host" and match_session.accepts_guest_command(multiplayer.get_remote_sender_id()): _apply_deployment_suggested(2, revision)
 
 func _apply_deployment_suggested(player: int, revision: int) -> void:
-	if not combat_enabled or (mode == "host" and guest_id == 0): return
-	var result := MatchCommandService.execute(state, player, {"kind": MatchCommandService.DEPLOYMENT_DEPLOY_SUGGESTED, "revision": revision})
-	if not str(result.get("error", "")).is_empty(): _feedback(player, result.error); return
-	if state.phase == "deployment": selected = Combat.living(state, Deployment.current(state))[0]
-	_broadcast()
-	_feedback(player, result.message)
+	MainCommandActions.apply_deployment_suggested(self, player, revision)
 
 func _request_deployment_preset() -> void:
 	if mode == "client": request_deployment_preset.rpc_id(1, state.revision)
@@ -2926,13 +2832,7 @@ func request_deployment_preset(revision: int) -> void:
 	if mode == "host" and match_session.accepts_guest_command(multiplayer.get_remote_sender_id()): _apply_deployment(2, revision, false)
 
 func _apply_deployment(player: int, revision: int, confirm: bool) -> void:
-	if not combat_enabled or (mode == "host" and guest_id == 0): return
-	var kind := MatchCommandService.DEPLOYMENT_CONFIRM if confirm else MatchCommandService.DEPLOYMENT_PRESET
-	var result := MatchCommandService.execute(state, player, {"kind": kind, "revision": revision})
-	if not str(result.get("error", "")).is_empty(): _feedback(player, result.error); return
-	if state.phase == "deployment": selected = Combat.living(state, Deployment.current(state))[0]
-	_broadcast()
-	_feedback(player, result.message)
+	MainCommandActions.apply_deployment(self, player, revision, confirm)
 
 func _start_allocation_practice() -> void:
 	local_visual_armies.clear()
@@ -3030,52 +2930,7 @@ func _start_objectives(unit_count: int = 1, layout_id: String = Combat.Terrain.D
 	_refresh()
 
 func _toggle_combat(layout: String = Combat.Terrain.DEFAULT_LAYOUT) -> void:
-	if mode != "local": return
-	if not saved_army_mode: local_visual_armies.clear()
-	var next_terrain: String = str(terrain_layout) if combat_enabled else layout
-	var next_manual := manual_allocation if combat_enabled else defender_choice.button_pressed
-	var next_varied := varied_equipment if combat_enabled else equipment_choice.button_pressed
-	var candidate: Dictionary = Rules.initial_state() if combat_enabled else TestBattlefield.apply(Combat.initial_state(next_terrain, "elimination", 1, next_manual, next_varied))
-	if candidate.has("error"):
-		status.text = candidate.error + " Run tools/import_starter_factions.py as documented."
-		return
-	var save_target_notice := _prepare_new_match_save_target() if not combat_enabled else ""
-	core_stratagems = false
-	movement_rerolls = false
-	attack_rerolls = false
-	save_rerolls = false
-	damage_rerolls = false
-	hazard_rerolls = false
-	escape_rerolls = false
-	count_rerolls = false
-	objective_secured = false
-	implacable_eradication = false
-	hail_of_bolts = false
-	oath_of_moment = false
-	reanimation_protocols = false
-	combat_doctrines = false
-	checked_rosters = false
-	official_mission = false
-	unit_abilities = false
-	awakened_dynasty = false
-	saved_army_mode = false
-	prepared_match = false
-	allocation_practice = false
-	mission_id = "elimination"
-	squads_per_side = 1
-	terrain_layout = next_terrain
-	manual_allocation = next_manual
-	varied_equipment = next_varied
-	host_session = {}
-	combat_enabled = not combat_enabled
-	state = candidate
-	state.auto_advance_empty_phases = auto_advance_empty_phases_choice == null or auto_advance_empty_phases_choice.button_pressed
-	_reset_history()
-	selected = -1
-	_spawn_pieces()
-	status.text = "Local combat exercise ready. Advance through Start turn and Command to move." if combat_enabled else "Local movement preview restored."
-	if not save_target_notice.is_empty(): status.text += " " + save_target_notice
-	_refresh()
+	MainCommandActions.toggle_combat(self, layout)
 
 func _button(parent: Node, title: String, callback: Callable, icon_key: String = "") -> Button:
 	var button := Button.new()
@@ -3253,17 +3108,7 @@ func _set_focus_zoom(value: float) -> void:
 	_update_camera()
 
 func _apply_camera_plan(plan: Dictionary) -> void:
-	if plan.is_empty(): return
-	_stop_camera_motion()
-	if pivot.position.is_equal_approx(plan.position) and is_equal_approx(zoom, plan.zoom): return
-	if not _board_motion_enabled():
-		pivot.position = plan.position
-		_set_focus_zoom(plan.zoom)
-		return
-	focus_tween = create_tween().set_parallel(true)
-	focus_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	focus_tween.tween_property(pivot, "position", plan.position, 0.28)
-	focus_tween.tween_method(_set_focus_zoom, zoom, float(plan.zoom), 0.28)
+	MainCommandActions.apply_camera_plan(self, plan)
 
 func _refresh_decision_camera() -> void:
 	BoardRefreshPresenter.refresh_decision_camera(self)
@@ -3360,29 +3205,7 @@ func _keyboard_choice_has_focus() -> bool:
 	return focused is LineEdit or focused is TextEdit or focused is OptionButton or focused is SpinBox or focused is Tree or focused is ItemList
 
 func _handle_datasheet_scroll_key(event: InputEvent) -> bool:
-	if not event is InputEventKey:
-		return false
-	var key_event := event as InputEventKey
-	if not key_event.pressed or key_event.echo or key_event.ctrl_pressed or key_event.alt_pressed or key_event.meta_pressed or key_event.shift_pressed:
-		return false
-	var focus_owner := get_viewport().gui_get_focus_owner()
-	if focus_owner != datasheet_details and (focus_owner == null or not datasheet_details.is_ancestor_of(focus_owner)):
-		return false
-	var page_size := maxi(24, int(datasheet_details.size.y * 0.75))
-	var scroll_bar := datasheet_details.get_v_scroll_bar()
-	var max_scroll := maxi(0, int(scroll_bar.max_value - scroll_bar.page))
-	match key_event.keycode:
-		KEY_PAGEUP:
-			datasheet_details.scroll_vertical = maxi(0, datasheet_details.scroll_vertical - page_size)
-		KEY_PAGEDOWN:
-			datasheet_details.scroll_vertical = mini(max_scroll, datasheet_details.scroll_vertical + page_size)
-		KEY_HOME:
-			datasheet_details.scroll_vertical = 0
-		KEY_END:
-			datasheet_details.scroll_vertical = max_scroll
-		_:
-			return false
-	return true
+	return MainCommandActions.handle_datasheet_scroll_key(self, event)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if model_showcase != null:
@@ -3874,9 +3697,7 @@ func _refresh_dice_visual(last: Dictionary) -> void:
 	CombatFlowPresenter.refresh_dice_visual(self, last)
 
 func _set_dice_details_visible(expanded: bool) -> void:
-	dice_toggle.text = "Hide attack details" if expanded else "Show attack details"
-	dice_visual.visible = expanded
-	if expanded: call_deferred("_ensure_dice_details_visible")
+	MainCommandActions.set_dice_details_visible(self, expanded)
 
 func _ensure_dice_details_visible() -> void:
 	await get_tree().process_frame
@@ -4212,9 +4033,7 @@ func request_allocate_damage(model: int, revision: int, decision_id: String = ""
 	if mode == "host" and match_session.accepts_guest_command(multiplayer.get_remote_sender_id()): _apply_allocate_damage(2, model, revision, decision_id, option_id)
 
 func _apply_allocate_damage(player: int, model: int, revision: int, decision_id: String = "", option_id: String = "") -> void:
-	if not combat_enabled or (mode == "host" and guest_id == 0): return
-	var result := MatchCommandService.execute(state, player, {"kind": MatchCommandService.ALLOCATE_DAMAGE, "model": model, "revision": revision, "decision_id": decision_id, "option_id": option_id}, _d6)
-	_present_match_command(player, result)
+	MainCommandActions.apply_allocate_damage(self, player, model, revision, decision_id, option_id)
 
 func _begin_attack_plan() -> void:
 	if not combat_enabled or not state.units.has(selected): return
@@ -4289,9 +4108,7 @@ func request_attack_plan(attacker: int, entries: Array, revision: int, melee: bo
 	if mode == "host" and match_session.accepts_guest_command(multiplayer.get_remote_sender_id()): _apply_attack_plan(2, attacker, entries, revision, melee, lethal, hail_target, indirect_shooting)
 
 func _apply_attack_plan(player: int, attacker: int, entries: Array, revision: int, melee: bool, lethal: bool, hail_target: int = -1, indirect_shooting: bool = false) -> void:
-	if not combat_enabled or (mode == "host" and guest_id == 0): return
-	var result := MatchCommandService.execute(state, player, {"kind": MatchCommandService.ATTACK_PLAN, "attacker": attacker, "entries": entries, "revision": revision, "melee": melee, "use_lethal": lethal, "hail_target": hail_target, "indirect_shooting": indirect_shooting}, _d6)
-	_present_match_command(player, result)
+	MainCommandActions.apply_attack_plan(self, player, attacker, entries, revision, melee, lethal, hail_target, indirect_shooting)
 
 func _sync_terrain() -> void:
 	if terrain_root == null: return
@@ -4696,13 +4513,7 @@ func _save_snapshot_to_slot(target_slot: int) -> String:
 	return ""
 
 func _set_active_save_slot(slot: int) -> bool:
-	var path := MatchSave.slot_path(slot)
-	if path.is_empty(): return false
-	active_save_slot = slot
-	match_save_path = path
-	match_journal_directory = MatchSave.journal_directory(slot)
-	journal.storage_directory = match_journal_directory
-	return true
+	return MainCommandActions.set_active_save_slot(self, slot)
 
 func _prepare_new_match_save_target() -> String:
 	MatchRecovery.dismiss(OS.get_process_id())
@@ -4788,10 +4599,7 @@ func _restore_local_visual_presentation(saved: Dictionary) -> String:
 	return ""
 
 func _set_no_active_save_slot() -> void:
-	active_save_slot = 0
-	match_save_path = ""
-	match_journal_directory = "user://matches/journals/unslotted"
-	journal.storage_directory = match_journal_directory
+	MainCommandActions.set_no_active_save_slot(self)
 
 func _load_saved_match_slot(slot: int) -> void:
 	if combat_enabled:
@@ -4925,26 +4733,7 @@ func request_move(id: int, target: Vector2, revision: int = -1, destination_elev
 		_apply_move(2, id, target, revision, destination_elevation)
 
 func _apply_move(player: int, id: int, target: Vector2, revision: int = -1, destination_elevation: float = -1.0) -> void:
-	if mode == "host" and guest_id == 0:
-		status.text = "Wait for player 2."
-		return
-	if combat_enabled:
-		var result := MatchCommandService.execute(state, player, {"kind": MatchCommandService.PLACE_MODEL, "model": id, "destination": target, "destination_elevation": destination_elevation, "revision": revision})
-		_placement_result(player, id, target, str(result.get("error", "")), destination_elevation, str(result.get("error_code", "")), str(result.get("recovery", "")), result.get("details", []))
-		_present_match_command(player, result)
-		return
-	var validation: Dictionary = Rules.validate_move_result(state, player, id, target)
-	if not bool(validation.get("valid", false)):
-		var reason := str(validation.get("reason", "Movement validation failed."))
-		_placement_result(player, id, target, reason, -1.0, str(validation.get("code", "movement_blocked")), str(validation.get("recovery", "Choose another destination.")))
-		_feedback(player, reason)
-		return
-	_placement_result(player, id, target, "")
-	var distance: float = state.units[id].position.distance_to(target)
-	state.units[id].position = target
-	state.units[id].moved = true
-	_feedback(player, "Moved %.2f units." % distance)
-	_broadcast()
+	MainCommandActions.apply_move(self, player, id, target, revision, destination_elevation)
 
 func _clear_placement_feedback() -> void:
 	placement_feedback.clear()
@@ -5002,13 +4791,7 @@ func _show_placement_feedback(model: int, destination: Vector2, error: String, d
 	placement_feedback.place(camera, _camera_board_area())
 
 func _toggle_placement_details(expanded: bool) -> void:
-	if placement_details_label == null or placement_details_toggle == null: return
-	placement_details_label.visible = expanded and not placement_detail_entries.is_empty()
-	if placement_details_label.visible:
-		var lines: Array[String] = []
-		for detail: String in placement_detail_entries: lines.append("• " + detail)
-		placement_details_label.text = "\n".join(lines)
-	placement_details_toggle.text = "Hide other affected models" if expanded else "Show other affected models"
+	MainCommandActions.toggle_placement_details(self, expanded)
 
 func _feedback(player: int, message: String) -> void:
 	if saved_army_mode and combat_enabled and state.get("phase", "") == "army_selection" and network_army_status != null:
@@ -5143,41 +4926,7 @@ func request_command_reaction(choice: Dictionary, revision: int) -> void:
 		_apply_command_reaction(2, choice, revision)
 
 func _apply_command_reaction(player: int, choice: Dictionary, revision: int) -> void:
-	if not combat_enabled or (mode == "host" and guest_id == 0): return
-	var selected: Dictionary = choice.get("choice", {})
-	var squad := int(selected.get("target", -1))
-	var stratagem := str(selected.get("value", ""))
-	var morale: bool = Combat.Stratagems.pending(state).get("kind") == "before_battle_shock"
-	var attack: bool = Combat.Stratagems.pending(state).get("kind") in ["after_hit_roll", "after_wound_roll", "after_save_roll", "after_damage_roll", "after_hazardous_roll", "after_attack_count_roll", "after_escape_roll"]
-	var hazard: bool = Combat.Stratagems.pending(state).get("kind") == "after_hazardous_roll"
-	var transport_hazard: bool = Combat.Stratagems.pending(state).get("kind") == "after_transport_hazard_roll"
-	var escape: bool = Combat.Stratagems.pending(state).get("kind") == "after_escape_roll"
-	var command_result := MatchCommandService.execute(state, player, {"kind": MatchCommandService.COMMAND_REACTION, "choice": choice, "revision": revision}, _d6)
-	if not str(command_result.get("error", "")).is_empty(): _feedback(player, command_result.error); return
-	_broadcast()
-	var message: String
-	if morale:
-		var result: Dictionary = state.last_morale[-1]
-		message = "Insane Bravery: test passed without rolling." if not stratagem.is_empty() else "Battle-shock %s vs %d: %s." % [str(result.rolls), result.target, "passed" if result.passed else "failed"]
-	else:
-		message = "%s: %s → %s." % ["Unstoppable Valour" if stratagem == "unstoppable-valour" else ("Supercharged Engines" if stratagem == "supercharged-engines" else ("Stormseer's Wisdom" if stratagem == "stormseers-wisdom" else ("Honour of Vigilance" if stratagem == "honour-of-vigilance" else ("Wrath of the Chapter" if stratagem == "wrath-of-the-chapter" else ("Sudden Storm re-roll" if stratagem == "sudden-storm" else ("Command Re-roll" if not stratagem.is_empty() else "Result accepted")))))), str(state.last_command_roll.original_rolls), str(state.last_command_roll.rolls)]
-		if state.last_command_roll.kind == "after_attack_count_roll": message += " Attack count confirmed: %d." % state.last_command_roll.total
-		elif escape: message += " Allocate escape mortal wounds before moving." if state.pending_move.hazard_remaining > 0 else " Escape placement can begin."
-		elif hazard: message += " Hazardous allocation is ready." if not state.pending_hazard.is_empty() else " Hazardous resolved; activation complete."
-		elif transport_hazard:
-			var transport_window: Dictionary = state.get("unit_abilities", {}).get("transport_window", {})
-			if transport_window.is_empty(): message += " Transport Hazard resolved; no passenger models remain to place."
-			elif int(transport_window.get("hazard_total", 0)) > 0:
-				var hazard_wounds := int(transport_window.hazard_total)
-				var wound_label := "mortal wound" if hazard_wounds == 1 else "mortal wounds"
-				message += " Allocate %d transport Hazard %s before placing passengers." % [hazard_wounds, wound_label]
-			else: message += " Transport Hazard resolved; place the surviving passengers."
-		elif state.last_command_roll.kind == "after_damage_roll": message += " Damage %s: %d, before prevention." % [str(state.last_command_roll.expression), state.last_command_roll.value]
-		elif attack: message += " Attack resumed at the next required decision."
-		elif state.last_command_roll.kind == "after_charge_roll":
-			message += " Charge failed; this unit cannot declare another charge this phase." if state.pending_charge.is_empty() else " Choose charge targets."
-		else: message += " Position models within the final Advance distance."
-	_feedback(player, "%s P%d: %d CP remaining. Result recorded in match history." % [message, player, state.cp[player]])
+	MainCommandActions.apply_command_reaction(self, player, choice, revision)
 
 @rpc("any_peer", "call_remote", "reliable")
 func request_end(revision: int = -1, model: int = -1) -> void:
@@ -5185,23 +4934,7 @@ func request_end(revision: int = -1, model: int = -1) -> void:
 		_apply_end(2, revision, model)
 
 func _apply_end(player: int, revision: int = -1, model: int = -1) -> void:
-	if mode == "host" and guest_id == 0: return
-	if combat_enabled and state.phase == "deployment":
-		_apply_deployment(player, revision, true)
-		return
-	if combat_enabled:
-		var result := MatchCommandService.execute(state, player, {"kind": MatchCommandService.ADVANCE_PHASE, "revision": revision, "model": model}, _d6)
-		if not result.error.is_empty():
-			_feedback(player, result.error)
-			return
-		_broadcast()
-		_feedback(player, result.message)
-		return
-	if player != state.active:
-		_feedback(player, "Wait for your turn.")
-		return
-	Rules.end_turn(state)
-	_broadcast()
+	MainCommandActions.apply_end(self, player, revision, model)
 
 @rpc("any_peer", "call_remote", "reliable")
 func request_attack(attacker: int, target: int, revision: int, use_lethal: bool) -> void:
@@ -5209,12 +4942,7 @@ func request_attack(attacker: int, target: int, revision: int, use_lethal: bool)
 		_apply_attack(2, attacker, target, revision, use_lethal)
 
 func _apply_attack(player: int, attacker: int, target: int, revision: int, use_lethal: bool) -> void:
-	if not combat_enabled: return
-	if mode == "host" and guest_id == 0:
-		status.text = "Wait for player 2."
-		return
-	var result := MatchCommandService.execute(state, player, {"kind": MatchCommandService.SHOOT, "attacker": attacker, "target": target, "revision": revision, "use_lethal": use_lethal}, _d6)
-	_present_match_command(player, result)
+	MainCommandActions.apply_attack(self, player, attacker, target, revision, use_lethal)
 
 func _d6() -> int:
 	var value := rng.randi_range(1, 6)
@@ -5232,9 +4960,7 @@ func request_action(model: int, objective: int, revision: int) -> void:
 	if mode == "host" and match_session.accepts_guest_command(multiplayer.get_remote_sender_id()): _apply_action(2, model, objective, revision)
 
 func _apply_action(player: int, model: int, objective: int, revision: int) -> void:
-	if not combat_enabled or (mode == "host" and guest_id == 0): return
-	var result := MatchCommandService.execute(state, player, {"kind": MatchCommandService.START_ACTION, "model": model, "objective": objective, "revision": revision})
-	_present_match_command(player, result)
+	MainCommandActions.apply_action(self, player, model, objective, revision)
 
 func _request_begin_movement() -> void:
 	if not combat_enabled: return
@@ -5250,12 +4976,7 @@ func request_begin_movement(model: int, move_type: String, revision: int, use_su
 		_apply_begin_movement(2, model, move_type, revision, use_sudden_onslaught, take_to_skies)
 
 func _apply_begin_movement(player: int, model: int, move_type: String, revision: int, use_sudden_onslaught: bool = false, take_to_skies: bool = false) -> void:
-	if not combat_enabled or (mode == "host" and guest_id == 0): return
-	var result := MatchCommandService.execute(state, player, {"kind": MatchCommandService.BEGIN_MOVEMENT, "model": model, "move_type": move_type, "revision": revision, "use_sudden_onslaught": use_sudden_onslaught, "take_to_skies": take_to_skies}, _d6)
-	if not str(result.get("error", "")).is_empty(): _feedback(player, result.error); return
-	sudden_onslaught_choice.set_pressed_no_signal(false)
-	_broadcast()
-	_feedback(player, result.message)
+	MainCommandActions.apply_begin_movement(self, player, model, move_type, revision, use_sudden_onslaught, take_to_skies)
 
 func _request_escape_wound() -> void:
 	if not combat_enabled: return
@@ -5274,9 +4995,7 @@ func request_abandon_fall_back(revision: int) -> void:
 		_apply_abandon_fall_back(2, revision)
 
 func _apply_abandon_fall_back(player: int, revision: int) -> void:
-	if not combat_enabled or (mode == "host" and guest_id == 0): return
-	var result := MatchCommandService.execute(state, player, {"kind": MatchCommandService.ABANDON_FALL_BACK, "revision": revision})
-	_present_match_command(player, result)
+	MainCommandActions.apply_abandon_fall_back(self, player, revision)
 
 @rpc("any_peer", "call_remote", "reliable")
 func request_escape_wound(choice: Dictionary, revision: int) -> void:
@@ -5284,9 +5003,7 @@ func request_escape_wound(choice: Dictionary, revision: int) -> void:
 		_apply_escape_wound(2, choice, revision)
 
 func _apply_escape_wound(player: int, choice: Dictionary, revision: int) -> void:
-	if not combat_enabled or (mode == "host" and guest_id == 0): return
-	var result := MatchCommandService.execute(state, player, {"kind": MatchCommandService.ALLOCATE_ESCAPE_WOUND, "choice": choice, "revision": revision}, _d6)
-	_present_match_command(player, result)
+	MainCommandActions.apply_escape_wound(self, player, choice, revision)
 
 func _escape_wound_choice_payload(model: int) -> Dictionary:
 	var decision := _pending_ui_decision(["escape-wounds"])
@@ -5318,10 +5035,7 @@ func request_coherency_removal(choice: Dictionary, revision: int) -> void:
 		_apply_coherency_removal(2, choice, revision)
 
 func _apply_coherency_removal(player: int, choice: Dictionary, revision: int) -> void:
-	if not combat_enabled or (mode == "host" and guest_id == 0): return
-	var selected_choice: Dictionary = choice.get("choice", {})
-	var result := MatchCommandService.execute(state, player, {"kind": MatchCommandService.REMOVE_COHERENCY, "model": int(selected_choice.get("model", -1)), "decision_id": str(choice.get("decision_id", "")), "option_id": str(choice.get("option_id", "")), "revision": revision})
-	_present_match_command(player, result)
+	MainCommandActions.apply_coherency_removal(self, player, choice, revision)
 
 func _request_finish_movement(cancel: bool) -> void:
 	if not combat_enabled: return
@@ -5333,19 +5047,7 @@ func request_finish_movement(revision: int, cancel: bool) -> void:
 	if mode == "host" and match_session.accepts_guest_command(multiplayer.get_remote_sender_id()): _apply_finish_movement(2, revision, cancel)
 
 func _apply_finish_movement(player: int, revision: int, cancel: bool) -> void:
-	if not combat_enabled or (mode == "host" and guest_id == 0): return
-	var result := MatchCommandService.execute(state, player, {"kind": MatchCommandService.FINISH_MOVEMENT, "revision": revision, "cancel": cancel}, _d6)
-	var feedback_model := selected
-	var pending_move: Dictionary = state.get("pending_move", {})
-	if not pending_move.is_empty() and (not state.units.has(feedback_model) or int(state.units[feedback_model].get("squad", -1)) != int(pending_move.get("squad", -2))):
-		feedback_model = -1
-		for candidate: Variant in pending_move.get("origins", {}):
-			var model := int(candidate)
-			if state.units.has(model) and int(state.units[model].get("squad", -1)) == int(pending_move.get("squad", -2)):
-				feedback_model = model
-				break
-	if state.units.has(feedback_model): _placement_result(player, feedback_model, state.units[feedback_model].position, str(result.get("error", "")), -1.0, str(result.get("error_code", "")), str(result.get("recovery", "")), result.get("details", []))
-	_present_match_command(player, result)
+	MainCommandActions.apply_finish_movement(self, player, revision, cancel)
 
 func _request_charge_roll() -> void:
 	if not combat_enabled: return
@@ -5359,18 +5061,14 @@ func request_charge_roll(model: int, revision: int, decline: bool, take_to_skies
 	if mode == "host" and match_session.accepts_guest_command(multiplayer.get_remote_sender_id()): _apply_charge_roll(2, model, revision, decline, take_to_skies)
 
 func _apply_charge_roll(player: int, model: int, revision: int, decline: bool, take_to_skies: bool = false) -> void:
-	if not combat_enabled or (mode == "host" and guest_id == 0): return
-	var result := MatchCommandService.execute(state, player, {"kind": MatchCommandService.CHARGE_ROLL, "model": model, "revision": revision, "decline": decline, "take_to_skies": take_to_skies}, _d6)
-	_present_match_command(player, result)
+	MainCommandActions.apply_charge_roll(self, player, model, revision, decline, take_to_skies)
 
 @rpc("any_peer", "call_remote", "reliable")
 func request_charge(target: int, revision: int) -> void:
 	if mode == "host" and match_session.accepts_guest_command(multiplayer.get_remote_sender_id()): _apply_charge(2, target, revision)
 
 func _apply_charge(player: int, target: int, revision: int) -> void:
-	if not combat_enabled or (mode == "host" and guest_id == 0): return
-	var result := MatchCommandService.execute(state, player, {"kind": MatchCommandService.CHARGE_TARGET, "target": target, "revision": revision})
-	_present_match_command(player, result)
+	MainCommandActions.apply_charge(self, player, target, revision)
 
 func _request_begin_contact() -> void:
 	_request_begin_contact_with_stratagems(false, false)
@@ -5395,19 +5093,14 @@ func request_begin_contact(model: int, kind: String, revision: int, objective: i
 	if mode == "host" and match_session.accepts_guest_command(multiplayer.get_remote_sender_id()): _apply_begin_contact(2, model, kind, revision, objective, targets, use_tactical_focus, use_devout_push)
 
 func _apply_begin_contact(player: int, model: int, kind: String, revision: int, objective: int = -1, targets: Array[int] = [], use_tactical_focus: bool = false, use_devout_push: bool = false) -> void:
-	if not combat_enabled or (mode == "host" and guest_id == 0): return
-	var result := MatchCommandService.execute(state, player, {"kind": MatchCommandService.BEGIN_CONTACT, "model": model, "move_kind": kind, "revision": revision, "targets": targets, "objective": objective, "use_tactical_focus": use_tactical_focus, "use_devout_push": use_devout_push}, _d6)
-	_present_match_command(player, result)
+	MainCommandActions.apply_begin_contact(self, player, model, kind, revision, objective, targets, use_tactical_focus, use_devout_push)
 
 @rpc("any_peer", "call_remote", "reliable")
 func request_contact_move(model: int, destination: Vector2, revision: int, destination_elevation: float = -1.0) -> void:
 	if mode == "host" and match_session.accepts_guest_command(multiplayer.get_remote_sender_id()): _apply_contact_move(2, model, destination, revision, destination_elevation)
 
 func _apply_contact_move(player: int, model: int, destination: Vector2, revision: int, destination_elevation: float = -1.0) -> void:
-	if not combat_enabled or (mode == "host" and guest_id == 0): return
-	var result := MatchCommandService.execute(state, player, {"kind": MatchCommandService.STAGE_CONTACT, "model": model, "destination": destination, "destination_elevation": destination_elevation, "revision": revision})
-	_placement_result(player, model, destination, str(result.get("error", "")), destination_elevation)
-	_present_match_command(player, result)
+	MainCommandActions.apply_contact_move(self, player, model, destination, revision, destination_elevation)
 
 func _request_finish_contact(cancel: bool) -> void:
 	if not combat_enabled: return
@@ -5419,21 +5112,7 @@ func request_finish_contact(revision: int, cancel: bool) -> void:
 	if mode == "host" and match_session.accepts_guest_command(multiplayer.get_remote_sender_id()): _apply_finish_contact(2, revision, cancel)
 
 func _apply_finish_contact(player: int, revision: int, cancel: bool) -> void:
-	if not combat_enabled or (mode == "host" and guest_id == 0): return
-	var result := MatchCommandService.execute(state, player, {"kind": MatchCommandService.FINISH_CONTACT, "revision": revision, "cancel": cancel}, _d6)
-	var feedback_model := selected
-	var pending_contact: Dictionary = state.get("pending_contact", {})
-	var primary_model := int(result.get("primary_model", -1))
-	if state.units.has(primary_model): feedback_model = primary_model
-	if not pending_contact.is_empty() and (not state.units.has(feedback_model) or int(state.units[feedback_model].get("squad", -1)) != int(pending_contact.get("squad", -2))):
-		feedback_model = -1
-		for candidate: Variant in pending_contact.get("origins", {}):
-			var model := int(candidate)
-			if state.units.has(model) and int(state.units[model].get("squad", -1)) == int(pending_contact.get("squad", -2)):
-				feedback_model = model
-				break
-	if state.units.has(feedback_model): _placement_result(player, feedback_model, state.units[feedback_model].position, str(result.get("error", "")), -1.0, str(result.get("error_code", "")), str(result.get("recovery", "")), result.get("details", []))
-	_present_match_command(player, result)
+	MainCommandActions.apply_finish_contact(self, player, revision, cancel)
 
 func _present_match_command(player: int, result: Dictionary) -> void:
 	if not str(result.get("error", "")).is_empty():
@@ -5447,9 +5126,7 @@ func request_fight(attacker: int, target: int, revision: int) -> void:
 	if mode == "host" and match_session.accepts_guest_command(multiplayer.get_remote_sender_id()): _apply_fight(2, attacker, target, revision)
 
 func _apply_fight(player: int, attacker: int, target: int, revision: int) -> void:
-	if not combat_enabled or (mode == "host" and guest_id == 0): return
-	var result := MatchCommandService.execute(state, player, {"kind": MatchCommandService.FIGHT, "attacker": attacker, "target": target, "revision": revision}, _d6)
-	_present_match_command(player, result)
+	MainCommandActions.apply_fight(self, player, attacker, target, revision)
 
 func _refresh_oath() -> void:
 	BoardRefreshPresenter.refresh_oath(self)
@@ -5472,9 +5149,7 @@ func _oath_decision_identity(target: int) -> Dictionary:
 	return {}
 
 func _apply_oath_target(player: int, target: int, revision: int, decision_id: String, option_id: String) -> void:
-	if not combat_enabled or (mode == "host" and guest_id == 0): return
-	var result := MatchCommandService.execute(state, player, {"kind": MatchCommandService.SELECT_OATH_TARGET, "target": target, "revision": revision, "decision_id": decision_id, "option_id": option_id})
-	_present_match_command(player, result)
+	MainCommandActions.apply_oath_target(self, player, target, revision, decision_id, option_id)
 
 func _refresh_vowed_target() -> void:
 	BoardRefreshPresenter.refresh_vowed_target(self)
@@ -5500,9 +5175,7 @@ func request_vowed_objective(objective_index: int, revision: int, decision_id: S
 	if mode == "host" and match_session.accepts_guest_command(multiplayer.get_remote_sender_id()): _apply_vowed_objective(2, objective_index, revision, decision_id, option_id)
 
 func _apply_vowed_objective(player: int, objective_index: int, revision: int, decision_id: String, option_id: String) -> void:
-	if not combat_enabled or (mode == "host" and guest_id == 0): return
-	var result := MatchCommandService.execute(state, player, {"kind": MatchCommandService.SELECT_VOWED_OBJECTIVE, "target": objective_index, "revision": revision, "decision_id": decision_id, "option_id": option_id})
-	_present_match_command(player, result)
+	MainCommandActions.apply_vowed_objective(self, player, objective_index, revision, decision_id, option_id)
 
 func _reanimation_model_selected(_index: int) -> void:
 	var model := reanimation_model.get_selected_id()
@@ -5539,9 +5212,7 @@ func request_reanimation(choice: Dictionary, point: Vector2, revision: int) -> v
 	if mode == "host" and match_session.accepts_guest_command(multiplayer.get_remote_sender_id()): _apply_reanimation(2, choice, point, revision)
 
 func _apply_reanimation(player: int, choice: Dictionary, point: Vector2, revision: int) -> void:
-	if not combat_enabled or (mode == "host" and guest_id == 0): return
-	var result := MatchCommandService.execute(state, player, {"kind": MatchCommandService.RESOLVE_REANIMATION, "choice": choice, "point": point, "revision": revision}, _d6)
-	_present_match_command(player, result)
+	MainCommandActions.apply_reanimation(self, player, choice, point, revision)
 
 func _refresh_doctrine() -> void:
 	BoardRefreshPresenter.refresh_doctrine(self)
@@ -5570,11 +5241,7 @@ func request_combat_doctrine(doctrine: String, decision_id: String, option_id: S
 	if mode == "host" and match_session.accepts_guest_command(multiplayer.get_remote_sender_id()): _apply_combat_doctrine(2, doctrine, decision_id, option_id, revision)
 
 func _apply_combat_doctrine(player: int, doctrine: String, decision_id: String, option_id: String, revision: int) -> void:
-	if not combat_enabled or (mode == "host" and guest_id == 0): return
-	var result := MatchCommandService.execute(state, player, {"kind": MatchCommandService.SELECT_DOCTRINE, "doctrine": doctrine, "decision_id": decision_id, "option_id": option_id, "revision": revision})
-	if not result.error.is_empty(): _feedback(player, result.error); return
-	_broadcast()
-	_feedback(player, result.message)
+	MainCommandActions.apply_combat_doctrine(self, player, doctrine, decision_id, option_id, revision)
 
 func _refresh_awakened() -> void:
 	BoardRefreshPresenter.refresh_awakened(self)
@@ -5598,9 +5265,7 @@ func request_awakened_attachment(bodyguard: int, revision: int, decision_id: Str
 	if mode == "host" and match_session.accepts_guest_command(multiplayer.get_remote_sender_id()): _apply_awakened_attachment(2, bodyguard, revision, decision_id, option_id)
 
 func _apply_awakened_attachment(player: int, bodyguard: int, revision: int, decision_id: String = "", option_id: String = "") -> void:
-	if not combat_enabled or (mode == "host" and guest_id == 0): return
-	var result := MatchCommandService.execute(state, player, {"kind": MatchCommandService.SELECT_AWAKENED_ATTACHMENT, "bodyguard": bodyguard, "revision": revision, "decision_id": decision_id, "option_id": option_id})
-	_present_match_command(player, result)
+	MainCommandActions.apply_awakened_attachment(self, player, bodyguard, revision, decision_id, option_id)
 
 func _open_unit_choice_help() -> void:
 	_open_help_screen()
@@ -5813,11 +5478,7 @@ func request_unit_action(choice: Dictionary, point: Vector2, revision: int, dest
 	if mode == "host" and match_session.accepts_guest_command(sender_id): _apply_unit_action(2, choice, point, revision, destination_elevation)
 
 func _apply_unit_action(player: int, choice: Dictionary, point: Vector2, revision: int, destination_elevation: float = -1.0) -> void:
-	if not combat_enabled or (mode == "host" and guest_id == 0): return
-	var result := MatchCommandService.execute(state, player, {"kind": MatchCommandService.SELECT_UNIT_CHOICE, "choice": choice, "point": point, "destination_elevation": destination_elevation, "revision": revision}, _d6)
-	if not result.error.is_empty(): _feedback(player, result.error); return
-	_broadcast()
-	_feedback(player, result.message)
+	MainCommandActions.apply_unit_action(self, player, choice, point, revision, destination_elevation)
 
 func _sync_ability_tokens() -> void:
 	var tokens: Dictionary = state.get("unit_abilities", {}).get("homers", {}) if combat_enabled else {}

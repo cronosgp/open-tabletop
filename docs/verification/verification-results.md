@@ -1,3 +1,20 @@
+### M1-B command-action handler extraction — 1 December 2026
+
+The `_apply_*`, `_toggle_*`, `_set_*` and `_handle_*` handlers moved from `scripts/main.gd` into `scripts/ui/main_command_actions.gd` (43 functions). Each handler keeps its `main.gd` wrapper one line long and does its actual work in the module through `host`. The architecture test that guards "main is a transport/presentation adapter" now checks the wrapper delegation in `main.gd` plus the `MatchCommandService` call in the module, so the same layering rule is enforced at the new location. `main.gd` fell from 5,869 to 5,530 LOC. No rules logic changed.
+
+```powershell
+python -m unittest tests.test_architecture -v
+python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile targeted --only test_guided_turn_ui --only test_decision_ui --only test_turn_choices_ui --only test_prepared_match --only test_local_match_vertical_slice --only test_doctrine_choice_ui --timeout 300
+python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile targeted --only test_doctrine_choice_ui --timeout 300
+```
+
+- `unittest tests.test_architecture`: **11 tests OK**.
+- `tools/verify.py` (`20261202T014515708939Z`): **8 processes; FAIL** — `import`, `python`, `test_guided_turn_ui`, `test_decision_ui`, `test_turn_choices_ui`, `test_prepared_match` and `test_local_match_vertical_slice` PASSED. `test_doctrine_choice_ui` failed at `tests/test_doctrine_choice_ui.gd:52` with "An expected live unit choice exists" and a follow-on `Invalid access to property or key '-1'`.
+- Bisect at committed baseline `3f6b001` (report `20261202T015030079503Z`): **failed identically**, so the failure is pre-existing and not caused by this extraction. It joins the recorded pre-existing failures.
+- `godot --headless --check-only` on `scripts/ui/main_command_actions.gd` and `scripts/main.gd`: clean parse. The first attempt caught two real breaks in the moved code (`Combat` preload missing and a bare `get_viewport()` call), both fixed before verification.
+
+`main.gd` remains above its M1-B target at 5,530 LOC; the `detachment_stratagems.gd`/`army_builder_panel.gd` splits and M1-C remain open.
+
 ### M1-B board/HUD control builder extraction — 1 December 2026
 
 The remaining board, HUD and panel construction moved from `scripts/main.gd` into `scripts/ui/main_control_builder.gd`: `_build_board`, `_spawn_pieces`, `_create_health_tag`, the tactical overlay, title field guide, mission overview, army and command panels, action groups, setup equipment rows, die tiles/notes and annotation fitting. The module takes the main scene as `host` and assigns controls back onto it, so node ownership, signal connections and call sites are unchanged. `main.gd` fell from 6,486 to 5,869 LOC.
