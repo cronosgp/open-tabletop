@@ -61,7 +61,7 @@
 			"models": 1,
 			"base_size_source_mm": 60,
 			"base_size_source": "60mm flying base",
-			"base_radius_inches": 1.18110236220472,
+			"base_radius_inches": "@bin:03000100b95c2e97cbe5f23f",
 			"stats": {
 				"movement_inches": 10,
 				"toughness": 8,
@@ -462,7 +462,7 @@
 			"models": 1,
 			"base_size_source_mm": 40,
 			"base_size_source": "40mm",
-			"base_radius_inches": 0.78740157480315,
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
 			"stats": {
 				"movement_inches": 8,
 				"toughness": 11,
@@ -827,7 +827,7 @@
 			"models": 1,
 			"base_size_source_mm": 90,
 			"base_size_source": "90mm",
-			"base_radius_inches": 1.77165354330709,
+			"base_radius_inches": "@bin:03000100178bc562b158fc3f",
 			"stats": {
 				"movement_inches": 10,
 				"toughness": 11,
@@ -1198,7 +1198,7 @@
 			"models": 1,
 			"base_size_source_mm": 80,
 			"base_size_source": "80mm",
-			"base_radius_inches": 1.5748031496063,
+			"base_radius_inches": "@bin:030001004d2693c96432f93f",
 			"stats": {
 				"movement_inches": 10,
 				"toughness": 11,
@@ -1680,9 +1680,9 @@
 				5
 			],
 			"models": 5,
-			"base_size_source_mm": 28.5,
+			"base_size_source_mm": "@bin:030000000000e441",
 			"base_size_source": "28.5mm",
-			"base_radius_inches": 0.561023622047244,
+			"base_radius_inches": "@bin:030001007d3e9fcfe7f3e13f",
 			"stats": {
 				"movement_inches": 8,
 				"toughness": 3,
@@ -1837,7 +1837,7 @@
 						"OC": "1"
 					},
 					"base_size_source": "28.5mm",
-					"base_size_source_mm": 28.5
+					"base_size_source_mm": "@bin:030000000000e441"
 				}
 			],
 			"source_composition_rows": [
@@ -2116,7 +2116,7 @@
 			"models": 1,
 			"base_size_source_mm": 60,
 			"base_size_source": "60mm flying base",
-			"base_radius_inches": 1.18110236220472,
+			"base_radius_inches": "@bin:03000100b95c2e97cbe5f23f",
 			"stats": {
 				"movement_inches": 5,
 				"toughness": 7,
@@ -2466,7 +2466,7 @@
 			"models": 2,
 			"base_size_source_mm": 50,
 			"base_size_source": "50mm",
-			"base_radius_inches": 0.984251968503937,
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7eef3f",
 			"stats": {
 				"movement_inches": 5,
 				"toughness": 4,
@@ -2812,7 +2812,7 @@
 			"models": 1,
 			"base_size_source_mm": 92,
 			"base_size_source": "120 x 92mm flying base",
-			"base_radius_inches": 1.81102362204724,
+			"base_radius_inches": "@bin:030001003e9fcfe7f3f9fc3f",
 			"stats": {
 				"movement_inches": 0,
 				"toughness": 9,
@@ -3464,7 +3464,7 @@
 			"models": 2,
 			"base_size_source_mm": 32,
 			"base_size_source": "32mm",
-			"base_radius_inches": 0.62992125984252,
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
 			"stats": {
 				"movement_inches": 5,
 				"toughness": 4,
@@ -3830,7 +3830,7 @@
 			"models": 1,
 			"base_size_source_mm": 50,
 			"base_size_source": "50mm",
-			"base_radius_inches": 0.984251968503937,
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7eef3f",
 			"stats": {
 				"movement_inches": 8,
 				"toughness": 4,
@@ -4202,7 +4202,7 @@
 			"models": 1,
 			"base_size_source_mm": 80,
 			"base_size_source": "80mm",
-			"base_radius_inches": 1.5748031496063,
+			"base_radius_inches": "@bin:030001004d2693c96432f93f",
 			"stats": {
 				"movement_inches": 10,
 				"toughness": 8,
@@ -4632,7 +4632,7 @@
 			"models": 1,
 			"base_size_source_mm": 92,
 			"base_size_source": "120 x 92mm flying base",
-			"base_radius_inches": 1.81102362204724,
+			"base_radius_inches": "@bin:030001003e9fcfe7f3f9fc3f",
 			"stats": {
 				"movement_inches": 14,
 				"toughness": 9,
@@ -4986,7 +4986,7 @@
 			"models": 1,
 			"base_size_source_mm": 92,
 			"base_size_source": "120 x 92mm flying base",
-			"base_radius_inches": 1.81102362204724,
+			"base_radius_inches": "@bin:030001003e9fcfe7f3f9fc3f",
 			"stats": {
 				"movement_inches": 8,
 				"toughness": 13,
@@ -5383,7 +5383,7 @@
 			"models": 1,
 			"base_size_source_mm": 40,
 			"base_size_source": "40mm",
-			"base_radius_inches": 0.78740157480315,
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
 			"stats": {
 				"movement_inches": 5,
 				"toughness": 5,
@@ -5687,7 +5687,7 @@
 			"models": 1,
 			"base_size_source_mm": 92,
 			"base_size_source": "120 x 92mm flying base",
-			"base_radius_inches": 1.81102362204724,
+			"base_radius_inches": "@bin:030001003e9fcfe7f3f9fc3f",
 			"stats": {
 				"movement_inches": 8,
 				"toughness": 12,
@@ -6178,7 +6178,7 @@
 			"models": 3,
 			"base_size_source_mm": 100,
 			"base_size_source": "100mm",
-			"base_radius_inches": 1.96850393700787,
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7eff3f",
 			"stats": {
 				"movement_inches": 8,
 				"toughness": 10,
@@ -6657,7 +6657,7 @@
 			"models": 3,
 			"base_size_source_mm": 32,
 			"base_size_source": "32mm flying base",
-			"base_radius_inches": 0.62992125984252,
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
 			"stats": {
 				"movement_inches": 12,
 				"toughness": 5,
@@ -7113,7 +7113,7 @@
 			"models": 1,
 			"base_size_source_mm": 60,
 			"base_size_source": "60mm flying base",
-			"base_radius_inches": 1.18110236220472,
+			"base_radius_inches": "@bin:03000100b95c2e97cbe5f23f",
 			"stats": {
 				"movement_inches": 8,
 				"toughness": 11,

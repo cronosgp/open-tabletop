@@ -1,10 +1,10 @@
 # Reference data tables
 
-Status: **started (M1-C)**. Three tables under `data/edition_11/` are JSON-backed today
-(`necron_remaining_profile_data.json`, `necron_source_sheets.json`, and the older
-`space_marines_transport_profiles.json`); the large profile dictionaries still written as
-GDScript code inside `scripts/edition_11/current_reference_*_profiles.gd` are migrated one
-table at a time.
+Status: **in progress (M1-C)**. Four tables under `data/edition_11/` are JSON-backed today
+(`space_marines_reference_profiles.json`, `necron_remaining_profile_data.json`,
+`necron_source_sheets.json`, and the older `space_marines_transport_profiles.json`); the
+remaining per-faction profile builders in `scripts/edition_11/current_reference_*_profiles.gd`
+are migrated one at a time with the same exporter and checks.
 
 ## Why
 
@@ -59,9 +59,14 @@ GDScript literals had:
 
 - JSON has no integer type, so whole floats are converted back to `int`. This keeps string
   formatting and array indexing identical to the previous literals.
+- JSON float parsing in Godot is not bit-exact, so floats travel as `"@bin:"` plus the
+  hex-encoded `var_to_bytes` payload. The loader decodes them back to the exact double.
+  Without this, `1.1811023622047245` came back one ULP away and changed derived values.
 - JSON keys are strings, so the exporter tags non-string dictionary keys (`{1: 360}` becomes
-  `"@int:1"`). The loader converts them back. Only `@int:` keys are valid; a plain string
-  key that starts with `@` would be rejected by the schema test.
+  `"@int:1"`, StringName keys become `"@sn:..."`). The loader converts them back. Plain
+  strings that start with `@` are escaped as `"@str:..."` so the tags stay unambiguous.
+- `null` is preserved; it means the same as before the move (for example a melee-only
+  weapon profile has no `skill` characteristic).
 
 The runtime API is unchanged: for example `CurrentNecronsRemaining.SOURCE_PROFILE_DATA`,
 `profile(source)` and `catalog()` still behave as before, and callers do not know whether a

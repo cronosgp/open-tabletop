@@ -1,3 +1,26 @@
+### M1-C Space Marines base profile table moved to JSON — 2 December 2026
+
+`scripts/edition_11/current_reference_marine_profiles.gd` dropped from **4,956 to 2,477 LOC**: the hand-written `_build_profiles()` builder (2,504 lines of dictionary literals) now loads `data/edition_11/space_marines_reference_profiles.json` with 159 datasheet profiles and the same provenance checks as the Necron tables (`reference_id`, `source_export_updated_at`, `source_snapshot_id`). The function name, `_all_profiles()` merging and every external caller are unchanged.
+
+Making the round trip safe required three fixes to the export format, all now documented in [docs/data/reference-data-tables.md](data/reference-data-tables.md):
+
+- Floats are stored as `"@bin:"` plus hex-encoded `var_to_bytes`. Godot's JSON float parser is not bit-exact: `1.1811023622047245` came back one ULP lower, which changed derived geometry. A byte-exact comparison against the pre-move builder now reports **159 entries, 0 differences**.
+- Float values that happened to be whole (`range_inches: 12.0`) were being normalised to `int`, which broke profile-parity checks; tagged floats keep their type.
+- Profile dictionaries keyed by `StringName` (`profiles.standard`) needed `"@sn:"` key tagging, otherwise the key type changed on load.
+
+The two Necron tables were re-exported with the same exact-float transport (`space_marines_transport_profiles.json` is unchanged). Schema test and Python suite still pass.
+
+```powershell
+python -m unittest tests.test_reference_data_schema -v
+python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile targeted --only test_captain_phobos_profile_parity --only test_gravis_captain_profile_parity --only test_saved_armies --only test_prepared_match --only test_local_match_vertical_slice --only test_necron_saved_equipment --only test_marine_saved_loadouts --timeout 300
+```
+
+- `tools/verify.py` (`20261202T045821682319Z`): **9 processes; PASS** — import, python and all seven suites passed. Both profile-parity suites failed before the float-type fix and passed afterwards.
+- `python -m unittest tests.test_reference_data_schema`: **6 tests OK**. `python -m unittest discover -s tests -p "test_*.py"` remains green.
+- `godot --headless --check-only` on the Marine profile module, `reference_data.gd` and the exporter: clean parse.
+
+M1-C is now well under way but not finished: the remaining per-faction `current_reference_*_profiles.gd` builders follow the same pattern and still need the same move.
+
 ### M1-C Necron remaining-profile table moved to JSON — 2 December 2026
 
 `scripts/edition_11/current_reference_necron_remaining_profiles.gd` dropped from **7,355 to 66 LOC**: its 19-datasheet `SOURCE_PROFILE_DATA` literal now lives in `data/edition_11/necron_remaining_profile_data.json` with provenance metadata (`source_book_id` `000000029`, `source_book_version` `1.2`, `source_export_updated_at` `2026-10-30T22:19:16+03:00`, `source_snapshot_id` `20261031T053336Z`). The loader refuses data whose metadata does not match the constants beside it, so a stale or substituted file fails closed. Runtime API (`SOURCE_PROFILE_DATA`, `inventory()`, `profile()`, `catalog()`) is unchanged.

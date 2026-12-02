@@ -20,6 +20,14 @@ static func load_dictionary(path: String) -> Dictionary:
 
 
 static func normalize(value: Variant) -> Variant:
+	if value is String:
+		if value.begins_with("@bin:"):
+			return bytes_to_var(value.substr(5).hex_decode())
+		if value.begins_with("@sn:"):
+			return StringName(value.substr(4))
+		if value.begins_with("@str:"):
+			return value.substr(5)
+		return value
 	if value is float:
 		var rounded := roundf(value)
 		if absf(value - rounded) < 0.000001 and absf(value) < 9.0e15:
@@ -46,4 +54,6 @@ static func _decode_key(key: Variant) -> Variant:
 		return int(key.substr(5))
 	if key.begins_with("@str:"):
 		return key.substr(5)
+	if key.begins_with("@sn:"):
+		return StringName(key.substr(4))
 	return key

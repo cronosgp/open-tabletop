@@ -1,5 +1,5 @@
 extends SceneTree
-## Exports one large static data table from a GDScript definition into JSON.
+## Exports one large static data table (a constant or a static function result) into JSON.
 ##
 ## Usage:
 ##   godot --headless --path . --script tools/export_reference_data.gd -- \
@@ -30,11 +30,15 @@ func _initialize() -> void:
 		quit(3)
 		return
 	var constants: Dictionary = source.get_script_constant_map()
-	if not constants.has(constant_name):
-		push_error("Constant not found: " + constant_name)
+	var value: Variant = null
+	if constants.has(constant_name):
+		value = constants[constant_name]
+	elif source.has_method(constant_name):
+		value = source.call(constant_name)
+	else:
+		push_error("Constant or static function not found: " + constant_name)
 		quit(4)
 		return
-	var value: Variant = constants[constant_name]
 	if not value is Dictionary:
 		push_error("Constant is not a Dictionary: " + constant_name)
 		quit(5)
@@ -66,7 +70,7 @@ func _initialize() -> void:
 		push_error("Could not write " + write_path)
 		quit(6)
 		return
-	file.store_string(JSON.stringify(encoded, "\t", false))
+	file.store_string(JSON.stringify(encoded, "\t", false, true))
 	file.close()
 	print("exported ", value.size(), " entries to ", write_path)
 	quit(0)
@@ -75,8 +79,18 @@ func _initialize() -> void:
 ## JSON only supports string keys, so non-string dictionary keys are tagged.
 ## "@int:3" becomes the integer key 3 again when ReferenceData.normalize runs.
 static func _encode(value: Variant, path: String) -> Variant:
-	if value == null or value is bool or value is int or value is float or value is String:
+	if value == null or value is bool or value is int:
 		return value
+	if value is float:
+		if not is_finite(value):
+			push_error("Non-finite float at %s" % path)
+			return null
+		# JSON float parsing is not bit-exact in Godot, so floats travel as raw bytes.
+		return "@bin:" + var_to_bytes(value).hex_encode()
+	if value is String:
+		return value if not value.begins_with("@") else "@str:" + value
+	if value is StringName:
+		return "@sn:" + str(value)
 	if value is Array:
 		var items: Array = []
 		for index in value.size():
@@ -91,6 +105,8 @@ static func _encode(value: Variant, path: String) -> Variant:
 			var encoded_key: Variant = key
 			if key is int:
 				encoded_key = "@int:" + str(key)
+			elif key is StringName:
+				encoded_key = "@sn:" + str(key)
 			elif key is String:
 				encoded_key = key if not key.begins_with("@") else "@str:" + key
 			else:

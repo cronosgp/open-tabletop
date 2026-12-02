@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "edition_11"
 DATASHEET_ID = re.compile(r"^\d{9}$")
-TYPED_INT_KEY = re.compile(r"^@int:-?\d+$")
+TYPED_KEY = re.compile(r"^@(?:int:-?\d+|sn:.+|bin:[0-9a-fA-F]+)$")
 
 NECRON_TABLE = DATA / "necron_remaining_profile_data.json"
 NECRON_SHEETS = DATA / "necron_source_sheets.json"
@@ -119,7 +119,9 @@ class ReferenceDataSchemaTests(unittest.TestCase):
             data = json.loads(path.read_text(encoding="utf-8"))
             for location, value in iter_leaves(data):
                 with self.subTest(table=path.name, path=location):
-                    self.assertIn(type(value), (str, int, float, bool), location)
+                    # null is meaningful here: a weapon characteristic that does not exist
+                    # (for example melee-only "skill") is stored as null, as before the move.
+                    self.assertIn(type(value), (str, int, float, bool, type(None)), location)
                     if isinstance(value, float):
                         self.assertNotEqual(value, float("inf"), location)
 
@@ -130,7 +132,7 @@ class ReferenceDataSchemaTests(unittest.TestCase):
                 if not isinstance(key, str):
                     continue
                 if key.startswith("@"):
-                    self.assertRegex(key, TYPED_INT_KEY, "%s.%s" % (location, key))
+                    self.assertRegex(key, TYPED_KEY, "%s.%s" % (location, key))
 
 
 if __name__ == "__main__":
