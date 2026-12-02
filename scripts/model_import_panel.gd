@@ -1178,6 +1178,7 @@ func _preview_request_current(request: Callable) -> bool:
 func _background_preview_read(operation: Callable, request: Callable) -> Dictionary:
 	while visual_preparation_busy:
 		await get_tree().process_frame
+		if not is_instance_valid(self): return {}
 		if not _preview_request_current(request): return {}
 	if not _preview_request_current(request): return {}
 	var worker := Thread.new()
@@ -1188,7 +1189,10 @@ func _background_preview_read(operation: Callable, request: Callable) -> Diction
 		visual_preparation_busy = false
 		return {"error": "Background local-file preparation could not start."}
 	await get_tree().process_frame
-	while worker.is_alive(): await get_tree().process_frame
+	if not is_instance_valid(self): return {}
+	while worker.is_alive():
+		await get_tree().process_frame
+		if not is_instance_valid(self): return {}
 	# Reparenting/shutdown may already have joined this thread in _exit_tree.
 	if not worker.is_started(): return {}
 	var result: Variant = worker.wait_to_finish()
