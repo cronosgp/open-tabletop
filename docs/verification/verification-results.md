@@ -1,3 +1,16 @@
+### M1-C Space Marine enhancement records moved to JSON — 2 December 2026
+
+`scripts/edition_11/stormlance_enhancements.gd` `RECORDS` (58 enhancement records, 171 lines) now loads from `data/edition_11/stormlance_enhancement_records.json` behind a `reference_id` check. Because `faction_registry.gd` embeds that table inside its `MODULES` registry, `MODULES` changed from `const` to `static var`; its entries also hold preloaded script references, so it stays GDScript wiring rather than JSON.
+
+```powershell
+python -m unittest tests.test_reference_data_schema -v
+python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile targeted --only test_stormlance_enhancements --only test_ironstorm_enhancements --only test_vow_sworn_stratagems --only test_per_player_detachments --only test_army_legality --only test_saved_armies --timeout 300
+```
+
+- `tools/verify.py` (`20261202T070619669388Z`): **8 processes; PASS** — import, python and all six suites passed.
+- `python -m unittest tests.test_reference_data_schema`: **11 tests OK** (new contract: 58 records with matching `id`, `name`, integer `cost` and a detachment).
+- `godot --headless --check-only` on `stormlance_enhancements.gd` and `faction_registry.gd`: clean parse.
+
 ### M1-C capability registry and unit-ability rules moved to JSON — 2 December 2026
 
 The last two large static dictionaries left M1-C's scope:

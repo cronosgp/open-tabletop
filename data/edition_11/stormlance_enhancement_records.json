@@ -1,0 +1,1661 @@
+{
+	"reference_id": "stormlance-enhancements-e11",
+	"source_scope": "enhancement-records",
+	"records": {
+		"000008486002": {
+			"id": "000008486002",
+			"name": "Supercharged Engines",
+			"cost": 10,
+			"detachment": "stormlance",
+			"source_datasheet_ids": [
+				"000000094",
+				"000000137",
+				"000000241",
+				"000000322",
+				"000002702",
+				"000002712",
+				"000002748",
+				"000004247"
+			],
+			"datasheets": [
+				"chaplain-on-bike",
+				"captain-on-bike",
+				"outrider-squad",
+				"invader-atvs"
+			],
+			"rule": "Adeptus Astartes Mounted unit only. This unit can re-roll Advance rolls."
+		},
+		"000008486003": {
+			"id": "000008486003",
+			"name": "Auspex Triangulation Shrines",
+			"cost": 10,
+			"detachment": "stormlance",
+			"source_datasheet_ids": [
+				"000000114",
+				"000000124",
+				"000000238",
+				"000000242",
+				"000001610",
+				"000002711"
+			],
+			"datasheets": [
+				"storm-speeder-hammerstrike",
+				"storm-speeder-hailstrike",
+				"storm-speeder-thunderstrike",
+				"land-speeder"
+			],
+			"rule": "Adeptus Astartes Speeder unit only. At the start of your Shooting phase, select one visible enemy unit within 12 inches of this unit. That enemy unit is spotted; while spotted, it has +3 inches detection range."
+		},
+		"000011224002": {
+			"id": "000011224002",
+			"name": "Artificer Sarcophagus",
+			"cost": 40,
+			"detachment": "ironclad-champions",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"DREADNOUGHT"
+			],
+			"rule": "Dreadnought unit only. Attacks that target this unit have -1 Damage."
+		},
+		"000011224003": {
+			"id": "000011224003",
+			"name": "Venerable Champion (Aura)",
+			"cost": 30,
+			"detachment": "ironclad-champions",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"DREADNOUGHT"
+			],
+			"rule": "Dreadnought unit only. Friendly Adeptus Astartes Infantry/Mounted units within 6 inches can re-roll hit rolls of 1."
+		},
+		"000008353004": {
+			"id": "000008353004",
+			"name": "Adept of the Codex",
+			"cost": 20,
+			"detachment": "gladius",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"CAPTAIN"
+			],
+			"forbidden_keywords": [
+				"EPIC HERO"
+			],
+			"rule": "Captain model only. Tactical Doctrine is active for this unit in addition to any other Combat Doctrine."
+		},
+		"000010633002": {
+			"id": "000010633002",
+			"name": "Student of the Codex",
+			"cost": 20,
+			"detachment": "blade-of-ultramar",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000073",
+				"000000083",
+				"000000135",
+				"000001172",
+				"000002701",
+				"000002702",
+				"000002796",
+				"000003831",
+				"000003832",
+				"000003833",
+				"000003871"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"CAPTAIN"
+			],
+			"forbidden_keywords": [
+				"EPIC HERO"
+			],
+			"rule": "Captain model only. Tactical Doctrine is active for this unit in addition to any other Combat Doctrine."
+		},
+		"000010633003": {
+			"id": "000010633003",
+			"name": "Armour of Antoninus",
+			"cost": 15,
+			"detachment": "blade-of-ultramar",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000060",
+				"000000073",
+				"000000076",
+				"000000079",
+				"000000083",
+				"000000094",
+				"000000112",
+				"000000115",
+				"000000119",
+				"000000135",
+				"000000140",
+				"000000158",
+				"000000306",
+				"000001165",
+				"000001172",
+				"000001174",
+				"000001346",
+				"000002266",
+				"000002530",
+				"000002677",
+				"000002701",
+				"000002702",
+				"000002707",
+				"000002748",
+				"000002773",
+				"000002775",
+				"000002793",
+				"000002795",
+				"000002796",
+				"000003831",
+				"000003832",
+				"000003833",
+				"000003871",
+				"000004129",
+				"000004130",
+				"000004135",
+				"000004136"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES",
+				"CHARACTER"
+			],
+			"forbidden_keywords": [
+				"EPIC HERO"
+			],
+			"rule": "Adeptus Astartes Character model only. The bearer has a 2+ Save and Feel No Pain 5+."
+		},
+		"000010633004": {
+			"id": "000010633004",
+			"name": "Oath of Macragge",
+			"cost": 20,
+			"detachment": "blade-of-ultramar",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000060",
+				"000000073",
+				"000000076",
+				"000000079",
+				"000000083",
+				"000000094",
+				"000000112",
+				"000000115",
+				"000000119",
+				"000000135",
+				"000000140",
+				"000000158",
+				"000000306",
+				"000001165",
+				"000001172",
+				"000001174",
+				"000001346",
+				"000002266",
+				"000002530",
+				"000002677",
+				"000002701",
+				"000002702",
+				"000002707",
+				"000002748",
+				"000002773",
+				"000002775",
+				"000002793",
+				"000002795",
+				"000002796",
+				"000003831",
+				"000003832",
+				"000003833",
+				"000003871",
+				"000004129",
+				"000004130",
+				"000004135",
+				"000004136"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES",
+				"CHARACTER"
+			],
+			"forbidden_keywords": [
+				"EPIC HERO"
+			],
+			"rule": "Adeptus Astartes Character model only. The bearer's melee attacks have +1 Strength and AP, or +2 Strength and AP while Assault Doctrine is active for its unit."
+		},
+		"000010633005": {
+			"id": "000010633005",
+			"name": "Veteran of Behemoth",
+			"cost": 20,
+			"detachment": "blade-of-ultramar",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000060",
+				"000000073",
+				"000000076",
+				"000000079",
+				"000000083",
+				"000000094",
+				"000000112",
+				"000000115",
+				"000000119",
+				"000000135",
+				"000000140",
+				"000000158",
+				"000000306",
+				"000001165",
+				"000001172",
+				"000001174",
+				"000001346",
+				"000002266",
+				"000002530",
+				"000002677",
+				"000002701",
+				"000002702",
+				"000002707",
+				"000002748",
+				"000002773",
+				"000002775",
+				"000002793",
+				"000002795",
+				"000002796",
+				"000003831",
+				"000003832",
+				"000003833",
+				"000003871",
+				"000004129",
+				"000004130",
+				"000004135",
+				"000004136"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES",
+				"CHARACTER"
+			],
+			"forbidden_keywords": [
+				"EPIC HERO"
+			],
+			"rule": "Adeptus Astartes Character model only. This unit's ranged attacks have Sustained Hits 1."
+		},
+		"000008353005": {
+			"id": "000008353005",
+			"name": "Artificer Armour",
+			"cost": 15,
+			"detachment": "gladius",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"forbidden_keywords": [
+				"EPIC HERO"
+			],
+			"rule": "Adeptus Astartes model only. The bearer has a 2+ Save and Feel No Pain 5+."
+		},
+		"000008353003": {
+			"id": "000008353003",
+			"name": "Laurels of Triumph",
+			"cost": 20,
+			"detachment": "gladius",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"forbidden_keywords": [
+				"EPIC HERO"
+			],
+			"rule": "Adeptus Astartes model only. The bearer's melee attacks have +1 Strength and AP, or +2 Strength and AP while Assault Doctrine is active for its unit."
+		},
+		"000008353002": {
+			"id": "000008353002",
+			"name": "Standard of the Emperor Ascendant",
+			"cost": 25,
+			"detachment": "gladius",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ANCIENT"
+			],
+			"forbidden_keywords": [
+				"EPIC HERO"
+			],
+			"rule": "Ancient model only. The bearer has +1 OC, +1 Leadership and Feel No Pain 5+. Once per battle per army, when the unit is selected to fight, it can gain +1 Attack for its melee attacks until the end of the phase."
+		},
+		"000011204002": {
+			"id": "000011204002",
+			"name": "Imperium's Sword",
+			"cost": 20,
+			"detachment": "assault-brethren",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000060",
+				"000000073",
+				"000000076",
+				"000000079",
+				"000000083",
+				"000000094",
+				"000000112",
+				"000000115",
+				"000000119",
+				"000000135",
+				"000000140",
+				"000001165",
+				"000001172",
+				"000001174",
+				"000001346",
+				"000002266",
+				"000002530",
+				"000002677",
+				"000002701",
+				"000002702",
+				"000002707",
+				"000002773",
+				"000002775"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "Adeptus Astartes model only. The bearer has an additional melee weapon: 6 attacks, WS 2+, Strength 7, AP -3, Damage 3."
+		},
+		"000011204003": {
+			"id": "000011204003",
+			"name": "Furious Assault",
+			"cost": 10,
+			"detachment": "assault-brethren",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000060",
+				"000000071",
+				"000000073",
+				"000000076",
+				"000000079",
+				"000000083",
+				"000000112",
+				"000000115",
+				"000000118",
+				"000000119",
+				"000000125",
+				"000000126",
+				"000000128",
+				"000000135",
+				"000000140",
+				"000000147",
+				"000001157",
+				"000001159",
+				"000001160",
+				"000001165",
+				"000001172",
+				"000001174",
+				"000001177",
+				"000001183",
+				"000001346",
+				"000001606",
+				"000001668",
+				"000002098",
+				"000002099",
+				"000002255",
+				"000002266",
+				"000002270",
+				"000002530",
+				"000002677",
+				"000002701",
+				"000002707",
+				"000002718",
+				"000002772",
+				"000002773",
+				"000002775",
+				"000002776",
+				"000004231",
+				"000004249"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"required_unit_keywords": [
+				"INFANTRY"
+			],
+			"rule": "Adeptus Astartes Infantry unit only. Its melee attacks have Sustained Hits 1 against targets without Monster or Vehicle."
+		},
+		"000011220002": {
+			"id": "000011220002",
+			"name": "Laurels of Vigilance",
+			"cost": 10,
+			"detachment": "tactical-brethren",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000060",
+				"000000073",
+				"000000076",
+				"000000079",
+				"000000083",
+				"000000094",
+				"000000112",
+				"000000115",
+				"000000119",
+				"000000135",
+				"000000140",
+				"000001165",
+				"000001172",
+				"000001174",
+				"000001346",
+				"000002266",
+				"000002530",
+				"000002677",
+				"000002701",
+				"000002702",
+				"000002707",
+				"000002773",
+				"000002775"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "Adeptus Astartes model only. Once per battle round per army, Fire Overwatch or Heroic Intervention targeting a friendly Adeptus Astartes Battleline unit within 12 inches of the bearer costs 1 fewer CP."
+		},
+		"000011220003": {
+			"id": "000011220003",
+			"name": "Tactical Insight",
+			"cost": 15,
+			"detachment": "tactical-brethren",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000073",
+				"000000083",
+				"000000135",
+				"000001172",
+				"000002701",
+				"000002702"
+			],
+			"datasheets": [],
+			"rule": "Captain model only. Tactical Doctrine is active for this unit in addition to any other Combat Doctrine."
+		},
+		"000011212002": {
+			"id": "000011212002",
+			"name": "Master-forged Firearms",
+			"cost": 15,
+			"detachment": "devastator-brethren",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000060",
+				"000000073",
+				"000000076",
+				"000000079",
+				"000000083",
+				"000000094",
+				"000000112",
+				"000000115",
+				"000000119",
+				"000000135",
+				"000000140",
+				"000001165",
+				"000001172",
+				"000001174",
+				"000001346",
+				"000002266",
+				"000002530",
+				"000002677",
+				"000002701",
+				"000002702",
+				"000002707",
+				"000002773",
+				"000002775"
+			],
+			"datasheets": [],
+			"rule": "Adeptus Astartes Infantry/Mounted model only. Its ranged attacks, excluding Psychic attacks, gain +1 Attack, Strength, AP and Damage."
+		},
+		"000011212003": {
+			"id": "000011212003",
+			"name": "Honour of Vigilance",
+			"cost": 20,
+			"detachment": "devastator-brethren",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000060",
+				"000000073",
+				"000000076",
+				"000000079",
+				"000000083",
+				"000000094",
+				"000000112",
+				"000000115",
+				"000000119",
+				"000000135",
+				"000000140",
+				"000001165",
+				"000001172",
+				"000001174",
+				"000001346",
+				"000002266",
+				"000002530",
+				"000002677",
+				"000002701",
+				"000002702",
+				"000002707",
+				"000002773",
+				"000002775"
+			],
+			"datasheets": [],
+			"rule": "Adeptus Astartes model only. Its unit's ranged attacks have Lethal Hits; while Devastator Doctrine is active, the unit can re-roll Advance rolls."
+		},
+		"000010629002": {
+			"id": "000010629002",
+			"name": "Stormseer's Wisdom",
+			"cost": 15,
+			"detachment": "spearpoint-task-force",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000060",
+				"000000073",
+				"000000076",
+				"000000079",
+				"000000083",
+				"000000094",
+				"000000112",
+				"000000115",
+				"000000119",
+				"000000135",
+				"000000140",
+				"000001165",
+				"000001172",
+				"000001174",
+				"000001346",
+				"000002266",
+				"000002530",
+				"000002677",
+				"000002701",
+				"000002702",
+				"000002707",
+				"000002773",
+				"000002775"
+			],
+			"datasheets": [],
+			"rule": "Adeptus Astartes model only. This unit can re-roll Advance rolls."
+		},
+		"000010629003": {
+			"id": "000010629003",
+			"name": "Chogorian Huntmaster",
+			"cost": 20,
+			"detachment": "spearpoint-task-force",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000094",
+				"000000114",
+				"000000124",
+				"000001610",
+				"000002702",
+				"000002711",
+				"000002712",
+				"000004247"
+			],
+			"datasheets": [],
+			"rule": "Adeptus Astartes Mounted/Speeder unit only. When selected to make an ingress move, treat the current battle round number as one higher."
+		},
+		"000010629004": {
+			"id": "000010629004",
+			"name": "Hunter's Eye",
+			"cost": 25,
+			"detachment": "spearpoint-task-force",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000060",
+				"000000073",
+				"000000076",
+				"000000079",
+				"000000083",
+				"000000094",
+				"000000112",
+				"000000115",
+				"000000119",
+				"000000135",
+				"000000140",
+				"000001165",
+				"000001172",
+				"000001174",
+				"000001346",
+				"000002266",
+				"000002530",
+				"000002677",
+				"000002701",
+				"000002702",
+				"000002707",
+				"000002773",
+				"000002775"
+			],
+			"datasheets": [],
+			"rule": "Adeptus Astartes model only. This unit's ranged attacks have Ignores Cover and Sustained Hits 1."
+		},
+		"000010629005": {
+			"id": "000010629005",
+			"name": "Spearpoint Paragon",
+			"cost": 25,
+			"detachment": "spearpoint-task-force",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000060",
+				"000000073",
+				"000000076",
+				"000000079",
+				"000000083",
+				"000000094",
+				"000000112",
+				"000000115",
+				"000000119",
+				"000000135",
+				"000000140",
+				"000001165",
+				"000001172",
+				"000001174",
+				"000001346",
+				"000002266",
+				"000002530",
+				"000002677",
+				"000002701",
+				"000002702",
+				"000002707",
+				"000002773",
+				"000002775"
+			],
+			"datasheets": [],
+			"rule": "Adeptus Astartes model only. Bearer's melee attacks have +1 Strength and AP, or +2 Strength and AP after its unit made a Charge move this turn."
+		},
+		"000008478002": {
+			"id": "000008478002",
+			"name": "Redoubtable Machine Spirit",
+			"cost": 25,
+			"detachment": "ironstorm-spearhead",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000086",
+				"000001667",
+				"000001825",
+				"000002705",
+				"000004247"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"required_unit_keywords": [
+				"VEHICLE"
+			],
+			"forbidden_keywords": [
+				"FLY",
+				"WALKER"
+			],
+			"excluded_source_roles": [
+				"Transport"
+			],
+			"rule": "Adeptus Astartes Vehicle unit only, excluding Dedicated Transport/Fly/Walker. This unit has a 5+ invulnerable save and heals 1 wound at the end of your Command phase."
+		},
+		"000008478003": {
+			"id": "000008478003",
+			"name": "Gunnery Honours",
+			"cost": 15,
+			"detachment": "ironstorm-spearhead",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000086",
+				"000001667",
+				"000001825",
+				"000002705",
+				"000004247"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"required_unit_keywords": [
+				"VEHICLE"
+			],
+			"forbidden_keywords": [
+				"FLY",
+				"WALKER"
+			],
+			"excluded_source_roles": [
+				"Transport"
+			],
+			"rule": "Adeptus Astartes Vehicle unit only, excluding Dedicated Transport/Fly/Walker. This unit's ranged attacks have Heavy."
+		},
+		"000011216002": {
+			"id": "000011216002",
+			"name": "Immovable Conquerors",
+			"cost": 15,
+			"detachment": "gravis-siege-force",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000060",
+				"000000125",
+				"000001172",
+				"000001177",
+				"000002099",
+				"000002781",
+				"000003874",
+				"000004175",
+				"000004231",
+				"000004249"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"GRAVIS"
+			],
+			"rule": "Gravis unit only. This unit has +1 OC."
+		},
+		"000011216003": {
+			"id": "000011216003",
+			"name": "Narthecis Gauntlet",
+			"cost": 20,
+			"detachment": "gravis-siege-force",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000060"
+			],
+			"datasheets": [],
+			"rule": "Apothecary Biologis model only. In your Command phase, this unit heals D3+1 wounds."
+		},
+		"000011180005": {
+			"id": "000011180005",
+			"name": "The Flesh is Weak",
+			"cost": 15,
+			"detachment": "medusa-wrath",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000060",
+				"000000073",
+				"000000076",
+				"000000079",
+				"000000083",
+				"000000094",
+				"000000112",
+				"000000115",
+				"000000119",
+				"000000135",
+				"000000140",
+				"000000158",
+				"000000306",
+				"000001165",
+				"000001172",
+				"000001174",
+				"000001346",
+				"000002266",
+				"000002530",
+				"000002677",
+				"000002701",
+				"000002702",
+				"000002707",
+				"000002748",
+				"000002773",
+				"000002775",
+				"000002793",
+				"000002795",
+				"000002796",
+				"000003831",
+				"000003832",
+				"000003833",
+				"000003871",
+				"000004129",
+				"000004130",
+				"000004135",
+				"000004136"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "Adeptus Astartes model only. The bearer has +1 Toughness and Feel No Pain 5+."
+		},
+		"000011180002": {
+			"id": "000011180002",
+			"name": "Target Augury Web",
+			"cost": 30,
+			"detachment": "medusa-wrath",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000140",
+				"000000306"
+			],
+			"blocked_source_datasheet_ids": [
+				"000000306"
+			],
+			"datasheets": [],
+			"rule": "Techmarine model only. In your Movement phase, at the start or end of this unit's move, select one friendly Adeptus Astartes Vehicle model within 3 inches of this unit. That Vehicle model's attacks have Lethal Hits until the start of your next Command phase."
+		},
+		"000011180004": {
+			"id": "000011180004",
+			"name": "Master of the Machine War",
+			"cost": 25,
+			"detachment": "medusa-wrath",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000060",
+				"000000073",
+				"000000076",
+				"000000079",
+				"000000083",
+				"000000094",
+				"000000112",
+				"000000115",
+				"000000119",
+				"000000135",
+				"000000140",
+				"000000158",
+				"000000306",
+				"000001165",
+				"000001172",
+				"000001174",
+				"000001346",
+				"000002266",
+				"000002530",
+				"000002677",
+				"000002701",
+				"000002702",
+				"000002707",
+				"000002748",
+				"000002773",
+				"000002775",
+				"000002793",
+				"000002795",
+				"000002796",
+				"000003831",
+				"000003832",
+				"000003833",
+				"000003871",
+				"000004129",
+				"000004130",
+				"000004135",
+				"000004136"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "Adeptus Astartes model only. In your Movement phase, select one visible friendly Adeptus Astartes Vehicle unit within 6 inches of this model and choose Devastator or Tactical Doctrine. That doctrine is active for that Vehicle unit until the start of your next Command phase."
+		},
+		"000011180003": {
+			"id": "000011180003",
+			"name": "Adept of the Omnissiah",
+			"cost": 25,
+			"detachment": "medusa-wrath",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000140",
+				"000000306"
+			],
+			"blocked_source_datasheet_ids": [
+				"000000306"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "Techmarine model only. Once per battle round, per army, when an enemy unit targets a friendly Adeptus Astartes Vehicle unit within 6 inches of this unit, you can give that Vehicle unit Feel No Pain 5+ until that enemy unit has attacked."
+		},
+		"000011200002": {
+			"id": "000011200002",
+			"name": "Champion of the First Company",
+			"cost": 20,
+			"detachment": "terminator-storm-force",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000079",
+				"000000115",
+				"000000135",
+				"000002677"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"TERMINATOR"
+			],
+			"rule": "Adeptus Astartes Terminator model only. This unit's melee attacks have Lethal Hits."
+		},
+		"000011200003": {
+			"id": "000011200003",
+			"name": "Corporeum Reliquary",
+			"cost": 25,
+			"detachment": "terminator-storm-force",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000079",
+				"000000115",
+				"000000135",
+				"000002677"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"TERMINATOR"
+			],
+			"rule": "Adeptus Astartes Terminator model only. In your first Movement phase, this unit can make an ingress move."
+		},
+		"000011196002": {
+			"id": "000011196002",
+			"name": "Seal of Shrouding",
+			"cost": 15,
+			"detachment": "phobos-shock-force",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000076",
+				"000000119",
+				"000002530",
+				"000002701"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"PHOBOS"
+			],
+			"rule": "PHOBOS model only. Enemy units cannot target this unit with Snap Shooting attacks."
+		},
+		"000011196003": {
+			"id": "000011196003",
+			"name": "Venator Omni-auspex",
+			"cost": 15,
+			"detachment": "phobos-shock-force",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000076",
+				"000000119",
+				"000002530",
+				"000002701"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"PHOBOS"
+			],
+			"rule": "PHOBOS model only. This unit's attacks that target a hidden unit can re-roll Wound rolls of 1, or 1 and 2 if Assault Doctrine is active for this unit."
+		},
+		"000011188002": {
+			"id": "000011188002",
+			"name": "Venator Omni-auspex",
+			"cost": 15,
+			"detachment": "phobos-shadow-force",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000076",
+				"000000119",
+				"000002530",
+				"000002701"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"PHOBOS"
+			],
+			"rule": "PHOBOS model only. This unit's attacks that target a hidden unit can re-roll Wound rolls of 1, or 1 and 2 if Assault Doctrine is active for this unit."
+		},
+		"000011188003": {
+			"id": "000011188003",
+			"name": "Execute and Redeploy",
+			"cost": 25,
+			"detachment": "phobos-shadow-force",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000076",
+				"000000119",
+				"000002530",
+				"000002701"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"PHOBOS"
+			],
+			"rule": "PHOBOS model only. In your Shooting phase, after this unit has shot, if this unit is unengaged, it can make a Normal Move of up to 6 inches. If it does, this unit is not eligible to declare a Charge until the end of the turn."
+		},
+		"000011176003": {
+			"id": "000011176003",
+			"name": "Oathbound Exemplar",
+			"cost": 10,
+			"detachment": "fist-of-the-god-emperor",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000060",
+				"000000073",
+				"000000076",
+				"000000079",
+				"000000083",
+				"000000112",
+				"000000115",
+				"000000119",
+				"000000135",
+				"000000140",
+				"000000158",
+				"000000306",
+				"000001165",
+				"000001172",
+				"000001174",
+				"000001346",
+				"000002266",
+				"000002530",
+				"000002677",
+				"000002701",
+				"000002707",
+				"000002773",
+				"000002775",
+				"000002793",
+				"000002795",
+				"000002796",
+				"000003831",
+				"000003832",
+				"000003833",
+				"000003871",
+				"000004129",
+				"000004130",
+				"000004135",
+				"000004136"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"required_unit_keywords": [
+				"INFANTRY"
+			],
+			"rule": "Adeptus Astartes Infantry unit only. When this unit is selected to make an Advance or Fall Back move, that move does not prevent this unit from being eligible to start an action."
+		},
+		"000011176002": {
+			"id": "000011176002",
+			"name": "Righteous Fervour",
+			"cost": 15,
+			"detachment": "fist-of-the-god-emperor",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000002799"
+			],
+			"datasheets": [
+				"crusader-squad"
+			],
+			"rule": "Crusader Squad unit only. This unit can re-roll Advance rolls."
+		},
+		"000011172002": {
+			"id": "000011172002",
+			"name": "Augury Servo-host",
+			"cost": 20,
+			"detachment": "vow-sworn-crusaders",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000060",
+				"000000073",
+				"000000076",
+				"000000079",
+				"000000083",
+				"000000094",
+				"000000112",
+				"000000115",
+				"000000119",
+				"000000135",
+				"000000140",
+				"000000158",
+				"000000306",
+				"000001165",
+				"000001172",
+				"000001174",
+				"000001346",
+				"000002266",
+				"000002530",
+				"000002677",
+				"000002701",
+				"000002702",
+				"000002707",
+				"000002748",
+				"000002773",
+				"000002775",
+				"000002793",
+				"000002795",
+				"000002796",
+				"000003831",
+				"000003832",
+				"000003833",
+				"000003871",
+				"000004129",
+				"000004130",
+				"000004135",
+				"000004136"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "Adeptus Astartes model only. In your Shooting phase, select one visible enemy unit within 18 inches of this unit. That enemy unit cannot benefit from cover for this phase."
+		},
+		"000011172003": {
+			"id": "000011172003",
+			"name": "Consecrating Aura",
+			"cost": 20,
+			"detachment": "vow-sworn-crusaders",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000060",
+				"000000073",
+				"000000076",
+				"000000079",
+				"000000083",
+				"000000094",
+				"000000112",
+				"000000115",
+				"000000119",
+				"000000135",
+				"000000140",
+				"000000158",
+				"000000306",
+				"000001165",
+				"000001172",
+				"000001174",
+				"000001346",
+				"000002266",
+				"000002530",
+				"000002677",
+				"000002701",
+				"000002702",
+				"000002707",
+				"000002748",
+				"000002773",
+				"000002775",
+				"000002793",
+				"000002795",
+				"000002796",
+				"000003831",
+				"000003832",
+				"000003833",
+				"000003871",
+				"000004129",
+				"000004130",
+				"000004135",
+				"000004136"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "Adeptus Astartes model only. This unit has a 5+ invulnerable save."
+		},
+		"000011172004": {
+			"id": "000011172004",
+			"name": "Incendiary Animus",
+			"cost": 25,
+			"detachment": "vow-sworn-crusaders",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000094",
+				"000000112",
+				"000000115",
+				"000001174",
+				"000002707",
+				"000004135"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "Chaplain or Judiciar model only. This unit's melee attacks have +1 Strength."
+		},
+		"000011172005": {
+			"id": "000011172005",
+			"name": "Zealous Vanguard",
+			"cost": 25,
+			"detachment": "vow-sworn-crusaders",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000060",
+				"000000073",
+				"000000076",
+				"000000079",
+				"000000083",
+				"000000094",
+				"000000112",
+				"000000115",
+				"000000119",
+				"000000135",
+				"000000140",
+				"000000158",
+				"000000306",
+				"000001165",
+				"000001172",
+				"000001174",
+				"000001346",
+				"000002266",
+				"000002530",
+				"000002677",
+				"000002701",
+				"000002702",
+				"000002707",
+				"000002748",
+				"000002773",
+				"000002775",
+				"000002793",
+				"000002795",
+				"000002796",
+				"000003831",
+				"000003832",
+				"000003833",
+				"000003871",
+				"000004129",
+				"000004130",
+				"000004135",
+				"000004136"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "Adeptus Astartes model only. This unit has Scouts 6 inches."
+		},
+		"000011095002": {
+			"id": "000011095002",
+			"name": "Thundercowl Turbines",
+			"cost": 15,
+			"detachment": "darkflight-pursuit",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000084",
+				"000000094",
+				"000000114",
+				"000000124",
+				"000000137",
+				"000000139",
+				"000000238",
+				"000000239",
+				"000000240",
+				"000000241",
+				"000000242",
+				"000001190",
+				"000001191",
+				"000001610",
+				"000002702",
+				"000002711",
+				"000002712",
+				"000002748",
+				"000004247"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"required_unit_keyword_groups": [
+				[
+					"FLY",
+					"MOUNTED"
+				]
+			],
+			"rule": "Ravenwing Fly or Ravenwing Mounted unit only. In your first Movement phase, this unit can make an ingress move."
+		},
+		"000011095003": {
+			"id": "000011095003",
+			"name": "Nightforged Battery",
+			"cost": 10,
+			"detachment": "darkflight-pursuit",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000242"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "Land Speeder Vengeance unit only. This unit can re-roll rolls to determine the Attacks characteristic of its weapons, and Hazard rolls."
+		},
+		"000011208002": {
+			"id": "000011208002",
+			"name": "Indefatigable Fortitude",
+			"cost": 20,
+			"detachment": "gravis-linebreaker-force",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000060",
+				"000001172"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"GRAVIS"
+			],
+			"rule": "Gravis model only. Attacks that target this unit with Strength greater than its Toughness have -1 to Wound rolls."
+		},
+		"000011208003": {
+			"id": "000011208003",
+			"name": "Relentless Advance",
+			"cost": 20,
+			"detachment": "gravis-linebreaker-force",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000060",
+				"000001172"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"GRAVIS"
+			],
+			"rule": "Gravis model only. This unit has Scouts 5 inches."
+		},
+		"000011192003": {
+			"id": "000011192003",
+			"name": "Spearpoint War Leader",
+			"cost": 15,
+			"detachment": "tacticus-attack-force",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000073",
+				"000000083",
+				"000000112",
+				"000000140",
+				"000001165",
+				"000001174",
+				"000001346",
+				"000002266",
+				"000002707",
+				"000002773",
+				"000002775"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"TACTICUS"
+			],
+			"rule": "Tacticus model only. This unit has Scouts 6 inches."
+		},
+		"000011192002": {
+			"id": "000011192002",
+			"name": "Martial Paragon",
+			"cost": 10,
+			"detachment": "tacticus-attack-force",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000073",
+				"000000083",
+				"000000112",
+				"000000140",
+				"000001165",
+				"000001174",
+				"000001346",
+				"000002266",
+				"000002707",
+				"000002773",
+				"000002775"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"TACTICUS"
+			],
+			"rule": "Tacticus model only. This unit's attacks can re-roll one hit roll and one wound roll."
+		},
+		"000011228002": {
+			"id": "000011228002",
+			"name": "Cyber-familiar",
+			"cost": 15,
+			"detachment": "tacticus-firestorm-force",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000073",
+				"000000083",
+				"000000112",
+				"000000140",
+				"000000158",
+				"000001165",
+				"000001174",
+				"000001346",
+				"000002266",
+				"000002707",
+				"000002773",
+				"000002775",
+				"000002793",
+				"000002795",
+				"000002796",
+				"000003831",
+				"000003832",
+				"000003833",
+				"000004129",
+				"000004130",
+				"000004135",
+				"000004136"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"TACTICUS"
+			],
+			"rule": "Tacticus model only. After both armies have deployed, redeploy up to three friendly Adeptus Astartes Infantry units; each may be placed in Strategic Reserves regardless of the normal limit."
+		},
+		"000011228003": {
+			"id": "000011228003",
+			"name": "Tempered in Battle (Aura)",
+			"cost": 10,
+			"detachment": "tacticus-firestorm-force",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000073",
+				"000000083",
+				"000000112",
+				"000000140",
+				"000000158",
+				"000001165",
+				"000001174",
+				"000001346",
+				"000002266",
+				"000002707",
+				"000002773",
+				"000002775",
+				"000002793",
+				"000002795",
+				"000002796",
+				"000003831",
+				"000003832",
+				"000003833",
+				"000004129",
+				"000004130",
+				"000004135",
+				"000004136"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"TACTICUS"
+			],
+			"rule": "Tacticus model only. Friendly Adeptus Astartes units within 6 inches can re-roll Leadership rolls."
+		},
+		"000010155003": {
+			"id": "000010155003",
+			"name": "Lord of the Ravenwing",
+			"cost": 15,
+			"detachment": "wrath-of-the-rock",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000094",
+				"000002702"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "RAVENWING model only. This unit can re-roll Charge rolls."
+		},
+		"000010155002": {
+			"id": "000010155002",
+			"name": "Tempered in Battle (Aura)",
+			"cost": 10,
+			"detachment": "wrath-of-the-rock",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "Adeptus Astartes model only. Friendly Adeptus Astartes units within 6 inches can re-roll Leadership rolls."
+		},
+		"000010155004": {
+			"id": "000010155004",
+			"name": "Deathwing Assault",
+			"cost": 15,
+			"detachment": "wrath-of-the-rock",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000079",
+				"000000115",
+				"000000135",
+				"000002677"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "DEATHWING model with the Deep Strike ability only. In your first Movement phase, this unit can make an ingress move."
+		},
+		"000010155005": {
+			"id": "000010155005",
+			"name": "Ancient Weapons",
+			"cost": 20,
+			"detachment": "wrath-of-the-rock",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000060",
+				"000000073",
+				"000000076",
+				"000000079",
+				"000000083",
+				"000000094",
+				"000000112",
+				"000000115",
+				"000000119",
+				"000000135",
+				"000000140",
+				"000000158",
+				"000000306",
+				"000001165",
+				"000001172",
+				"000001174",
+				"000001346",
+				"000002266",
+				"000002530",
+				"000002677",
+				"000002701",
+				"000002702",
+				"000002707",
+				"000002748",
+				"000002773",
+				"000002775",
+				"000002793",
+				"000002795",
+				"000002796",
+				"000003831",
+				"000003832",
+				"000003833",
+				"000003871",
+				"000004129",
+				"000004130",
+				"000004135",
+				"000004136"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "Adeptus Astartes model only. This model's melee attacks have +2 Strength and +1 AP."
+		},
+		"000008774002": {
+			"id": "000008774002",
+			"name": "Singular Will",
+			"cost": 20,
+			"detachment": "inner-circle-task-force",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000079",
+				"000000115",
+				"000000135",
+				"000001165",
+				"000002677"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "DEATHWING model only. When this unit is selected to make a Consolidation move, it can move up to D3+3 inches."
+		},
+		"000008774003": {
+			"id": "000008774003",
+			"name": "Champion of the Deathwing",
+			"cost": 20,
+			"detachment": "inner-circle-task-force",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000079",
+				"000000115",
+				"000000135",
+				"000001165",
+				"000002677"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "DEATHWING model only. This unit's attacks that target an enemy unit within range of your Vowed objective have Sustained Hits 1."
+		},
+		"000011184002": {
+			"id": "000011184002",
+			"name": "Linebreaker Onslaught",
+			"cost": 20,
+			"detachment": "gauntlet-task-force",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000060",
+				"000000073",
+				"000000076",
+				"000000079",
+				"000000083",
+				"000000112",
+				"000000115",
+				"000000119",
+				"000000135",
+				"000000140",
+				"000000158",
+				"000000306",
+				"000001165",
+				"000001172",
+				"000001174",
+				"000001346",
+				"000002266",
+				"000002530",
+				"000002677",
+				"000002701",
+				"000002707",
+				"000002773",
+				"000002775",
+				"000002793",
+				"000002795",
+				"000002796",
+				"000003831",
+				"000003832",
+				"000003833",
+				"000003871",
+				"000004129",
+				"000004130",
+				"000004135",
+				"000004136"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"INFANTRY"
+			],
+			"rule": "Adeptus Astartes Infantry model only. If this unit disembarked this turn, it can re-roll Charge rolls and cannot be targeted by Snap Shooting attacks."
+		},
+		"000011184003": {
+			"id": "000011184003",
+			"name": "Damocles-class Uplink",
+			"cost": 15,
+			"detachment": "gauntlet-task-force",
+			"source_restricted": true,
+			"source_datasheet_ids": [
+				"000000073",
+				"000000083",
+				"000000135",
+				"000001172",
+				"000002701",
+				"000002702",
+				"000002796",
+				"000003831",
+				"000003832",
+				"000003833",
+				"000003871"
+			],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES",
+				"CAPTAIN"
+			],
+			"rule": "Captain model only. In your Movement phase, if this unit is embarked within a Transport unit, select one friendly Adeptus Astartes Infantry unit within 6 inches of that Transport and select one Combat Doctrine. That doctrine is active for that Infantry unit."
+		}
+	}
+}

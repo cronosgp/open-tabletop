@@ -28,7 +28,7 @@ const GenestealerCultsEquipment = preload("res://scripts/edition_11/genestealer_
 const GreyKnightsEquipment = preload("res://scripts/edition_11/grey_knights_saved_equipment.gd")
 const AdeptusCustodesEquipment = preload("res://scripts/edition_11/adeptus_custodes_saved_equipment.gd")
 
-const MODULES := {
+static var MODULES: Dictionary = {
 	"Space Marines": {
 		"id": "space-marines",
 		"display_name": "Space Marines",

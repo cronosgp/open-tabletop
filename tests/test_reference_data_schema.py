@@ -191,6 +191,22 @@ class ReferenceDataSchemaTests(unittest.TestCase):
                     self.assertIsInstance(ability, str, identity)
                     self.assertTrue(ability.strip(), identity)
 
+    def test_enhancement_records_keep_their_contract(self):
+        path = DATA / "stormlance_enhancement_records.json"
+        self.assertTrue(path.is_file(), "enhancement records are missing")
+        data = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(str(data.get("reference_id", "")), "stormlance-enhancements-e11")
+        records = data.get("records")
+        self.assertIsInstance(records, dict)
+        self.assertEqual(len(records), 58, "the Space Marine enhancement set has 58 records")
+        for identity, record in records.items():
+            with self.subTest(identity=identity):
+                self.assertIsInstance(record, dict, identity)
+                self.assertEqual(str(record.get("id", "")), identity)
+                self.assertTrue(str(record.get("name", "")).strip(), identity)
+                self.assertIsInstance(record.get("cost", 0), int, identity)
+                self.assertTrue(str(record.get("detachment", "")).strip(), identity)
+
     def test_values_stay_json_scalars(self):
         for path in sorted(DATA.glob("*.json")):
             data = json.loads(path.read_text(encoding="utf-8"))

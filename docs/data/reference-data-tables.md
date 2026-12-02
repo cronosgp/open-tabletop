@@ -18,6 +18,7 @@ static table now loads its data from `data/edition_11/*.json`:
 | `drukhari_reference_profiles.json` | `current_reference_drukhari_profiles.gd` | 23 |
 | `imperial_knights_reference_profiles.json` + `imperial_knights_companion_profiles.json` | `current_reference_imperial_knights_profiles.gd` | 12 + 1 companion |
 | `chaos_knights_reference_profiles.json` | `current_reference_chaos_knights_profiles.gd` | 11 |
+| `stormlance_enhancement_records.json` | `stormlance_enhancements.gd` | 58 enhancement records |
 | `army_capabilities_specs.json` | `army_capabilities.gd` | 458 construction specs |
 | `capability_registry.json` | `capabilities.gd` | 647 capabilities |
 | `unit_ability_rules.json` | `unit_ability_catalog.gd` | 458 identity→ability rows |
@@ -123,3 +124,18 @@ A few modules re-exported migrated tables as constants (for example
 cannot feed a `const`, so those aliases become a `static var` initialised in
 `_static_init()`. Search for `^const .*\.<TABLE>` before migrating a table that other
 modules alias.
+
+### Not migrated, and why
+
+`faction_registry.gd` `MODULES` stays a GDScript static var rather than JSON: each entry
+holds preloaded script references (`equipment_adapter`, `rules_handler`) and the Space
+Marines enhancement records it embeds, so serialising it would replace module wiring with
+paths and ids. It is a registry, not a data table.
+
+The remaining dictionaries in rule modules are small per-faction tables (measured with a
+literal scanner): faction `DETACHMENTS` 83–132 lines, faction `STRATAGEMS` 50–64 lines,
+`leader_catalog.gd` `ATTACHMENTS` 76 lines, `marine_leader_links.gd` `CHAPTER_TARGETS`
+54 lines, `reanimation_protocols.gd` `PROFILE_MODEL_COUNTS` 53 lines, and
+`current_reference_orks_profiles.gd` `SOURCE_SHEETS` 56 lines. Moving those to JSON would
+add roughly as many loader lines as it removes; they stay with their owning rule module
+unless they grow.
