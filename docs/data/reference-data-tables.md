@@ -1,7 +1,7 @@
 # Reference data tables
 
-Status: **complete for the profile tables (M1-C)**. Every faction profile module now loads
-its data from `data/edition_11/*.json`:
+Status: **complete for the profile, capability and ability tables (M1-C)**. Every prominent
+static table now loads its data from `data/edition_11/*.json`:
 
 | Table | Source module | Entries |
 |---|---|---|
@@ -18,6 +18,9 @@ its data from `data/edition_11/*.json`:
 | `drukhari_reference_profiles.json` | `current_reference_drukhari_profiles.gd` | 23 |
 | `imperial_knights_reference_profiles.json` + `imperial_knights_companion_profiles.json` | `current_reference_imperial_knights_profiles.gd` | 12 + 1 companion |
 | `chaos_knights_reference_profiles.json` | `current_reference_chaos_knights_profiles.gd` | 11 |
+| `army_capabilities_specs.json` | `army_capabilities.gd` | 458 construction specs |
+| `capability_registry.json` | `capabilities.gd` | 647 capabilities |
+| `unit_ability_rules.json` | `unit_ability_catalog.gd` | 458 identity→ability rows |
 | `space_marines_transport_profiles.json` | `current_reference_marine_profiles.gd` | transport set (pre-existing) |
 
 The builder-style modules dropped to roughly 50–130 lines each (about 1,160 lines total for
@@ -112,3 +115,11 @@ table comes from a literal or a JSON file.
    `scripts/` or `tests/`.
 4. Run the faction's Godot suites, `python -m unittest tests.test_reference_data_schema`,
    and `tools/verify.py` before committing.
+
+### Aliases that cannot stay `const`
+
+A few modules re-exported migrated tables as constants (for example
+`unit_abilities.gd` had `const RULES := AbilityCatalog.RULES`). A runtime-loaded table
+cannot feed a `const`, so those aliases become a `static var` initialised in
+`_static_init()`. Search for `^const .*\.<TABLE>` before migrating a table that other
+modules alias.

@@ -31,7 +31,12 @@ const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cult
 const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd")
 const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
 const ID := AbilityCatalog.ID
-const RULES := AbilityCatalog.RULES
+## RULES is re-exported from the JSON-backed ability catalog. It cannot stay a `const`
+## because the catalog now loads its table at runtime (M1-C), so this alias is a lazy
+## static var initialised after both scripts load.
+static var RULES: Dictionary = {}
+static func _static_init() -> void:
+	RULES = AbilityCatalog.RULES
 const CHAPLAIN_MODEL_IDENTITIES := ["chaplain", "chaplain-in-terminator-armour", "chaplain-on-bike", "chaplain-with-jump-pack", "astorath", "lemartes", "chaplain-grimaldus", "execrator"]
 const TRANSPORT_DEADLY_DEMISE := {
 	"land-raider": "D6",

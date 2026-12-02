@@ -1,3 +1,23 @@
+### M1-C capability registry and unit-ability rules moved to JSON — 2 December 2026
+
+The last two large static dictionaries left M1-C's scope:
+
+- `scripts/edition_11/capabilities.gd` `KNOWN` (647 capabilities) now loads from `data/edition_11/capability_registry.json`; the module dropped from 758 to **120 LOC**. Entries keep `category`, `name`, `supported`, `source_status`, `validation_status` and `scope`, with `CATEGORY_*` constants resolved at export time.
+- `scripts/edition_11/unit_ability_catalog.gd` `RULES` (458 identity→ability rows) now loads from `data/edition_11/unit_ability_rules.json`; the module dropped from 574 to **137 LOC**.
+- `scripts/edition_11/unit_abilities.gd` re-exported the rule table as `const RULES := AbilityCatalog.RULES`. A runtime-loaded table cannot feed a `const`, so that alias is now a `static var` initialised in `_static_init()`. The first run without this change produced `Parse Error: Could not resolve external class member "RULES"` and `Assigned value for constant "RULES" isn't a constant expression`, which also surfaced as bogus failures in `test_azrael` and `test_asmodai`; all cleared after the alias change.
+
+Both tables were compared against the committed builders before the switch: `KNOWN old=647 new=647 equal=true`, `RULES old=458 new=458 equal=true`.
+
+```powershell
+python -m unittest tests.test_reference_data_schema -v
+python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile targeted --only test_capabilities --only test_marine_ability_boundaries --only test_stratagems --only test_army_legality --only test_azrael --only test_orks_core_rules --only test_saved_armies --timeout 300
+```
+
+- `tools/verify.py` (`20261202T065700235889Z`): **9 processes; PASS** — import, python and all seven suites passed.
+- `python -m unittest tests.test_reference_data_schema`: **10 tests OK** (new contracts: 647 capabilities with a valid category and boolean `supported`; 458 ability rows of string arrays).
+- Direct runs also passed for `test_adeptus_custodes`, `test_chaos_knights`, `test_centurion_assault_squad`, `test_chaplain_current`, `test_hammerfall_bunker`, `test_grey_knights`, `test_drukhari`, `test_leagues_of_vottan`, `test_necron_crypteks` and `test_prepared_match`.
+- `godot --headless --check-only` on both migrated modules and the alias: clean parse.
+
 ### M1-C construction-catalog specs moved to JSON — 2 December 2026
 
 `scripts/edition_11/army_capabilities.gd` dropped from 1,491 to 1,050 LOC: the 458-entry `SPECS` construction catalog (keyed by datasheet identity, with faction, folder, model count, template, validation status and `current_reference`) now loads from `data/edition_11/army_capabilities_specs.json` with a `reference_id` provenance check against the module's own `ID`. Callers (`Capabilities.SPECS`, `Army.SPECS`, `Catalog.SPECS` in tests) are unchanged.

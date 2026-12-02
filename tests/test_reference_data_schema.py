@@ -154,6 +154,43 @@ class ReferenceDataSchemaTests(unittest.TestCase):
                 self.assertIsInstance(spec.get("models", 0), int, identity)
                 self.assertIn("current_reference", spec, identity)
 
+    def test_capability_registry_keeps_its_contract(self):
+        path = DATA / "capability_registry.json"
+        self.assertTrue(path.is_file(), "capability registry is missing")
+        data = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(str(data.get("reference_id", "")), "capability-registry-11e")
+        self.assertEqual(str(data.get("source_scope", "")), "capability-registry")
+        capabilities = data.get("capabilities")
+        self.assertIsInstance(capabilities, dict)
+        self.assertEqual(len(capabilities), 647, "the registry tracks 647 capabilities")
+        categories = {
+            "unit_ability", "faction_rule", "detachment", "stratagem",
+            "enhancement", "mission", "roster", "geometry", "movement_rule",
+            "transport_rule", "attack_rule",
+        }
+        for capability, entry in capabilities.items():
+            with self.subTest(capability=capability):
+                self.assertIsInstance(entry, dict)
+                self.assertIn(entry.get("category"), categories, capability)
+                self.assertTrue(str(entry.get("name", "")).strip(), capability)
+                self.assertIsInstance(entry.get("supported"), bool, capability)
+
+    def test_unit_ability_rules_keep_their_contract(self):
+        path = DATA / "unit_ability_rules.json"
+        self.assertTrue(path.is_file(), "unit ability rules are missing")
+        data = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(str(data.get("reference_id", "")), "unit-ability-catalog-11e")
+        self.assertEqual(str(data.get("source_scope", "")), "unit-ability-catalog")
+        rules = data.get("rules")
+        self.assertIsInstance(rules, dict)
+        self.assertEqual(len(rules), 458, "the ability catalog has 458 identity rows")
+        for identity, abilities in rules.items():
+            with self.subTest(identity=identity):
+                self.assertIsInstance(abilities, list, identity)
+                for ability in abilities:
+                    self.assertIsInstance(ability, str, identity)
+                    self.assertTrue(ability.strip(), identity)
+
     def test_values_stay_json_scalars(self):
         for path in sorted(DATA.glob("*.json")):
             data = json.loads(path.read_text(encoding="utf-8"))
