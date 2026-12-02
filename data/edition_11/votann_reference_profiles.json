@@ -1,0 +1,5039 @@
+{
+	"reference_id": "leagues-of-votann-e11-fixed-reference-2026-10-31-v1",
+	"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+	"source_snapshot_id": "20261031T053336Z",
+	"profiles": {
+		"uthar-the-destined": {
+			"name": "Ûthar the Destined",
+			"source_book_id": "000000203",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002593",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "7c25aa71c29b35f1ca641cf95897559a0da2e99390d4b80fac4da15c20cac3f0",
+			"source_slice_catalog_sha256": "4137087c3a2c51290829c8979614733c8fa86d058c7e15a48e85130a2ad9e94e",
+			"source_file_sha256": {
+				"Factions.csv": "9bff7e597a73fc23f822c7dc85c911dbd29d3e3cf7675f7e65b5ddf71b285827",
+				"Source.csv": "7ccb7bcc8316289269c5d20deefbdfbc154dced2a16fa2b023351fcc11ec28aa",
+				"Datasheets.csv": "70d7e49ed070f9808aa7c9de96ba85f5d0b638d5cc3d9a47a59763571b7ff149",
+				"Datasheets_abilities.csv": "d97d8b8bf450a7eacce11544b6b61c29e41731ac6637c3f81d0ff3561501a9cf",
+				"Datasheets_keywords.csv": "5be00618a69340f48d7b435c84f86015449920e696b7d8cb5aa139f3f7525bd3",
+				"Datasheets_models.csv": "daddafa45c0156e551abe379c6d942083b0fc492fd68d5aa7a264c62084647d9",
+				"Datasheets_options.csv": "6652c9fed1fe9f32230f34a299fca5b03975eac0ad0a45cbb96375d9d91851a2",
+				"Datasheets_wargear.csv": "6651d4275716d6284d40194908e8cf01a68751777e2eeced09ea7f3bdcc60a8",
+				"Datasheets_unit_composition.csv": "275ce50d6bb8ea34afc85654a81230da57f65f7770322996eada2840e19beac9",
+				"Datasheets_models_cost.csv": "d0ded8e86118882fcec2ad2be042591412e2d8361ad0af761e9ddf20a387ec64",
+				"Datasheets_stratagems.csv": "c13a01b7e83c89537da6112d3d202a74b2f26fe9ed9721244f870ddcf659cf7",
+				"Datasheets_enhancements.csv": "03919f3234bde0536435a2345ddb47b3431bce99b2ecf4eb5399e7a1fe18c828",
+				"Datasheets_detachment_abilities.csv": "b5e01576178722514170e3ccbc8fdb5546abd6dba7553c0604f557a936b60a8",
+				"Datasheets_leader.csv": "841e4bb852af38c75a4bc2ce5fc5e9382a666fc6e6da187059c2d39711e2261b",
+				"Abilities.csv": "8e0b308875accd8d1c9204f2c95e20fc52eb484021553aa66ffaa927b0462ebe",
+				"Detachments.csv": "6f2bc61e61d1d6b0fde6609fd004845dc66c0dddb89840bc23b407b7624aef56",
+				"Detachment_abilities.csv": "1c53d21e72e3c35ca8f46a5fb952b38949d6f2313e3fcdc60a89c0a6998be40d",
+				"Enhancements.csv": "4f79ba111052c99614a37d03238c7bb3e43bb0cea6c3e2a4b0bf64a94755487c",
+				"Stratagems.csv": "85c1bbafcac2f09588482135e8149fcc43a1a2bcbbf6b669f2326a7d74e6a11c"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Ûthar-the-Destined",
+			"points_by_models": {
+				"@int:1": 100
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 5,
+				"save_target": 3,
+				"wounds": 5,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"LEAGUES OF VOTANN",
+				"INFANTRY",
+				"CHARACTER",
+				"EPIC HERO",
+				"KÂHL",
+				"ÛTHAR THE DESTINED"
+			],
+			"ranged": [
+				{
+					"id": "volkanite-disintegrator",
+					"profiles": {
+						"standard": {
+							"name": "Volkanite disintegrator",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 3,
+							"skill": 2,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"devastating-wounds": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "blade-of-the-ancestors",
+					"profiles": {
+						"standard": {
+							"name": "Blade of the Ancestors",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 2,
+							"strength": 6,
+							"ap": -3,
+							"damage": 2,
+							"keywords": {
+								"devastating-wounds": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Leader",
+				"Prioritised Efficiency",
+				"Ancestral Fortune",
+				"Grim Efficiency",
+				"Rampart Crest"
+			],
+			"supported_rule_ids": [
+				"leader",
+				"prioritised-efficiency",
+				"ancestral-fortune",
+				"grim-efficiency",
+				"rampart-crest"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Leagues of Votann Faction Pack v1.2",
+			"@sn:points": 100,
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000010432",
+					"name": "Prioritised Efficiency",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Ancestral Fortune",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Grim Efficiency",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Rampart Crest",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"kahl": {
+			"name": "Kâhl",
+			"source_book_id": "000000203",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002594",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "7c25aa71c29b35f1ca641cf95897559a0da2e99390d4b80fac4da15c20cac3f0",
+			"source_slice_catalog_sha256": "4137087c3a2c51290829c8979614733c8fa86d058c7e15a48e85130a2ad9e94e",
+			"source_file_sha256": {
+				"Factions.csv": "9bff7e597a73fc23f822c7dc85c911dbd29d3e3cf7675f7e65b5ddf71b285827",
+				"Source.csv": "7ccb7bcc8316289269c5d20deefbdfbc154dced2a16fa2b023351fcc11ec28aa",
+				"Datasheets.csv": "70d7e49ed070f9808aa7c9de96ba85f5d0b638d5cc3d9a47a59763571b7ff149",
+				"Datasheets_abilities.csv": "d97d8b8bf450a7eacce11544b6b61c29e41731ac6637c3f81d0ff3561501a9cf",
+				"Datasheets_keywords.csv": "5be00618a69340f48d7b435c84f86015449920e696b7d8cb5aa139f3f7525bd3",
+				"Datasheets_models.csv": "daddafa45c0156e551abe379c6d942083b0fc492fd68d5aa7a264c62084647d9",
+				"Datasheets_options.csv": "6652c9fed1fe9f32230f34a299fca5b03975eac0ad0a45cbb96375d9d91851a2",
+				"Datasheets_wargear.csv": "6651d4275716d6284d40194908e8cf01a68751777e2eeced09ea7f3bdcc60a8",
+				"Datasheets_unit_composition.csv": "275ce50d6bb8ea34afc85654a81230da57f65f7770322996eada2840e19beac9",
+				"Datasheets_models_cost.csv": "d0ded8e86118882fcec2ad2be042591412e2d8361ad0af761e9ddf20a387ec64",
+				"Datasheets_stratagems.csv": "c13a01b7e83c89537da6112d3d202a74b2f26fe9ed9721244f870ddcf659cf7",
+				"Datasheets_enhancements.csv": "03919f3234bde0536435a2345ddb47b3431bce99b2ecf4eb5399e7a1fe18c828",
+				"Datasheets_detachment_abilities.csv": "b5e01576178722514170e3ccbc8fdb5546abd6dba7553c0604f557a936b60a8",
+				"Datasheets_leader.csv": "841e4bb852af38c75a4bc2ce5fc5e9382a666fc6e6da187059c2d39711e2261b",
+				"Abilities.csv": "8e0b308875accd8d1c9204f2c95e20fc52eb484021553aa66ffaa927b0462ebe",
+				"Detachments.csv": "6f2bc61e61d1d6b0fde6609fd004845dc66c0dddb89840bc23b407b7624aef56",
+				"Detachment_abilities.csv": "1c53d21e72e3c35ca8f46a5fb952b38949d6f2313e3fcdc60a89c0a6998be40d",
+				"Enhancements.csv": "4f79ba111052c99614a37d03238c7bb3e43bb0cea6c3e2a4b0bf64a94755487c",
+				"Stratagems.csv": "85c1bbafcac2f09588482135e8149fcc43a1a2bcbbf6b669f2326a7d74e6a11c"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/K-hl",
+			"points_by_models": {
+				"@int:1": 65
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 5,
+				"save_target": 3,
+				"wounds": 4,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"LEAGUES OF VOTANN",
+				"INFANTRY",
+				"KÂHL",
+				"CHARACTER"
+			],
+			"ranged": [
+				{
+					"id": "autoch-pattern-combi-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Autoch-pattern combi-bolter",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 4,
+							"skill": 2,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "forgewrought-plasma-axe",
+					"profiles": {
+						"standard": {
+							"name": "Forgewrought plasma axe",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 2,
+							"strength": 5,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Leader",
+				"Prioritised Efficiency",
+				"Kindred Hero",
+				"Seized Opportunity",
+				"Rampart Crest",
+				"Teleport Crest"
+			],
+			"supported_rule_ids": [
+				"leader",
+				"prioritised-efficiency",
+				"kindred-hero",
+				"seized-opportunity",
+				"rampart-crest",
+				"teleport-crest"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Leagues of Votann Faction Pack v1.2",
+			"@sn:points": 65,
+			"@sn:additional_weapon_profiles": {
+				"ranged": [
+					{
+						"id": "volkanite-disintegrator",
+						"profiles": {
+							"standard": {
+								"name": "Volkanite disintegrator",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 3,
+								"skill": 2,
+								"strength": 5,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"devastating-wounds": true
+								}
+							}
+						}
+					}
+				],
+				"melee": [
+					{
+						"id": "mass-gauntlet",
+						"profiles": {
+							"standard": {
+								"name": "Mass gauntlet",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 8,
+								"ap": -3,
+								"damage": 3,
+								"keywords": {}
+							}
+						}
+					}
+				]
+			},
+			"@sn:source_option_descriptions": [
+				"This model's Autoch-pattem combi-bolter can be replaced with 1 volkanite disintegrator.",
+				"This model's forgewrought plasma axe can be replaced with 1 mass gauntlet.",
+				"This model's rampart crest can be replaced with 1 teleport crest."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000010432",
+					"name": "Prioritised Efficiency",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Kindred Hero",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Seized Opportunity",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Rampart Crest",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Teleport Crest",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"einhyr-champion": {
+			"name": "Einhyr Champion",
+			"source_book_id": "000000203",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002595",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "7c25aa71c29b35f1ca641cf95897559a0da2e99390d4b80fac4da15c20cac3f0",
+			"source_slice_catalog_sha256": "4137087c3a2c51290829c8979614733c8fa86d058c7e15a48e85130a2ad9e94e",
+			"source_file_sha256": {
+				"Factions.csv": "9bff7e597a73fc23f822c7dc85c911dbd29d3e3cf7675f7e65b5ddf71b285827",
+				"Source.csv": "7ccb7bcc8316289269c5d20deefbdfbc154dced2a16fa2b023351fcc11ec28aa",
+				"Datasheets.csv": "70d7e49ed070f9808aa7c9de96ba85f5d0b638d5cc3d9a47a59763571b7ff149",
+				"Datasheets_abilities.csv": "d97d8b8bf450a7eacce11544b6b61c29e41731ac6637c3f81d0ff3561501a9cf",
+				"Datasheets_keywords.csv": "5be00618a69340f48d7b435c84f86015449920e696b7d8cb5aa139f3f7525bd3",
+				"Datasheets_models.csv": "daddafa45c0156e551abe379c6d942083b0fc492fd68d5aa7a264c62084647d9",
+				"Datasheets_options.csv": "6652c9fed1fe9f32230f34a299fca5b03975eac0ad0a45cbb96375d9d91851a2",
+				"Datasheets_wargear.csv": "6651d4275716d6284d40194908e8cf01a68751777e2eeced09ea7f3bdcc60a8",
+				"Datasheets_unit_composition.csv": "275ce50d6bb8ea34afc85654a81230da57f65f7770322996eada2840e19beac9",
+				"Datasheets_models_cost.csv": "d0ded8e86118882fcec2ad2be042591412e2d8361ad0af761e9ddf20a387ec64",
+				"Datasheets_stratagems.csv": "c13a01b7e83c89537da6112d3d202a74b2f26fe9ed9721244f870ddcf659cf7",
+				"Datasheets_enhancements.csv": "03919f3234bde0536435a2345ddb47b3431bce99b2ecf4eb5399e7a1fe18c828",
+				"Datasheets_detachment_abilities.csv": "b5e01576178722514170e3ccbc8fdb5546abd6dba7553c0604f557a936b60a8",
+				"Datasheets_leader.csv": "841e4bb852af38c75a4bc2ce5fc5e9382a666fc6e6da187059c2d39711e2261b",
+				"Abilities.csv": "8e0b308875accd8d1c9204f2c95e20fc52eb484021553aa66ffaa927b0462ebe",
+				"Detachments.csv": "6f2bc61e61d1d6b0fde6609fd004845dc66c0dddb89840bc23b407b7624aef56",
+				"Detachment_abilities.csv": "1c53d21e72e3c35ca8f46a5fb952b38949d6f2313e3fcdc60a89c0a6998be40d",
+				"Enhancements.csv": "4f79ba111052c99614a37d03238c7bb3e43bb0cea6c3e2a4b0bf64a94755487c",
+				"Stratagems.csv": "85c1bbafcac2f09588482135e8149fcc43a1a2bcbbf6b669f2326a7d74e6a11c"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Einhyr-Champion",
+			"points_by_models": {
+				"@int:1": 65
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 5,
+				"save_target": 2,
+				"wounds": 5,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"LEAGUES OF VOTANN",
+				"EINHYR CHAMPION",
+				"EXOARMOUR",
+				"INFANTRY",
+				"CHARACTER"
+			],
+			"ranged": [
+				{
+					"id": "autoch-pattern-combi-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Autoch-pattern combi-bolter",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 4,
+							"skill": 2,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "mass-hammer",
+					"profiles": {
+						"standard": {
+							"name": "Mass hammer",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 12,
+							"ap": -3,
+							"damage": "D6+1",
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Leader",
+				"Prioritised Efficiency",
+				"Exemplar of the Einhyr",
+				"Mass Driver Accelerators",
+				"Teleport Crest",
+				"Weavefield Crest"
+			],
+			"supported_rule_ids": [
+				"leader",
+				"prioritised-efficiency",
+				"exemplar-of-the-einhyr",
+				"mass-driver-accelerators",
+				"teleport-crest",
+				"weavefield-crest"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Leagues of Votann Faction Pack v1.2",
+			"@sn:points": 65,
+			"@sn:additional_weapon_profiles": {
+				"ranged": [],
+				"melee": [
+					{
+						"id": "darkstar-axe",
+						"profiles": {
+							"standard": {
+								"name": "Darkstar axe",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 6,
+								"skill": 2,
+								"strength": 6,
+								"ap": -3,
+								"damage": 2,
+								"keywords": {}
+							}
+						}
+					}
+				]
+			},
+			"@sn:source_option_descriptions": [
+				"This model's mass hammer can be replaced with 1 darkstar axe.",
+				"This model's weavefield crest can be replaced with 1 teleport crest."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000010432",
+					"name": "Prioritised Efficiency",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Exemplar of the Einhyr",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Mass Driver Accelerators",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Teleport Crest",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Weavefield Crest",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"grimnyr": {
+			"name": "Grimnyr",
+			"source_book_id": "000000203",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002596",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "7c25aa71c29b35f1ca641cf95897559a0da2e99390d4b80fac4da15c20cac3f0",
+			"source_slice_catalog_sha256": "4137087c3a2c51290829c8979614733c8fa86d058c7e15a48e85130a2ad9e94e",
+			"source_file_sha256": {
+				"Factions.csv": "9bff7e597a73fc23f822c7dc85c911dbd29d3e3cf7675f7e65b5ddf71b285827",
+				"Source.csv": "7ccb7bcc8316289269c5d20deefbdfbc154dced2a16fa2b023351fcc11ec28aa",
+				"Datasheets.csv": "70d7e49ed070f9808aa7c9de96ba85f5d0b638d5cc3d9a47a59763571b7ff149",
+				"Datasheets_abilities.csv": "d97d8b8bf450a7eacce11544b6b61c29e41731ac6637c3f81d0ff3561501a9cf",
+				"Datasheets_keywords.csv": "5be00618a69340f48d7b435c84f86015449920e696b7d8cb5aa139f3f7525bd3",
+				"Datasheets_models.csv": "daddafa45c0156e551abe379c6d942083b0fc492fd68d5aa7a264c62084647d9",
+				"Datasheets_options.csv": "6652c9fed1fe9f32230f34a299fca5b03975eac0ad0a45cbb96375d9d91851a2",
+				"Datasheets_wargear.csv": "6651d4275716d6284d40194908e8cf01a68751777e2eeced09ea7f3bdcc60a8",
+				"Datasheets_unit_composition.csv": "275ce50d6bb8ea34afc85654a81230da57f65f7770322996eada2840e19beac9",
+				"Datasheets_models_cost.csv": "d0ded8e86118882fcec2ad2be042591412e2d8361ad0af761e9ddf20a387ec64",
+				"Datasheets_stratagems.csv": "c13a01b7e83c89537da6112d3d202a74b2f26fe9ed9721244f870ddcf659cf7",
+				"Datasheets_enhancements.csv": "03919f3234bde0536435a2345ddb47b3431bce99b2ecf4eb5399e7a1fe18c828",
+				"Datasheets_detachment_abilities.csv": "b5e01576178722514170e3ccbc8fdb5546abd6dba7553c0604f557a936b60a8",
+				"Datasheets_leader.csv": "841e4bb852af38c75a4bc2ce5fc5e9382a666fc6e6da187059c2d39711e2261b",
+				"Abilities.csv": "8e0b308875accd8d1c9204f2c95e20fc52eb484021553aa66ffaa927b0462ebe",
+				"Detachments.csv": "6f2bc61e61d1d6b0fde6609fd004845dc66c0dddb89840bc23b407b7624aef56",
+				"Detachment_abilities.csv": "1c53d21e72e3c35ca8f46a5fb952b38949d6f2313e3fcdc60a89c0a6998be40d",
+				"Enhancements.csv": "4f79ba111052c99614a37d03238c7bb3e43bb0cea6c3e2a4b0bf64a94755487c",
+				"Stratagems.csv": "85c1bbafcac2f09588482135e8149fcc43a1a2bcbbf6b669f2326a7d74e6a11c"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Grimnyr",
+			"points_by_models": {
+				"@int:3": 65
+			},
+			"construction_model_sizes": [
+				3
+			],
+			"models": 3,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 5,
+				"save_target": 4,
+				"wounds": 4,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"LEAGUES OF VOTANN",
+				"GRIMNYR",
+				"PSYKER",
+				"CHARACTER",
+				"INFANTRY"
+			],
+			"ranged": [
+				{
+					"id": "ancestral-wrath",
+					"profiles": {
+						"witchfire": {
+							"name": "Ancestral Wrath – witchfire",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 6,
+							"ap": -2,
+							"damage": "D3",
+							"keywords": {
+								"psychic": true
+							}
+						},
+						"focused-witchfire": {
+							"name": "Ancestral Wrath – focused witchfire",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 6,
+							"skill": 3,
+							"strength": 6,
+							"ap": -2,
+							"damage": "D3",
+							"keywords": {
+								"hazardous": true,
+								"psychic": true
+							}
+						}
+					}
+				},
+				{
+					"id": "autoch-pattern-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Autoch-pattern bolter",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 4,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "ancestral-ward-stave",
+					"profiles": {
+						"standard": {
+							"name": "Ancestral ward stave",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 7,
+							"ap": -1,
+							"damage": "D3",
+							"keywords": {
+								"psychic": true
+							}
+						}
+					}
+				},
+				{
+					"id": "close-combat-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Close combat weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 1,
+							"skill": 4,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Leader",
+				"Prioritised Efficiency",
+				"Fortify (Psychic)",
+				"Grimnyr's Regard"
+			],
+			"supported_rule_ids": [
+				"leader",
+				"prioritised-efficiency",
+				"fortify-psychic",
+				"grimnyrs-regard"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Leagues of Votann Faction Pack v1.2",
+			"@sn:points": 65,
+			"@sn:base_size_source_note": "Grimnyr 40mm; CORVs 25mm",
+			"@sn:model_loadouts": [
+				{
+					"role": "grimnyr",
+					"source_model_name": "GRIMNYR",
+					"base_size_mm": "@bin:0300000000002042",
+					"base_radius_inches": "@bin:030001004d2693c96432e93f",
+					"stats": {
+						"movement_inches": 5,
+						"toughness": 5,
+						"save_target": 4,
+						"wounds": 4,
+						"leadership_target": 6,
+						"objective_control": 1,
+						"invulnerable_target": 4
+					},
+					"keywords": [
+						"LEAGUES OF VOTANN",
+						"GRIMNYR",
+						"PSYKER",
+						"CHARACTER",
+						"INFANTRY"
+					],
+					"ranged": [
+						{
+							"id": "ancestral-wrath",
+							"profiles": {
+								"witchfire": {
+									"name": "Ancestral Wrath – witchfire",
+									"range_inches": "@bin:030000000000c041",
+									"attacks": 3,
+									"skill": 3,
+									"strength": 6,
+									"ap": -2,
+									"damage": "D3",
+									"keywords": {
+										"psychic": true
+									}
+								},
+								"focused-witchfire": {
+									"name": "Ancestral Wrath – focused witchfire",
+									"range_inches": "@bin:030000000000c041",
+									"attacks": 6,
+									"skill": 3,
+									"strength": 6,
+									"ap": -2,
+									"damage": "D3",
+									"keywords": {
+										"hazardous": true,
+										"psychic": true
+									}
+								}
+							}
+						}
+					],
+					"melee": [
+						{
+							"id": "ancestral-ward-stave",
+							"profiles": {
+								"standard": {
+									"name": "Ancestral ward stave",
+									"range_inches": "@bin:0300000000000000",
+									"attacks": 2,
+									"skill": 3,
+									"strength": 7,
+									"ap": -1,
+									"damage": "D3",
+									"keywords": {
+										"psychic": true
+									}
+								}
+							}
+						}
+					]
+				},
+				{
+					"role": "corv",
+					"source_model_name": "CORV",
+					"base_size_mm": "@bin:030000000000c841",
+					"base_radius_inches": "@bin:03000100e0eff7fbfd7edf3f",
+					"stats": {
+						"movement_inches": 5,
+						"toughness": 5,
+						"save_target": 4,
+						"wounds": 1,
+						"leadership_target": 6,
+						"objective_control": 1,
+						"invulnerable_target": 4
+					},
+					"keywords": [
+						"LEAGUES OF VOTANN",
+						"INFANTRY",
+						"CORV"
+					],
+					"ranged": [
+						{
+							"id": "autoch-pattern-bolter",
+							"profiles": {
+								"standard": {
+									"name": "Autoch-pattern bolter",
+									"range_inches": "@bin:030000000000c041",
+									"attacks": 2,
+									"skill": 4,
+									"strength": 4,
+									"ap": 0,
+									"damage": 1,
+									"keywords": {}
+								}
+							}
+						}
+					],
+					"melee": [
+						{
+							"id": "close-combat-weapon",
+							"profiles": {
+								"standard": {
+									"name": "Close combat weapon",
+									"range_inches": "@bin:0300000000000000",
+									"attacks": 1,
+									"skill": 4,
+									"strength": 3,
+									"ap": 0,
+									"damage": 1,
+									"keywords": {}
+								}
+							}
+						}
+					]
+				},
+				{
+					"role": "corv",
+					"source_model_name": "CORV",
+					"base_size_mm": "@bin:030000000000c841",
+					"base_radius_inches": "@bin:03000100e0eff7fbfd7edf3f",
+					"stats": {
+						"movement_inches": 5,
+						"toughness": 5,
+						"save_target": 4,
+						"wounds": 1,
+						"leadership_target": 6,
+						"objective_control": 1,
+						"invulnerable_target": 4
+					},
+					"keywords": [
+						"LEAGUES OF VOTANN",
+						"INFANTRY",
+						"CORV"
+					],
+					"ranged": [
+						{
+							"id": "autoch-pattern-bolter",
+							"profiles": {
+								"standard": {
+									"name": "Autoch-pattern bolter",
+									"range_inches": "@bin:030000000000c041",
+									"attacks": 2,
+									"skill": 4,
+									"strength": 4,
+									"ap": 0,
+									"damage": 1,
+									"keywords": {}
+								}
+							}
+						}
+					],
+					"melee": [
+						{
+							"id": "close-combat-weapon",
+							"profiles": {
+								"standard": {
+									"name": "Close combat weapon",
+									"range_inches": "@bin:0300000000000000",
+									"attacks": 1,
+									"skill": 4,
+									"strength": 3,
+									"ap": 0,
+									"damage": 1,
+									"keywords": {}
+								}
+							}
+						}
+					]
+				}
+			],
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000010432",
+					"name": "Prioritised Efficiency",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Fortify (Psychic)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Grimnyr's Regard",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"brokhyr-iron-master": {
+			"name": "Brôkhyr Iron-master",
+			"source_book_id": "000000203",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002597",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "7c25aa71c29b35f1ca641cf95897559a0da2e99390d4b80fac4da15c20cac3f0",
+			"source_slice_catalog_sha256": "4137087c3a2c51290829c8979614733c8fa86d058c7e15a48e85130a2ad9e94e",
+			"source_file_sha256": {
+				"Factions.csv": "9bff7e597a73fc23f822c7dc85c911dbd29d3e3cf7675f7e65b5ddf71b285827",
+				"Source.csv": "7ccb7bcc8316289269c5d20deefbdfbc154dced2a16fa2b023351fcc11ec28aa",
+				"Datasheets.csv": "70d7e49ed070f9808aa7c9de96ba85f5d0b638d5cc3d9a47a59763571b7ff149",
+				"Datasheets_abilities.csv": "d97d8b8bf450a7eacce11544b6b61c29e41731ac6637c3f81d0ff3561501a9cf",
+				"Datasheets_keywords.csv": "5be00618a69340f48d7b435c84f86015449920e696b7d8cb5aa139f3f7525bd3",
+				"Datasheets_models.csv": "daddafa45c0156e551abe379c6d942083b0fc492fd68d5aa7a264c62084647d9",
+				"Datasheets_options.csv": "6652c9fed1fe9f32230f34a299fca5b03975eac0ad0a45cbb96375d9d91851a2",
+				"Datasheets_wargear.csv": "6651d4275716d6284d40194908e8cf01a68751777e2eeced09ea7f3bdcc60a8",
+				"Datasheets_unit_composition.csv": "275ce50d6bb8ea34afc85654a81230da57f65f7770322996eada2840e19beac9",
+				"Datasheets_models_cost.csv": "d0ded8e86118882fcec2ad2be042591412e2d8361ad0af761e9ddf20a387ec64",
+				"Datasheets_stratagems.csv": "c13a01b7e83c89537da6112d3d202a74b2f26fe9ed9721244f870ddcf659cf7",
+				"Datasheets_enhancements.csv": "03919f3234bde0536435a2345ddb47b3431bce99b2ecf4eb5399e7a1fe18c828",
+				"Datasheets_detachment_abilities.csv": "b5e01576178722514170e3ccbc8fdb5546abd6dba7553c0604f557a936b60a8",
+				"Datasheets_leader.csv": "841e4bb852af38c75a4bc2ce5fc5e9382a666fc6e6da187059c2d39711e2261b",
+				"Abilities.csv": "8e0b308875accd8d1c9204f2c95e20fc52eb484021553aa66ffaa927b0462ebe",
+				"Detachments.csv": "6f2bc61e61d1d6b0fde6609fd004845dc66c0dddb89840bc23b407b7624aef56",
+				"Detachment_abilities.csv": "1c53d21e72e3c35ca8f46a5fb952b38949d6f2313e3fcdc60a89c0a6998be40d",
+				"Enhancements.csv": "4f79ba111052c99614a37d03238c7bb3e43bb0cea6c3e2a4b0bf64a94755487c",
+				"Stratagems.csv": "85c1bbafcac2f09588482135e8149fcc43a1a2bcbbf6b669f2326a7d74e6a11c"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Brôkhyr-Iron-master",
+			"points_by_models": {
+				"@int:5": 70
+			},
+			"construction_model_sizes": [
+				5
+			],
+			"models": 5,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 5,
+				"save_target": 4,
+				"wounds": 4,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"LEAGUES OF VOTANN",
+				"CHARACTER",
+				"BRÔKHYR",
+				"INFANTRY",
+				"IRON-MASTER"
+			],
+			"ranged": [
+				{
+					"id": "graviton-rifle",
+					"profiles": {
+						"standard": {
+							"name": "Graviton rifle",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 3,
+							"keywords": {
+								"anti-monster": 3,
+								"anti-vehicle": 3
+							}
+						}
+					}
+				},
+				{
+					"id": "las-beam-cutter",
+					"profiles": {
+						"standard": {
+							"name": "Las-beam cutter",
+							"range_inches": "@bin:030000000000c040",
+							"attacks": 1,
+							"skill": 4,
+							"strength": 6,
+							"ap": -3,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "autoch-pattern-bolt-pistol",
+					"profiles": {
+						"standard": {
+							"name": "Autoch-pattern bolt pistol",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "graviton-hammer",
+					"profiles": {
+						"standard": {
+							"name": "Graviton hammer",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 9,
+							"ap": -1,
+							"damage": 3,
+							"keywords": {
+								"anti-monster": 3,
+								"anti-vehicle": 3
+							}
+						}
+					}
+				},
+				{
+					"id": "close-combat-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Close combat weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 1,
+							"skill": 4,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "plasma-torch",
+					"profiles": {
+						"standard": {
+							"name": "Plasma torch",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 1,
+							"skill": 4,
+							"strength": 6,
+							"ap": -3,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "manipulator-arms",
+					"profiles": {
+						"standard": {
+							"name": "Manipulator arms",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Leader",
+				"Prioritised Efficiency",
+				"Brôkhyr Guild Support",
+				"Multispectral Visor",
+				"Forgewrought Expertise"
+			],
+			"supported_rule_ids": [
+				"leader",
+				"prioritised-efficiency",
+				"brokhyr-guild-support",
+				"multispectral-visor",
+				"forgewrought-expertise"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Leagues of Votann Faction Pack v1.2",
+			"@sn:points": 70,
+			"@sn:base_size_source_note": "Brôkhyr Iron-master 32mm; Ironkin Assistant 28.5mm; E-COGs 25mm",
+			"@sn:model_loadouts": [
+				{
+					"role": "iron-master",
+					"source_model_name": "BRÔKHYR IRON-MASTER",
+					"base_size_mm": "@bin:0300000000000042",
+					"base_radius_inches": "@bin:030001000a8542a15028e43f",
+					"stats": {
+						"movement_inches": 5,
+						"toughness": 5,
+						"save_target": 4,
+						"wounds": 4,
+						"leadership_target": 7,
+						"objective_control": 1,
+						"invulnerable_target": 0
+					},
+					"keywords": [
+						"LEAGUES OF VOTANN",
+						"CHARACTER",
+						"BRÔKHYR",
+						"INFANTRY",
+						"IRON-MASTER"
+					],
+					"ranged": [
+						{
+							"id": "graviton-rifle",
+							"profiles": {
+								"standard": {
+									"name": "Graviton rifle",
+									"range_inches": "@bin:0300000000009041",
+									"attacks": 3,
+									"skill": 3,
+									"strength": 5,
+									"ap": -1,
+									"damage": 3,
+									"keywords": {
+										"anti-monster": 3,
+										"anti-vehicle": 3
+									}
+								}
+							}
+						}
+					],
+					"melee": [
+						{
+							"id": "graviton-hammer",
+							"profiles": {
+								"standard": {
+									"name": "Graviton hammer",
+									"range_inches": "@bin:0300000000000000",
+									"attacks": 3,
+									"skill": 4,
+									"strength": 9,
+									"ap": -1,
+									"damage": 3,
+									"keywords": {
+										"anti-monster": 3,
+										"anti-vehicle": 3
+									}
+								}
+							}
+						}
+					]
+				},
+				{
+					"role": "assistant",
+					"source_model_name": "IRONKIN ASSISTANT",
+					"base_size_mm": "@bin:030000000000e441",
+					"base_radius_inches": "@bin:030001007d3e9fcfe7f3e13f",
+					"stats": {
+						"movement_inches": 5,
+						"toughness": 5,
+						"save_target": 4,
+						"wounds": 1,
+						"leadership_target": 7,
+						"objective_control": 1,
+						"invulnerable_target": 0
+					},
+					"keywords": [
+						"LEAGUES OF VOTANN",
+						"INFANTRY",
+						"IRONKIN ASSISTANT"
+					],
+					"ranged": [
+						{
+							"id": "las-beam-cutter",
+							"profiles": {
+								"standard": {
+									"name": "Las-beam cutter",
+									"range_inches": "@bin:030000000000c040",
+									"attacks": 1,
+									"skill": 4,
+									"strength": 6,
+									"ap": -3,
+									"damage": 1,
+									"keywords": {}
+								}
+							}
+						}
+					],
+					"melee": [
+						{
+							"id": "close-combat-weapon",
+							"profiles": {
+								"standard": {
+									"name": "Close combat weapon",
+									"range_inches": "@bin:0300000000000000",
+									"attacks": 1,
+									"skill": 4,
+									"strength": 3,
+									"ap": 0,
+									"damage": 1,
+									"keywords": {}
+								}
+							}
+						}
+					]
+				},
+				{
+					"role": "ecog-pistol",
+					"source_model_name": "E-COG",
+					"base_size_mm": "@bin:030000000000c841",
+					"base_radius_inches": "@bin:03000100e0eff7fbfd7edf3f",
+					"stats": {
+						"movement_inches": 5,
+						"toughness": 5,
+						"save_target": 4,
+						"wounds": 1,
+						"leadership_target": 7,
+						"objective_control": 1,
+						"invulnerable_target": 0
+					},
+					"keywords": [
+						"LEAGUES OF VOTANN",
+						"INFANTRY",
+						"E-COG"
+					],
+					"ranged": [
+						{
+							"id": "autoch-pattern-bolt-pistol",
+							"profiles": {
+								"standard": {
+									"name": "Autoch-pattern bolt pistol",
+									"range_inches": "@bin:0300000000004041",
+									"attacks": 1,
+									"skill": 3,
+									"strength": 4,
+									"ap": 0,
+									"damage": 1,
+									"keywords": {}
+								}
+							}
+						}
+					],
+					"melee": [
+						{
+							"id": "close-combat-weapon",
+							"profiles": {
+								"standard": {
+									"name": "Close combat weapon",
+									"range_inches": "@bin:0300000000000000",
+									"attacks": 1,
+									"skill": 4,
+									"strength": 3,
+									"ap": 0,
+									"damage": 1,
+									"keywords": {}
+								}
+							}
+						}
+					]
+				},
+				{
+					"role": "ecog-torch",
+					"source_model_name": "E-COG",
+					"base_size_mm": "@bin:030000000000c841",
+					"base_radius_inches": "@bin:03000100e0eff7fbfd7edf3f",
+					"stats": {
+						"movement_inches": 5,
+						"toughness": 5,
+						"save_target": 4,
+						"wounds": 1,
+						"leadership_target": 7,
+						"objective_control": 1,
+						"invulnerable_target": 0
+					},
+					"keywords": [
+						"LEAGUES OF VOTANN",
+						"INFANTRY",
+						"E-COG"
+					],
+					"ranged": [],
+					"melee": [
+						{
+							"id": "plasma-torch",
+							"profiles": {
+								"standard": {
+									"name": "Plasma torch",
+									"range_inches": "@bin:0300000000000000",
+									"attacks": 1,
+									"skill": 4,
+									"strength": 6,
+									"ap": -3,
+									"damage": 2,
+									"keywords": {}
+								}
+							}
+						}
+					]
+				},
+				{
+					"role": "ecog-arms",
+					"source_model_name": "E-COG",
+					"base_size_mm": "@bin:030000000000c841",
+					"base_radius_inches": "@bin:03000100e0eff7fbfd7edf3f",
+					"stats": {
+						"movement_inches": 5,
+						"toughness": 5,
+						"save_target": 4,
+						"wounds": 1,
+						"leadership_target": 7,
+						"objective_control": 1,
+						"invulnerable_target": 0
+					},
+					"keywords": [
+						"LEAGUES OF VOTANN",
+						"INFANTRY",
+						"E-COG"
+					],
+					"ranged": [],
+					"melee": [
+						{
+							"id": "manipulator-arms",
+							"profiles": {
+								"standard": {
+									"name": "Manipulator arms",
+									"range_inches": "@bin:0300000000000000",
+									"attacks": 3,
+									"skill": 4,
+									"strength": 3,
+									"ap": 0,
+									"damage": 1,
+									"keywords": {}
+								}
+							}
+						}
+					]
+				}
+			],
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000010432",
+					"name": "Prioritised Efficiency",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Brôkhyr Guild Support",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Multispectral Visor",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Forgewrought Expertise",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"hearthkyn-warriors": {
+			"name": "Hearthkyn Warriors",
+			"source_book_id": "000000203",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002598",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "7c25aa71c29b35f1ca641cf95897559a0da2e99390d4b80fac4da15c20cac3f0",
+			"source_slice_catalog_sha256": "4137087c3a2c51290829c8979614733c8fa86d058c7e15a48e85130a2ad9e94e",
+			"source_file_sha256": {
+				"Factions.csv": "9bff7e597a73fc23f822c7dc85c911dbd29d3e3cf7675f7e65b5ddf71b285827",
+				"Source.csv": "7ccb7bcc8316289269c5d20deefbdfbc154dced2a16fa2b023351fcc11ec28aa",
+				"Datasheets.csv": "70d7e49ed070f9808aa7c9de96ba85f5d0b638d5cc3d9a47a59763571b7ff149",
+				"Datasheets_abilities.csv": "d97d8b8bf450a7eacce11544b6b61c29e41731ac6637c3f81d0ff3561501a9cf",
+				"Datasheets_keywords.csv": "5be00618a69340f48d7b435c84f86015449920e696b7d8cb5aa139f3f7525bd3",
+				"Datasheets_models.csv": "daddafa45c0156e551abe379c6d942083b0fc492fd68d5aa7a264c62084647d9",
+				"Datasheets_options.csv": "6652c9fed1fe9f32230f34a299fca5b03975eac0ad0a45cbb96375d9d91851a2",
+				"Datasheets_wargear.csv": "6651d4275716d6284d40194908e8cf01a68751777e2eeced09ea7f3bdcc60a8",
+				"Datasheets_unit_composition.csv": "275ce50d6bb8ea34afc85654a81230da57f65f7770322996eada2840e19beac9",
+				"Datasheets_models_cost.csv": "d0ded8e86118882fcec2ad2be042591412e2d8361ad0af761e9ddf20a387ec64",
+				"Datasheets_stratagems.csv": "c13a01b7e83c89537da6112d3d202a74b2f26fe9ed9721244f870ddcf659cf7",
+				"Datasheets_enhancements.csv": "03919f3234bde0536435a2345ddb47b3431bce99b2ecf4eb5399e7a1fe18c828",
+				"Datasheets_detachment_abilities.csv": "b5e01576178722514170e3ccbc8fdb5546abd6dba7553c0604f557a936b60a8",
+				"Datasheets_leader.csv": "841e4bb852af38c75a4bc2ce5fc5e9382a666fc6e6da187059c2d39711e2261b",
+				"Abilities.csv": "8e0b308875accd8d1c9204f2c95e20fc52eb484021553aa66ffaa927b0462ebe",
+				"Detachments.csv": "6f2bc61e61d1d6b0fde6609fd004845dc66c0dddb89840bc23b407b7624aef56",
+				"Detachment_abilities.csv": "1c53d21e72e3c35ca8f46a5fb952b38949d6f2313e3fcdc60a89c0a6998be40d",
+				"Enhancements.csv": "4f79ba111052c99614a37d03238c7bb3e43bb0cea6c3e2a4b0bf64a94755487c",
+				"Stratagems.csv": "85c1bbafcac2f09588482135e8149fcc43a1a2bcbbf6b669f2326a7d74e6a11c"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Hearthkyn-Warriors",
+			"points_by_models": {
+				"@int:10": 90
+			},
+			"construction_model_sizes": [
+				10
+			],
+			"models": 10,
+			"base_size_source_mm": "@bin:030000000000e441",
+			"base_radius_inches": "@bin:030001007d3e9fcfe7f3e13f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 5,
+				"save_target": 4,
+				"wounds": 1,
+				"leadership_target": 7,
+				"objective_control": 2,
+				"invulnerable_target": 0,
+				"feel_no_pain": [
+					{
+						"target": 6,
+						"against": "any"
+					}
+				]
+			},
+			"keywords": [
+				"LEAGUES OF VOTANN",
+				"INFANTRY",
+				"GRENADES",
+				"BATTLELINE",
+				"HEARTHKYN WARRIORS"
+			],
+			"ranged": [
+				{
+					"id": "autoch-pattern-bolt-pistol",
+					"profiles": {
+						"standard": {
+							"name": "Autoch-pattern bolt pistol",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 4,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true
+							}
+						}
+					}
+				},
+				{
+					"id": "autoch-pattern-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Autoch-pattern bolter",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 4,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "close-combat-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Close combat weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 1,
+							"skill": 4,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Feel No Pain",
+				"Prioritised Efficiency",
+				"Luck Has. Need Keeps. Toil Earns",
+				"Panspectral Scanning",
+				"Weavefield Crest"
+			],
+			"supported_rule_ids": [
+				"feel-no-pain-6",
+				"prioritised-efficiency",
+				"luck-has-need-keeps-toil-earns",
+				"panspectral-scanning",
+				"weavefield-crest"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Leagues of Votann Faction Pack v1.2",
+			"@sn:points": 90,
+			"@sn:additional_weapon_profiles": {
+				"ranged": [
+					{
+						"id": "ion-blaster",
+						"profiles": {
+							"standard": {
+								"name": "Ion blaster",
+								"range_inches": "@bin:0300000000009041",
+								"attacks": 1,
+								"skill": 4,
+								"strength": 5,
+								"ap": -2,
+								"damage": 1,
+								"keywords": {}
+							}
+						}
+					},
+					{
+						"id": "hylas-auto-rifle",
+						"profiles": {
+							"standard": {
+								"name": "HYLas auto rifle",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 3,
+								"skill": 4,
+								"strength": 6,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"assault": true,
+									"rapid-fire": 3
+								}
+							}
+						}
+					},
+					{
+						"id": "hylas-rotary-cannon",
+						"profiles": {
+							"standard": {
+								"name": "HYLas rotary cannon",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 6,
+								"skill": 5,
+								"strength": 6,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"heavy": true,
+									"sustained-hits": 1
+								}
+							}
+						}
+					},
+					{
+						"id": "l7-missile-launcher",
+						"profiles": {
+							"blast": {
+								"name": "L7 missile launcher – blast",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": "D6",
+								"skill": 4,
+								"strength": 4,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"blast": 1
+								}
+							},
+							"focused": {
+								"name": "L7 missile launcher – focused",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 1,
+								"skill": 4,
+								"strength": 9,
+								"ap": -2,
+								"damage": "D6",
+								"keywords": {}
+							}
+						}
+					},
+					{
+						"id": "etacarn-plasma-beamer",
+						"profiles": {
+							"standard": {
+								"name": "EtaCarn plasma beamer",
+								"range_inches": "@bin:0300000000009041",
+								"attacks": 1,
+								"skill": 4,
+								"strength": 8,
+								"ap": -3,
+								"damage": 2,
+								"keywords": {
+									"sustained-hits": "D3"
+								}
+							}
+						}
+					},
+					{
+						"id": "magna-rail-rifle",
+						"profiles": {
+							"standard": {
+								"name": "Magna-rail rifle",
+								"range_inches": "@bin:0300000000009041",
+								"attacks": 1,
+								"skill": 5,
+								"strength": 12,
+								"ap": -3,
+								"damage": "D3+3",
+								"keywords": {
+									"devastating-wounds": true,
+									"heavy": true
+								}
+							}
+						}
+					},
+					{
+						"id": "theyns-pistol",
+						"profiles": {
+							"standard": {
+								"name": "Theyn's pistol",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": 1,
+								"skill": 4,
+								"strength": 8,
+								"ap": -2,
+								"damage": 1,
+								"keywords": {
+									"close-quarters": true
+								}
+							}
+						}
+					}
+				],
+				"melee": [
+					{
+						"id": "plasma-knife",
+						"profiles": {
+							"standard": {
+								"name": "Plasma knife",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 2,
+								"skill": 4,
+								"strength": 4,
+								"ap": -2,
+								"damage": 1,
+								"keywords": {}
+							}
+						}
+					},
+					{
+						"id": "theyns-melee-weapon",
+						"profiles": {
+							"standard": {
+								"name": "Theyn's melee weapon",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 2,
+								"skill": 4,
+								"strength": 5,
+								"ap": -2,
+								"damage": 2,
+								"keywords": {}
+							}
+						}
+					}
+				]
+			},
+			"@sn:source_option_descriptions": [
+				"Any number of Hearthkyn Warriors can each have their Autoch-pattern bolter replaced with 1 ion blaster.",
+				"Up to 2 Hearthkyn Warriors can each have their Autoch-pattern bolter or ion blaster replaced with one of the following (duplicates are not allowed): 1 HYLas auto rifle, 1 HYLas rotary cannon, 1 L7 missile launcher, 1 EtaCarn plasma beamer, 1 magna-rail rifle",
+				"Up to 2 Hearthkyn Warriors can each have their Autoch-pattern bolter or ion blaster replaced with 1 plasma knife.",
+				"The Theyn's Autoch-pattern bolter can be replaced with one of the following: 1 ion blaster, 1 Theyn's pistol",
+				"The Theyn can be equipped with 1 Theyn's melee weapon."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008338",
+					"name": "Feel No Pain",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "6+"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000010432",
+					"name": "Prioritised Efficiency",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Luck Has. Need Keeps. Toil Earns",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Panspectral Scanning",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Weavefield Crest",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"einhyr-hearthguard": {
+			"name": "Einhyr Hearthguard",
+			"source_book_id": "000000203",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002599",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "7c25aa71c29b35f1ca641cf95897559a0da2e99390d4b80fac4da15c20cac3f0",
+			"source_slice_catalog_sha256": "4137087c3a2c51290829c8979614733c8fa86d058c7e15a48e85130a2ad9e94e",
+			"source_file_sha256": {
+				"Factions.csv": "9bff7e597a73fc23f822c7dc85c911dbd29d3e3cf7675f7e65b5ddf71b285827",
+				"Source.csv": "7ccb7bcc8316289269c5d20deefbdfbc154dced2a16fa2b023351fcc11ec28aa",
+				"Datasheets.csv": "70d7e49ed070f9808aa7c9de96ba85f5d0b638d5cc3d9a47a59763571b7ff149",
+				"Datasheets_abilities.csv": "d97d8b8bf450a7eacce11544b6b61c29e41731ac6637c3f81d0ff3561501a9cf",
+				"Datasheets_keywords.csv": "5be00618a69340f48d7b435c84f86015449920e696b7d8cb5aa139f3f7525bd3",
+				"Datasheets_models.csv": "daddafa45c0156e551abe379c6d942083b0fc492fd68d5aa7a264c62084647d9",
+				"Datasheets_options.csv": "6652c9fed1fe9f32230f34a299fca5b03975eac0ad0a45cbb96375d9d91851a2",
+				"Datasheets_wargear.csv": "6651d4275716d6284d40194908e8cf01a68751777e2eeced09ea7f3bdcc60a8",
+				"Datasheets_unit_composition.csv": "275ce50d6bb8ea34afc85654a81230da57f65f7770322996eada2840e19beac9",
+				"Datasheets_models_cost.csv": "d0ded8e86118882fcec2ad2be042591412e2d8361ad0af761e9ddf20a387ec64",
+				"Datasheets_stratagems.csv": "c13a01b7e83c89537da6112d3d202a74b2f26fe9ed9721244f870ddcf659cf7",
+				"Datasheets_enhancements.csv": "03919f3234bde0536435a2345ddb47b3431bce99b2ecf4eb5399e7a1fe18c828",
+				"Datasheets_detachment_abilities.csv": "b5e01576178722514170e3ccbc8fdb5546abd6dba7553c0604f557a936b60a8",
+				"Datasheets_leader.csv": "841e4bb852af38c75a4bc2ce5fc5e9382a666fc6e6da187059c2d39711e2261b",
+				"Abilities.csv": "8e0b308875accd8d1c9204f2c95e20fc52eb484021553aa66ffaa927b0462ebe",
+				"Detachments.csv": "6f2bc61e61d1d6b0fde6609fd004845dc66c0dddb89840bc23b407b7624aef56",
+				"Detachment_abilities.csv": "1c53d21e72e3c35ca8f46a5fb952b38949d6f2313e3fcdc60a89c0a6998be40d",
+				"Enhancements.csv": "4f79ba111052c99614a37d03238c7bb3e43bb0cea6c3e2a4b0bf64a94755487c",
+				"Stratagems.csv": "85c1bbafcac2f09588482135e8149fcc43a1a2bcbbf6b669f2326a7d74e6a11c"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Einhyr-Hearthguard",
+			"points_by_models": {
+				"@int:5": 130,
+				"@int:10": 270
+			},
+			"construction_model_sizes": [
+				5,
+				10
+			],
+			"models": 5,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 5,
+				"save_target": 2,
+				"wounds": 2,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"LEAGUES OF VOTANN",
+				"EXOARMOUR",
+				"EINHYR HEARTHGUARD",
+				"INFANTRY"
+			],
+			"ranged": [
+				{
+					"id": "etacarn-plasma-gun",
+					"profiles": {
+						"standard": {
+							"name": "EtaCarn plasma gun",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 7,
+							"ap": -3,
+							"damage": 2,
+							"keywords": {
+								"rapid-fire": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "exoarmour-grenade-launcher",
+					"profiles": {
+						"standard": {
+							"name": "Exoarmour grenade launcher",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": "D3",
+							"skill": 3,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"blast": 1
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "concussion-gauntlet",
+					"profiles": {
+						"standard": {
+							"name": "Concussion gauntlet",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 8,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Prioritised Efficiency",
+				"Decisive Destruction",
+				"Teleport Crest",
+				"Weavefield Crest"
+			],
+			"supported_rule_ids": [
+				"prioritised-efficiency",
+				"decisive-destruction",
+				"teleport-crest",
+				"weavefield-crest"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Leagues of Votann Faction Pack v1.2",
+			"@sn:points": 130,
+			"@sn:third_plus_points_by_models": {
+				"@int:5": 140,
+				"@int:10": 280
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": [
+					{
+						"id": "volkanite-disintegrator",
+						"profiles": {
+							"standard": {
+								"name": "Volkanite disintegrator",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 5,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"devastating-wounds": true
+								}
+							}
+						}
+					}
+				],
+				"melee": [
+					{
+						"id": "plasma-blade-gauntlet",
+						"profiles": {
+							"standard": {
+								"name": "Plasma blade gauntlet",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 6,
+								"ap": -2,
+								"damage": 1,
+								"keywords": {}
+							}
+						}
+					},
+					{
+						"id": "graviton-hammer",
+						"profiles": {
+							"standard": {
+								"name": "Graviton hammer",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 3,
+								"skill": 4,
+								"strength": 9,
+								"ap": -1,
+								"damage": 3,
+								"keywords": {
+									"anti-monster": 3,
+									"anti-vehicle": 3
+								}
+							}
+						}
+					}
+				]
+			},
+			"@sn:source_option_descriptions": [
+				"All models in this unit can each have their EtaCarn plasma gun replaced with 1 volkanite disintegrator.",
+				"All models in this unit can each have their concussion gauntlet replaced with 1 plasma blade gauntlet.",
+				"The Hesyr's concussion gauntlet or plasma blade gauntlet can be replaced with 1 graviton hammer.",
+				"The Hesyr's weavefield crest can be replaced with 1 teleport crest."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000010432",
+					"name": "Prioritised Efficiency",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "",
+					"name": "Decisive Destruction",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Teleport Crest",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Weavefield Crest",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"cthonian-beserks": {
+			"name": "Cthonian Beserks",
+			"source_book_id": "000000203",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002600",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "7c25aa71c29b35f1ca641cf95897559a0da2e99390d4b80fac4da15c20cac3f0",
+			"source_slice_catalog_sha256": "4137087c3a2c51290829c8979614733c8fa86d058c7e15a48e85130a2ad9e94e",
+			"source_file_sha256": {
+				"Factions.csv": "9bff7e597a73fc23f822c7dc85c911dbd29d3e3cf7675f7e65b5ddf71b285827",
+				"Source.csv": "7ccb7bcc8316289269c5d20deefbdfbc154dced2a16fa2b023351fcc11ec28aa",
+				"Datasheets.csv": "70d7e49ed070f9808aa7c9de96ba85f5d0b638d5cc3d9a47a59763571b7ff149",
+				"Datasheets_abilities.csv": "d97d8b8bf450a7eacce11544b6b61c29e41731ac6637c3f81d0ff3561501a9cf",
+				"Datasheets_keywords.csv": "5be00618a69340f48d7b435c84f86015449920e696b7d8cb5aa139f3f7525bd3",
+				"Datasheets_models.csv": "daddafa45c0156e551abe379c6d942083b0fc492fd68d5aa7a264c62084647d9",
+				"Datasheets_options.csv": "6652c9fed1fe9f32230f34a299fca5b03975eac0ad0a45cbb96375d9d91851a2",
+				"Datasheets_wargear.csv": "6651d4275716d6284d40194908e8cf01a68751777e2eeced09ea7f3bdcc60a8",
+				"Datasheets_unit_composition.csv": "275ce50d6bb8ea34afc85654a81230da57f65f7770322996eada2840e19beac9",
+				"Datasheets_models_cost.csv": "d0ded8e86118882fcec2ad2be042591412e2d8361ad0af761e9ddf20a387ec64",
+				"Datasheets_stratagems.csv": "c13a01b7e83c89537da6112d3d202a74b2f26fe9ed9721244f870ddcf659cf7",
+				"Datasheets_enhancements.csv": "03919f3234bde0536435a2345ddb47b3431bce99b2ecf4eb5399e7a1fe18c828",
+				"Datasheets_detachment_abilities.csv": "b5e01576178722514170e3ccbc8fdb5546abd6dba7553c0604f557a936b60a8",
+				"Datasheets_leader.csv": "841e4bb852af38c75a4bc2ce5fc5e9382a666fc6e6da187059c2d39711e2261b",
+				"Abilities.csv": "8e0b308875accd8d1c9204f2c95e20fc52eb484021553aa66ffaa927b0462ebe",
+				"Detachments.csv": "6f2bc61e61d1d6b0fde6609fd004845dc66c0dddb89840bc23b407b7624aef56",
+				"Detachment_abilities.csv": "1c53d21e72e3c35ca8f46a5fb952b38949d6f2313e3fcdc60a89c0a6998be40d",
+				"Enhancements.csv": "4f79ba111052c99614a37d03238c7bb3e43bb0cea6c3e2a4b0bf64a94755487c",
+				"Stratagems.csv": "85c1bbafcac2f09588482135e8149fcc43a1a2bcbbf6b669f2326a7d74e6a11c"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Cthonian-Beserks",
+			"points_by_models": {
+				"@int:5": 90,
+				"@int:10": 180
+			},
+			"construction_model_sizes": [
+				5,
+				10
+			],
+			"models": 5,
+			"base_size_source_mm": "@bin:030000000000e441",
+			"base_radius_inches": "@bin:030001007d3e9fcfe7f3e13f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 6,
+				"save_target": 5,
+				"wounds": 1,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 0,
+				"feel_no_pain": [
+					{
+						"target": 4,
+						"against": "any"
+					}
+				]
+			},
+			"keywords": [
+				"LEAGUES OF VOTANN",
+				"BESERKS",
+				"CTHONIAN",
+				"INFANTRY"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "heavy-plasma-axe",
+					"profiles": {
+						"standard": {
+							"name": "Heavy plasma axe",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 7,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Feel No Pain",
+				"Prioritised Efficiency",
+				"Cyberstimms",
+				"Subterranean Explosives"
+			],
+			"supported_rule_ids": [
+				"feel-no-pain-4",
+				"prioritised-efficiency",
+				"cyberstimms",
+				"subterranean-explosives"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Leagues of Votann Faction Pack v1.2",
+			"@sn:points": 90,
+			"@sn:additional_weapon_profiles": {
+				"ranged": [
+					{
+						"id": "mole-grenade-launcher",
+						"profiles": {
+							"standard": {
+								"name": "Mole grenade launcher",
+								"range_inches": "@bin:0300000000009041",
+								"attacks": "D6",
+								"skill": 5,
+								"strength": 5,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"blast": 1,
+									"indirect-fire": true
+								}
+							}
+						}
+					}
+				],
+				"melee": [
+					{
+						"id": "concussion-maul",
+						"profiles": {
+							"standard": {
+								"name": "Concussion maul",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 3,
+								"skill": 4,
+								"strength": 5,
+								"ap": -2,
+								"damage": 3,
+								"keywords": {
+									"anti-monster": 3,
+									"anti-vehicle": 3
+								}
+							}
+						}
+					},
+					{
+						"id": "twin-concussion-gauntlet",
+						"profiles": {
+							"standard": {
+								"name": "Twin concussion gauntlet",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 4,
+								"skill": 4,
+								"strength": 9,
+								"ap": -2,
+								"damage": 2,
+								"keywords": {
+									"twin-linked": true
+								}
+							}
+						}
+					}
+				]
+			},
+			"@sn:base_size_source_note": "28.5mm (50mm with mole grenade launcher)",
+			"@sn:source_option_descriptions": [
+				"All models in this unit can each have their heavy plasma axe replaced with 1 concussion maul.",
+				"For every 5 models in this unit, 1 model that is not equipped with a mole grenade launcher can have its heavy plasma axe or concussion maul replaced with 1 twin concussion gauntlet.",
+				"For every 5 models in this unit, 1 model that is not equipped with a twin concussion gauntlet or a mole grenade launcher can be equipped with 1 mole grenade launcher.",
+				"Designer's Note: If a Cthonian Beserk is equipped with a mole grenade launcher, it will be accompanied by an L-COG unit: both models should be placed on the same base and together they act as a single model for all rules purposes."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008338",
+					"name": "Feel No Pain",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "4+"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000010432",
+					"name": "Prioritised Efficiency",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Cyberstimms",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Subterranean Explosives",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"hernkyn-pioneers": {
+			"name": "Hernkyn Pioneers",
+			"source_book_id": "000000203",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002601",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "7c25aa71c29b35f1ca641cf95897559a0da2e99390d4b80fac4da15c20cac3f0",
+			"source_slice_catalog_sha256": "4137087c3a2c51290829c8979614733c8fa86d058c7e15a48e85130a2ad9e94e",
+			"source_file_sha256": {
+				"Factions.csv": "9bff7e597a73fc23f822c7dc85c911dbd29d3e3cf7675f7e65b5ddf71b285827",
+				"Source.csv": "7ccb7bcc8316289269c5d20deefbdfbc154dced2a16fa2b023351fcc11ec28aa",
+				"Datasheets.csv": "70d7e49ed070f9808aa7c9de96ba85f5d0b638d5cc3d9a47a59763571b7ff149",
+				"Datasheets_abilities.csv": "d97d8b8bf450a7eacce11544b6b61c29e41731ac6637c3f81d0ff3561501a9cf",
+				"Datasheets_keywords.csv": "5be00618a69340f48d7b435c84f86015449920e696b7d8cb5aa139f3f7525bd3",
+				"Datasheets_models.csv": "daddafa45c0156e551abe379c6d942083b0fc492fd68d5aa7a264c62084647d9",
+				"Datasheets_options.csv": "6652c9fed1fe9f32230f34a299fca5b03975eac0ad0a45cbb96375d9d91851a2",
+				"Datasheets_wargear.csv": "6651d4275716d6284d40194908e8cf01a68751777e2eeced09ea7f3bdcc60a8",
+				"Datasheets_unit_composition.csv": "275ce50d6bb8ea34afc85654a81230da57f65f7770322996eada2840e19beac9",
+				"Datasheets_models_cost.csv": "d0ded8e86118882fcec2ad2be042591412e2d8361ad0af761e9ddf20a387ec64",
+				"Datasheets_stratagems.csv": "c13a01b7e83c89537da6112d3d202a74b2f26fe9ed9721244f870ddcf659cf7",
+				"Datasheets_enhancements.csv": "03919f3234bde0536435a2345ddb47b3431bce99b2ecf4eb5399e7a1fe18c828",
+				"Datasheets_detachment_abilities.csv": "b5e01576178722514170e3ccbc8fdb5546abd6dba7553c0604f557a936b60a8",
+				"Datasheets_leader.csv": "841e4bb852af38c75a4bc2ce5fc5e9382a666fc6e6da187059c2d39711e2261b",
+				"Abilities.csv": "8e0b308875accd8d1c9204f2c95e20fc52eb484021553aa66ffaa927b0462ebe",
+				"Detachments.csv": "6f2bc61e61d1d6b0fde6609fd004845dc66c0dddb89840bc23b407b7624aef56",
+				"Detachment_abilities.csv": "1c53d21e72e3c35ca8f46a5fb952b38949d6f2313e3fcdc60a89c0a6998be40d",
+				"Enhancements.csv": "4f79ba111052c99614a37d03238c7bb3e43bb0cea6c3e2a4b0bf64a94755487c",
+				"Stratagems.csv": "85c1bbafcac2f09588482135e8149fcc43a1a2bcbbf6b669f2326a7d74e6a11c"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Hernkyn-Pioneers",
+			"points_by_models": {
+				"@int:3": 85,
+				"@int:6": 170
+			},
+			"construction_model_sizes": [
+				3,
+				6
+			],
+			"models": 3,
+			"base_size_source_mm": "@bin:030000000000b442",
+			"base_radius_inches": "@bin:03000100178bc562b158fc3f",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 6,
+				"save_target": 4,
+				"wounds": 3,
+				"leadership_target": 7,
+				"objective_control": 2,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"LEAGUES OF VOTANN",
+				"GRENADES",
+				"MOUNTED",
+				"HERNKYN",
+				"PIONEERS",
+				"FLY"
+			],
+			"ranged": [
+				{
+					"id": "bolt-revolver",
+					"profiles": {
+						"standard": {
+							"name": "Bolt revolver",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 4,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true
+							}
+						}
+					}
+				},
+				{
+					"id": "bolt-shotgun",
+					"profiles": {
+						"standard": {
+							"name": "Bolt shotgun",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 2,
+							"skill": 4,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"assault": true
+							}
+						}
+					}
+				},
+				{
+					"id": "magna-coil-autocannon",
+					"profiles": {
+						"standard": {
+							"name": "Magna-coil autocannon",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 7,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "plasma-knife",
+					"profiles": {
+						"standard": {
+							"name": "Plasma knife",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 2,
+							"skill": 4,
+							"strength": 4,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Scouts",
+				"Prioritised Efficiency",
+				"Outflanking Mag-riders",
+				"Multiwave Comms Array",
+				"Panspectral Scanner",
+				"Rollbar Searchlight"
+			],
+			"supported_rule_ids": [
+				"scouts-9",
+				"prioritised-efficiency",
+				"outflanking-mag-riders",
+				"multiwave-comms-array",
+				"panspectral-scanner",
+				"rollbar-searchlight"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Leagues of Votann Faction Pack v1.2",
+			"@sn:points": 85,
+			"@sn:third_plus_points_by_models": {
+				"@int:3": 95,
+				"@int:6": 180
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": [
+					{
+						"id": "hylas-rotary-cannon",
+						"profiles": {
+							"standard": {
+								"name": "HYLas rotary cannon",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 6,
+								"skill": 4,
+								"strength": 6,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"sustained-hits": 1
+								}
+							}
+						}
+					},
+					{
+						"id": "ion-beamer",
+						"profiles": {
+							"standard": {
+								"name": "Ion beamer",
+								"range_inches": "@bin:0300000000009041",
+								"attacks": "D3+1",
+								"skill": 4,
+								"strength": 8,
+								"ap": -2,
+								"damage": 1,
+								"keywords": {
+									"blast": 1
+								}
+							}
+						}
+					}
+				],
+				"melee": []
+			},
+			"@sn:base_size_source_note": "90 x 52mm (90 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"For every 3 models in this unit, 1 model can be equipped with one of the following: 1 HYLas rotary cannon, 1 ion beamer",
+				"1 model that is not equipped with either a HYLas rotary cannon or an ion beamer can be equipped with 1 multiwave comms array.",
+				"1 model that is not equipped with either a HYLas rotary cannon or an ion beamer can be equipped with 1 panspectral scanner.",
+				"1 model that is not equipped with either a HYLas rotary cannon or an ion beamer can be equipped with 1 rollbar searchlight.",
+				"A model can only take one of these options, and cannot be equipped with a HYLas rotary cannon or an ion beamer."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008344",
+					"name": "Scouts",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "9\""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000010432",
+					"name": "Prioritised Efficiency",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Outflanking Mag-riders",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Multiwave Comms Array",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Panspectral Scanner",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Rollbar Searchlight",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"sagitaur": {
+			"name": "Sagitaur",
+			"source_book_id": "000000203",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002602",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "7c25aa71c29b35f1ca641cf95897559a0da2e99390d4b80fac4da15c20cac3f0",
+			"source_slice_catalog_sha256": "4137087c3a2c51290829c8979614733c8fa86d058c7e15a48e85130a2ad9e94e",
+			"source_file_sha256": {
+				"Factions.csv": "9bff7e597a73fc23f822c7dc85c911dbd29d3e3cf7675f7e65b5ddf71b285827",
+				"Source.csv": "7ccb7bcc8316289269c5d20deefbdfbc154dced2a16fa2b023351fcc11ec28aa",
+				"Datasheets.csv": "70d7e49ed070f9808aa7c9de96ba85f5d0b638d5cc3d9a47a59763571b7ff149",
+				"Datasheets_abilities.csv": "d97d8b8bf450a7eacce11544b6b61c29e41731ac6637c3f81d0ff3561501a9cf",
+				"Datasheets_keywords.csv": "5be00618a69340f48d7b435c84f86015449920e696b7d8cb5aa139f3f7525bd3",
+				"Datasheets_models.csv": "daddafa45c0156e551abe379c6d942083b0fc492fd68d5aa7a264c62084647d9",
+				"Datasheets_options.csv": "6652c9fed1fe9f32230f34a299fca5b03975eac0ad0a45cbb96375d9d91851a2",
+				"Datasheets_wargear.csv": "6651d4275716d6284d40194908e8cf01a68751777e2eeced09ea7f3bdcc60a8",
+				"Datasheets_unit_composition.csv": "275ce50d6bb8ea34afc85654a81230da57f65f7770322996eada2840e19beac9",
+				"Datasheets_models_cost.csv": "d0ded8e86118882fcec2ad2be042591412e2d8361ad0af761e9ddf20a387ec64",
+				"Datasheets_stratagems.csv": "c13a01b7e83c89537da6112d3d202a74b2f26fe9ed9721244f870ddcf659cf7",
+				"Datasheets_enhancements.csv": "03919f3234bde0536435a2345ddb47b3431bce99b2ecf4eb5399e7a1fe18c828",
+				"Datasheets_detachment_abilities.csv": "b5e01576178722514170e3ccbc8fdb5546abd6dba7553c0604f557a936b60a8",
+				"Datasheets_leader.csv": "841e4bb852af38c75a4bc2ce5fc5e9382a666fc6e6da187059c2d39711e2261b",
+				"Abilities.csv": "8e0b308875accd8d1c9204f2c95e20fc52eb484021553aa66ffaa927b0462ebe",
+				"Detachments.csv": "6f2bc61e61d1d6b0fde6609fd004845dc66c0dddb89840bc23b407b7624aef56",
+				"Detachment_abilities.csv": "1c53d21e72e3c35ca8f46a5fb952b38949d6f2313e3fcdc60a89c0a6998be40d",
+				"Enhancements.csv": "4f79ba111052c99614a37d03238c7bb3e43bb0cea6c3e2a4b0bf64a94755487c",
+				"Stratagems.csv": "85c1bbafcac2f09588482135e8149fcc43a1a2bcbbf6b669f2326a7d74e6a11c"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Sagitaur",
+			"points_by_models": {
+				"@int:1": 85
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000007042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe5f23f",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 9,
+				"save_target": 3,
+				"wounds": 9,
+				"leadership_target": 7,
+				"objective_control": 2,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"LEAGUES OF VOTANN",
+				"VEHICLE",
+				"FRAME",
+				"TRANSPORT",
+				"DEDICATED TRANSPORT",
+				"SAGITAUR"
+			],
+			"ranged": [
+				{
+					"id": "hylas-beam-cannon",
+					"profiles": {
+						"standard": {
+							"name": "HYLas beam cannon",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 4,
+							"strength": 12,
+							"ap": -3,
+							"damage": "D6+1",
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "twin-bolt-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Twin bolt cannon",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 6,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"sustained-hits": 2,
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "armoured-wheels",
+					"profiles": {
+						"standard": {
+							"name": "Armoured wheels",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Prioritised Efficiency",
+				"Blistering Advance"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-1",
+				"prioritised-efficiency",
+				"blistering-advance"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Leagues of Votann Faction Pack v1.2",
+			"@sn:points": 85,
+			"@sn:fourth_plus_points_by_models": {
+				"@int:1": 95
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": [
+					{
+						"id": "l7-missile-launcher",
+						"profiles": {
+							"blast": {
+								"name": "L7 missile launcher – blast",
+								"range_inches": "@bin:0300000000001042",
+								"attacks": "D6",
+								"skill": 4,
+								"strength": 4,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"blast": 1
+								}
+							},
+							"focused": {
+								"name": "L7 missile launcher – focused",
+								"range_inches": "@bin:0300000000001042",
+								"attacks": 1,
+								"skill": 4,
+								"strength": 9,
+								"ap": -2,
+								"damage": "D6",
+								"keywords": {}
+							}
+						}
+					},
+					{
+						"id": "sagitaur-missile-launcher",
+						"profiles": {
+							"standard": {
+								"name": "Sagitaur missile launcher",
+								"range_inches": "@bin:0300000000001042",
+								"attacks": 2,
+								"skill": 4,
+								"strength": 10,
+								"ap": -3,
+								"damage": 3,
+								"keywords": {}
+							}
+						}
+					},
+					{
+						"id": "matr-autocannon",
+						"profiles": {
+							"standard": {
+								"name": "MATR autocannon",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 6,
+								"skill": 4,
+								"strength": 7,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"assault": true,
+									"sustained-hits": 1
+								}
+							}
+						}
+					}
+				],
+				"melee": []
+			},
+			"@sn:transport": {
+				"capacity": 6,
+				"required": [
+					"LEAGUES OF VOTANN",
+					"INFANTRY"
+				],
+				"forbidden": [
+					"ARTILLERY",
+					"EXOARMOUR",
+					"EXOFRAME",
+					"IRONKIN STEELJACKS"
+				],
+				"split_eligible": [
+					"hearthkyn-warriors"
+				]
+			},
+			"@sn:base_size_source_note": "Use model (60 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"This model's HYLas beam cannon can be replaced with one of the following: 1 L7 missile launcher and 1 Sagitaur missile launcher, 1 MATR autocannon"
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "1"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000010432",
+					"name": "Prioritised Efficiency",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Blistering Advance",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"brokhyr-thunderkyn": {
+			"name": "Brôkhyr Thunderkyn",
+			"source_book_id": "000000203",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002603",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "7c25aa71c29b35f1ca641cf95897559a0da2e99390d4b80fac4da15c20cac3f0",
+			"source_slice_catalog_sha256": "4137087c3a2c51290829c8979614733c8fa86d058c7e15a48e85130a2ad9e94e",
+			"source_file_sha256": {
+				"Factions.csv": "9bff7e597a73fc23f822c7dc85c911dbd29d3e3cf7675f7e65b5ddf71b285827",
+				"Source.csv": "7ccb7bcc8316289269c5d20deefbdfbc154dced2a16fa2b023351fcc11ec28aa",
+				"Datasheets.csv": "70d7e49ed070f9808aa7c9de96ba85f5d0b638d5cc3d9a47a59763571b7ff149",
+				"Datasheets_abilities.csv": "d97d8b8bf450a7eacce11544b6b61c29e41731ac6637c3f81d0ff3561501a9cf",
+				"Datasheets_keywords.csv": "5be00618a69340f48d7b435c84f86015449920e696b7d8cb5aa139f3f7525bd3",
+				"Datasheets_models.csv": "daddafa45c0156e551abe379c6d942083b0fc492fd68d5aa7a264c62084647d9",
+				"Datasheets_options.csv": "6652c9fed1fe9f32230f34a299fca5b03975eac0ad0a45cbb96375d9d91851a2",
+				"Datasheets_wargear.csv": "6651d4275716d6284d40194908e8cf01a68751777e2eeced09ea7f3bdcc60a8",
+				"Datasheets_unit_composition.csv": "275ce50d6bb8ea34afc85654a81230da57f65f7770322996eada2840e19beac9",
+				"Datasheets_models_cost.csv": "d0ded8e86118882fcec2ad2be042591412e2d8361ad0af761e9ddf20a387ec64",
+				"Datasheets_stratagems.csv": "c13a01b7e83c89537da6112d3d202a74b2f26fe9ed9721244f870ddcf659cf7",
+				"Datasheets_enhancements.csv": "03919f3234bde0536435a2345ddb47b3431bce99b2ecf4eb5399e7a1fe18c828",
+				"Datasheets_detachment_abilities.csv": "b5e01576178722514170e3ccbc8fdb5546abd6dba7553c0604f557a936b60a8",
+				"Datasheets_leader.csv": "841e4bb852af38c75a4bc2ce5fc5e9382a666fc6e6da187059c2d39711e2261b",
+				"Abilities.csv": "8e0b308875accd8d1c9204f2c95e20fc52eb484021553aa66ffaa927b0462ebe",
+				"Detachments.csv": "6f2bc61e61d1d6b0fde6609fd004845dc66c0dddb89840bc23b407b7624aef56",
+				"Detachment_abilities.csv": "1c53d21e72e3c35ca8f46a5fb952b38949d6f2313e3fcdc60a89c0a6998be40d",
+				"Enhancements.csv": "4f79ba111052c99614a37d03238c7bb3e43bb0cea6c3e2a4b0bf64a94755487c",
+				"Stratagems.csv": "85c1bbafcac2f09588482135e8149fcc43a1a2bcbbf6b669f2326a7d74e6a11c"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Brôkhyr-Thunderkyn",
+			"points_by_models": {
+				"@int:3": 80,
+				"@int:6": 170
+			},
+			"construction_model_sizes": [
+				3,
+				6
+			],
+			"models": 3,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 6,
+				"save_target": 3,
+				"wounds": 2,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"LEAGUES OF VOTANN",
+				"BRÔKHYR",
+				"INFANTRY",
+				"EXOFRAME",
+				"THUNDERKYN"
+			],
+			"ranged": [
+				{
+					"id": "bolt-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Bolt cannon",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 6,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"sustained-hits": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "close-combat-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Close combat weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 2,
+							"skill": 4,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Prioritised Efficiency",
+				"Breaching Fire",
+				"Conversion"
+			],
+			"supported_rule_ids": [
+				"prioritised-efficiency",
+				"breaching-fire",
+				"conversion"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Leagues of Votann Faction Pack v1.2",
+			"@sn:points": 80,
+			"@sn:third_plus_points_by_models": {
+				"@int:3": 90,
+				"@int:6": 180
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": [
+					{
+						"id": "graviton-blast-cannon",
+						"profiles": {
+							"standard": {
+								"name": "Graviton blast cannon",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 3,
+								"skill": 4,
+								"strength": 5,
+								"ap": -2,
+								"damage": 3,
+								"keywords": {
+									"anti-monster": 3,
+									"anti-vehicle": 3
+								}
+							}
+						}
+					},
+					{
+						"id": "sp-conversion-beamer",
+						"profiles": {
+							"standard": {
+								"name": "SP conversion beamer",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 2,
+								"skill": 4,
+								"strength": 7,
+								"ap": -2,
+								"damage": 3,
+								"keywords": {
+									"lethal-hits": true
+								}
+							}
+						}
+					}
+				],
+				"melee": []
+			},
+			"@sn:source_option_descriptions": [
+				"All models in this unit can each have their bolt cannon replaced with 1 graviton blast cannon.",
+				"All models in this unit can each have their bolt cannon replaced with 1 SP conversion beamer."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000010432",
+					"name": "Prioritised Efficiency",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "",
+					"name": "Breaching Fire",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Conversion",
+					"model_role": "",
+					"type": "Wargear profile",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"hekaton-land-fortress": {
+			"name": "Hekaton Land Fortress",
+			"source_book_id": "000000203",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002604",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "7c25aa71c29b35f1ca641cf95897559a0da2e99390d4b80fac4da15c20cac3f0",
+			"source_slice_catalog_sha256": "4137087c3a2c51290829c8979614733c8fa86d058c7e15a48e85130a2ad9e94e",
+			"source_file_sha256": {
+				"Factions.csv": "9bff7e597a73fc23f822c7dc85c911dbd29d3e3cf7675f7e65b5ddf71b285827",
+				"Source.csv": "7ccb7bcc8316289269c5d20deefbdfbc154dced2a16fa2b023351fcc11ec28aa",
+				"Datasheets.csv": "70d7e49ed070f9808aa7c9de96ba85f5d0b638d5cc3d9a47a59763571b7ff149",
+				"Datasheets_abilities.csv": "d97d8b8bf450a7eacce11544b6b61c29e41731ac6637c3f81d0ff3561501a9cf",
+				"Datasheets_keywords.csv": "5be00618a69340f48d7b435c84f86015449920e696b7d8cb5aa139f3f7525bd3",
+				"Datasheets_models.csv": "daddafa45c0156e551abe379c6d942083b0fc492fd68d5aa7a264c62084647d9",
+				"Datasheets_options.csv": "6652c9fed1fe9f32230f34a299fca5b03975eac0ad0a45cbb96375d9d91851a2",
+				"Datasheets_wargear.csv": "6651d4275716d6284d40194908e8cf01a68751777e2eeced09ea7f3bdcc60a8",
+				"Datasheets_unit_composition.csv": "275ce50d6bb8ea34afc85654a81230da57f65f7770322996eada2840e19beac9",
+				"Datasheets_models_cost.csv": "d0ded8e86118882fcec2ad2be042591412e2d8361ad0af761e9ddf20a387ec64",
+				"Datasheets_stratagems.csv": "c13a01b7e83c89537da6112d3d202a74b2f26fe9ed9721244f870ddcf659cf7",
+				"Datasheets_enhancements.csv": "03919f3234bde0536435a2345ddb47b3431bce99b2ecf4eb5399e7a1fe18c828",
+				"Datasheets_detachment_abilities.csv": "b5e01576178722514170e3ccbc8fdb5546abd6dba7553c0604f557a936b60a8",
+				"Datasheets_leader.csv": "841e4bb852af38c75a4bc2ce5fc5e9382a666fc6e6da187059c2d39711e2261b",
+				"Abilities.csv": "8e0b308875accd8d1c9204f2c95e20fc52eb484021553aa66ffaa927b0462ebe",
+				"Detachments.csv": "6f2bc61e61d1d6b0fde6609fd004845dc66c0dddb89840bc23b407b7624aef56",
+				"Detachment_abilities.csv": "1c53d21e72e3c35ca8f46a5fb952b38949d6f2313e3fcdc60a89c0a6998be40d",
+				"Enhancements.csv": "4f79ba111052c99614a37d03238c7bb3e43bb0cea6c3e2a4b0bf64a94755487c",
+				"Stratagems.csv": "85c1bbafcac2f09588482135e8149fcc43a1a2bcbbf6b669f2326a7d74e6a11c"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Hekaton-Land-Fortress",
+			"points_by_models": {
+				"@int:1": 250
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000007042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe5f23f",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 12,
+				"save_target": 2,
+				"wounds": 16,
+				"leadership_target": 7,
+				"objective_control": 5,
+				"invulnerable_target": 0,
+				"damaged_w": 5
+			},
+			"keywords": [
+				"LEAGUES OF VOTANN",
+				"TRANSPORT",
+				"HEKATON LAND FORTRESS",
+				"FRAME",
+				"VEHICLE"
+			],
+			"ranged": [
+				{
+					"id": "cyclic-ion-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Cyclic ion cannon",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": "D6+2",
+							"skill": 4,
+							"strength": 7,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"blast": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "matr-autocannon",
+					"profiles": {
+						"standard": {
+							"name": "MATR autocannon",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 6,
+							"skill": 4,
+							"strength": 7,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"assault": true,
+								"sustained-hits": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "twin-bolt-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Twin bolt cannon",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 6,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"sustained-hits": 2,
+								"twin-linked": true
+							}
+						}
+					}
+				},
+				{
+					"id": "twin-bolt-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Twin bolt cannon",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 6,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"sustained-hits": 2,
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "armoured-wheels",
+					"profiles": {
+						"standard": {
+							"name": "Armoured wheels",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 4,
+							"strength": 8,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Prioritised Efficiency",
+				"MultiCOG Targeting",
+				"Panspectral Scanner",
+				"Conversion",
+				"One Shot"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d6",
+				"prioritised-efficiency",
+				"damaged-5",
+				"multicog-targeting",
+				"panspectral-scanner",
+				"conversion",
+				"one-shot"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Leagues of Votann Faction Pack v1.2",
+			"@sn:points": 250,
+			"@sn:second_plus_points_by_models": {
+				"@int:1": 270
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": [
+					{
+						"id": "sp-heavy-conversion-beamer",
+						"profiles": {
+							"standard": {
+								"name": "SP heavy conversion beamer",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 4,
+								"skill": 4,
+								"strength": 10,
+								"ap": -2,
+								"damage": 4,
+								"keywords": {
+									"lethal-hits": true
+								}
+							}
+						}
+					},
+					{
+						"id": "heavy-magna-rail-cannon",
+						"profiles": {
+							"standard": {
+								"name": "Heavy magna-rail cannon",
+								"range_inches": "@bin:030000000000f041",
+								"attacks": 2,
+								"skill": 4,
+								"strength": 18,
+								"ap": -4,
+								"damage": "D6+4",
+								"keywords": {
+									"devastating-wounds": true,
+									"heavy": true
+								}
+							}
+						}
+					},
+					{
+						"id": "hekaton-warhead",
+						"profiles": {
+							"standard": {
+								"name": "Hekaton warhead",
+								"range_inches": "@bin:0300000000001042",
+								"attacks": "D6+3",
+								"skill": 4,
+								"strength": 7,
+								"ap": -2,
+								"damage": 2,
+								"keywords": {
+									"blast": 1,
+									"one-shot": true
+								}
+							}
+						}
+					},
+					{
+						"id": "twin-ion-beamer",
+						"profiles": {
+							"standard": {
+								"name": "Twin ion beamer",
+								"range_inches": "@bin:0300000000009041",
+								"attacks": "D3+1",
+								"skill": 4,
+								"strength": 8,
+								"ap": -2,
+								"damage": 1,
+								"keywords": {
+									"blast": 1,
+									"twin-linked": true
+								}
+							}
+						}
+					}
+				],
+				"melee": []
+			},
+			"@sn:transport": {
+				"capacity": 14,
+				"required": [
+					"LEAGUES OF VOTANN",
+					"INFANTRY"
+				],
+				"forbidden": [
+					"ARTILLERY"
+				],
+				"double_space": [
+					"EXOARMOUR",
+					"EXOFRAME",
+					"IRONKIN STEELJACKS"
+				]
+			},
+			"@sn:base_size_source_note": "Use model (60 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"This model's 2 twin bolt cannons can be replaced with one of the following: 1 twin bolt cannon and 1 twin ion beamer, 2 twin ion beamers",
+				"This model's cyclic ion cannon can be replaced with one of the following: 1 SP heavy conversion beamer, 1 heavy magna-rail cannon",
+				"This model's panspectral scanner can be replaced with 1 Hekaton warhead."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000010432",
+					"name": "Prioritised Efficiency",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "MultiCOG Targeting",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Panspectral Scanner",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Conversion",
+					"model_role": "",
+					"type": "Wargear profile",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "One Shot",
+					"model_role": "",
+					"type": "Wargear profile",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"hernkyn-yaegirs": {
+			"name": "Hernkyn Yaegirs",
+			"source_book_id": "000000203",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000003710",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "7c25aa71c29b35f1ca641cf95897559a0da2e99390d4b80fac4da15c20cac3f0",
+			"source_slice_catalog_sha256": "4137087c3a2c51290829c8979614733c8fa86d058c7e15a48e85130a2ad9e94e",
+			"source_file_sha256": {
+				"Factions.csv": "9bff7e597a73fc23f822c7dc85c911dbd29d3e3cf7675f7e65b5ddf71b285827",
+				"Source.csv": "7ccb7bcc8316289269c5d20deefbdfbc154dced2a16fa2b023351fcc11ec28aa",
+				"Datasheets.csv": "70d7e49ed070f9808aa7c9de96ba85f5d0b638d5cc3d9a47a59763571b7ff149",
+				"Datasheets_abilities.csv": "d97d8b8bf450a7eacce11544b6b61c29e41731ac6637c3f81d0ff3561501a9cf",
+				"Datasheets_keywords.csv": "5be00618a69340f48d7b435c84f86015449920e696b7d8cb5aa139f3f7525bd3",
+				"Datasheets_models.csv": "daddafa45c0156e551abe379c6d942083b0fc492fd68d5aa7a264c62084647d9",
+				"Datasheets_options.csv": "6652c9fed1fe9f32230f34a299fca5b03975eac0ad0a45cbb96375d9d91851a2",
+				"Datasheets_wargear.csv": "6651d4275716d6284d40194908e8cf01a68751777e2eeced09ea7f3bdcc60a8",
+				"Datasheets_unit_composition.csv": "275ce50d6bb8ea34afc85654a81230da57f65f7770322996eada2840e19beac9",
+				"Datasheets_models_cost.csv": "d0ded8e86118882fcec2ad2be042591412e2d8361ad0af761e9ddf20a387ec64",
+				"Datasheets_stratagems.csv": "c13a01b7e83c89537da6112d3d202a74b2f26fe9ed9721244f870ddcf659cf7",
+				"Datasheets_enhancements.csv": "03919f3234bde0536435a2345ddb47b3431bce99b2ecf4eb5399e7a1fe18c828",
+				"Datasheets_detachment_abilities.csv": "b5e01576178722514170e3ccbc8fdb5546abd6dba7553c0604f557a936b60a8",
+				"Datasheets_leader.csv": "841e4bb852af38c75a4bc2ce5fc5e9382a666fc6e6da187059c2d39711e2261b",
+				"Abilities.csv": "8e0b308875accd8d1c9204f2c95e20fc52eb484021553aa66ffaa927b0462ebe",
+				"Detachments.csv": "6f2bc61e61d1d6b0fde6609fd004845dc66c0dddb89840bc23b407b7624aef56",
+				"Detachment_abilities.csv": "1c53d21e72e3c35ca8f46a5fb952b38949d6f2313e3fcdc60a89c0a6998be40d",
+				"Enhancements.csv": "4f79ba111052c99614a37d03238c7bb3e43bb0cea6c3e2a4b0bf64a94755487c",
+				"Stratagems.csv": "85c1bbafcac2f09588482135e8149fcc43a1a2bcbbf6b669f2326a7d74e6a11c"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Hernkyn-Yaegirs",
+			"points_by_models": {
+				"@int:10": 90
+			},
+			"construction_model_sizes": [
+				10
+			],
+			"models": 10,
+			"base_size_source_mm": "@bin:030000000000e441",
+			"base_radius_inches": "@bin:030001007d3e9fcfe7f3e13f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 5,
+				"save_target": 5,
+				"wounds": 1,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"LEAGUES OF VOTANN",
+				"GRENADES",
+				"HERNKYN",
+				"INFANTRY",
+				"YAEGIRS"
+			],
+			"ranged": [
+				{
+					"id": "bolt-shotgun",
+					"profiles": {
+						"standard": {
+							"name": "Bolt shotgun",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 2,
+							"skill": 4,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"assault": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "close-combat-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Close combat weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 1,
+							"skill": 4,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Infiltrators",
+				"Prioritised Efficiency",
+				"Pragmatic Hunters"
+			],
+			"supported_rule_ids": [
+				"infiltrators",
+				"prioritised-efficiency",
+				"pragmatic-hunters"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Leagues of Votann Faction Pack v1.2",
+			"@sn:points": 90,
+			"@sn:additional_weapon_profiles": {
+				"ranged": [
+					{
+						"id": "bolt-revolver",
+						"profiles": {
+							"standard": {
+								"name": "Bolt revolver",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": 1,
+								"skill": 4,
+								"strength": 5,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"close-quarters": true
+								}
+							}
+						}
+					},
+					{
+						"id": "magna-coil-rifle",
+						"profiles": {
+							"standard": {
+								"name": "Magna-coil rifle",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 1,
+								"skill": 4,
+								"strength": 5,
+								"ap": -2,
+								"damage": 2,
+								"keywords": {
+									"ignores-cover": true,
+									"precision": true
+								}
+							}
+						}
+					},
+					{
+						"id": "apm-launcher",
+						"profiles": {
+							"standard": {
+								"name": "APM launcher",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 1,
+								"skill": 4,
+								"strength": 6,
+								"ap": -2,
+								"damage": "D6",
+								"keywords": {
+									"anti-monster": 3,
+									"anti-vehicle": 3
+								}
+							}
+						}
+					}
+				],
+				"melee": [
+					{
+						"id": "plasma-knife",
+						"profiles": {
+							"standard": {
+								"name": "Plasma knife",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 2,
+								"skill": 4,
+								"strength": 4,
+								"ap": -2,
+								"damage": 1,
+								"keywords": {}
+							}
+						}
+					}
+				]
+			},
+			"@sn:source_option_descriptions": [
+				"All models in this unit can each have their bolt shotgun replaced with 1 bolt revolver and 1 plasma knife.",
+				"1 Hernkyn Yaegir can have its bolt revolver and plasma knife or its bolt shotgun replaced with 1 magna-coil rifle.",
+				"1 Hernkyn Yaegir can have its bolt revolver and plasma knife or its bolt shotgun replaced with 1 APM launcher."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008335",
+					"name": "Infiltrators",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000010432",
+					"name": "Prioritised Efficiency",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Pragmatic Hunters",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"buri-aegnirssen": {
+			"name": "Buri Aegnirssen",
+			"source_book_id": "000000203",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004140",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "7c25aa71c29b35f1ca641cf95897559a0da2e99390d4b80fac4da15c20cac3f0",
+			"source_slice_catalog_sha256": "4137087c3a2c51290829c8979614733c8fa86d058c7e15a48e85130a2ad9e94e",
+			"source_file_sha256": {
+				"Factions.csv": "9bff7e597a73fc23f822c7dc85c911dbd29d3e3cf7675f7e65b5ddf71b285827",
+				"Source.csv": "7ccb7bcc8316289269c5d20deefbdfbc154dced2a16fa2b023351fcc11ec28aa",
+				"Datasheets.csv": "70d7e49ed070f9808aa7c9de96ba85f5d0b638d5cc3d9a47a59763571b7ff149",
+				"Datasheets_abilities.csv": "d97d8b8bf450a7eacce11544b6b61c29e41731ac6637c3f81d0ff3561501a9cf",
+				"Datasheets_keywords.csv": "5be00618a69340f48d7b435c84f86015449920e696b7d8cb5aa139f3f7525bd3",
+				"Datasheets_models.csv": "daddafa45c0156e551abe379c6d942083b0fc492fd68d5aa7a264c62084647d9",
+				"Datasheets_options.csv": "6652c9fed1fe9f32230f34a299fca5b03975eac0ad0a45cbb96375d9d91851a2",
+				"Datasheets_wargear.csv": "6651d4275716d6284d40194908e8cf01a68751777e2eeced09ea7f3bdcc60a8",
+				"Datasheets_unit_composition.csv": "275ce50d6bb8ea34afc85654a81230da57f65f7770322996eada2840e19beac9",
+				"Datasheets_models_cost.csv": "d0ded8e86118882fcec2ad2be042591412e2d8361ad0af761e9ddf20a387ec64",
+				"Datasheets_stratagems.csv": "c13a01b7e83c89537da6112d3d202a74b2f26fe9ed9721244f870ddcf659cf7",
+				"Datasheets_enhancements.csv": "03919f3234bde0536435a2345ddb47b3431bce99b2ecf4eb5399e7a1fe18c828",
+				"Datasheets_detachment_abilities.csv": "b5e01576178722514170e3ccbc8fdb5546abd6dba7553c0604f557a936b60a8",
+				"Datasheets_leader.csv": "841e4bb852af38c75a4bc2ce5fc5e9382a666fc6e6da187059c2d39711e2261b",
+				"Abilities.csv": "8e0b308875accd8d1c9204f2c95e20fc52eb484021553aa66ffaa927b0462ebe",
+				"Detachments.csv": "6f2bc61e61d1d6b0fde6609fd004845dc66c0dddb89840bc23b407b7624aef56",
+				"Detachment_abilities.csv": "1c53d21e72e3c35ca8f46a5fb952b38949d6f2313e3fcdc60a89c0a6998be40d",
+				"Enhancements.csv": "4f79ba111052c99614a37d03238c7bb3e43bb0cea6c3e2a4b0bf64a94755487c",
+				"Stratagems.csv": "85c1bbafcac2f09588482135e8149fcc43a1a2bcbbf6b669f2326a7d74e6a11c"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Buri-Aegnirssen",
+			"points_by_models": {
+				"@int:1": 85
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 6,
+				"save_target": 3,
+				"wounds": 5,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"LEAGUES OF VOTANN",
+				"EPIC HERO",
+				"BURI AEGNIRSSEN",
+				"CHARACTER",
+				"INFANTRY"
+			],
+			"ranged": [
+				{
+					"id": "autoch-pattern-bolt-pistol",
+					"profiles": {
+						"standard": {
+							"name": "Autoch-pattern bolt pistol",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 2,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "bane",
+					"profiles": {
+						"strike": {
+							"name": "Bane – strike",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 2,
+							"strength": 12,
+							"ap": -3,
+							"damage": 3,
+							"keywords": {
+								"precision": true
+							}
+						},
+						"sweep": {
+							"name": "Bane – sweep",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 10,
+							"skill": 2,
+							"strength": 6,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Lone Operative",
+				"Stealth",
+				"Prioritised Efficiency",
+				"Grudge-fuelled Fortitude",
+				"Unhinged Vengeance"
+			],
+			"supported_rule_ids": [
+				"lone-operative",
+				"stealth",
+				"prioritised-efficiency",
+				"grudge-fuelled-fortitude",
+				"unhinged-vengeance"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Leagues of Votann Faction Pack v1.2",
+			"@sn:points": 85,
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008336",
+					"name": "Lone Operative",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008337",
+					"name": "Stealth",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000010432",
+					"name": "Prioritised Efficiency",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Grudge-fuelled Fortitude",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Unhinged Vengeance",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"memnyr-strategist": {
+			"name": "Memnyr Strategist",
+			"source_book_id": "000000203",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004141",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "7c25aa71c29b35f1ca641cf95897559a0da2e99390d4b80fac4da15c20cac3f0",
+			"source_slice_catalog_sha256": "4137087c3a2c51290829c8979614733c8fa86d058c7e15a48e85130a2ad9e94e",
+			"source_file_sha256": {
+				"Factions.csv": "9bff7e597a73fc23f822c7dc85c911dbd29d3e3cf7675f7e65b5ddf71b285827",
+				"Source.csv": "7ccb7bcc8316289269c5d20deefbdfbc154dced2a16fa2b023351fcc11ec28aa",
+				"Datasheets.csv": "70d7e49ed070f9808aa7c9de96ba85f5d0b638d5cc3d9a47a59763571b7ff149",
+				"Datasheets_abilities.csv": "d97d8b8bf450a7eacce11544b6b61c29e41731ac6637c3f81d0ff3561501a9cf",
+				"Datasheets_keywords.csv": "5be00618a69340f48d7b435c84f86015449920e696b7d8cb5aa139f3f7525bd3",
+				"Datasheets_models.csv": "daddafa45c0156e551abe379c6d942083b0fc492fd68d5aa7a264c62084647d9",
+				"Datasheets_options.csv": "6652c9fed1fe9f32230f34a299fca5b03975eac0ad0a45cbb96375d9d91851a2",
+				"Datasheets_wargear.csv": "6651d4275716d6284d40194908e8cf01a68751777e2eeced09ea7f3bdcc60a8",
+				"Datasheets_unit_composition.csv": "275ce50d6bb8ea34afc85654a81230da57f65f7770322996eada2840e19beac9",
+				"Datasheets_models_cost.csv": "d0ded8e86118882fcec2ad2be042591412e2d8361ad0af761e9ddf20a387ec64",
+				"Datasheets_stratagems.csv": "c13a01b7e83c89537da6112d3d202a74b2f26fe9ed9721244f870ddcf659cf7",
+				"Datasheets_enhancements.csv": "03919f3234bde0536435a2345ddb47b3431bce99b2ecf4eb5399e7a1fe18c828",
+				"Datasheets_detachment_abilities.csv": "b5e01576178722514170e3ccbc8fdb5546abd6dba7553c0604f557a936b60a8",
+				"Datasheets_leader.csv": "841e4bb852af38c75a4bc2ce5fc5e9382a666fc6e6da187059c2d39711e2261b",
+				"Abilities.csv": "8e0b308875accd8d1c9204f2c95e20fc52eb484021553aa66ffaa927b0462ebe",
+				"Detachments.csv": "6f2bc61e61d1d6b0fde6609fd004845dc66c0dddb89840bc23b407b7624aef56",
+				"Detachment_abilities.csv": "1c53d21e72e3c35ca8f46a5fb952b38949d6f2313e3fcdc60a89c0a6998be40d",
+				"Enhancements.csv": "4f79ba111052c99614a37d03238c7bb3e43bb0cea6c3e2a4b0bf64a94755487c",
+				"Stratagems.csv": "85c1bbafcac2f09588482135e8149fcc43a1a2bcbbf6b669f2326a7d74e6a11c"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Memnyr-Strategist",
+			"points_by_models": {
+				"@int:1": 45
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 5,
+				"save_target": 4,
+				"wounds": 4,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"LEAGUES OF VOTANN",
+				"MEMNYR STRATEGIST",
+				"CHARACTER",
+				"INFANTRY"
+			],
+			"ranged": [
+				{
+					"id": "autoch-pattern-bolt-pistol",
+					"profiles": {
+						"standard": {
+							"name": "Autoch-pattern bolt pistol",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 4,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "close-combat-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Close combat weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 1,
+							"skill": 4,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Leader",
+				"Prioritised Efficiency",
+				"Computational Mastermind",
+				"Predictive Guidance"
+			],
+			"supported_rule_ids": [
+				"leader",
+				"prioritised-efficiency",
+				"computational-mastermind",
+				"predictive-guidance"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Leagues of Votann Faction Pack v1.2",
+			"@sn:points": 45,
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000010432",
+					"name": "Prioritised Efficiency",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Computational Mastermind",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Predictive Guidance",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"arkanyst-evaluator": {
+			"name": "Arkanyst Evaluator",
+			"source_book_id": "000000203",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004142",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "7c25aa71c29b35f1ca641cf95897559a0da2e99390d4b80fac4da15c20cac3f0",
+			"source_slice_catalog_sha256": "4137087c3a2c51290829c8979614733c8fa86d058c7e15a48e85130a2ad9e94e",
+			"source_file_sha256": {
+				"Factions.csv": "9bff7e597a73fc23f822c7dc85c911dbd29d3e3cf7675f7e65b5ddf71b285827",
+				"Source.csv": "7ccb7bcc8316289269c5d20deefbdfbc154dced2a16fa2b023351fcc11ec28aa",
+				"Datasheets.csv": "70d7e49ed070f9808aa7c9de96ba85f5d0b638d5cc3d9a47a59763571b7ff149",
+				"Datasheets_abilities.csv": "d97d8b8bf450a7eacce11544b6b61c29e41731ac6637c3f81d0ff3561501a9cf",
+				"Datasheets_keywords.csv": "5be00618a69340f48d7b435c84f86015449920e696b7d8cb5aa139f3f7525bd3",
+				"Datasheets_models.csv": "daddafa45c0156e551abe379c6d942083b0fc492fd68d5aa7a264c62084647d9",
+				"Datasheets_options.csv": "6652c9fed1fe9f32230f34a299fca5b03975eac0ad0a45cbb96375d9d91851a2",
+				"Datasheets_wargear.csv": "6651d4275716d6284d40194908e8cf01a68751777e2eeced09ea7f3bdcc60a8",
+				"Datasheets_unit_composition.csv": "275ce50d6bb8ea34afc85654a81230da57f65f7770322996eada2840e19beac9",
+				"Datasheets_models_cost.csv": "d0ded8e86118882fcec2ad2be042591412e2d8361ad0af761e9ddf20a387ec64",
+				"Datasheets_stratagems.csv": "c13a01b7e83c89537da6112d3d202a74b2f26fe9ed9721244f870ddcf659cf7",
+				"Datasheets_enhancements.csv": "03919f3234bde0536435a2345ddb47b3431bce99b2ecf4eb5399e7a1fe18c828",
+				"Datasheets_detachment_abilities.csv": "b5e01576178722514170e3ccbc8fdb5546abd6dba7553c0604f557a936b60a8",
+				"Datasheets_leader.csv": "841e4bb852af38c75a4bc2ce5fc5e9382a666fc6e6da187059c2d39711e2261b",
+				"Abilities.csv": "8e0b308875accd8d1c9204f2c95e20fc52eb484021553aa66ffaa927b0462ebe",
+				"Detachments.csv": "6f2bc61e61d1d6b0fde6609fd004845dc66c0dddb89840bc23b407b7624aef56",
+				"Detachment_abilities.csv": "1c53d21e72e3c35ca8f46a5fb952b38949d6f2313e3fcdc60a89c0a6998be40d",
+				"Enhancements.csv": "4f79ba111052c99614a37d03238c7bb3e43bb0cea6c3e2a4b0bf64a94755487c",
+				"Stratagems.csv": "85c1bbafcac2f09588482135e8149fcc43a1a2bcbbf6b669f2326a7d74e6a11c"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Arkanyst-Evaluator",
+			"points_by_models": {
+				"@int:1": 70
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 5,
+				"save_target": 3,
+				"wounds": 4,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"LEAGUES OF VOTANN",
+				"ARKANYST EVALUATOR",
+				"CHARACTER",
+				"INFANTRY"
+			],
+			"ranged": [
+				{
+					"id": "transmatter-inverter",
+					"profiles": {
+						"half-charge": {
+							"name": "Transmatter inverter – half charge",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 3,
+							"skill": 2,
+							"strength": 8,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 1
+							}
+						},
+						"full-charge": {
+							"name": "Transmatter inverter – full charge",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 3,
+							"skill": 2,
+							"strength": 8,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"hazardous": true,
+								"rapid-fire": 2
+							}
+						},
+						"overcharge": {
+							"name": "Transmatter inverter – overcharge",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 3,
+							"skill": 2,
+							"strength": 8,
+							"ap": -3,
+							"damage": 3,
+							"keywords": {
+								"hazardous": true,
+								"rapid-fire": 3
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "close-combat-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Close combat weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 1,
+							"skill": 4,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Prioritised Efficiency",
+				"Science Guild Support",
+				"Resource Transmutation",
+				"Overcharge"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-1",
+				"prioritised-efficiency",
+				"science-guild-support",
+				"resource-transmutation",
+				"overcharge"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Leagues of Votann Faction Pack v1.2",
+			"@sn:points": 70,
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "1"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000010432",
+					"name": "Prioritised Efficiency",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Science Guild Support",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Resource Transmutation",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Overcharge",
+					"model_role": "",
+					"type": "Wargear profile",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"ironkin-steeljacks-with-heavy-volkanite-disintegrators": {
+			"name": "Ironkin Steeljacks with Heavy Volkanite Disintegrators",
+			"source_book_id": "000000203",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004143",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "7c25aa71c29b35f1ca641cf95897559a0da2e99390d4b80fac4da15c20cac3f0",
+			"source_slice_catalog_sha256": "4137087c3a2c51290829c8979614733c8fa86d058c7e15a48e85130a2ad9e94e",
+			"source_file_sha256": {
+				"Factions.csv": "9bff7e597a73fc23f822c7dc85c911dbd29d3e3cf7675f7e65b5ddf71b285827",
+				"Source.csv": "7ccb7bcc8316289269c5d20deefbdfbc154dced2a16fa2b023351fcc11ec28aa",
+				"Datasheets.csv": "70d7e49ed070f9808aa7c9de96ba85f5d0b638d5cc3d9a47a59763571b7ff149",
+				"Datasheets_abilities.csv": "d97d8b8bf450a7eacce11544b6b61c29e41731ac6637c3f81d0ff3561501a9cf",
+				"Datasheets_keywords.csv": "5be00618a69340f48d7b435c84f86015449920e696b7d8cb5aa139f3f7525bd3",
+				"Datasheets_models.csv": "daddafa45c0156e551abe379c6d942083b0fc492fd68d5aa7a264c62084647d9",
+				"Datasheets_options.csv": "6652c9fed1fe9f32230f34a299fca5b03975eac0ad0a45cbb96375d9d91851a2",
+				"Datasheets_wargear.csv": "6651d4275716d6284d40194908e8cf01a68751777e2eeced09ea7f3bdcc60a8",
+				"Datasheets_unit_composition.csv": "275ce50d6bb8ea34afc85654a81230da57f65f7770322996eada2840e19beac9",
+				"Datasheets_models_cost.csv": "d0ded8e86118882fcec2ad2be042591412e2d8361ad0af761e9ddf20a387ec64",
+				"Datasheets_stratagems.csv": "c13a01b7e83c89537da6112d3d202a74b2f26fe9ed9721244f870ddcf659cf7",
+				"Datasheets_enhancements.csv": "03919f3234bde0536435a2345ddb47b3431bce99b2ecf4eb5399e7a1fe18c828",
+				"Datasheets_detachment_abilities.csv": "b5e01576178722514170e3ccbc8fdb5546abd6dba7553c0604f557a936b60a8",
+				"Datasheets_leader.csv": "841e4bb852af38c75a4bc2ce5fc5e9382a666fc6e6da187059c2d39711e2261b",
+				"Abilities.csv": "8e0b308875accd8d1c9204f2c95e20fc52eb484021553aa66ffaa927b0462ebe",
+				"Detachments.csv": "6f2bc61e61d1d6b0fde6609fd004845dc66c0dddb89840bc23b407b7624aef56",
+				"Detachment_abilities.csv": "1c53d21e72e3c35ca8f46a5fb952b38949d6f2313e3fcdc60a89c0a6998be40d",
+				"Enhancements.csv": "4f79ba111052c99614a37d03238c7bb3e43bb0cea6c3e2a4b0bf64a94755487c",
+				"Stratagems.csv": "85c1bbafcac2f09588482135e8149fcc43a1a2bcbbf6b669f2326a7d74e6a11c"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Ironkin-Steeljacks-with-Heavy-Volkanite-Disintegrators",
+			"points_by_models": {
+				"@int:3": 80,
+				"@int:6": 170
+			},
+			"construction_model_sizes": [
+				3,
+				6
+			],
+			"models": 3,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 6,
+				"save_target": 2,
+				"wounds": 3,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"LEAGUES OF VOTANN",
+				"IRONKIN STEELJACKS",
+				"INFANTRY",
+				"IRONKIN STEELJACKS WITH HEAVY VOLKANITE DISINTEGRATORS"
+			],
+			"ranged": [
+				{
+					"id": "heavy-volkanite-disintegrator",
+					"profiles": {
+						"standard": {
+							"name": "Heavy volkanite disintegrator",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 6,
+							"skill": 4,
+							"strength": 6,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"devastating-wounds": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "plasma-knife",
+					"profiles": {
+						"standard": {
+							"name": "Plasma knife",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 6,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Prioritised Efficiency",
+				"Purge Response",
+				"Preymark Crest"
+			],
+			"supported_rule_ids": [
+				"prioritised-efficiency",
+				"purge-response",
+				"preymark-crest"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Leagues of Votann Faction Pack v1.2",
+			"@sn:points": 80,
+			"@sn:third_plus_points_by_models": {
+				"@int:3": 90,
+				"@int:6": 180
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": [
+					{
+						"id": "autoch-pattern-bolter",
+						"profiles": {
+							"standard": {
+								"name": "Autoch-pattern bolter",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 2,
+								"skill": 4,
+								"strength": 4,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"close-quarters": true
+								}
+							}
+						}
+					}
+				],
+				"melee": [
+					{
+						"id": "plasma-sword",
+						"profiles": {
+							"standard": {
+								"name": "Plasma sword",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 6,
+								"skill": 3,
+								"strength": 6,
+								"ap": -2,
+								"damage": 1,
+								"keywords": {
+									"sustained-hits": 1
+								}
+							}
+						}
+					}
+				]
+			},
+			"@sn:source_option_descriptions": [
+				"The Steeljack Theyn's heavy volkanite disintegrator and plasma knife can be replaced with 1 Autoch-pattern bolter and 1 plasma sword."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000010432",
+					"name": "Prioritised Efficiency",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "",
+					"name": "Purge Response",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Preymark Crest",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"ironkin-steeljacks-with-melee-weapons": {
+			"name": "Ironkin Steeljacks with Melee Weapons",
+			"source_book_id": "000000203",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004144",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "7c25aa71c29b35f1ca641cf95897559a0da2e99390d4b80fac4da15c20cac3f0",
+			"source_slice_catalog_sha256": "4137087c3a2c51290829c8979614733c8fa86d058c7e15a48e85130a2ad9e94e",
+			"source_file_sha256": {
+				"Factions.csv": "9bff7e597a73fc23f822c7dc85c911dbd29d3e3cf7675f7e65b5ddf71b285827",
+				"Source.csv": "7ccb7bcc8316289269c5d20deefbdfbc154dced2a16fa2b023351fcc11ec28aa",
+				"Datasheets.csv": "70d7e49ed070f9808aa7c9de96ba85f5d0b638d5cc3d9a47a59763571b7ff149",
+				"Datasheets_abilities.csv": "d97d8b8bf450a7eacce11544b6b61c29e41731ac6637c3f81d0ff3561501a9cf",
+				"Datasheets_keywords.csv": "5be00618a69340f48d7b435c84f86015449920e696b7d8cb5aa139f3f7525bd3",
+				"Datasheets_models.csv": "daddafa45c0156e551abe379c6d942083b0fc492fd68d5aa7a264c62084647d9",
+				"Datasheets_options.csv": "6652c9fed1fe9f32230f34a299fca5b03975eac0ad0a45cbb96375d9d91851a2",
+				"Datasheets_wargear.csv": "6651d4275716d6284d40194908e8cf01a68751777e2eeced09ea7f3bdcc60a8",
+				"Datasheets_unit_composition.csv": "275ce50d6bb8ea34afc85654a81230da57f65f7770322996eada2840e19beac9",
+				"Datasheets_models_cost.csv": "d0ded8e86118882fcec2ad2be042591412e2d8361ad0af761e9ddf20a387ec64",
+				"Datasheets_stratagems.csv": "c13a01b7e83c89537da6112d3d202a74b2f26fe9ed9721244f870ddcf659cf7",
+				"Datasheets_enhancements.csv": "03919f3234bde0536435a2345ddb47b3431bce99b2ecf4eb5399e7a1fe18c828",
+				"Datasheets_detachment_abilities.csv": "b5e01576178722514170e3ccbc8fdb5546abd6dba7553c0604f557a936b60a8",
+				"Datasheets_leader.csv": "841e4bb852af38c75a4bc2ce5fc5e9382a666fc6e6da187059c2d39711e2261b",
+				"Abilities.csv": "8e0b308875accd8d1c9204f2c95e20fc52eb484021553aa66ffaa927b0462ebe",
+				"Detachments.csv": "6f2bc61e61d1d6b0fde6609fd004845dc66c0dddb89840bc23b407b7624aef56",
+				"Detachment_abilities.csv": "1c53d21e72e3c35ca8f46a5fb952b38949d6f2313e3fcdc60a89c0a6998be40d",
+				"Enhancements.csv": "4f79ba111052c99614a37d03238c7bb3e43bb0cea6c3e2a4b0bf64a94755487c",
+				"Stratagems.csv": "85c1bbafcac2f09588482135e8149fcc43a1a2bcbbf6b669f2326a7d74e6a11c"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Ironkin-Steeljacks-with-Melee-Weapons",
+			"points_by_models": {
+				"@int:3": 75,
+				"@int:6": 150
+			},
+			"construction_model_sizes": [
+				3,
+				6
+			],
+			"models": 3,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 6,
+				"save_target": 2,
+				"wounds": 3,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"LEAGUES OF VOTANN",
+				"INFANTRY",
+				"IRONKIN STEELJACKS",
+				"IRONKIN STEELJACKS WITH MELEE WEAPONS"
+			],
+			"ranged": [
+				{
+					"id": "autoch-pattern-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Autoch-pattern bolter",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 4,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "plasma-sword",
+					"profiles": {
+						"standard": {
+							"name": "Plasma sword",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 3,
+							"strength": 6,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {
+								"sustained-hits": 1
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Prioritised Efficiency",
+				"Merciless Eradication",
+				"Preymark Crest"
+			],
+			"supported_rule_ids": [
+				"prioritised-efficiency",
+				"merciless-eradication",
+				"preymark-crest"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Leagues of Votann Faction Pack v1.2",
+			"@sn:points": 75,
+			"@sn:third_plus_points_by_models": {
+				"@int:3": 85,
+				"@int:6": 160
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": [],
+				"melee": [
+					{
+						"id": "concussion-gauntlet",
+						"profiles": {
+							"standard": {
+								"name": "Concussion gauntlet",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 3,
+								"skill": 4,
+								"strength": 10,
+								"ap": -2,
+								"damage": 2,
+								"keywords": {
+									"lethal-hits": true
+								}
+							}
+						}
+					}
+				]
+			},
+			"@sn:source_option_descriptions": [
+				"Any number of models in this unit can each have their plasma sword replaced with 1 concussion gauntlet."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000010432",
+					"name": "Prioritised Efficiency",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "",
+					"name": "Merciless Eradication",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Preymark Crest",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"cthonian-earthshakers": {
+			"name": "Cthonian Earthshakers",
+			"source_book_id": "000000203",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004145",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "7c25aa71c29b35f1ca641cf95897559a0da2e99390d4b80fac4da15c20cac3f0",
+			"source_slice_catalog_sha256": "4137087c3a2c51290829c8979614733c8fa86d058c7e15a48e85130a2ad9e94e",
+			"source_file_sha256": {
+				"Factions.csv": "9bff7e597a73fc23f822c7dc85c911dbd29d3e3cf7675f7e65b5ddf71b285827",
+				"Source.csv": "7ccb7bcc8316289269c5d20deefbdfbc154dced2a16fa2b023351fcc11ec28aa",
+				"Datasheets.csv": "70d7e49ed070f9808aa7c9de96ba85f5d0b638d5cc3d9a47a59763571b7ff149",
+				"Datasheets_abilities.csv": "d97d8b8bf450a7eacce11544b6b61c29e41731ac6637c3f81d0ff3561501a9cf",
+				"Datasheets_keywords.csv": "5be00618a69340f48d7b435c84f86015449920e696b7d8cb5aa139f3f7525bd3",
+				"Datasheets_models.csv": "daddafa45c0156e551abe379c6d942083b0fc492fd68d5aa7a264c62084647d9",
+				"Datasheets_options.csv": "6652c9fed1fe9f32230f34a299fca5b03975eac0ad0a45cbb96375d9d91851a2",
+				"Datasheets_wargear.csv": "6651d4275716d6284d40194908e8cf01a68751777e2eeced09ea7f3bdcc60a8",
+				"Datasheets_unit_composition.csv": "275ce50d6bb8ea34afc85654a81230da57f65f7770322996eada2840e19beac9",
+				"Datasheets_models_cost.csv": "d0ded8e86118882fcec2ad2be042591412e2d8361ad0af761e9ddf20a387ec64",
+				"Datasheets_stratagems.csv": "c13a01b7e83c89537da6112d3d202a74b2f26fe9ed9721244f870ddcf659cf7",
+				"Datasheets_enhancements.csv": "03919f3234bde0536435a2345ddb47b3431bce99b2ecf4eb5399e7a1fe18c828",
+				"Datasheets_detachment_abilities.csv": "b5e01576178722514170e3ccbc8fdb5546abd6dba7553c0604f557a936b60a8",
+				"Datasheets_leader.csv": "841e4bb852af38c75a4bc2ce5fc5e9382a666fc6e6da187059c2d39711e2261b",
+				"Abilities.csv": "8e0b308875accd8d1c9204f2c95e20fc52eb484021553aa66ffaa927b0462ebe",
+				"Detachments.csv": "6f2bc61e61d1d6b0fde6609fd004845dc66c0dddb89840bc23b407b7624aef56",
+				"Detachment_abilities.csv": "1c53d21e72e3c35ca8f46a5fb952b38949d6f2313e3fcdc60a89c0a6998be40d",
+				"Enhancements.csv": "4f79ba111052c99614a37d03238c7bb3e43bb0cea6c3e2a4b0bf64a94755487c",
+				"Stratagems.csv": "85c1bbafcac2f09588482135e8149fcc43a1a2bcbbf6b669f2326a7d74e6a11c"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Cthonian-Earthshakers",
+			"points_by_models": {
+				"@int:2": 100
+			},
+			"construction_model_sizes": [
+				2
+			],
+			"models": 2,
+			"base_size_source_mm": "@bin:030000000000a042",
+			"base_radius_inches": "@bin:030001004d2693c96432f93f",
+			"stats": {
+				"movement_inches": 4,
+				"toughness": 6,
+				"save_target": 4,
+				"wounds": 6,
+				"leadership_target": 7,
+				"objective_control": 2,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"LEAGUES OF VOTANN",
+				"INFANTRY",
+				"ARTILLERY",
+				"CTHONIAN",
+				"EARTHSHAKERS"
+			],
+			"ranged": [
+				{
+					"id": "autoch-pattern-bolt-pistol",
+					"profiles": {
+						"standard": {
+							"name": "Autoch-pattern bolt pistol",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 4,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true
+							}
+						}
+					}
+				},
+				{
+					"id": "autoch-pattern-bolt-pistol",
+					"profiles": {
+						"standard": {
+							"name": "Autoch-pattern bolt pistol",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 4,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true
+							}
+						}
+					}
+				},
+				{
+					"id": "breacher-ordnance",
+					"profiles": {
+						"standard": {
+							"name": "Breacher ordnance",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": "D6+1",
+							"skill": 5,
+							"strength": 10,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"blast": 1,
+								"heavy": true,
+								"indirect-fire": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "plasma-picks",
+					"profiles": {
+						"standard": {
+							"name": "Plasma picks",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 5,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Prioritised Efficiency",
+				"Destabilising Quakes",
+				"Geomantic Hunters"
+			],
+			"supported_rule_ids": [
+				"prioritised-efficiency",
+				"destabilising-quakes",
+				"geomantic-hunters"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Leagues of Votann Faction Pack v1.2",
+			"@sn:points": 100,
+			"@sn:additional_weapon_profiles": {
+				"ranged": [
+					{
+						"id": "tremor-shells",
+						"profiles": {
+							"standard": {
+								"name": "Tremor shells",
+								"range_inches": "@bin:0300000000001042",
+								"attacks": "D6+4",
+								"skill": 5,
+								"strength": 6,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"blast": 1,
+									"heavy": true,
+									"indirect-fire": true
+								}
+							}
+						}
+					}
+				],
+				"melee": []
+			},
+			"@sn:source_option_descriptions": [
+				"All models in this unit can each have their breacher ordnance replaced with 1 tremor shells."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000010432",
+					"name": "Prioritised Efficiency",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "",
+					"name": "Destabilising Quakes",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Geomantic Hunters",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"kapricus-defenders": {
+			"name": "Kapricus Defenders",
+			"source_book_id": "000000203",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004146",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "7c25aa71c29b35f1ca641cf95897559a0da2e99390d4b80fac4da15c20cac3f0",
+			"source_slice_catalog_sha256": "4137087c3a2c51290829c8979614733c8fa86d058c7e15a48e85130a2ad9e94e",
+			"source_file_sha256": {
+				"Factions.csv": "9bff7e597a73fc23f822c7dc85c911dbd29d3e3cf7675f7e65b5ddf71b285827",
+				"Source.csv": "7ccb7bcc8316289269c5d20deefbdfbc154dced2a16fa2b023351fcc11ec28aa",
+				"Datasheets.csv": "70d7e49ed070f9808aa7c9de96ba85f5d0b638d5cc3d9a47a59763571b7ff149",
+				"Datasheets_abilities.csv": "d97d8b8bf450a7eacce11544b6b61c29e41731ac6637c3f81d0ff3561501a9cf",
+				"Datasheets_keywords.csv": "5be00618a69340f48d7b435c84f86015449920e696b7d8cb5aa139f3f7525bd3",
+				"Datasheets_models.csv": "daddafa45c0156e551abe379c6d942083b0fc492fd68d5aa7a264c62084647d9",
+				"Datasheets_options.csv": "6652c9fed1fe9f32230f34a299fca5b03975eac0ad0a45cbb96375d9d91851a2",
+				"Datasheets_wargear.csv": "6651d4275716d6284d40194908e8cf01a68751777e2eeced09ea7f3bdcc60a8",
+				"Datasheets_unit_composition.csv": "275ce50d6bb8ea34afc85654a81230da57f65f7770322996eada2840e19beac9",
+				"Datasheets_models_cost.csv": "d0ded8e86118882fcec2ad2be042591412e2d8361ad0af761e9ddf20a387ec64",
+				"Datasheets_stratagems.csv": "c13a01b7e83c89537da6112d3d202a74b2f26fe9ed9721244f870ddcf659cf7",
+				"Datasheets_enhancements.csv": "03919f3234bde0536435a2345ddb47b3431bce99b2ecf4eb5399e7a1fe18c828",
+				"Datasheets_detachment_abilities.csv": "b5e01576178722514170e3ccbc8fdb5546abd6dba7553c0604f557a936b60a8",
+				"Datasheets_leader.csv": "841e4bb852af38c75a4bc2ce5fc5e9382a666fc6e6da187059c2d39711e2261b",
+				"Abilities.csv": "8e0b308875accd8d1c9204f2c95e20fc52eb484021553aa66ffaa927b0462ebe",
+				"Detachments.csv": "6f2bc61e61d1d6b0fde6609fd004845dc66c0dddb89840bc23b407b7624aef56",
+				"Detachment_abilities.csv": "1c53d21e72e3c35ca8f46a5fb952b38949d6f2313e3fcdc60a89c0a6998be40d",
+				"Enhancements.csv": "4f79ba111052c99614a37d03238c7bb3e43bb0cea6c3e2a4b0bf64a94755487c",
+				"Stratagems.csv": "85c1bbafcac2f09588482135e8149fcc43a1a2bcbbf6b669f2326a7d74e6a11c"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Kapricus-Defenders",
+			"points_by_models": {
+				"@int:1": 75,
+				"@int:2": 150
+			},
+			"construction_model_sizes": [
+				1,
+				2
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000d242",
+			"base_radius_inches": "@bin:030001002391482412890040",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 7,
+				"save_target": 4,
+				"wounds": 7,
+				"leadership_target": 7,
+				"objective_control": 2,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"LEAGUES OF VOTANN",
+				"VEHICLE",
+				"FLY",
+				"HERNKYN",
+				"KAPRICUS",
+				"DEFENDERS"
+			],
+			"ranged": [
+				{
+					"id": "magna-rail-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Magna-rail cannon",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 1,
+							"skill": 4,
+							"strength": 14,
+							"ap": -4,
+							"damage": "D3+3",
+							"keywords": {
+								"devastating-wounds": true,
+								"heavy": true
+							}
+						}
+					}
+				},
+				{
+					"id": "twin-magna-coil-autocannon",
+					"profiles": {
+						"standard": {
+							"name": "Twin magna-coil autocannon",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 7,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "armoured-hull",
+					"profiles": {
+						"standard": {
+							"name": "Armoured hull",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Scouts",
+				"Prioritised Efficiency",
+				"Opportunistic Manoeuvre",
+				"Smoke Launcher"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-1",
+				"scouts-9",
+				"prioritised-efficiency",
+				"opportunistic-manoeuvre",
+				"smoke-launcher"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Leagues of Votann Faction Pack v1.2",
+			"@sn:points": 75,
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 95,
+				"@int:2": 170
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": [
+					{
+						"id": "hylas-rotary-cannon",
+						"profiles": {
+							"standard": {
+								"name": "HYLas rotary cannon",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 6,
+								"skill": 4,
+								"strength": 6,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"sustained-hits": 1
+								}
+							}
+						}
+					}
+				],
+				"melee": []
+			},
+			"@sn:base_size_source_note": "105 x 70mm (105 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"Any number of models in this unit can each have their magna-rail cannon replaced with 1 HYLas rotary cannon.",
+				"Any number of models can each be equipped with 1 smoke launcher."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "1"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008344",
+					"name": "Scouts",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "9\""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000010432",
+					"name": "Prioritised Efficiency",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Opportunistic Manoeuvre",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Smoke Launcher",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"kapricus-carrier": {
+			"name": "Kapricus Carrier",
+			"source_book_id": "000000203",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004147",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "7c25aa71c29b35f1ca641cf95897559a0da2e99390d4b80fac4da15c20cac3f0",
+			"source_slice_catalog_sha256": "4137087c3a2c51290829c8979614733c8fa86d058c7e15a48e85130a2ad9e94e",
+			"source_file_sha256": {
+				"Factions.csv": "9bff7e597a73fc23f822c7dc85c911dbd29d3e3cf7675f7e65b5ddf71b285827",
+				"Source.csv": "7ccb7bcc8316289269c5d20deefbdfbc154dced2a16fa2b023351fcc11ec28aa",
+				"Datasheets.csv": "70d7e49ed070f9808aa7c9de96ba85f5d0b638d5cc3d9a47a59763571b7ff149",
+				"Datasheets_abilities.csv": "d97d8b8bf450a7eacce11544b6b61c29e41731ac6637c3f81d0ff3561501a9cf",
+				"Datasheets_keywords.csv": "5be00618a69340f48d7b435c84f86015449920e696b7d8cb5aa139f3f7525bd3",
+				"Datasheets_models.csv": "daddafa45c0156e551abe379c6d942083b0fc492fd68d5aa7a264c62084647d9",
+				"Datasheets_options.csv": "6652c9fed1fe9f32230f34a299fca5b03975eac0ad0a45cbb96375d9d91851a2",
+				"Datasheets_wargear.csv": "6651d4275716d6284d40194908e8cf01a68751777e2eeced09ea7f3bdcc60a8",
+				"Datasheets_unit_composition.csv": "275ce50d6bb8ea34afc85654a81230da57f65f7770322996eada2840e19beac9",
+				"Datasheets_models_cost.csv": "d0ded8e86118882fcec2ad2be042591412e2d8361ad0af761e9ddf20a387ec64",
+				"Datasheets_stratagems.csv": "c13a01b7e83c89537da6112d3d202a74b2f26fe9ed9721244f870ddcf659cf7",
+				"Datasheets_enhancements.csv": "03919f3234bde0536435a2345ddb47b3431bce99b2ecf4eb5399e7a1fe18c828",
+				"Datasheets_detachment_abilities.csv": "b5e01576178722514170e3ccbc8fdb5546abd6dba7553c0604f557a936b60a8",
+				"Datasheets_leader.csv": "841e4bb852af38c75a4bc2ce5fc5e9382a666fc6e6da187059c2d39711e2261b",
+				"Abilities.csv": "8e0b308875accd8d1c9204f2c95e20fc52eb484021553aa66ffaa927b0462ebe",
+				"Detachments.csv": "6f2bc61e61d1d6b0fde6609fd004845dc66c0dddb89840bc23b407b7624aef56",
+				"Detachment_abilities.csv": "1c53d21e72e3c35ca8f46a5fb952b38949d6f2313e3fcdc60a89c0a6998be40d",
+				"Enhancements.csv": "4f79ba111052c99614a37d03238c7bb3e43bb0cea6c3e2a4b0bf64a94755487c",
+				"Stratagems.csv": "85c1bbafcac2f09588482135e8149fcc43a1a2bcbbf6b669f2326a7d74e6a11c"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Kapricus-Carrier",
+			"points_by_models": {
+				"@int:1": 70
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000d242",
+			"base_radius_inches": "@bin:030001002391482412890040",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 7,
+				"save_target": 4,
+				"wounds": 7,
+				"leadership_target": 7,
+				"objective_control": 2,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"LEAGUES OF VOTANN",
+				"TRANSPORT",
+				"FLY",
+				"VEHICLE",
+				"DEDICATED TRANSPORT",
+				"HERNKYN",
+				"KAPRICUS",
+				"CARRIER"
+			],
+			"ranged": [
+				{
+					"id": "magna-coil-autocannon",
+					"profiles": {
+						"standard": {
+							"name": "Magna-coil autocannon",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 7,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "twin-magna-coil-autocannon",
+					"profiles": {
+						"standard": {
+							"name": "Twin magna-coil autocannon",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 7,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "armoured-hull",
+					"profiles": {
+						"standard": {
+							"name": "Armoured hull",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Firing Deck",
+				"Scouts",
+				"Prioritised Efficiency",
+				"Scanner Uplinks",
+				"Smoke Launcher"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-1",
+				"firing-deck-5",
+				"scouts-9",
+				"prioritised-efficiency",
+				"scanner-uplinks",
+				"smoke-launcher"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Leagues of Votann Faction Pack v1.2",
+			"@sn:points": 70,
+			"@sn:fourth_plus_points_by_models": {
+				"@int:1": 80
+			},
+			"@sn:transport": {
+				"capacity": 5,
+				"required": [
+					"LEAGUES OF VOTANN",
+					"HERNKYN",
+					"YAEGIRS"
+				],
+				"abilities": [
+					{
+						"name": "Firing Deck",
+						"parameter": "5"
+					}
+				],
+				"split_eligible": [
+					"hernkyn-yaegirs"
+				]
+			},
+			"@sn:base_size_source_note": "105 x 70mm (105 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"This model can be equipped with 1 smoke launcher."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "1"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008334",
+					"name": "Firing Deck",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "5"
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008344",
+					"name": "Scouts",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "9\""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "000010432",
+					"name": "Prioritised Efficiency",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Scanner Uplinks",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Smoke Launcher",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"berehk-stornbrow": {
+			"name": "Berehk Stornbröw",
+			"source_book_id": "000000203",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004201",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "7c25aa71c29b35f1ca641cf95897559a0da2e99390d4b80fac4da15c20cac3f0",
+			"source_slice_catalog_sha256": "4137087c3a2c51290829c8979614733c8fa86d058c7e15a48e85130a2ad9e94e",
+			"source_file_sha256": {
+				"Factions.csv": "9bff7e597a73fc23f822c7dc85c911dbd29d3e3cf7675f7e65b5ddf71b285827",
+				"Source.csv": "7ccb7bcc8316289269c5d20deefbdfbc154dced2a16fa2b023351fcc11ec28aa",
+				"Datasheets.csv": "70d7e49ed070f9808aa7c9de96ba85f5d0b638d5cc3d9a47a59763571b7ff149",
+				"Datasheets_abilities.csv": "d97d8b8bf450a7eacce11544b6b61c29e41731ac6637c3f81d0ff3561501a9cf",
+				"Datasheets_keywords.csv": "5be00618a69340f48d7b435c84f86015449920e696b7d8cb5aa139f3f7525bd3",
+				"Datasheets_models.csv": "daddafa45c0156e551abe379c6d942083b0fc492fd68d5aa7a264c62084647d9",
+				"Datasheets_options.csv": "6652c9fed1fe9f32230f34a299fca5b03975eac0ad0a45cbb96375d9d91851a2",
+				"Datasheets_wargear.csv": "6651d4275716d6284d40194908e8cf01a68751777e2eeced09ea7f3bdcc60a8",
+				"Datasheets_unit_composition.csv": "275ce50d6bb8ea34afc85654a81230da57f65f7770322996eada2840e19beac9",
+				"Datasheets_models_cost.csv": "d0ded8e86118882fcec2ad2be042591412e2d8361ad0af761e9ddf20a387ec64",
+				"Datasheets_stratagems.csv": "c13a01b7e83c89537da6112d3d202a74b2f26fe9ed9721244f870ddcf659cf7",
+				"Datasheets_enhancements.csv": "03919f3234bde0536435a2345ddb47b3431bce99b2ecf4eb5399e7a1fe18c828",
+				"Datasheets_detachment_abilities.csv": "b5e01576178722514170e3ccbc8fdb5546abd6dba7553c0604f557a936b60a8",
+				"Datasheets_leader.csv": "841e4bb852af38c75a4bc2ce5fc5e9382a666fc6e6da187059c2d39711e2261b",
+				"Abilities.csv": "8e0b308875accd8d1c9204f2c95e20fc52eb484021553aa66ffaa927b0462ebe",
+				"Detachments.csv": "6f2bc61e61d1d6b0fde6609fd004845dc66c0dddb89840bc23b407b7624aef56",
+				"Detachment_abilities.csv": "1c53d21e72e3c35ca8f46a5fb952b38949d6f2313e3fcdc60a89c0a6998be40d",
+				"Enhancements.csv": "4f79ba111052c99614a37d03238c7bb3e43bb0cea6c3e2a4b0bf64a94755487c",
+				"Stratagems.csv": "85c1bbafcac2f09588482135e8149fcc43a1a2bcbbf6b669f2326a7d74e6a11c"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/leagues-of-votann/Berehk-Stornbröw",
+			"points_by_models": {
+				"@int:1": 85
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 6,
+				"save_target": 5,
+				"wounds": 5,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 5,
+				"feel_no_pain": [
+					{
+						"target": 4,
+						"against": "any"
+					}
+				]
+			},
+			"keywords": [
+				"LEAGUES OF VOTANN",
+				"INFANTRY",
+				"CHARACTER",
+				"CTHONIAN",
+				"BEREHK STORNBRÖW",
+				"EPIC HERO"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "kromloks-revenge",
+					"profiles": {
+						"graviton-strikes": {
+							"name": "Kromlôk's Revenge – graviton strikes",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 2,
+							"strength": 10,
+							"ap": -2,
+							"damage": 4,
+							"keywords": {
+								"anti-monster": 3,
+								"anti-vehicle": 3
+							}
+						},
+						"plasma-sweeps": {
+							"name": "Kromlôk's Revenge – plasma sweeps",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 8,
+							"skill": 2,
+							"strength": 7,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "warforge-gauntlets",
+					"profiles": {
+						"standard": {
+							"name": "Warforge Gauntlets",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 2,
+							"skill": 2,
+							"strength": 6,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {
+								"extra-attacks": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Feel No Pain",
+				"Leader",
+				"Prioritised Efficiency",
+				"Break the Foe",
+				"Relentless Avalanche"
+			],
+			"supported_rule_ids": [
+				"feel-no-pain-4",
+				"leader",
+				"prioritised-efficiency",
+				"break-the-foe",
+				"relentless-avalanche"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Leagues of Votann Faction Pack v1.2",
+			"@sn:points": 85,
+			"@sn:source_option_descriptions": [
+				"None"
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008338",
+					"name": "Feel No Pain",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "4+"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000010432",
+					"name": "Prioritised Efficiency",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Break the Foe",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Relentless Avalanche",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		}
+	}
+}

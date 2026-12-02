@@ -1,10 +1,27 @@
 # Reference data tables
 
-Status: **in progress (M1-C)**. Four tables under `data/edition_11/` are JSON-backed today
-(`space_marines_reference_profiles.json`, `necron_remaining_profile_data.json`,
-`necron_source_sheets.json`, and the older `space_marines_transport_profiles.json`); the
-remaining per-faction profile builders in `scripts/edition_11/current_reference_*_profiles.gd`
-are migrated one at a time with the same exporter and checks.
+Status: **complete for the profile tables (M1-C)**. Every faction profile module now loads
+its data from `data/edition_11/*.json`:
+
+| Table | Source module | Entries |
+|---|---|---|
+| `space_marines_reference_profiles.json` | `current_reference_marine_profiles.gd` | 159 |
+| `necron_remaining_profile_data.json` | `current_reference_necron_remaining_profiles.gd` | 19 |
+| `necron_core_reference_profiles.json` | `current_reference_necron_profiles.gd` | 34 |
+| `necron_source_sheets.json` | `current_reference_necron_profiles.gd` | 51 sheets |
+| `orks_reference_profiles.json` / `orks_remaining_reference_profiles.json` | `current_reference_orks*_profiles.gd` | 27 / 27 |
+| `genestealer_cults_reference_profiles.json` | `current_reference_genestealer_cults_profiles.gd` | 24 |
+| `votann_reference_profiles.json` | `current_reference_votann_profiles.gd` | 22 |
+| `emperors_children_reference_profiles.json` | `current_reference_emperors_children_profiles.gd` | 23 |
+| `adeptus_custodes_reference_profiles.json` | `current_reference_adeptus_custodes_profiles.gd` | 27 |
+| `grey_knights_reference_profiles.json` | `current_reference_grey_knights_profiles.gd` | 25 |
+| `drukhari_reference_profiles.json` | `current_reference_drukhari_profiles.gd` | 23 |
+| `imperial_knights_reference_profiles.json` + `imperial_knights_companion_profiles.json` | `current_reference_imperial_knights_profiles.gd` | 12 + 1 companion |
+| `chaos_knights_reference_profiles.json` | `current_reference_chaos_knights_profiles.gd` | 11 |
+| `space_marines_transport_profiles.json` | `current_reference_marine_profiles.gd` | transport set (pre-existing) |
+
+The builder-style modules dropped to roughly 50–130 lines each (about 1,160 lines total for
+the eleven files above, down from roughly 5,700).
 
 ## Why
 
@@ -75,6 +92,23 @@ table comes from a literal or a JSON file.
 ## Verification
 
 - `tests/test_reference_data_schema.py` checks provenance metadata, required fields and
-  value types for every file under `data/edition_11`.
+  value types for every file under `data/edition_11`, plus one shared contract for all
+  `*_profiles.json` tables (provenance, non-empty `profiles`, `name` and a 9-digit
+  `source_datasheet_id` per entry).
 - The Godot suites that assert datasheet facts continue to run against the loaded tables
-  (`test_necron_*`, `test_saved_armies`, `test_prepared_match`, and the catalog suites).
+  (`test_necron_*`, `test_orks_batch*`, the per-faction suites such as
+  `test_adeptus_custodes`, `test_leagues_of_vottan`, `test_imperial_knights`,
+  `test_saved_armies`, `test_prepared_match`).
+
+## Migrating another module
+
+1. Export the table from the committed builder (the exporter can call a static function):
+   `godot --headless --path . --script tools/export_reference_data.gd -- <temp script> <function|const> <json> profiles key=value…`
+2. Replace the builder with a loader that checks `reference_id`,
+   `source_export_updated_at` and `source_snapshot_id`, then returns
+   `ReferenceData.normalize(table)`.
+3. Keep private helpers that tests call directly (for example Imperial Knights
+   `_titanic_feet()`); remove only helpers with no remaining reference anywhere in
+   `scripts/` or `tests/`.
+4. Run the faction's Godot suites, `python -m unittest tests.test_reference_data_schema`,
+   and `tools/verify.py` before committing.

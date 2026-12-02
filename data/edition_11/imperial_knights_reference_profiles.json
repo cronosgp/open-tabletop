@@ -1,0 +1,3102 @@
+{
+	"reference_id": "imperial-knights-e11-fixed-reference-2026-10-31-v1",
+	"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+	"source_snapshot_id": "20261031T053336Z",
+	"profiles": {
+		"knight-paladin": {
+			"name": "Knight Paladin",
+			"source_book_id": "000000034",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000000855",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "681cdc20389686dd3e59920e494580ae9bf61a2c21ca74832a5a42db87dbbc4c",
+			"source_slice_catalog_sha256": "12dfb6e3088a494784deb553d8fca238dbc4bb33543af56aedbca9cbbaf2957c",
+			"source_file_sha256": {
+				"Factions.csv": "865884223034f24e8affa27b096b852cee49113f5c106b092c792bccfa2938ee",
+				"Source.csv": "b89de8be475984b79fd4ad58810bac7ad47651aefa5bb40c8ff1ae96402010d4",
+				"Datasheets.csv": "81e27202965aa68118b47193aa3279313135054e158203e6f3e953832867d590",
+				"Datasheets_abilities.csv": "c5db75c45e3710858dff83510af742d79bcb324a22e8128082476f1a2ea8a118",
+				"Datasheets_keywords.csv": "1294a397c32f79ad3b658e4c4223b56f7a55ea17680032a6ca7e246144b43d83",
+				"Datasheets_models.csv": "7e7b966d7ca6547e328d903a717fc07f7dfb30000d9cd207dcf66f5abe46284f",
+				"Datasheets_options.csv": "6d9676b3691423994ab7338aa6739d663802f96cd38a6a4c8f2806524a98d445",
+				"Datasheets_wargear.csv": "265e329873ffc680bff638c4d1133cfec5a627a138d59cd00ffc9ad46fca9b3d",
+				"Datasheets_unit_composition.csv": "61d40a5a76b9a8889347fc1284a757af16f55d9eff03e7550100aa53a35c3ada",
+				"Datasheets_models_cost.csv": "055a209267522133bf5b2d508aed2cba387eef88b97ed69b9e6bf22f65d50af8",
+				"Datasheets_stratagems.csv": "bdc77f3eaafe6a64ae07d83e79d22709203e8fcf2cd8996da79dbc34ae9c4d3d",
+				"Datasheets_enhancements.csv": "00fedc62c62e7ecfa7809e153c96a3ccfe5386a49376d887c6c05f363a773c52",
+				"Datasheets_detachment_abilities.csv": "faa46bd1a92d568dda8a9fe44dbcf385ca3e80ab82f685fd3394c79a95dbae90",
+				"Datasheets_leader.csv": "7a547c829682f010c1d3bdda8eed1789ac4d3079c62fd7ad9e6703235fe1b824"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/imperial-knights/Knight-Paladin",
+			"points_by_models": {
+				"@int:1": 375
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002a43",
+			"base_radius_inches": "@bin:03000100b2582c168bc50a40",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 11,
+				"save_target": 3,
+				"wounds": 26,
+				"leadership_target": 6,
+				"objective_control": 10,
+				"invulnerable_target": 5,
+				"damaged_w": 9,
+				"damaged_oc_penalty": 5
+			},
+			"keywords": [
+				"IMPERIAL KNIGHTS",
+				"VEHICLE",
+				"IMPERIUM",
+				"KNIGHT PALADIN",
+				"CHARACTER",
+				"QUESTORIS",
+				"TOWERING",
+				"TITANIC",
+				"WALKER"
+			],
+			"ranged": [
+				{
+					"id": "rapid-fire-battle-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Rapid-fire battle cannon",
+							"range_inches": "@bin:0300000000009042",
+							"attacks": "D6+3",
+							"skill": 3,
+							"strength": 10,
+							"ap": -1,
+							"damage": 3,
+							"keywords": {
+								"blast": 1,
+								"rapid-fire": "D6+3"
+							}
+						}
+					}
+				},
+				{
+					"id": "meltagun",
+					"profiles": {
+						"standard": {
+							"name": "Meltagun",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 9,
+							"ap": -4,
+							"damage": "D6",
+							"keywords": {
+								"melta": 2
+							}
+						}
+					}
+				},
+				{
+					"id": "questoris-heavy-stubber",
+					"profiles": {
+						"standard": {
+							"name": "Questoris heavy stubber",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 4,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 3
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "reaper-chainsword",
+					"profiles": {
+						"strike": {
+							"name": "Reaper chainsword – strike",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 14,
+							"ap": -4,
+							"damage": 6,
+							"keywords": {}
+						},
+						"sweep": {
+							"name": "Reaper chainsword – sweep",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 12,
+							"skill": 3,
+							"strength": 9,
+							"ap": -3,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Code Chivalric",
+				"Super-heavy Walker",
+				"Paladin's Duty (Bondsman)",
+				"Seasoned Noble"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d6",
+				"super-heavy-walker",
+				"code-chivalric",
+				"damaged-9",
+				"paladins-duty",
+				"seasoned-noble"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Imperial Knights App v1.2",
+			"@sn:points": 375,
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 390
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": [
+					{
+						"id": "ironstorm-missile-pod",
+						"profiles": {
+							"standard": {
+								"name": "Ironstorm missile pod",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": "D6+1",
+								"skill": 3,
+								"strength": 5,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"blast": 1,
+									"indirect-fire": true
+								}
+							}
+						}
+					},
+					{
+						"id": "stormspear-rocket-pod",
+						"profiles": {
+							"standard": {
+								"name": "Stormspear rocket pod",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 8,
+								"ap": -2,
+								"damage": "D6",
+								"keywords": {}
+							}
+						}
+					},
+					{
+						"id": "twin-icarus-autocannon",
+						"profiles": {
+							"standard": {
+								"name": "Twin Icarus autocannon",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 7,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"anti-fly": 2,
+									"twin-linked": true
+								}
+							}
+						}
+					}
+				],
+				"melee": [
+					{
+						"id": "thunderstrike-gauntlet",
+						"profiles": {
+							"strike": {
+								"name": "Thunderstrike gauntlet – strike",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 4,
+								"skill": 3,
+								"strength": 20,
+								"ap": -3,
+								"damage": 8,
+								"keywords": {}
+							},
+							"sweep": {
+								"name": "Thunderstrike gauntlet – sweep",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 8,
+								"skill": 3,
+								"strength": 10,
+								"ap": -2,
+								"damage": 3,
+								"keywords": {}
+							}
+						}
+					}
+				]
+			},
+			"@sn:base_size_source_note": "170 x 109mm (170 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"This model's meltagun can be replaced with 1 Questoris heavy stubber.",
+				"This model's reaper chainsword can be replaced with 1 thunderstrike gauntlet.",
+				"This model can be equipped with one of the following: 1 ironstorm missile pod, 1 stormspear rocket pod, or 1 twin Icarus autocannon."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008458",
+					"name": "Code Chivalric",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008460",
+					"name": "Super-heavy Walker",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Paladin's Duty (Bondsman)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Seasoned Noble",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"knight-errant": {
+			"name": "Knight Errant",
+			"source_book_id": "000000034",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000000856",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "681cdc20389686dd3e59920e494580ae9bf61a2c21ca74832a5a42db87dbbc4c",
+			"source_slice_catalog_sha256": "12dfb6e3088a494784deb553d8fca238dbc4bb33543af56aedbca9cbbaf2957c",
+			"source_file_sha256": {
+				"Factions.csv": "865884223034f24e8affa27b096b852cee49113f5c106b092c792bccfa2938ee",
+				"Source.csv": "b89de8be475984b79fd4ad58810bac7ad47651aefa5bb40c8ff1ae96402010d4",
+				"Datasheets.csv": "81e27202965aa68118b47193aa3279313135054e158203e6f3e953832867d590",
+				"Datasheets_abilities.csv": "c5db75c45e3710858dff83510af742d79bcb324a22e8128082476f1a2ea8a118",
+				"Datasheets_keywords.csv": "1294a397c32f79ad3b658e4c4223b56f7a55ea17680032a6ca7e246144b43d83",
+				"Datasheets_models.csv": "7e7b966d7ca6547e328d903a717fc07f7dfb30000d9cd207dcf66f5abe46284f",
+				"Datasheets_options.csv": "6d9676b3691423994ab7338aa6739d663802f96cd38a6a4c8f2806524a98d445",
+				"Datasheets_wargear.csv": "265e329873ffc680bff638c4d1133cfec5a627a138d59cd00ffc9ad46fca9b3d",
+				"Datasheets_unit_composition.csv": "61d40a5a76b9a8889347fc1284a757af16f55d9eff03e7550100aa53a35c3ada",
+				"Datasheets_models_cost.csv": "055a209267522133bf5b2d508aed2cba387eef88b97ed69b9e6bf22f65d50af8",
+				"Datasheets_stratagems.csv": "bdc77f3eaafe6a64ae07d83e79d22709203e8fcf2cd8996da79dbc34ae9c4d3d",
+				"Datasheets_enhancements.csv": "00fedc62c62e7ecfa7809e153c96a3ccfe5386a49376d887c6c05f363a773c52",
+				"Datasheets_detachment_abilities.csv": "faa46bd1a92d568dda8a9fe44dbcf385ca3e80ab82f685fd3394c79a95dbae90",
+				"Datasheets_leader.csv": "7a547c829682f010c1d3bdda8eed1789ac4d3079c62fd7ad9e6703235fe1b824"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/imperial-knights/Knight-Errant",
+			"points_by_models": {
+				"@int:1": 355
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002a43",
+			"base_radius_inches": "@bin:03000100b2582c168bc50a40",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 11,
+				"save_target": 3,
+				"wounds": 26,
+				"leadership_target": 6,
+				"objective_control": 10,
+				"invulnerable_target": 5,
+				"damaged_w": 9,
+				"damaged_oc_penalty": 5
+			},
+			"keywords": [
+				"IMPERIAL KNIGHTS",
+				"WALKER",
+				"TITANIC",
+				"TOWERING",
+				"QUESTORIS",
+				"VEHICLE",
+				"CHARACTER",
+				"IMPERIUM",
+				"KNIGHT ERRANT"
+			],
+			"ranged": [
+				{
+					"id": "thermal-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Thermal cannon",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": "2D3",
+							"skill": 3,
+							"strength": 12,
+							"ap": -4,
+							"damage": "D6",
+							"keywords": {
+								"blast": 1,
+								"melta": 6
+							}
+						}
+					}
+				},
+				{
+					"id": "meltagun",
+					"profiles": {
+						"standard": {
+							"name": "Meltagun",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 9,
+							"ap": -4,
+							"damage": "D6",
+							"keywords": {
+								"melta": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "reaper-chainsword",
+					"profiles": {
+						"strike": {
+							"name": "Reaper chainsword – strike",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 14,
+							"ap": -4,
+							"damage": 6,
+							"keywords": {}
+						},
+						"sweep": {
+							"name": "Reaper chainsword – sweep",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 12,
+							"skill": 3,
+							"strength": 9,
+							"ap": -3,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Code Chivalric",
+				"Super-heavy Walker",
+				"Errant's Duty (Bondsman)",
+				"Aggressive Assault"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d6",
+				"super-heavy-walker",
+				"code-chivalric",
+				"damaged-9",
+				"errants-duty",
+				"aggressive-assault"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Imperial Knights App v1.2",
+			"@sn:points": 355,
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 370
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": [
+					{
+						"id": "questoris-heavy-stubber",
+						"profiles": {
+							"standard": {
+								"name": "Questoris heavy stubber",
+								"range_inches": "@bin:0300000000001042",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 4,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"rapid-fire": 3
+								}
+							}
+						}
+					},
+					{
+						"id": "ironstorm-missile-pod",
+						"profiles": {
+							"standard": {
+								"name": "Ironstorm missile pod",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": "D6+1",
+								"skill": 3,
+								"strength": 5,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"blast": 1,
+									"indirect-fire": true
+								}
+							}
+						}
+					},
+					{
+						"id": "stormspear-rocket-pod",
+						"profiles": {
+							"standard": {
+								"name": "Stormspear rocket pod",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 8,
+								"ap": -2,
+								"damage": "D6",
+								"keywords": {}
+							}
+						}
+					},
+					{
+						"id": "twin-icarus-autocannon",
+						"profiles": {
+							"standard": {
+								"name": "Twin Icarus autocannon",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 7,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"anti-fly": 2,
+									"twin-linked": true
+								}
+							}
+						}
+					}
+				],
+				"melee": [
+					{
+						"id": "thunderstrike-gauntlet",
+						"profiles": {
+							"strike": {
+								"name": "Thunderstrike gauntlet – strike",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 4,
+								"skill": 3,
+								"strength": 20,
+								"ap": -3,
+								"damage": 8,
+								"keywords": {}
+							},
+							"sweep": {
+								"name": "Thunderstrike gauntlet – sweep",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 8,
+								"skill": 3,
+								"strength": 10,
+								"ap": -2,
+								"damage": 3,
+								"keywords": {}
+							}
+						}
+					}
+				]
+			},
+			"@sn:base_size_source_note": "170 x 109mm (170 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"This model's meltagun can be replaced with 1 Questoris heavy stubber.",
+				"This model's reaper chainsword can be replaced with 1 thunderstrike gauntlet.",
+				"This model can be equipped with one of the following: 1 ironstorm missile pod, 1 stormspear rocket pod, or 1 twin Icarus autocannon."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008458",
+					"name": "Code Chivalric",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008460",
+					"name": "Super-heavy Walker",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Errant's Duty (Bondsman)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Aggressive Assault",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"knight-warden": {
+			"name": "Knight Warden",
+			"source_book_id": "000000034",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000000857",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "681cdc20389686dd3e59920e494580ae9bf61a2c21ca74832a5a42db87dbbc4c",
+			"source_slice_catalog_sha256": "12dfb6e3088a494784deb553d8fca238dbc4bb33543af56aedbca9cbbaf2957c",
+			"source_file_sha256": {
+				"Factions.csv": "865884223034f24e8affa27b096b852cee49113f5c106b092c792bccfa2938ee",
+				"Source.csv": "b89de8be475984b79fd4ad58810bac7ad47651aefa5bb40c8ff1ae96402010d4",
+				"Datasheets.csv": "81e27202965aa68118b47193aa3279313135054e158203e6f3e953832867d590",
+				"Datasheets_abilities.csv": "c5db75c45e3710858dff83510af742d79bcb324a22e8128082476f1a2ea8a118",
+				"Datasheets_keywords.csv": "1294a397c32f79ad3b658e4c4223b56f7a55ea17680032a6ca7e246144b43d83",
+				"Datasheets_models.csv": "7e7b966d7ca6547e328d903a717fc07f7dfb30000d9cd207dcf66f5abe46284f",
+				"Datasheets_options.csv": "6d9676b3691423994ab7338aa6739d663802f96cd38a6a4c8f2806524a98d445",
+				"Datasheets_wargear.csv": "265e329873ffc680bff638c4d1133cfec5a627a138d59cd00ffc9ad46fca9b3d",
+				"Datasheets_unit_composition.csv": "61d40a5a76b9a8889347fc1284a757af16f55d9eff03e7550100aa53a35c3ada",
+				"Datasheets_models_cost.csv": "055a209267522133bf5b2d508aed2cba387eef88b97ed69b9e6bf22f65d50af8",
+				"Datasheets_stratagems.csv": "bdc77f3eaafe6a64ae07d83e79d22709203e8fcf2cd8996da79dbc34ae9c4d3d",
+				"Datasheets_enhancements.csv": "00fedc62c62e7ecfa7809e153c96a3ccfe5386a49376d887c6c05f363a773c52",
+				"Datasheets_detachment_abilities.csv": "faa46bd1a92d568dda8a9fe44dbcf385ca3e80ab82f685fd3394c79a95dbae90",
+				"Datasheets_leader.csv": "7a547c829682f010c1d3bdda8eed1789ac4d3079c62fd7ad9e6703235fe1b824"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/imperial-knights/Knight-Warden",
+			"points_by_models": {
+				"@int:1": 365
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002a43",
+			"base_radius_inches": "@bin:03000100b2582c168bc50a40",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 11,
+				"save_target": 3,
+				"wounds": 26,
+				"leadership_target": 6,
+				"objective_control": 10,
+				"invulnerable_target": 5,
+				"damaged_w": 9,
+				"damaged_oc_penalty": 5
+			},
+			"keywords": [
+				"IMPERIAL KNIGHTS",
+				"IMPERIUM",
+				"WALKER",
+				"CHARACTER",
+				"VEHICLE",
+				"QUESTORIS",
+				"KNIGHT WARDEN",
+				"TOWERING",
+				"TITANIC"
+			],
+			"ranged": [
+				{
+					"id": "avenger-gatling-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Avenger gatling cannon",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 18,
+							"skill": 3,
+							"strength": 6,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "heavy-flamer",
+					"profiles": {
+						"standard": {
+							"name": "Heavy flamer",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": "D6",
+							"skill": 0,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"ignores-cover": true,
+								"torrent": true
+							}
+						}
+					}
+				},
+				{
+					"id": "meltagun",
+					"profiles": {
+						"standard": {
+							"name": "Meltagun",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 9,
+							"ap": -4,
+							"damage": "D6",
+							"keywords": {
+								"melta": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "reaper-chainsword",
+					"profiles": {
+						"strike": {
+							"name": "Reaper chainsword – strike",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 14,
+							"ap": -4,
+							"damage": 6,
+							"keywords": {}
+						},
+						"sweep": {
+							"name": "Reaper chainsword – sweep",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 12,
+							"skill": 3,
+							"strength": 9,
+							"ap": -3,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Code Chivalric",
+				"Super-heavy Walker",
+				"Warden's Duty (Bondsman)",
+				"Thin Their Ranks"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d6",
+				"super-heavy-walker",
+				"code-chivalric",
+				"damaged-9",
+				"wardens-duty",
+				"thin-their-ranks"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Imperial Knights App v1.2",
+			"@sn:points": 365,
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 380
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": [
+					{
+						"id": "questoris-heavy-stubber",
+						"profiles": {
+							"standard": {
+								"name": "Questoris heavy stubber",
+								"range_inches": "@bin:0300000000001042",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 4,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"rapid-fire": 3
+								}
+							}
+						}
+					},
+					{
+						"id": "ironstorm-missile-pod",
+						"profiles": {
+							"standard": {
+								"name": "Ironstorm missile pod",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": "D6+1",
+								"skill": 3,
+								"strength": 5,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"blast": 1,
+									"indirect-fire": true
+								}
+							}
+						}
+					},
+					{
+						"id": "stormspear-rocket-pod",
+						"profiles": {
+							"standard": {
+								"name": "Stormspear rocket pod",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 8,
+								"ap": -2,
+								"damage": "D6",
+								"keywords": {}
+							}
+						}
+					},
+					{
+						"id": "twin-icarus-autocannon",
+						"profiles": {
+							"standard": {
+								"name": "Twin Icarus autocannon",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 7,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"anti-fly": 2,
+									"twin-linked": true
+								}
+							}
+						}
+					}
+				],
+				"melee": [
+					{
+						"id": "thunderstrike-gauntlet",
+						"profiles": {
+							"strike": {
+								"name": "Thunderstrike gauntlet – strike",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 4,
+								"skill": 3,
+								"strength": 20,
+								"ap": -3,
+								"damage": 8,
+								"keywords": {}
+							},
+							"sweep": {
+								"name": "Thunderstrike gauntlet – sweep",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 8,
+								"skill": 3,
+								"strength": 10,
+								"ap": -2,
+								"damage": 3,
+								"keywords": {}
+							}
+						}
+					}
+				]
+			},
+			"@sn:base_size_source_note": "170 x 109mm (170 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"This model's meltagun can be replaced with 1 Questoris heavy stubber.",
+				"This model's reaper chainsword can be replaced with 1 thunderstrike gauntlet.",
+				"This model can be equipped with one of the following: 1 ironstorm missile pod, 1 stormspear rocket pod, or 1 twin Icarus autocannon."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008458",
+					"name": "Code Chivalric",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008460",
+					"name": "Super-heavy Walker",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Warden's Duty (Bondsman)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Thin Their Ranks",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"knight-gallant": {
+			"name": "Knight Gallant",
+			"source_book_id": "000000034",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000000858",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "681cdc20389686dd3e59920e494580ae9bf61a2c21ca74832a5a42db87dbbc4c",
+			"source_slice_catalog_sha256": "12dfb6e3088a494784deb553d8fca238dbc4bb33543af56aedbca9cbbaf2957c",
+			"source_file_sha256": {
+				"Factions.csv": "865884223034f24e8affa27b096b852cee49113f5c106b092c792bccfa2938ee",
+				"Source.csv": "b89de8be475984b79fd4ad58810bac7ad47651aefa5bb40c8ff1ae96402010d4",
+				"Datasheets.csv": "81e27202965aa68118b47193aa3279313135054e158203e6f3e953832867d590",
+				"Datasheets_abilities.csv": "c5db75c45e3710858dff83510af742d79bcb324a22e8128082476f1a2ea8a118",
+				"Datasheets_keywords.csv": "1294a397c32f79ad3b658e4c4223b56f7a55ea17680032a6ca7e246144b43d83",
+				"Datasheets_models.csv": "7e7b966d7ca6547e328d903a717fc07f7dfb30000d9cd207dcf66f5abe46284f",
+				"Datasheets_options.csv": "6d9676b3691423994ab7338aa6739d663802f96cd38a6a4c8f2806524a98d445",
+				"Datasheets_wargear.csv": "265e329873ffc680bff638c4d1133cfec5a627a138d59cd00ffc9ad46fca9b3d",
+				"Datasheets_unit_composition.csv": "61d40a5a76b9a8889347fc1284a757af16f55d9eff03e7550100aa53a35c3ada",
+				"Datasheets_models_cost.csv": "055a209267522133bf5b2d508aed2cba387eef88b97ed69b9e6bf22f65d50af8",
+				"Datasheets_stratagems.csv": "bdc77f3eaafe6a64ae07d83e79d22709203e8fcf2cd8996da79dbc34ae9c4d3d",
+				"Datasheets_enhancements.csv": "00fedc62c62e7ecfa7809e153c96a3ccfe5386a49376d887c6c05f363a773c52",
+				"Datasheets_detachment_abilities.csv": "faa46bd1a92d568dda8a9fe44dbcf385ca3e80ab82f685fd3394c79a95dbae90",
+				"Datasheets_leader.csv": "7a547c829682f010c1d3bdda8eed1789ac4d3079c62fd7ad9e6703235fe1b824"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/imperial-knights/Knight-Gallant",
+			"points_by_models": {
+				"@int:1": 355
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002a43",
+			"base_radius_inches": "@bin:03000100b2582c168bc50a40",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 11,
+				"save_target": 3,
+				"wounds": 26,
+				"leadership_target": 6,
+				"objective_control": 10,
+				"invulnerable_target": 5,
+				"damaged_w": 9,
+				"damaged_oc_penalty": 5
+			},
+			"keywords": [
+				"IMPERIAL KNIGHTS",
+				"CHARACTER",
+				"QUESTORIS",
+				"TOWERING",
+				"TITANIC",
+				"IMPERIUM",
+				"WALKER",
+				"VEHICLE",
+				"KNIGHT GALLANT"
+			],
+			"ranged": [
+				{
+					"id": "meltagun",
+					"profiles": {
+						"standard": {
+							"name": "Meltagun",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 9,
+							"ap": -4,
+							"damage": "D6",
+							"keywords": {
+								"melta": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "thunderstrike-gauntlet",
+					"profiles": {
+						"strike": {
+							"name": "Thunderstrike gauntlet – strike",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 20,
+							"ap": -3,
+							"damage": 8,
+							"keywords": {
+								"devastating-wounds": true
+							}
+						},
+						"sweep": {
+							"name": "Thunderstrike gauntlet – sweep",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 12,
+							"skill": 2,
+							"strength": 10,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {
+								"lethal-hits": true
+							}
+						}
+					}
+				},
+				{
+					"id": "reaper-chainsword",
+					"profiles": {
+						"strike": {
+							"name": "Reaper chainsword – strike",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 14,
+							"ap": -4,
+							"damage": 6,
+							"keywords": {
+								"devastating-wounds": true
+							}
+						},
+						"sweep": {
+							"name": "Reaper chainsword – sweep",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 18,
+							"skill": 2,
+							"strength": 9,
+							"ap": -3,
+							"damage": 2,
+							"keywords": {
+								"lethal-hits": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Code Chivalric",
+				"Super-heavy Walker",
+				"Gallant's Duty (Bondsman)",
+				"Martial Pride"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d6",
+				"super-heavy-walker",
+				"code-chivalric",
+				"damaged-9",
+				"gallants-duty",
+				"martial-pride"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Imperial Knights App v1.2",
+			"@sn:points": 355,
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 370
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": [
+					{
+						"id": "questoris-heavy-stubber",
+						"profiles": {
+							"standard": {
+								"name": "Questoris heavy stubber",
+								"range_inches": "@bin:0300000000001042",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 4,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"rapid-fire": 3
+								}
+							}
+						}
+					},
+					{
+						"id": "ironstorm-missile-pod",
+						"profiles": {
+							"standard": {
+								"name": "Ironstorm missile pod",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": "D6+1",
+								"skill": 3,
+								"strength": 5,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"blast": 1,
+									"indirect-fire": true
+								}
+							}
+						}
+					},
+					{
+						"id": "stormspear-rocket-pod",
+						"profiles": {
+							"standard": {
+								"name": "Stormspear rocket pod",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 8,
+								"ap": -2,
+								"damage": "D6",
+								"keywords": {}
+							}
+						}
+					},
+					{
+						"id": "twin-icarus-autocannon",
+						"profiles": {
+							"standard": {
+								"name": "Twin Icarus autocannon",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 7,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"anti-fly": 2,
+									"twin-linked": true
+								}
+							}
+						}
+					}
+				],
+				"melee": []
+			},
+			"@sn:base_size_source_note": "170 x 109mm (170 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"This model's meltagun can be replaced with 1 Questoris heavy stubber.",
+				"This model can be equipped with one of the following: 1 ironstorm missile pod, 1 stormspear rocket pod, or 1 twin Icarus autocannon."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008458",
+					"name": "Code Chivalric",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008460",
+					"name": "Super-heavy Walker",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Gallant's Duty (Bondsman)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Martial Pride",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"knight-crusader": {
+			"name": "Knight Crusader",
+			"source_book_id": "000000034",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000000859",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "681cdc20389686dd3e59920e494580ae9bf61a2c21ca74832a5a42db87dbbc4c",
+			"source_slice_catalog_sha256": "12dfb6e3088a494784deb553d8fca238dbc4bb33543af56aedbca9cbbaf2957c",
+			"source_file_sha256": {
+				"Factions.csv": "865884223034f24e8affa27b096b852cee49113f5c106b092c792bccfa2938ee",
+				"Source.csv": "b89de8be475984b79fd4ad58810bac7ad47651aefa5bb40c8ff1ae96402010d4",
+				"Datasheets.csv": "81e27202965aa68118b47193aa3279313135054e158203e6f3e953832867d590",
+				"Datasheets_abilities.csv": "c5db75c45e3710858dff83510af742d79bcb324a22e8128082476f1a2ea8a118",
+				"Datasheets_keywords.csv": "1294a397c32f79ad3b658e4c4223b56f7a55ea17680032a6ca7e246144b43d83",
+				"Datasheets_models.csv": "7e7b966d7ca6547e328d903a717fc07f7dfb30000d9cd207dcf66f5abe46284f",
+				"Datasheets_options.csv": "6d9676b3691423994ab7338aa6739d663802f96cd38a6a4c8f2806524a98d445",
+				"Datasheets_wargear.csv": "265e329873ffc680bff638c4d1133cfec5a627a138d59cd00ffc9ad46fca9b3d",
+				"Datasheets_unit_composition.csv": "61d40a5a76b9a8889347fc1284a757af16f55d9eff03e7550100aa53a35c3ada",
+				"Datasheets_models_cost.csv": "055a209267522133bf5b2d508aed2cba387eef88b97ed69b9e6bf22f65d50af8",
+				"Datasheets_stratagems.csv": "bdc77f3eaafe6a64ae07d83e79d22709203e8fcf2cd8996da79dbc34ae9c4d3d",
+				"Datasheets_enhancements.csv": "00fedc62c62e7ecfa7809e153c96a3ccfe5386a49376d887c6c05f363a773c52",
+				"Datasheets_detachment_abilities.csv": "faa46bd1a92d568dda8a9fe44dbcf385ca3e80ab82f685fd3394c79a95dbae90",
+				"Datasheets_leader.csv": "7a547c829682f010c1d3bdda8eed1789ac4d3079c62fd7ad9e6703235fe1b824"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/imperial-knights/Knight-Crusader",
+			"points_by_models": {
+				"@int:1": 395
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002a43",
+			"base_radius_inches": "@bin:03000100b2582c168bc50a40",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 11,
+				"save_target": 3,
+				"wounds": 26,
+				"leadership_target": 6,
+				"objective_control": 10,
+				"invulnerable_target": 5,
+				"damaged_w": 9,
+				"damaged_oc_penalty": 5
+			},
+			"keywords": [
+				"IMPERIAL KNIGHTS",
+				"TITANIC",
+				"KNIGHT CRUSADER",
+				"IMPERIUM",
+				"WALKER",
+				"VEHICLE",
+				"CHARACTER",
+				"QUESTORIS",
+				"TOWERING"
+			],
+			"ranged": [
+				{
+					"id": "avenger-gatling-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Avenger gatling cannon",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 18,
+							"skill": 3,
+							"strength": 6,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "heavy-flamer",
+					"profiles": {
+						"standard": {
+							"name": "Heavy flamer",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": "D6",
+							"skill": 0,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"ignores-cover": true,
+								"torrent": true
+							}
+						}
+					}
+				},
+				{
+					"id": "thermal-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Thermal cannon",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": "2D3",
+							"skill": 3,
+							"strength": 12,
+							"ap": -4,
+							"damage": "D6",
+							"keywords": {
+								"blast": 1,
+								"melta": 6
+							}
+						}
+					}
+				},
+				{
+					"id": "meltagun",
+					"profiles": {
+						"standard": {
+							"name": "Meltagun",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 9,
+							"ap": -4,
+							"damage": "D6",
+							"keywords": {
+								"melta": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "titanic-feet",
+					"profiles": {
+						"standard": {
+							"name": "Titanic feet",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 4,
+							"strength": 8,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Code Chivalric",
+				"Super-heavy Walker",
+				"Crusader's Duty (Bondsman)",
+				"Punishing Salvoes"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d6",
+				"super-heavy-walker",
+				"code-chivalric",
+				"damaged-9",
+				"crusaders-duty",
+				"punishing-salvoes"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Imperial Knights App v1.2",
+			"@sn:points": 395,
+			"@sn:second_plus_points_by_models": {
+				"@int:1": 415
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": [
+					{
+						"id": "rapid-fire-battle-cannon",
+						"profiles": {
+							"standard": {
+								"name": "Rapid-fire battle cannon",
+								"range_inches": "@bin:0300000000009042",
+								"attacks": "D6+3",
+								"skill": 3,
+								"strength": 10,
+								"ap": -1,
+								"damage": 3,
+								"keywords": {
+									"blast": 1,
+									"rapid-fire": "D6+3"
+								}
+							}
+						}
+					},
+					{
+						"id": "questoris-heavy-stubber",
+						"profiles": {
+							"standard": {
+								"name": "Questoris heavy stubber",
+								"range_inches": "@bin:0300000000001042",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 4,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"rapid-fire": 3
+								}
+							}
+						}
+					},
+					{
+						"id": "ironstorm-missile-pod",
+						"profiles": {
+							"standard": {
+								"name": "Ironstorm missile pod",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": "D6+1",
+								"skill": 3,
+								"strength": 5,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"blast": 1,
+									"indirect-fire": true
+								}
+							}
+						}
+					},
+					{
+						"id": "stormspear-rocket-pod",
+						"profiles": {
+							"standard": {
+								"name": "Stormspear rocket pod",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 8,
+								"ap": -2,
+								"damage": "D6",
+								"keywords": {}
+							}
+						}
+					},
+					{
+						"id": "twin-icarus-autocannon",
+						"profiles": {
+							"standard": {
+								"name": "Twin Icarus autocannon",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 7,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"anti-fly": 2,
+									"twin-linked": true
+								}
+							}
+						}
+					}
+				],
+				"melee": []
+			},
+			"@sn:base_size_source_note": "170 x 109mm (170 mm circular proxy)",
+			"@sn:wargear_costs": {
+				"rapid-fire-battle-cannon": 15
+			},
+			"@sn:source_option_descriptions": [
+				"This model's meltagun can be replaced with 1 Questoris heavy stubber.",
+				"This model's thermal cannon can be replaced with: 1 rapid-fire battle cannon and 1 Questoris heavy stubber (+15 pts for rapid-fire battle cannon).",
+				"This model can be equipped with one of the following: 1 ironstorm missile pod, 1 stormspear rocket pod, or 1 twin Icarus autocannon."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008458",
+					"name": "Code Chivalric",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008460",
+					"name": "Super-heavy Walker",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Crusader's Duty (Bondsman)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Punishing Salvoes",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"armiger-helverin": {
+			"name": "Armiger Helverin",
+			"source_book_id": "000000034",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000001481",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "681cdc20389686dd3e59920e494580ae9bf61a2c21ca74832a5a42db87dbbc4c",
+			"source_slice_catalog_sha256": "12dfb6e3088a494784deb553d8fca238dbc4bb33543af56aedbca9cbbaf2957c",
+			"source_file_sha256": {
+				"Factions.csv": "865884223034f24e8affa27b096b852cee49113f5c106b092c792bccfa2938ee",
+				"Source.csv": "b89de8be475984b79fd4ad58810bac7ad47651aefa5bb40c8ff1ae96402010d4",
+				"Datasheets.csv": "81e27202965aa68118b47193aa3279313135054e158203e6f3e953832867d590",
+				"Datasheets_abilities.csv": "c5db75c45e3710858dff83510af742d79bcb324a22e8128082476f1a2ea8a118",
+				"Datasheets_keywords.csv": "1294a397c32f79ad3b658e4c4223b56f7a55ea17680032a6ca7e246144b43d83",
+				"Datasheets_models.csv": "7e7b966d7ca6547e328d903a717fc07f7dfb30000d9cd207dcf66f5abe46284f",
+				"Datasheets_options.csv": "6d9676b3691423994ab7338aa6739d663802f96cd38a6a4c8f2806524a98d445",
+				"Datasheets_wargear.csv": "265e329873ffc680bff638c4d1133cfec5a627a138d59cd00ffc9ad46fca9b3d",
+				"Datasheets_unit_composition.csv": "61d40a5a76b9a8889347fc1284a757af16f55d9eff03e7550100aa53a35c3ada",
+				"Datasheets_models_cost.csv": "055a209267522133bf5b2d508aed2cba387eef88b97ed69b9e6bf22f65d50af8",
+				"Datasheets_stratagems.csv": "bdc77f3eaafe6a64ae07d83e79d22709203e8fcf2cd8996da79dbc34ae9c4d3d",
+				"Datasheets_enhancements.csv": "00fedc62c62e7ecfa7809e153c96a3ccfe5386a49376d887c6c05f363a773c52",
+				"Datasheets_detachment_abilities.csv": "faa46bd1a92d568dda8a9fe44dbcf385ca3e80ab82f685fd3394c79a95dbae90",
+				"Datasheets_leader.csv": "7a547c829682f010c1d3bdda8eed1789ac4d3079c62fd7ad9e6703235fe1b824"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/imperial-knights/Armiger-Helverin",
+			"points_by_models": {
+				"@int:1": 140
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000c842",
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7eff3f",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 9,
+				"save_target": 3,
+				"wounds": 14,
+				"leadership_target": 7,
+				"objective_control": 6,
+				"invulnerable_target": 5,
+				"damaged_w": 5,
+				"damaged_oc_penalty": 3
+			},
+			"keywords": [
+				"IMPERIAL KNIGHTS",
+				"HELVERIN",
+				"ARMIGER",
+				"IMPERIUM",
+				"VEHICLE",
+				"WALKER"
+			],
+			"ranged": [
+				{
+					"id": "armiger-autocannon",
+					"profiles": {
+						"standard": {
+							"name": "Armiger autocannon",
+							"range_inches": "@bin:0300000000004042",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 9,
+							"ap": -1,
+							"damage": 3,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "questoris-heavy-stubber",
+					"profiles": {
+						"standard": {
+							"name": "Questoris heavy stubber",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 4,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 3
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "armoured-feet",
+					"profiles": {
+						"standard": {
+							"name": "Armoured feet",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Code Chivalric",
+				"Suppression Protocols"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d3",
+				"code-chivalric",
+				"damaged-5",
+				"suppression-protocols"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Imperial Knights App v1.2",
+			"@sn:points": 140,
+			"@sn:additional_weapon_profiles": {
+				"ranged": [
+					{
+						"id": "meltagun",
+						"profiles": {
+							"standard": {
+								"name": "Meltagun",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": 1,
+								"skill": 3,
+								"strength": 9,
+								"ap": -4,
+								"damage": "D6",
+								"keywords": {
+									"melta": 2
+								}
+							}
+						}
+					}
+				],
+				"melee": []
+			},
+			"@sn:source_option_descriptions": [
+				"This model's Questoris heavy stubber can be replaced with 1 meltagun."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D3"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008458",
+					"name": "Code Chivalric",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Suppression Protocols",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"armiger-warglaive": {
+			"name": "Armiger Warglaive",
+			"source_book_id": "000000034",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000001482",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "681cdc20389686dd3e59920e494580ae9bf61a2c21ca74832a5a42db87dbbc4c",
+			"source_slice_catalog_sha256": "12dfb6e3088a494784deb553d8fca238dbc4bb33543af56aedbca9cbbaf2957c",
+			"source_file_sha256": {
+				"Factions.csv": "865884223034f24e8affa27b096b852cee49113f5c106b092c792bccfa2938ee",
+				"Source.csv": "b89de8be475984b79fd4ad58810bac7ad47651aefa5bb40c8ff1ae96402010d4",
+				"Datasheets.csv": "81e27202965aa68118b47193aa3279313135054e158203e6f3e953832867d590",
+				"Datasheets_abilities.csv": "c5db75c45e3710858dff83510af742d79bcb324a22e8128082476f1a2ea8a118",
+				"Datasheets_keywords.csv": "1294a397c32f79ad3b658e4c4223b56f7a55ea17680032a6ca7e246144b43d83",
+				"Datasheets_models.csv": "7e7b966d7ca6547e328d903a717fc07f7dfb30000d9cd207dcf66f5abe46284f",
+				"Datasheets_options.csv": "6d9676b3691423994ab7338aa6739d663802f96cd38a6a4c8f2806524a98d445",
+				"Datasheets_wargear.csv": "265e329873ffc680bff638c4d1133cfec5a627a138d59cd00ffc9ad46fca9b3d",
+				"Datasheets_unit_composition.csv": "61d40a5a76b9a8889347fc1284a757af16f55d9eff03e7550100aa53a35c3ada",
+				"Datasheets_models_cost.csv": "055a209267522133bf5b2d508aed2cba387eef88b97ed69b9e6bf22f65d50af8",
+				"Datasheets_stratagems.csv": "bdc77f3eaafe6a64ae07d83e79d22709203e8fcf2cd8996da79dbc34ae9c4d3d",
+				"Datasheets_enhancements.csv": "00fedc62c62e7ecfa7809e153c96a3ccfe5386a49376d887c6c05f363a773c52",
+				"Datasheets_detachment_abilities.csv": "faa46bd1a92d568dda8a9fe44dbcf385ca3e80ab82f685fd3394c79a95dbae90",
+				"Datasheets_leader.csv": "7a547c829682f010c1d3bdda8eed1789ac4d3079c62fd7ad9e6703235fe1b824"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/imperial-knights/Armiger-Warglaive",
+			"points_by_models": {
+				"@int:1": 140
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000c842",
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7eff3f",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 9,
+				"save_target": 3,
+				"wounds": 14,
+				"leadership_target": 7,
+				"objective_control": 6,
+				"invulnerable_target": 5,
+				"damaged_w": 5,
+				"damaged_oc_penalty": 3
+			},
+			"keywords": [
+				"IMPERIAL KNIGHTS",
+				"WARGLAIVE",
+				"ARMIGER",
+				"VEHICLE",
+				"WALKER",
+				"IMPERIUM"
+			],
+			"ranged": [
+				{
+					"id": "thermal-spear",
+					"profiles": {
+						"standard": {
+							"name": "Thermal spear",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 12,
+							"ap": -4,
+							"damage": "D6",
+							"keywords": {
+								"melta": 4
+							}
+						}
+					}
+				},
+				{
+					"id": "questoris-heavy-stubber",
+					"profiles": {
+						"standard": {
+							"name": "Questoris heavy stubber",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 4,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 3
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "reaper-chain-cleaver",
+					"profiles": {
+						"strike": {
+							"name": "Reaper chain-cleaver – strike",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 10,
+							"ap": -3,
+							"damage": 3,
+							"keywords": {}
+						},
+						"sweep": {
+							"name": "Reaper chain-cleaver – sweep",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 8,
+							"skill": 3,
+							"strength": 8,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Code Chivalric",
+				"Impetuous Glory"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d3",
+				"code-chivalric",
+				"damaged-5",
+				"impetuous-glory"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Imperial Knights App v1.2",
+			"@sn:points": 140,
+			"@sn:additional_weapon_profiles": {
+				"ranged": [
+					{
+						"id": "meltagun",
+						"profiles": {
+							"standard": {
+								"name": "Meltagun",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": 1,
+								"skill": 3,
+								"strength": 9,
+								"ap": -4,
+								"damage": "D6",
+								"keywords": {
+									"melta": 2
+								}
+							}
+						}
+					}
+				],
+				"melee": []
+			},
+			"@sn:source_option_descriptions": [
+				"This model's Questoris heavy stubber can be replaced with 1 meltagun."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D3"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008458",
+					"name": "Code Chivalric",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Impetuous Glory",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"knight-preceptor": {
+			"name": "Knight Preceptor",
+			"source_book_id": "000000034",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000001483",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "681cdc20389686dd3e59920e494580ae9bf61a2c21ca74832a5a42db87dbbc4c",
+			"source_slice_catalog_sha256": "12dfb6e3088a494784deb553d8fca238dbc4bb33543af56aedbca9cbbaf2957c",
+			"source_file_sha256": {
+				"Factions.csv": "865884223034f24e8affa27b096b852cee49113f5c106b092c792bccfa2938ee",
+				"Source.csv": "b89de8be475984b79fd4ad58810bac7ad47651aefa5bb40c8ff1ae96402010d4",
+				"Datasheets.csv": "81e27202965aa68118b47193aa3279313135054e158203e6f3e953832867d590",
+				"Datasheets_abilities.csv": "c5db75c45e3710858dff83510af742d79bcb324a22e8128082476f1a2ea8a118",
+				"Datasheets_keywords.csv": "1294a397c32f79ad3b658e4c4223b56f7a55ea17680032a6ca7e246144b43d83",
+				"Datasheets_models.csv": "7e7b966d7ca6547e328d903a717fc07f7dfb30000d9cd207dcf66f5abe46284f",
+				"Datasheets_options.csv": "6d9676b3691423994ab7338aa6739d663802f96cd38a6a4c8f2806524a98d445",
+				"Datasheets_wargear.csv": "265e329873ffc680bff638c4d1133cfec5a627a138d59cd00ffc9ad46fca9b3d",
+				"Datasheets_unit_composition.csv": "61d40a5a76b9a8889347fc1284a757af16f55d9eff03e7550100aa53a35c3ada",
+				"Datasheets_models_cost.csv": "055a209267522133bf5b2d508aed2cba387eef88b97ed69b9e6bf22f65d50af8",
+				"Datasheets_stratagems.csv": "bdc77f3eaafe6a64ae07d83e79d22709203e8fcf2cd8996da79dbc34ae9c4d3d",
+				"Datasheets_enhancements.csv": "00fedc62c62e7ecfa7809e153c96a3ccfe5386a49376d887c6c05f363a773c52",
+				"Datasheets_detachment_abilities.csv": "faa46bd1a92d568dda8a9fe44dbcf385ca3e80ab82f685fd3394c79a95dbae90",
+				"Datasheets_leader.csv": "7a547c829682f010c1d3bdda8eed1789ac4d3079c62fd7ad9e6703235fe1b824"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/imperial-knights/Knight-Preceptor",
+			"points_by_models": {
+				"@int:1": 365
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002a43",
+			"base_radius_inches": "@bin:03000100b2582c168bc50a40",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 11,
+				"save_target": 3,
+				"wounds": 26,
+				"leadership_target": 6,
+				"objective_control": 10,
+				"invulnerable_target": 5,
+				"damaged_w": 9,
+				"damaged_oc_penalty": 5
+			},
+			"keywords": [
+				"IMPERIAL KNIGHTS",
+				"KNIGHT PRECEPTOR",
+				"VEHICLE",
+				"IMPERIUM",
+				"QUESTORIS",
+				"TOWERING",
+				"CHARACTER",
+				"TITANIC",
+				"WALKER"
+			],
+			"ranged": [
+				{
+					"id": "las-impulsor",
+					"profiles": {
+						"high-intensity": {
+							"name": "Las-impulsor – high intensity",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": "D6",
+							"skill": 3,
+							"strength": 14,
+							"ap": -3,
+							"damage": 4,
+							"keywords": {
+								"blast": 1
+							}
+						},
+						"low-intensity": {
+							"name": "Las-impulsor – low intensity",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": "2D6",
+							"skill": 3,
+							"strength": 7,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"blast": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "questoris-multi-laser",
+					"profiles": {
+						"standard": {
+							"name": "Questoris multi-laser",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "reaper-chainsword",
+					"profiles": {
+						"strike": {
+							"name": "Reaper chainsword – strike",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 14,
+							"ap": -4,
+							"damage": 6,
+							"keywords": {}
+						},
+						"sweep": {
+							"name": "Reaper chainsword – sweep",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 12,
+							"skill": 3,
+							"strength": 9,
+							"ap": -3,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Code Chivalric",
+				"Super-heavy Walker",
+				"Mentor (Bondsman)",
+				"Exemplar of the Code"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d6",
+				"super-heavy-walker",
+				"code-chivalric",
+				"damaged-9",
+				"mentor",
+				"exemplar-of-the-code"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Imperial Knights App v1.2",
+			"@sn:points": 365,
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 380
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": [
+					{
+						"id": "meltagun",
+						"profiles": {
+							"standard": {
+								"name": "Meltagun",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": 1,
+								"skill": 3,
+								"strength": 9,
+								"ap": -4,
+								"damage": "D6",
+								"keywords": {
+									"melta": 2
+								}
+							}
+						}
+					},
+					{
+						"id": "questoris-heavy-stubber",
+						"profiles": {
+							"standard": {
+								"name": "Questoris heavy stubber",
+								"range_inches": "@bin:0300000000001042",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 4,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"rapid-fire": 3
+								}
+							}
+						}
+					},
+					{
+						"id": "ironstorm-missile-pod",
+						"profiles": {
+							"standard": {
+								"name": "Ironstorm missile pod",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": "D6+1",
+								"skill": 3,
+								"strength": 5,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"blast": 1,
+									"indirect-fire": true
+								}
+							}
+						}
+					},
+					{
+						"id": "stormspear-rocket-pod",
+						"profiles": {
+							"standard": {
+								"name": "Stormspear rocket pod",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 8,
+								"ap": -2,
+								"damage": "D6",
+								"keywords": {}
+							}
+						}
+					},
+					{
+						"id": "twin-icarus-autocannon",
+						"profiles": {
+							"standard": {
+								"name": "Twin Icarus autocannon",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 7,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"anti-fly": 2,
+									"twin-linked": true
+								}
+							}
+						}
+					}
+				],
+				"melee": [
+					{
+						"id": "thunderstrike-gauntlet",
+						"profiles": {
+							"strike": {
+								"name": "Thunderstrike gauntlet – strike",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 4,
+								"skill": 3,
+								"strength": 20,
+								"ap": -3,
+								"damage": 8,
+								"keywords": {}
+							},
+							"sweep": {
+								"name": "Thunderstrike gauntlet – sweep",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 8,
+								"skill": 3,
+								"strength": 10,
+								"ap": -2,
+								"damage": 3,
+								"keywords": {}
+							}
+						}
+					}
+				]
+			},
+			"@sn:base_size_source_note": "170 x 109mm (170 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"This model's Questoris multi-laser can be replaced with one of the following: 1 meltagun, or 1 Questoris heavy stubber.",
+				"This model's reaper chainsword can be replaced with 1 thunderstrike gauntlet.",
+				"This model can be equipped with one of the following: 1 ironstorm missile pod, 1 stormspear rocket pod, or 1 twin Icarus autocannon."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008458",
+					"name": "Code Chivalric",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008460",
+					"name": "Super-heavy Walker",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Mentor (Bondsman)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Exemplar of the Code",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"canis-rex": {
+			"name": "Canis Rex",
+			"source_book_id": "000000034",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000001484",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "681cdc20389686dd3e59920e494580ae9bf61a2c21ca74832a5a42db87dbbc4c",
+			"source_slice_catalog_sha256": "12dfb6e3088a494784deb553d8fca238dbc4bb33543af56aedbca9cbbaf2957c",
+			"source_file_sha256": {
+				"Factions.csv": "865884223034f24e8affa27b096b852cee49113f5c106b092c792bccfa2938ee",
+				"Source.csv": "b89de8be475984b79fd4ad58810bac7ad47651aefa5bb40c8ff1ae96402010d4",
+				"Datasheets.csv": "81e27202965aa68118b47193aa3279313135054e158203e6f3e953832867d590",
+				"Datasheets_abilities.csv": "c5db75c45e3710858dff83510af742d79bcb324a22e8128082476f1a2ea8a118",
+				"Datasheets_keywords.csv": "1294a397c32f79ad3b658e4c4223b56f7a55ea17680032a6ca7e246144b43d83",
+				"Datasheets_models.csv": "7e7b966d7ca6547e328d903a717fc07f7dfb30000d9cd207dcf66f5abe46284f",
+				"Datasheets_options.csv": "6d9676b3691423994ab7338aa6739d663802f96cd38a6a4c8f2806524a98d445",
+				"Datasheets_wargear.csv": "265e329873ffc680bff638c4d1133cfec5a627a138d59cd00ffc9ad46fca9b3d",
+				"Datasheets_unit_composition.csv": "61d40a5a76b9a8889347fc1284a757af16f55d9eff03e7550100aa53a35c3ada",
+				"Datasheets_models_cost.csv": "055a209267522133bf5b2d508aed2cba387eef88b97ed69b9e6bf22f65d50af8",
+				"Datasheets_stratagems.csv": "bdc77f3eaafe6a64ae07d83e79d22709203e8fcf2cd8996da79dbc34ae9c4d3d",
+				"Datasheets_enhancements.csv": "00fedc62c62e7ecfa7809e153c96a3ccfe5386a49376d887c6c05f363a773c52",
+				"Datasheets_detachment_abilities.csv": "faa46bd1a92d568dda8a9fe44dbcf385ca3e80ab82f685fd3394c79a95dbae90",
+				"Datasheets_leader.csv": "7a547c829682f010c1d3bdda8eed1789ac4d3079c62fd7ad9e6703235fe1b824"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/imperial-knights/Canis-Rex",
+			"points_by_models": {
+				"@int:1": 415
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002a43",
+			"base_radius_inches": "@bin:03000100b2582c168bc50a40",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 11,
+				"save_target": 3,
+				"wounds": 26,
+				"leadership_target": 6,
+				"objective_control": 10,
+				"invulnerable_target": 5,
+				"damaged_w": 9,
+				"damaged_oc_penalty": 5
+			},
+			"keywords": [
+				"IMPERIAL KNIGHTS",
+				"CHARACTER",
+				"EPIC HERO",
+				"IMPERIUM",
+				"TITANIC",
+				"VEHICLE",
+				"WALKER",
+				"TOWERING",
+				"QUESTORIS",
+				"CANIS REX"
+			],
+			"ranged": [
+				{
+					"id": "las-impulsor",
+					"profiles": {
+						"high-intensity": {
+							"name": "Las-impulsor – high intensity",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": "D6",
+							"skill": 2,
+							"strength": 14,
+							"ap": -3,
+							"damage": 4,
+							"keywords": {
+								"blast": 1,
+								"sustained-hits": 1
+							}
+						},
+						"low-intensity": {
+							"name": "Las-impulsor – low intensity",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": "2D6",
+							"skill": 2,
+							"strength": 7,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"blast": 1,
+								"sustained-hits": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "questoris-multi-laser",
+					"profiles": {
+						"standard": {
+							"name": "Questoris multi-laser",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 4,
+							"skill": 2,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"sustained-hits": 1
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "freedoms-hand",
+					"profiles": {
+						"strike": {
+							"name": "Freedom's Hand – strike",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 2,
+							"strength": 20,
+							"ap": -3,
+							"damage": 9,
+							"keywords": {
+								"sustained-hits": 1
+							}
+						},
+						"sweep": {
+							"name": "Freedom's Hand – sweep",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 10,
+							"skill": 2,
+							"strength": 10,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {
+								"sustained-hits": 1
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Code Chivalric",
+				"Super-heavy Walker",
+				"Legendary Freeblade",
+				"Chainbreaker"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d6",
+				"super-heavy-walker",
+				"code-chivalric",
+				"damaged-9",
+				"legendary-freeblade",
+				"chainbreaker"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Imperial Knights App v1.2",
+			"@sn:points": 415,
+			"@sn:base_size_source_note": "170 x 109mm (170 mm circular proxy)",
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008458",
+					"name": "Code Chivalric",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008460",
+					"name": "Super-heavy Walker",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Legendary Freeblade",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Chainbreaker",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:companion_definition_id": "40kdc:11e:imperial-knights:sir-hekhtur",
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"knight-castellan": {
+			"name": "Knight Castellan",
+			"source_book_id": "000000034",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000001485",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "681cdc20389686dd3e59920e494580ae9bf61a2c21ca74832a5a42db87dbbc4c",
+			"source_slice_catalog_sha256": "12dfb6e3088a494784deb553d8fca238dbc4bb33543af56aedbca9cbbaf2957c",
+			"source_file_sha256": {
+				"Factions.csv": "865884223034f24e8affa27b096b852cee49113f5c106b092c792bccfa2938ee",
+				"Source.csv": "b89de8be475984b79fd4ad58810bac7ad47651aefa5bb40c8ff1ae96402010d4",
+				"Datasheets.csv": "81e27202965aa68118b47193aa3279313135054e158203e6f3e953832867d590",
+				"Datasheets_abilities.csv": "c5db75c45e3710858dff83510af742d79bcb324a22e8128082476f1a2ea8a118",
+				"Datasheets_keywords.csv": "1294a397c32f79ad3b658e4c4223b56f7a55ea17680032a6ca7e246144b43d83",
+				"Datasheets_models.csv": "7e7b966d7ca6547e328d903a717fc07f7dfb30000d9cd207dcf66f5abe46284f",
+				"Datasheets_options.csv": "6d9676b3691423994ab7338aa6739d663802f96cd38a6a4c8f2806524a98d445",
+				"Datasheets_wargear.csv": "265e329873ffc680bff638c4d1133cfec5a627a138d59cd00ffc9ad46fca9b3d",
+				"Datasheets_unit_composition.csv": "61d40a5a76b9a8889347fc1284a757af16f55d9eff03e7550100aa53a35c3ada",
+				"Datasheets_models_cost.csv": "055a209267522133bf5b2d508aed2cba387eef88b97ed69b9e6bf22f65d50af8",
+				"Datasheets_stratagems.csv": "bdc77f3eaafe6a64ae07d83e79d22709203e8fcf2cd8996da79dbc34ae9c4d3d",
+				"Datasheets_enhancements.csv": "00fedc62c62e7ecfa7809e153c96a3ccfe5386a49376d887c6c05f363a773c52",
+				"Datasheets_detachment_abilities.csv": "faa46bd1a92d568dda8a9fe44dbcf385ca3e80ab82f685fd3394c79a95dbae90",
+				"Datasheets_leader.csv": "7a547c829682f010c1d3bdda8eed1789ac4d3079c62fd7ad9e6703235fe1b824"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/imperial-knights/Knight-Castellan",
+			"points_by_models": {
+				"@int:1": 425
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002a43",
+			"base_radius_inches": "@bin:03000100b2582c168bc50a40",
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 12,
+				"save_target": 3,
+				"wounds": 28,
+				"leadership_target": 6,
+				"objective_control": 10,
+				"invulnerable_target": 5,
+				"damaged_w": 10,
+				"damaged_oc_penalty": 5
+			},
+			"keywords": [
+				"IMPERIAL KNIGHTS",
+				"KNIGHT CASTELLAN",
+				"IMPERIUM",
+				"CHARACTER",
+				"DOMINUS",
+				"TOWERING",
+				"TITANIC",
+				"WALKER",
+				"VEHICLE"
+			],
+			"ranged": [
+				{
+					"id": "plasma-decimator",
+					"profiles": {
+						"standard": {
+							"name": "Plasma decimator – standard",
+							"range_inches": "@bin:0300000000004042",
+							"attacks": "D6+3",
+							"skill": 3,
+							"strength": 8,
+							"ap": -3,
+							"damage": 2,
+							"keywords": {
+								"blast": 1
+							}
+						},
+						"supercharge": {
+							"name": "Plasma decimator – supercharge",
+							"range_inches": "@bin:0300000000004042",
+							"attacks": "D6+3",
+							"skill": 3,
+							"strength": 9,
+							"ap": -4,
+							"damage": 3,
+							"keywords": {
+								"blast": 1,
+								"hazardous": true
+							}
+						}
+					}
+				},
+				{
+					"id": "volcano-lance",
+					"profiles": {
+						"standard": {
+							"name": "Volcano lance",
+							"range_inches": "@bin:0300000000009042",
+							"attacks": "D3",
+							"skill": 3,
+							"strength": 18,
+							"ap": -5,
+							"damage": "D6+8",
+							"keywords": {
+								"blast": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "shieldbreaker-missile-launcher",
+					"profiles": {
+						"standard": {
+							"name": "Shieldbreaker missile launcher",
+							"range_inches": "@bin:0300000000009042",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 12,
+							"ap": -6,
+							"damage": "D6+1",
+							"keywords": {
+								"anti-titanic": 4,
+								"devastating-wounds": true
+							}
+						}
+					}
+				},
+				{
+					"id": "twin-meltagun",
+					"profiles": {
+						"standard": {
+							"name": "Twin meltagun",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 9,
+							"ap": -4,
+							"damage": "D6",
+							"keywords": {
+								"melta": 2,
+								"twin-linked": true
+							}
+						}
+					}
+				},
+				{
+					"id": "twin-siegebreaker-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Twin siegebreaker cannon",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": "D6",
+							"skill": 3,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"blast": 1,
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "titanic-feet",
+					"profiles": {
+						"standard": {
+							"name": "Titanic feet",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 4,
+							"strength": 8,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Code Chivalric",
+				"Super-heavy Walker",
+				"Ion Aegis (Aura)",
+				"Titan Hunter"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d6-plus-two",
+				"super-heavy-walker",
+				"code-chivalric",
+				"damaged-10",
+				"ion-aegis",
+				"titan-hunter"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Imperial Knights App v1.2",
+			"@sn:points": 425,
+			"@sn:second_plus_points_by_models": {
+				"@int:1": 450
+			},
+			"@sn:base_size_source_note": "170 x 109mm (170 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"This model's 2 shieldbreaker missile launchers and twin siegebreaker cannon can be replaced with 1 shieldbreaker missile launcher and 2 twin siegebreaker cannons."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6+2"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008458",
+					"name": "Code Chivalric",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008460",
+					"name": "Super-heavy Walker",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Ion Aegis (Aura)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Titan Hunter",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"knight-valiant": {
+			"name": "Knight Valiant",
+			"source_book_id": "000000034",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000001486",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "681cdc20389686dd3e59920e494580ae9bf61a2c21ca74832a5a42db87dbbc4c",
+			"source_slice_catalog_sha256": "12dfb6e3088a494784deb553d8fca238dbc4bb33543af56aedbca9cbbaf2957c",
+			"source_file_sha256": {
+				"Factions.csv": "865884223034f24e8affa27b096b852cee49113f5c106b092c792bccfa2938ee",
+				"Source.csv": "b89de8be475984b79fd4ad58810bac7ad47651aefa5bb40c8ff1ae96402010d4",
+				"Datasheets.csv": "81e27202965aa68118b47193aa3279313135054e158203e6f3e953832867d590",
+				"Datasheets_abilities.csv": "c5db75c45e3710858dff83510af742d79bcb324a22e8128082476f1a2ea8a118",
+				"Datasheets_keywords.csv": "1294a397c32f79ad3b658e4c4223b56f7a55ea17680032a6ca7e246144b43d83",
+				"Datasheets_models.csv": "7e7b966d7ca6547e328d903a717fc07f7dfb30000d9cd207dcf66f5abe46284f",
+				"Datasheets_options.csv": "6d9676b3691423994ab7338aa6739d663802f96cd38a6a4c8f2806524a98d445",
+				"Datasheets_wargear.csv": "265e329873ffc680bff638c4d1133cfec5a627a138d59cd00ffc9ad46fca9b3d",
+				"Datasheets_unit_composition.csv": "61d40a5a76b9a8889347fc1284a757af16f55d9eff03e7550100aa53a35c3ada",
+				"Datasheets_models_cost.csv": "055a209267522133bf5b2d508aed2cba387eef88b97ed69b9e6bf22f65d50af8",
+				"Datasheets_stratagems.csv": "bdc77f3eaafe6a64ae07d83e79d22709203e8fcf2cd8996da79dbc34ae9c4d3d",
+				"Datasheets_enhancements.csv": "00fedc62c62e7ecfa7809e153c96a3ccfe5386a49376d887c6c05f363a773c52",
+				"Datasheets_detachment_abilities.csv": "faa46bd1a92d568dda8a9fe44dbcf385ca3e80ab82f685fd3394c79a95dbae90",
+				"Datasheets_leader.csv": "7a547c829682f010c1d3bdda8eed1789ac4d3079c62fd7ad9e6703235fe1b824"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/imperial-knights/Knight-Valiant",
+			"points_by_models": {
+				"@int:1": 390
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002a43",
+			"base_radius_inches": "@bin:03000100b2582c168bc50a40",
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 12,
+				"save_target": 3,
+				"wounds": 28,
+				"leadership_target": 6,
+				"objective_control": 10,
+				"invulnerable_target": 5,
+				"damaged_w": 10,
+				"damaged_oc_penalty": 5
+			},
+			"keywords": [
+				"IMPERIAL KNIGHTS",
+				"VEHICLE",
+				"WALKER",
+				"KNIGHT VALIANT",
+				"IMPERIUM",
+				"CHARACTER",
+				"DOMINUS",
+				"TOWERING",
+				"TITANIC"
+			],
+			"ranged": [
+				{
+					"id": "conflagration-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Conflagration cannon",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": "3D6",
+							"skill": 0,
+							"strength": 8,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"ignores-cover": true,
+								"torrent": true
+							}
+						}
+					}
+				},
+				{
+					"id": "thundercoil-harpoon",
+					"profiles": {
+						"standard": {
+							"name": "Thundercoil harpoon",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": "D3",
+							"skill": 3,
+							"strength": 24,
+							"ap": -6,
+							"damage": 10,
+							"keywords": {
+								"blast": 1,
+								"devastating-wounds": true
+							}
+						}
+					}
+				},
+				{
+					"id": "shieldbreaker-missile-launcher",
+					"profiles": {
+						"standard": {
+							"name": "Shieldbreaker missile launcher",
+							"range_inches": "@bin:0300000000009042",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 12,
+							"ap": -6,
+							"damage": "D6+1",
+							"keywords": {
+								"anti-titanic": 4,
+								"devastating-wounds": true
+							}
+						}
+					}
+				},
+				{
+					"id": "twin-meltagun",
+					"profiles": {
+						"standard": {
+							"name": "Twin meltagun",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 9,
+							"ap": -4,
+							"damage": "D6",
+							"keywords": {
+								"melta": 2,
+								"twin-linked": true
+							}
+						}
+					}
+				},
+				{
+					"id": "twin-siegebreaker-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Twin siegebreaker cannon",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": "D6",
+							"skill": 3,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"blast": 1,
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "titanic-feet",
+					"profiles": {
+						"standard": {
+							"name": "Titanic feet",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 4,
+							"strength": 8,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Code Chivalric",
+				"Super-heavy Walker",
+				"Ion Aegis (Aura)",
+				"Thundershock"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d6-plus-two",
+				"super-heavy-walker",
+				"code-chivalric",
+				"damaged-10",
+				"ion-aegis",
+				"thundershock"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Imperial Knights App v1.2",
+			"@sn:points": 390,
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 405
+			},
+			"@sn:base_size_source_note": "170 x 109mm (170 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"This model's 2 shieldbreaker missile launchers and twin siegebreaker cannon can be replaced with 1 shieldbreaker missile launcher and 2 twin siegebreaker cannons."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6+2"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008458",
+					"name": "Code Chivalric",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008460",
+					"name": "Super-heavy Walker",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Ion Aegis (Aura)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Thundershock",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"knight-defender": {
+			"name": "Knight Defender",
+			"source_book_id": "000000034",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004149",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "681cdc20389686dd3e59920e494580ae9bf61a2c21ca74832a5a42db87dbbc4c",
+			"source_slice_catalog_sha256": "12dfb6e3088a494784deb553d8fca238dbc4bb33543af56aedbca9cbbaf2957c",
+			"source_file_sha256": {
+				"Factions.csv": "865884223034f24e8affa27b096b852cee49113f5c106b092c792bccfa2938ee",
+				"Source.csv": "b89de8be475984b79fd4ad58810bac7ad47651aefa5bb40c8ff1ae96402010d4",
+				"Datasheets.csv": "81e27202965aa68118b47193aa3279313135054e158203e6f3e953832867d590",
+				"Datasheets_abilities.csv": "c5db75c45e3710858dff83510af742d79bcb324a22e8128082476f1a2ea8a118",
+				"Datasheets_keywords.csv": "1294a397c32f79ad3b658e4c4223b56f7a55ea17680032a6ca7e246144b43d83",
+				"Datasheets_models.csv": "7e7b966d7ca6547e328d903a717fc07f7dfb30000d9cd207dcf66f5abe46284f",
+				"Datasheets_options.csv": "6d9676b3691423994ab7338aa6739d663802f96cd38a6a4c8f2806524a98d445",
+				"Datasheets_wargear.csv": "265e329873ffc680bff638c4d1133cfec5a627a138d59cd00ffc9ad46fca9b3d",
+				"Datasheets_unit_composition.csv": "61d40a5a76b9a8889347fc1284a757af16f55d9eff03e7550100aa53a35c3ada",
+				"Datasheets_models_cost.csv": "055a209267522133bf5b2d508aed2cba387eef88b97ed69b9e6bf22f65d50af8",
+				"Datasheets_stratagems.csv": "bdc77f3eaafe6a64ae07d83e79d22709203e8fcf2cd8996da79dbc34ae9c4d3d",
+				"Datasheets_enhancements.csv": "00fedc62c62e7ecfa7809e153c96a3ccfe5386a49376d887c6c05f363a773c52",
+				"Datasheets_detachment_abilities.csv": "faa46bd1a92d568dda8a9fe44dbcf385ca3e80ab82f685fd3394c79a95dbae90",
+				"Datasheets_leader.csv": "7a547c829682f010c1d3bdda8eed1789ac4d3079c62fd7ad9e6703235fe1b824"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/imperial-knights/Knight-Defender",
+			"points_by_models": {
+				"@int:1": 385
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002a43",
+			"base_radius_inches": "@bin:03000100b2582c168bc50a40",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 11,
+				"save_target": 3,
+				"wounds": 26,
+				"leadership_target": 6,
+				"objective_control": 10,
+				"invulnerable_target": 4,
+				"damaged_w": 9,
+				"damaged_oc_penalty": 5
+			},
+			"keywords": [
+				"IMPERIAL KNIGHTS",
+				"KNIGHT DEFENDER",
+				"CHARACTER",
+				"TOWERING",
+				"TITANIC",
+				"WALKER",
+				"VEHICLE",
+				"IMPERIUM",
+				"QUESTORIS"
+			],
+			"ranged": [
+				{
+					"id": "conversion-beam-obliterator",
+					"profiles": {
+						"standard": {
+							"name": "Conversion beam obliterator",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 12,
+							"ap": -2,
+							"damage": 4,
+							"keywords": {
+								"sustained-hits": "D3"
+							}
+						}
+					}
+				},
+				{
+					"id": "plasma-executor",
+					"profiles": {
+						"standard": {
+							"name": "Plasma executor – standard",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": "D6+3",
+							"skill": 3,
+							"strength": 8,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"blast": 1
+							}
+						},
+						"supercharge": {
+							"name": "Plasma executor – supercharge",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": "D6+3",
+							"skill": 3,
+							"strength": 9,
+							"ap": -3,
+							"damage": 3,
+							"keywords": {
+								"blast": 1,
+								"hazardous": true
+							}
+						}
+					}
+				},
+				{
+					"id": "phosphor-blaster",
+					"profiles": {
+						"standard": {
+							"name": "Phosphor blaster",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"ignores-cover": true,
+								"rapid-fire": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "twin-incendine-combustor",
+					"profiles": {
+						"standard": {
+							"name": "Twin incendine combustor",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": "D6",
+							"skill": 0,
+							"strength": 6,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"ignores-cover": true,
+								"torrent": true,
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "titanic-feet",
+					"profiles": {
+						"standard": {
+							"name": "Titanic feet",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 4,
+							"strength": 8,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Code Chivalric",
+				"Super-heavy Walker",
+				"Defender's Duty (Bondsman)",
+				"Selfless Protector",
+				"Conversion"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d6",
+				"super-heavy-walker",
+				"code-chivalric",
+				"damaged-9",
+				"defenders-duty",
+				"selfless-protector",
+				"conversion"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Imperial Knights App v1.2",
+			"@sn:points": 385,
+			"@sn:second_plus_points_by_models": {
+				"@int:1": 405
+			},
+			"@sn:base_size_source_note": "170 x 109mm (170 mm circular proxy)",
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008458",
+					"name": "Code Chivalric",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008460",
+					"name": "Super-heavy Walker",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Defender's Duty (Bondsman)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Selfless Protector",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Conversion",
+					"model_role": "",
+					"type": "Wargear profile",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		}
+	}
+}

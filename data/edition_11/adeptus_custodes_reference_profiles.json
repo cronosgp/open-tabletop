@@ -1,0 +1,5349 @@
+{
+	"reference_id": "000000024",
+	"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+	"source_snapshot_id": "20261031T053336Z",
+	"profiles": {
+		"trajann-valoris": {
+			"name": "Trajann Valoris",
+			"source_book_id": "000000024",
+			"source_book_version": "",
+			"source_datasheet_id": "000001446",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "de602ea3e5d8ffb30a16bbd2181cd91508d37587695312ed5538d5d55b2a432a",
+			"source_slice_catalog_sha256": "e1f7c6df96574a85c6a80a5a2d7f999b090c006846d3ef3b7de629e3a1257efa",
+			"source_file_sha256": {
+				"Factions": "b789fcfcc281630c6fd93ad43d20b696836ab8a7af984230ddf753b33b1ee6c3",
+				"Source": "b22e44630f41e61d3e5032c4a960e297e1310c0605b08837c7ff8007a4d9ea40",
+				"Datasheets": "fbfbc17253eaebbd5d5c98046f3d97aa498465205b3e4be86474f63ee8a4c760",
+				"Datasheets_abilities": "3bf5102cbe6b7fc8772e246429ed5df8f1fdf781934740b89bc1785a079f52dd",
+				"Datasheets_keywords": "fa6320427d67cc771e10201deba7d8edeea4ba705d8b9fbd4e44281be78517d6",
+				"Datasheets_models": "b989a940ce9cf09f4dc6732095667568826b2cdeb14c133788735c4e36ec3bc0",
+				"Datasheets_options": "a9ca9ec922dbc3657aec14ba40216f312a13f7dc2536ae0901806fd9490365b9",
+				"Datasheets_wargear": "15e6e96500cba33bc7d08578446454493c45887a37d2e131823a28781fa45243",
+				"Datasheets_unit_composition": "d95b815adbabb3ab459a75584c83fcfbf285da728ba8b6a7865b4837827ba4e1",
+				"Datasheets_models_cost": "266b77c34e5d9209e948e6cf59c8151921056bdd40ec20947dbce0967fbeb1e6",
+				"Datasheets_stratagems": "bac0d42c7fc396627bc723669c89c6f504a8d9710a9fe7e03d83b27a074e83fb",
+				"Datasheets_enhancements": "db55da79ec11439fef026c9e7df4afc8602f540910fc3bbb4429220cf6300c67",
+				"Datasheets_detachment_abilities": "053c39a50f7de28c051ddf23c42c1505caa9edc832a70995883ca4308fce37a5",
+				"Datasheets_leader": "e8606d9450120bd8f07ed72a9a12e2f468738a32ea94c0afd32bce7a79126925",
+				"Stratagems": "82519401ca2234da75438b92fef026ecc08cf1b2041133c7fdb361dfe10fa978",
+				"Abilities": "af348c760c5d2a4d61c5efd45f06c85a3641af354bd1a7f9599b63c119be28fb",
+				"Enhancements": "aa64064cfd6c7ac698089334a45d03b7573c59b1b9bcd652532e36f51d6c424d",
+				"Enhancements_wargear": "4c31e1e3775e235c75364ff81d93f9e220c2fc5af056c50180ce53bf896e19b1",
+				"Detachment_abilities": "aa82aaa5a6a5e0f05c933c9f236835fe2ed61f508964a4f5facd578cb9c099bc",
+				"Detachments": "8cf9c75fb6ebd0aab3474b87c29c259075ceb567132bc16c2bc44dddbe2fee5e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Trajann-Valoris",
+			"points_by_models": {
+				"@int:1": 265
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 7,
+				"save_target": 2,
+				"wounds": 10,
+				"leadership_target": 5,
+				"objective_control": 2,
+				"invulnerable_target": 4,
+				"feel_no_pain": [
+					{
+						"target": 5,
+						"against": "any"
+					}
+				]
+			},
+			"keywords": [
+				"ADEPTUS CUSTODES",
+				"EPIC HERO",
+				"IMPERIUM",
+				"CHARACTER",
+				"INFANTRY"
+			],
+			"ranged": [
+				{
+					"id": "eagles-scream",
+					"profiles": {
+						"standard": {
+							"name": "Eagle’s Scream",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 2,
+							"strength": 6,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"assault": true,
+								"rapid-fire": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "watchers-axe",
+					"profiles": {
+						"standard": {
+							"name": "Watcher’s Axe",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 12,
+							"ap": -3,
+							"damage": 4,
+							"keywords": {
+								"cleave": 1
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Feel No Pain 5+",
+				"Leader",
+				"Aegis of the Emperor",
+				"Aquila Commander",
+				"Martial Ka’tah",
+				"Captain-General (Aura)",
+				"Moment Shackle (Once per battle, per army)",
+				"SUPREME COMMANDER"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"feel-no-pain-5",
+				"leader",
+				"aegis-of-the-emperor",
+				"aquila-commander",
+				"martial-katah",
+				"captain-general",
+				"moment-shackle",
+				"supreme-commander"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Adeptus Custodes App",
+			"@sn:points": 265,
+			"@sn:max_supported_copies": 1,
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008338",
+					"name": "Feel No Pain",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "5+"
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "000011234",
+					"name": "Aegis of the Emperor",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "000011233",
+					"name": "Aquila Commander",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "000008391",
+					"name": "Martial Ka’tah",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 7,
+					"ability_id": "",
+					"name": "Captain-General (Aura)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 8,
+					"ability_id": "",
+					"name": "Moment Shackle (Once per battle, per army)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 9,
+					"ability_id": "",
+					"name": "SUPREME COMMANDER",
+					"model_role": "",
+					"type": "Fortification (левая колонка)",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"shield-captain": {
+			"name": "Shield-Captain",
+			"source_book_id": "000000024",
+			"source_book_version": "",
+			"source_datasheet_id": "000001447",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "de602ea3e5d8ffb30a16bbd2181cd91508d37587695312ed5538d5d55b2a432a",
+			"source_slice_catalog_sha256": "e1f7c6df96574a85c6a80a5a2d7f999b090c006846d3ef3b7de629e3a1257efa",
+			"source_file_sha256": {
+				"Factions": "b789fcfcc281630c6fd93ad43d20b696836ab8a7af984230ddf753b33b1ee6c3",
+				"Source": "b22e44630f41e61d3e5032c4a960e297e1310c0605b08837c7ff8007a4d9ea40",
+				"Datasheets": "fbfbc17253eaebbd5d5c98046f3d97aa498465205b3e4be86474f63ee8a4c760",
+				"Datasheets_abilities": "3bf5102cbe6b7fc8772e246429ed5df8f1fdf781934740b89bc1785a079f52dd",
+				"Datasheets_keywords": "fa6320427d67cc771e10201deba7d8edeea4ba705d8b9fbd4e44281be78517d6",
+				"Datasheets_models": "b989a940ce9cf09f4dc6732095667568826b2cdeb14c133788735c4e36ec3bc0",
+				"Datasheets_options": "a9ca9ec922dbc3657aec14ba40216f312a13f7dc2536ae0901806fd9490365b9",
+				"Datasheets_wargear": "15e6e96500cba33bc7d08578446454493c45887a37d2e131823a28781fa45243",
+				"Datasheets_unit_composition": "d95b815adbabb3ab459a75584c83fcfbf285da728ba8b6a7865b4837827ba4e1",
+				"Datasheets_models_cost": "266b77c34e5d9209e948e6cf59c8151921056bdd40ec20947dbce0967fbeb1e6",
+				"Datasheets_stratagems": "bac0d42c7fc396627bc723669c89c6f504a8d9710a9fe7e03d83b27a074e83fb",
+				"Datasheets_enhancements": "db55da79ec11439fef026c9e7df4afc8602f540910fc3bbb4429220cf6300c67",
+				"Datasheets_detachment_abilities": "053c39a50f7de28c051ddf23c42c1505caa9edc832a70995883ca4308fce37a5",
+				"Datasheets_leader": "e8606d9450120bd8f07ed72a9a12e2f468738a32ea94c0afd32bce7a79126925",
+				"Stratagems": "82519401ca2234da75438b92fef026ecc08cf1b2041133c7fdb361dfe10fa978",
+				"Abilities": "af348c760c5d2a4d61c5efd45f06c85a3641af354bd1a7f9599b63c119be28fb",
+				"Enhancements": "aa64064cfd6c7ac698089334a45d03b7573c59b1b9bcd652532e36f51d6c424d",
+				"Enhancements_wargear": "4c31e1e3775e235c75364ff81d93f9e220c2fc5af056c50180ce53bf896e19b1",
+				"Detachment_abilities": "aa82aaa5a6a5e0f05c933c9f236835fe2ed61f508964a4f5facd578cb9c099bc",
+				"Detachments": "8cf9c75fb6ebd0aab3474b87c29c259075ceb567132bc16c2bc44dddbe2fee5e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Shield-Captain",
+			"points_by_models": {
+				"@int:1": 180
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 7,
+				"save_target": 2,
+				"wounds": 8,
+				"leadership_target": 5,
+				"objective_control": 2,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"ADEPTUS CUSTODES",
+				"INFANTRY",
+				"CHARACTER",
+				"IMPERIUM",
+				"SHIELD-CAPTAIN"
+			],
+			"ranged": [
+				{
+					"id": "pyrithite-spear",
+					"profiles": {
+						"standard": {
+							"name": "Pyrithite Spear",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 2,
+							"strength": 10,
+							"ap": -3,
+							"damage": "D3+2",
+							"keywords": {
+								"assault": true,
+								"melta": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "pyrithite-spear",
+					"profiles": {
+						"standard": {
+							"name": "Pyrithite Spear",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 8,
+							"skill": 2,
+							"strength": 8,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"cleave": 1
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Leader",
+				"Aquila Commander",
+				"Aegis of the Emperor",
+				"Martial Ka’tah",
+				"Master of Ka’tahs (Once per battle round, per unit)",
+				"Vengeful Surge (Once per battle, per unit)",
+				"Praesidium Shield"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"leader",
+				"aquila-commander",
+				"aegis-of-the-emperor",
+				"martial-katah",
+				"master-of-katahs",
+				"vengeful-surge",
+				"praesidium-shield"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Adeptus Custodes App",
+			"@sn:points": 180,
+			"@sn:second_plus_points_by_models": {
+				"@int:1": 200
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"castellan-axe": {
+						"id": "castellan-axe",
+						"profiles": {
+							"standard": {
+								"name": "Castellan Axe",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 2,
+								"skill": 2,
+								"strength": 5,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"assault": true,
+									"rapid-fire": 2
+								}
+							}
+						}
+					},
+					"guardian-spear": {
+						"id": "guardian-spear",
+						"profiles": {
+							"standard": {
+								"name": "Guardian Spear",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 2,
+								"skill": 2,
+								"strength": 5,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"assault": true,
+									"rapid-fire": 2
+								}
+							}
+						}
+					}
+				},
+				"melee": {
+					"castellan-axe": {
+						"id": "castellan-axe",
+						"profiles": {
+							"standard": {
+								"name": "Castellan Axe",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 5,
+								"skill": 2,
+								"strength": 10,
+								"ap": -2,
+								"damage": 4,
+								"keywords": {}
+							}
+						}
+					},
+					"eternity-pattern-paragon-blade": {
+						"id": "eternity-pattern-paragon-blade",
+						"profiles": {
+							"standard": {
+								"name": "Eternity-pattern Paragon Blade",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 6,
+								"skill": 2,
+								"strength": 10,
+								"ap": -3,
+								"damage": 3,
+								"keywords": {
+									"precision": true
+								}
+							}
+						}
+					},
+					"guardian-spear": {
+						"id": "guardian-spear",
+						"profiles": {
+							"standard": {
+								"name": "Guardian Spear",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 8,
+								"skill": 2,
+								"strength": 8,
+								"ap": -2,
+								"damage": 2,
+								"keywords": {
+									"cleave": 1
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:wargear_costs": {
+				"praesidium-shield": 25
+			},
+			"@sn:source_option_descriptions": [
+				"This model’s Pyrithite Spear can be replaced with 1 Eternity-pattern Paragon Blade.",
+				"This model’s Pyrithite Spear and Praesidium Shield can be replaced with one of the following: - Castellan Axe - Guardian Spear"
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000011233",
+					"name": "Aquila Commander",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "000011234",
+					"name": "Aegis of the Emperor",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "000008391",
+					"name": "Martial Ka’tah",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Master of Ka’tahs (Once per battle round, per unit)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 7,
+					"ability_id": "",
+					"name": "Vengeful Surge (Once per battle, per unit)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 8,
+					"ability_id": "",
+					"name": "Praesidium Shield",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"shield-captain-in-allarus-terminator-armour": {
+			"name": "Shield-Captain in Allarus Terminator Armour",
+			"source_book_id": "000000024",
+			"source_book_version": "",
+			"source_datasheet_id": "000001448",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "de602ea3e5d8ffb30a16bbd2181cd91508d37587695312ed5538d5d55b2a432a",
+			"source_slice_catalog_sha256": "e1f7c6df96574a85c6a80a5a2d7f999b090c006846d3ef3b7de629e3a1257efa",
+			"source_file_sha256": {
+				"Factions": "b789fcfcc281630c6fd93ad43d20b696836ab8a7af984230ddf753b33b1ee6c3",
+				"Source": "b22e44630f41e61d3e5032c4a960e297e1310c0605b08837c7ff8007a4d9ea40",
+				"Datasheets": "fbfbc17253eaebbd5d5c98046f3d97aa498465205b3e4be86474f63ee8a4c760",
+				"Datasheets_abilities": "3bf5102cbe6b7fc8772e246429ed5df8f1fdf781934740b89bc1785a079f52dd",
+				"Datasheets_keywords": "fa6320427d67cc771e10201deba7d8edeea4ba705d8b9fbd4e44281be78517d6",
+				"Datasheets_models": "b989a940ce9cf09f4dc6732095667568826b2cdeb14c133788735c4e36ec3bc0",
+				"Datasheets_options": "a9ca9ec922dbc3657aec14ba40216f312a13f7dc2536ae0901806fd9490365b9",
+				"Datasheets_wargear": "15e6e96500cba33bc7d08578446454493c45887a37d2e131823a28781fa45243",
+				"Datasheets_unit_composition": "d95b815adbabb3ab459a75584c83fcfbf285da728ba8b6a7865b4837827ba4e1",
+				"Datasheets_models_cost": "266b77c34e5d9209e948e6cf59c8151921056bdd40ec20947dbce0967fbeb1e6",
+				"Datasheets_stratagems": "bac0d42c7fc396627bc723669c89c6f504a8d9710a9fe7e03d83b27a074e83fb",
+				"Datasheets_enhancements": "db55da79ec11439fef026c9e7df4afc8602f540910fc3bbb4429220cf6300c67",
+				"Datasheets_detachment_abilities": "053c39a50f7de28c051ddf23c42c1505caa9edc832a70995883ca4308fce37a5",
+				"Datasheets_leader": "e8606d9450120bd8f07ed72a9a12e2f468738a32ea94c0afd32bce7a79126925",
+				"Stratagems": "82519401ca2234da75438b92fef026ecc08cf1b2041133c7fdb361dfe10fa978",
+				"Abilities": "af348c760c5d2a4d61c5efd45f06c85a3641af354bd1a7f9599b63c119be28fb",
+				"Enhancements": "aa64064cfd6c7ac698089334a45d03b7573c59b1b9bcd652532e36f51d6c424d",
+				"Enhancements_wargear": "4c31e1e3775e235c75364ff81d93f9e220c2fc5af056c50180ce53bf896e19b1",
+				"Detachment_abilities": "aa82aaa5a6a5e0f05c933c9f236835fe2ed61f508964a4f5facd578cb9c099bc",
+				"Detachments": "8cf9c75fb6ebd0aab3474b87c29c259075ceb567132bc16c2bc44dddbe2fee5e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Shield-Captain-in-Allarus-Terminator-Armour",
+			"points_by_models": {
+				"@int:1": 185
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 7,
+				"toughness": 8,
+				"save_target": 2,
+				"wounds": 9,
+				"leadership_target": 5,
+				"objective_control": 2,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"ADEPTUS CUSTODES",
+				"IMPERIUM",
+				"CHARACTER",
+				"TERMINATOR",
+				"SHIELD-CAPTAIN",
+				"INFANTRY"
+			],
+			"ranged": [
+				{
+					"id": "balistus-grenade-launcher",
+					"profiles": {
+						"standard": {
+							"name": "Balistus Grenade Launcher",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 3,
+							"skill": 2,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"assault": true,
+								"blast": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "guardian-spear",
+					"profiles": {
+						"standard": {
+							"name": "Guardian Spear",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 2,
+							"strength": 5,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"assault": true,
+								"rapid-fire": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "guardian-spear",
+					"profiles": {
+						"standard": {
+							"name": "Guardian Spear",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 8,
+							"skill": 2,
+							"strength": 8,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"cleave": 1
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Leader",
+				"Aegis of the Emperor",
+				"Aquila Commander",
+				"Martial Ka’tah",
+				"Master of Ka’tahs (Once per battle round, per unit)",
+				"Archeotech Teleport-shunter (Once per battle, per unit)"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"leader",
+				"aegis-of-the-emperor",
+				"aquila-commander",
+				"martial-katah",
+				"master-of-katahs",
+				"archeotech-teleport-shunter"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Adeptus Custodes App",
+			"@sn:points": 185,
+			"@sn:second_plus_points_by_models": {
+				"@int:1": 205
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"castellan-axe": {
+						"id": "castellan-axe",
+						"profiles": {
+							"standard": {
+								"name": "Castellan Axe",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 2,
+								"skill": 2,
+								"strength": 5,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"assault": true,
+									"rapid-fire": 2
+								}
+							}
+						}
+					}
+				},
+				"melee": {
+					"castellan-axe": {
+						"id": "castellan-axe",
+						"profiles": {
+							"standard": {
+								"name": "Castellan Axe",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 5,
+								"skill": 2,
+								"strength": 10,
+								"ap": -2,
+								"damage": 4,
+								"keywords": {}
+							}
+						}
+					}
+				}
+			},
+			"@sn:source_option_descriptions": [
+				"This model’s Guardian Spear can be replaced with 1 Castellan Axe."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000011234",
+					"name": "Aegis of the Emperor",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "000011233",
+					"name": "Aquila Commander",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "000008391",
+					"name": "Martial Ka’tah",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Master of Ka’tahs (Once per battle round, per unit)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 7,
+					"ability_id": "",
+					"name": "Archeotech Teleport-shunter (Once per battle, per unit)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"shield-captain-on-dawneagle-jetbike": {
+			"name": "Shield-Captain on Dawneagle Jetbike",
+			"source_book_id": "000000024",
+			"source_book_version": "",
+			"source_datasheet_id": "000001449",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "de602ea3e5d8ffb30a16bbd2181cd91508d37587695312ed5538d5d55b2a432a",
+			"source_slice_catalog_sha256": "e1f7c6df96574a85c6a80a5a2d7f999b090c006846d3ef3b7de629e3a1257efa",
+			"source_file_sha256": {
+				"Factions": "b789fcfcc281630c6fd93ad43d20b696836ab8a7af984230ddf753b33b1ee6c3",
+				"Source": "b22e44630f41e61d3e5032c4a960e297e1310c0605b08837c7ff8007a4d9ea40",
+				"Datasheets": "fbfbc17253eaebbd5d5c98046f3d97aa498465205b3e4be86474f63ee8a4c760",
+				"Datasheets_abilities": "3bf5102cbe6b7fc8772e246429ed5df8f1fdf781934740b89bc1785a079f52dd",
+				"Datasheets_keywords": "fa6320427d67cc771e10201deba7d8edeea4ba705d8b9fbd4e44281be78517d6",
+				"Datasheets_models": "b989a940ce9cf09f4dc6732095667568826b2cdeb14c133788735c4e36ec3bc0",
+				"Datasheets_options": "a9ca9ec922dbc3657aec14ba40216f312a13f7dc2536ae0901806fd9490365b9",
+				"Datasheets_wargear": "15e6e96500cba33bc7d08578446454493c45887a37d2e131823a28781fa45243",
+				"Datasheets_unit_composition": "d95b815adbabb3ab459a75584c83fcfbf285da728ba8b6a7865b4837827ba4e1",
+				"Datasheets_models_cost": "266b77c34e5d9209e948e6cf59c8151921056bdd40ec20947dbce0967fbeb1e6",
+				"Datasheets_stratagems": "bac0d42c7fc396627bc723669c89c6f504a8d9710a9fe7e03d83b27a074e83fb",
+				"Datasheets_enhancements": "db55da79ec11439fef026c9e7df4afc8602f540910fc3bbb4429220cf6300c67",
+				"Datasheets_detachment_abilities": "053c39a50f7de28c051ddf23c42c1505caa9edc832a70995883ca4308fce37a5",
+				"Datasheets_leader": "e8606d9450120bd8f07ed72a9a12e2f468738a32ea94c0afd32bce7a79126925",
+				"Stratagems": "82519401ca2234da75438b92fef026ecc08cf1b2041133c7fdb361dfe10fa978",
+				"Abilities": "af348c760c5d2a4d61c5efd45f06c85a3641af354bd1a7f9599b63c119be28fb",
+				"Enhancements": "aa64064cfd6c7ac698089334a45d03b7573c59b1b9bcd652532e36f51d6c424d",
+				"Enhancements_wargear": "4c31e1e3775e235c75364ff81d93f9e220c2fc5af056c50180ce53bf896e19b1",
+				"Detachment_abilities": "aa82aaa5a6a5e0f05c933c9f236835fe2ed61f508964a4f5facd578cb9c099bc",
+				"Detachments": "8cf9c75fb6ebd0aab3474b87c29c259075ceb567132bc16c2bc44dddbe2fee5e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Shield-Captain-on-Dawneagle-Jetbike",
+			"points_by_models": {
+				"@int:1": 205
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000009642",
+			"base_radius_inches": "@bin:03000100e8f3f97c3e9ff73f",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 8,
+				"save_target": 2,
+				"wounds": 10,
+				"leadership_target": 5,
+				"objective_control": 2,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"ADEPTUS CUSTODES",
+				"SHIELD-CAPTAIN",
+				"CHARACTER",
+				"FLY",
+				"IMPERIUM",
+				"MOUNTED"
+			],
+			"ranged": [
+				{
+					"id": "salvo-launcher",
+					"profiles": {
+						"standard": {
+							"name": "Salvo Launcher",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 2,
+							"strength": 10,
+							"ap": -2,
+							"damage": "D3+2",
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "interceptor-lance",
+					"profiles": {
+						"standard": {
+							"name": "Interceptor Lance",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 8,
+							"skill": 2,
+							"strength": 8,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"lance": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Leader",
+				"Aegis of the Emperor",
+				"Aquila Commander",
+				"Martial Ka’tah",
+				"Master of Ka’tahs (Once per battle round, per unit)",
+				"Sweeping Advance (Once per battle, per unit)"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"leader",
+				"aegis-of-the-emperor",
+				"aquila-commander",
+				"martial-katah",
+				"master-of-katahs",
+				"sweeping-advance"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Adeptus Custodes App",
+			"@sn:points": 205,
+			"@sn:second_plus_points_by_models": {
+				"@int:1": 225
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"hurricane-bolter": {
+						"id": "hurricane-bolter",
+						"profiles": {
+							"standard": {
+								"name": "Hurricane Bolter",
+								"range_inches": "@bin:0300000000009041",
+								"attacks": 3,
+								"skill": 2,
+								"strength": 5,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"rapid-fire": 3,
+									"twin-linked": true
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:base_size_source_note": "75 x 42mm (75 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"This model’s Salvo Launcher can be replaced with 1 Hurricane Bolter."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000011234",
+					"name": "Aegis of the Emperor",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "000011233",
+					"name": "Aquila Commander",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "000008391",
+					"name": "Martial Ka’tah",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Master of Ka’tahs (Once per battle round, per unit)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 7,
+					"ability_id": "",
+					"name": "Sweeping Advance (Once per battle, per unit)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"custodian-wardens": {
+			"name": "Custodian Wardens",
+			"source_book_id": "000000024",
+			"source_book_version": "",
+			"source_datasheet_id": "000001450",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "de602ea3e5d8ffb30a16bbd2181cd91508d37587695312ed5538d5d55b2a432a",
+			"source_slice_catalog_sha256": "e1f7c6df96574a85c6a80a5a2d7f999b090c006846d3ef3b7de629e3a1257efa",
+			"source_file_sha256": {
+				"Factions": "b789fcfcc281630c6fd93ad43d20b696836ab8a7af984230ddf753b33b1ee6c3",
+				"Source": "b22e44630f41e61d3e5032c4a960e297e1310c0605b08837c7ff8007a4d9ea40",
+				"Datasheets": "fbfbc17253eaebbd5d5c98046f3d97aa498465205b3e4be86474f63ee8a4c760",
+				"Datasheets_abilities": "3bf5102cbe6b7fc8772e246429ed5df8f1fdf781934740b89bc1785a079f52dd",
+				"Datasheets_keywords": "fa6320427d67cc771e10201deba7d8edeea4ba705d8b9fbd4e44281be78517d6",
+				"Datasheets_models": "b989a940ce9cf09f4dc6732095667568826b2cdeb14c133788735c4e36ec3bc0",
+				"Datasheets_options": "a9ca9ec922dbc3657aec14ba40216f312a13f7dc2536ae0901806fd9490365b9",
+				"Datasheets_wargear": "15e6e96500cba33bc7d08578446454493c45887a37d2e131823a28781fa45243",
+				"Datasheets_unit_composition": "d95b815adbabb3ab459a75584c83fcfbf285da728ba8b6a7865b4837827ba4e1",
+				"Datasheets_models_cost": "266b77c34e5d9209e948e6cf59c8151921056bdd40ec20947dbce0967fbeb1e6",
+				"Datasheets_stratagems": "bac0d42c7fc396627bc723669c89c6f504a8d9710a9fe7e03d83b27a074e83fb",
+				"Datasheets_enhancements": "db55da79ec11439fef026c9e7df4afc8602f540910fc3bbb4429220cf6300c67",
+				"Datasheets_detachment_abilities": "053c39a50f7de28c051ddf23c42c1505caa9edc832a70995883ca4308fce37a5",
+				"Datasheets_leader": "e8606d9450120bd8f07ed72a9a12e2f468738a32ea94c0afd32bce7a79126925",
+				"Stratagems": "82519401ca2234da75438b92fef026ecc08cf1b2041133c7fdb361dfe10fa978",
+				"Abilities": "af348c760c5d2a4d61c5efd45f06c85a3641af354bd1a7f9599b63c119be28fb",
+				"Enhancements": "aa64064cfd6c7ac698089334a45d03b7573c59b1b9bcd652532e36f51d6c424d",
+				"Enhancements_wargear": "4c31e1e3775e235c75364ff81d93f9e220c2fc5af056c50180ce53bf896e19b1",
+				"Detachment_abilities": "aa82aaa5a6a5e0f05c933c9f236835fe2ed61f508964a4f5facd578cb9c099bc",
+				"Detachments": "8cf9c75fb6ebd0aab3474b87c29c259075ceb567132bc16c2bc44dddbe2fee5e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Custodian-Wardens",
+			"points_by_models": {
+				"@int:2": 200,
+				"@int:3": 295
+			},
+			"construction_model_sizes": [
+				2,
+				3
+			],
+			"models": 2,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 7,
+				"save_target": 2,
+				"wounds": 6,
+				"leadership_target": 5,
+				"objective_control": 2,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"ADEPTUS CUSTODES",
+				"INFANTRY",
+				"IMPERIUM",
+				"TRUSTED SENTINEL"
+			],
+			"ranged": [
+				{
+					"id": "guardian-spear",
+					"profiles": {
+						"standard": {
+							"name": "Guardian Spear",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 2,
+							"strength": 5,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"assault": true,
+								"rapid-fire": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "guardian-spear",
+					"profiles": {
+						"standard": {
+							"name": "Guardian Spear",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 8,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Aegis of the Emperor",
+				"Martial Ka’tah",
+				"Living Fortress",
+				"Vexilla"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"aegis-of-the-emperor",
+				"martial-katah",
+				"living-fortress",
+				"vexilla"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Adeptus Custodes App",
+			"@sn:points": 200,
+			"@sn:second_plus_points_by_models": {
+				"@int:2": 230,
+				"@int:3": 325
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"castellan-axe": {
+						"id": "castellan-axe",
+						"profiles": {
+							"standard": {
+								"name": "Castellan Axe",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 2,
+								"skill": 2,
+								"strength": 5,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"assault": true,
+									"rapid-fire": 2
+								}
+							}
+						}
+					}
+				},
+				"melee": {
+					"castellan-axe": {
+						"id": "castellan-axe",
+						"profiles": {
+							"standard": {
+								"name": "Castellan Axe",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 3,
+								"skill": 2,
+								"strength": 10,
+								"ap": -2,
+								"damage": 4,
+								"keywords": {}
+							}
+						}
+					}
+				}
+			},
+			"@sn:model_roles": [
+				"2-3 Custodian Wardens"
+			],
+			"@sn:source_option_descriptions": [
+				"All models in this unit can each have their Guardian Spear replaced with 1 Castellan Axe.",
+				"1 model can be equipped with 1 Vexilla."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000011234",
+					"name": "Aegis of the Emperor",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008391",
+					"name": "Martial Ka’tah",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Living Fortress",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Vexilla",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"allarus-custodians": {
+			"name": "Allarus Custodians",
+			"source_book_id": "000000024",
+			"source_book_version": "",
+			"source_datasheet_id": "000001453",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "de602ea3e5d8ffb30a16bbd2181cd91508d37587695312ed5538d5d55b2a432a",
+			"source_slice_catalog_sha256": "e1f7c6df96574a85c6a80a5a2d7f999b090c006846d3ef3b7de629e3a1257efa",
+			"source_file_sha256": {
+				"Factions": "b789fcfcc281630c6fd93ad43d20b696836ab8a7af984230ddf753b33b1ee6c3",
+				"Source": "b22e44630f41e61d3e5032c4a960e297e1310c0605b08837c7ff8007a4d9ea40",
+				"Datasheets": "fbfbc17253eaebbd5d5c98046f3d97aa498465205b3e4be86474f63ee8a4c760",
+				"Datasheets_abilities": "3bf5102cbe6b7fc8772e246429ed5df8f1fdf781934740b89bc1785a079f52dd",
+				"Datasheets_keywords": "fa6320427d67cc771e10201deba7d8edeea4ba705d8b9fbd4e44281be78517d6",
+				"Datasheets_models": "b989a940ce9cf09f4dc6732095667568826b2cdeb14c133788735c4e36ec3bc0",
+				"Datasheets_options": "a9ca9ec922dbc3657aec14ba40216f312a13f7dc2536ae0901806fd9490365b9",
+				"Datasheets_wargear": "15e6e96500cba33bc7d08578446454493c45887a37d2e131823a28781fa45243",
+				"Datasheets_unit_composition": "d95b815adbabb3ab459a75584c83fcfbf285da728ba8b6a7865b4837827ba4e1",
+				"Datasheets_models_cost": "266b77c34e5d9209e948e6cf59c8151921056bdd40ec20947dbce0967fbeb1e6",
+				"Datasheets_stratagems": "bac0d42c7fc396627bc723669c89c6f504a8d9710a9fe7e03d83b27a074e83fb",
+				"Datasheets_enhancements": "db55da79ec11439fef026c9e7df4afc8602f540910fc3bbb4429220cf6300c67",
+				"Datasheets_detachment_abilities": "053c39a50f7de28c051ddf23c42c1505caa9edc832a70995883ca4308fce37a5",
+				"Datasheets_leader": "e8606d9450120bd8f07ed72a9a12e2f468738a32ea94c0afd32bce7a79126925",
+				"Stratagems": "82519401ca2234da75438b92fef026ecc08cf1b2041133c7fdb361dfe10fa978",
+				"Abilities": "af348c760c5d2a4d61c5efd45f06c85a3641af354bd1a7f9599b63c119be28fb",
+				"Enhancements": "aa64064cfd6c7ac698089334a45d03b7573c59b1b9bcd652532e36f51d6c424d",
+				"Enhancements_wargear": "4c31e1e3775e235c75364ff81d93f9e220c2fc5af056c50180ce53bf896e19b1",
+				"Detachment_abilities": "aa82aaa5a6a5e0f05c933c9f236835fe2ed61f508964a4f5facd578cb9c099bc",
+				"Detachments": "8cf9c75fb6ebd0aab3474b87c29c259075ceb567132bc16c2bc44dddbe2fee5e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Allarus-Custodians",
+			"points_by_models": {
+				"@int:2": 180,
+				"@int:3": 270
+			},
+			"construction_model_sizes": [
+				2,
+				3
+			],
+			"models": 2,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 7,
+				"toughness": 8,
+				"save_target": 2,
+				"wounds": 6,
+				"leadership_target": 5,
+				"objective_control": 2,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"ADEPTUS CUSTODES",
+				"TERMINATOR",
+				"INFANTRY",
+				"IMPERIUM"
+			],
+			"ranged": [
+				{
+					"id": "balistus-grenade-launcher",
+					"profiles": {
+						"standard": {
+							"name": "Balistus Grenade Launcher",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 3,
+							"skill": 2,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"assault": true,
+								"blast": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "guardian-spear",
+					"profiles": {
+						"standard": {
+							"name": "Guardian Spear",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 2,
+							"strength": 5,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"assault": true,
+								"rapid-fire": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "guardian-spear",
+					"profiles": {
+						"standard": {
+							"name": "Guardian Spear",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 8,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Aegis of the Emperor",
+				"Martial Ka’tah",
+				"Slayer of Tyrants",
+				"Vexilla"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"aegis-of-the-emperor",
+				"martial-katah",
+				"slayer-of-tyrants",
+				"vexilla"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Adeptus Custodes App",
+			"@sn:points": 180,
+			"@sn:third_plus_points_by_models": {
+				"@int:2": 210,
+				"@int:3": 300
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"castellan-axe": {
+						"id": "castellan-axe",
+						"profiles": {
+							"standard": {
+								"name": "Castellan Axe",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 2,
+								"skill": 2,
+								"strength": 5,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"assault": true,
+									"rapid-fire": 2
+								}
+							}
+						}
+					}
+				},
+				"melee": {
+					"castellan-axe": {
+						"id": "castellan-axe",
+						"profiles": {
+							"standard": {
+								"name": "Castellan Axe",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 3,
+								"skill": 2,
+								"strength": 10,
+								"ap": -2,
+								"damage": 4,
+								"keywords": {}
+							}
+						}
+					}
+				}
+			},
+			"@sn:model_roles": [
+				"2-3 Allarus Custodians"
+			],
+			"@sn:source_option_descriptions": [
+				"1 model can be equipped with 1 Vexilla.",
+				"All models in this unit can each have their Guardian Spear replaced with 1 Castellan Axe."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000011234",
+					"name": "Aegis of the Emperor",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008391",
+					"name": "Martial Ka’tah",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Slayer of Tyrants",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Vexilla",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"vertus-praetors": {
+			"name": "Vertus Praetors",
+			"source_book_id": "000000024",
+			"source_book_version": "",
+			"source_datasheet_id": "000001454",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "de602ea3e5d8ffb30a16bbd2181cd91508d37587695312ed5538d5d55b2a432a",
+			"source_slice_catalog_sha256": "e1f7c6df96574a85c6a80a5a2d7f999b090c006846d3ef3b7de629e3a1257efa",
+			"source_file_sha256": {
+				"Factions": "b789fcfcc281630c6fd93ad43d20b696836ab8a7af984230ddf753b33b1ee6c3",
+				"Source": "b22e44630f41e61d3e5032c4a960e297e1310c0605b08837c7ff8007a4d9ea40",
+				"Datasheets": "fbfbc17253eaebbd5d5c98046f3d97aa498465205b3e4be86474f63ee8a4c760",
+				"Datasheets_abilities": "3bf5102cbe6b7fc8772e246429ed5df8f1fdf781934740b89bc1785a079f52dd",
+				"Datasheets_keywords": "fa6320427d67cc771e10201deba7d8edeea4ba705d8b9fbd4e44281be78517d6",
+				"Datasheets_models": "b989a940ce9cf09f4dc6732095667568826b2cdeb14c133788735c4e36ec3bc0",
+				"Datasheets_options": "a9ca9ec922dbc3657aec14ba40216f312a13f7dc2536ae0901806fd9490365b9",
+				"Datasheets_wargear": "15e6e96500cba33bc7d08578446454493c45887a37d2e131823a28781fa45243",
+				"Datasheets_unit_composition": "d95b815adbabb3ab459a75584c83fcfbf285da728ba8b6a7865b4837827ba4e1",
+				"Datasheets_models_cost": "266b77c34e5d9209e948e6cf59c8151921056bdd40ec20947dbce0967fbeb1e6",
+				"Datasheets_stratagems": "bac0d42c7fc396627bc723669c89c6f504a8d9710a9fe7e03d83b27a074e83fb",
+				"Datasheets_enhancements": "db55da79ec11439fef026c9e7df4afc8602f540910fc3bbb4429220cf6300c67",
+				"Datasheets_detachment_abilities": "053c39a50f7de28c051ddf23c42c1505caa9edc832a70995883ca4308fce37a5",
+				"Datasheets_leader": "e8606d9450120bd8f07ed72a9a12e2f468738a32ea94c0afd32bce7a79126925",
+				"Stratagems": "82519401ca2234da75438b92fef026ecc08cf1b2041133c7fdb361dfe10fa978",
+				"Abilities": "af348c760c5d2a4d61c5efd45f06c85a3641af354bd1a7f9599b63c119be28fb",
+				"Enhancements": "aa64064cfd6c7ac698089334a45d03b7573c59b1b9bcd652532e36f51d6c424d",
+				"Enhancements_wargear": "4c31e1e3775e235c75364ff81d93f9e220c2fc5af056c50180ce53bf896e19b1",
+				"Detachment_abilities": "aa82aaa5a6a5e0f05c933c9f236835fe2ed61f508964a4f5facd578cb9c099bc",
+				"Detachments": "8cf9c75fb6ebd0aab3474b87c29c259075ceb567132bc16c2bc44dddbe2fee5e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Vertus-Praetors",
+			"points_by_models": {
+				"@int:2": 220,
+				"@int:3": 330
+			},
+			"construction_model_sizes": [
+				2,
+				3
+			],
+			"models": 2,
+			"base_size_source_mm": "@bin:0300000000009642",
+			"base_radius_inches": "@bin:03000100e8f3f97c3e9ff73f",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 8,
+				"save_target": 2,
+				"wounds": 7,
+				"leadership_target": 5,
+				"objective_control": 2,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"ADEPTUS CUSTODES",
+				"MOUNTED",
+				"FLY",
+				"IMPERIUM"
+			],
+			"ranged": [
+				{
+					"id": "salvo-launcher",
+					"profiles": {
+						"standard": {
+							"name": "Salvo Launcher",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 2,
+							"strength": 10,
+							"ap": -2,
+							"damage": "D3+2",
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "interceptor-lance",
+					"profiles": {
+						"standard": {
+							"name": "Interceptor Lance",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 8,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"lance": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Aegis of the Emperor",
+				"Martial Ka’tah",
+				"Quicksilver Execution"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"aegis-of-the-emperor",
+				"martial-katah",
+				"quicksilver-execution"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Adeptus Custodes App",
+			"@sn:points": 220,
+			"@sn:second_plus_points_by_models": {
+				"@int:2": 240,
+				"@int:3": 350
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"hurricane-bolter": {
+						"id": "hurricane-bolter",
+						"profiles": {
+							"standard": {
+								"name": "Hurricane Bolter",
+								"range_inches": "@bin:0300000000009041",
+								"attacks": 3,
+								"skill": 2,
+								"strength": 5,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"rapid-fire": 3,
+									"twin-linked": true
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:model_roles": [
+				"2-3 Vertus Praetors"
+			],
+			"@sn:base_size_source_note": "75 x 42mm (75 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"All models in this unit can each have their Salvo Launcher replaced with 1 Hurricane Bolter."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000011234",
+					"name": "Aegis of the Emperor",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008391",
+					"name": "Martial Ka’tah",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Quicksilver Execution",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"contemptor-achillus-dreadnought": {
+			"name": "Contemptor-Achillus Dreadnought",
+			"source_book_id": "000000024",
+			"source_book_version": "",
+			"source_datasheet_id": "000001458",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "de602ea3e5d8ffb30a16bbd2181cd91508d37587695312ed5538d5d55b2a432a",
+			"source_slice_catalog_sha256": "e1f7c6df96574a85c6a80a5a2d7f999b090c006846d3ef3b7de629e3a1257efa",
+			"source_file_sha256": {
+				"Factions": "b789fcfcc281630c6fd93ad43d20b696836ab8a7af984230ddf753b33b1ee6c3",
+				"Source": "b22e44630f41e61d3e5032c4a960e297e1310c0605b08837c7ff8007a4d9ea40",
+				"Datasheets": "fbfbc17253eaebbd5d5c98046f3d97aa498465205b3e4be86474f63ee8a4c760",
+				"Datasheets_abilities": "3bf5102cbe6b7fc8772e246429ed5df8f1fdf781934740b89bc1785a079f52dd",
+				"Datasheets_keywords": "fa6320427d67cc771e10201deba7d8edeea4ba705d8b9fbd4e44281be78517d6",
+				"Datasheets_models": "b989a940ce9cf09f4dc6732095667568826b2cdeb14c133788735c4e36ec3bc0",
+				"Datasheets_options": "a9ca9ec922dbc3657aec14ba40216f312a13f7dc2536ae0901806fd9490365b9",
+				"Datasheets_wargear": "15e6e96500cba33bc7d08578446454493c45887a37d2e131823a28781fa45243",
+				"Datasheets_unit_composition": "d95b815adbabb3ab459a75584c83fcfbf285da728ba8b6a7865b4837827ba4e1",
+				"Datasheets_models_cost": "266b77c34e5d9209e948e6cf59c8151921056bdd40ec20947dbce0967fbeb1e6",
+				"Datasheets_stratagems": "bac0d42c7fc396627bc723669c89c6f504a8d9710a9fe7e03d83b27a074e83fb",
+				"Datasheets_enhancements": "db55da79ec11439fef026c9e7df4afc8602f540910fc3bbb4429220cf6300c67",
+				"Datasheets_detachment_abilities": "053c39a50f7de28c051ddf23c42c1505caa9edc832a70995883ca4308fce37a5",
+				"Datasheets_leader": "e8606d9450120bd8f07ed72a9a12e2f468738a32ea94c0afd32bce7a79126925",
+				"Stratagems": "82519401ca2234da75438b92fef026ecc08cf1b2041133c7fdb361dfe10fa978",
+				"Abilities": "af348c760c5d2a4d61c5efd45f06c85a3641af354bd1a7f9599b63c119be28fb",
+				"Enhancements": "aa64064cfd6c7ac698089334a45d03b7573c59b1b9bcd652532e36f51d6c424d",
+				"Enhancements_wargear": "4c31e1e3775e235c75364ff81d93f9e220c2fc5af056c50180ce53bf896e19b1",
+				"Detachment_abilities": "aa82aaa5a6a5e0f05c933c9f236835fe2ed61f508964a4f5facd578cb9c099bc",
+				"Detachments": "8cf9c75fb6ebd0aab3474b87c29c259075ceb567132bc16c2bc44dddbe2fee5e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Contemptor-Achillus-Dreadnought",
+			"points_by_models": {
+				"@int:1": 230
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000007042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe5f23f",
+			"stats": {
+				"movement_inches": 9,
+				"toughness": 10,
+				"save_target": 2,
+				"wounds": 12,
+				"leadership_target": 5,
+				"objective_control": 3,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"ADEPTUS CUSTODES",
+				"WALKER",
+				"IMPERIUM",
+				"DREADNOUGHT",
+				"VEHICLE"
+			],
+			"ranged": [
+				{
+					"id": "dreadspear",
+					"profiles": {
+						"standard": {
+							"name": "Dreadspear",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 2,
+							"skill": 2,
+							"strength": 10,
+							"ap": -3,
+							"damage": "D3+2",
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "lastrum-storm-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Lastrum Storm Bolter",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 3,
+							"skill": 2,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 3
+							}
+						}
+					}
+				},
+				{
+					"id": "lastrum-storm-bolter-2",
+					"profiles": {
+						"standard": {
+							"name": "Lastrum Storm Bolter",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 3,
+							"skill": 2,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 3
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "dreadspear",
+					"profiles": {
+						"standard": {
+							"name": "Dreadspear",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 2,
+							"strength": 12,
+							"ap": -3,
+							"damage": "D3+3",
+							"keywords": {
+								"lance": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Damaged: 4",
+				"Deadly Demise D3",
+				"Aegis of the Emperor",
+				"Martial Ka’tah",
+				"Unyielding Ancient"
+			],
+			"supported_rule_ids": [
+				"damaged-4",
+				"deadly-demise-d3",
+				"aegis-of-the-emperor",
+				"martial-katah",
+				"unyielding-ancient"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Adeptus Custodes App",
+			"@sn:points": 230,
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 260
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"adrathic-combi-destructor": {
+						"id": "adrathic-combi-destructor",
+						"profiles": {
+							"standard": {
+								"name": "Adrathic Combi-destructor",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": 2,
+								"skill": 2,
+								"strength": 5,
+								"ap": -2,
+								"damage": 3,
+								"keywords": {}
+							}
+						}
+					},
+					"twin-infernus-incinerator": {
+						"id": "twin-infernus-incinerator",
+						"profiles": {
+							"standard": {
+								"name": "Twin Infernus Incinerator",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": 3,
+								"skill": 0,
+								"strength": 6,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"blast": 2,
+									"torrent": true,
+									"twin-linked": true
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:source_option_descriptions": [
+				"This model’s 2 Lastrum Storm Bolter can be replaced with one of the following: - 2 Adrathic Combi-destructor - 2 Twin Infernus Incinerator"
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000011125",
+					"name": "Damaged",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "4"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D3"
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000011234",
+					"name": "Aegis of the Emperor",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "000008391",
+					"name": "Martial Ka’tah",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Unyielding Ancient",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"caladius-grav-tank": {
+			"name": "Caladius Grav-Tank",
+			"source_book_id": "000000024",
+			"source_book_version": "",
+			"source_datasheet_id": "000001460",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "de602ea3e5d8ffb30a16bbd2181cd91508d37587695312ed5538d5d55b2a432a",
+			"source_slice_catalog_sha256": "e1f7c6df96574a85c6a80a5a2d7f999b090c006846d3ef3b7de629e3a1257efa",
+			"source_file_sha256": {
+				"Factions": "b789fcfcc281630c6fd93ad43d20b696836ab8a7af984230ddf753b33b1ee6c3",
+				"Source": "b22e44630f41e61d3e5032c4a960e297e1310c0605b08837c7ff8007a4d9ea40",
+				"Datasheets": "fbfbc17253eaebbd5d5c98046f3d97aa498465205b3e4be86474f63ee8a4c760",
+				"Datasheets_abilities": "3bf5102cbe6b7fc8772e246429ed5df8f1fdf781934740b89bc1785a079f52dd",
+				"Datasheets_keywords": "fa6320427d67cc771e10201deba7d8edeea4ba705d8b9fbd4e44281be78517d6",
+				"Datasheets_models": "b989a940ce9cf09f4dc6732095667568826b2cdeb14c133788735c4e36ec3bc0",
+				"Datasheets_options": "a9ca9ec922dbc3657aec14ba40216f312a13f7dc2536ae0901806fd9490365b9",
+				"Datasheets_wargear": "15e6e96500cba33bc7d08578446454493c45887a37d2e131823a28781fa45243",
+				"Datasheets_unit_composition": "d95b815adbabb3ab459a75584c83fcfbf285da728ba8b6a7865b4837827ba4e1",
+				"Datasheets_models_cost": "266b77c34e5d9209e948e6cf59c8151921056bdd40ec20947dbce0967fbeb1e6",
+				"Datasheets_stratagems": "bac0d42c7fc396627bc723669c89c6f504a8d9710a9fe7e03d83b27a074e83fb",
+				"Datasheets_enhancements": "db55da79ec11439fef026c9e7df4afc8602f540910fc3bbb4429220cf6300c67",
+				"Datasheets_detachment_abilities": "053c39a50f7de28c051ddf23c42c1505caa9edc832a70995883ca4308fce37a5",
+				"Datasheets_leader": "e8606d9450120bd8f07ed72a9a12e2f468738a32ea94c0afd32bce7a79126925",
+				"Stratagems": "82519401ca2234da75438b92fef026ecc08cf1b2041133c7fdb361dfe10fa978",
+				"Abilities": "af348c760c5d2a4d61c5efd45f06c85a3641af354bd1a7f9599b63c119be28fb",
+				"Enhancements": "aa64064cfd6c7ac698089334a45d03b7573c59b1b9bcd652532e36f51d6c424d",
+				"Enhancements_wargear": "4c31e1e3775e235c75364ff81d93f9e220c2fc5af056c50180ce53bf896e19b1",
+				"Detachment_abilities": "aa82aaa5a6a5e0f05c933c9f236835fe2ed61f508964a4f5facd578cb9c099bc",
+				"Detachments": "8cf9c75fb6ebd0aab3474b87c29c259075ceb567132bc16c2bc44dddbe2fee5e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Caladius-Grav-Tank",
+			"points_by_models": {
+				"@int:1": 230
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000001643",
+			"base_radius_inches": "@bin:03000100e8f3f97c3e9f0740",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 11,
+				"save_target": 2,
+				"wounds": 14,
+				"leadership_target": 5,
+				"objective_control": 4,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"ADEPTUS CUSTODES",
+				"VEHICLE",
+				"IMPERIUM",
+				"GRAV-ASSAULT",
+				"FRAME",
+				"FLY",
+				"CALADIUS"
+			],
+			"ranged": [
+				{
+					"id": "iliastus-accelerator-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Iliastus Accelerator Cannon",
+							"range_inches": "@bin:0300000000004042",
+							"attacks": 4,
+							"skill": 2,
+							"strength": 10,
+							"ap": -1,
+							"damage": 3,
+							"keywords": {
+								"rapid-fire": 4,
+								"sustained-hits-non-monster-vehicle": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "twin-lastrum-bolt-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Twin Lastrum Bolt Cannon",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 2,
+							"strength": 6,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"sustained-hits": 1,
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "armoured-hull",
+					"profiles": {
+						"standard": {
+							"name": "Armoured Hull",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 4,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Damaged: 5",
+				"Deadly Demise D3",
+				"Deep Strike",
+				"Aegis of the Emperor",
+				"Destructor Optics"
+			],
+			"supported_rule_ids": [
+				"damaged-5",
+				"deadly-demise-d3",
+				"deep-strike",
+				"aegis-of-the-emperor",
+				"destructor-optics"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Adeptus Custodes App",
+			"@sn:points": 230,
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 260
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"twin-neutronium-cascade-projectors": {
+						"id": "twin-neutronium-cascade-projectors",
+						"profiles": {
+							"standard": {
+								"name": "Twin Neutronium Cascade Projectors",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": 3,
+								"skill": 0,
+								"strength": 7,
+								"ap": -2,
+								"damage": 1,
+								"keywords": {
+									"blast": 1,
+									"torrent": true,
+									"twin-linked": true
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:base_size_source_note": "150 x 95mm (150 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"This model’s Twin Lastrum Bolt Cannon can be replaced with 1 Twin Neutronium Cascade Projectors."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000011125",
+					"name": "Damaged",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "5"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D3"
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "000011234",
+					"name": "Aegis of the Emperor",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Destructor Optics",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"coronus-grav-carrier": {
+			"name": "Coronus Grav-Carrier",
+			"source_book_id": "000000024",
+			"source_book_version": "",
+			"source_datasheet_id": "000001461",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "de602ea3e5d8ffb30a16bbd2181cd91508d37587695312ed5538d5d55b2a432a",
+			"source_slice_catalog_sha256": "e1f7c6df96574a85c6a80a5a2d7f999b090c006846d3ef3b7de629e3a1257efa",
+			"source_file_sha256": {
+				"Factions": "b789fcfcc281630c6fd93ad43d20b696836ab8a7af984230ddf753b33b1ee6c3",
+				"Source": "b22e44630f41e61d3e5032c4a960e297e1310c0605b08837c7ff8007a4d9ea40",
+				"Datasheets": "fbfbc17253eaebbd5d5c98046f3d97aa498465205b3e4be86474f63ee8a4c760",
+				"Datasheets_abilities": "3bf5102cbe6b7fc8772e246429ed5df8f1fdf781934740b89bc1785a079f52dd",
+				"Datasheets_keywords": "fa6320427d67cc771e10201deba7d8edeea4ba705d8b9fbd4e44281be78517d6",
+				"Datasheets_models": "b989a940ce9cf09f4dc6732095667568826b2cdeb14c133788735c4e36ec3bc0",
+				"Datasheets_options": "a9ca9ec922dbc3657aec14ba40216f312a13f7dc2536ae0901806fd9490365b9",
+				"Datasheets_wargear": "15e6e96500cba33bc7d08578446454493c45887a37d2e131823a28781fa45243",
+				"Datasheets_unit_composition": "d95b815adbabb3ab459a75584c83fcfbf285da728ba8b6a7865b4837827ba4e1",
+				"Datasheets_models_cost": "266b77c34e5d9209e948e6cf59c8151921056bdd40ec20947dbce0967fbeb1e6",
+				"Datasheets_stratagems": "bac0d42c7fc396627bc723669c89c6f504a8d9710a9fe7e03d83b27a074e83fb",
+				"Datasheets_enhancements": "db55da79ec11439fef026c9e7df4afc8602f540910fc3bbb4429220cf6300c67",
+				"Datasheets_detachment_abilities": "053c39a50f7de28c051ddf23c42c1505caa9edc832a70995883ca4308fce37a5",
+				"Datasheets_leader": "e8606d9450120bd8f07ed72a9a12e2f468738a32ea94c0afd32bce7a79126925",
+				"Stratagems": "82519401ca2234da75438b92fef026ecc08cf1b2041133c7fdb361dfe10fa978",
+				"Abilities": "af348c760c5d2a4d61c5efd45f06c85a3641af354bd1a7f9599b63c119be28fb",
+				"Enhancements": "aa64064cfd6c7ac698089334a45d03b7573c59b1b9bcd652532e36f51d6c424d",
+				"Enhancements_wargear": "4c31e1e3775e235c75364ff81d93f9e220c2fc5af056c50180ce53bf896e19b1",
+				"Detachment_abilities": "aa82aaa5a6a5e0f05c933c9f236835fe2ed61f508964a4f5facd578cb9c099bc",
+				"Detachments": "8cf9c75fb6ebd0aab3474b87c29c259075ceb567132bc16c2bc44dddbe2fee5e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Coronus-Grav-Carrier",
+			"points_by_models": {
+				"@int:1": 225
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000001643",
+			"base_radius_inches": "@bin:03000100e8f3f97c3e9f0740",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 12,
+				"save_target": 2,
+				"wounds": 16,
+				"leadership_target": 5,
+				"objective_control": 5,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"ADEPTUS CUSTODES",
+				"FLY",
+				"VEHICLE",
+				"FRAME",
+				"GRAV-ASSAULT",
+				"IMPERIUM",
+				"TRANSPORT"
+			],
+			"ranged": [
+				{
+					"id": "twin-arachnus-blaze-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Twin Arachnus Blaze Cannon",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 2,
+							"strength": 10,
+							"ap": -3,
+							"damage": "D3+2",
+							"keywords": {
+								"twin-linked": true
+							}
+						}
+					}
+				},
+				{
+					"id": "twin-lastrum-bolt-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Twin Lastrum Bolt Cannon",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 2,
+							"strength": 6,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"sustained-hits": 1,
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "armoured-hull",
+					"profiles": {
+						"standard": {
+							"name": "Armoured Hull",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 4,
+							"strength": 8,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Damaged: 6",
+				"Deadly Demise D6",
+				"Deep Strike",
+				"Aegis of the Emperor",
+				"Repulsor Suspensor Technology (Once per phase, per unit)",
+				"Assault Vehicle"
+			],
+			"supported_rule_ids": [
+				"damaged-6",
+				"deadly-demise-d6",
+				"deep-strike",
+				"aegis-of-the-emperor",
+				"repulsor-suspensor-technology",
+				"assault-vehicle"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Adeptus Custodes App",
+			"@sn:points": 225,
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 245
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"twin-neutronium-cascade-projectors": {
+						"id": "twin-neutronium-cascade-projectors",
+						"profiles": {
+							"standard": {
+								"name": "Twin Neutronium Cascade Projectors",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": 3,
+								"skill": 0,
+								"strength": 7,
+								"ap": -2,
+								"damage": 1,
+								"keywords": {
+									"blast": 1,
+									"torrent": true,
+									"twin-linked": true
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:transport": {
+				"capacity": 8,
+				"required": [
+					"ADEPTUS CUSTODES",
+					"INFANTRY"
+				],
+				"forbidden": [
+					"JUMP PACK"
+				],
+				"abilities": [
+					{
+						"name": "Assault Vehicle"
+					}
+				],
+				"source_text": "This model has a transport capacity of 8 Adeptus Custodes Infantry models. It cannot transport Jump Pack models."
+			},
+			"@sn:base_size_source_note": "150 x 95mm (150 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"This model’s Twin Lastrum Bolt Cannon can be replaced with 1 Twin Neutronium Cascade Projectors."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000011125",
+					"name": "Damaged",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "6"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6"
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "000011234",
+					"name": "Aegis of the Emperor",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Repulsor Suspensor Technology (Once per phase, per unit)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Assault Vehicle",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"telemon-heavy-dreadnought": {
+			"name": "Telemon Heavy Dreadnought",
+			"source_book_id": "000000024",
+			"source_book_version": "",
+			"source_datasheet_id": "000001479",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "de602ea3e5d8ffb30a16bbd2181cd91508d37587695312ed5538d5d55b2a432a",
+			"source_slice_catalog_sha256": "e1f7c6df96574a85c6a80a5a2d7f999b090c006846d3ef3b7de629e3a1257efa",
+			"source_file_sha256": {
+				"Factions": "b789fcfcc281630c6fd93ad43d20b696836ab8a7af984230ddf753b33b1ee6c3",
+				"Source": "b22e44630f41e61d3e5032c4a960e297e1310c0605b08837c7ff8007a4d9ea40",
+				"Datasheets": "fbfbc17253eaebbd5d5c98046f3d97aa498465205b3e4be86474f63ee8a4c760",
+				"Datasheets_abilities": "3bf5102cbe6b7fc8772e246429ed5df8f1fdf781934740b89bc1785a079f52dd",
+				"Datasheets_keywords": "fa6320427d67cc771e10201deba7d8edeea4ba705d8b9fbd4e44281be78517d6",
+				"Datasheets_models": "b989a940ce9cf09f4dc6732095667568826b2cdeb14c133788735c4e36ec3bc0",
+				"Datasheets_options": "a9ca9ec922dbc3657aec14ba40216f312a13f7dc2536ae0901806fd9490365b9",
+				"Datasheets_wargear": "15e6e96500cba33bc7d08578446454493c45887a37d2e131823a28781fa45243",
+				"Datasheets_unit_composition": "d95b815adbabb3ab459a75584c83fcfbf285da728ba8b6a7865b4837827ba4e1",
+				"Datasheets_models_cost": "266b77c34e5d9209e948e6cf59c8151921056bdd40ec20947dbce0967fbeb1e6",
+				"Datasheets_stratagems": "bac0d42c7fc396627bc723669c89c6f504a8d9710a9fe7e03d83b27a074e83fb",
+				"Datasheets_enhancements": "db55da79ec11439fef026c9e7df4afc8602f540910fc3bbb4429220cf6300c67",
+				"Datasheets_detachment_abilities": "053c39a50f7de28c051ddf23c42c1505caa9edc832a70995883ca4308fce37a5",
+				"Datasheets_leader": "e8606d9450120bd8f07ed72a9a12e2f468738a32ea94c0afd32bce7a79126925",
+				"Stratagems": "82519401ca2234da75438b92fef026ecc08cf1b2041133c7fdb361dfe10fa978",
+				"Abilities": "af348c760c5d2a4d61c5efd45f06c85a3641af354bd1a7f9599b63c119be28fb",
+				"Enhancements": "aa64064cfd6c7ac698089334a45d03b7573c59b1b9bcd652532e36f51d6c424d",
+				"Enhancements_wargear": "4c31e1e3775e235c75364ff81d93f9e220c2fc5af056c50180ce53bf896e19b1",
+				"Detachment_abilities": "aa82aaa5a6a5e0f05c933c9f236835fe2ed61f508964a4f5facd578cb9c099bc",
+				"Detachments": "8cf9c75fb6ebd0aab3474b87c29c259075ceb567132bc16c2bc44dddbe2fee5e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Telemon-Heavy-Dreadnought",
+			"points_by_models": {
+				"@int:1": 280
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000c842",
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7eff3f",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 11,
+				"save_target": 2,
+				"wounds": 14,
+				"leadership_target": 5,
+				"objective_control": 4,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"ADEPTUS CUSTODES",
+				"VEHICLE",
+				"WALKER",
+				"IMPERIUM",
+				"DREADNOUGHT"
+			],
+			"ranged": [
+				{
+					"id": "spiculus-bolt-launcher",
+					"profiles": {
+						"standard": {
+							"name": "Spiculus Bolt Launcher",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"blast": 2
+							}
+						}
+					}
+				},
+				{
+					"id": "twin-neutronium-cascade-projectors",
+					"profiles": {
+						"standard": {
+							"name": "Twin Neutronium Cascade Projectors",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 3,
+							"skill": 0,
+							"strength": 7,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {
+								"blast": 1,
+								"torrent": true,
+								"twin-linked": true
+							}
+						}
+					}
+				},
+				{
+					"id": "twin-neutronium-cascade-projectors-2",
+					"profiles": {
+						"standard": {
+							"name": "Twin Neutronium Cascade Projectors",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 3,
+							"skill": 0,
+							"strength": 7,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {
+								"blast": 1,
+								"torrent": true,
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "dual-caestus-fists",
+					"profiles": {
+						"standard": {
+							"name": "Dual Caestus Fists",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 7,
+							"skill": 2,
+							"strength": 14,
+							"ap": -3,
+							"damage": 4,
+							"keywords": {
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Damaged: 5",
+				"Deadly Demise D3",
+				"Aegis of the Emperor",
+				"Martial Ka’tah",
+				"Guardian Eternal"
+			],
+			"supported_rule_ids": [
+				"damaged-5",
+				"deadly-demise-d3",
+				"aegis-of-the-emperor",
+				"martial-katah",
+				"guardian-eternal"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Adeptus Custodes App",
+			"@sn:points": 280,
+			"@sn:second_plus_points_by_models": {
+				"@int:1": 310
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"adrathic-desolator": {
+						"id": "adrathic-desolator",
+						"profiles": {
+							"standard": {
+								"name": "Adrathic Desolator",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 4,
+								"skill": 2,
+								"strength": 10,
+								"ap": -2,
+								"damage": 4,
+								"keywords": {}
+							}
+						}
+					},
+					"arachnus-storm-cannon": {
+						"id": "arachnus-storm-cannon",
+						"profiles": {
+							"standard": {
+								"name": "Arachnus Storm Cannon",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 12,
+								"skill": 2,
+								"strength": 6,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"devastating-wounds": true,
+									"sustained-hits": 1
+								}
+							}
+						}
+					},
+					"iliastus-accelerator-culverin": {
+						"id": "iliastus-accelerator-culverin",
+						"profiles": {
+							"standard": {
+								"name": "Iliastus Accelerator Culverin",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": 3,
+								"skill": 2,
+								"strength": 10,
+								"ap": -1,
+								"damage": 3,
+								"keywords": {
+									"rapid-fire": 3
+								}
+							}
+						}
+					}
+				},
+				"melee": {
+					"caestus-fist": {
+						"id": "caestus-fist",
+						"profiles": {
+							"standard": {
+								"name": "Caestus Fist",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 5,
+								"skill": 2,
+								"strength": 14,
+								"ap": -3,
+								"damage": 4,
+								"keywords": {}
+							}
+						}
+					}
+				}
+			},
+			"@sn:source_option_descriptions": [
+				"This model’s Dual Caestus Fists and 2 Twin Neutronium Cascade Projectors can be replaced with one of the following: - 1 Adrathic Desolator, 1 Caestus Fist and 1 Twin Neutronium Cascade Projectors - 1 Arachnus Storm Cannon, 1 Caestus Fist and 1 Twin Neutronium Cascade Projectors - 1 Caestus Fist, 1 Iliastus Accelerator Culverin and 1 Twin Neutronium Cascade Projectors"
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000011125",
+					"name": "Damaged",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "5"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D3"
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000011234",
+					"name": "Aegis of the Emperor",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "000008391",
+					"name": "Martial Ka’tah",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Guardian Eternal",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"contemptor-galatus-dreadnought": {
+			"name": "Contemptor-Galatus Dreadnought",
+			"source_book_id": "000000024",
+			"source_book_version": "",
+			"source_datasheet_id": "000001557",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "de602ea3e5d8ffb30a16bbd2181cd91508d37587695312ed5538d5d55b2a432a",
+			"source_slice_catalog_sha256": "e1f7c6df96574a85c6a80a5a2d7f999b090c006846d3ef3b7de629e3a1257efa",
+			"source_file_sha256": {
+				"Factions": "b789fcfcc281630c6fd93ad43d20b696836ab8a7af984230ddf753b33b1ee6c3",
+				"Source": "b22e44630f41e61d3e5032c4a960e297e1310c0605b08837c7ff8007a4d9ea40",
+				"Datasheets": "fbfbc17253eaebbd5d5c98046f3d97aa498465205b3e4be86474f63ee8a4c760",
+				"Datasheets_abilities": "3bf5102cbe6b7fc8772e246429ed5df8f1fdf781934740b89bc1785a079f52dd",
+				"Datasheets_keywords": "fa6320427d67cc771e10201deba7d8edeea4ba705d8b9fbd4e44281be78517d6",
+				"Datasheets_models": "b989a940ce9cf09f4dc6732095667568826b2cdeb14c133788735c4e36ec3bc0",
+				"Datasheets_options": "a9ca9ec922dbc3657aec14ba40216f312a13f7dc2536ae0901806fd9490365b9",
+				"Datasheets_wargear": "15e6e96500cba33bc7d08578446454493c45887a37d2e131823a28781fa45243",
+				"Datasheets_unit_composition": "d95b815adbabb3ab459a75584c83fcfbf285da728ba8b6a7865b4837827ba4e1",
+				"Datasheets_models_cost": "266b77c34e5d9209e948e6cf59c8151921056bdd40ec20947dbce0967fbeb1e6",
+				"Datasheets_stratagems": "bac0d42c7fc396627bc723669c89c6f504a8d9710a9fe7e03d83b27a074e83fb",
+				"Datasheets_enhancements": "db55da79ec11439fef026c9e7df4afc8602f540910fc3bbb4429220cf6300c67",
+				"Datasheets_detachment_abilities": "053c39a50f7de28c051ddf23c42c1505caa9edc832a70995883ca4308fce37a5",
+				"Datasheets_leader": "e8606d9450120bd8f07ed72a9a12e2f468738a32ea94c0afd32bce7a79126925",
+				"Stratagems": "82519401ca2234da75438b92fef026ecc08cf1b2041133c7fdb361dfe10fa978",
+				"Abilities": "af348c760c5d2a4d61c5efd45f06c85a3641af354bd1a7f9599b63c119be28fb",
+				"Enhancements": "aa64064cfd6c7ac698089334a45d03b7573c59b1b9bcd652532e36f51d6c424d",
+				"Enhancements_wargear": "4c31e1e3775e235c75364ff81d93f9e220c2fc5af056c50180ce53bf896e19b1",
+				"Detachment_abilities": "aa82aaa5a6a5e0f05c933c9f236835fe2ed61f508964a4f5facd578cb9c099bc",
+				"Detachments": "8cf9c75fb6ebd0aab3474b87c29c259075ceb567132bc16c2bc44dddbe2fee5e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Contemptor-Galatus-Dreadnought",
+			"points_by_models": {
+				"@int:1": 220
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000007042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe5f23f",
+			"stats": {
+				"movement_inches": 9,
+				"toughness": 10,
+				"save_target": 2,
+				"wounds": 12,
+				"leadership_target": 5,
+				"objective_control": 3,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"ADEPTUS CUSTODES",
+				"VEHICLE",
+				"DREADNOUGHT",
+				"IMPERIUM",
+				"WALKER"
+			],
+			"ranged": [
+				{
+					"id": "warblade",
+					"profiles": {
+						"standard": {
+							"name": "Warblade",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 4,
+							"skill": 0,
+							"strength": 6,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"blast": 2,
+								"torrent": true,
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "warblade",
+					"profiles": {
+						"standard": {
+							"name": "Warblade",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 8,
+							"skill": 2,
+							"strength": 10,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {
+								"cleave": 1,
+								"sustained-hits-non-monster-vehicle": 1
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Damaged: 4",
+				"Deadly Demise D3",
+				"Aegis of the Emperor",
+				"Martial Ka’tah",
+				"Unyielding Ancient"
+			],
+			"supported_rule_ids": [
+				"damaged-4",
+				"deadly-demise-d3",
+				"aegis-of-the-emperor",
+				"martial-katah",
+				"unyielding-ancient"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Adeptus Custodes App",
+			"@sn:points": 220,
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 250
+			},
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000011125",
+					"name": "Damaged",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "4"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D3"
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000011234",
+					"name": "Aegis of the Emperor",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "000008391",
+					"name": "Martial Ka’tah",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Unyielding Ancient",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"pallas-grav-attack": {
+			"name": "Pallas Grav-Attack",
+			"source_book_id": "000000024",
+			"source_book_version": "",
+			"source_datasheet_id": "000001562",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "de602ea3e5d8ffb30a16bbd2181cd91508d37587695312ed5538d5d55b2a432a",
+			"source_slice_catalog_sha256": "e1f7c6df96574a85c6a80a5a2d7f999b090c006846d3ef3b7de629e3a1257efa",
+			"source_file_sha256": {
+				"Factions": "b789fcfcc281630c6fd93ad43d20b696836ab8a7af984230ddf753b33b1ee6c3",
+				"Source": "b22e44630f41e61d3e5032c4a960e297e1310c0605b08837c7ff8007a4d9ea40",
+				"Datasheets": "fbfbc17253eaebbd5d5c98046f3d97aa498465205b3e4be86474f63ee8a4c760",
+				"Datasheets_abilities": "3bf5102cbe6b7fc8772e246429ed5df8f1fdf781934740b89bc1785a079f52dd",
+				"Datasheets_keywords": "fa6320427d67cc771e10201deba7d8edeea4ba705d8b9fbd4e44281be78517d6",
+				"Datasheets_models": "b989a940ce9cf09f4dc6732095667568826b2cdeb14c133788735c4e36ec3bc0",
+				"Datasheets_options": "a9ca9ec922dbc3657aec14ba40216f312a13f7dc2536ae0901806fd9490365b9",
+				"Datasheets_wargear": "15e6e96500cba33bc7d08578446454493c45887a37d2e131823a28781fa45243",
+				"Datasheets_unit_composition": "d95b815adbabb3ab459a75584c83fcfbf285da728ba8b6a7865b4837827ba4e1",
+				"Datasheets_models_cost": "266b77c34e5d9209e948e6cf59c8151921056bdd40ec20947dbce0967fbeb1e6",
+				"Datasheets_stratagems": "bac0d42c7fc396627bc723669c89c6f504a8d9710a9fe7e03d83b27a074e83fb",
+				"Datasheets_enhancements": "db55da79ec11439fef026c9e7df4afc8602f540910fc3bbb4429220cf6300c67",
+				"Datasheets_detachment_abilities": "053c39a50f7de28c051ddf23c42c1505caa9edc832a70995883ca4308fce37a5",
+				"Datasheets_leader": "e8606d9450120bd8f07ed72a9a12e2f468738a32ea94c0afd32bce7a79126925",
+				"Stratagems": "82519401ca2234da75438b92fef026ecc08cf1b2041133c7fdb361dfe10fa978",
+				"Abilities": "af348c760c5d2a4d61c5efd45f06c85a3641af354bd1a7f9599b63c119be28fb",
+				"Enhancements": "aa64064cfd6c7ac698089334a45d03b7573c59b1b9bcd652532e36f51d6c424d",
+				"Enhancements_wargear": "4c31e1e3775e235c75364ff81d93f9e220c2fc5af056c50180ce53bf896e19b1",
+				"Detachment_abilities": "aa82aaa5a6a5e0f05c933c9f236835fe2ed61f508964a4f5facd578cb9c099bc",
+				"Detachments": "8cf9c75fb6ebd0aab3474b87c29c259075ceb567132bc16c2bc44dddbe2fee5e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Pallas-Grav-Attack",
+			"points_by_models": {
+				"@int:1": 135
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000d242",
+			"base_radius_inches": "@bin:030001002391482412890040",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 9,
+				"save_target": 2,
+				"wounds": 10,
+				"leadership_target": 5,
+				"objective_control": 2,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"ADEPTUS CUSTODES",
+				"IMPERIUM",
+				"GRAV-ASSAULT",
+				"FRAME",
+				"FLY",
+				"VEHICLE"
+			],
+			"ranged": [
+				{
+					"id": "twin-arachnus-blaze-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Twin Arachnus Blaze Cannon",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 2,
+							"strength": 10,
+							"ap": -3,
+							"damage": "D3+2",
+							"keywords": {
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "armoured-hull",
+					"profiles": {
+						"standard": {
+							"name": "Armoured Hull",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise 1",
+				"Deep Strike",
+				"Aegis of the Emperor",
+				"Mobile Hunter"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-1",
+				"deep-strike",
+				"aegis-of-the-emperor",
+				"mobile-hunter"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Adeptus Custodes App",
+			"@sn:points": 135,
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"twin-iliastus-accelerator-fusil": {
+						"id": "twin-iliastus-accelerator-fusil",
+						"profiles": {
+							"standard": {
+								"name": "Twin Iliastus Accelerator Fusil",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": 2,
+								"skill": 2,
+								"strength": 10,
+								"ap": -1,
+								"damage": 3,
+								"keywords": {
+									"rapid-fire": 2,
+									"twin-linked": true
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:base_size_source_note": "105 x 70mm (105 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"This model’s Twin Arachnus Blaze Cannon can be replaced with 1 Twin Iliastus Accelerator Fusil."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "1"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000011234",
+					"name": "Aegis of the Emperor",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Mobile Hunter",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"blade-champion": {
+			"name": "Blade Champion",
+			"source_book_id": "000000024",
+			"source_book_version": "",
+			"source_datasheet_id": "000002518",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "de602ea3e5d8ffb30a16bbd2181cd91508d37587695312ed5538d5d55b2a432a",
+			"source_slice_catalog_sha256": "e1f7c6df96574a85c6a80a5a2d7f999b090c006846d3ef3b7de629e3a1257efa",
+			"source_file_sha256": {
+				"Factions": "b789fcfcc281630c6fd93ad43d20b696836ab8a7af984230ddf753b33b1ee6c3",
+				"Source": "b22e44630f41e61d3e5032c4a960e297e1310c0605b08837c7ff8007a4d9ea40",
+				"Datasheets": "fbfbc17253eaebbd5d5c98046f3d97aa498465205b3e4be86474f63ee8a4c760",
+				"Datasheets_abilities": "3bf5102cbe6b7fc8772e246429ed5df8f1fdf781934740b89bc1785a079f52dd",
+				"Datasheets_keywords": "fa6320427d67cc771e10201deba7d8edeea4ba705d8b9fbd4e44281be78517d6",
+				"Datasheets_models": "b989a940ce9cf09f4dc6732095667568826b2cdeb14c133788735c4e36ec3bc0",
+				"Datasheets_options": "a9ca9ec922dbc3657aec14ba40216f312a13f7dc2536ae0901806fd9490365b9",
+				"Datasheets_wargear": "15e6e96500cba33bc7d08578446454493c45887a37d2e131823a28781fa45243",
+				"Datasheets_unit_composition": "d95b815adbabb3ab459a75584c83fcfbf285da728ba8b6a7865b4837827ba4e1",
+				"Datasheets_models_cost": "266b77c34e5d9209e948e6cf59c8151921056bdd40ec20947dbce0967fbeb1e6",
+				"Datasheets_stratagems": "bac0d42c7fc396627bc723669c89c6f504a8d9710a9fe7e03d83b27a074e83fb",
+				"Datasheets_enhancements": "db55da79ec11439fef026c9e7df4afc8602f540910fc3bbb4429220cf6300c67",
+				"Datasheets_detachment_abilities": "053c39a50f7de28c051ddf23c42c1505caa9edc832a70995883ca4308fce37a5",
+				"Datasheets_leader": "e8606d9450120bd8f07ed72a9a12e2f468738a32ea94c0afd32bce7a79126925",
+				"Stratagems": "82519401ca2234da75438b92fef026ecc08cf1b2041133c7fdb361dfe10fa978",
+				"Abilities": "af348c760c5d2a4d61c5efd45f06c85a3641af354bd1a7f9599b63c119be28fb",
+				"Enhancements": "aa64064cfd6c7ac698089334a45d03b7573c59b1b9bcd652532e36f51d6c424d",
+				"Enhancements_wargear": "4c31e1e3775e235c75364ff81d93f9e220c2fc5af056c50180ce53bf896e19b1",
+				"Detachment_abilities": "aa82aaa5a6a5e0f05c933c9f236835fe2ed61f508964a4f5facd578cb9c099bc",
+				"Detachments": "8cf9c75fb6ebd0aab3474b87c29c259075ceb567132bc16c2bc44dddbe2fee5e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Blade-Champion",
+			"points_by_models": {
+				"@int:1": 175
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 7,
+				"save_target": 2,
+				"wounds": 7,
+				"leadership_target": 5,
+				"objective_control": 2,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"ADEPTUS CUSTODES",
+				"IMPERIUM",
+				"CHARACTER",
+				"INFANTRY"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "vaultswords",
+					"profiles": {
+						"behemor": {
+							"name": "Vaultswords - Behemor",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 2,
+							"strength": 10,
+							"ap": -3,
+							"damage": 3,
+							"keywords": {
+								"devastating-wounds": true
+							}
+						},
+						"hurricanis": {
+							"name": "Vaultswords - Hurricanis",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 10,
+							"skill": 2,
+							"strength": 6,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {
+								"cleave": 1,
+								"sustained-hits": 1
+							}
+						},
+						"victus": {
+							"name": "Vaultswords - Victus",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 8,
+							"skill": 2,
+							"strength": 8,
+							"ap": -3,
+							"damage": 2,
+							"keywords": {
+								"precision": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Leader",
+				"Aegis of the Emperor",
+				"Martial Ka’tah",
+				"Swift Onslaught",
+				"Sword of the Throne"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"leader",
+				"aegis-of-the-emperor",
+				"martial-katah",
+				"swift-onslaught",
+				"sword-of-the-throne"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Adeptus Custodes App",
+			"@sn:points": 175,
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 195
+			},
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000011234",
+					"name": "Aegis of the Emperor",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "000008391",
+					"name": "Martial Ka’tah",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Swift Onslaught",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Sword of the Throne",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"knight-centura": {
+			"name": "Knight-Centura",
+			"source_book_id": "000000024",
+			"source_book_version": "",
+			"source_datasheet_id": "000002520",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "de602ea3e5d8ffb30a16bbd2181cd91508d37587695312ed5538d5d55b2a432a",
+			"source_slice_catalog_sha256": "e1f7c6df96574a85c6a80a5a2d7f999b090c006846d3ef3b7de629e3a1257efa",
+			"source_file_sha256": {
+				"Factions": "b789fcfcc281630c6fd93ad43d20b696836ab8a7af984230ddf753b33b1ee6c3",
+				"Source": "b22e44630f41e61d3e5032c4a960e297e1310c0605b08837c7ff8007a4d9ea40",
+				"Datasheets": "fbfbc17253eaebbd5d5c98046f3d97aa498465205b3e4be86474f63ee8a4c760",
+				"Datasheets_abilities": "3bf5102cbe6b7fc8772e246429ed5df8f1fdf781934740b89bc1785a079f52dd",
+				"Datasheets_keywords": "fa6320427d67cc771e10201deba7d8edeea4ba705d8b9fbd4e44281be78517d6",
+				"Datasheets_models": "b989a940ce9cf09f4dc6732095667568826b2cdeb14c133788735c4e36ec3bc0",
+				"Datasheets_options": "a9ca9ec922dbc3657aec14ba40216f312a13f7dc2536ae0901806fd9490365b9",
+				"Datasheets_wargear": "15e6e96500cba33bc7d08578446454493c45887a37d2e131823a28781fa45243",
+				"Datasheets_unit_composition": "d95b815adbabb3ab459a75584c83fcfbf285da728ba8b6a7865b4837827ba4e1",
+				"Datasheets_models_cost": "266b77c34e5d9209e948e6cf59c8151921056bdd40ec20947dbce0967fbeb1e6",
+				"Datasheets_stratagems": "bac0d42c7fc396627bc723669c89c6f504a8d9710a9fe7e03d83b27a074e83fb",
+				"Datasheets_enhancements": "db55da79ec11439fef026c9e7df4afc8602f540910fc3bbb4429220cf6300c67",
+				"Datasheets_detachment_abilities": "053c39a50f7de28c051ddf23c42c1505caa9edc832a70995883ca4308fce37a5",
+				"Datasheets_leader": "e8606d9450120bd8f07ed72a9a12e2f468738a32ea94c0afd32bce7a79126925",
+				"Stratagems": "82519401ca2234da75438b92fef026ecc08cf1b2041133c7fdb361dfe10fa978",
+				"Abilities": "af348c760c5d2a4d61c5efd45f06c85a3641af354bd1a7f9599b63c119be28fb",
+				"Enhancements": "aa64064cfd6c7ac698089334a45d03b7573c59b1b9bcd652532e36f51d6c424d",
+				"Enhancements_wargear": "4c31e1e3775e235c75364ff81d93f9e220c2fc5af056c50180ce53bf896e19b1",
+				"Detachment_abilities": "aa82aaa5a6a5e0f05c933c9f236835fe2ed61f508964a4f5facd578cb9c099bc",
+				"Detachments": "8cf9c75fb6ebd0aab3474b87c29c259075ceb567132bc16c2bc44dddbe2fee5e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Knight-Centura",
+			"points_by_models": {
+				"@int:1": 55
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 7,
+				"toughness": 3,
+				"save_target": 3,
+				"wounds": 4,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"ANATHEMA PSYKANA",
+				"ADEPTUS CUSTODES",
+				"INFANTRY",
+				"CHARACTER",
+				"IMPERIUM"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "executioner-greatblade",
+					"profiles": {
+						"standard": {
+							"name": "Executioner Greatblade",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 2,
+							"strength": 5,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"anti-psyker": 5,
+								"cleave": 1,
+								"devastating-wounds-psyker": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Scouts 7\"",
+				"Support",
+				"Daughters of the Abyss",
+				"Seeker’s Instincts",
+				"Corner the Quarry"
+			],
+			"supported_rule_ids": [
+				"scouts-7",
+				"support",
+				"daughters-of-the-abyss",
+				"seekers-instincts",
+				"corner-the-quarry"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Adeptus Custodes App",
+			"@sn:points": 55,
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"master-crafted-boltgun": {
+						"id": "master-crafted-boltgun",
+						"profiles": {
+							"standard": {
+								"name": "Master-crafted Boltgun",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 2,
+								"skill": 2,
+								"strength": 5,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"anti-psyker": 4,
+									"assault": true,
+									"rapid-fire": 1
+								}
+							}
+						}
+					},
+					"master-crafted-flamer": {
+						"id": "master-crafted-flamer",
+						"profiles": {
+							"standard": {
+								"name": "Master-crafted Flamer",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": 4,
+								"skill": 0,
+								"strength": 4,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"anti-psyker": 4,
+									"assault": true,
+									"blast": 2,
+									"torrent": true
+								}
+							}
+						}
+					}
+				},
+				"melee": {
+					"gun-stock": {
+						"id": "gun-stock",
+						"profiles": {
+							"standard": {
+								"name": "Gun Stock",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 3,
+								"skill": 2,
+								"strength": 3,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {}
+							}
+						}
+					}
+				}
+			},
+			"@sn:source_is_support": true,
+			"@sn:source_bodyguard_datasheet_ids": [
+				"000004252",
+				"000004256",
+				"000004258"
+			],
+			"@sn:source_option_descriptions": [
+				"This model’s Executioner Greatblade can be replaced with one of the following: - 1 Master-crafted Boltgun and 1 Gun Stock - 1 Master-crafted Flamer and 1 Gun Stock"
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008344",
+					"name": "Scouts",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "7\""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000010857",
+					"name": "Support",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000011230",
+					"name": "Daughters of the Abyss",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Seeker’s Instincts",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Corner the Quarry",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"anathema-psykana-rhino": {
+			"name": "Anathema Psykana Rhino",
+			"source_book_id": "000000024",
+			"source_book_version": "",
+			"source_datasheet_id": "000002524",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "de602ea3e5d8ffb30a16bbd2181cd91508d37587695312ed5538d5d55b2a432a",
+			"source_slice_catalog_sha256": "e1f7c6df96574a85c6a80a5a2d7f999b090c006846d3ef3b7de629e3a1257efa",
+			"source_file_sha256": {
+				"Factions": "b789fcfcc281630c6fd93ad43d20b696836ab8a7af984230ddf753b33b1ee6c3",
+				"Source": "b22e44630f41e61d3e5032c4a960e297e1310c0605b08837c7ff8007a4d9ea40",
+				"Datasheets": "fbfbc17253eaebbd5d5c98046f3d97aa498465205b3e4be86474f63ee8a4c760",
+				"Datasheets_abilities": "3bf5102cbe6b7fc8772e246429ed5df8f1fdf781934740b89bc1785a079f52dd",
+				"Datasheets_keywords": "fa6320427d67cc771e10201deba7d8edeea4ba705d8b9fbd4e44281be78517d6",
+				"Datasheets_models": "b989a940ce9cf09f4dc6732095667568826b2cdeb14c133788735c4e36ec3bc0",
+				"Datasheets_options": "a9ca9ec922dbc3657aec14ba40216f312a13f7dc2536ae0901806fd9490365b9",
+				"Datasheets_wargear": "15e6e96500cba33bc7d08578446454493c45887a37d2e131823a28781fa45243",
+				"Datasheets_unit_composition": "d95b815adbabb3ab459a75584c83fcfbf285da728ba8b6a7865b4837827ba4e1",
+				"Datasheets_models_cost": "266b77c34e5d9209e948e6cf59c8151921056bdd40ec20947dbce0967fbeb1e6",
+				"Datasheets_stratagems": "bac0d42c7fc396627bc723669c89c6f504a8d9710a9fe7e03d83b27a074e83fb",
+				"Datasheets_enhancements": "db55da79ec11439fef026c9e7df4afc8602f540910fc3bbb4429220cf6300c67",
+				"Datasheets_detachment_abilities": "053c39a50f7de28c051ddf23c42c1505caa9edc832a70995883ca4308fce37a5",
+				"Datasheets_leader": "e8606d9450120bd8f07ed72a9a12e2f468738a32ea94c0afd32bce7a79126925",
+				"Stratagems": "82519401ca2234da75438b92fef026ecc08cf1b2041133c7fdb361dfe10fa978",
+				"Abilities": "af348c760c5d2a4d61c5efd45f06c85a3641af354bd1a7f9599b63c119be28fb",
+				"Enhancements": "aa64064cfd6c7ac698089334a45d03b7573c59b1b9bcd652532e36f51d6c424d",
+				"Enhancements_wargear": "4c31e1e3775e235c75364ff81d93f9e220c2fc5af056c50180ce53bf896e19b1",
+				"Detachment_abilities": "aa82aaa5a6a5e0f05c933c9f236835fe2ed61f508964a4f5facd578cb9c099bc",
+				"Detachments": "8cf9c75fb6ebd0aab3474b87c29c259075ceb567132bc16c2bc44dddbe2fee5e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Anathema-Psykana-Rhino",
+			"points_by_models": {
+				"@int:1": 70
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000f042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe50240",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 9,
+				"save_target": 3,
+				"wounds": 10,
+				"leadership_target": 6,
+				"objective_control": 2,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"ANATHEMA PSYKANA",
+				"ADEPTUS CUSTODES",
+				"FRAME",
+				"DEDICATED TRANSPORT",
+				"VEHICLE",
+				"TRANSPORT",
+				"SMOKE",
+				"IMPERIUM"
+			],
+			"ranged": [
+				{
+					"id": "storm-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Storm Bolter",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "armoured-tracks",
+					"profiles": {
+						"standard": {
+							"name": "Armoured Tracks",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise D3",
+				"Firing Deck 2",
+				"Daughters of the Abyss",
+				"Assault Vehicle",
+				"One Shot"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d3",
+				"firing-deck",
+				"daughters-of-the-abyss",
+				"assault-vehicle",
+				"one-shot"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Adeptus Custodes App",
+			"@sn:points": 70,
+			"@sn:fourth_plus_points_by_models": {
+				"@int:1": 80
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"hunter-killer-missile": {
+						"id": "hunter-killer-missile",
+						"profiles": {
+							"standard": {
+								"name": "Hunter-killer Missile",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": 1,
+								"skill": 2,
+								"strength": 14,
+								"ap": -3,
+								"damage": "D3+3",
+								"keywords": {
+									"one-shot": true
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:transport": {
+				"capacity": 12,
+				"firing_deck": 2,
+				"required": [
+					"ANATHEMA PSYKANA",
+					"INFANTRY"
+				],
+				"abilities": [
+					{
+						"name": "Firing Deck",
+						"parameter": "2"
+					},
+					{
+						"name": "Assault Vehicle"
+					}
+				],
+				"source_text": "This model has a transport capacity of 12 Anathema Psykana Infantry models."
+			},
+			"@sn:base_size_source": "Use model",
+			"@sn:base_size_source_note": "Use model (120 mm circular proxy)",
+			"@sn:base_geometry": "circular vehicle proxy",
+			"@sn:geometry_scope": "Game proxy only; this vehicle's exact source footprint is outside the local geometry model.",
+			"@sn:source_option_descriptions": [
+				"This model can be equipped with 1 Hunter-killer Missile."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D3"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008334",
+					"name": "Firing Deck",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "2"
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000011230",
+					"name": "Daughters of the Abyss",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Assault Vehicle",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "One Shot",
+					"model_role": "",
+					"type": "Wargear profile",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"custodian-guard-sodality": {
+			"name": "Custodian Guard Sodality",
+			"source_book_id": "000000024",
+			"source_book_version": "",
+			"source_datasheet_id": "000004251",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "de602ea3e5d8ffb30a16bbd2181cd91508d37587695312ed5538d5d55b2a432a",
+			"source_slice_catalog_sha256": "e1f7c6df96574a85c6a80a5a2d7f999b090c006846d3ef3b7de629e3a1257efa",
+			"source_file_sha256": {
+				"Factions": "b789fcfcc281630c6fd93ad43d20b696836ab8a7af984230ddf753b33b1ee6c3",
+				"Source": "b22e44630f41e61d3e5032c4a960e297e1310c0605b08837c7ff8007a4d9ea40",
+				"Datasheets": "fbfbc17253eaebbd5d5c98046f3d97aa498465205b3e4be86474f63ee8a4c760",
+				"Datasheets_abilities": "3bf5102cbe6b7fc8772e246429ed5df8f1fdf781934740b89bc1785a079f52dd",
+				"Datasheets_keywords": "fa6320427d67cc771e10201deba7d8edeea4ba705d8b9fbd4e44281be78517d6",
+				"Datasheets_models": "b989a940ce9cf09f4dc6732095667568826b2cdeb14c133788735c4e36ec3bc0",
+				"Datasheets_options": "a9ca9ec922dbc3657aec14ba40216f312a13f7dc2536ae0901806fd9490365b9",
+				"Datasheets_wargear": "15e6e96500cba33bc7d08578446454493c45887a37d2e131823a28781fa45243",
+				"Datasheets_unit_composition": "d95b815adbabb3ab459a75584c83fcfbf285da728ba8b6a7865b4837827ba4e1",
+				"Datasheets_models_cost": "266b77c34e5d9209e948e6cf59c8151921056bdd40ec20947dbce0967fbeb1e6",
+				"Datasheets_stratagems": "bac0d42c7fc396627bc723669c89c6f504a8d9710a9fe7e03d83b27a074e83fb",
+				"Datasheets_enhancements": "db55da79ec11439fef026c9e7df4afc8602f540910fc3bbb4429220cf6300c67",
+				"Datasheets_detachment_abilities": "053c39a50f7de28c051ddf23c42c1505caa9edc832a70995883ca4308fce37a5",
+				"Datasheets_leader": "e8606d9450120bd8f07ed72a9a12e2f468738a32ea94c0afd32bce7a79126925",
+				"Stratagems": "82519401ca2234da75438b92fef026ecc08cf1b2041133c7fdb361dfe10fa978",
+				"Abilities": "af348c760c5d2a4d61c5efd45f06c85a3641af354bd1a7f9599b63c119be28fb",
+				"Enhancements": "aa64064cfd6c7ac698089334a45d03b7573c59b1b9bcd652532e36f51d6c424d",
+				"Enhancements_wargear": "4c31e1e3775e235c75364ff81d93f9e220c2fc5af056c50180ce53bf896e19b1",
+				"Detachment_abilities": "aa82aaa5a6a5e0f05c933c9f236835fe2ed61f508964a4f5facd578cb9c099bc",
+				"Detachments": "8cf9c75fb6ebd0aab3474b87c29c259075ceb567132bc16c2bc44dddbe2fee5e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Custodian-Guard-Sodality",
+			"points_by_models": {
+				"@int:3": 240
+			},
+			"construction_model_sizes": [
+				3
+			],
+			"models": 3,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 7,
+				"save_target": 2,
+				"wounds": 5,
+				"leadership_target": 5,
+				"objective_control": 3,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"ADEPTUS CUSTODES",
+				"INFANTRY",
+				"BATTLELINE",
+				"IMPERIUM",
+				"TRUSTED SENTINEL"
+			],
+			"ranged": [
+				{
+					"id": "guardian-spear",
+					"profiles": {
+						"standard": {
+							"name": "Guardian Spear",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 2,
+							"strength": 5,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"assault": true,
+								"rapid-fire": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "guardian-spear",
+					"profiles": {
+						"standard": {
+							"name": "Guardian Spear",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 8,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Aegis of the Emperor",
+				"Martial Ka’tah",
+				"Impenetrable Defence",
+				"Vexilla"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"aegis-of-the-emperor",
+				"martial-katah",
+				"impenetrable-defence",
+				"vexilla"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Adeptus Custodes App",
+			"@sn:points": 240,
+			"@sn:fourth_plus_points_by_models": {
+				"@int:3": 270
+			},
+			"@sn:model_roles": [
+				"3 Custodian Guard"
+			],
+			"@sn:source_option_descriptions": [
+				"1 model can be equipped with 1 Vexilla."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000011234",
+					"name": "Aegis of the Emperor",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008391",
+					"name": "Martial Ka’tah",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Impenetrable Defence",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Vexilla",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"prosecutor-squad": {
+			"name": "Prosecutor Squad",
+			"source_book_id": "000000024",
+			"source_book_version": "",
+			"source_datasheet_id": "000004252",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "de602ea3e5d8ffb30a16bbd2181cd91508d37587695312ed5538d5d55b2a432a",
+			"source_slice_catalog_sha256": "e1f7c6df96574a85c6a80a5a2d7f999b090c006846d3ef3b7de629e3a1257efa",
+			"source_file_sha256": {
+				"Factions": "b789fcfcc281630c6fd93ad43d20b696836ab8a7af984230ddf753b33b1ee6c3",
+				"Source": "b22e44630f41e61d3e5032c4a960e297e1310c0605b08837c7ff8007a4d9ea40",
+				"Datasheets": "fbfbc17253eaebbd5d5c98046f3d97aa498465205b3e4be86474f63ee8a4c760",
+				"Datasheets_abilities": "3bf5102cbe6b7fc8772e246429ed5df8f1fdf781934740b89bc1785a079f52dd",
+				"Datasheets_keywords": "fa6320427d67cc771e10201deba7d8edeea4ba705d8b9fbd4e44281be78517d6",
+				"Datasheets_models": "b989a940ce9cf09f4dc6732095667568826b2cdeb14c133788735c4e36ec3bc0",
+				"Datasheets_options": "a9ca9ec922dbc3657aec14ba40216f312a13f7dc2536ae0901806fd9490365b9",
+				"Datasheets_wargear": "15e6e96500cba33bc7d08578446454493c45887a37d2e131823a28781fa45243",
+				"Datasheets_unit_composition": "d95b815adbabb3ab459a75584c83fcfbf285da728ba8b6a7865b4837827ba4e1",
+				"Datasheets_models_cost": "266b77c34e5d9209e948e6cf59c8151921056bdd40ec20947dbce0967fbeb1e6",
+				"Datasheets_stratagems": "bac0d42c7fc396627bc723669c89c6f504a8d9710a9fe7e03d83b27a074e83fb",
+				"Datasheets_enhancements": "db55da79ec11439fef026c9e7df4afc8602f540910fc3bbb4429220cf6300c67",
+				"Datasheets_detachment_abilities": "053c39a50f7de28c051ddf23c42c1505caa9edc832a70995883ca4308fce37a5",
+				"Datasheets_leader": "e8606d9450120bd8f07ed72a9a12e2f468738a32ea94c0afd32bce7a79126925",
+				"Stratagems": "82519401ca2234da75438b92fef026ecc08cf1b2041133c7fdb361dfe10fa978",
+				"Abilities": "af348c760c5d2a4d61c5efd45f06c85a3641af354bd1a7f9599b63c119be28fb",
+				"Enhancements": "aa64064cfd6c7ac698089334a45d03b7573c59b1b9bcd652532e36f51d6c424d",
+				"Enhancements_wargear": "4c31e1e3775e235c75364ff81d93f9e220c2fc5af056c50180ce53bf896e19b1",
+				"Detachment_abilities": "aa82aaa5a6a5e0f05c933c9f236835fe2ed61f508964a4f5facd578cb9c099bc",
+				"Detachments": "8cf9c75fb6ebd0aab3474b87c29c259075ceb567132bc16c2bc44dddbe2fee5e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Prosecutor-Squad",
+			"points_by_models": {
+				"@int:4": 45,
+				"@int:5": 50,
+				"@int:9": 80,
+				"@int:10": 90
+			},
+			"construction_model_sizes": [
+				4,
+				5,
+				9,
+				10
+			],
+			"models": 4,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 7,
+				"toughness": 3,
+				"save_target": 3,
+				"wounds": 1,
+				"leadership_target": 6,
+				"objective_control": 2,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"ANATHEMA PSYKANA",
+				"ADEPTUS CUSTODES",
+				"INFANTRY",
+				"IMPERIUM"
+			],
+			"ranged": [
+				{
+					"id": "boltgun",
+					"profiles": {
+						"standard": {
+							"name": "Boltgun",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"anti-psyker": 4,
+								"assault": true,
+								"rapid-fire": 1
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "gun-stock",
+					"profiles": {
+						"standard": {
+							"name": "Gun Stock",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Daughters of the Abyss",
+				"Purity of Execution"
+			],
+			"supported_rule_ids": [
+				"daughters-of-the-abyss",
+				"purity-of-execution"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Adeptus Custodes App",
+			"@sn:points": 45,
+			"@sn:model_roles": [
+				"4-10 Prosecutors"
+			],
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000011230",
+					"name": "Daughters of the Abyss",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "",
+					"name": "Purity of Execution",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"venatari-with-verutum-lances": {
+			"name": "Venatari with Verutum Lances",
+			"source_book_id": "000000024",
+			"source_book_version": "",
+			"source_datasheet_id": "000004253",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "de602ea3e5d8ffb30a16bbd2181cd91508d37587695312ed5538d5d55b2a432a",
+			"source_slice_catalog_sha256": "e1f7c6df96574a85c6a80a5a2d7f999b090c006846d3ef3b7de629e3a1257efa",
+			"source_file_sha256": {
+				"Factions": "b789fcfcc281630c6fd93ad43d20b696836ab8a7af984230ddf753b33b1ee6c3",
+				"Source": "b22e44630f41e61d3e5032c4a960e297e1310c0605b08837c7ff8007a4d9ea40",
+				"Datasheets": "fbfbc17253eaebbd5d5c98046f3d97aa498465205b3e4be86474f63ee8a4c760",
+				"Datasheets_abilities": "3bf5102cbe6b7fc8772e246429ed5df8f1fdf781934740b89bc1785a079f52dd",
+				"Datasheets_keywords": "fa6320427d67cc771e10201deba7d8edeea4ba705d8b9fbd4e44281be78517d6",
+				"Datasheets_models": "b989a940ce9cf09f4dc6732095667568826b2cdeb14c133788735c4e36ec3bc0",
+				"Datasheets_options": "a9ca9ec922dbc3657aec14ba40216f312a13f7dc2536ae0901806fd9490365b9",
+				"Datasheets_wargear": "15e6e96500cba33bc7d08578446454493c45887a37d2e131823a28781fa45243",
+				"Datasheets_unit_composition": "d95b815adbabb3ab459a75584c83fcfbf285da728ba8b6a7865b4837827ba4e1",
+				"Datasheets_models_cost": "266b77c34e5d9209e948e6cf59c8151921056bdd40ec20947dbce0967fbeb1e6",
+				"Datasheets_stratagems": "bac0d42c7fc396627bc723669c89c6f504a8d9710a9fe7e03d83b27a074e83fb",
+				"Datasheets_enhancements": "db55da79ec11439fef026c9e7df4afc8602f540910fc3bbb4429220cf6300c67",
+				"Datasheets_detachment_abilities": "053c39a50f7de28c051ddf23c42c1505caa9edc832a70995883ca4308fce37a5",
+				"Datasheets_leader": "e8606d9450120bd8f07ed72a9a12e2f468738a32ea94c0afd32bce7a79126925",
+				"Stratagems": "82519401ca2234da75438b92fef026ecc08cf1b2041133c7fdb361dfe10fa978",
+				"Abilities": "af348c760c5d2a4d61c5efd45f06c85a3641af354bd1a7f9599b63c119be28fb",
+				"Enhancements": "aa64064cfd6c7ac698089334a45d03b7573c59b1b9bcd652532e36f51d6c424d",
+				"Enhancements_wargear": "4c31e1e3775e235c75364ff81d93f9e220c2fc5af056c50180ce53bf896e19b1",
+				"Detachment_abilities": "aa82aaa5a6a5e0f05c933c9f236835fe2ed61f508964a4f5facd578cb9c099bc",
+				"Detachments": "8cf9c75fb6ebd0aab3474b87c29c259075ceb567132bc16c2bc44dddbe2fee5e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Venatari-with-Verutum-Lances",
+			"points_by_models": {
+				"@int:3": 270
+			},
+			"construction_model_sizes": [
+				3
+			],
+			"models": 3,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 7,
+				"save_target": 2,
+				"wounds": 5,
+				"leadership_target": 5,
+				"objective_control": 2,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"ADEPTUS CUSTODES",
+				"EXPLOSIVES",
+				"FLY",
+				"IMPERIUM",
+				"JUMP PACK",
+				"INFANTRY"
+			],
+			"ranged": [
+				{
+					"id": "verutum-lance",
+					"profiles": {
+						"standard": {
+							"name": "Verutum Lance",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 1,
+							"skill": 2,
+							"strength": 10,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {
+								"assault": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "verutum-lance",
+					"profiles": {
+						"standard": {
+							"name": "Verutum Lance",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 2,
+							"strength": 7,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"lance": true,
+								"precision": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Aegis of the Emperor",
+				"Martial Ka’tah",
+				"Take Wing",
+				"Neutronium Cascade Mine (Once per battle, per unit)",
+				"Swift Ruin (Once per phase, per army)"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"aegis-of-the-emperor",
+				"martial-katah",
+				"take-wing",
+				"neutronium-cascade-mine",
+				"swift-ruin"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Adeptus Custodes App",
+			"@sn:points": 270,
+			"@sn:third_plus_points_by_models": {
+				"@int:3": 300
+			},
+			"@sn:model_roles": [
+				"3 Venatari"
+			],
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000011234",
+					"name": "Aegis of the Emperor",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008391",
+					"name": "Martial Ka’tah",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Take Wing",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Neutronium Cascade Mine (Once per battle, per unit)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Swift Ruin (Once per phase, per army)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"aquilon-terminators-with-solarite-power-gauntlets": {
+			"name": "Aquilon Terminators with Solarite Power Gauntlets",
+			"source_book_id": "000000024",
+			"source_book_version": "",
+			"source_datasheet_id": "000004254",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "de602ea3e5d8ffb30a16bbd2181cd91508d37587695312ed5538d5d55b2a432a",
+			"source_slice_catalog_sha256": "e1f7c6df96574a85c6a80a5a2d7f999b090c006846d3ef3b7de629e3a1257efa",
+			"source_file_sha256": {
+				"Factions": "b789fcfcc281630c6fd93ad43d20b696836ab8a7af984230ddf753b33b1ee6c3",
+				"Source": "b22e44630f41e61d3e5032c4a960e297e1310c0605b08837c7ff8007a4d9ea40",
+				"Datasheets": "fbfbc17253eaebbd5d5c98046f3d97aa498465205b3e4be86474f63ee8a4c760",
+				"Datasheets_abilities": "3bf5102cbe6b7fc8772e246429ed5df8f1fdf781934740b89bc1785a079f52dd",
+				"Datasheets_keywords": "fa6320427d67cc771e10201deba7d8edeea4ba705d8b9fbd4e44281be78517d6",
+				"Datasheets_models": "b989a940ce9cf09f4dc6732095667568826b2cdeb14c133788735c4e36ec3bc0",
+				"Datasheets_options": "a9ca9ec922dbc3657aec14ba40216f312a13f7dc2536ae0901806fd9490365b9",
+				"Datasheets_wargear": "15e6e96500cba33bc7d08578446454493c45887a37d2e131823a28781fa45243",
+				"Datasheets_unit_composition": "d95b815adbabb3ab459a75584c83fcfbf285da728ba8b6a7865b4837827ba4e1",
+				"Datasheets_models_cost": "266b77c34e5d9209e948e6cf59c8151921056bdd40ec20947dbce0967fbeb1e6",
+				"Datasheets_stratagems": "bac0d42c7fc396627bc723669c89c6f504a8d9710a9fe7e03d83b27a074e83fb",
+				"Datasheets_enhancements": "db55da79ec11439fef026c9e7df4afc8602f540910fc3bbb4429220cf6300c67",
+				"Datasheets_detachment_abilities": "053c39a50f7de28c051ddf23c42c1505caa9edc832a70995883ca4308fce37a5",
+				"Datasheets_leader": "e8606d9450120bd8f07ed72a9a12e2f468738a32ea94c0afd32bce7a79126925",
+				"Stratagems": "82519401ca2234da75438b92fef026ecc08cf1b2041133c7fdb361dfe10fa978",
+				"Abilities": "af348c760c5d2a4d61c5efd45f06c85a3641af354bd1a7f9599b63c119be28fb",
+				"Enhancements": "aa64064cfd6c7ac698089334a45d03b7573c59b1b9bcd652532e36f51d6c424d",
+				"Enhancements_wargear": "4c31e1e3775e235c75364ff81d93f9e220c2fc5af056c50180ce53bf896e19b1",
+				"Detachment_abilities": "aa82aaa5a6a5e0f05c933c9f236835fe2ed61f508964a4f5facd578cb9c099bc",
+				"Detachments": "8cf9c75fb6ebd0aab3474b87c29c259075ceb567132bc16c2bc44dddbe2fee5e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Aquilon-Terminators-with-Solarite-Power-Gauntlets",
+			"points_by_models": {
+				"@int:3": 285
+			},
+			"construction_model_sizes": [
+				3
+			],
+			"models": 3,
+			"base_size_source_mm": "@bin:0300000000004842",
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7eef3f",
+			"stats": {
+				"movement_inches": 7,
+				"toughness": 8,
+				"save_target": 2,
+				"wounds": 6,
+				"leadership_target": 5,
+				"objective_control": 2,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"ADEPTUS CUSTODES",
+				"INFANTRY",
+				"IMPERIUM",
+				"TERMINATOR"
+			],
+			"ranged": [
+				{
+					"id": "adrathic-combi-destructor",
+					"profiles": {
+						"standard": {
+							"name": "Adrathic Combi-destructor",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 2,
+							"skill": 2,
+							"strength": 5,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "solarite-power-gauntlet",
+					"profiles": {
+						"standard": {
+							"name": "Solarite Power Gauntlet",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 2,
+							"strength": 10,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Aegis of the Emperor",
+				"Martial Ka’tah",
+				"Dread Foe"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"aegis-of-the-emperor",
+				"martial-katah",
+				"dread-foe"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Adeptus Custodes App",
+			"@sn:points": 285,
+			"@sn:third_plus_points_by_models": {
+				"@int:3": 315
+			},
+			"@sn:model_roles": [
+				"3 Aquilon Terminators"
+			],
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000011234",
+					"name": "Aegis of the Emperor",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008391",
+					"name": "Martial Ka’tah",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Dread Foe",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"sentinel-guard-sodality": {
+			"name": "Sentinel Guard Sodality",
+			"source_book_id": "000000024",
+			"source_book_version": "",
+			"source_datasheet_id": "000004255",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "de602ea3e5d8ffb30a16bbd2181cd91508d37587695312ed5538d5d55b2a432a",
+			"source_slice_catalog_sha256": "e1f7c6df96574a85c6a80a5a2d7f999b090c006846d3ef3b7de629e3a1257efa",
+			"source_file_sha256": {
+				"Factions": "b789fcfcc281630c6fd93ad43d20b696836ab8a7af984230ddf753b33b1ee6c3",
+				"Source": "b22e44630f41e61d3e5032c4a960e297e1310c0605b08837c7ff8007a4d9ea40",
+				"Datasheets": "fbfbc17253eaebbd5d5c98046f3d97aa498465205b3e4be86474f63ee8a4c760",
+				"Datasheets_abilities": "3bf5102cbe6b7fc8772e246429ed5df8f1fdf781934740b89bc1785a079f52dd",
+				"Datasheets_keywords": "fa6320427d67cc771e10201deba7d8edeea4ba705d8b9fbd4e44281be78517d6",
+				"Datasheets_models": "b989a940ce9cf09f4dc6732095667568826b2cdeb14c133788735c4e36ec3bc0",
+				"Datasheets_options": "a9ca9ec922dbc3657aec14ba40216f312a13f7dc2536ae0901806fd9490365b9",
+				"Datasheets_wargear": "15e6e96500cba33bc7d08578446454493c45887a37d2e131823a28781fa45243",
+				"Datasheets_unit_composition": "d95b815adbabb3ab459a75584c83fcfbf285da728ba8b6a7865b4837827ba4e1",
+				"Datasheets_models_cost": "266b77c34e5d9209e948e6cf59c8151921056bdd40ec20947dbce0967fbeb1e6",
+				"Datasheets_stratagems": "bac0d42c7fc396627bc723669c89c6f504a8d9710a9fe7e03d83b27a074e83fb",
+				"Datasheets_enhancements": "db55da79ec11439fef026c9e7df4afc8602f540910fc3bbb4429220cf6300c67",
+				"Datasheets_detachment_abilities": "053c39a50f7de28c051ddf23c42c1505caa9edc832a70995883ca4308fce37a5",
+				"Datasheets_leader": "e8606d9450120bd8f07ed72a9a12e2f468738a32ea94c0afd32bce7a79126925",
+				"Stratagems": "82519401ca2234da75438b92fef026ecc08cf1b2041133c7fdb361dfe10fa978",
+				"Abilities": "af348c760c5d2a4d61c5efd45f06c85a3641af354bd1a7f9599b63c119be28fb",
+				"Enhancements": "aa64064cfd6c7ac698089334a45d03b7573c59b1b9bcd652532e36f51d6c424d",
+				"Enhancements_wargear": "4c31e1e3775e235c75364ff81d93f9e220c2fc5af056c50180ce53bf896e19b1",
+				"Detachment_abilities": "aa82aaa5a6a5e0f05c933c9f236835fe2ed61f508964a4f5facd578cb9c099bc",
+				"Detachments": "8cf9c75fb6ebd0aab3474b87c29c259075ceb567132bc16c2bc44dddbe2fee5e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Sentinel-Guard-Sodality",
+			"points_by_models": {
+				"@int:3": 240
+			},
+			"construction_model_sizes": [
+				3
+			],
+			"models": 3,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 7,
+				"save_target": 2,
+				"wounds": 5,
+				"leadership_target": 5,
+				"objective_control": 3,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"ADEPTUS CUSTODES",
+				"INFANTRY",
+				"BATTLELINE",
+				"IMPERIUM",
+				"TRUSTED SENTINEL"
+			],
+			"ranged": [
+				{
+					"id": "sentinel-blade",
+					"profiles": {
+						"standard": {
+							"name": "Sentinel Blade",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 4,
+							"skill": 2,
+							"strength": 5,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"assault": true,
+								"close-quarters": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "sentinel-blade",
+					"profiles": {
+						"standard": {
+							"name": "Sentinel Blade",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 2,
+							"strength": 6,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Aegis of the Emperor",
+				"Martial Ka’tah",
+				"Stand Vigil",
+				"Praesidium Shield",
+				"Vexilla"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"aegis-of-the-emperor",
+				"martial-katah",
+				"stand-vigil",
+				"praesidium-shield",
+				"vexilla"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Adeptus Custodes App",
+			"@sn:points": 240,
+			"@sn:fourth_plus_points_by_models": {
+				"@int:3": 270
+			},
+			"@sn:model_roles": [
+				"3 Sentinel Guard"
+			],
+			"@sn:source_option_descriptions": [
+				"1 model can be equipped with 1 Vexilla."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000011234",
+					"name": "Aegis of the Emperor",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008391",
+					"name": "Martial Ka’tah",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Stand Vigil",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Praesidium Shield",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Vexilla",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"witchseeker-squad": {
+			"name": "Witchseeker Squad",
+			"source_book_id": "000000024",
+			"source_book_version": "",
+			"source_datasheet_id": "000004256",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "de602ea3e5d8ffb30a16bbd2181cd91508d37587695312ed5538d5d55b2a432a",
+			"source_slice_catalog_sha256": "e1f7c6df96574a85c6a80a5a2d7f999b090c006846d3ef3b7de629e3a1257efa",
+			"source_file_sha256": {
+				"Factions": "b789fcfcc281630c6fd93ad43d20b696836ab8a7af984230ddf753b33b1ee6c3",
+				"Source": "b22e44630f41e61d3e5032c4a960e297e1310c0605b08837c7ff8007a4d9ea40",
+				"Datasheets": "fbfbc17253eaebbd5d5c98046f3d97aa498465205b3e4be86474f63ee8a4c760",
+				"Datasheets_abilities": "3bf5102cbe6b7fc8772e246429ed5df8f1fdf781934740b89bc1785a079f52dd",
+				"Datasheets_keywords": "fa6320427d67cc771e10201deba7d8edeea4ba705d8b9fbd4e44281be78517d6",
+				"Datasheets_models": "b989a940ce9cf09f4dc6732095667568826b2cdeb14c133788735c4e36ec3bc0",
+				"Datasheets_options": "a9ca9ec922dbc3657aec14ba40216f312a13f7dc2536ae0901806fd9490365b9",
+				"Datasheets_wargear": "15e6e96500cba33bc7d08578446454493c45887a37d2e131823a28781fa45243",
+				"Datasheets_unit_composition": "d95b815adbabb3ab459a75584c83fcfbf285da728ba8b6a7865b4837827ba4e1",
+				"Datasheets_models_cost": "266b77c34e5d9209e948e6cf59c8151921056bdd40ec20947dbce0967fbeb1e6",
+				"Datasheets_stratagems": "bac0d42c7fc396627bc723669c89c6f504a8d9710a9fe7e03d83b27a074e83fb",
+				"Datasheets_enhancements": "db55da79ec11439fef026c9e7df4afc8602f540910fc3bbb4429220cf6300c67",
+				"Datasheets_detachment_abilities": "053c39a50f7de28c051ddf23c42c1505caa9edc832a70995883ca4308fce37a5",
+				"Datasheets_leader": "e8606d9450120bd8f07ed72a9a12e2f468738a32ea94c0afd32bce7a79126925",
+				"Stratagems": "82519401ca2234da75438b92fef026ecc08cf1b2041133c7fdb361dfe10fa978",
+				"Abilities": "af348c760c5d2a4d61c5efd45f06c85a3641af354bd1a7f9599b63c119be28fb",
+				"Enhancements": "aa64064cfd6c7ac698089334a45d03b7573c59b1b9bcd652532e36f51d6c424d",
+				"Enhancements_wargear": "4c31e1e3775e235c75364ff81d93f9e220c2fc5af056c50180ce53bf896e19b1",
+				"Detachment_abilities": "aa82aaa5a6a5e0f05c933c9f236835fe2ed61f508964a4f5facd578cb9c099bc",
+				"Detachments": "8cf9c75fb6ebd0aab3474b87c29c259075ceb567132bc16c2bc44dddbe2fee5e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Witchseeker-Squad",
+			"points_by_models": {
+				"@int:4": 55,
+				"@int:5": 60,
+				"@int:9": 100,
+				"@int:10": 110
+			},
+			"construction_model_sizes": [
+				4,
+				5,
+				9,
+				10
+			],
+			"models": 4,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 7,
+				"toughness": 3,
+				"save_target": 3,
+				"wounds": 1,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"ANATHEMA PSYKANA",
+				"ADEPTUS CUSTODES",
+				"INFANTRY",
+				"IMPERIUM"
+			],
+			"ranged": [
+				{
+					"id": "flamer",
+					"profiles": {
+						"standard": {
+							"name": "Flamer",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 3,
+							"skill": 0,
+							"strength": 4,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"anti-psyker": 4,
+								"assault": true,
+								"blast": 1,
+								"torrent": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "gun-stock",
+					"profiles": {
+						"standard": {
+							"name": "Gun Stock",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Scouts 7\"",
+				"Daughters of the Abyss",
+				"Sanctified Flames"
+			],
+			"supported_rule_ids": [
+				"scouts-7",
+				"daughters-of-the-abyss",
+				"sanctified-flames"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Adeptus Custodes App",
+			"@sn:points": 55,
+			"@sn:model_roles": [
+				"4-10 Witchseekers"
+			],
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008344",
+					"name": "Scouts",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "7\""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000011230",
+					"name": "Daughters of the Abyss",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Sanctified Flames",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"gyrfalcon-jetbike-sodality": {
+			"name": "Gyrfalcon Jetbike Sodality",
+			"source_book_id": "000000024",
+			"source_book_version": "",
+			"source_datasheet_id": "000004257",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "de602ea3e5d8ffb30a16bbd2181cd91508d37587695312ed5538d5d55b2a432a",
+			"source_slice_catalog_sha256": "e1f7c6df96574a85c6a80a5a2d7f999b090c006846d3ef3b7de629e3a1257efa",
+			"source_file_sha256": {
+				"Factions": "b789fcfcc281630c6fd93ad43d20b696836ab8a7af984230ddf753b33b1ee6c3",
+				"Source": "b22e44630f41e61d3e5032c4a960e297e1310c0605b08837c7ff8007a4d9ea40",
+				"Datasheets": "fbfbc17253eaebbd5d5c98046f3d97aa498465205b3e4be86474f63ee8a4c760",
+				"Datasheets_abilities": "3bf5102cbe6b7fc8772e246429ed5df8f1fdf781934740b89bc1785a079f52dd",
+				"Datasheets_keywords": "fa6320427d67cc771e10201deba7d8edeea4ba705d8b9fbd4e44281be78517d6",
+				"Datasheets_models": "b989a940ce9cf09f4dc6732095667568826b2cdeb14c133788735c4e36ec3bc0",
+				"Datasheets_options": "a9ca9ec922dbc3657aec14ba40216f312a13f7dc2536ae0901806fd9490365b9",
+				"Datasheets_wargear": "15e6e96500cba33bc7d08578446454493c45887a37d2e131823a28781fa45243",
+				"Datasheets_unit_composition": "d95b815adbabb3ab459a75584c83fcfbf285da728ba8b6a7865b4837827ba4e1",
+				"Datasheets_models_cost": "266b77c34e5d9209e948e6cf59c8151921056bdd40ec20947dbce0967fbeb1e6",
+				"Datasheets_stratagems": "bac0d42c7fc396627bc723669c89c6f504a8d9710a9fe7e03d83b27a074e83fb",
+				"Datasheets_enhancements": "db55da79ec11439fef026c9e7df4afc8602f540910fc3bbb4429220cf6300c67",
+				"Datasheets_detachment_abilities": "053c39a50f7de28c051ddf23c42c1505caa9edc832a70995883ca4308fce37a5",
+				"Datasheets_leader": "e8606d9450120bd8f07ed72a9a12e2f468738a32ea94c0afd32bce7a79126925",
+				"Stratagems": "82519401ca2234da75438b92fef026ecc08cf1b2041133c7fdb361dfe10fa978",
+				"Abilities": "af348c760c5d2a4d61c5efd45f06c85a3641af354bd1a7f9599b63c119be28fb",
+				"Enhancements": "aa64064cfd6c7ac698089334a45d03b7573c59b1b9bcd652532e36f51d6c424d",
+				"Enhancements_wargear": "4c31e1e3775e235c75364ff81d93f9e220c2fc5af056c50180ce53bf896e19b1",
+				"Detachment_abilities": "aa82aaa5a6a5e0f05c933c9f236835fe2ed61f508964a4f5facd578cb9c099bc",
+				"Detachments": "8cf9c75fb6ebd0aab3474b87c29c259075ceb567132bc16c2bc44dddbe2fee5e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Gyrfalcon-Jetbike-Sodality",
+			"points_by_models": {
+				"@int:2": 260
+			},
+			"construction_model_sizes": [
+				2
+			],
+			"models": 2,
+			"base_size_source_mm": "@bin:0300000000009642",
+			"base_radius_inches": "@bin:03000100e8f3f97c3e9ff73f",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 8,
+				"save_target": 2,
+				"wounds": 9,
+				"leadership_target": 5,
+				"objective_control": 2,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"ADEPTUS CUSTODES",
+				"IMPERIUM",
+				"MOUNTED",
+				"FLY"
+			],
+			"ranged": [
+				{
+					"id": "lastrum-bolt-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Lastrum Bolt Cannon",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 2,
+							"strength": 6,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"sustained-hits": 1
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "solarite-power-lance",
+					"profiles": {
+						"standard": {
+							"name": "Solarite Power Lance",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 2,
+							"strength": 8,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {
+								"lance": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Aegis of the Emperor",
+				"Martial Ka’tah",
+				"Death Blow"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"aegis-of-the-emperor",
+				"martial-katah",
+				"death-blow"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Adeptus Custodes App",
+			"@sn:points": 260,
+			"@sn:second_plus_points_by_models": {
+				"@int:2": 280
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"adrathic-devastator": {
+						"id": "adrathic-devastator",
+						"profiles": {
+							"standard": {
+								"name": "Adrathic Devastator",
+								"range_inches": "@bin:0300000000009041",
+								"attacks": 3,
+								"skill": 2,
+								"strength": 8,
+								"ap": -2,
+								"damage": 3,
+								"keywords": {}
+							}
+						}
+					},
+					"arachnus-volley-cannon": {
+						"id": "arachnus-volley-cannon",
+						"profiles": {
+							"standard": {
+								"name": "Arachnus Volley Cannon",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 8,
+								"skill": 2,
+								"strength": 5,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"devastating-wounds": true,
+									"sustained-hits": 1
+								}
+							}
+						}
+					},
+					"twin-corvae-las-pulser": {
+						"id": "twin-corvae-las-pulser",
+						"profiles": {
+							"standard": {
+								"name": "Twin Corvae Las-pulser",
+								"range_inches": "@bin:0300000000009041",
+								"attacks": 1,
+								"skill": 2,
+								"strength": 10,
+								"ap": -3,
+								"damage": "D3+2",
+								"keywords": {
+									"twin-linked": true
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:model_roles": [
+				"2 Gyrfalcon Jetbikers"
+			],
+			"@sn:base_size_source_note": "75 x 42mm (75 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"All models in this unit can each have their Lastrum Bolt Cannon replaced with one of the following: - 1 Adrathic Devastator - 1 Arachnus Volley Cannon - 1 Twin Corvae Las-pulser"
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000011234",
+					"name": "Aegis of the Emperor",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008391",
+					"name": "Martial Ka’tah",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Death Blow",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"vigilator-squad": {
+			"name": "Vigilator Squad",
+			"source_book_id": "000000024",
+			"source_book_version": "",
+			"source_datasheet_id": "000004258",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "de602ea3e5d8ffb30a16bbd2181cd91508d37587695312ed5538d5d55b2a432a",
+			"source_slice_catalog_sha256": "e1f7c6df96574a85c6a80a5a2d7f999b090c006846d3ef3b7de629e3a1257efa",
+			"source_file_sha256": {
+				"Factions": "b789fcfcc281630c6fd93ad43d20b696836ab8a7af984230ddf753b33b1ee6c3",
+				"Source": "b22e44630f41e61d3e5032c4a960e297e1310c0605b08837c7ff8007a4d9ea40",
+				"Datasheets": "fbfbc17253eaebbd5d5c98046f3d97aa498465205b3e4be86474f63ee8a4c760",
+				"Datasheets_abilities": "3bf5102cbe6b7fc8772e246429ed5df8f1fdf781934740b89bc1785a079f52dd",
+				"Datasheets_keywords": "fa6320427d67cc771e10201deba7d8edeea4ba705d8b9fbd4e44281be78517d6",
+				"Datasheets_models": "b989a940ce9cf09f4dc6732095667568826b2cdeb14c133788735c4e36ec3bc0",
+				"Datasheets_options": "a9ca9ec922dbc3657aec14ba40216f312a13f7dc2536ae0901806fd9490365b9",
+				"Datasheets_wargear": "15e6e96500cba33bc7d08578446454493c45887a37d2e131823a28781fa45243",
+				"Datasheets_unit_composition": "d95b815adbabb3ab459a75584c83fcfbf285da728ba8b6a7865b4837827ba4e1",
+				"Datasheets_models_cost": "266b77c34e5d9209e948e6cf59c8151921056bdd40ec20947dbce0967fbeb1e6",
+				"Datasheets_stratagems": "bac0d42c7fc396627bc723669c89c6f504a8d9710a9fe7e03d83b27a074e83fb",
+				"Datasheets_enhancements": "db55da79ec11439fef026c9e7df4afc8602f540910fc3bbb4429220cf6300c67",
+				"Datasheets_detachment_abilities": "053c39a50f7de28c051ddf23c42c1505caa9edc832a70995883ca4308fce37a5",
+				"Datasheets_leader": "e8606d9450120bd8f07ed72a9a12e2f468738a32ea94c0afd32bce7a79126925",
+				"Stratagems": "82519401ca2234da75438b92fef026ecc08cf1b2041133c7fdb361dfe10fa978",
+				"Abilities": "af348c760c5d2a4d61c5efd45f06c85a3641af354bd1a7f9599b63c119be28fb",
+				"Enhancements": "aa64064cfd6c7ac698089334a45d03b7573c59b1b9bcd652532e36f51d6c424d",
+				"Enhancements_wargear": "4c31e1e3775e235c75364ff81d93f9e220c2fc5af056c50180ce53bf896e19b1",
+				"Detachment_abilities": "aa82aaa5a6a5e0f05c933c9f236835fe2ed61f508964a4f5facd578cb9c099bc",
+				"Detachments": "8cf9c75fb6ebd0aab3474b87c29c259075ceb567132bc16c2bc44dddbe2fee5e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Vigilator-Squad",
+			"points_by_models": {
+				"@int:4": 50,
+				"@int:5": 55,
+				"@int:9": 90,
+				"@int:10": 100
+			},
+			"construction_model_sizes": [
+				4,
+				5,
+				9,
+				10
+			],
+			"models": 4,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 7,
+				"toughness": 3,
+				"save_target": 3,
+				"wounds": 1,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"ANATHEMA PSYKANA",
+				"ADEPTUS CUSTODES",
+				"INFANTRY",
+				"IMPERIUM"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "executioner-greatblade",
+					"profiles": {
+						"standard": {
+							"name": "Executioner Greatblade",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 5,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"anti-psyker": 5,
+								"devastating-wounds-psyker": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Daughters of the Abyss",
+				"Deft Parry"
+			],
+			"supported_rule_ids": [
+				"daughters-of-the-abyss",
+				"deft-parry"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Adeptus Custodes App",
+			"@sn:points": 50,
+			"@sn:model_roles": [
+				"4-10 Vigilators"
+			],
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000011230",
+					"name": "Daughters of the Abyss",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "",
+					"name": "Deft Parry",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"aquilon-terminators-with-solarite-power-talons": {
+			"name": "Aquilon Terminators with Solarite Power Talons",
+			"source_book_id": "000000024",
+			"source_book_version": "",
+			"source_datasheet_id": "000004259",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "de602ea3e5d8ffb30a16bbd2181cd91508d37587695312ed5538d5d55b2a432a",
+			"source_slice_catalog_sha256": "e1f7c6df96574a85c6a80a5a2d7f999b090c006846d3ef3b7de629e3a1257efa",
+			"source_file_sha256": {
+				"Factions": "b789fcfcc281630c6fd93ad43d20b696836ab8a7af984230ddf753b33b1ee6c3",
+				"Source": "b22e44630f41e61d3e5032c4a960e297e1310c0605b08837c7ff8007a4d9ea40",
+				"Datasheets": "fbfbc17253eaebbd5d5c98046f3d97aa498465205b3e4be86474f63ee8a4c760",
+				"Datasheets_abilities": "3bf5102cbe6b7fc8772e246429ed5df8f1fdf781934740b89bc1785a079f52dd",
+				"Datasheets_keywords": "fa6320427d67cc771e10201deba7d8edeea4ba705d8b9fbd4e44281be78517d6",
+				"Datasheets_models": "b989a940ce9cf09f4dc6732095667568826b2cdeb14c133788735c4e36ec3bc0",
+				"Datasheets_options": "a9ca9ec922dbc3657aec14ba40216f312a13f7dc2536ae0901806fd9490365b9",
+				"Datasheets_wargear": "15e6e96500cba33bc7d08578446454493c45887a37d2e131823a28781fa45243",
+				"Datasheets_unit_composition": "d95b815adbabb3ab459a75584c83fcfbf285da728ba8b6a7865b4837827ba4e1",
+				"Datasheets_models_cost": "266b77c34e5d9209e948e6cf59c8151921056bdd40ec20947dbce0967fbeb1e6",
+				"Datasheets_stratagems": "bac0d42c7fc396627bc723669c89c6f504a8d9710a9fe7e03d83b27a074e83fb",
+				"Datasheets_enhancements": "db55da79ec11439fef026c9e7df4afc8602f540910fc3bbb4429220cf6300c67",
+				"Datasheets_detachment_abilities": "053c39a50f7de28c051ddf23c42c1505caa9edc832a70995883ca4308fce37a5",
+				"Datasheets_leader": "e8606d9450120bd8f07ed72a9a12e2f468738a32ea94c0afd32bce7a79126925",
+				"Stratagems": "82519401ca2234da75438b92fef026ecc08cf1b2041133c7fdb361dfe10fa978",
+				"Abilities": "af348c760c5d2a4d61c5efd45f06c85a3641af354bd1a7f9599b63c119be28fb",
+				"Enhancements": "aa64064cfd6c7ac698089334a45d03b7573c59b1b9bcd652532e36f51d6c424d",
+				"Enhancements_wargear": "4c31e1e3775e235c75364ff81d93f9e220c2fc5af056c50180ce53bf896e19b1",
+				"Detachment_abilities": "aa82aaa5a6a5e0f05c933c9f236835fe2ed61f508964a4f5facd578cb9c099bc",
+				"Detachments": "8cf9c75fb6ebd0aab3474b87c29c259075ceb567132bc16c2bc44dddbe2fee5e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Aquilon-Terminators-with-Solarite-Power-Talons",
+			"points_by_models": {
+				"@int:3": 275
+			},
+			"construction_model_sizes": [
+				3
+			],
+			"models": 3,
+			"base_size_source_mm": "@bin:0300000000004842",
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7eef3f",
+			"stats": {
+				"movement_inches": 7,
+				"toughness": 8,
+				"save_target": 2,
+				"wounds": 6,
+				"leadership_target": 5,
+				"objective_control": 2,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"ADEPTUS CUSTODES",
+				"INFANTRY",
+				"IMPERIUM",
+				"TERMINATOR"
+			],
+			"ranged": [
+				{
+					"id": "lastrum-storm-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Lastrum Storm Bolter",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 3,
+							"skill": 2,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 3
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "solarite-power-talon",
+					"profiles": {
+						"standard": {
+							"name": "Solarite Power Talon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 6,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {
+								"sustained-hits": 2
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Aegis of the Emperor",
+				"Martial Ka’tah",
+				"Reap a Terrible Tally"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"aegis-of-the-emperor",
+				"martial-katah",
+				"reap-a-terrible-tally"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Adeptus Custodes App",
+			"@sn:points": 275,
+			"@sn:third_plus_points_by_models": {
+				"@int:3": 305
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"infernus-firepike": {
+						"id": "infernus-firepike",
+						"profiles": {
+							"standard": {
+								"name": "Infernus Firepike",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": 3,
+								"skill": 0,
+								"strength": 5,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"blast": 2,
+									"torrent": true
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:model_roles": [
+				"3 Aquilon Terminators"
+			],
+			"@sn:source_option_descriptions": [
+				"All models in this unit can each have their Lastrum Storm Bolter replaced with 1 Infernus Firepike."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000011234",
+					"name": "Aegis of the Emperor",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008391",
+					"name": "Martial Ka’tah",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Reap a Terrible Tally",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"caladius-annihilator-grav-tank": {
+			"name": "Caladius Annihilator Grav-Tank",
+			"source_book_id": "000000024",
+			"source_book_version": "",
+			"source_datasheet_id": "000004261",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "de602ea3e5d8ffb30a16bbd2181cd91508d37587695312ed5538d5d55b2a432a",
+			"source_slice_catalog_sha256": "e1f7c6df96574a85c6a80a5a2d7f999b090c006846d3ef3b7de629e3a1257efa",
+			"source_file_sha256": {
+				"Factions": "b789fcfcc281630c6fd93ad43d20b696836ab8a7af984230ddf753b33b1ee6c3",
+				"Source": "b22e44630f41e61d3e5032c4a960e297e1310c0605b08837c7ff8007a4d9ea40",
+				"Datasheets": "fbfbc17253eaebbd5d5c98046f3d97aa498465205b3e4be86474f63ee8a4c760",
+				"Datasheets_abilities": "3bf5102cbe6b7fc8772e246429ed5df8f1fdf781934740b89bc1785a079f52dd",
+				"Datasheets_keywords": "fa6320427d67cc771e10201deba7d8edeea4ba705d8b9fbd4e44281be78517d6",
+				"Datasheets_models": "b989a940ce9cf09f4dc6732095667568826b2cdeb14c133788735c4e36ec3bc0",
+				"Datasheets_options": "a9ca9ec922dbc3657aec14ba40216f312a13f7dc2536ae0901806fd9490365b9",
+				"Datasheets_wargear": "15e6e96500cba33bc7d08578446454493c45887a37d2e131823a28781fa45243",
+				"Datasheets_unit_composition": "d95b815adbabb3ab459a75584c83fcfbf285da728ba8b6a7865b4837827ba4e1",
+				"Datasheets_models_cost": "266b77c34e5d9209e948e6cf59c8151921056bdd40ec20947dbce0967fbeb1e6",
+				"Datasheets_stratagems": "bac0d42c7fc396627bc723669c89c6f504a8d9710a9fe7e03d83b27a074e83fb",
+				"Datasheets_enhancements": "db55da79ec11439fef026c9e7df4afc8602f540910fc3bbb4429220cf6300c67",
+				"Datasheets_detachment_abilities": "053c39a50f7de28c051ddf23c42c1505caa9edc832a70995883ca4308fce37a5",
+				"Datasheets_leader": "e8606d9450120bd8f07ed72a9a12e2f468738a32ea94c0afd32bce7a79126925",
+				"Stratagems": "82519401ca2234da75438b92fef026ecc08cf1b2041133c7fdb361dfe10fa978",
+				"Abilities": "af348c760c5d2a4d61c5efd45f06c85a3641af354bd1a7f9599b63c119be28fb",
+				"Enhancements": "aa64064cfd6c7ac698089334a45d03b7573c59b1b9bcd652532e36f51d6c424d",
+				"Enhancements_wargear": "4c31e1e3775e235c75364ff81d93f9e220c2fc5af056c50180ce53bf896e19b1",
+				"Detachment_abilities": "aa82aaa5a6a5e0f05c933c9f236835fe2ed61f508964a4f5facd578cb9c099bc",
+				"Detachments": "8cf9c75fb6ebd0aab3474b87c29c259075ceb567132bc16c2bc44dddbe2fee5e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Caladius-Annihilator-Grav-Tank",
+			"points_by_models": {
+				"@int:1": 250
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000001643",
+			"base_radius_inches": "@bin:03000100e8f3f97c3e9f0740",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 11,
+				"save_target": 2,
+				"wounds": 14,
+				"leadership_target": 5,
+				"objective_control": 4,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"ADEPTUS CUSTODES",
+				"VEHICLE",
+				"CALADIUS",
+				"FLY",
+				"FRAME",
+				"GRAV-ASSAULT",
+				"IMPERIUM"
+			],
+			"ranged": [
+				{
+					"id": "arachnus-blaze-carronade",
+					"profiles": {
+						"standard": {
+							"name": "Arachnus Blaze Carronade",
+							"range_inches": "@bin:0300000000004042",
+							"attacks": 4,
+							"skill": 2,
+							"strength": 12,
+							"ap": -3,
+							"damage": "D6+2",
+							"keywords": {
+								"lethal-hits-monster-vehicle": true
+							}
+						}
+					}
+				},
+				{
+					"id": "twin-lastrum-bolt-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Twin Lastrum Bolt Cannon",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 2,
+							"strength": 6,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"sustained-hits": 1,
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "armoured-hull",
+					"profiles": {
+						"standard": {
+							"name": "Armoured Hull",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 4,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Damaged: 5",
+				"Deadly Demise D3",
+				"Deep Strike",
+				"Aegis of the Emperor",
+				"Advanced Firepower"
+			],
+			"supported_rule_ids": [
+				"damaged-5",
+				"deadly-demise-d3",
+				"deep-strike",
+				"aegis-of-the-emperor",
+				"advanced-firepower"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Adeptus Custodes App",
+			"@sn:points": 250,
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 280
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"twin-neutronium-cascade-projectors": {
+						"id": "twin-neutronium-cascade-projectors",
+						"profiles": {
+							"standard": {
+								"name": "Twin Neutronium Cascade Projectors",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": 3,
+								"skill": 0,
+								"strength": 7,
+								"ap": -2,
+								"damage": 1,
+								"keywords": {
+									"blast": 1,
+									"torrent": true,
+									"twin-linked": true
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:base_size_source_note": "150 x 95mm (150 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"This model’s Twin Lastrum Bolt Cannon can be replaced with 1 Twin Neutronium Cascade Projectors."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000011125",
+					"name": "Damaged",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "5"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D3"
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "000011234",
+					"name": "Aegis of the Emperor",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Advanced Firepower",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"venatari-with-kinetic-destroyers": {
+			"name": "Venatari with Kinetic Destroyers",
+			"source_book_id": "000000024",
+			"source_book_version": "",
+			"source_datasheet_id": "000004262",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "de602ea3e5d8ffb30a16bbd2181cd91508d37587695312ed5538d5d55b2a432a",
+			"source_slice_catalog_sha256": "e1f7c6df96574a85c6a80a5a2d7f999b090c006846d3ef3b7de629e3a1257efa",
+			"source_file_sha256": {
+				"Factions": "b789fcfcc281630c6fd93ad43d20b696836ab8a7af984230ddf753b33b1ee6c3",
+				"Source": "b22e44630f41e61d3e5032c4a960e297e1310c0605b08837c7ff8007a4d9ea40",
+				"Datasheets": "fbfbc17253eaebbd5d5c98046f3d97aa498465205b3e4be86474f63ee8a4c760",
+				"Datasheets_abilities": "3bf5102cbe6b7fc8772e246429ed5df8f1fdf781934740b89bc1785a079f52dd",
+				"Datasheets_keywords": "fa6320427d67cc771e10201deba7d8edeea4ba705d8b9fbd4e44281be78517d6",
+				"Datasheets_models": "b989a940ce9cf09f4dc6732095667568826b2cdeb14c133788735c4e36ec3bc0",
+				"Datasheets_options": "a9ca9ec922dbc3657aec14ba40216f312a13f7dc2536ae0901806fd9490365b9",
+				"Datasheets_wargear": "15e6e96500cba33bc7d08578446454493c45887a37d2e131823a28781fa45243",
+				"Datasheets_unit_composition": "d95b815adbabb3ab459a75584c83fcfbf285da728ba8b6a7865b4837827ba4e1",
+				"Datasheets_models_cost": "266b77c34e5d9209e948e6cf59c8151921056bdd40ec20947dbce0967fbeb1e6",
+				"Datasheets_stratagems": "bac0d42c7fc396627bc723669c89c6f504a8d9710a9fe7e03d83b27a074e83fb",
+				"Datasheets_enhancements": "db55da79ec11439fef026c9e7df4afc8602f540910fc3bbb4429220cf6300c67",
+				"Datasheets_detachment_abilities": "053c39a50f7de28c051ddf23c42c1505caa9edc832a70995883ca4308fce37a5",
+				"Datasheets_leader": "e8606d9450120bd8f07ed72a9a12e2f468738a32ea94c0afd32bce7a79126925",
+				"Stratagems": "82519401ca2234da75438b92fef026ecc08cf1b2041133c7fdb361dfe10fa978",
+				"Abilities": "af348c760c5d2a4d61c5efd45f06c85a3641af354bd1a7f9599b63c119be28fb",
+				"Enhancements": "aa64064cfd6c7ac698089334a45d03b7573c59b1b9bcd652532e36f51d6c424d",
+				"Enhancements_wargear": "4c31e1e3775e235c75364ff81d93f9e220c2fc5af056c50180ce53bf896e19b1",
+				"Detachment_abilities": "aa82aaa5a6a5e0f05c933c9f236835fe2ed61f508964a4f5facd578cb9c099bc",
+				"Detachments": "8cf9c75fb6ebd0aab3474b87c29c259075ceb567132bc16c2bc44dddbe2fee5e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/Venatari-with-Kinetic-Destroyers",
+			"points_by_models": {
+				"@int:3": 255
+			},
+			"construction_model_sizes": [
+				3
+			],
+			"models": 3,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 7,
+				"save_target": 2,
+				"wounds": 5,
+				"leadership_target": 5,
+				"objective_control": 2,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"ADEPTUS CUSTODES",
+				"INFANTRY",
+				"EXPLOSIVES",
+				"FLY",
+				"IMPERIUM",
+				"JUMP PACK"
+			],
+			"ranged": [
+				{
+					"id": "kinetic-destroyer",
+					"profiles": {
+						"standard": {
+							"name": "Kinetic Destroyer",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 4,
+							"skill": 2,
+							"strength": 6,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {
+								"assault": true,
+								"close-quarters": true,
+								"sustained-hits": 1
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "tarsus-buckler",
+					"profiles": {
+						"standard": {
+							"name": "Tarsus Buckler",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 2,
+							"strength": 6,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {
+								"sustained-hits": 1
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Aegis of the Emperor",
+				"Martial Ka’tah",
+				"Take Wing",
+				"Neutronium Cascade Mine (Once per battle, per unit)",
+				"Strike from the Skies"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"aegis-of-the-emperor",
+				"martial-katah",
+				"take-wing",
+				"neutronium-cascade-mine",
+				"strike-from-the-skies"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Adeptus Custodes App",
+			"@sn:points": 255,
+			"@sn:third_plus_points_by_models": {
+				"@int:3": 280
+			},
+			"@sn:model_roles": [
+				"3 Venatari"
+			],
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000011234",
+					"name": "Aegis of the Emperor",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008391",
+					"name": "Martial Ka’tah",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Take Wing",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Neutronium Cascade Mine (Once per battle, per unit)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Strike from the Skies",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		}
+	}
+}

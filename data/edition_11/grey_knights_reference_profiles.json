@@ -1,0 +1,5823 @@
+{
+	"reference_id": "000000013",
+	"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+	"source_snapshot_id": "20261031T053336Z",
+	"profiles": {
+		"grand-master-voldus": {
+			"name": "Grand Master Voldus",
+			"source_book_id": "000000013",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000374",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "442b1a0753bf76fbdb2dcd8edad30431249bb9234024f473c8ce5f7998467fca",
+			"source_slice_catalog_sha256": "b15fd9663dfbd92edb589955e64723e218eac53c6237e4d6c115642b555c91fa",
+			"source_file_sha256": {
+				"Factions": "f75c6b0b07428d6d100aa7bfc3fde2fc7f13372cdceea126c4b76ac178ea9e55",
+				"Source": "98f7705db1a8cbded7598cc08a1b8df2940ac617ed6df1ff8efde5f6330cadf9",
+				"Datasheets": "02e95fe45a80762bbd79018934d6b49b803874c1a39c728695f99aad0ba03420",
+				"Datasheets_abilities": "98c030a178c5197cd14730c0cb80914c08e573691d47ce985dcdb0d441760abb",
+				"Datasheets_keywords": "2ee0ba2244a122903b41557f9ec5b9e163b5bd5f47f90286ea3a1c386cf4f0f4",
+				"Datasheets_models": "674c6535e250c64dc11e0602bbdf0e2bf857bc0632da2bf5108db6c6de8bea74",
+				"Datasheets_options": "5688fb9f77aee4646166f3e34aaf60c58cfdb35cf934293e54d422a28c577797",
+				"Datasheets_wargear": "80acbfe9c97709bcc0e70d123f36c75e78e64f1761bc9a699f59a9c6d1ad1eff",
+				"Datasheets_unit_composition": "25963867328073d559def13da710add023b62dd3b1c7c61769098bc4e1c8f2ff",
+				"Datasheets_models_cost": "6240ca42a8d9718050141f51a344d6c278df2e94355407e361e914ce40242019",
+				"Datasheets_stratagems": "17bd5c1a9d477534ee73665823bd5eba22b41823c9bf27b42286089f0fb0788c",
+				"Datasheets_enhancements": "e4b79892dbe593691b07a2e220d58b0c80747d9da9c37ed3e56522ddb52bcfaa",
+				"Datasheets_detachment_abilities": "8fdf37bd3fc806eb8528444e9dacfae1760cc84ec344d5f033299fb47f07b684",
+				"Datasheets_leader": "88988db1ebaa9adbd392c9a1c748541015b939c3719a5f83d8a1c21bdfc0ac88",
+				"Stratagems": "e19dfa193ded6099c0a17837facb3f4c3c33b7b1824279932e93c810ac80af5d",
+				"Abilities": "27b8a4cdd8b8fa4ed9a9a7b66a4f3968257b8a721da4c9a1b0fea2bb93616a3a",
+				"Enhancements": "0fe732e340b89d4743900351f141fe36246359cfa638d0c83336eba94fbedf52",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "0fd361951033199c30944f1716587ff0c1ac187dcdeb7321592054c30670320b",
+				"Detachments": "504ceb5052227e05285d717a29883506c2e1425e94bacd6f76ef6b7623c6e53e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/grey-knights/Grand-Master-Voldus",
+			"points_by_models": {
+				"@int:1": 130
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 6,
+				"save_target": 2,
+				"wounds": 7,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"GREY KNIGHTS",
+				"GRAND MASTER VOLDUS",
+				"IMPERIUM",
+				"TERMINATOR",
+				"PSYKER",
+				"EPIC HERO",
+				"CHARACTER",
+				"INFANTRY"
+			],
+			"ranged": [
+				{
+					"id": "searing-purity",
+					"profiles": {
+						"standard": {
+							"name": "Searing Purity",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": "D3+1",
+							"skill": 2,
+							"strength": 12,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"devastating-wounds": true,
+								"psychic": true
+							}
+						}
+					}
+				},
+				{
+					"id": "storm-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Storm bolter",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 2,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "malleus-argyrum",
+					"profiles": {
+						"standard": {
+							"name": "Malleus Argyrum",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 2,
+							"strength": 10,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {
+								"psychic": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Leader",
+				"Gate of Infinity",
+				"Sanctuary (Psychic)",
+				"Hammer Aflame (Psychic)"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"leader",
+				"gate-of-infinity",
+				"sanctuary",
+				"hammer-aflame"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Grey Knights App v1.1",
+			"@sn:points": 130,
+			"@sn:max_supported_copies": 1,
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000010345",
+					"name": "Gate of Infinity",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Sanctuary (Psychic)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Hammer Aflame (Psychic)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"grand-master": {
+			"name": "Grand Master",
+			"source_book_id": "000000013",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000375",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "442b1a0753bf76fbdb2dcd8edad30431249bb9234024f473c8ce5f7998467fca",
+			"source_slice_catalog_sha256": "b15fd9663dfbd92edb589955e64723e218eac53c6237e4d6c115642b555c91fa",
+			"source_file_sha256": {
+				"Factions": "f75c6b0b07428d6d100aa7bfc3fde2fc7f13372cdceea126c4b76ac178ea9e55",
+				"Source": "98f7705db1a8cbded7598cc08a1b8df2940ac617ed6df1ff8efde5f6330cadf9",
+				"Datasheets": "02e95fe45a80762bbd79018934d6b49b803874c1a39c728695f99aad0ba03420",
+				"Datasheets_abilities": "98c030a178c5197cd14730c0cb80914c08e573691d47ce985dcdb0d441760abb",
+				"Datasheets_keywords": "2ee0ba2244a122903b41557f9ec5b9e163b5bd5f47f90286ea3a1c386cf4f0f4",
+				"Datasheets_models": "674c6535e250c64dc11e0602bbdf0e2bf857bc0632da2bf5108db6c6de8bea74",
+				"Datasheets_options": "5688fb9f77aee4646166f3e34aaf60c58cfdb35cf934293e54d422a28c577797",
+				"Datasheets_wargear": "80acbfe9c97709bcc0e70d123f36c75e78e64f1761bc9a699f59a9c6d1ad1eff",
+				"Datasheets_unit_composition": "25963867328073d559def13da710add023b62dd3b1c7c61769098bc4e1c8f2ff",
+				"Datasheets_models_cost": "6240ca42a8d9718050141f51a344d6c278df2e94355407e361e914ce40242019",
+				"Datasheets_stratagems": "17bd5c1a9d477534ee73665823bd5eba22b41823c9bf27b42286089f0fb0788c",
+				"Datasheets_enhancements": "e4b79892dbe593691b07a2e220d58b0c80747d9da9c37ed3e56522ddb52bcfaa",
+				"Datasheets_detachment_abilities": "8fdf37bd3fc806eb8528444e9dacfae1760cc84ec344d5f033299fb47f07b684",
+				"Datasheets_leader": "88988db1ebaa9adbd392c9a1c748541015b939c3719a5f83d8a1c21bdfc0ac88",
+				"Stratagems": "e19dfa193ded6099c0a17837facb3f4c3c33b7b1824279932e93c810ac80af5d",
+				"Abilities": "27b8a4cdd8b8fa4ed9a9a7b66a4f3968257b8a721da4c9a1b0fea2bb93616a3a",
+				"Enhancements": "0fe732e340b89d4743900351f141fe36246359cfa638d0c83336eba94fbedf52",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "0fd361951033199c30944f1716587ff0c1ac187dcdeb7321592054c30670320b",
+				"Detachments": "504ceb5052227e05285d717a29883506c2e1425e94bacd6f76ef6b7623c6e53e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/grey-knights/Grand-Master",
+			"points_by_models": {
+				"@int:1": 100
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 6,
+				"save_target": 2,
+				"wounds": 7,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"GREY KNIGHTS",
+				"GRENADES",
+				"TERMINATOR",
+				"GRAND MASTER",
+				"IMPERIUM",
+				"PSYKER",
+				"CHARACTER",
+				"INFANTRY"
+			],
+			"ranged": [
+				{
+					"id": "storm-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Storm bolter",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 2,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "nemesis-force-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Nemesis force weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 2,
+							"strength": 6,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"psychic": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Leader",
+				"Gate of Infinity",
+				"Warrior Strategist",
+				"Might of Titan (Psychic)"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"leader",
+				"gate-of-infinity",
+				"warrior-strategist",
+				"might-of-titan"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Grey Knights App v1.1",
+			"@sn:points": 100,
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"incinerator": {
+						"id": "incinerator",
+						"profiles": {
+							"standard": {
+								"name": "Incinerator",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": "D6",
+								"skill": 0,
+								"strength": 6,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"ignores-cover": true,
+									"torrent": true
+								}
+							}
+						}
+					},
+					"psilencer": {
+						"id": "psilencer",
+						"profiles": {
+							"standard": {
+								"name": "Psilencer",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 6,
+								"skill": 2,
+								"strength": 5,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"precision": true,
+									"psychic": true,
+									"sustained-hits": 1
+								}
+							}
+						}
+					},
+					"psycannon": {
+						"id": "psycannon",
+						"profiles": {
+							"standard": {
+								"name": "Psycannon",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 3,
+								"skill": 2,
+								"strength": 8,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"psychic": true
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:source_option_descriptions": [
+				"This model’s storm bolter can be replaced with one of the following: - 1 incinerator - 1 psilencer - 1 psycannon"
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000010345",
+					"name": "Gate of Infinity",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Warrior Strategist",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Might of Titan (Psychic)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"brother-captain": {
+			"name": "Brother-captain",
+			"source_book_id": "000000013",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000376",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "442b1a0753bf76fbdb2dcd8edad30431249bb9234024f473c8ce5f7998467fca",
+			"source_slice_catalog_sha256": "b15fd9663dfbd92edb589955e64723e218eac53c6237e4d6c115642b555c91fa",
+			"source_file_sha256": {
+				"Factions": "f75c6b0b07428d6d100aa7bfc3fde2fc7f13372cdceea126c4b76ac178ea9e55",
+				"Source": "98f7705db1a8cbded7598cc08a1b8df2940ac617ed6df1ff8efde5f6330cadf9",
+				"Datasheets": "02e95fe45a80762bbd79018934d6b49b803874c1a39c728695f99aad0ba03420",
+				"Datasheets_abilities": "98c030a178c5197cd14730c0cb80914c08e573691d47ce985dcdb0d441760abb",
+				"Datasheets_keywords": "2ee0ba2244a122903b41557f9ec5b9e163b5bd5f47f90286ea3a1c386cf4f0f4",
+				"Datasheets_models": "674c6535e250c64dc11e0602bbdf0e2bf857bc0632da2bf5108db6c6de8bea74",
+				"Datasheets_options": "5688fb9f77aee4646166f3e34aaf60c58cfdb35cf934293e54d422a28c577797",
+				"Datasheets_wargear": "80acbfe9c97709bcc0e70d123f36c75e78e64f1761bc9a699f59a9c6d1ad1eff",
+				"Datasheets_unit_composition": "25963867328073d559def13da710add023b62dd3b1c7c61769098bc4e1c8f2ff",
+				"Datasheets_models_cost": "6240ca42a8d9718050141f51a344d6c278df2e94355407e361e914ce40242019",
+				"Datasheets_stratagems": "17bd5c1a9d477534ee73665823bd5eba22b41823c9bf27b42286089f0fb0788c",
+				"Datasheets_enhancements": "e4b79892dbe593691b07a2e220d58b0c80747d9da9c37ed3e56522ddb52bcfaa",
+				"Datasheets_detachment_abilities": "8fdf37bd3fc806eb8528444e9dacfae1760cc84ec344d5f033299fb47f07b684",
+				"Datasheets_leader": "88988db1ebaa9adbd392c9a1c748541015b939c3719a5f83d8a1c21bdfc0ac88",
+				"Stratagems": "e19dfa193ded6099c0a17837facb3f4c3c33b7b1824279932e93c810ac80af5d",
+				"Abilities": "27b8a4cdd8b8fa4ed9a9a7b66a4f3968257b8a721da4c9a1b0fea2bb93616a3a",
+				"Enhancements": "0fe732e340b89d4743900351f141fe36246359cfa638d0c83336eba94fbedf52",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "0fd361951033199c30944f1716587ff0c1ac187dcdeb7321592054c30670320b",
+				"Detachments": "504ceb5052227e05285d717a29883506c2e1425e94bacd6f76ef6b7623c6e53e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/grey-knights/Brother-captain",
+			"points_by_models": {
+				"@int:1": 100
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 6,
+				"save_target": 2,
+				"wounds": 6,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"GREY KNIGHTS",
+				"GRENADES",
+				"BROTHER-CAPTAIN",
+				"IMPERIUM",
+				"TERMINATOR",
+				"PSYKER",
+				"CHARACTER",
+				"INFANTRY"
+			],
+			"ranged": [
+				{
+					"id": "storm-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Storm bolter",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 2,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "nemesis-force-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Nemesis force weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 2,
+							"strength": 6,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"psychic": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Leader",
+				"Gate of Infinity",
+				"Hammerhand (Psychic)",
+				"Eye of Judgement (Psychic)"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"leader",
+				"gate-of-infinity",
+				"hammerhand",
+				"eye-of-judgement"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Grey Knights App v1.1",
+			"@sn:points": 100,
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"incinerator": {
+						"id": "incinerator",
+						"profiles": {
+							"standard": {
+								"name": "Incinerator",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": "D6",
+								"skill": 0,
+								"strength": 6,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"ignores-cover": true,
+									"torrent": true
+								}
+							}
+						}
+					},
+					"psilencer": {
+						"id": "psilencer",
+						"profiles": {
+							"standard": {
+								"name": "Psilencer",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 6,
+								"skill": 2,
+								"strength": 5,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"precision": true,
+									"psychic": true,
+									"sustained-hits": 1
+								}
+							}
+						}
+					},
+					"psycannon": {
+						"id": "psycannon",
+						"profiles": {
+							"standard": {
+								"name": "Psycannon",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 3,
+								"skill": 2,
+								"strength": 8,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"psychic": true
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:source_option_descriptions": [
+				"This model’s storm bolter can be replaced with one of the following: - 1 incinerator - 1 psilencer - 1 psycannon"
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000010345",
+					"name": "Gate of Infinity",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Hammerhand (Psychic)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Eye of Judgement (Psychic)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"brotherhood-champion": {
+			"name": "Brotherhood Champion",
+			"source_book_id": "000000013",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000379",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "442b1a0753bf76fbdb2dcd8edad30431249bb9234024f473c8ce5f7998467fca",
+			"source_slice_catalog_sha256": "b15fd9663dfbd92edb589955e64723e218eac53c6237e4d6c115642b555c91fa",
+			"source_file_sha256": {
+				"Factions": "f75c6b0b07428d6d100aa7bfc3fde2fc7f13372cdceea126c4b76ac178ea9e55",
+				"Source": "98f7705db1a8cbded7598cc08a1b8df2940ac617ed6df1ff8efde5f6330cadf9",
+				"Datasheets": "02e95fe45a80762bbd79018934d6b49b803874c1a39c728695f99aad0ba03420",
+				"Datasheets_abilities": "98c030a178c5197cd14730c0cb80914c08e573691d47ce985dcdb0d441760abb",
+				"Datasheets_keywords": "2ee0ba2244a122903b41557f9ec5b9e163b5bd5f47f90286ea3a1c386cf4f0f4",
+				"Datasheets_models": "674c6535e250c64dc11e0602bbdf0e2bf857bc0632da2bf5108db6c6de8bea74",
+				"Datasheets_options": "5688fb9f77aee4646166f3e34aaf60c58cfdb35cf934293e54d422a28c577797",
+				"Datasheets_wargear": "80acbfe9c97709bcc0e70d123f36c75e78e64f1761bc9a699f59a9c6d1ad1eff",
+				"Datasheets_unit_composition": "25963867328073d559def13da710add023b62dd3b1c7c61769098bc4e1c8f2ff",
+				"Datasheets_models_cost": "6240ca42a8d9718050141f51a344d6c278df2e94355407e361e914ce40242019",
+				"Datasheets_stratagems": "17bd5c1a9d477534ee73665823bd5eba22b41823c9bf27b42286089f0fb0788c",
+				"Datasheets_enhancements": "e4b79892dbe593691b07a2e220d58b0c80747d9da9c37ed3e56522ddb52bcfaa",
+				"Datasheets_detachment_abilities": "8fdf37bd3fc806eb8528444e9dacfae1760cc84ec344d5f033299fb47f07b684",
+				"Datasheets_leader": "88988db1ebaa9adbd392c9a1c748541015b939c3719a5f83d8a1c21bdfc0ac88",
+				"Stratagems": "e19dfa193ded6099c0a17837facb3f4c3c33b7b1824279932e93c810ac80af5d",
+				"Abilities": "27b8a4cdd8b8fa4ed9a9a7b66a4f3968257b8a721da4c9a1b0fea2bb93616a3a",
+				"Enhancements": "0fe732e340b89d4743900351f141fe36246359cfa638d0c83336eba94fbedf52",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "0fd361951033199c30944f1716587ff0c1ac187dcdeb7321592054c30670320b",
+				"Detachments": "504ceb5052227e05285d717a29883506c2e1425e94bacd6f76ef6b7623c6e53e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/grey-knights/Brotherhood-Champion",
+			"points_by_models": {
+				"@int:1": 75
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 5,
+				"save_target": 2,
+				"wounds": 4,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"GREY KNIGHTS",
+				"IMPERIUM",
+				"GRENADES",
+				"PSYKER",
+				"CHARACTER",
+				"INFANTRY",
+				"BROTHERHOOD CHAMPION"
+			],
+			"ranged": [
+				{
+					"id": "storm-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Storm bolter",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "nemesis-force-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Nemesis force weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 2,
+							"strength": 6,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"precision": true,
+								"psychic": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Leader",
+				"Gate of Infinity",
+				"Clarion of Haste (Psychic)",
+				"Inspiring Exemplar"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"leader",
+				"gate-of-infinity",
+				"clarion-of-haste",
+				"inspiring-exemplar"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Grey Knights App v1.1",
+			"@sn:points": 75,
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000010345",
+					"name": "Gate of Infinity",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Clarion of Haste (Psychic)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Inspiring Exemplar",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"castellan-crowe": {
+			"name": "Castellan Crowe",
+			"source_book_id": "000000013",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000380",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "442b1a0753bf76fbdb2dcd8edad30431249bb9234024f473c8ce5f7998467fca",
+			"source_slice_catalog_sha256": "b15fd9663dfbd92edb589955e64723e218eac53c6237e4d6c115642b555c91fa",
+			"source_file_sha256": {
+				"Factions": "f75c6b0b07428d6d100aa7bfc3fde2fc7f13372cdceea126c4b76ac178ea9e55",
+				"Source": "98f7705db1a8cbded7598cc08a1b8df2940ac617ed6df1ff8efde5f6330cadf9",
+				"Datasheets": "02e95fe45a80762bbd79018934d6b49b803874c1a39c728695f99aad0ba03420",
+				"Datasheets_abilities": "98c030a178c5197cd14730c0cb80914c08e573691d47ce985dcdb0d441760abb",
+				"Datasheets_keywords": "2ee0ba2244a122903b41557f9ec5b9e163b5bd5f47f90286ea3a1c386cf4f0f4",
+				"Datasheets_models": "674c6535e250c64dc11e0602bbdf0e2bf857bc0632da2bf5108db6c6de8bea74",
+				"Datasheets_options": "5688fb9f77aee4646166f3e34aaf60c58cfdb35cf934293e54d422a28c577797",
+				"Datasheets_wargear": "80acbfe9c97709bcc0e70d123f36c75e78e64f1761bc9a699f59a9c6d1ad1eff",
+				"Datasheets_unit_composition": "25963867328073d559def13da710add023b62dd3b1c7c61769098bc4e1c8f2ff",
+				"Datasheets_models_cost": "6240ca42a8d9718050141f51a344d6c278df2e94355407e361e914ce40242019",
+				"Datasheets_stratagems": "17bd5c1a9d477534ee73665823bd5eba22b41823c9bf27b42286089f0fb0788c",
+				"Datasheets_enhancements": "e4b79892dbe593691b07a2e220d58b0c80747d9da9c37ed3e56522ddb52bcfaa",
+				"Datasheets_detachment_abilities": "8fdf37bd3fc806eb8528444e9dacfae1760cc84ec344d5f033299fb47f07b684",
+				"Datasheets_leader": "88988db1ebaa9adbd392c9a1c748541015b939c3719a5f83d8a1c21bdfc0ac88",
+				"Stratagems": "e19dfa193ded6099c0a17837facb3f4c3c33b7b1824279932e93c810ac80af5d",
+				"Abilities": "27b8a4cdd8b8fa4ed9a9a7b66a4f3968257b8a721da4c9a1b0fea2bb93616a3a",
+				"Enhancements": "0fe732e340b89d4743900351f141fe36246359cfa638d0c83336eba94fbedf52",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "0fd361951033199c30944f1716587ff0c1ac187dcdeb7321592054c30670320b",
+				"Detachments": "504ceb5052227e05285d717a29883506c2e1425e94bacd6f76ef6b7623c6e53e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/grey-knights/Castellan-Crowe",
+			"points_by_models": {
+				"@int:1": 105
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 5,
+				"save_target": 2,
+				"wounds": 5,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"GREY KNIGHTS",
+				"INFANTRY",
+				"CHARACTER",
+				"EPIC HERO",
+				"PSYKER",
+				"GRENADES",
+				"IMPERIUM",
+				"CASTELLAN CROWE"
+			],
+			"ranged": [
+				{
+					"id": "purifying-flame",
+					"profiles": {
+						"standard": {
+							"name": "Purifying Flame",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 3,
+							"skill": 2,
+							"strength": 4,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {
+								"anti-infantry": 2,
+								"ignores-cover": true,
+								"psychic": true
+							}
+						}
+					}
+				},
+				{
+					"id": "storm-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Storm bolter",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 2,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "black-blade-of-antwyr",
+					"profiles": {
+						"standard": {
+							"name": "Black Blade of Antwyr",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 2,
+							"strength": 6,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"devastating-wounds": true,
+								"precision": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Leader",
+				"Gate of Infinity",
+				"Champion of the Order of Purifiers (Psychic)",
+				"Foresight (Psychic)"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"leader",
+				"gate-of-infinity",
+				"champion-of-the-order-of-purifiers",
+				"foresight"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Grey Knights App v1.1",
+			"@sn:points": 105,
+			"@sn:max_supported_copies": 1,
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000010345",
+					"name": "Gate of Infinity",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Champion of the Order of Purifiers (Psychic)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Foresight (Psychic)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"strike-squad": {
+			"name": "Strike Squad",
+			"source_book_id": "000000013",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000381",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "442b1a0753bf76fbdb2dcd8edad30431249bb9234024f473c8ce5f7998467fca",
+			"source_slice_catalog_sha256": "b15fd9663dfbd92edb589955e64723e218eac53c6237e4d6c115642b555c91fa",
+			"source_file_sha256": {
+				"Factions": "f75c6b0b07428d6d100aa7bfc3fde2fc7f13372cdceea126c4b76ac178ea9e55",
+				"Source": "98f7705db1a8cbded7598cc08a1b8df2940ac617ed6df1ff8efde5f6330cadf9",
+				"Datasheets": "02e95fe45a80762bbd79018934d6b49b803874c1a39c728695f99aad0ba03420",
+				"Datasheets_abilities": "98c030a178c5197cd14730c0cb80914c08e573691d47ce985dcdb0d441760abb",
+				"Datasheets_keywords": "2ee0ba2244a122903b41557f9ec5b9e163b5bd5f47f90286ea3a1c386cf4f0f4",
+				"Datasheets_models": "674c6535e250c64dc11e0602bbdf0e2bf857bc0632da2bf5108db6c6de8bea74",
+				"Datasheets_options": "5688fb9f77aee4646166f3e34aaf60c58cfdb35cf934293e54d422a28c577797",
+				"Datasheets_wargear": "80acbfe9c97709bcc0e70d123f36c75e78e64f1761bc9a699f59a9c6d1ad1eff",
+				"Datasheets_unit_composition": "25963867328073d559def13da710add023b62dd3b1c7c61769098bc4e1c8f2ff",
+				"Datasheets_models_cost": "6240ca42a8d9718050141f51a344d6c278df2e94355407e361e914ce40242019",
+				"Datasheets_stratagems": "17bd5c1a9d477534ee73665823bd5eba22b41823c9bf27b42286089f0fb0788c",
+				"Datasheets_enhancements": "e4b79892dbe593691b07a2e220d58b0c80747d9da9c37ed3e56522ddb52bcfaa",
+				"Datasheets_detachment_abilities": "8fdf37bd3fc806eb8528444e9dacfae1760cc84ec344d5f033299fb47f07b684",
+				"Datasheets_leader": "88988db1ebaa9adbd392c9a1c748541015b939c3719a5f83d8a1c21bdfc0ac88",
+				"Stratagems": "e19dfa193ded6099c0a17837facb3f4c3c33b7b1824279932e93c810ac80af5d",
+				"Abilities": "27b8a4cdd8b8fa4ed9a9a7b66a4f3968257b8a721da4c9a1b0fea2bb93616a3a",
+				"Enhancements": "0fe732e340b89d4743900351f141fe36246359cfa638d0c83336eba94fbedf52",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "0fd361951033199c30944f1716587ff0c1ac187dcdeb7321592054c30670320b",
+				"Detachments": "504ceb5052227e05285d717a29883506c2e1425e94bacd6f76ef6b7623c6e53e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/grey-knights/Strike-Squad",
+			"points_by_models": {
+				"@int:5": 125,
+				"@int:10": 250
+			},
+			"construction_model_sizes": [
+				5,
+				10
+			],
+			"models": 5,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 5,
+				"save_target": 2,
+				"wounds": 2,
+				"leadership_target": 6,
+				"objective_control": 2,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"GREY KNIGHTS",
+				"STRIKE SQUAD",
+				"INFANTRY",
+				"BATTLELINE",
+				"PSYKER",
+				"GRENADES",
+				"IMPERIUM"
+			],
+			"ranged": [
+				{
+					"id": "storm-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Storm bolter",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "nemesis-force-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Nemesis force weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 6,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"psychic": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Scouts 6\"",
+				"Gate of Infinity",
+				"Sanctifying Ritual (Psychic)"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"scouts-6",
+				"gate-of-infinity",
+				"sanctifying-ritual"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Grey Knights App v1.1",
+			"@sn:points": 125,
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"incinerator": {
+						"id": "incinerator",
+						"profiles": {
+							"standard": {
+								"name": "Incinerator",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": "D6",
+								"skill": 0,
+								"strength": 6,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"ignores-cover": true,
+									"torrent": true
+								}
+							}
+						}
+					},
+					"psilencer": {
+						"id": "psilencer",
+						"profiles": {
+							"standard": {
+								"name": "Psilencer",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 6,
+								"skill": 3,
+								"strength": 5,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"precision": true,
+									"psychic": true,
+									"sustained-hits": 1
+								}
+							}
+						}
+					},
+					"psycannon": {
+						"id": "psycannon",
+						"profiles": {
+							"standard": {
+								"name": "Psycannon",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 8,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"psychic": true
+								}
+							}
+						}
+					}
+				},
+				"melee": {
+					"close-combat-weapon": {
+						"id": "close-combat-weapon",
+						"profiles": {
+							"standard": {
+								"name": "Close combat weapon",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 4,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {}
+							}
+						}
+					}
+				}
+			},
+			"@sn:model_roles": [
+				"1 Justicar",
+				"4-9 Grey Knights"
+			],
+			"@sn:source_option_descriptions": [
+				"For every 5 models in this unit, 1 Grey Knight’s storm bolter and Nemesis force weapon can be replaced with one of the following: - 1 incinerator and 1 close combat weapon - 1 psilencer and 1 close combat weapon - 1 psycannon and 1 close combat weapon"
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008344",
+					"name": "Scouts",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "6\""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000010345",
+					"name": "Gate of Infinity",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Sanctifying Ritual (Psychic)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"brotherhood-terminator-squad": {
+			"name": "Brotherhood Terminator Squad",
+			"source_book_id": "000000013",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000382",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "442b1a0753bf76fbdb2dcd8edad30431249bb9234024f473c8ce5f7998467fca",
+			"source_slice_catalog_sha256": "b15fd9663dfbd92edb589955e64723e218eac53c6237e4d6c115642b555c91fa",
+			"source_file_sha256": {
+				"Factions": "f75c6b0b07428d6d100aa7bfc3fde2fc7f13372cdceea126c4b76ac178ea9e55",
+				"Source": "98f7705db1a8cbded7598cc08a1b8df2940ac617ed6df1ff8efde5f6330cadf9",
+				"Datasheets": "02e95fe45a80762bbd79018934d6b49b803874c1a39c728695f99aad0ba03420",
+				"Datasheets_abilities": "98c030a178c5197cd14730c0cb80914c08e573691d47ce985dcdb0d441760abb",
+				"Datasheets_keywords": "2ee0ba2244a122903b41557f9ec5b9e163b5bd5f47f90286ea3a1c386cf4f0f4",
+				"Datasheets_models": "674c6535e250c64dc11e0602bbdf0e2bf857bc0632da2bf5108db6c6de8bea74",
+				"Datasheets_options": "5688fb9f77aee4646166f3e34aaf60c58cfdb35cf934293e54d422a28c577797",
+				"Datasheets_wargear": "80acbfe9c97709bcc0e70d123f36c75e78e64f1761bc9a699f59a9c6d1ad1eff",
+				"Datasheets_unit_composition": "25963867328073d559def13da710add023b62dd3b1c7c61769098bc4e1c8f2ff",
+				"Datasheets_models_cost": "6240ca42a8d9718050141f51a344d6c278df2e94355407e361e914ce40242019",
+				"Datasheets_stratagems": "17bd5c1a9d477534ee73665823bd5eba22b41823c9bf27b42286089f0fb0788c",
+				"Datasheets_enhancements": "e4b79892dbe593691b07a2e220d58b0c80747d9da9c37ed3e56522ddb52bcfaa",
+				"Datasheets_detachment_abilities": "8fdf37bd3fc806eb8528444e9dacfae1760cc84ec344d5f033299fb47f07b684",
+				"Datasheets_leader": "88988db1ebaa9adbd392c9a1c748541015b939c3719a5f83d8a1c21bdfc0ac88",
+				"Stratagems": "e19dfa193ded6099c0a17837facb3f4c3c33b7b1824279932e93c810ac80af5d",
+				"Abilities": "27b8a4cdd8b8fa4ed9a9a7b66a4f3968257b8a721da4c9a1b0fea2bb93616a3a",
+				"Enhancements": "0fe732e340b89d4743900351f141fe36246359cfa638d0c83336eba94fbedf52",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "0fd361951033199c30944f1716587ff0c1ac187dcdeb7321592054c30670320b",
+				"Detachments": "504ceb5052227e05285d717a29883506c2e1425e94bacd6f76ef6b7623c6e53e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/grey-knights/Brotherhood-Terminator-Squad",
+			"points_by_models": {
+				"@int:4": 150,
+				"@int:5": 185,
+				"@int:8": 315,
+				"@int:10": 380
+			},
+			"construction_model_sizes": [
+				4,
+				5,
+				8,
+				10
+			],
+			"models": 4,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 6,
+				"save_target": 2,
+				"wounds": 3,
+				"leadership_target": 6,
+				"objective_control": 2,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"GREY KNIGHTS",
+				"TERMINATOR",
+				"GRENADES",
+				"IMPERIUM",
+				"BROTHERHOOD TERMINATOR SQUAD",
+				"INFANTRY",
+				"BATTLELINE",
+				"PSYKER"
+			],
+			"ranged": [
+				{
+					"id": "storm-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Storm bolter",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "nemesis-force-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Nemesis force weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 6,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"psychic": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Gate of Infinity",
+				"Force Edge (Psychic)",
+				"Ancient’s Banner",
+				"Apothecary’s Narthecium"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"gate-of-infinity",
+				"force-edge",
+				"ancients-banner",
+				"apothecaries-narthecium"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Grey Knights App v1.1",
+			"@sn:points": 150,
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"incinerator": {
+						"id": "incinerator",
+						"profiles": {
+							"standard": {
+								"name": "Incinerator",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": "D6",
+								"skill": 0,
+								"strength": 6,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"ignores-cover": true,
+									"torrent": true
+								}
+							}
+						}
+					},
+					"psilencer": {
+						"id": "psilencer",
+						"profiles": {
+							"standard": {
+								"name": "Psilencer",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 6,
+								"skill": 3,
+								"strength": 5,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"precision": true,
+									"psychic": true,
+									"sustained-hits": 1
+								}
+							}
+						}
+					},
+					"psycannon": {
+						"id": "psycannon",
+						"profiles": {
+							"standard": {
+								"name": "Psycannon",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 8,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"psychic": true
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:wargear_costs": {
+				"psycannon": 5
+			},
+			"@sn:model_roles": [
+				"1 Justicar",
+				"3-9 Terminators"
+			],
+			"@sn:source_option_descriptions": [
+				"For every 5 models in this unit, 1 Terminator’s storm bolter can be replaced with one of the following: - 1 incinerator - 1 psilencer - 1 psycannon",
+				"1 Terminator can have its storm bolter replaced with 1 Apothecary’s narthecium.",
+				"1 Terminator’s storm bolter can be replaced with one of the following: - 1 incinerator and 1 Ancient’s banner - 1 psilencer and 1 Ancient’s banner - 1 psycannon and 1 Ancient’s banner - 1 storm bolter and 1 Ancient’s banner*",
+				"* That model’s storm bolter cannot be replaced."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000010345",
+					"name": "Gate of Infinity",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Force Edge (Psychic)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Ancient’s Banner",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Apothecary’s Narthecium",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"purifier-squad": {
+			"name": "Purifier Squad",
+			"source_book_id": "000000013",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000383",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "442b1a0753bf76fbdb2dcd8edad30431249bb9234024f473c8ce5f7998467fca",
+			"source_slice_catalog_sha256": "b15fd9663dfbd92edb589955e64723e218eac53c6237e4d6c115642b555c91fa",
+			"source_file_sha256": {
+				"Factions": "f75c6b0b07428d6d100aa7bfc3fde2fc7f13372cdceea126c4b76ac178ea9e55",
+				"Source": "98f7705db1a8cbded7598cc08a1b8df2940ac617ed6df1ff8efde5f6330cadf9",
+				"Datasheets": "02e95fe45a80762bbd79018934d6b49b803874c1a39c728695f99aad0ba03420",
+				"Datasheets_abilities": "98c030a178c5197cd14730c0cb80914c08e573691d47ce985dcdb0d441760abb",
+				"Datasheets_keywords": "2ee0ba2244a122903b41557f9ec5b9e163b5bd5f47f90286ea3a1c386cf4f0f4",
+				"Datasheets_models": "674c6535e250c64dc11e0602bbdf0e2bf857bc0632da2bf5108db6c6de8bea74",
+				"Datasheets_options": "5688fb9f77aee4646166f3e34aaf60c58cfdb35cf934293e54d422a28c577797",
+				"Datasheets_wargear": "80acbfe9c97709bcc0e70d123f36c75e78e64f1761bc9a699f59a9c6d1ad1eff",
+				"Datasheets_unit_composition": "25963867328073d559def13da710add023b62dd3b1c7c61769098bc4e1c8f2ff",
+				"Datasheets_models_cost": "6240ca42a8d9718050141f51a344d6c278df2e94355407e361e914ce40242019",
+				"Datasheets_stratagems": "17bd5c1a9d477534ee73665823bd5eba22b41823c9bf27b42286089f0fb0788c",
+				"Datasheets_enhancements": "e4b79892dbe593691b07a2e220d58b0c80747d9da9c37ed3e56522ddb52bcfaa",
+				"Datasheets_detachment_abilities": "8fdf37bd3fc806eb8528444e9dacfae1760cc84ec344d5f033299fb47f07b684",
+				"Datasheets_leader": "88988db1ebaa9adbd392c9a1c748541015b939c3719a5f83d8a1c21bdfc0ac88",
+				"Stratagems": "e19dfa193ded6099c0a17837facb3f4c3c33b7b1824279932e93c810ac80af5d",
+				"Abilities": "27b8a4cdd8b8fa4ed9a9a7b66a4f3968257b8a721da4c9a1b0fea2bb93616a3a",
+				"Enhancements": "0fe732e340b89d4743900351f141fe36246359cfa638d0c83336eba94fbedf52",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "0fd361951033199c30944f1716587ff0c1ac187dcdeb7321592054c30670320b",
+				"Detachments": "504ceb5052227e05285d717a29883506c2e1425e94bacd6f76ef6b7623c6e53e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/grey-knights/Purifier-Squad",
+			"points_by_models": {
+				"@int:5": 145,
+				"@int:10": 290
+			},
+			"construction_model_sizes": [
+				5,
+				10
+			],
+			"models": 5,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 5,
+				"save_target": 2,
+				"wounds": 2,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"GREY KNIGHTS",
+				"INFANTRY",
+				"PSYKER",
+				"GRENADES",
+				"IMPERIUM",
+				"PURIFIER SQUAD"
+			],
+			"ranged": [
+				{
+					"id": "purifying-flame",
+					"profiles": {
+						"standard": {
+							"name": "Purifying Flame",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 4,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {
+								"anti-infantry": 2,
+								"ignores-cover": true,
+								"psychic": true
+							}
+						}
+					}
+				},
+				{
+					"id": "storm-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Storm bolter",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "nemesis-force-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Nemesis force weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 6,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"psychic": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Gate of Infinity",
+				"Sanctity of Purpose"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"gate-of-infinity",
+				"sanctity-of-purpose"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Grey Knights App v1.1",
+			"@sn:points": 145,
+			"@sn:third_plus_points_by_models": {
+				"@int:5": 155,
+				"@int:10": 300
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"incinerator": {
+						"id": "incinerator",
+						"profiles": {
+							"standard": {
+								"name": "Incinerator",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": "D6",
+								"skill": 0,
+								"strength": 6,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"ignores-cover": true,
+									"torrent": true
+								}
+							}
+						}
+					},
+					"psilencer": {
+						"id": "psilencer",
+						"profiles": {
+							"standard": {
+								"name": "Psilencer",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 6,
+								"skill": 3,
+								"strength": 5,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"precision": true,
+									"psychic": true,
+									"sustained-hits": 1
+								}
+							}
+						}
+					},
+					"psycannon": {
+						"id": "psycannon",
+						"profiles": {
+							"standard": {
+								"name": "Psycannon",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 8,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"psychic": true
+								}
+							}
+						}
+					}
+				},
+				"melee": {
+					"close-combat-weapon": {
+						"id": "close-combat-weapon",
+						"profiles": {
+							"standard": {
+								"name": "Close combat weapon",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 4,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {}
+							}
+						}
+					}
+				}
+			},
+			"@sn:model_roles": [
+				"1 Knight of the Flame",
+				"4-9 Purifiers"
+			],
+			"@sn:source_option_descriptions": [
+				"For every 5 models in this unit, up to 2 Purifiers can each have their storm bolter and Nemesis force weapon replaced with one of the following: - 1 incinerator and 1 close combat weapon - 1 psilencer and 1 close combat weapon - 1 psycannon and 1 close combat weapon"
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000010345",
+					"name": "Gate of Infinity",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Sanctity of Purpose",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"paladin-squad": {
+			"name": "Paladin Squad",
+			"source_book_id": "000000013",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000384",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "442b1a0753bf76fbdb2dcd8edad30431249bb9234024f473c8ce5f7998467fca",
+			"source_slice_catalog_sha256": "b15fd9663dfbd92edb589955e64723e218eac53c6237e4d6c115642b555c91fa",
+			"source_file_sha256": {
+				"Factions": "f75c6b0b07428d6d100aa7bfc3fde2fc7f13372cdceea126c4b76ac178ea9e55",
+				"Source": "98f7705db1a8cbded7598cc08a1b8df2940ac617ed6df1ff8efde5f6330cadf9",
+				"Datasheets": "02e95fe45a80762bbd79018934d6b49b803874c1a39c728695f99aad0ba03420",
+				"Datasheets_abilities": "98c030a178c5197cd14730c0cb80914c08e573691d47ce985dcdb0d441760abb",
+				"Datasheets_keywords": "2ee0ba2244a122903b41557f9ec5b9e163b5bd5f47f90286ea3a1c386cf4f0f4",
+				"Datasheets_models": "674c6535e250c64dc11e0602bbdf0e2bf857bc0632da2bf5108db6c6de8bea74",
+				"Datasheets_options": "5688fb9f77aee4646166f3e34aaf60c58cfdb35cf934293e54d422a28c577797",
+				"Datasheets_wargear": "80acbfe9c97709bcc0e70d123f36c75e78e64f1761bc9a699f59a9c6d1ad1eff",
+				"Datasheets_unit_composition": "25963867328073d559def13da710add023b62dd3b1c7c61769098bc4e1c8f2ff",
+				"Datasheets_models_cost": "6240ca42a8d9718050141f51a344d6c278df2e94355407e361e914ce40242019",
+				"Datasheets_stratagems": "17bd5c1a9d477534ee73665823bd5eba22b41823c9bf27b42286089f0fb0788c",
+				"Datasheets_enhancements": "e4b79892dbe593691b07a2e220d58b0c80747d9da9c37ed3e56522ddb52bcfaa",
+				"Datasheets_detachment_abilities": "8fdf37bd3fc806eb8528444e9dacfae1760cc84ec344d5f033299fb47f07b684",
+				"Datasheets_leader": "88988db1ebaa9adbd392c9a1c748541015b939c3719a5f83d8a1c21bdfc0ac88",
+				"Stratagems": "e19dfa193ded6099c0a17837facb3f4c3c33b7b1824279932e93c810ac80af5d",
+				"Abilities": "27b8a4cdd8b8fa4ed9a9a7b66a4f3968257b8a721da4c9a1b0fea2bb93616a3a",
+				"Enhancements": "0fe732e340b89d4743900351f141fe36246359cfa638d0c83336eba94fbedf52",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "0fd361951033199c30944f1716587ff0c1ac187dcdeb7321592054c30670320b",
+				"Detachments": "504ceb5052227e05285d717a29883506c2e1425e94bacd6f76ef6b7623c6e53e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/grey-knights/Paladin-Squad",
+			"points_by_models": {
+				"@int:4": 185,
+				"@int:5": 230,
+				"@int:8": 385,
+				"@int:10": 490
+			},
+			"construction_model_sizes": [
+				4,
+				5,
+				8,
+				10
+			],
+			"models": 4,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 6,
+				"save_target": 2,
+				"wounds": 3,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"GREY KNIGHTS",
+				"INFANTRY",
+				"PSYKER",
+				"TERMINATOR",
+				"GRENADES",
+				"IMPERIUM",
+				"PALADIN SQUAD"
+			],
+			"ranged": [
+				{
+					"id": "storm-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Storm bolter",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 2,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "nemesis-force-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Nemesis force weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 2,
+							"strength": 6,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"psychic": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Gate of Infinity",
+				"Attuned Onslaught (Psychic)",
+				"Ancient’s Banner",
+				"Apothecary's Narthecium"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"gate-of-infinity",
+				"attuned-onslaught",
+				"ancients-banner",
+				"apothecaries-narthecium"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Grey Knights App v1.1",
+			"@sn:points": 185,
+			"@sn:third_plus_points_by_models": {
+				"@int:4": 225,
+				"@int:5": 270,
+				"@int:8": 425,
+				"@int:10": 530
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"incinerator": {
+						"id": "incinerator",
+						"profiles": {
+							"standard": {
+								"name": "Incinerator",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": "D6",
+								"skill": 0,
+								"strength": 6,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"ignores-cover": true,
+									"torrent": true
+								}
+							}
+						}
+					},
+					"psilencer": {
+						"id": "psilencer",
+						"profiles": {
+							"standard": {
+								"name": "Psilencer",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 6,
+								"skill": 2,
+								"strength": 5,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"precision": true,
+									"psychic": true,
+									"sustained-hits": 1
+								}
+							}
+						}
+					},
+					"psycannon": {
+						"id": "psycannon",
+						"profiles": {
+							"standard": {
+								"name": "Psycannon",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 3,
+								"skill": 2,
+								"strength": 8,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"psychic": true
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:wargear_costs": {
+				"psycannon": 5
+			},
+			"@sn:model_roles": [
+				"1 Paragon",
+				"3-9 Paladins"
+			],
+			"@sn:source_option_descriptions": [
+				"For every 5 models in this unit, up to 2 Paladins can each have their storm bolter replaced with one of the following: - 1 incinerator - 1 psilencer - 1 psycannon",
+				"1 Paladin can have its storm bolter replaced with 1 Apothecary’s narthecium.",
+				"1 Paladin’s storm bolter can be replaced with one of the following: - 1 incinerator and 1 Ancient’s banner - 1 psilencer and 1 Ancient’s banner - 1 psycannon and 1 Ancient’s banner - 1 storm bolter and 1 Ancient’s banner*",
+				"* That model’s storm bolter cannot be replaced."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000010345",
+					"name": "Gate of Infinity",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Attuned Onslaught (Psychic)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Ancient’s Banner",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Apothecary's Narthecium",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"interceptor-squad": {
+			"name": "Interceptor Squad",
+			"source_book_id": "000000013",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000387",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "442b1a0753bf76fbdb2dcd8edad30431249bb9234024f473c8ce5f7998467fca",
+			"source_slice_catalog_sha256": "b15fd9663dfbd92edb589955e64723e218eac53c6237e4d6c115642b555c91fa",
+			"source_file_sha256": {
+				"Factions": "f75c6b0b07428d6d100aa7bfc3fde2fc7f13372cdceea126c4b76ac178ea9e55",
+				"Source": "98f7705db1a8cbded7598cc08a1b8df2940ac617ed6df1ff8efde5f6330cadf9",
+				"Datasheets": "02e95fe45a80762bbd79018934d6b49b803874c1a39c728695f99aad0ba03420",
+				"Datasheets_abilities": "98c030a178c5197cd14730c0cb80914c08e573691d47ce985dcdb0d441760abb",
+				"Datasheets_keywords": "2ee0ba2244a122903b41557f9ec5b9e163b5bd5f47f90286ea3a1c386cf4f0f4",
+				"Datasheets_models": "674c6535e250c64dc11e0602bbdf0e2bf857bc0632da2bf5108db6c6de8bea74",
+				"Datasheets_options": "5688fb9f77aee4646166f3e34aaf60c58cfdb35cf934293e54d422a28c577797",
+				"Datasheets_wargear": "80acbfe9c97709bcc0e70d123f36c75e78e64f1761bc9a699f59a9c6d1ad1eff",
+				"Datasheets_unit_composition": "25963867328073d559def13da710add023b62dd3b1c7c61769098bc4e1c8f2ff",
+				"Datasheets_models_cost": "6240ca42a8d9718050141f51a344d6c278df2e94355407e361e914ce40242019",
+				"Datasheets_stratagems": "17bd5c1a9d477534ee73665823bd5eba22b41823c9bf27b42286089f0fb0788c",
+				"Datasheets_enhancements": "e4b79892dbe593691b07a2e220d58b0c80747d9da9c37ed3e56522ddb52bcfaa",
+				"Datasheets_detachment_abilities": "8fdf37bd3fc806eb8528444e9dacfae1760cc84ec344d5f033299fb47f07b684",
+				"Datasheets_leader": "88988db1ebaa9adbd392c9a1c748541015b939c3719a5f83d8a1c21bdfc0ac88",
+				"Stratagems": "e19dfa193ded6099c0a17837facb3f4c3c33b7b1824279932e93c810ac80af5d",
+				"Abilities": "27b8a4cdd8b8fa4ed9a9a7b66a4f3968257b8a721da4c9a1b0fea2bb93616a3a",
+				"Enhancements": "0fe732e340b89d4743900351f141fe36246359cfa638d0c83336eba94fbedf52",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "0fd361951033199c30944f1716587ff0c1ac187dcdeb7321592054c30670320b",
+				"Detachments": "504ceb5052227e05285d717a29883506c2e1425e94bacd6f76ef6b7623c6e53e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/grey-knights/Interceptor-Squad",
+			"points_by_models": {
+				"@int:5": 135,
+				"@int:10": 270
+			},
+			"construction_model_sizes": [
+				5,
+				10
+			],
+			"models": 5,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 5,
+				"save_target": 2,
+				"wounds": 2,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"GREY KNIGHTS",
+				"INFANTRY",
+				"PSYKER",
+				"FLY",
+				"GRENADES",
+				"IMPERIUM",
+				"INTERCEPTOR SQUAD"
+			],
+			"ranged": [
+				{
+					"id": "storm-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Storm bolter",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "nemesis-force-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Nemesis force weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 6,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"psychic": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Gate of Infinity",
+				"Personal Teleporters"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"gate-of-infinity",
+				"personal-teleporters"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Grey Knights App v1.1",
+			"@sn:points": 135,
+			"@sn:third_plus_points_by_models": {
+				"@int:5": 145,
+				"@int:10": 280
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"incinerator": {
+						"id": "incinerator",
+						"profiles": {
+							"standard": {
+								"name": "Incinerator",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": "D6",
+								"skill": 0,
+								"strength": 6,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"ignores-cover": true,
+									"torrent": true
+								}
+							}
+						}
+					},
+					"psilencer": {
+						"id": "psilencer",
+						"profiles": {
+							"standard": {
+								"name": "Psilencer",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 6,
+								"skill": 3,
+								"strength": 5,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"precision": true,
+									"psychic": true,
+									"sustained-hits": 1
+								}
+							}
+						}
+					},
+					"psycannon": {
+						"id": "psycannon",
+						"profiles": {
+							"standard": {
+								"name": "Psycannon",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 8,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"psychic": true
+								}
+							}
+						}
+					}
+				},
+				"melee": {
+					"close-combat-weapon": {
+						"id": "close-combat-weapon",
+						"profiles": {
+							"standard": {
+								"name": "Close combat weapon",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 5,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {}
+							}
+						}
+					}
+				}
+			},
+			"@sn:model_roles": [
+				"1 Interceptor Justicar",
+				"4-9 Interceptors"
+			],
+			"@sn:source_option_descriptions": [
+				"For every 5 models in this unit, 1 Interceptor’s storm bolter and Nemesis force weapon can be replaced with one of the following: - 1 incinerator and 1 close combat weapon - 1 psilencer and 1 close combat weapon - 1 psycannon and 1 close combat weapon"
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000010345",
+					"name": "Gate of Infinity",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Personal Teleporters",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"purgation-squad": {
+			"name": "Purgation Squad",
+			"source_book_id": "000000013",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000388",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "442b1a0753bf76fbdb2dcd8edad30431249bb9234024f473c8ce5f7998467fca",
+			"source_slice_catalog_sha256": "b15fd9663dfbd92edb589955e64723e218eac53c6237e4d6c115642b555c91fa",
+			"source_file_sha256": {
+				"Factions": "f75c6b0b07428d6d100aa7bfc3fde2fc7f13372cdceea126c4b76ac178ea9e55",
+				"Source": "98f7705db1a8cbded7598cc08a1b8df2940ac617ed6df1ff8efde5f6330cadf9",
+				"Datasheets": "02e95fe45a80762bbd79018934d6b49b803874c1a39c728695f99aad0ba03420",
+				"Datasheets_abilities": "98c030a178c5197cd14730c0cb80914c08e573691d47ce985dcdb0d441760abb",
+				"Datasheets_keywords": "2ee0ba2244a122903b41557f9ec5b9e163b5bd5f47f90286ea3a1c386cf4f0f4",
+				"Datasheets_models": "674c6535e250c64dc11e0602bbdf0e2bf857bc0632da2bf5108db6c6de8bea74",
+				"Datasheets_options": "5688fb9f77aee4646166f3e34aaf60c58cfdb35cf934293e54d422a28c577797",
+				"Datasheets_wargear": "80acbfe9c97709bcc0e70d123f36c75e78e64f1761bc9a699f59a9c6d1ad1eff",
+				"Datasheets_unit_composition": "25963867328073d559def13da710add023b62dd3b1c7c61769098bc4e1c8f2ff",
+				"Datasheets_models_cost": "6240ca42a8d9718050141f51a344d6c278df2e94355407e361e914ce40242019",
+				"Datasheets_stratagems": "17bd5c1a9d477534ee73665823bd5eba22b41823c9bf27b42286089f0fb0788c",
+				"Datasheets_enhancements": "e4b79892dbe593691b07a2e220d58b0c80747d9da9c37ed3e56522ddb52bcfaa",
+				"Datasheets_detachment_abilities": "8fdf37bd3fc806eb8528444e9dacfae1760cc84ec344d5f033299fb47f07b684",
+				"Datasheets_leader": "88988db1ebaa9adbd392c9a1c748541015b939c3719a5f83d8a1c21bdfc0ac88",
+				"Stratagems": "e19dfa193ded6099c0a17837facb3f4c3c33b7b1824279932e93c810ac80af5d",
+				"Abilities": "27b8a4cdd8b8fa4ed9a9a7b66a4f3968257b8a721da4c9a1b0fea2bb93616a3a",
+				"Enhancements": "0fe732e340b89d4743900351f141fe36246359cfa638d0c83336eba94fbedf52",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "0fd361951033199c30944f1716587ff0c1ac187dcdeb7321592054c30670320b",
+				"Detachments": "504ceb5052227e05285d717a29883506c2e1425e94bacd6f76ef6b7623c6e53e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/grey-knights/Purgation-Squad",
+			"points_by_models": {
+				"@int:5": 115,
+				"@int:10": 230
+			},
+			"construction_model_sizes": [
+				5,
+				10
+			],
+			"models": 5,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 5,
+				"save_target": 2,
+				"wounds": 2,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"GREY KNIGHTS",
+				"INFANTRY",
+				"PSYKER",
+				"GRENADES",
+				"IMPERIUM",
+				"PURGATION SQUAD"
+			],
+			"ranged": [
+				{
+					"id": "storm-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Storm bolter",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 2,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "nemesis-force-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Nemesis force weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 6,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"psychic": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Gate of Infinity",
+				"Righteous Persecution"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"gate-of-infinity",
+				"righteous-persecution"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Grey Knights App v1.1",
+			"@sn:points": 115,
+			"@sn:third_plus_points_by_models": {
+				"@int:5": 125,
+				"@int:10": 240
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"incinerator": {
+						"id": "incinerator",
+						"profiles": {
+							"standard": {
+								"name": "Incinerator",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": "D6",
+								"skill": 0,
+								"strength": 6,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"ignores-cover": true,
+									"torrent": true
+								}
+							}
+						}
+					},
+					"psilencer": {
+						"id": "psilencer",
+						"profiles": {
+							"standard": {
+								"name": "Psilencer",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 6,
+								"skill": 3,
+								"strength": 5,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"precision": true,
+									"psychic": true,
+									"sustained-hits": 1
+								}
+							}
+						}
+					},
+					"psycannon": {
+						"id": "psycannon",
+						"profiles": {
+							"standard": {
+								"name": "Psycannon",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 8,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"psychic": true
+								}
+							}
+						}
+					}
+				},
+				"melee": {
+					"close-combat-weapon": {
+						"id": "close-combat-weapon",
+						"profiles": {
+							"standard": {
+								"name": "Close combat weapon",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 5,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {}
+							}
+						}
+					}
+				}
+			},
+			"@sn:wargear_costs": {
+				"psycannon": 5
+			},
+			"@sn:model_roles": [
+				"1 Purgator Justicar",
+				"4-9 Purgators"
+			],
+			"@sn:source_option_descriptions": [
+				"Up to 4 Purgators can each have their storm bolter and Nemesis force weapon replaced with one of the following: - 1 incinerator and 1 close combat weapon - 1 psilencer and 1 close combat weapon - 1 psycannon and 1 close combat weapon"
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000010345",
+					"name": "Gate of Infinity",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Righteous Persecution",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"nemesis-dreadknight": {
+			"name": "Nemesis Dreadknight",
+			"source_book_id": "000000013",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000389",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "442b1a0753bf76fbdb2dcd8edad30431249bb9234024f473c8ce5f7998467fca",
+			"source_slice_catalog_sha256": "b15fd9663dfbd92edb589955e64723e218eac53c6237e4d6c115642b555c91fa",
+			"source_file_sha256": {
+				"Factions": "f75c6b0b07428d6d100aa7bfc3fde2fc7f13372cdceea126c4b76ac178ea9e55",
+				"Source": "98f7705db1a8cbded7598cc08a1b8df2940ac617ed6df1ff8efde5f6330cadf9",
+				"Datasheets": "02e95fe45a80762bbd79018934d6b49b803874c1a39c728695f99aad0ba03420",
+				"Datasheets_abilities": "98c030a178c5197cd14730c0cb80914c08e573691d47ce985dcdb0d441760abb",
+				"Datasheets_keywords": "2ee0ba2244a122903b41557f9ec5b9e163b5bd5f47f90286ea3a1c386cf4f0f4",
+				"Datasheets_models": "674c6535e250c64dc11e0602bbdf0e2bf857bc0632da2bf5108db6c6de8bea74",
+				"Datasheets_options": "5688fb9f77aee4646166f3e34aaf60c58cfdb35cf934293e54d422a28c577797",
+				"Datasheets_wargear": "80acbfe9c97709bcc0e70d123f36c75e78e64f1761bc9a699f59a9c6d1ad1eff",
+				"Datasheets_unit_composition": "25963867328073d559def13da710add023b62dd3b1c7c61769098bc4e1c8f2ff",
+				"Datasheets_models_cost": "6240ca42a8d9718050141f51a344d6c278df2e94355407e361e914ce40242019",
+				"Datasheets_stratagems": "17bd5c1a9d477534ee73665823bd5eba22b41823c9bf27b42286089f0fb0788c",
+				"Datasheets_enhancements": "e4b79892dbe593691b07a2e220d58b0c80747d9da9c37ed3e56522ddb52bcfaa",
+				"Datasheets_detachment_abilities": "8fdf37bd3fc806eb8528444e9dacfae1760cc84ec344d5f033299fb47f07b684",
+				"Datasheets_leader": "88988db1ebaa9adbd392c9a1c748541015b939c3719a5f83d8a1c21bdfc0ac88",
+				"Stratagems": "e19dfa193ded6099c0a17837facb3f4c3c33b7b1824279932e93c810ac80af5d",
+				"Abilities": "27b8a4cdd8b8fa4ed9a9a7b66a4f3968257b8a721da4c9a1b0fea2bb93616a3a",
+				"Enhancements": "0fe732e340b89d4743900351f141fe36246359cfa638d0c83336eba94fbedf52",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "0fd361951033199c30944f1716587ff0c1ac187dcdeb7321592054c30670320b",
+				"Detachments": "504ceb5052227e05285d717a29883506c2e1425e94bacd6f76ef6b7623c6e53e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/grey-knights/Nemesis-Dreadknight",
+			"points_by_models": {
+				"@int:1": 205
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000f042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe50240",
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 9,
+				"save_target": 2,
+				"wounds": 13,
+				"leadership_target": 6,
+				"objective_control": 4,
+				"invulnerable_target": 4,
+				"damaged_threshold": 4
+			},
+			"keywords": [
+				"GREY KNIGHTS",
+				"VEHICLE",
+				"WALKER",
+				"PSYKER",
+				"IMPERIUM",
+				"NEMESIS DREADKNIGHT"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "dreadfists",
+					"profiles": {
+						"standard": {
+							"name": "Dreadfists",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 6,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Deep Strike",
+				"Gate of Infinity",
+				"Indomitable Spirit (Psychic)"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d3",
+				"deep-strike",
+				"gate-of-infinity",
+				"indomitable-spirit"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Grey Knights App v1.1",
+			"@sn:points": 205,
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 220
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"gatling-psilencer": {
+						"id": "gatling-psilencer",
+						"profiles": {
+							"standard": {
+								"name": "Gatling psilencer",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 12,
+								"skill": 3,
+								"strength": 6,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"psychic": true,
+									"sustained-hits": 1
+								}
+							}
+						}
+					},
+					"heavy-incinerator": {
+						"id": "heavy-incinerator",
+						"profiles": {
+							"standard": {
+								"name": "Heavy incinerator",
+								"range_inches": "@bin:0300000000009041",
+								"attacks": "2D6",
+								"skill": 0,
+								"strength": 6,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"ignores-cover": true,
+									"torrent": true
+								}
+							}
+						}
+					},
+					"heavy-psycannon": {
+						"id": "heavy-psycannon",
+						"profiles": {
+							"standard": {
+								"name": "Heavy psycannon",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 6,
+								"skill": 3,
+								"strength": 10,
+								"ap": -2,
+								"damage": 3,
+								"keywords": {
+									"ignores-cover": true,
+									"psychic": true
+								}
+							}
+						}
+					}
+				},
+				"melee": {
+					"nemesis-daemon-greathammer": {
+						"id": "nemesis-daemon-greathammer",
+						"profiles": {
+							"standard": {
+								"name": "Nemesis daemon greathammer",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 5,
+								"skill": 3,
+								"strength": 14,
+								"ap": -3,
+								"damage": "D6+1",
+								"keywords": {
+									"psychic": true
+								}
+							}
+						}
+					},
+					"nemesis-greatsword": {
+						"id": "nemesis-greatsword",
+						"profiles": {
+							"strike": {
+								"name": "Nemesis greatsword – strike",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 5,
+								"skill": 2,
+								"strength": 10,
+								"ap": -2,
+								"damage": "D6",
+								"keywords": {
+									"psychic": true
+								}
+							},
+							"sweep": {
+								"name": "Nemesis greatsword – sweep",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 10,
+								"skill": 2,
+								"strength": 5,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"psychic": true
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:wargear_costs": {
+				"heavy-psycannon": 15
+			},
+			"@sn:damaged_w": "1-4",
+			"@sn:base_size_source_note": "120 x 92mm (120 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"This model’s dreadfists can be replaced with one of the following: - 1 Nemesis daemon greathammer - 1 Nemesis greatsword",
+				"This model can be equipped with up to two of the following, but cannot take duplicates: - 1 gatling psilencer - 1 heavy incinerator - 1 heavy psycannon"
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D3"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000010345",
+					"name": "Gate of Infinity",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Indomitable Spirit (Psychic)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"grey-knights-land-raider": {
+			"name": "Land Raider",
+			"source_book_id": "000000013",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000391",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "442b1a0753bf76fbdb2dcd8edad30431249bb9234024f473c8ce5f7998467fca",
+			"source_slice_catalog_sha256": "b15fd9663dfbd92edb589955e64723e218eac53c6237e4d6c115642b555c91fa",
+			"source_file_sha256": {
+				"Factions": "f75c6b0b07428d6d100aa7bfc3fde2fc7f13372cdceea126c4b76ac178ea9e55",
+				"Source": "98f7705db1a8cbded7598cc08a1b8df2940ac617ed6df1ff8efde5f6330cadf9",
+				"Datasheets": "02e95fe45a80762bbd79018934d6b49b803874c1a39c728695f99aad0ba03420",
+				"Datasheets_abilities": "98c030a178c5197cd14730c0cb80914c08e573691d47ce985dcdb0d441760abb",
+				"Datasheets_keywords": "2ee0ba2244a122903b41557f9ec5b9e163b5bd5f47f90286ea3a1c386cf4f0f4",
+				"Datasheets_models": "674c6535e250c64dc11e0602bbdf0e2bf857bc0632da2bf5108db6c6de8bea74",
+				"Datasheets_options": "5688fb9f77aee4646166f3e34aaf60c58cfdb35cf934293e54d422a28c577797",
+				"Datasheets_wargear": "80acbfe9c97709bcc0e70d123f36c75e78e64f1761bc9a699f59a9c6d1ad1eff",
+				"Datasheets_unit_composition": "25963867328073d559def13da710add023b62dd3b1c7c61769098bc4e1c8f2ff",
+				"Datasheets_models_cost": "6240ca42a8d9718050141f51a344d6c278df2e94355407e361e914ce40242019",
+				"Datasheets_stratagems": "17bd5c1a9d477534ee73665823bd5eba22b41823c9bf27b42286089f0fb0788c",
+				"Datasheets_enhancements": "e4b79892dbe593691b07a2e220d58b0c80747d9da9c37ed3e56522ddb52bcfaa",
+				"Datasheets_detachment_abilities": "8fdf37bd3fc806eb8528444e9dacfae1760cc84ec344d5f033299fb47f07b684",
+				"Datasheets_leader": "88988db1ebaa9adbd392c9a1c748541015b939c3719a5f83d8a1c21bdfc0ac88",
+				"Stratagems": "e19dfa193ded6099c0a17837facb3f4c3c33b7b1824279932e93c810ac80af5d",
+				"Abilities": "27b8a4cdd8b8fa4ed9a9a7b66a4f3968257b8a721da4c9a1b0fea2bb93616a3a",
+				"Enhancements": "0fe732e340b89d4743900351f141fe36246359cfa638d0c83336eba94fbedf52",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "0fd361951033199c30944f1716587ff0c1ac187dcdeb7321592054c30670320b",
+				"Detachments": "504ceb5052227e05285d717a29883506c2e1425e94bacd6f76ef6b7623c6e53e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/grey-knights/Land-Raider",
+			"points_by_models": {
+				"@int:1": 220
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000001643",
+			"base_radius_inches": "@bin:03000100e8f3f97c3e9f0740",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 12,
+				"save_target": 2,
+				"wounds": 16,
+				"leadership_target": 6,
+				"objective_control": 5,
+				"invulnerable_target": 0,
+				"damaged_threshold": 5
+			},
+			"keywords": [
+				"GREY KNIGHTS",
+				"LAND RAIDER",
+				"FRAME",
+				"VEHICLE",
+				"TRANSPORT",
+				"SMOKE",
+				"IMPERIUM"
+			],
+			"ranged": [
+				{
+					"id": "godhammer-lascannon",
+					"profiles": {
+						"standard": {
+							"name": "Godhammer lascannon",
+							"range_inches": "@bin:0300000000004042",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 12,
+							"ap": -3,
+							"damage": "D6+1",
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "godhammer-lascannon-2",
+					"profiles": {
+						"standard": {
+							"name": "Godhammer lascannon",
+							"range_inches": "@bin:0300000000004042",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 12,
+							"ap": -3,
+							"damage": "D6+1",
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "twin-heavy-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Twin heavy bolter",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"sustained-hits": 1,
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "armoured-tracks",
+					"profiles": {
+						"standard": {
+							"name": "Armoured tracks",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 4,
+							"strength": 8,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Assault Ramp",
+				"One Shot"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d6",
+				"assault-ramp",
+				"one-shot"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Grey Knights App v1.1",
+			"@sn:points": 220,
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 240
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"hunter-killer-missile": {
+						"id": "hunter-killer-missile",
+						"profiles": {
+							"standard": {
+								"name": "Hunter-killer missile",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": 1,
+								"skill": 2,
+								"strength": 14,
+								"ap": -3,
+								"damage": "D6",
+								"keywords": {
+									"one-shot": true
+								}
+							}
+						}
+					},
+					"multi-melta": {
+						"id": "multi-melta",
+						"profiles": {
+							"standard": {
+								"name": "Multi-melta",
+								"range_inches": "@bin:0300000000009041",
+								"attacks": 2,
+								"skill": 3,
+								"strength": 9,
+								"ap": -4,
+								"damage": "D6",
+								"keywords": {
+									"melta": 2
+								}
+							}
+						}
+					},
+					"storm-bolter": {
+						"id": "storm-bolter",
+						"profiles": {
+							"standard": {
+								"name": "Storm bolter",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 2,
+								"skill": 3,
+								"strength": 5,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"rapid-fire": 2
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:transport": {
+				"capacity": 12,
+				"required": [
+					"GREY KNIGHTS",
+					"INFANTRY"
+				],
+				"double_space": [
+					"TERMINATOR"
+				],
+				"abilities": [
+					{
+						"name": "Assault Ramp"
+					}
+				],
+				"source_text": "This model has a transport capacity of 12 Grey Knights Infantry models. Each Terminator model takes up the space of 2 models."
+			},
+			"@sn:damaged_w": "1-5",
+			"@sn:base_size_source": "Use model",
+			"@sn:base_size_source_note": "Use model (150 mm circular proxy)",
+			"@sn:base_geometry": "circular vehicle proxy",
+			"@sn:geometry_scope": "Game proxy only; this vehicle's exact source footprint is outside the local geometry model.",
+			"@sn:source_option_descriptions": [
+				"This model can be equipped with 1 hunter-killer missile.",
+				"This model can be equipped with 1 multi-melta.",
+				"This model can be equipped with 1 storm bolter."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "",
+					"name": "Assault Ramp",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "One Shot",
+					"model_role": "",
+					"type": "Wargear profile",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"grey-knights-land-raider-crusader": {
+			"name": "Land Raider Crusader",
+			"source_book_id": "000000013",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000392",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "442b1a0753bf76fbdb2dcd8edad30431249bb9234024f473c8ce5f7998467fca",
+			"source_slice_catalog_sha256": "b15fd9663dfbd92edb589955e64723e218eac53c6237e4d6c115642b555c91fa",
+			"source_file_sha256": {
+				"Factions": "f75c6b0b07428d6d100aa7bfc3fde2fc7f13372cdceea126c4b76ac178ea9e55",
+				"Source": "98f7705db1a8cbded7598cc08a1b8df2940ac617ed6df1ff8efde5f6330cadf9",
+				"Datasheets": "02e95fe45a80762bbd79018934d6b49b803874c1a39c728695f99aad0ba03420",
+				"Datasheets_abilities": "98c030a178c5197cd14730c0cb80914c08e573691d47ce985dcdb0d441760abb",
+				"Datasheets_keywords": "2ee0ba2244a122903b41557f9ec5b9e163b5bd5f47f90286ea3a1c386cf4f0f4",
+				"Datasheets_models": "674c6535e250c64dc11e0602bbdf0e2bf857bc0632da2bf5108db6c6de8bea74",
+				"Datasheets_options": "5688fb9f77aee4646166f3e34aaf60c58cfdb35cf934293e54d422a28c577797",
+				"Datasheets_wargear": "80acbfe9c97709bcc0e70d123f36c75e78e64f1761bc9a699f59a9c6d1ad1eff",
+				"Datasheets_unit_composition": "25963867328073d559def13da710add023b62dd3b1c7c61769098bc4e1c8f2ff",
+				"Datasheets_models_cost": "6240ca42a8d9718050141f51a344d6c278df2e94355407e361e914ce40242019",
+				"Datasheets_stratagems": "17bd5c1a9d477534ee73665823bd5eba22b41823c9bf27b42286089f0fb0788c",
+				"Datasheets_enhancements": "e4b79892dbe593691b07a2e220d58b0c80747d9da9c37ed3e56522ddb52bcfaa",
+				"Datasheets_detachment_abilities": "8fdf37bd3fc806eb8528444e9dacfae1760cc84ec344d5f033299fb47f07b684",
+				"Datasheets_leader": "88988db1ebaa9adbd392c9a1c748541015b939c3719a5f83d8a1c21bdfc0ac88",
+				"Stratagems": "e19dfa193ded6099c0a17837facb3f4c3c33b7b1824279932e93c810ac80af5d",
+				"Abilities": "27b8a4cdd8b8fa4ed9a9a7b66a4f3968257b8a721da4c9a1b0fea2bb93616a3a",
+				"Enhancements": "0fe732e340b89d4743900351f141fe36246359cfa638d0c83336eba94fbedf52",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "0fd361951033199c30944f1716587ff0c1ac187dcdeb7321592054c30670320b",
+				"Detachments": "504ceb5052227e05285d717a29883506c2e1425e94bacd6f76ef6b7623c6e53e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/grey-knights/Land-Raider-Crusader",
+			"points_by_models": {
+				"@int:1": 220
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000001643",
+			"base_radius_inches": "@bin:03000100e8f3f97c3e9f0740",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 12,
+				"save_target": 2,
+				"wounds": 16,
+				"leadership_target": 6,
+				"objective_control": 5,
+				"invulnerable_target": 0,
+				"damaged_threshold": 5
+			},
+			"keywords": [
+				"GREY KNIGHTS",
+				"VEHICLE",
+				"TRANSPORT",
+				"FRAME",
+				"SMOKE",
+				"GRENADES",
+				"IMPERIUM",
+				"LAND RAIDER",
+				"CRUSADER"
+			],
+			"ranged": [
+				{
+					"id": "hurricane-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Hurricane bolter",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 6,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 6,
+								"twin-linked": true
+							}
+						}
+					}
+				},
+				{
+					"id": "hurricane-bolter-2",
+					"profiles": {
+						"standard": {
+							"name": "Hurricane bolter",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 6,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 6,
+								"twin-linked": true
+							}
+						}
+					}
+				},
+				{
+					"id": "twin-assault-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Twin assault cannon",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 6,
+							"skill": 3,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"devastating-wounds": true,
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "armoured-tracks",
+					"profiles": {
+						"standard": {
+							"name": "Armoured tracks",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 4,
+							"strength": 8,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Assault Ramp",
+				"One Shot"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d6",
+				"assault-ramp",
+				"one-shot"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Grey Knights App v1.1",
+			"@sn:points": 220,
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 240
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"hunter-killer-missile": {
+						"id": "hunter-killer-missile",
+						"profiles": {
+							"standard": {
+								"name": "Hunter-killer missile",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": 1,
+								"skill": 2,
+								"strength": 14,
+								"ap": -3,
+								"damage": "D6",
+								"keywords": {
+									"one-shot": true
+								}
+							}
+						}
+					},
+					"multi-melta": {
+						"id": "multi-melta",
+						"profiles": {
+							"standard": {
+								"name": "Multi-melta",
+								"range_inches": "@bin:0300000000009041",
+								"attacks": 2,
+								"skill": 3,
+								"strength": 9,
+								"ap": -4,
+								"damage": "D6",
+								"keywords": {
+									"melta": 2
+								}
+							}
+						}
+					},
+					"storm-bolter": {
+						"id": "storm-bolter",
+						"profiles": {
+							"standard": {
+								"name": "Storm bolter",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 2,
+								"skill": 3,
+								"strength": 5,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"rapid-fire": 2
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:transport": {
+				"capacity": 16,
+				"required": [
+					"GREY KNIGHTS",
+					"INFANTRY"
+				],
+				"double_space": [
+					"TERMINATOR"
+				],
+				"abilities": [
+					{
+						"name": "Assault Ramp"
+					}
+				],
+				"source_text": "This model has a transport capacity of 16 Grey Knights Infantry models. Each Terminator model takes up the space of 2 models."
+			},
+			"@sn:damaged_w": "1-5",
+			"@sn:base_size_source": "Use model",
+			"@sn:base_size_source_note": "Use model (150 mm circular proxy)",
+			"@sn:base_geometry": "circular vehicle proxy",
+			"@sn:geometry_scope": "Game proxy only; this vehicle's exact source footprint is outside the local geometry model.",
+			"@sn:source_option_descriptions": [
+				"This model can be equipped with 1 hunter-killer missile.",
+				"This model can be equipped with 1 multi-melta.",
+				"This model can be equipped with 1 storm bolter."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "",
+					"name": "Assault Ramp",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "One Shot",
+					"model_role": "",
+					"type": "Wargear profile",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"grey-knights-land-raider-redeemer": {
+			"name": "Land Raider Redeemer",
+			"source_book_id": "000000013",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000393",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "442b1a0753bf76fbdb2dcd8edad30431249bb9234024f473c8ce5f7998467fca",
+			"source_slice_catalog_sha256": "b15fd9663dfbd92edb589955e64723e218eac53c6237e4d6c115642b555c91fa",
+			"source_file_sha256": {
+				"Factions": "f75c6b0b07428d6d100aa7bfc3fde2fc7f13372cdceea126c4b76ac178ea9e55",
+				"Source": "98f7705db1a8cbded7598cc08a1b8df2940ac617ed6df1ff8efde5f6330cadf9",
+				"Datasheets": "02e95fe45a80762bbd79018934d6b49b803874c1a39c728695f99aad0ba03420",
+				"Datasheets_abilities": "98c030a178c5197cd14730c0cb80914c08e573691d47ce985dcdb0d441760abb",
+				"Datasheets_keywords": "2ee0ba2244a122903b41557f9ec5b9e163b5bd5f47f90286ea3a1c386cf4f0f4",
+				"Datasheets_models": "674c6535e250c64dc11e0602bbdf0e2bf857bc0632da2bf5108db6c6de8bea74",
+				"Datasheets_options": "5688fb9f77aee4646166f3e34aaf60c58cfdb35cf934293e54d422a28c577797",
+				"Datasheets_wargear": "80acbfe9c97709bcc0e70d123f36c75e78e64f1761bc9a699f59a9c6d1ad1eff",
+				"Datasheets_unit_composition": "25963867328073d559def13da710add023b62dd3b1c7c61769098bc4e1c8f2ff",
+				"Datasheets_models_cost": "6240ca42a8d9718050141f51a344d6c278df2e94355407e361e914ce40242019",
+				"Datasheets_stratagems": "17bd5c1a9d477534ee73665823bd5eba22b41823c9bf27b42286089f0fb0788c",
+				"Datasheets_enhancements": "e4b79892dbe593691b07a2e220d58b0c80747d9da9c37ed3e56522ddb52bcfaa",
+				"Datasheets_detachment_abilities": "8fdf37bd3fc806eb8528444e9dacfae1760cc84ec344d5f033299fb47f07b684",
+				"Datasheets_leader": "88988db1ebaa9adbd392c9a1c748541015b939c3719a5f83d8a1c21bdfc0ac88",
+				"Stratagems": "e19dfa193ded6099c0a17837facb3f4c3c33b7b1824279932e93c810ac80af5d",
+				"Abilities": "27b8a4cdd8b8fa4ed9a9a7b66a4f3968257b8a721da4c9a1b0fea2bb93616a3a",
+				"Enhancements": "0fe732e340b89d4743900351f141fe36246359cfa638d0c83336eba94fbedf52",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "0fd361951033199c30944f1716587ff0c1ac187dcdeb7321592054c30670320b",
+				"Detachments": "504ceb5052227e05285d717a29883506c2e1425e94bacd6f76ef6b7623c6e53e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/grey-knights/Land-Raider-Redeemer",
+			"points_by_models": {
+				"@int:1": 260
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000001643",
+			"base_radius_inches": "@bin:03000100e8f3f97c3e9f0740",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 12,
+				"save_target": 2,
+				"wounds": 16,
+				"leadership_target": 6,
+				"objective_control": 5,
+				"invulnerable_target": 0,
+				"damaged_threshold": 5
+			},
+			"keywords": [
+				"GREY KNIGHTS",
+				"VEHICLE",
+				"TRANSPORT",
+				"FRAME",
+				"SMOKE",
+				"GRENADES",
+				"LAND RAIDER",
+				"REDEEMER",
+				"IMPERIUM"
+			],
+			"ranged": [
+				{
+					"id": "flamestorm-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Flamestorm cannon",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": "D6+3",
+							"skill": 0,
+							"strength": 6,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"ignores-cover": true,
+								"torrent": true
+							}
+						}
+					}
+				},
+				{
+					"id": "flamestorm-cannon-2",
+					"profiles": {
+						"standard": {
+							"name": "Flamestorm cannon",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": "D6+3",
+							"skill": 0,
+							"strength": 6,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"ignores-cover": true,
+								"torrent": true
+							}
+						}
+					}
+				},
+				{
+					"id": "twin-assault-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Twin assault cannon",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 6,
+							"skill": 3,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"devastating-wounds": true,
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "armoured-tracks",
+					"profiles": {
+						"standard": {
+							"name": "Armoured tracks",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 4,
+							"strength": 8,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Assault Ramp",
+				"One Shot"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d6",
+				"assault-ramp",
+				"one-shot"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Grey Knights App v1.1",
+			"@sn:points": 260,
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 280
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"hunter-killer-missile": {
+						"id": "hunter-killer-missile",
+						"profiles": {
+							"standard": {
+								"name": "Hunter-killer missile",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": 1,
+								"skill": 2,
+								"strength": 14,
+								"ap": -3,
+								"damage": "D6",
+								"keywords": {
+									"one-shot": true
+								}
+							}
+						}
+					},
+					"multi-melta": {
+						"id": "multi-melta",
+						"profiles": {
+							"standard": {
+								"name": "Multi-melta",
+								"range_inches": "@bin:0300000000009041",
+								"attacks": 2,
+								"skill": 3,
+								"strength": 9,
+								"ap": -4,
+								"damage": "D6",
+								"keywords": {
+									"melta": 2
+								}
+							}
+						}
+					},
+					"storm-bolter": {
+						"id": "storm-bolter",
+						"profiles": {
+							"standard": {
+								"name": "Storm bolter",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 2,
+								"skill": 3,
+								"strength": 5,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"rapid-fire": 2
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:transport": {
+				"capacity": 14,
+				"required": [
+					"GREY KNIGHTS",
+					"INFANTRY"
+				],
+				"double_space": [
+					"TERMINATOR"
+				],
+				"abilities": [
+					{
+						"name": "Assault Ramp"
+					}
+				],
+				"source_text": "This model has a transport capacity of 14 Grey Knights Infantry models. Each Terminator model takes up the space of 2 models."
+			},
+			"@sn:damaged_w": "1-5",
+			"@sn:base_size_source": "Use model",
+			"@sn:base_size_source_note": "Use model (150 mm circular proxy)",
+			"@sn:base_geometry": "circular vehicle proxy",
+			"@sn:geometry_scope": "Game proxy only; this vehicle's exact source footprint is outside the local geometry model.",
+			"@sn:source_option_descriptions": [
+				"This model can be equipped with 1 hunter-killer missile.",
+				"This model can be equipped with 1 multi-melta.",
+				"This model can be equipped with 1 storm bolter."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "",
+					"name": "Assault Ramp",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "One Shot",
+					"model_role": "",
+					"type": "Wargear profile",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"grey-knights-razorback": {
+			"name": "Razorback",
+			"source_book_id": "000000013",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000395",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "442b1a0753bf76fbdb2dcd8edad30431249bb9234024f473c8ce5f7998467fca",
+			"source_slice_catalog_sha256": "b15fd9663dfbd92edb589955e64723e218eac53c6237e4d6c115642b555c91fa",
+			"source_file_sha256": {
+				"Factions": "f75c6b0b07428d6d100aa7bfc3fde2fc7f13372cdceea126c4b76ac178ea9e55",
+				"Source": "98f7705db1a8cbded7598cc08a1b8df2940ac617ed6df1ff8efde5f6330cadf9",
+				"Datasheets": "02e95fe45a80762bbd79018934d6b49b803874c1a39c728695f99aad0ba03420",
+				"Datasheets_abilities": "98c030a178c5197cd14730c0cb80914c08e573691d47ce985dcdb0d441760abb",
+				"Datasheets_keywords": "2ee0ba2244a122903b41557f9ec5b9e163b5bd5f47f90286ea3a1c386cf4f0f4",
+				"Datasheets_models": "674c6535e250c64dc11e0602bbdf0e2bf857bc0632da2bf5108db6c6de8bea74",
+				"Datasheets_options": "5688fb9f77aee4646166f3e34aaf60c58cfdb35cf934293e54d422a28c577797",
+				"Datasheets_wargear": "80acbfe9c97709bcc0e70d123f36c75e78e64f1761bc9a699f59a9c6d1ad1eff",
+				"Datasheets_unit_composition": "25963867328073d559def13da710add023b62dd3b1c7c61769098bc4e1c8f2ff",
+				"Datasheets_models_cost": "6240ca42a8d9718050141f51a344d6c278df2e94355407e361e914ce40242019",
+				"Datasheets_stratagems": "17bd5c1a9d477534ee73665823bd5eba22b41823c9bf27b42286089f0fb0788c",
+				"Datasheets_enhancements": "e4b79892dbe593691b07a2e220d58b0c80747d9da9c37ed3e56522ddb52bcfaa",
+				"Datasheets_detachment_abilities": "8fdf37bd3fc806eb8528444e9dacfae1760cc84ec344d5f033299fb47f07b684",
+				"Datasheets_leader": "88988db1ebaa9adbd392c9a1c748541015b939c3719a5f83d8a1c21bdfc0ac88",
+				"Stratagems": "e19dfa193ded6099c0a17837facb3f4c3c33b7b1824279932e93c810ac80af5d",
+				"Abilities": "27b8a4cdd8b8fa4ed9a9a7b66a4f3968257b8a721da4c9a1b0fea2bb93616a3a",
+				"Enhancements": "0fe732e340b89d4743900351f141fe36246359cfa638d0c83336eba94fbedf52",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "0fd361951033199c30944f1716587ff0c1ac187dcdeb7321592054c30670320b",
+				"Detachments": "504ceb5052227e05285d717a29883506c2e1425e94bacd6f76ef6b7623c6e53e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/grey-knights/Razorback",
+			"points_by_models": {
+				"@int:1": 75
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000f042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe50240",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 9,
+				"save_target": 3,
+				"wounds": 10,
+				"leadership_target": 6,
+				"objective_control": 2,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"GREY KNIGHTS",
+				"IMPERIUM",
+				"RAZORBACK",
+				"TRANSPORT",
+				"VEHICLE",
+				"FRAME",
+				"DEDICATED TRANSPORT",
+				"SMOKE"
+			],
+			"ranged": [
+				{
+					"id": "twin-heavy-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Twin heavy bolter",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"sustained-hits": 1,
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "armoured-tracks",
+					"profiles": {
+						"standard": {
+							"name": "Armoured tracks",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Fire Focus",
+				"One Shot"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d3",
+				"fire-focus",
+				"one-shot"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Grey Knights App v1.1",
+			"@sn:points": 75,
+			"@sn:fourth_plus_points_by_models": {
+				"@int:1": 85
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"hunter-killer-missile": {
+						"id": "hunter-killer-missile",
+						"profiles": {
+							"standard": {
+								"name": "Hunter-killer missile",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": 1,
+								"skill": 2,
+								"strength": 14,
+								"ap": -3,
+								"damage": "D6",
+								"keywords": {
+									"one-shot": true
+								}
+							}
+						}
+					},
+					"storm-bolter": {
+						"id": "storm-bolter",
+						"profiles": {
+							"standard": {
+								"name": "Storm bolter",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 2,
+								"skill": 3,
+								"strength": 5,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"rapid-fire": 2
+								}
+							}
+						}
+					},
+					"twin-lascannon": {
+						"id": "twin-lascannon",
+						"profiles": {
+							"standard": {
+								"name": "Twin lascannon",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": 1,
+								"skill": 3,
+								"strength": 12,
+								"ap": -3,
+								"damage": "D6+1",
+								"keywords": {
+									"twin-linked": true
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:transport": {
+				"capacity": 6,
+				"required": [
+					"GREY KNIGHTS",
+					"INFANTRY"
+				],
+				"forbidden": [
+					"TERMINATOR"
+				],
+				"source_text": "This model has a transport capacity of 6 Grey Knights Infantry models. It cannot transport Terminator models."
+			},
+			"@sn:base_size_source": "Use model",
+			"@sn:base_size_source_note": "Use model (120 mm circular proxy)",
+			"@sn:base_geometry": "circular vehicle proxy",
+			"@sn:geometry_scope": "Game proxy only; this vehicle's exact source footprint is outside the local geometry model.",
+			"@sn:source_option_descriptions": [
+				"This model can be equipped with 1 hunter-killer missile.",
+				"This model can be equipped with 1 storm bolter.",
+				"This model’s twin heavy bolter can be replaced with 1 twin lascannon."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D3"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "",
+					"name": "Fire Focus",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "One Shot",
+					"model_role": "",
+					"type": "Wargear profile",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"grey-knights-rhino": {
+			"name": "Rhino",
+			"source_book_id": "000000013",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000396",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "442b1a0753bf76fbdb2dcd8edad30431249bb9234024f473c8ce5f7998467fca",
+			"source_slice_catalog_sha256": "b15fd9663dfbd92edb589955e64723e218eac53c6237e4d6c115642b555c91fa",
+			"source_file_sha256": {
+				"Factions": "f75c6b0b07428d6d100aa7bfc3fde2fc7f13372cdceea126c4b76ac178ea9e55",
+				"Source": "98f7705db1a8cbded7598cc08a1b8df2940ac617ed6df1ff8efde5f6330cadf9",
+				"Datasheets": "02e95fe45a80762bbd79018934d6b49b803874c1a39c728695f99aad0ba03420",
+				"Datasheets_abilities": "98c030a178c5197cd14730c0cb80914c08e573691d47ce985dcdb0d441760abb",
+				"Datasheets_keywords": "2ee0ba2244a122903b41557f9ec5b9e163b5bd5f47f90286ea3a1c386cf4f0f4",
+				"Datasheets_models": "674c6535e250c64dc11e0602bbdf0e2bf857bc0632da2bf5108db6c6de8bea74",
+				"Datasheets_options": "5688fb9f77aee4646166f3e34aaf60c58cfdb35cf934293e54d422a28c577797",
+				"Datasheets_wargear": "80acbfe9c97709bcc0e70d123f36c75e78e64f1761bc9a699f59a9c6d1ad1eff",
+				"Datasheets_unit_composition": "25963867328073d559def13da710add023b62dd3b1c7c61769098bc4e1c8f2ff",
+				"Datasheets_models_cost": "6240ca42a8d9718050141f51a344d6c278df2e94355407e361e914ce40242019",
+				"Datasheets_stratagems": "17bd5c1a9d477534ee73665823bd5eba22b41823c9bf27b42286089f0fb0788c",
+				"Datasheets_enhancements": "e4b79892dbe593691b07a2e220d58b0c80747d9da9c37ed3e56522ddb52bcfaa",
+				"Datasheets_detachment_abilities": "8fdf37bd3fc806eb8528444e9dacfae1760cc84ec344d5f033299fb47f07b684",
+				"Datasheets_leader": "88988db1ebaa9adbd392c9a1c748541015b939c3719a5f83d8a1c21bdfc0ac88",
+				"Stratagems": "e19dfa193ded6099c0a17837facb3f4c3c33b7b1824279932e93c810ac80af5d",
+				"Abilities": "27b8a4cdd8b8fa4ed9a9a7b66a4f3968257b8a721da4c9a1b0fea2bb93616a3a",
+				"Enhancements": "0fe732e340b89d4743900351f141fe36246359cfa638d0c83336eba94fbedf52",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "0fd361951033199c30944f1716587ff0c1ac187dcdeb7321592054c30670320b",
+				"Detachments": "504ceb5052227e05285d717a29883506c2e1425e94bacd6f76ef6b7623c6e53e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/grey-knights/Rhino",
+			"points_by_models": {
+				"@int:1": 70
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000f042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe50240",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 9,
+				"save_target": 3,
+				"wounds": 10,
+				"leadership_target": 6,
+				"objective_control": 2,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"GREY KNIGHTS",
+				"VEHICLE",
+				"TRANSPORT",
+				"FRAME",
+				"DEDICATED TRANSPORT",
+				"SMOKE",
+				"IMPERIUM",
+				"RHINO"
+			],
+			"ranged": [
+				{
+					"id": "storm-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Storm bolter",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "armoured-tracks",
+					"profiles": {
+						"standard": {
+							"name": "Armoured tracks",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Firing Deck",
+				"Truesilver Aegis (Aura)",
+				"One Shot"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d3",
+				"firing-deck",
+				"truesilver-aegis",
+				"one-shot"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Grey Knights App v1.1",
+			"@sn:points": 70,
+			"@sn:fourth_plus_points_by_models": {
+				"@int:1": 80
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"hunter-killer-missile": {
+						"id": "hunter-killer-missile",
+						"profiles": {
+							"standard": {
+								"name": "Hunter-killer missile",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": 1,
+								"skill": 2,
+								"strength": 14,
+								"ap": -3,
+								"damage": "D6",
+								"keywords": {
+									"one-shot": true
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:transport": {
+				"capacity": 12,
+				"firing_deck": 2,
+				"required": [
+					"GREY KNIGHTS",
+					"INFANTRY"
+				],
+				"forbidden": [
+					"TERMINATOR"
+				],
+				"abilities": [
+					{
+						"name": "Firing Deck",
+						"parameter": "2"
+					}
+				],
+				"source_text": "This model has a transport capacity of 12 Grey Knights Infantry models. It cannot transport Terminator models."
+			},
+			"@sn:base_size_source": "Use model",
+			"@sn:base_size_source_note": "Use model (120 mm circular proxy)",
+			"@sn:base_geometry": "circular vehicle proxy",
+			"@sn:geometry_scope": "Game proxy only; this vehicle's exact source footprint is outside the local geometry model.",
+			"@sn:source_option_descriptions": [
+				"This model can be equipped with 1 hunter-killer missile.",
+				"This model can be equipped with 1 additional storm bolter."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D3"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008334",
+					"name": "Firing Deck",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "2"
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Truesilver Aegis (Aura)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "One Shot",
+					"model_role": "",
+					"type": "Wargear profile",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"stormraven-gunship": {
+			"name": "Stormraven Gunship",
+			"source_book_id": "000000013",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000398",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "442b1a0753bf76fbdb2dcd8edad30431249bb9234024f473c8ce5f7998467fca",
+			"source_slice_catalog_sha256": "b15fd9663dfbd92edb589955e64723e218eac53c6237e4d6c115642b555c91fa",
+			"source_file_sha256": {
+				"Factions": "f75c6b0b07428d6d100aa7bfc3fde2fc7f13372cdceea126c4b76ac178ea9e55",
+				"Source": "98f7705db1a8cbded7598cc08a1b8df2940ac617ed6df1ff8efde5f6330cadf9",
+				"Datasheets": "02e95fe45a80762bbd79018934d6b49b803874c1a39c728695f99aad0ba03420",
+				"Datasheets_abilities": "98c030a178c5197cd14730c0cb80914c08e573691d47ce985dcdb0d441760abb",
+				"Datasheets_keywords": "2ee0ba2244a122903b41557f9ec5b9e163b5bd5f47f90286ea3a1c386cf4f0f4",
+				"Datasheets_models": "674c6535e250c64dc11e0602bbdf0e2bf857bc0632da2bf5108db6c6de8bea74",
+				"Datasheets_options": "5688fb9f77aee4646166f3e34aaf60c58cfdb35cf934293e54d422a28c577797",
+				"Datasheets_wargear": "80acbfe9c97709bcc0e70d123f36c75e78e64f1761bc9a699f59a9c6d1ad1eff",
+				"Datasheets_unit_composition": "25963867328073d559def13da710add023b62dd3b1c7c61769098bc4e1c8f2ff",
+				"Datasheets_models_cost": "6240ca42a8d9718050141f51a344d6c278df2e94355407e361e914ce40242019",
+				"Datasheets_stratagems": "17bd5c1a9d477534ee73665823bd5eba22b41823c9bf27b42286089f0fb0788c",
+				"Datasheets_enhancements": "e4b79892dbe593691b07a2e220d58b0c80747d9da9c37ed3e56522ddb52bcfaa",
+				"Datasheets_detachment_abilities": "8fdf37bd3fc806eb8528444e9dacfae1760cc84ec344d5f033299fb47f07b684",
+				"Datasheets_leader": "88988db1ebaa9adbd392c9a1c748541015b939c3719a5f83d8a1c21bdfc0ac88",
+				"Stratagems": "e19dfa193ded6099c0a17837facb3f4c3c33b7b1824279932e93c810ac80af5d",
+				"Abilities": "27b8a4cdd8b8fa4ed9a9a7b66a4f3968257b8a721da4c9a1b0fea2bb93616a3a",
+				"Enhancements": "0fe732e340b89d4743900351f141fe36246359cfa638d0c83336eba94fbedf52",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "0fd361951033199c30944f1716587ff0c1ac187dcdeb7321592054c30670320b",
+				"Detachments": "504ceb5052227e05285d717a29883506c2e1425e94bacd6f76ef6b7623c6e53e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/grey-knights/Stormraven-Gunship",
+			"points_by_models": {
+				"@int:1": 280
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000f042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe50240",
+			"stats": {
+				"movement_inches": 14,
+				"toughness": 10,
+				"save_target": 3,
+				"wounds": 14,
+				"leadership_target": 6,
+				"objective_control": 0,
+				"invulnerable_target": 0,
+				"damaged_threshold": 5
+			},
+			"keywords": [
+				"GREY KNIGHTS",
+				"STORMRAVEN GUNSHIP",
+				"IMPERIUM",
+				"FLY",
+				"TRANSPORT",
+				"VEHICLE"
+			],
+			"ranged": [
+				{
+					"id": "stormstrike-missile-launcher",
+					"profiles": {
+						"standard": {
+							"name": "Stormstrike missile launcher",
+							"range_inches": "@bin:0300000000004042",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 10,
+							"ap": -3,
+							"damage": "D6+2",
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "stormstrike-missile-launcher-2",
+					"profiles": {
+						"standard": {
+							"name": "Stormstrike missile launcher",
+							"range_inches": "@bin:0300000000004042",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 10,
+							"ap": -3,
+							"damage": "D6+2",
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "twin-assault-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Twin assault cannon",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 6,
+							"skill": 3,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"devastating-wounds": true,
+								"twin-linked": true
+							}
+						}
+					}
+				},
+				{
+					"id": "typhoon-missile-launcher",
+					"profiles": {
+						"frag": {
+							"name": "Typhoon missile launcher – frag",
+							"range_inches": "@bin:0300000000004042",
+							"attacks": "2D6",
+							"skill": 3,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"blast": 1
+							}
+						},
+						"krak": {
+							"name": "Typhoon missile launcher – krak",
+							"range_inches": "@bin:0300000000004042",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 9,
+							"ap": -2,
+							"damage": "D6",
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "armoured-hull",
+					"profiles": {
+						"standard": {
+							"name": "Armoured hull",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 4,
+							"strength": 8,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Hover",
+				"Armoured Resilience"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d6",
+				"hover",
+				"armoured-resilience"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Grey Knights App v1.1",
+			"@sn:points": 280,
+			"@sn:second_plus_points_by_models": {
+				"@int:1": 300
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"hurricane-bolter": {
+						"id": "hurricane-bolter",
+						"profiles": {
+							"standard": {
+								"name": "Hurricane bolter",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 6,
+								"skill": 3,
+								"strength": 5,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"rapid-fire": 6,
+									"twin-linked": true
+								}
+							}
+						}
+					},
+					"twin-heavy-bolter": {
+						"id": "twin-heavy-bolter",
+						"profiles": {
+							"standard": {
+								"name": "Twin heavy bolter",
+								"range_inches": "@bin:0300000000001042",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 5,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"sustained-hits": 1,
+									"twin-linked": true
+								}
+							}
+						}
+					},
+					"twin-heavy-plasma-cannon": {
+						"id": "twin-heavy-plasma-cannon",
+						"profiles": {
+							"standard": {
+								"name": "Twin heavy plasma cannon – standard",
+								"range_inches": "@bin:0300000000001042",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 7,
+								"ap": -2,
+								"damage": 2,
+								"keywords": {
+									"blast": 1,
+									"twin-linked": true
+								}
+							},
+							"supercharge": {
+								"name": "Twin heavy plasma cannon – supercharge",
+								"range_inches": "@bin:0300000000001042",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 8,
+								"ap": -3,
+								"damage": 3,
+								"keywords": {
+									"blast": 1,
+									"hazardous": true,
+									"twin-linked": true
+								}
+							}
+						}
+					},
+					"twin-lascannon": {
+						"id": "twin-lascannon",
+						"profiles": {
+							"standard": {
+								"name": "Twin lascannon",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": 1,
+								"skill": 3,
+								"strength": 12,
+								"ap": -3,
+								"damage": "D6+1",
+								"keywords": {
+									"twin-linked": true
+								}
+							}
+						}
+					},
+					"twin-multi-melta": {
+						"id": "twin-multi-melta",
+						"profiles": {
+							"standard": {
+								"name": "Twin multi-melta",
+								"range_inches": "@bin:0300000000009041",
+								"attacks": 2,
+								"skill": 3,
+								"strength": 9,
+								"ap": -4,
+								"damage": "D6",
+								"keywords": {
+									"melta": 2,
+									"twin-linked": true
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:transport": {
+				"capacity": 12,
+				"required": [
+					"GREY KNIGHTS"
+				],
+				"required_any": [
+					"INFANTRY"
+				],
+				"required_any_groups": [
+					"venerable_dreadnought"
+				],
+				"double_space": [
+					"TERMINATOR"
+				],
+				"identity_groups": {
+					"venerable_dreadnought": {
+						"display_name": "Grey Knights Venerable Dreadnought",
+						"identities": [
+							"grey-knights-venerable-dreadnought"
+						],
+						"capacity_by_wounds": false
+					}
+				},
+				"max_models_by_identity_group": {
+					"venerable_dreadnought": 1
+				},
+				"source_text": "This model has a transport capacity of 12 Grey Knights Infantry models and 1 Grey Knights Venerable Dreadnought model. Each Terminator model takes up the space of 2 models."
+			},
+			"@sn:wargear_costs": {
+				"hurricane-bolter": 10
+			},
+			"@sn:damaged_w": "1-5",
+			"@sn:base_size_source_note": "120 x 92mm flying base (120 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"This model can be equipped with 2 hurricane bolters.",
+				"This model’s twin assault cannon can be replaced with one of the following: - 1 twin heavy plasma cannon - 1 twin lascannon",
+				"This model’s typhoon missile launcher can be replaced with one of the following: - 1 twin heavy bolter - 1 twin multi-melta"
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008342",
+					"name": "Hover",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Armoured Resilience",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"brotherhood-techmarine": {
+			"name": "Brotherhood Techmarine",
+			"source_book_id": "000000013",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000399",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "442b1a0753bf76fbdb2dcd8edad30431249bb9234024f473c8ce5f7998467fca",
+			"source_slice_catalog_sha256": "b15fd9663dfbd92edb589955e64723e218eac53c6237e4d6c115642b555c91fa",
+			"source_file_sha256": {
+				"Factions": "f75c6b0b07428d6d100aa7bfc3fde2fc7f13372cdceea126c4b76ac178ea9e55",
+				"Source": "98f7705db1a8cbded7598cc08a1b8df2940ac617ed6df1ff8efde5f6330cadf9",
+				"Datasheets": "02e95fe45a80762bbd79018934d6b49b803874c1a39c728695f99aad0ba03420",
+				"Datasheets_abilities": "98c030a178c5197cd14730c0cb80914c08e573691d47ce985dcdb0d441760abb",
+				"Datasheets_keywords": "2ee0ba2244a122903b41557f9ec5b9e163b5bd5f47f90286ea3a1c386cf4f0f4",
+				"Datasheets_models": "674c6535e250c64dc11e0602bbdf0e2bf857bc0632da2bf5108db6c6de8bea74",
+				"Datasheets_options": "5688fb9f77aee4646166f3e34aaf60c58cfdb35cf934293e54d422a28c577797",
+				"Datasheets_wargear": "80acbfe9c97709bcc0e70d123f36c75e78e64f1761bc9a699f59a9c6d1ad1eff",
+				"Datasheets_unit_composition": "25963867328073d559def13da710add023b62dd3b1c7c61769098bc4e1c8f2ff",
+				"Datasheets_models_cost": "6240ca42a8d9718050141f51a344d6c278df2e94355407e361e914ce40242019",
+				"Datasheets_stratagems": "17bd5c1a9d477534ee73665823bd5eba22b41823c9bf27b42286089f0fb0788c",
+				"Datasheets_enhancements": "e4b79892dbe593691b07a2e220d58b0c80747d9da9c37ed3e56522ddb52bcfaa",
+				"Datasheets_detachment_abilities": "8fdf37bd3fc806eb8528444e9dacfae1760cc84ec344d5f033299fb47f07b684",
+				"Datasheets_leader": "88988db1ebaa9adbd392c9a1c748541015b939c3719a5f83d8a1c21bdfc0ac88",
+				"Stratagems": "e19dfa193ded6099c0a17837facb3f4c3c33b7b1824279932e93c810ac80af5d",
+				"Abilities": "27b8a4cdd8b8fa4ed9a9a7b66a4f3968257b8a721da4c9a1b0fea2bb93616a3a",
+				"Enhancements": "0fe732e340b89d4743900351f141fe36246359cfa638d0c83336eba94fbedf52",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "0fd361951033199c30944f1716587ff0c1ac187dcdeb7321592054c30670320b",
+				"Detachments": "504ceb5052227e05285d717a29883506c2e1425e94bacd6f76ef6b7623c6e53e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/grey-knights/Brotherhood-Techmarine",
+			"points_by_models": {
+				"@int:1": 75
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 5,
+				"save_target": 2,
+				"wounds": 4,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"GREY KNIGHTS",
+				"PSYKER",
+				"CHARACTER",
+				"INFANTRY",
+				"IMPERIUM",
+				"BROTHERHOOD TECHMARINE",
+				"GRENADES"
+			],
+			"ranged": [
+				{
+					"id": "forge-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Forge bolter",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 3,
+							"skill": 2,
+							"strength": 5,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "grav-pistol",
+					"profiles": {
+						"standard": {
+							"name": "Grav-pistol",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 2,
+							"strength": 4,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"anti-vehicle": 2,
+								"close-quarters": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "omnissian-power-axe",
+					"profiles": {
+						"standard": {
+							"name": "Omnissian power axe",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 6,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "servo-arms",
+					"profiles": {
+						"standard": {
+							"name": "Servo-arms",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 8,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {
+								"extra-attacks": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Leader",
+				"Gate of Infinity",
+				"Techmarine",
+				"Blessing of the Omnissiah",
+				"Guardians of the Machine"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"leader",
+				"gate-of-infinity",
+				"gk-techmarine-lone-operative",
+				"blessing-of-the-omnissiah",
+				"guardians-of-the-machine"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Grey Knights App v1.1",
+			"@sn:points": 75,
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000010345",
+					"name": "Gate of Infinity",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Techmarine",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Blessing of the Omnissiah",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Guardians of the Machine",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"grey-knights-venerable-dreadnought": {
+			"name": "Venerable Dreadnought",
+			"source_book_id": "000000013",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000400",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "442b1a0753bf76fbdb2dcd8edad30431249bb9234024f473c8ce5f7998467fca",
+			"source_slice_catalog_sha256": "b15fd9663dfbd92edb589955e64723e218eac53c6237e4d6c115642b555c91fa",
+			"source_file_sha256": {
+				"Factions": "f75c6b0b07428d6d100aa7bfc3fde2fc7f13372cdceea126c4b76ac178ea9e55",
+				"Source": "98f7705db1a8cbded7598cc08a1b8df2940ac617ed6df1ff8efde5f6330cadf9",
+				"Datasheets": "02e95fe45a80762bbd79018934d6b49b803874c1a39c728695f99aad0ba03420",
+				"Datasheets_abilities": "98c030a178c5197cd14730c0cb80914c08e573691d47ce985dcdb0d441760abb",
+				"Datasheets_keywords": "2ee0ba2244a122903b41557f9ec5b9e163b5bd5f47f90286ea3a1c386cf4f0f4",
+				"Datasheets_models": "674c6535e250c64dc11e0602bbdf0e2bf857bc0632da2bf5108db6c6de8bea74",
+				"Datasheets_options": "5688fb9f77aee4646166f3e34aaf60c58cfdb35cf934293e54d422a28c577797",
+				"Datasheets_wargear": "80acbfe9c97709bcc0e70d123f36c75e78e64f1761bc9a699f59a9c6d1ad1eff",
+				"Datasheets_unit_composition": "25963867328073d559def13da710add023b62dd3b1c7c61769098bc4e1c8f2ff",
+				"Datasheets_models_cost": "6240ca42a8d9718050141f51a344d6c278df2e94355407e361e914ce40242019",
+				"Datasheets_stratagems": "17bd5c1a9d477534ee73665823bd5eba22b41823c9bf27b42286089f0fb0788c",
+				"Datasheets_enhancements": "e4b79892dbe593691b07a2e220d58b0c80747d9da9c37ed3e56522ddb52bcfaa",
+				"Datasheets_detachment_abilities": "8fdf37bd3fc806eb8528444e9dacfae1760cc84ec344d5f033299fb47f07b684",
+				"Datasheets_leader": "88988db1ebaa9adbd392c9a1c748541015b939c3719a5f83d8a1c21bdfc0ac88",
+				"Stratagems": "e19dfa193ded6099c0a17837facb3f4c3c33b7b1824279932e93c810ac80af5d",
+				"Abilities": "27b8a4cdd8b8fa4ed9a9a7b66a4f3968257b8a721da4c9a1b0fea2bb93616a3a",
+				"Enhancements": "0fe732e340b89d4743900351f141fe36246359cfa638d0c83336eba94fbedf52",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "0fd361951033199c30944f1716587ff0c1ac187dcdeb7321592054c30670320b",
+				"Detachments": "504ceb5052227e05285d717a29883506c2e1425e94bacd6f76ef6b7623c6e53e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/grey-knights/Venerable-Dreadnought",
+			"points_by_models": {
+				"@int:1": 130
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000007042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe5f23f",
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 9,
+				"save_target": 2,
+				"wounds": 8,
+				"leadership_target": 6,
+				"objective_control": 3,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"GREY KNIGHTS",
+				"CHARACTER",
+				"WALKER",
+				"VEHICLE",
+				"VENERABLE DREADNOUGHT",
+				"IMPERIUM",
+				"SMOKE",
+				"PSYKER"
+			],
+			"ranged": [
+				{
+					"id": "assault-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Assault cannon",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 6,
+							"skill": 3,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"devastating-wounds": true
+							}
+						}
+					}
+				},
+				{
+					"id": "storm-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Storm bolter",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "dreadnought-combat-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Dreadnought combat weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 3,
+							"strength": 12,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Deep Strike",
+				"Gate of Infinity",
+				"Guidance of the Ancients (Psychic)"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-1",
+				"deep-strike",
+				"gate-of-infinity",
+				"guidance-of-the-ancients"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Grey Knights App v1.1",
+			"@sn:points": 130,
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 140
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"heavy-flamer": {
+						"id": "heavy-flamer",
+						"profiles": {
+							"standard": {
+								"name": "Heavy flamer",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": "D6",
+								"skill": 0,
+								"strength": 5,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"ignores-cover": true,
+									"torrent": true
+								}
+							}
+						}
+					},
+					"heavy-plasma-cannon": {
+						"id": "heavy-plasma-cannon",
+						"profiles": {
+							"standard": {
+								"name": "Heavy plasma cannon – standard",
+								"range_inches": "@bin:0300000000001042",
+								"attacks": "D3",
+								"skill": 3,
+								"strength": 7,
+								"ap": -2,
+								"damage": 2,
+								"keywords": {
+									"blast": 1
+								}
+							},
+							"supercharge": {
+								"name": "Heavy plasma cannon – supercharge",
+								"range_inches": "@bin:0300000000001042",
+								"attacks": "D3",
+								"skill": 3,
+								"strength": 8,
+								"ap": -3,
+								"damage": 3,
+								"keywords": {
+									"blast": 1,
+									"hazardous": true
+								}
+							}
+						}
+					},
+					"twin-lascannon": {
+						"id": "twin-lascannon",
+						"profiles": {
+							"standard": {
+								"name": "Twin lascannon",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": 1,
+								"skill": 3,
+								"strength": 12,
+								"ap": -3,
+								"damage": "D6+1",
+								"keywords": {
+									"twin-linked": true
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:source_option_descriptions": [
+				"This model’s assault cannon can be replaced with one of the following: - 1 heavy plasma cannon - 1 twin lascannon",
+				"This model’s storm bolter can be replaced with 1 heavy flamer."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "1"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000010345",
+					"name": "Gate of Infinity",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Guidance of the Ancients (Psychic)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"grand-master-in-nemesis-dreadknight": {
+			"name": "Grand Master In Nemesis Dreadknight",
+			"source_book_id": "000000013",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000001360",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "442b1a0753bf76fbdb2dcd8edad30431249bb9234024f473c8ce5f7998467fca",
+			"source_slice_catalog_sha256": "b15fd9663dfbd92edb589955e64723e218eac53c6237e4d6c115642b555c91fa",
+			"source_file_sha256": {
+				"Factions": "f75c6b0b07428d6d100aa7bfc3fde2fc7f13372cdceea126c4b76ac178ea9e55",
+				"Source": "98f7705db1a8cbded7598cc08a1b8df2940ac617ed6df1ff8efde5f6330cadf9",
+				"Datasheets": "02e95fe45a80762bbd79018934d6b49b803874c1a39c728695f99aad0ba03420",
+				"Datasheets_abilities": "98c030a178c5197cd14730c0cb80914c08e573691d47ce985dcdb0d441760abb",
+				"Datasheets_keywords": "2ee0ba2244a122903b41557f9ec5b9e163b5bd5f47f90286ea3a1c386cf4f0f4",
+				"Datasheets_models": "674c6535e250c64dc11e0602bbdf0e2bf857bc0632da2bf5108db6c6de8bea74",
+				"Datasheets_options": "5688fb9f77aee4646166f3e34aaf60c58cfdb35cf934293e54d422a28c577797",
+				"Datasheets_wargear": "80acbfe9c97709bcc0e70d123f36c75e78e64f1761bc9a699f59a9c6d1ad1eff",
+				"Datasheets_unit_composition": "25963867328073d559def13da710add023b62dd3b1c7c61769098bc4e1c8f2ff",
+				"Datasheets_models_cost": "6240ca42a8d9718050141f51a344d6c278df2e94355407e361e914ce40242019",
+				"Datasheets_stratagems": "17bd5c1a9d477534ee73665823bd5eba22b41823c9bf27b42286089f0fb0788c",
+				"Datasheets_enhancements": "e4b79892dbe593691b07a2e220d58b0c80747d9da9c37ed3e56522ddb52bcfaa",
+				"Datasheets_detachment_abilities": "8fdf37bd3fc806eb8528444e9dacfae1760cc84ec344d5f033299fb47f07b684",
+				"Datasheets_leader": "88988db1ebaa9adbd392c9a1c748541015b939c3719a5f83d8a1c21bdfc0ac88",
+				"Stratagems": "e19dfa193ded6099c0a17837facb3f4c3c33b7b1824279932e93c810ac80af5d",
+				"Abilities": "27b8a4cdd8b8fa4ed9a9a7b66a4f3968257b8a721da4c9a1b0fea2bb93616a3a",
+				"Enhancements": "0fe732e340b89d4743900351f141fe36246359cfa638d0c83336eba94fbedf52",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "0fd361951033199c30944f1716587ff0c1ac187dcdeb7321592054c30670320b",
+				"Detachments": "504ceb5052227e05285d717a29883506c2e1425e94bacd6f76ef6b7623c6e53e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/grey-knights/Grand-Master-In-Nemesis-Dreadknight",
+			"points_by_models": {
+				"@int:1": 210
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000f042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe50240",
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 9,
+				"save_target": 2,
+				"wounds": 13,
+				"leadership_target": 6,
+				"objective_control": 4,
+				"invulnerable_target": 4,
+				"damaged_threshold": 4
+			},
+			"keywords": [
+				"GREY KNIGHTS",
+				"PSYKER",
+				"GRAND MASTER IN NEMESIS DREADKNIGHT",
+				"IMPERIUM",
+				"WALKER",
+				"CHARACTER",
+				"VEHICLE"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "dreadfists",
+					"profiles": {
+						"standard": {
+							"name": "Dreadfists",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 6,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Deep Strike",
+				"Gate of Infinity",
+				"Surge of Wrath (Psychic)",
+				"Warrior Strategist"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d3",
+				"deep-strike",
+				"gate-of-infinity",
+				"surge-of-wrath",
+				"warrior-strategist"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Grey Knights App v1.1",
+			"@sn:points": 210,
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 225
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"fragstorm-grenade-launcher": {
+						"id": "fragstorm-grenade-launcher",
+						"profiles": {
+							"standard": {
+								"name": "Fragstorm grenade launcher",
+								"range_inches": "@bin:0300000000009041",
+								"attacks": "D6",
+								"skill": 3,
+								"strength": 4,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"blast": 1
+								}
+							}
+						}
+					},
+					"gatling-psilencer": {
+						"id": "gatling-psilencer",
+						"profiles": {
+							"standard": {
+								"name": "Gatling psilencer",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 12,
+								"skill": 3,
+								"strength": 6,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"psychic": true,
+									"sustained-hits": 1
+								}
+							}
+						}
+					},
+					"heavy-incinerator": {
+						"id": "heavy-incinerator",
+						"profiles": {
+							"standard": {
+								"name": "Heavy incinerator",
+								"range_inches": "@bin:0300000000009041",
+								"attacks": "2D6",
+								"skill": 0,
+								"strength": 6,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"ignores-cover": true,
+									"torrent": true
+								}
+							}
+						}
+					},
+					"heavy-psycannon": {
+						"id": "heavy-psycannon",
+						"profiles": {
+							"standard": {
+								"name": "Heavy psycannon",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 6,
+								"skill": 3,
+								"strength": 10,
+								"ap": -2,
+								"damage": 3,
+								"keywords": {
+									"ignores-cover": true,
+									"psychic": true
+								}
+							}
+						}
+					},
+					"sublimator": {
+						"id": "sublimator",
+						"profiles": {
+							"standard": {
+								"name": "Sublimator",
+								"range_inches": "@bin:0300000000009041",
+								"attacks": 2,
+								"skill": 3,
+								"strength": 9,
+								"ap": -4,
+								"damage": "D6",
+								"keywords": {
+									"melta": 4,
+									"psychic": true,
+									"twin-linked": true
+								}
+							}
+						}
+					}
+				},
+				"melee": {
+					"nemesis-daemon-greathammer": {
+						"id": "nemesis-daemon-greathammer",
+						"profiles": {
+							"standard": {
+								"name": "Nemesis daemon greathammer",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 5,
+								"skill": 3,
+								"strength": 14,
+								"ap": -3,
+								"damage": "D6+1",
+								"keywords": {
+									"psychic": true
+								}
+							}
+						}
+					},
+					"nemesis-flail": {
+						"id": "nemesis-flail",
+						"profiles": {
+							"standard": {
+								"name": "Nemesis flail",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 10,
+								"skill": 2,
+								"strength": 5,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"psychic": true
+								}
+							}
+						}
+					},
+					"nemesis-greatsword": {
+						"id": "nemesis-greatsword",
+						"profiles": {
+							"strike": {
+								"name": "Nemesis greatsword – strike",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 5,
+								"skill": 2,
+								"strength": 10,
+								"ap": -2,
+								"damage": "D6",
+								"keywords": {
+									"psychic": true
+								}
+							},
+							"sweep": {
+								"name": "Nemesis greatsword – sweep",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 10,
+								"skill": 2,
+								"strength": 5,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"psychic": true
+								}
+							}
+						}
+					},
+					"nemesis-mace": {
+						"id": "nemesis-mace",
+						"profiles": {
+							"standard": {
+								"name": "Nemesis mace",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 5,
+								"skill": 2,
+								"strength": 6,
+								"ap": -3,
+								"damage": 3,
+								"keywords": {
+									"anti-character": 2,
+									"precision": true,
+									"psychic": true
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:wargear_costs": {
+				"heavy-psycannon": 15,
+				"sublimator": 15
+			},
+			"@sn:damaged_w": "1-4",
+			"@sn:base_size_source_note": "120 x 92mm (120 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"This model’s dreadfists can be replaced with one of the following: - 1 Nemesis daemon greathammer - 1 Nemesis flail - 1 Nemesis greatsword - 1 Nemesis mace",
+				"This model can be equipped with up to two of the following, but cannot take duplicates: - 1 gatling psilencer - 1 heavy incinerator - 1 heavy psycannon - 1 sublimator",
+				"This model can be equipped with 1 fragstorm grenade launcher."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D3"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000010345",
+					"name": "Gate of Infinity",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Surge of Wrath (Psychic)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Warrior Strategist",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"brotherhood-librarian": {
+			"name": "Brotherhood Librarian",
+			"source_book_id": "000000013",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000001361",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "442b1a0753bf76fbdb2dcd8edad30431249bb9234024f473c8ce5f7998467fca",
+			"source_slice_catalog_sha256": "b15fd9663dfbd92edb589955e64723e218eac53c6237e4d6c115642b555c91fa",
+			"source_file_sha256": {
+				"Factions": "f75c6b0b07428d6d100aa7bfc3fde2fc7f13372cdceea126c4b76ac178ea9e55",
+				"Source": "98f7705db1a8cbded7598cc08a1b8df2940ac617ed6df1ff8efde5f6330cadf9",
+				"Datasheets": "02e95fe45a80762bbd79018934d6b49b803874c1a39c728695f99aad0ba03420",
+				"Datasheets_abilities": "98c030a178c5197cd14730c0cb80914c08e573691d47ce985dcdb0d441760abb",
+				"Datasheets_keywords": "2ee0ba2244a122903b41557f9ec5b9e163b5bd5f47f90286ea3a1c386cf4f0f4",
+				"Datasheets_models": "674c6535e250c64dc11e0602bbdf0e2bf857bc0632da2bf5108db6c6de8bea74",
+				"Datasheets_options": "5688fb9f77aee4646166f3e34aaf60c58cfdb35cf934293e54d422a28c577797",
+				"Datasheets_wargear": "80acbfe9c97709bcc0e70d123f36c75e78e64f1761bc9a699f59a9c6d1ad1eff",
+				"Datasheets_unit_composition": "25963867328073d559def13da710add023b62dd3b1c7c61769098bc4e1c8f2ff",
+				"Datasheets_models_cost": "6240ca42a8d9718050141f51a344d6c278df2e94355407e361e914ce40242019",
+				"Datasheets_stratagems": "17bd5c1a9d477534ee73665823bd5eba22b41823c9bf27b42286089f0fb0788c",
+				"Datasheets_enhancements": "e4b79892dbe593691b07a2e220d58b0c80747d9da9c37ed3e56522ddb52bcfaa",
+				"Datasheets_detachment_abilities": "8fdf37bd3fc806eb8528444e9dacfae1760cc84ec344d5f033299fb47f07b684",
+				"Datasheets_leader": "88988db1ebaa9adbd392c9a1c748541015b939c3719a5f83d8a1c21bdfc0ac88",
+				"Stratagems": "e19dfa193ded6099c0a17837facb3f4c3c33b7b1824279932e93c810ac80af5d",
+				"Abilities": "27b8a4cdd8b8fa4ed9a9a7b66a4f3968257b8a721da4c9a1b0fea2bb93616a3a",
+				"Enhancements": "0fe732e340b89d4743900351f141fe36246359cfa638d0c83336eba94fbedf52",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "0fd361951033199c30944f1716587ff0c1ac187dcdeb7321592054c30670320b",
+				"Detachments": "504ceb5052227e05285d717a29883506c2e1425e94bacd6f76ef6b7623c6e53e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/grey-knights/Brotherhood-Librarian",
+			"points_by_models": {
+				"@int:1": 95
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 6,
+				"save_target": 2,
+				"wounds": 5,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"GREY KNIGHTS",
+				"IMPERIUM",
+				"PSYKER",
+				"TERMINATOR",
+				"BROTHERHOOD LIBRARIAN",
+				"INFANTRY",
+				"CHARACTER"
+			],
+			"ranged": [
+				{
+					"id": "vortex-of-doom",
+					"profiles": {
+						"standard": {
+							"name": "Vortex of Doom",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": "D6+3",
+							"skill": 3,
+							"strength": 8,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"blast": 1,
+								"psychic": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "nemesis-force-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Nemesis force weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 2,
+							"strength": 6,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"psychic": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Leader",
+				"Gate of Infinity",
+				"Sanctic Hood",
+				"Haloed in Soulfire (Psychic)"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"leader",
+				"gate-of-infinity",
+				"sanctic-hood",
+				"haloed-in-soulfire"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Grey Knights App v1.1",
+			"@sn:points": 95,
+			"@sn:second_plus_points_by_models": {
+				"@int:1": 105
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"combi-weapon": {
+						"id": "combi-weapon",
+						"profiles": {
+							"standard": {
+								"name": "Combi-weapon",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 1,
+								"skill": 4,
+								"strength": 5,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"anti-infantry": 4,
+									"devastating-wounds": true,
+									"rapid-fire": 1
+								}
+							}
+						}
+					},
+					"storm-bolter": {
+						"id": "storm-bolter",
+						"profiles": {
+							"standard": {
+								"name": "Storm bolter",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 2,
+								"skill": 2,
+								"strength": 5,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"rapid-fire": 2
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:source_option_descriptions": [
+				"This model can be equipped with one of the following: - 1 combi-weapon - 1 storm bolter"
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000010345",
+					"name": "Gate of Infinity",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Sanctic Hood",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Haloed in Soulfire (Psychic)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"brotherhood-chaplain": {
+			"name": "Brotherhood Chaplain",
+			"source_book_id": "000000013",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000001362",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "442b1a0753bf76fbdb2dcd8edad30431249bb9234024f473c8ce5f7998467fca",
+			"source_slice_catalog_sha256": "b15fd9663dfbd92edb589955e64723e218eac53c6237e4d6c115642b555c91fa",
+			"source_file_sha256": {
+				"Factions": "f75c6b0b07428d6d100aa7bfc3fde2fc7f13372cdceea126c4b76ac178ea9e55",
+				"Source": "98f7705db1a8cbded7598cc08a1b8df2940ac617ed6df1ff8efde5f6330cadf9",
+				"Datasheets": "02e95fe45a80762bbd79018934d6b49b803874c1a39c728695f99aad0ba03420",
+				"Datasheets_abilities": "98c030a178c5197cd14730c0cb80914c08e573691d47ce985dcdb0d441760abb",
+				"Datasheets_keywords": "2ee0ba2244a122903b41557f9ec5b9e163b5bd5f47f90286ea3a1c386cf4f0f4",
+				"Datasheets_models": "674c6535e250c64dc11e0602bbdf0e2bf857bc0632da2bf5108db6c6de8bea74",
+				"Datasheets_options": "5688fb9f77aee4646166f3e34aaf60c58cfdb35cf934293e54d422a28c577797",
+				"Datasheets_wargear": "80acbfe9c97709bcc0e70d123f36c75e78e64f1761bc9a699f59a9c6d1ad1eff",
+				"Datasheets_unit_composition": "25963867328073d559def13da710add023b62dd3b1c7c61769098bc4e1c8f2ff",
+				"Datasheets_models_cost": "6240ca42a8d9718050141f51a344d6c278df2e94355407e361e914ce40242019",
+				"Datasheets_stratagems": "17bd5c1a9d477534ee73665823bd5eba22b41823c9bf27b42286089f0fb0788c",
+				"Datasheets_enhancements": "e4b79892dbe593691b07a2e220d58b0c80747d9da9c37ed3e56522ddb52bcfaa",
+				"Datasheets_detachment_abilities": "8fdf37bd3fc806eb8528444e9dacfae1760cc84ec344d5f033299fb47f07b684",
+				"Datasheets_leader": "88988db1ebaa9adbd392c9a1c748541015b939c3719a5f83d8a1c21bdfc0ac88",
+				"Stratagems": "e19dfa193ded6099c0a17837facb3f4c3c33b7b1824279932e93c810ac80af5d",
+				"Abilities": "27b8a4cdd8b8fa4ed9a9a7b66a4f3968257b8a721da4c9a1b0fea2bb93616a3a",
+				"Enhancements": "0fe732e340b89d4743900351f141fe36246359cfa638d0c83336eba94fbedf52",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "0fd361951033199c30944f1716587ff0c1ac187dcdeb7321592054c30670320b",
+				"Detachments": "504ceb5052227e05285d717a29883506c2e1425e94bacd6f76ef6b7623c6e53e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/grey-knights/Brotherhood-Chaplain",
+			"points_by_models": {
+				"@int:1": 70
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 6,
+				"save_target": 2,
+				"wounds": 5,
+				"leadership_target": 5,
+				"objective_control": 1,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"GREY KNIGHTS",
+				"BROTHERHOOD CHAPLAIN",
+				"PSYKER",
+				"TERMINATOR",
+				"CHARACTER",
+				"INFANTRY",
+				"IMPERIUM"
+			],
+			"ranged": [
+				{
+					"id": "storm-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Storm bolter",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 2,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "crozius-arcanum",
+					"profiles": {
+						"standard": {
+							"name": "Crozius arcanum",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 2,
+							"strength": 6,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Leader",
+				"Gate of Infinity",
+				"Zealous Path",
+				"Litanies of Sanctity"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"leader",
+				"gate-of-infinity",
+				"zealous-path",
+				"litanies-of-sanctity"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Grey Knights App v1.1",
+			"@sn:points": 70,
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000010345",
+					"name": "Gate of Infinity",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Zealous Path",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Litanies of Sanctity",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"grey-knights-stormhawk-interceptor": {
+			"name": "Stormhawk Interceptor",
+			"source_book_id": "000000013",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000001363",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "442b1a0753bf76fbdb2dcd8edad30431249bb9234024f473c8ce5f7998467fca",
+			"source_slice_catalog_sha256": "b15fd9663dfbd92edb589955e64723e218eac53c6237e4d6c115642b555c91fa",
+			"source_file_sha256": {
+				"Factions": "f75c6b0b07428d6d100aa7bfc3fde2fc7f13372cdceea126c4b76ac178ea9e55",
+				"Source": "98f7705db1a8cbded7598cc08a1b8df2940ac617ed6df1ff8efde5f6330cadf9",
+				"Datasheets": "02e95fe45a80762bbd79018934d6b49b803874c1a39c728695f99aad0ba03420",
+				"Datasheets_abilities": "98c030a178c5197cd14730c0cb80914c08e573691d47ce985dcdb0d441760abb",
+				"Datasheets_keywords": "2ee0ba2244a122903b41557f9ec5b9e163b5bd5f47f90286ea3a1c386cf4f0f4",
+				"Datasheets_models": "674c6535e250c64dc11e0602bbdf0e2bf857bc0632da2bf5108db6c6de8bea74",
+				"Datasheets_options": "5688fb9f77aee4646166f3e34aaf60c58cfdb35cf934293e54d422a28c577797",
+				"Datasheets_wargear": "80acbfe9c97709bcc0e70d123f36c75e78e64f1761bc9a699f59a9c6d1ad1eff",
+				"Datasheets_unit_composition": "25963867328073d559def13da710add023b62dd3b1c7c61769098bc4e1c8f2ff",
+				"Datasheets_models_cost": "6240ca42a8d9718050141f51a344d6c278df2e94355407e361e914ce40242019",
+				"Datasheets_stratagems": "17bd5c1a9d477534ee73665823bd5eba22b41823c9bf27b42286089f0fb0788c",
+				"Datasheets_enhancements": "e4b79892dbe593691b07a2e220d58b0c80747d9da9c37ed3e56522ddb52bcfaa",
+				"Datasheets_detachment_abilities": "8fdf37bd3fc806eb8528444e9dacfae1760cc84ec344d5f033299fb47f07b684",
+				"Datasheets_leader": "88988db1ebaa9adbd392c9a1c748541015b939c3719a5f83d8a1c21bdfc0ac88",
+				"Stratagems": "e19dfa193ded6099c0a17837facb3f4c3c33b7b1824279932e93c810ac80af5d",
+				"Abilities": "27b8a4cdd8b8fa4ed9a9a7b66a4f3968257b8a721da4c9a1b0fea2bb93616a3a",
+				"Enhancements": "0fe732e340b89d4743900351f141fe36246359cfa638d0c83336eba94fbedf52",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "0fd361951033199c30944f1716587ff0c1ac187dcdeb7321592054c30670320b",
+				"Detachments": "504ceb5052227e05285d717a29883506c2e1425e94bacd6f76ef6b7623c6e53e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/grey-knights/Stormhawk-Interceptor",
+			"points_by_models": {
+				"@int:1": 160
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000f042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe50240",
+			"stats": {
+				"movement_inches": 0,
+				"toughness": 9,
+				"save_target": 3,
+				"wounds": 10,
+				"leadership_target": 6,
+				"objective_control": 0,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"GREY KNIGHTS",
+				"FLY",
+				"SMOKE",
+				"IMPERIUM",
+				"AIRCRAFT",
+				"STORMHAWK INTERCEPTOR",
+				"VEHICLE"
+			],
+			"ranged": [
+				{
+					"id": "las-talon",
+					"profiles": {
+						"standard": {
+							"name": "Las-talon",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 10,
+							"ap": -3,
+							"damage": "D6+1",
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "skyhammer-missile-launcher",
+					"profiles": {
+						"standard": {
+							"name": "Skyhammer missile launcher",
+							"range_inches": "@bin:0300000000004042",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 8,
+							"ap": -1,
+							"damage": "D3",
+							"keywords": {
+								"anti-fly": 2
+							}
+						}
+					}
+				},
+				{
+					"id": "twin-assault-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Twin assault cannon",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 6,
+							"skill": 3,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"devastating-wounds": true,
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "armoured-hull",
+					"profiles": {
+						"standard": {
+							"name": "Armoured hull",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Interceptor"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d3",
+				"interceptor"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Grey Knights App v1.1",
+			"@sn:points": 160,
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"icarus-stormcannon": {
+						"id": "icarus-stormcannon",
+						"profiles": {
+							"standard": {
+								"name": "Icarus stormcannon",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": 6,
+								"skill": 3,
+								"strength": 7,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"anti-fly": 2
+								}
+							}
+						}
+					},
+					"twin-heavy-bolter": {
+						"id": "twin-heavy-bolter",
+						"profiles": {
+							"standard": {
+								"name": "Twin heavy bolter",
+								"range_inches": "@bin:0300000000001042",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 5,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"sustained-hits": 1,
+									"twin-linked": true
+								}
+							}
+						}
+					},
+					"typhoon-missile-launcher": {
+						"id": "typhoon-missile-launcher",
+						"profiles": {
+							"frag": {
+								"name": "Typhoon missile launcher – frag",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": "2D6",
+								"skill": 3,
+								"strength": 4,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"blast": 1
+								}
+							},
+							"krak": {
+								"name": "Typhoon missile launcher – krak",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": 2,
+								"skill": 3,
+								"strength": 9,
+								"ap": -2,
+								"damage": "D6",
+								"keywords": {}
+							}
+						}
+					}
+				}
+			},
+			"@sn:base_size_source_note": "120 x 92mm flying base (120 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"This model’s las-talon can be replaced with 1 icarus stormcannon.",
+				"This model’s skyhammer missile launcher can be replaced with one of the following: - 1 twin heavy bolter - 1 typhoon missile launcher"
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D3"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "",
+					"name": "Interceptor",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"grey-knights-stormtalon-gunship": {
+			"name": "Stormtalon Gunship",
+			"source_book_id": "000000013",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000001364",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "442b1a0753bf76fbdb2dcd8edad30431249bb9234024f473c8ce5f7998467fca",
+			"source_slice_catalog_sha256": "b15fd9663dfbd92edb589955e64723e218eac53c6237e4d6c115642b555c91fa",
+			"source_file_sha256": {
+				"Factions": "f75c6b0b07428d6d100aa7bfc3fde2fc7f13372cdceea126c4b76ac178ea9e55",
+				"Source": "98f7705db1a8cbded7598cc08a1b8df2940ac617ed6df1ff8efde5f6330cadf9",
+				"Datasheets": "02e95fe45a80762bbd79018934d6b49b803874c1a39c728695f99aad0ba03420",
+				"Datasheets_abilities": "98c030a178c5197cd14730c0cb80914c08e573691d47ce985dcdb0d441760abb",
+				"Datasheets_keywords": "2ee0ba2244a122903b41557f9ec5b9e163b5bd5f47f90286ea3a1c386cf4f0f4",
+				"Datasheets_models": "674c6535e250c64dc11e0602bbdf0e2bf857bc0632da2bf5108db6c6de8bea74",
+				"Datasheets_options": "5688fb9f77aee4646166f3e34aaf60c58cfdb35cf934293e54d422a28c577797",
+				"Datasheets_wargear": "80acbfe9c97709bcc0e70d123f36c75e78e64f1761bc9a699f59a9c6d1ad1eff",
+				"Datasheets_unit_composition": "25963867328073d559def13da710add023b62dd3b1c7c61769098bc4e1c8f2ff",
+				"Datasheets_models_cost": "6240ca42a8d9718050141f51a344d6c278df2e94355407e361e914ce40242019",
+				"Datasheets_stratagems": "17bd5c1a9d477534ee73665823bd5eba22b41823c9bf27b42286089f0fb0788c",
+				"Datasheets_enhancements": "e4b79892dbe593691b07a2e220d58b0c80747d9da9c37ed3e56522ddb52bcfaa",
+				"Datasheets_detachment_abilities": "8fdf37bd3fc806eb8528444e9dacfae1760cc84ec344d5f033299fb47f07b684",
+				"Datasheets_leader": "88988db1ebaa9adbd392c9a1c748541015b939c3719a5f83d8a1c21bdfc0ac88",
+				"Stratagems": "e19dfa193ded6099c0a17837facb3f4c3c33b7b1824279932e93c810ac80af5d",
+				"Abilities": "27b8a4cdd8b8fa4ed9a9a7b66a4f3968257b8a721da4c9a1b0fea2bb93616a3a",
+				"Enhancements": "0fe732e340b89d4743900351f141fe36246359cfa638d0c83336eba94fbedf52",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "0fd361951033199c30944f1716587ff0c1ac187dcdeb7321592054c30670320b",
+				"Detachments": "504ceb5052227e05285d717a29883506c2e1425e94bacd6f76ef6b7623c6e53e",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/grey-knights/Stormtalon-Gunship",
+			"points_by_models": {
+				"@int:1": 170
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000f042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe50240",
+			"stats": {
+				"movement_inches": 0,
+				"toughness": 9,
+				"save_target": 3,
+				"wounds": 10,
+				"leadership_target": 6,
+				"objective_control": 0,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"GREY KNIGHTS",
+				"VEHICLE",
+				"STORMTALON GUNSHIP",
+				"AIRCRAFT",
+				"IMPERIUM",
+				"FLY"
+			],
+			"ranged": [
+				{
+					"id": "skyhammer-missile-launcher",
+					"profiles": {
+						"standard": {
+							"name": "Skyhammer missile launcher",
+							"range_inches": "@bin:0300000000004042",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 8,
+							"ap": -1,
+							"damage": "D3",
+							"keywords": {
+								"anti-fly": 2
+							}
+						}
+					}
+				},
+				{
+					"id": "twin-assault-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Twin assault cannon",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 6,
+							"skill": 3,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"devastating-wounds": true,
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "armoured-hull",
+					"profiles": {
+						"standard": {
+							"name": "Armoured hull",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Strafing Run"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d3",
+				"strafing-run"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Grey Knights App v1.1",
+			"@sn:points": 170,
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"twin-heavy-bolter": {
+						"id": "twin-heavy-bolter",
+						"profiles": {
+							"standard": {
+								"name": "Twin heavy bolter",
+								"range_inches": "@bin:0300000000001042",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 5,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"sustained-hits": 1,
+									"twin-linked": true
+								}
+							}
+						}
+					},
+					"twin-lascannon": {
+						"id": "twin-lascannon",
+						"profiles": {
+							"standard": {
+								"name": "Twin lascannon",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": 1,
+								"skill": 3,
+								"strength": 12,
+								"ap": -3,
+								"damage": "D6+1",
+								"keywords": {
+									"twin-linked": true
+								}
+							}
+						}
+					},
+					"typhoon-missile-launcher": {
+						"id": "typhoon-missile-launcher",
+						"profiles": {
+							"frag": {
+								"name": "Typhoon missile launcher – frag",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": "2D6",
+								"skill": 3,
+								"strength": 4,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"blast": 1
+								}
+							},
+							"krak": {
+								"name": "Typhoon missile launcher – krak",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": 2,
+								"skill": 3,
+								"strength": 9,
+								"ap": -2,
+								"damage": "D6",
+								"keywords": {}
+							}
+						}
+					}
+				}
+			},
+			"@sn:base_size_source_note": "120 x 92mm flying base (120 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"This model’s skyhammer missile launcher can be replaced with one of the following: - 1 twin heavy bolter - 1 twin lascannon - 1 typhoon missile launcher"
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D3"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "",
+					"name": "Strafing Run",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		}
+	}
+}

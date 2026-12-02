@@ -1,0 +1,4745 @@
+{
+	"reference_id": "000000280",
+	"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+	"source_snapshot_id": "20261031T053336Z",
+	"profiles": {
+		"fulgrim": {
+			"name": "Fulgrim",
+			"source_book_id": "000000280",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004077",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "2c13759cbbf08eecc6970e0b4d97c23328828d163bf82243869e9049fd663c98",
+			"source_slice_catalog_sha256": "ed76873e6e04ca54244d8e4057b485cccf8e542058fcef488c89f4831715a29d",
+			"source_file_sha256": {
+				"Factions": "a572751e7050889d3222f91e62c336879017ccdefd10f77ef2a6bddfd1668b2c",
+				"Source": "314bc93a2a51a3c5bf61ee5287f02e46923cf9b1ecb3bf5783bf918cb2ecb9e7",
+				"Datasheets": "4889f460b90b142a79f35f1d32191b2e9fd53b60a113c1a82f16596019e81111",
+				"Datasheets_abilities": "a383b3a232eedaf00f883cd7703ebae1b19890a31034f0131a1dddb343c3773f",
+				"Datasheets_keywords": "dc1c9b866e55a60a22b2de182aba7dfce04f4b7e9689df53d1ab761d17708220",
+				"Datasheets_models": "3f7118d460bc78be861d278d49157566fee2024ceb12f018660afdbae024c29e",
+				"Datasheets_options": "6a8cf746f54d4602479acbc963e11b12213b08ba2fe27de48ce9acf4591abb90",
+				"Datasheets_wargear": "61ddb9b97f2f677abef5b9c0e696a51b8b0fad7820c92599ebcebb9d89661560",
+				"Datasheets_unit_composition": "c3369bd24e5a2138864bc6ea47c9db997156a5edfbd7b3e9047e356886f7743f",
+				"Datasheets_models_cost": "c68c5be81b474c64b86738201348c5456a9154ed0d38d9f6ba2f8b3aefb23354",
+				"Datasheets_stratagems": "cc6bf8a3d78c4a38c82e2c433e4470c6e54b6396d8c42c85f8985a541a0ebd91",
+				"Datasheets_enhancements": "7573bb98a6b68cacab1d035620ea4283eaab6e37437496d17f48ca5b8c3dd407",
+				"Datasheets_detachment_abilities": "164b6fc795a66d4df74f01f6b65eebbcc2b8d6aaa019febe588e2aa6e895b6e3",
+				"Datasheets_leader": "137378981dbfe145cd57981a6eb1174f4f604333f58a7e243451a6f0dacc2477",
+				"Stratagems": "b04811036431fa90e29dcc89f9fd95e38312ee979bf1349a0cf92a15ba9f8c08",
+				"Abilities": "0796c14ffb95d49d55fb92618360bbed921f27a67c76bc3f52b0b5ff9ef98ab2",
+				"Enhancements": "6d4e72d7fcbf98c3b194e55088554847a758788f00221165d8d37e7ddbb9dd0f",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "5be27f696dbf9d88baf6771f625991670430f87728fdee1fb7795eb875fb577b",
+				"Detachments": "4773637b94c925f696b7131bb803ae15031705eeafc934148394c43f7dfc1761",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/emperor-s-children/Fulgrim",
+			"points_by_models": {
+				"@int:1": 340
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000000243",
+			"base_radius_inches": "@bin:030001001f8fc7e3f1780440",
+			"stats": {
+				"movement_inches": 16,
+				"toughness": 11,
+				"save_target": 2,
+				"wounds": 16,
+				"leadership_target": 5,
+				"objective_control": 6,
+				"invulnerable_target": 4,
+				"damaged_threshold": 6
+			},
+			"keywords": [
+				"EMPEROR'S CHILDREN",
+				"PRIMARCH",
+				"SLAANESH",
+				"CHAOS",
+				"DAEMON",
+				"EPIC HERO",
+				"CHARACTER",
+				"FULGRIM",
+				"FLY",
+				"MOBILE",
+				"MONSTER"
+			],
+			"ranged": [
+				{
+					"id": "malefic-lash",
+					"profiles": {
+						"standard": {
+							"name": "Malefic lash",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 8,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"sustained-hits": 1
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "daemonic-blades",
+					"profiles": {
+						"strike": {
+							"name": "Daemonic blades – strike",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 14,
+							"ap": -3,
+							"damage": "D6+1",
+							"keywords": {
+								"sustained-hits": 1
+							}
+						},
+						"sweep": {
+							"name": "Daemonic blades – sweep",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 12,
+							"skill": 2,
+							"strength": 8,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"sustained-hits": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "serpentine-tail",
+					"profiles": {
+						"standard": {
+							"name": "Serpentine tail",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 6,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"extra-attacks": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Deep Strike",
+				"Thrill Seekers",
+				"Daemonic Poisons",
+				"Daemon Primarch of Slaanesh",
+				"Beguiling Form",
+				"Daemonic Speed",
+				"Enthralling Hypnosis (Aura)",
+				"SUPREME COMMANDER"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d6",
+				"deep-strike",
+				"thrill-seekers",
+				"daemonic-poisons",
+				"daemon-primarch-of-slaanesh",
+				"beguiling-form",
+				"daemonic-speed",
+				"enthralling-hypnosis",
+				"supreme-commander"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Emperor's Children App v1.2",
+			"@sn:points": 340,
+			"@sn:damaged_w": "1-6",
+			"@sn:max_supported_copies": 1,
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000009994",
+					"name": "Thrill Seekers",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Daemonic Poisons",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Daemon Primarch of Slaanesh",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Beguiling Form",
+					"model_role": "",
+					"type": "Primarch",
+					"parameter": ""
+				},
+				{
+					"source_line": 7,
+					"ability_id": "",
+					"name": "Daemonic Speed",
+					"model_role": "",
+					"type": "Primarch",
+					"parameter": ""
+				},
+				{
+					"source_line": 8,
+					"ability_id": "",
+					"name": "Enthralling Hypnosis (Aura)",
+					"model_role": "",
+					"type": "Primarch",
+					"parameter": ""
+				},
+				{
+					"source_line": 9,
+					"ability_id": "",
+					"name": "SUPREME COMMANDER",
+					"model_role": "",
+					"type": "Fortification",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"lord-exultant": {
+			"name": "Lord Exultant",
+			"source_book_id": "000000280",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004078",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "2c13759cbbf08eecc6970e0b4d97c23328828d163bf82243869e9049fd663c98",
+			"source_slice_catalog_sha256": "ed76873e6e04ca54244d8e4057b485cccf8e542058fcef488c89f4831715a29d",
+			"source_file_sha256": {
+				"Factions": "a572751e7050889d3222f91e62c336879017ccdefd10f77ef2a6bddfd1668b2c",
+				"Source": "314bc93a2a51a3c5bf61ee5287f02e46923cf9b1ecb3bf5783bf918cb2ecb9e7",
+				"Datasheets": "4889f460b90b142a79f35f1d32191b2e9fd53b60a113c1a82f16596019e81111",
+				"Datasheets_abilities": "a383b3a232eedaf00f883cd7703ebae1b19890a31034f0131a1dddb343c3773f",
+				"Datasheets_keywords": "dc1c9b866e55a60a22b2de182aba7dfce04f4b7e9689df53d1ab761d17708220",
+				"Datasheets_models": "3f7118d460bc78be861d278d49157566fee2024ceb12f018660afdbae024c29e",
+				"Datasheets_options": "6a8cf746f54d4602479acbc963e11b12213b08ba2fe27de48ce9acf4591abb90",
+				"Datasheets_wargear": "61ddb9b97f2f677abef5b9c0e696a51b8b0fad7820c92599ebcebb9d89661560",
+				"Datasheets_unit_composition": "c3369bd24e5a2138864bc6ea47c9db997156a5edfbd7b3e9047e356886f7743f",
+				"Datasheets_models_cost": "c68c5be81b474c64b86738201348c5456a9154ed0d38d9f6ba2f8b3aefb23354",
+				"Datasheets_stratagems": "cc6bf8a3d78c4a38c82e2c433e4470c6e54b6396d8c42c85f8985a541a0ebd91",
+				"Datasheets_enhancements": "7573bb98a6b68cacab1d035620ea4283eaab6e37437496d17f48ca5b8c3dd407",
+				"Datasheets_detachment_abilities": "164b6fc795a66d4df74f01f6b65eebbcc2b8d6aaa019febe588e2aa6e895b6e3",
+				"Datasheets_leader": "137378981dbfe145cd57981a6eb1174f4f604333f58a7e243451a6f0dacc2477",
+				"Stratagems": "b04811036431fa90e29dcc89f9fd95e38312ee979bf1349a0cf92a15ba9f8c08",
+				"Abilities": "0796c14ffb95d49d55fb92618360bbed921f27a67c76bc3f52b0b5ff9ef98ab2",
+				"Enhancements": "6d4e72d7fcbf98c3b194e55088554847a758788f00221165d8d37e7ddbb9dd0f",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "5be27f696dbf9d88baf6771f625991670430f87728fdee1fb7795eb875fb577b",
+				"Detachments": "4773637b94c925f696b7131bb803ae15031705eeafc934148394c43f7dfc1761",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/emperor-s-children/Lord-Exultant",
+			"points_by_models": {
+				"@int:1": 95
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 7,
+				"toughness": 5,
+				"save_target": 3,
+				"wounds": 5,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"EMPEROR'S CHILDREN",
+				"GRENADES",
+				"CHARACTER",
+				"LORD EXULTANT",
+				"INFANTRY",
+				"SLAANESH",
+				"CHAOS"
+			],
+			"ranged": [
+				{
+					"id": "bolt-pistol",
+					"profiles": {
+						"standard": {
+							"name": "Bolt pistol",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 2,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true
+							}
+						}
+					}
+				},
+				{
+					"id": "plasma-pistol",
+					"profiles": {
+						"standard": {
+							"name": "Plasma pistol - standard",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 2,
+							"strength": 7,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true
+							}
+						},
+						"supercharge": {
+							"name": "Plasma pistol - supercharge",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 2,
+							"strength": 8,
+							"ap": -3,
+							"damage": 2,
+							"keywords": {
+								"close-quarters": true,
+								"hazardous": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "phoenix-power-spear",
+					"profiles": {
+						"standard": {
+							"name": "Phoenix power spear",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 2,
+							"strength": 7,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"lance": true
+							}
+						}
+					}
+				},
+				{
+					"id": "close-combat-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Close combat weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Leader",
+				"Thrill Seekers",
+				"Perfectionists",
+				"Euphoric Strikes",
+				"LORD OF THE HOST"
+			],
+			"supported_rule_ids": [
+				"leader",
+				"thrill-seekers",
+				"perfectionists",
+				"euphoric-strikes",
+				"lord-of-the-host"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Emperor's Children App v1.2",
+			"@sn:points": 95,
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 105
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"screamer-pistol": {
+						"id": "screamer-pistol",
+						"profiles": {
+							"standard": {
+								"name": "Screamer pistol",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": 3,
+								"skill": 2,
+								"strength": 5,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"close-quarters": true,
+									"ignores-cover": true
+								}
+							}
+						}
+					}
+				},
+				"melee": {
+					"master-crafted-power-sword": {
+						"id": "master-crafted-power-sword",
+						"profiles": {
+							"standard": {
+								"name": "Master-crafted power sword",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 5,
+								"skill": 2,
+								"strength": 5,
+								"ap": -2,
+								"damage": 2,
+								"keywords": {
+									"precision": true
+								}
+							}
+						}
+					},
+					"power-fist": {
+						"id": "power-fist",
+						"profiles": {
+							"standard": {
+								"name": "Power fist",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 5,
+								"skill": 2,
+								"strength": 8,
+								"ap": -2,
+								"damage": 2,
+								"keywords": {}
+							}
+						}
+					},
+					"rapture-lash": {
+						"id": "rapture-lash",
+						"profiles": {
+							"standard": {
+								"name": "Rapture lash",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 4,
+								"skill": 2,
+								"strength": 4,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"extra-attacks": true
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:source_option_descriptions": [
+				"This model's plasma pistol can be replaced with one of the following: - 1 power fist - 1 rapture lash",
+				"This model's Phoenix power spear can be replaced with one of the following: - 1 master-crafted power sword - 1 screamer pistol"
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000009994",
+					"name": "Thrill Seekers",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Perfectionists",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Euphoric Strikes",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "LORD OF THE HOST",
+					"model_role": "",
+					"type": "Special",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"tormentors": {
+			"name": "Tormentors",
+			"source_book_id": "000000280",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004079",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "2c13759cbbf08eecc6970e0b4d97c23328828d163bf82243869e9049fd663c98",
+			"source_slice_catalog_sha256": "ed76873e6e04ca54244d8e4057b485cccf8e542058fcef488c89f4831715a29d",
+			"source_file_sha256": {
+				"Factions": "a572751e7050889d3222f91e62c336879017ccdefd10f77ef2a6bddfd1668b2c",
+				"Source": "314bc93a2a51a3c5bf61ee5287f02e46923cf9b1ecb3bf5783bf918cb2ecb9e7",
+				"Datasheets": "4889f460b90b142a79f35f1d32191b2e9fd53b60a113c1a82f16596019e81111",
+				"Datasheets_abilities": "a383b3a232eedaf00f883cd7703ebae1b19890a31034f0131a1dddb343c3773f",
+				"Datasheets_keywords": "dc1c9b866e55a60a22b2de182aba7dfce04f4b7e9689df53d1ab761d17708220",
+				"Datasheets_models": "3f7118d460bc78be861d278d49157566fee2024ceb12f018660afdbae024c29e",
+				"Datasheets_options": "6a8cf746f54d4602479acbc963e11b12213b08ba2fe27de48ce9acf4591abb90",
+				"Datasheets_wargear": "61ddb9b97f2f677abef5b9c0e696a51b8b0fad7820c92599ebcebb9d89661560",
+				"Datasheets_unit_composition": "c3369bd24e5a2138864bc6ea47c9db997156a5edfbd7b3e9047e356886f7743f",
+				"Datasheets_models_cost": "c68c5be81b474c64b86738201348c5456a9154ed0d38d9f6ba2f8b3aefb23354",
+				"Datasheets_stratagems": "cc6bf8a3d78c4a38c82e2c433e4470c6e54b6396d8c42c85f8985a541a0ebd91",
+				"Datasheets_enhancements": "7573bb98a6b68cacab1d035620ea4283eaab6e37437496d17f48ca5b8c3dd407",
+				"Datasheets_detachment_abilities": "164b6fc795a66d4df74f01f6b65eebbcc2b8d6aaa019febe588e2aa6e895b6e3",
+				"Datasheets_leader": "137378981dbfe145cd57981a6eb1174f4f604333f58a7e243451a6f0dacc2477",
+				"Stratagems": "b04811036431fa90e29dcc89f9fd95e38312ee979bf1349a0cf92a15ba9f8c08",
+				"Abilities": "0796c14ffb95d49d55fb92618360bbed921f27a67c76bc3f52b0b5ff9ef98ab2",
+				"Enhancements": "6d4e72d7fcbf98c3b194e55088554847a758788f00221165d8d37e7ddbb9dd0f",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "5be27f696dbf9d88baf6771f625991670430f87728fdee1fb7795eb875fb577b",
+				"Detachments": "4773637b94c925f696b7131bb803ae15031705eeafc934148394c43f7dfc1761",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/emperor-s-children/Tormentors",
+			"points_by_models": {
+				"@int:5": 85,
+				"@int:10": 170
+			},
+			"construction_model_sizes": [
+				5,
+				10
+			],
+			"models": 5,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 7,
+				"toughness": 5,
+				"save_target": 3,
+				"wounds": 2,
+				"leadership_target": 6,
+				"objective_control": 2,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"EMPEROR'S CHILDREN",
+				"SLAANESH",
+				"CHAOS",
+				"BATTLELINE",
+				"INFANTRY",
+				"GRENADES",
+				"TORMENTORS"
+			],
+			"ranged": [
+				{
+					"id": "boltgun",
+					"profiles": {
+						"standard": {
+							"name": "Boltgun",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"precision": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "close-combat-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Close combat weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Infiltrators",
+				"Thrill Seekers",
+				"Objective Defiled",
+				"Icon of Excess"
+			],
+			"supported_rule_ids": [
+				"infiltrators",
+				"thrill-seekers",
+				"objective-defiled",
+				"icon-of-excess"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Emperor's Children App v1.2",
+			"@sn:points": 85,
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"bolt-pistol": {
+						"id": "bolt-pistol",
+						"profiles": {
+							"standard": {
+								"name": "Bolt pistol",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": 1,
+								"skill": 3,
+								"strength": 5,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"close-quarters": true,
+									"precision": true
+								}
+							}
+						}
+					},
+					"meltagun": {
+						"id": "meltagun",
+						"profiles": {
+							"standard": {
+								"name": "Meltagun",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": 1,
+								"skill": 3,
+								"strength": 9,
+								"ap": -4,
+								"damage": "D6",
+								"keywords": {
+									"melta": 2,
+									"precision": true
+								}
+							}
+						}
+					},
+					"plasma-gun": {
+						"id": "plasma-gun",
+						"profiles": {
+							"standard": {
+								"name": "Plasma gun - standard",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 1,
+								"skill": 3,
+								"strength": 7,
+								"ap": -2,
+								"damage": 1,
+								"keywords": {
+									"precision": true,
+									"rapid-fire": 1
+								}
+							},
+							"supercharge": {
+								"name": "Plasma gun - supercharge",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 1,
+								"skill": 3,
+								"strength": 8,
+								"ap": -3,
+								"damage": 2,
+								"keywords": {
+									"hazardous": true,
+									"precision": true,
+									"rapid-fire": 1
+								}
+							}
+						}
+					},
+					"plasma-pistol": {
+						"id": "plasma-pistol",
+						"profiles": {
+							"standard": {
+								"name": "Plasma pistol - standard",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": 1,
+								"skill": 3,
+								"strength": 7,
+								"ap": -2,
+								"damage": 1,
+								"keywords": {
+									"close-quarters": true,
+									"precision": true
+								}
+							},
+							"supercharge": {
+								"name": "Plasma pistol - supercharge",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": 1,
+								"skill": 3,
+								"strength": 8,
+								"ap": -3,
+								"damage": 2,
+								"keywords": {
+									"close-quarters": true,
+									"hazardous": true,
+									"precision": true
+								}
+							}
+						}
+					}
+				},
+				"melee": {
+					"power-sword": {
+						"id": "power-sword",
+						"profiles": {
+							"standard": {
+								"name": "Power sword",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 4,
+								"skill": 3,
+								"strength": 5,
+								"ap": -2,
+								"damage": 1,
+								"keywords": {}
+							}
+						}
+					},
+					"rapture-lash": {
+						"id": "rapture-lash",
+						"profiles": {
+							"standard": {
+								"name": "Rapture lash",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 6,
+								"skill": 3,
+								"strength": 4,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {}
+							}
+						}
+					}
+				}
+			},
+			"@sn:model_roles": [
+				"1 Obsessionist",
+				"4-9 Tormentors"
+			],
+			"@sn:source_option_descriptions": [
+				"The Obsessionist's bolt pistol can be replaced with 1 plasma pistol.",
+				"The Obsessionist's power sword can be replaced with 1 rapture lash.",
+				"For every 5 models in this unit, 1 Tormentor's boltgun can be replaced with 1 meltagun.",
+				"For every 5 models in this unit, 1 Tormentor's boltgun can be replaced with 1 plasma gun.",
+				"1 Tormentor can be equipped with 1 icon of excess."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008345",
+					"name": "Infiltrators",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000009994",
+					"name": "Thrill Seekers",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Objective Defiled",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Icon of Excess",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"infractors": {
+			"name": "Infractors",
+			"source_book_id": "000000280",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004080",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "2c13759cbbf08eecc6970e0b4d97c23328828d163bf82243869e9049fd663c98",
+			"source_slice_catalog_sha256": "ed76873e6e04ca54244d8e4057b485cccf8e542058fcef488c89f4831715a29d",
+			"source_file_sha256": {
+				"Factions": "a572751e7050889d3222f91e62c336879017ccdefd10f77ef2a6bddfd1668b2c",
+				"Source": "314bc93a2a51a3c5bf61ee5287f02e46923cf9b1ecb3bf5783bf918cb2ecb9e7",
+				"Datasheets": "4889f460b90b142a79f35f1d32191b2e9fd53b60a113c1a82f16596019e81111",
+				"Datasheets_abilities": "a383b3a232eedaf00f883cd7703ebae1b19890a31034f0131a1dddb343c3773f",
+				"Datasheets_keywords": "dc1c9b866e55a60a22b2de182aba7dfce04f4b7e9689df53d1ab761d17708220",
+				"Datasheets_models": "3f7118d460bc78be861d278d49157566fee2024ceb12f018660afdbae024c29e",
+				"Datasheets_options": "6a8cf746f54d4602479acbc963e11b12213b08ba2fe27de48ce9acf4591abb90",
+				"Datasheets_wargear": "61ddb9b97f2f677abef5b9c0e696a51b8b0fad7820c92599ebcebb9d89661560",
+				"Datasheets_unit_composition": "c3369bd24e5a2138864bc6ea47c9db997156a5edfbd7b3e9047e356886f7743f",
+				"Datasheets_models_cost": "c68c5be81b474c64b86738201348c5456a9154ed0d38d9f6ba2f8b3aefb23354",
+				"Datasheets_stratagems": "cc6bf8a3d78c4a38c82e2c433e4470c6e54b6396d8c42c85f8985a541a0ebd91",
+				"Datasheets_enhancements": "7573bb98a6b68cacab1d035620ea4283eaab6e37437496d17f48ca5b8c3dd407",
+				"Datasheets_detachment_abilities": "164b6fc795a66d4df74f01f6b65eebbcc2b8d6aaa019febe588e2aa6e895b6e3",
+				"Datasheets_leader": "137378981dbfe145cd57981a6eb1174f4f604333f58a7e243451a6f0dacc2477",
+				"Stratagems": "b04811036431fa90e29dcc89f9fd95e38312ee979bf1349a0cf92a15ba9f8c08",
+				"Abilities": "0796c14ffb95d49d55fb92618360bbed921f27a67c76bc3f52b0b5ff9ef98ab2",
+				"Enhancements": "6d4e72d7fcbf98c3b194e55088554847a758788f00221165d8d37e7ddbb9dd0f",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "5be27f696dbf9d88baf6771f625991670430f87728fdee1fb7795eb875fb577b",
+				"Detachments": "4773637b94c925f696b7131bb803ae15031705eeafc934148394c43f7dfc1761",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/emperor-s-children/Infractors",
+			"points_by_models": {
+				"@int:5": 95,
+				"@int:10": 175
+			},
+			"construction_model_sizes": [
+				5,
+				10
+			],
+			"models": 5,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 7,
+				"toughness": 5,
+				"save_target": 3,
+				"wounds": 2,
+				"leadership_target": 6,
+				"objective_control": 2,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"EMPEROR'S CHILDREN",
+				"CHAOS",
+				"GRENADES",
+				"BATTLELINE",
+				"INFANTRY",
+				"SLAANESH",
+				"INFRACTORS"
+			],
+			"ranged": [
+				{
+					"id": "bolt-pistol",
+					"profiles": {
+						"standard": {
+							"name": "Bolt pistol",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "duelling-sabre",
+					"profiles": {
+						"standard": {
+							"name": "Duelling sabre",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"precision": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Scouts 6\"",
+				"Thrill Seekers",
+				"Excessive Assault",
+				"Icon of Excess"
+			],
+			"supported_rule_ids": [
+				"scouts-6",
+				"thrill-seekers",
+				"excessive-assault",
+				"icon-of-excess"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Emperor's Children App v1.2",
+			"@sn:points": 95,
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"plasma-pistol": {
+						"id": "plasma-pistol",
+						"profiles": {
+							"standard": {
+								"name": "Plasma pistol - standard",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": 1,
+								"skill": 3,
+								"strength": 7,
+								"ap": -2,
+								"damage": 1,
+								"keywords": {
+									"close-quarters": true
+								}
+							},
+							"supercharge": {
+								"name": "Plasma pistol - supercharge",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": 1,
+								"skill": 3,
+								"strength": 8,
+								"ap": -3,
+								"damage": 2,
+								"keywords": {
+									"close-quarters": true,
+									"hazardous": true
+								}
+							}
+						}
+					}
+				},
+				"melee": {
+					"power-sword": {
+						"id": "power-sword",
+						"profiles": {
+							"standard": {
+								"name": "Power sword",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 4,
+								"skill": 3,
+								"strength": 5,
+								"ap": -2,
+								"damage": 1,
+								"keywords": {
+									"precision": true
+								}
+							}
+						}
+					},
+					"rapture-lash": {
+						"id": "rapture-lash",
+						"profiles": {
+							"standard": {
+								"name": "Rapture lash",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 6,
+								"skill": 3,
+								"strength": 4,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"precision": true
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:model_roles": [
+				"1 Obsessionist",
+				"4-9 Infractors"
+			],
+			"@sn:source_option_descriptions": [
+				"The Obsessionist's bolt pistol can be replaced with 1 plasma pistol.",
+				"The Obsessionist's power sword can be replaced with 1 rapture lash.",
+				"1 Infractor can be equipped with 1 icon of excess."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008344",
+					"name": "Scouts",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "6\""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000009994",
+					"name": "Thrill Seekers",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Excessive Assault",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Icon of Excess",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"chaos-terminators": {
+			"name": "Chaos Terminators",
+			"source_book_id": "000000280",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004081",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "2c13759cbbf08eecc6970e0b4d97c23328828d163bf82243869e9049fd663c98",
+			"source_slice_catalog_sha256": "ed76873e6e04ca54244d8e4057b485cccf8e542058fcef488c89f4831715a29d",
+			"source_file_sha256": {
+				"Factions": "a572751e7050889d3222f91e62c336879017ccdefd10f77ef2a6bddfd1668b2c",
+				"Source": "314bc93a2a51a3c5bf61ee5287f02e46923cf9b1ecb3bf5783bf918cb2ecb9e7",
+				"Datasheets": "4889f460b90b142a79f35f1d32191b2e9fd53b60a113c1a82f16596019e81111",
+				"Datasheets_abilities": "a383b3a232eedaf00f883cd7703ebae1b19890a31034f0131a1dddb343c3773f",
+				"Datasheets_keywords": "dc1c9b866e55a60a22b2de182aba7dfce04f4b7e9689df53d1ab761d17708220",
+				"Datasheets_models": "3f7118d460bc78be861d278d49157566fee2024ceb12f018660afdbae024c29e",
+				"Datasheets_options": "6a8cf746f54d4602479acbc963e11b12213b08ba2fe27de48ce9acf4591abb90",
+				"Datasheets_wargear": "61ddb9b97f2f677abef5b9c0e696a51b8b0fad7820c92599ebcebb9d89661560",
+				"Datasheets_unit_composition": "c3369bd24e5a2138864bc6ea47c9db997156a5edfbd7b3e9047e356886f7743f",
+				"Datasheets_models_cost": "c68c5be81b474c64b86738201348c5456a9154ed0d38d9f6ba2f8b3aefb23354",
+				"Datasheets_stratagems": "cc6bf8a3d78c4a38c82e2c433e4470c6e54b6396d8c42c85f8985a541a0ebd91",
+				"Datasheets_enhancements": "7573bb98a6b68cacab1d035620ea4283eaab6e37437496d17f48ca5b8c3dd407",
+				"Datasheets_detachment_abilities": "164b6fc795a66d4df74f01f6b65eebbcc2b8d6aaa019febe588e2aa6e895b6e3",
+				"Datasheets_leader": "137378981dbfe145cd57981a6eb1174f4f604333f58a7e243451a6f0dacc2477",
+				"Stratagems": "b04811036431fa90e29dcc89f9fd95e38312ee979bf1349a0cf92a15ba9f8c08",
+				"Abilities": "0796c14ffb95d49d55fb92618360bbed921f27a67c76bc3f52b0b5ff9ef98ab2",
+				"Enhancements": "6d4e72d7fcbf98c3b194e55088554847a758788f00221165d8d37e7ddbb9dd0f",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "5be27f696dbf9d88baf6771f625991670430f87728fdee1fb7795eb875fb577b",
+				"Detachments": "4773637b94c925f696b7131bb803ae15031705eeafc934148394c43f7dfc1761",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/emperor-s-children/Chaos-Terminators",
+			"points_by_models": {
+				"@int:5": 155
+			},
+			"construction_model_sizes": [
+				5
+			],
+			"models": 5,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 6,
+				"save_target": 2,
+				"wounds": 3,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"EMPEROR'S CHILDREN",
+				"TERMINATOR",
+				"INFANTRY",
+				"CHAOS",
+				"SLAANESH",
+				"TERMINATOR SQUAD"
+			],
+			"ranged": [
+				{
+					"id": "combi-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Combi-bolter",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "accursed-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Accursed weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 5,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Thrill Seekers",
+				"Lethal Obsession"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"thrill-seekers",
+				"lethal-obsession"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Emperor's Children App v1.2",
+			"@sn:points": 155,
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"combi-weapon": {
+						"id": "combi-weapon",
+						"profiles": {
+							"standard": {
+								"name": "Combi-weapon",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 1,
+								"skill": 4,
+								"strength": 5,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"anti-infantry": 4,
+									"devastating-wounds": true,
+									"rapid-fire": 1
+								}
+							}
+						}
+					},
+					"heavy-flamer": {
+						"id": "heavy-flamer",
+						"profiles": {
+							"standard": {
+								"name": "Heavy flamer",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": "D6",
+								"skill": 0,
+								"strength": 5,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"ignores-cover": true,
+									"torrent": true
+								}
+							}
+						}
+					},
+					"reaper-autocannon": {
+						"id": "reaper-autocannon",
+						"profiles": {
+							"standard": {
+								"name": "Reaper autocannon",
+								"range_inches": "@bin:0300000000001042",
+								"attacks": 4,
+								"skill": 3,
+								"strength": 7,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"devastating-wounds": true,
+									"sustained-hits": 1
+								}
+							}
+						}
+					}
+				},
+				"melee": {
+					"chainfist": {
+						"id": "chainfist",
+						"profiles": {
+							"standard": {
+								"name": "Chainfist",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 3,
+								"skill": 4,
+								"strength": 8,
+								"ap": -2,
+								"damage": 2,
+								"keywords": {
+									"anti-vehicle": 3
+								}
+							}
+						}
+					},
+					"paired-accursed-weapons": {
+						"id": "paired-accursed-weapons",
+						"profiles": {
+							"standard": {
+								"name": "Paired accursed weapons",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 5,
+								"skill": 3,
+								"strength": 5,
+								"ap": -2,
+								"damage": 1,
+								"keywords": {
+									"twin-linked": true
+								}
+							}
+						}
+					},
+					"power-fist": {
+						"id": "power-fist",
+						"profiles": {
+							"standard": {
+								"name": "Power fist",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 8,
+								"ap": -2,
+								"damage": 2,
+								"keywords": {}
+							}
+						}
+					}
+				}
+			},
+			"@sn:model_roles": [
+				"1 Terminator Champion",
+				"4 Chaos Terminators"
+			],
+			"@sn:source_option_descriptions": [
+				"1 Chaos Terminator's combi-bolter can be replaced with one of the following: - 1 heavy flamer - 1 reaper autocannon",
+				"Any number of models can each have their combi-bolter replaced with 1 combi-weapon.",
+				"1 model's combi-bolter and accursed weapon can be replaced with 1 paired accursed weapons.",
+				"Up to 3 models can each have their accursed weapon replaced with 1 power fist.",
+				"1 model's accursed weapon can be replaced with 1 chainfist."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000009994",
+					"name": "Thrill Seekers",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Lethal Obsession",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"chaos-land-raider": {
+			"name": "Chaos Land Raider",
+			"source_book_id": "000000280",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004082",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "2c13759cbbf08eecc6970e0b4d97c23328828d163bf82243869e9049fd663c98",
+			"source_slice_catalog_sha256": "ed76873e6e04ca54244d8e4057b485cccf8e542058fcef488c89f4831715a29d",
+			"source_file_sha256": {
+				"Factions": "a572751e7050889d3222f91e62c336879017ccdefd10f77ef2a6bddfd1668b2c",
+				"Source": "314bc93a2a51a3c5bf61ee5287f02e46923cf9b1ecb3bf5783bf918cb2ecb9e7",
+				"Datasheets": "4889f460b90b142a79f35f1d32191b2e9fd53b60a113c1a82f16596019e81111",
+				"Datasheets_abilities": "a383b3a232eedaf00f883cd7703ebae1b19890a31034f0131a1dddb343c3773f",
+				"Datasheets_keywords": "dc1c9b866e55a60a22b2de182aba7dfce04f4b7e9689df53d1ab761d17708220",
+				"Datasheets_models": "3f7118d460bc78be861d278d49157566fee2024ceb12f018660afdbae024c29e",
+				"Datasheets_options": "6a8cf746f54d4602479acbc963e11b12213b08ba2fe27de48ce9acf4591abb90",
+				"Datasheets_wargear": "61ddb9b97f2f677abef5b9c0e696a51b8b0fad7820c92599ebcebb9d89661560",
+				"Datasheets_unit_composition": "c3369bd24e5a2138864bc6ea47c9db997156a5edfbd7b3e9047e356886f7743f",
+				"Datasheets_models_cost": "c68c5be81b474c64b86738201348c5456a9154ed0d38d9f6ba2f8b3aefb23354",
+				"Datasheets_stratagems": "cc6bf8a3d78c4a38c82e2c433e4470c6e54b6396d8c42c85f8985a541a0ebd91",
+				"Datasheets_enhancements": "7573bb98a6b68cacab1d035620ea4283eaab6e37437496d17f48ca5b8c3dd407",
+				"Datasheets_detachment_abilities": "164b6fc795a66d4df74f01f6b65eebbcc2b8d6aaa019febe588e2aa6e895b6e3",
+				"Datasheets_leader": "137378981dbfe145cd57981a6eb1174f4f604333f58a7e243451a6f0dacc2477",
+				"Stratagems": "b04811036431fa90e29dcc89f9fd95e38312ee979bf1349a0cf92a15ba9f8c08",
+				"Abilities": "0796c14ffb95d49d55fb92618360bbed921f27a67c76bc3f52b0b5ff9ef98ab2",
+				"Enhancements": "6d4e72d7fcbf98c3b194e55088554847a758788f00221165d8d37e7ddbb9dd0f",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "5be27f696dbf9d88baf6771f625991670430f87728fdee1fb7795eb875fb577b",
+				"Detachments": "4773637b94c925f696b7131bb803ae15031705eeafc934148394c43f7dfc1761",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/emperor-s-children/Chaos-Land-Raider",
+			"points_by_models": {
+				"@int:1": 210
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000001643",
+			"base_radius_inches": "@bin:03000100e8f3f97c3e9f0740",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 12,
+				"save_target": 2,
+				"wounds": 16,
+				"leadership_target": 6,
+				"objective_control": 5,
+				"invulnerable_target": 0,
+				"damaged_threshold": 5
+			},
+			"keywords": [
+				"EMPEROR'S CHILDREN",
+				"SMOKE",
+				"CHAOS",
+				"LAND RAIDER",
+				"SLAANESH",
+				"VEHICLE",
+				"TRANSPORT",
+				"FRAME"
+			],
+			"ranged": [
+				{
+					"id": "soulshatter-lascannon",
+					"count": 2,
+					"profiles": {
+						"standard": {
+							"name": "Soulshatter lascannon",
+							"range_inches": "@bin:0300000000004042",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 12,
+							"ap": -3,
+							"damage": "D6+1",
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "twin-heavy-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Twin heavy bolter",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"sustained-hits": 1,
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "armoured-tracks",
+					"profiles": {
+						"standard": {
+							"name": "Armoured tracks",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 4,
+							"strength": 8,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Thrill Seekers",
+				"Assault Ramp"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d6",
+				"thrill-seekers",
+				"assault-ramp"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Emperor's Children App v1.2",
+			"@sn:points": 210,
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 230
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"combi-bolter": {
+						"id": "combi-bolter",
+						"profiles": {
+							"standard": {
+								"name": "Combi-bolter",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 2,
+								"skill": 3,
+								"strength": 5,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"rapid-fire": 2
+								}
+							}
+						}
+					},
+					"combi-weapon": {
+						"id": "combi-weapon",
+						"profiles": {
+							"standard": {
+								"name": "Combi-weapon",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 1,
+								"skill": 4,
+								"strength": 5,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"anti-infantry": 4,
+									"devastating-wounds": true,
+									"rapid-fire": 1
+								}
+							}
+						}
+					},
+					"havoc-launcher": {
+						"id": "havoc-launcher",
+						"profiles": {
+							"standard": {
+								"name": "Havoc launcher",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": "D6",
+								"skill": 3,
+								"strength": 5,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"blast": 1
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:transport": {
+				"capacity": 14,
+				"embark_keywords": [
+					"EMPEROR'S CHILDREN",
+					"INFANTRY"
+				],
+				"multi_slot_keywords": {
+					"TERMINATOR": 2,
+					"FLAWLESS BLADES": 2
+				},
+				"source_text": "This model has a transport capacity of 14 Emperor's Children Infantry models. Each Terminator and Flawless Blade model takes up the space of 2 models."
+			},
+			"@sn:damaged_w": "1-5",
+			"@sn:base_size_source": "Use model",
+			"@sn:base_size_source_note": "Use model (150 mm circular proxy)",
+			"@sn:base_geometry": "circular vehicle proxy",
+			"@sn:geometry_scope": "Game proxy only; this vehicle's exact source footprint is outside the local geometry model.",
+			"@sn:source_option_descriptions": [
+				"This model can be equipped with one of the following: - 1 combi-bolter - 1 combi-weapon",
+				"This model can be equipped with 1 havoc launcher."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000009994",
+					"name": "Thrill Seekers",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Assault Ramp",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"lucius-the-eternal": {
+			"name": "Lucius the Eternal",
+			"source_book_id": "000000280",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004083",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "2c13759cbbf08eecc6970e0b4d97c23328828d163bf82243869e9049fd663c98",
+			"source_slice_catalog_sha256": "ed76873e6e04ca54244d8e4057b485cccf8e542058fcef488c89f4831715a29d",
+			"source_file_sha256": {
+				"Factions": "a572751e7050889d3222f91e62c336879017ccdefd10f77ef2a6bddfd1668b2c",
+				"Source": "314bc93a2a51a3c5bf61ee5287f02e46923cf9b1ecb3bf5783bf918cb2ecb9e7",
+				"Datasheets": "4889f460b90b142a79f35f1d32191b2e9fd53b60a113c1a82f16596019e81111",
+				"Datasheets_abilities": "a383b3a232eedaf00f883cd7703ebae1b19890a31034f0131a1dddb343c3773f",
+				"Datasheets_keywords": "dc1c9b866e55a60a22b2de182aba7dfce04f4b7e9689df53d1ab761d17708220",
+				"Datasheets_models": "3f7118d460bc78be861d278d49157566fee2024ceb12f018660afdbae024c29e",
+				"Datasheets_options": "6a8cf746f54d4602479acbc963e11b12213b08ba2fe27de48ce9acf4591abb90",
+				"Datasheets_wargear": "61ddb9b97f2f677abef5b9c0e696a51b8b0fad7820c92599ebcebb9d89661560",
+				"Datasheets_unit_composition": "c3369bd24e5a2138864bc6ea47c9db997156a5edfbd7b3e9047e356886f7743f",
+				"Datasheets_models_cost": "c68c5be81b474c64b86738201348c5456a9154ed0d38d9f6ba2f8b3aefb23354",
+				"Datasheets_stratagems": "cc6bf8a3d78c4a38c82e2c433e4470c6e54b6396d8c42c85f8985a541a0ebd91",
+				"Datasheets_enhancements": "7573bb98a6b68cacab1d035620ea4283eaab6e37437496d17f48ca5b8c3dd407",
+				"Datasheets_detachment_abilities": "164b6fc795a66d4df74f01f6b65eebbcc2b8d6aaa019febe588e2aa6e895b6e3",
+				"Datasheets_leader": "137378981dbfe145cd57981a6eb1174f4f604333f58a7e243451a6f0dacc2477",
+				"Stratagems": "b04811036431fa90e29dcc89f9fd95e38312ee979bf1349a0cf92a15ba9f8c08",
+				"Abilities": "0796c14ffb95d49d55fb92618360bbed921f27a67c76bc3f52b0b5ff9ef98ab2",
+				"Enhancements": "6d4e72d7fcbf98c3b194e55088554847a758788f00221165d8d37e7ddbb9dd0f",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "5be27f696dbf9d88baf6771f625991670430f87728fdee1fb7795eb875fb577b",
+				"Detachments": "4773637b94c925f696b7131bb803ae15031705eeafc934148394c43f7dfc1761",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/emperor-s-children/Lucius-the-Eternal",
+			"points_by_models": {
+				"@int:1": 130
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000004842",
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7eef3f",
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 6,
+				"save_target": 2,
+				"wounds": 6,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"EMPEROR'S CHILDREN",
+				"EPIC HERO",
+				"CHARACTER",
+				"CHAOS",
+				"INFANTRY",
+				"SLAANESH",
+				"LUCIUS THE ETERNAL"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "blade-of-the-laer",
+					"profiles": {
+						"standard": {
+							"name": "Blade of the Laer",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 8,
+							"ap": -3,
+							"damage": 3,
+							"keywords": {
+								"precision": true
+							}
+						}
+					}
+				},
+				{
+					"id": "lash-of-torment",
+					"profiles": {
+						"standard": {
+							"name": "Lash of Torment",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 10,
+							"skill": 2,
+							"strength": 4,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"sustained-hits": 1
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Feel No Pain",
+				"Leader",
+				"Lone Operative",
+				"Thrill Seekers",
+				"A Challenge Worthy of Skill",
+				"Duellist's Hubris"
+			],
+			"supported_rule_ids": [
+				"feel-no-pain-5",
+				"leader",
+				"lone-operative",
+				"thrill-seekers",
+				"a-challenge-worthy-of-skill",
+				"duellists-hubris"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Emperor's Children App v1.2",
+			"@sn:points": 130,
+			"@sn:max_supported_copies": 1,
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008338",
+					"name": "Feel No Pain",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "5+"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008336",
+					"name": "Lone Operative",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "000009994",
+					"name": "Thrill Seekers",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "A Challenge Worthy of Skill",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Duellist's Hubris",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"lord-kakophonist": {
+			"name": "Lord Kakophonist",
+			"source_book_id": "000000280",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004084",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "2c13759cbbf08eecc6970e0b4d97c23328828d163bf82243869e9049fd663c98",
+			"source_slice_catalog_sha256": "ed76873e6e04ca54244d8e4057b485cccf8e542058fcef488c89f4831715a29d",
+			"source_file_sha256": {
+				"Factions": "a572751e7050889d3222f91e62c336879017ccdefd10f77ef2a6bddfd1668b2c",
+				"Source": "314bc93a2a51a3c5bf61ee5287f02e46923cf9b1ecb3bf5783bf918cb2ecb9e7",
+				"Datasheets": "4889f460b90b142a79f35f1d32191b2e9fd53b60a113c1a82f16596019e81111",
+				"Datasheets_abilities": "a383b3a232eedaf00f883cd7703ebae1b19890a31034f0131a1dddb343c3773f",
+				"Datasheets_keywords": "dc1c9b866e55a60a22b2de182aba7dfce04f4b7e9689df53d1ab761d17708220",
+				"Datasheets_models": "3f7118d460bc78be861d278d49157566fee2024ceb12f018660afdbae024c29e",
+				"Datasheets_options": "6a8cf746f54d4602479acbc963e11b12213b08ba2fe27de48ce9acf4591abb90",
+				"Datasheets_wargear": "61ddb9b97f2f677abef5b9c0e696a51b8b0fad7820c92599ebcebb9d89661560",
+				"Datasheets_unit_composition": "c3369bd24e5a2138864bc6ea47c9db997156a5edfbd7b3e9047e356886f7743f",
+				"Datasheets_models_cost": "c68c5be81b474c64b86738201348c5456a9154ed0d38d9f6ba2f8b3aefb23354",
+				"Datasheets_stratagems": "cc6bf8a3d78c4a38c82e2c433e4470c6e54b6396d8c42c85f8985a541a0ebd91",
+				"Datasheets_enhancements": "7573bb98a6b68cacab1d035620ea4283eaab6e37437496d17f48ca5b8c3dd407",
+				"Datasheets_detachment_abilities": "164b6fc795a66d4df74f01f6b65eebbcc2b8d6aaa019febe588e2aa6e895b6e3",
+				"Datasheets_leader": "137378981dbfe145cd57981a6eb1174f4f604333f58a7e243451a6f0dacc2477",
+				"Stratagems": "b04811036431fa90e29dcc89f9fd95e38312ee979bf1349a0cf92a15ba9f8c08",
+				"Abilities": "0796c14ffb95d49d55fb92618360bbed921f27a67c76bc3f52b0b5ff9ef98ab2",
+				"Enhancements": "6d4e72d7fcbf98c3b194e55088554847a758788f00221165d8d37e7ddbb9dd0f",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "5be27f696dbf9d88baf6771f625991670430f87728fdee1fb7795eb875fb577b",
+				"Detachments": "4773637b94c925f696b7131bb803ae15031705eeafc934148394c43f7dfc1761",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/emperor-s-children/Lord-Kakophonist",
+			"points_by_models": {
+				"@int:1": 70
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 6,
+				"save_target": 2,
+				"wounds": 6,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"EMPEROR'S CHILDREN",
+				"INFANTRY",
+				"CHARACTER",
+				"GRENADES",
+				"SLAANESH",
+				"CHAOS",
+				"LORD KAKOPHONIST"
+			],
+			"ranged": [
+				{
+					"id": "screamer-pistol",
+					"profiles": {
+						"standard": {
+							"name": "Screamer pistol",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 3,
+							"skill": 2,
+							"strength": 5,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"close-quarters": true,
+								"ignores-cover": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "power-sword",
+					"profiles": {
+						"standard": {
+							"name": "Power sword",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 5,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Leader",
+				"Thrill Seekers",
+				"Obsessive Annunciation",
+				"Doom Siren"
+			],
+			"supported_rule_ids": [
+				"leader",
+				"thrill-seekers",
+				"obsessive-annunciation",
+				"doom-siren"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Emperor's Children App v1.2",
+			"@sn:points": 70,
+			"@sn:additional_weapon_profiles": {
+				"melee": {
+					"close-combat-weapon": {
+						"id": "close-combat-weapon",
+						"profiles": {
+							"standard": {
+								"name": "Close combat weapon",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 6,
+								"skill": 2,
+								"strength": 5,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {}
+							}
+						}
+					}
+				}
+			},
+			"@sn:source_option_descriptions": [
+				"This model's power sword can be replaced with 1 screamer pistol and 1 close combat weapon."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000009994",
+					"name": "Thrill Seekers",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Obsessive Annunciation",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Doom Siren",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"sorcerer": {
+			"name": "Sorcerer",
+			"source_book_id": "000000280",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004085",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "2c13759cbbf08eecc6970e0b4d97c23328828d163bf82243869e9049fd663c98",
+			"source_slice_catalog_sha256": "ed76873e6e04ca54244d8e4057b485cccf8e542058fcef488c89f4831715a29d",
+			"source_file_sha256": {
+				"Factions": "a572751e7050889d3222f91e62c336879017ccdefd10f77ef2a6bddfd1668b2c",
+				"Source": "314bc93a2a51a3c5bf61ee5287f02e46923cf9b1ecb3bf5783bf918cb2ecb9e7",
+				"Datasheets": "4889f460b90b142a79f35f1d32191b2e9fd53b60a113c1a82f16596019e81111",
+				"Datasheets_abilities": "a383b3a232eedaf00f883cd7703ebae1b19890a31034f0131a1dddb343c3773f",
+				"Datasheets_keywords": "dc1c9b866e55a60a22b2de182aba7dfce04f4b7e9689df53d1ab761d17708220",
+				"Datasheets_models": "3f7118d460bc78be861d278d49157566fee2024ceb12f018660afdbae024c29e",
+				"Datasheets_options": "6a8cf746f54d4602479acbc963e11b12213b08ba2fe27de48ce9acf4591abb90",
+				"Datasheets_wargear": "61ddb9b97f2f677abef5b9c0e696a51b8b0fad7820c92599ebcebb9d89661560",
+				"Datasheets_unit_composition": "c3369bd24e5a2138864bc6ea47c9db997156a5edfbd7b3e9047e356886f7743f",
+				"Datasheets_models_cost": "c68c5be81b474c64b86738201348c5456a9154ed0d38d9f6ba2f8b3aefb23354",
+				"Datasheets_stratagems": "cc6bf8a3d78c4a38c82e2c433e4470c6e54b6396d8c42c85f8985a541a0ebd91",
+				"Datasheets_enhancements": "7573bb98a6b68cacab1d035620ea4283eaab6e37437496d17f48ca5b8c3dd407",
+				"Datasheets_detachment_abilities": "164b6fc795a66d4df74f01f6b65eebbcc2b8d6aaa019febe588e2aa6e895b6e3",
+				"Datasheets_leader": "137378981dbfe145cd57981a6eb1174f4f604333f58a7e243451a6f0dacc2477",
+				"Stratagems": "b04811036431fa90e29dcc89f9fd95e38312ee979bf1349a0cf92a15ba9f8c08",
+				"Abilities": "0796c14ffb95d49d55fb92618360bbed921f27a67c76bc3f52b0b5ff9ef98ab2",
+				"Enhancements": "6d4e72d7fcbf98c3b194e55088554847a758788f00221165d8d37e7ddbb9dd0f",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "5be27f696dbf9d88baf6771f625991670430f87728fdee1fb7795eb875fb577b",
+				"Detachments": "4773637b94c925f696b7131bb803ae15031705eeafc934148394c43f7dfc1761",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/emperor-s-children/Sorcerer",
+			"points_by_models": {
+				"@int:1": 55
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 7,
+				"toughness": 5,
+				"save_target": 3,
+				"wounds": 4,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"EMPEROR'S CHILDREN",
+				"SLAANESH",
+				"SORCERER",
+				"CHAOS",
+				"GRENADES",
+				"PSYKER",
+				"CHARACTER",
+				"INFANTRY"
+			],
+			"ranged": [
+				{
+					"id": "agonising-energies",
+					"profiles": {
+						"witchfire": {
+							"name": "Agonising Energies – witchfire",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": "D6",
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": "D3",
+							"keywords": {
+								"psychic": true
+							}
+						},
+						"focused-witchfire": {
+							"name": "Agonising Energies – focused witchfire",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": "D6",
+							"skill": 3,
+							"strength": 6,
+							"ap": -2,
+							"damage": "D3",
+							"keywords": {
+								"devastating-wounds": true,
+								"hazardous": true,
+								"psychic": true
+							}
+						}
+					}
+				},
+				{
+					"id": "bolt-pistol",
+					"profiles": {
+						"standard": {
+							"name": "Bolt pistol",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "force-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Force weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 6,
+							"ap": -2,
+							"damage": "D3",
+							"keywords": {
+								"psychic": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Leader",
+				"Thrill Seekers",
+				"Warped Interference (Psychic)",
+				"Wracking Agonies (Psychic)"
+			],
+			"supported_rule_ids": [
+				"leader",
+				"thrill-seekers",
+				"warped-interference",
+				"wracking-agonies"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Emperor's Children App v1.2",
+			"@sn:points": 55,
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000009994",
+					"name": "Thrill Seekers",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Warped Interference (Psychic)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Wracking Agonies (Psychic)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"daemon-prince-of-slaanesh": {
+			"name": "Daemon Prince of Slaanesh",
+			"source_book_id": "000000280",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004086",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "2c13759cbbf08eecc6970e0b4d97c23328828d163bf82243869e9049fd663c98",
+			"source_slice_catalog_sha256": "ed76873e6e04ca54244d8e4057b485cccf8e542058fcef488c89f4831715a29d",
+			"source_file_sha256": {
+				"Factions": "a572751e7050889d3222f91e62c336879017ccdefd10f77ef2a6bddfd1668b2c",
+				"Source": "314bc93a2a51a3c5bf61ee5287f02e46923cf9b1ecb3bf5783bf918cb2ecb9e7",
+				"Datasheets": "4889f460b90b142a79f35f1d32191b2e9fd53b60a113c1a82f16596019e81111",
+				"Datasheets_abilities": "a383b3a232eedaf00f883cd7703ebae1b19890a31034f0131a1dddb343c3773f",
+				"Datasheets_keywords": "dc1c9b866e55a60a22b2de182aba7dfce04f4b7e9689df53d1ab761d17708220",
+				"Datasheets_models": "3f7118d460bc78be861d278d49157566fee2024ceb12f018660afdbae024c29e",
+				"Datasheets_options": "6a8cf746f54d4602479acbc963e11b12213b08ba2fe27de48ce9acf4591abb90",
+				"Datasheets_wargear": "61ddb9b97f2f677abef5b9c0e696a51b8b0fad7820c92599ebcebb9d89661560",
+				"Datasheets_unit_composition": "c3369bd24e5a2138864bc6ea47c9db997156a5edfbd7b3e9047e356886f7743f",
+				"Datasheets_models_cost": "c68c5be81b474c64b86738201348c5456a9154ed0d38d9f6ba2f8b3aefb23354",
+				"Datasheets_stratagems": "cc6bf8a3d78c4a38c82e2c433e4470c6e54b6396d8c42c85f8985a541a0ebd91",
+				"Datasheets_enhancements": "7573bb98a6b68cacab1d035620ea4283eaab6e37437496d17f48ca5b8c3dd407",
+				"Datasheets_detachment_abilities": "164b6fc795a66d4df74f01f6b65eebbcc2b8d6aaa019febe588e2aa6e895b6e3",
+				"Datasheets_leader": "137378981dbfe145cd57981a6eb1174f4f604333f58a7e243451a6f0dacc2477",
+				"Stratagems": "b04811036431fa90e29dcc89f9fd95e38312ee979bf1349a0cf92a15ba9f8c08",
+				"Abilities": "0796c14ffb95d49d55fb92618360bbed921f27a67c76bc3f52b0b5ff9ef98ab2",
+				"Enhancements": "6d4e72d7fcbf98c3b194e55088554847a758788f00221165d8d37e7ddbb9dd0f",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "5be27f696dbf9d88baf6771f625991670430f87728fdee1fb7795eb875fb577b",
+				"Detachments": "4773637b94c925f696b7131bb803ae15031705eeafc934148394c43f7dfc1761",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/emperor-s-children/Daemon-Prince-of-Slaanesh",
+			"points_by_models": {
+				"@int:1": 165
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000007042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe5f23f",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 10,
+				"save_target": 2,
+				"wounds": 10,
+				"leadership_target": 6,
+				"objective_control": 3,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"EMPEROR'S CHILDREN",
+				"DAEMON PRINCE",
+				"DAEMON",
+				"CHAOS",
+				"CHARACTER",
+				"MONSTER",
+				"SLAANESH"
+			],
+			"ranged": [
+				{
+					"id": "infernal-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Infernal cannon",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 3,
+							"skill": 2,
+							"strength": 5,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "hellforged-weapons",
+					"profiles": {
+						"strike": {
+							"name": "Hellforged weapons – strike",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 8,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {}
+						},
+						"sweep": {
+							"name": "Hellforged weapons – sweep",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 14,
+							"skill": 2,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Thrill Seekers",
+				"Lord of Excess",
+				"Excessive Vigour (Aura)",
+				"Ecstatic Death"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d3",
+				"thrill-seekers",
+				"lord-of-excess",
+				"excessive-vigour",
+				"ecstatic-death"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Emperor's Children App v1.2",
+			"@sn:points": 165,
+			"@sn:second_plus_points_by_models": {
+				"@int:1": 180
+			},
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D3"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000009994",
+					"name": "Thrill Seekers",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Lord of Excess",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Excessive Vigour (Aura)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Ecstatic Death",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"daemon-prince-of-slaanesh-with-wings": {
+			"name": "Daemon Prince of Slaanesh with Wings",
+			"source_book_id": "000000280",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004087",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "2c13759cbbf08eecc6970e0b4d97c23328828d163bf82243869e9049fd663c98",
+			"source_slice_catalog_sha256": "ed76873e6e04ca54244d8e4057b485cccf8e542058fcef488c89f4831715a29d",
+			"source_file_sha256": {
+				"Factions": "a572751e7050889d3222f91e62c336879017ccdefd10f77ef2a6bddfd1668b2c",
+				"Source": "314bc93a2a51a3c5bf61ee5287f02e46923cf9b1ecb3bf5783bf918cb2ecb9e7",
+				"Datasheets": "4889f460b90b142a79f35f1d32191b2e9fd53b60a113c1a82f16596019e81111",
+				"Datasheets_abilities": "a383b3a232eedaf00f883cd7703ebae1b19890a31034f0131a1dddb343c3773f",
+				"Datasheets_keywords": "dc1c9b866e55a60a22b2de182aba7dfce04f4b7e9689df53d1ab761d17708220",
+				"Datasheets_models": "3f7118d460bc78be861d278d49157566fee2024ceb12f018660afdbae024c29e",
+				"Datasheets_options": "6a8cf746f54d4602479acbc963e11b12213b08ba2fe27de48ce9acf4591abb90",
+				"Datasheets_wargear": "61ddb9b97f2f677abef5b9c0e696a51b8b0fad7820c92599ebcebb9d89661560",
+				"Datasheets_unit_composition": "c3369bd24e5a2138864bc6ea47c9db997156a5edfbd7b3e9047e356886f7743f",
+				"Datasheets_models_cost": "c68c5be81b474c64b86738201348c5456a9154ed0d38d9f6ba2f8b3aefb23354",
+				"Datasheets_stratagems": "cc6bf8a3d78c4a38c82e2c433e4470c6e54b6396d8c42c85f8985a541a0ebd91",
+				"Datasheets_enhancements": "7573bb98a6b68cacab1d035620ea4283eaab6e37437496d17f48ca5b8c3dd407",
+				"Datasheets_detachment_abilities": "164b6fc795a66d4df74f01f6b65eebbcc2b8d6aaa019febe588e2aa6e895b6e3",
+				"Datasheets_leader": "137378981dbfe145cd57981a6eb1174f4f604333f58a7e243451a6f0dacc2477",
+				"Stratagems": "b04811036431fa90e29dcc89f9fd95e38312ee979bf1349a0cf92a15ba9f8c08",
+				"Abilities": "0796c14ffb95d49d55fb92618360bbed921f27a67c76bc3f52b0b5ff9ef98ab2",
+				"Enhancements": "6d4e72d7fcbf98c3b194e55088554847a758788f00221165d8d37e7ddbb9dd0f",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "5be27f696dbf9d88baf6771f625991670430f87728fdee1fb7795eb875fb577b",
+				"Detachments": "4773637b94c925f696b7131bb803ae15031705eeafc934148394c43f7dfc1761",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/emperor-s-children/Daemon-Prince-of-Slaanesh-with-Wings",
+			"points_by_models": {
+				"@int:1": 205
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000007042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe5f23f",
+			"stats": {
+				"movement_inches": 14,
+				"toughness": 9,
+				"save_target": 2,
+				"wounds": 10,
+				"leadership_target": 6,
+				"objective_control": 3,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"EMPEROR'S CHILDREN",
+				"DAEMON",
+				"CHAOS",
+				"CHARACTER",
+				"FLY",
+				"MONSTER",
+				"DAEMON PRINCE WITH WINGS",
+				"SLAANESH"
+			],
+			"ranged": [
+				{
+					"id": "infernal-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Infernal cannon",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 3,
+							"skill": 2,
+							"strength": 5,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "hellforged-weapons",
+					"profiles": {
+						"strike": {
+							"name": "Hellforged weapons – strike",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 8,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {}
+						},
+						"sweep": {
+							"name": "Hellforged weapons – sweep",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 14,
+							"skill": 2,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Deep Strike",
+				"Thrill Seekers",
+				"Daemonic Destruction",
+				"Stimulated by Pain"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d3",
+				"deep-strike",
+				"thrill-seekers",
+				"daemonic-destruction",
+				"stimulated-by-pain"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Emperor's Children App v1.2",
+			"@sn:points": 205,
+			"@sn:second_plus_points_by_models": {
+				"@int:1": 225
+			},
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D3"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000009994",
+					"name": "Thrill Seekers",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Daemonic Destruction",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Stimulated by Pain",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"noise-marines": {
+			"name": "Noise Marines",
+			"source_book_id": "000000280",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004088",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "2c13759cbbf08eecc6970e0b4d97c23328828d163bf82243869e9049fd663c98",
+			"source_slice_catalog_sha256": "ed76873e6e04ca54244d8e4057b485cccf8e542058fcef488c89f4831715a29d",
+			"source_file_sha256": {
+				"Factions": "a572751e7050889d3222f91e62c336879017ccdefd10f77ef2a6bddfd1668b2c",
+				"Source": "314bc93a2a51a3c5bf61ee5287f02e46923cf9b1ecb3bf5783bf918cb2ecb9e7",
+				"Datasheets": "4889f460b90b142a79f35f1d32191b2e9fd53b60a113c1a82f16596019e81111",
+				"Datasheets_abilities": "a383b3a232eedaf00f883cd7703ebae1b19890a31034f0131a1dddb343c3773f",
+				"Datasheets_keywords": "dc1c9b866e55a60a22b2de182aba7dfce04f4b7e9689df53d1ab761d17708220",
+				"Datasheets_models": "3f7118d460bc78be861d278d49157566fee2024ceb12f018660afdbae024c29e",
+				"Datasheets_options": "6a8cf746f54d4602479acbc963e11b12213b08ba2fe27de48ce9acf4591abb90",
+				"Datasheets_wargear": "61ddb9b97f2f677abef5b9c0e696a51b8b0fad7820c92599ebcebb9d89661560",
+				"Datasheets_unit_composition": "c3369bd24e5a2138864bc6ea47c9db997156a5edfbd7b3e9047e356886f7743f",
+				"Datasheets_models_cost": "c68c5be81b474c64b86738201348c5456a9154ed0d38d9f6ba2f8b3aefb23354",
+				"Datasheets_stratagems": "cc6bf8a3d78c4a38c82e2c433e4470c6e54b6396d8c42c85f8985a541a0ebd91",
+				"Datasheets_enhancements": "7573bb98a6b68cacab1d035620ea4283eaab6e37437496d17f48ca5b8c3dd407",
+				"Datasheets_detachment_abilities": "164b6fc795a66d4df74f01f6b65eebbcc2b8d6aaa019febe588e2aa6e895b6e3",
+				"Datasheets_leader": "137378981dbfe145cd57981a6eb1174f4f604333f58a7e243451a6f0dacc2477",
+				"Stratagems": "b04811036431fa90e29dcc89f9fd95e38312ee979bf1349a0cf92a15ba9f8c08",
+				"Abilities": "0796c14ffb95d49d55fb92618360bbed921f27a67c76bc3f52b0b5ff9ef98ab2",
+				"Enhancements": "6d4e72d7fcbf98c3b194e55088554847a758788f00221165d8d37e7ddbb9dd0f",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "5be27f696dbf9d88baf6771f625991670430f87728fdee1fb7795eb875fb577b",
+				"Detachments": "4773637b94c925f696b7131bb803ae15031705eeafc934148394c43f7dfc1761",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/emperor-s-children/Noise-Marines",
+			"points_by_models": {
+				"@int:6": 160
+			},
+			"construction_model_sizes": [
+				6
+			],
+			"models": 6,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 5,
+				"save_target": 3,
+				"wounds": 3,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"EMPEROR'S CHILDREN",
+				"INFANTRY",
+				"SLAANESH",
+				"NOISE MARINES",
+				"CHAOS"
+			],
+			"ranged": [
+				{
+					"id": "sonic-blaster",
+					"profiles": {
+						"standard": {
+							"name": "Sonic blaster",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"ignores-cover": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "close-combat-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Close combat weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Thrill Seekers",
+				"Terrifying Crescendo"
+			],
+			"supported_rule_ids": [
+				"thrill-seekers",
+				"terrifying-crescendo"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Emperor's Children App v1.2",
+			"@sn:points": 160,
+			"@sn:third_plus_points_by_models": {
+				"@int:6": 175
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"blastmaster": {
+						"id": "blastmaster",
+						"profiles": {
+							"single-frequency": {
+								"name": "Blastmaster – single frequency",
+								"range_inches": "@bin:0300000000009041",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 10,
+								"ap": -2,
+								"damage": 3,
+								"keywords": {
+									"ignores-cover": true
+								}
+							},
+							"varied-frequency": {
+								"name": "Blastmaster – varied frequency",
+								"range_inches": "@bin:0300000000009041",
+								"attacks": 6,
+								"skill": 3,
+								"strength": 6,
+								"ap": -2,
+								"damage": 1,
+								"keywords": {
+									"ignores-cover": true
+								}
+							}
+						}
+					},
+					"screamer-pistol": {
+						"id": "screamer-pistol",
+						"profiles": {
+							"standard": {
+								"name": "Screamer pistol",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 5,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"close-quarters": true,
+									"ignores-cover": true
+								}
+							}
+						}
+					}
+				},
+				"melee": {
+					"power-sword": {
+						"id": "power-sword",
+						"profiles": {
+							"standard": {
+								"name": "Power sword",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 4,
+								"skill": 3,
+								"strength": 5,
+								"ap": -2,
+								"damage": 1,
+								"keywords": {}
+							}
+						}
+					}
+				}
+			},
+			"@sn:model_roles": [
+				"1 Disharmonist",
+				"5 Noise Marines"
+			],
+			"@sn:source_option_descriptions": [
+				"The Disharmonist's sonic blaster can be replaced with 1 screamer pistol and 1 power sword.",
+				"Up to 2 Noise Marines can each replace their sonic blaster with 1 blastmaster."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000009994",
+					"name": "Thrill Seekers",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "",
+					"name": "Terrifying Crescendo",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"flawless-blades": {
+			"name": "Flawless Blades",
+			"source_book_id": "000000280",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004089",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "2c13759cbbf08eecc6970e0b4d97c23328828d163bf82243869e9049fd663c98",
+			"source_slice_catalog_sha256": "ed76873e6e04ca54244d8e4057b485cccf8e542058fcef488c89f4831715a29d",
+			"source_file_sha256": {
+				"Factions": "a572751e7050889d3222f91e62c336879017ccdefd10f77ef2a6bddfd1668b2c",
+				"Source": "314bc93a2a51a3c5bf61ee5287f02e46923cf9b1ecb3bf5783bf918cb2ecb9e7",
+				"Datasheets": "4889f460b90b142a79f35f1d32191b2e9fd53b60a113c1a82f16596019e81111",
+				"Datasheets_abilities": "a383b3a232eedaf00f883cd7703ebae1b19890a31034f0131a1dddb343c3773f",
+				"Datasheets_keywords": "dc1c9b866e55a60a22b2de182aba7dfce04f4b7e9689df53d1ab761d17708220",
+				"Datasheets_models": "3f7118d460bc78be861d278d49157566fee2024ceb12f018660afdbae024c29e",
+				"Datasheets_options": "6a8cf746f54d4602479acbc963e11b12213b08ba2fe27de48ce9acf4591abb90",
+				"Datasheets_wargear": "61ddb9b97f2f677abef5b9c0e696a51b8b0fad7820c92599ebcebb9d89661560",
+				"Datasheets_unit_composition": "c3369bd24e5a2138864bc6ea47c9db997156a5edfbd7b3e9047e356886f7743f",
+				"Datasheets_models_cost": "c68c5be81b474c64b86738201348c5456a9154ed0d38d9f6ba2f8b3aefb23354",
+				"Datasheets_stratagems": "cc6bf8a3d78c4a38c82e2c433e4470c6e54b6396d8c42c85f8985a541a0ebd91",
+				"Datasheets_enhancements": "7573bb98a6b68cacab1d035620ea4283eaab6e37437496d17f48ca5b8c3dd407",
+				"Datasheets_detachment_abilities": "164b6fc795a66d4df74f01f6b65eebbcc2b8d6aaa019febe588e2aa6e895b6e3",
+				"Datasheets_leader": "137378981dbfe145cd57981a6eb1174f4f604333f58a7e243451a6f0dacc2477",
+				"Stratagems": "b04811036431fa90e29dcc89f9fd95e38312ee979bf1349a0cf92a15ba9f8c08",
+				"Abilities": "0796c14ffb95d49d55fb92618360bbed921f27a67c76bc3f52b0b5ff9ef98ab2",
+				"Enhancements": "6d4e72d7fcbf98c3b194e55088554847a758788f00221165d8d37e7ddbb9dd0f",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "5be27f696dbf9d88baf6771f625991670430f87728fdee1fb7795eb875fb577b",
+				"Detachments": "4773637b94c925f696b7131bb803ae15031705eeafc934148394c43f7dfc1761",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/emperor-s-children/Flawless-Blades",
+			"points_by_models": {
+				"@int:3": 95,
+				"@int:6": 190
+			},
+			"construction_model_sizes": [
+				3,
+				6
+			],
+			"models": 3,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 5,
+				"save_target": 3,
+				"wounds": 3,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"EMPEROR'S CHILDREN",
+				"INFANTRY",
+				"GRENADES",
+				"CHAOS",
+				"SLAANESH",
+				"FLAWLESS BLADES"
+			],
+			"ranged": [
+				{
+					"id": "bolt-pistol",
+					"profiles": {
+						"standard": {
+							"name": "Bolt pistol",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "blissblade",
+					"profiles": {
+						"standard": {
+							"name": "Blissblade",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 2,
+							"strength": 6,
+							"ap": -3,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Thrill Seekers",
+				"Daemonic Patrons"
+			],
+			"supported_rule_ids": [
+				"thrill-seekers",
+				"daemonic-patrons"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Emperor's Children App v1.2",
+			"@sn:points": 95,
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000009994",
+					"name": "Thrill Seekers",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "",
+					"name": "Daemonic Patrons",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"chaos-spawn": {
+			"name": "Chaos Spawn",
+			"source_book_id": "000000280",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004090",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "2c13759cbbf08eecc6970e0b4d97c23328828d163bf82243869e9049fd663c98",
+			"source_slice_catalog_sha256": "ed76873e6e04ca54244d8e4057b485cccf8e542058fcef488c89f4831715a29d",
+			"source_file_sha256": {
+				"Factions": "a572751e7050889d3222f91e62c336879017ccdefd10f77ef2a6bddfd1668b2c",
+				"Source": "314bc93a2a51a3c5bf61ee5287f02e46923cf9b1ecb3bf5783bf918cb2ecb9e7",
+				"Datasheets": "4889f460b90b142a79f35f1d32191b2e9fd53b60a113c1a82f16596019e81111",
+				"Datasheets_abilities": "a383b3a232eedaf00f883cd7703ebae1b19890a31034f0131a1dddb343c3773f",
+				"Datasheets_keywords": "dc1c9b866e55a60a22b2de182aba7dfce04f4b7e9689df53d1ab761d17708220",
+				"Datasheets_models": "3f7118d460bc78be861d278d49157566fee2024ceb12f018660afdbae024c29e",
+				"Datasheets_options": "6a8cf746f54d4602479acbc963e11b12213b08ba2fe27de48ce9acf4591abb90",
+				"Datasheets_wargear": "61ddb9b97f2f677abef5b9c0e696a51b8b0fad7820c92599ebcebb9d89661560",
+				"Datasheets_unit_composition": "c3369bd24e5a2138864bc6ea47c9db997156a5edfbd7b3e9047e356886f7743f",
+				"Datasheets_models_cost": "c68c5be81b474c64b86738201348c5456a9154ed0d38d9f6ba2f8b3aefb23354",
+				"Datasheets_stratagems": "cc6bf8a3d78c4a38c82e2c433e4470c6e54b6396d8c42c85f8985a541a0ebd91",
+				"Datasheets_enhancements": "7573bb98a6b68cacab1d035620ea4283eaab6e37437496d17f48ca5b8c3dd407",
+				"Datasheets_detachment_abilities": "164b6fc795a66d4df74f01f6b65eebbcc2b8d6aaa019febe588e2aa6e895b6e3",
+				"Datasheets_leader": "137378981dbfe145cd57981a6eb1174f4f604333f58a7e243451a6f0dacc2477",
+				"Stratagems": "b04811036431fa90e29dcc89f9fd95e38312ee979bf1349a0cf92a15ba9f8c08",
+				"Abilities": "0796c14ffb95d49d55fb92618360bbed921f27a67c76bc3f52b0b5ff9ef98ab2",
+				"Enhancements": "6d4e72d7fcbf98c3b194e55088554847a758788f00221165d8d37e7ddbb9dd0f",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "5be27f696dbf9d88baf6771f625991670430f87728fdee1fb7795eb875fb577b",
+				"Detachments": "4773637b94c925f696b7131bb803ae15031705eeafc934148394c43f7dfc1761",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/emperor-s-children/Chaos-Spawn",
+			"points_by_models": {
+				"@int:2": 70
+			},
+			"construction_model_sizes": [
+				2
+			],
+			"models": 2,
+			"base_size_source_mm": "@bin:0300000000004842",
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7eef3f",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 5,
+				"save_target": 4,
+				"wounds": 4,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"EMPEROR'S CHILDREN",
+				"CHAOS",
+				"SLAANESH",
+				"CHAOS SPAWN",
+				"BEAST"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "hideous-mutations",
+					"profiles": {
+						"standard": {
+							"name": "Hideous mutations",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": "D6+2",
+							"skill": 4,
+							"strength": 5,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Feel No Pain",
+				"Thrill Seekers",
+				"Scuttling Horrors"
+			],
+			"supported_rule_ids": [
+				"feel-no-pain-5",
+				"thrill-seekers",
+				"scuttling-horrors"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Emperor's Children App v1.2",
+			"@sn:points": 70,
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008338",
+					"name": "Feel No Pain",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "5+"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000009994",
+					"name": "Thrill Seekers",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Scuttling Horrors",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"maulerfiend": {
+			"name": "Maulerfiend",
+			"source_book_id": "000000280",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004091",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "2c13759cbbf08eecc6970e0b4d97c23328828d163bf82243869e9049fd663c98",
+			"source_slice_catalog_sha256": "ed76873e6e04ca54244d8e4057b485cccf8e542058fcef488c89f4831715a29d",
+			"source_file_sha256": {
+				"Factions": "a572751e7050889d3222f91e62c336879017ccdefd10f77ef2a6bddfd1668b2c",
+				"Source": "314bc93a2a51a3c5bf61ee5287f02e46923cf9b1ecb3bf5783bf918cb2ecb9e7",
+				"Datasheets": "4889f460b90b142a79f35f1d32191b2e9fd53b60a113c1a82f16596019e81111",
+				"Datasheets_abilities": "a383b3a232eedaf00f883cd7703ebae1b19890a31034f0131a1dddb343c3773f",
+				"Datasheets_keywords": "dc1c9b866e55a60a22b2de182aba7dfce04f4b7e9689df53d1ab761d17708220",
+				"Datasheets_models": "3f7118d460bc78be861d278d49157566fee2024ceb12f018660afdbae024c29e",
+				"Datasheets_options": "6a8cf746f54d4602479acbc963e11b12213b08ba2fe27de48ce9acf4591abb90",
+				"Datasheets_wargear": "61ddb9b97f2f677abef5b9c0e696a51b8b0fad7820c92599ebcebb9d89661560",
+				"Datasheets_unit_composition": "c3369bd24e5a2138864bc6ea47c9db997156a5edfbd7b3e9047e356886f7743f",
+				"Datasheets_models_cost": "c68c5be81b474c64b86738201348c5456a9154ed0d38d9f6ba2f8b3aefb23354",
+				"Datasheets_stratagems": "cc6bf8a3d78c4a38c82e2c433e4470c6e54b6396d8c42c85f8985a541a0ebd91",
+				"Datasheets_enhancements": "7573bb98a6b68cacab1d035620ea4283eaab6e37437496d17f48ca5b8c3dd407",
+				"Datasheets_detachment_abilities": "164b6fc795a66d4df74f01f6b65eebbcc2b8d6aaa019febe588e2aa6e895b6e3",
+				"Datasheets_leader": "137378981dbfe145cd57981a6eb1174f4f604333f58a7e243451a6f0dacc2477",
+				"Stratagems": "b04811036431fa90e29dcc89f9fd95e38312ee979bf1349a0cf92a15ba9f8c08",
+				"Abilities": "0796c14ffb95d49d55fb92618360bbed921f27a67c76bc3f52b0b5ff9ef98ab2",
+				"Enhancements": "6d4e72d7fcbf98c3b194e55088554847a758788f00221165d8d37e7ddbb9dd0f",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "5be27f696dbf9d88baf6771f625991670430f87728fdee1fb7795eb875fb577b",
+				"Detachments": "4773637b94c925f696b7131bb803ae15031705eeafc934148394c43f7dfc1761",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/emperor-s-children/Maulerfiend",
+			"points_by_models": {
+				"@int:1": 120
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000f042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe50240",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 10,
+				"save_target": 3,
+				"wounds": 12,
+				"leadership_target": 6,
+				"objective_control": 3,
+				"invulnerable_target": 5,
+				"damaged_threshold": 4
+			},
+			"keywords": [
+				"EMPEROR'S CHILDREN",
+				"MAULERFIEND",
+				"SLAANESH",
+				"VEHICLE",
+				"WALKER",
+				"CHAOS",
+				"DAEMON"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "lasher-tendrils",
+					"profiles": {
+						"standard": {
+							"name": "Lasher tendrils",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 3,
+							"strength": 7,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"extra-attacks": true
+							}
+						}
+					}
+				},
+				{
+					"id": "maulerfiend-fists",
+					"profiles": {
+						"standard": {
+							"name": "Maulerfiend fists",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 3,
+							"strength": 14,
+							"ap": -2,
+							"damage": "D6+1",
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Thrill Seekers",
+				"Glutton for Punishment"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d3",
+				"thrill-seekers",
+				"glutton-for-punishment"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Emperor's Children App v1.2",
+			"@sn:points": 120,
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 130
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"magma-cutters": {
+						"id": "magma-cutters",
+						"profiles": {
+							"standard": {
+								"name": "Magma cutters",
+								"range_inches": "@bin:030000000000c040",
+								"attacks": 2,
+								"skill": 3,
+								"strength": 9,
+								"ap": -4,
+								"damage": "D6",
+								"keywords": {
+									"melta": 2
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:damaged_w": "1-4",
+			"@sn:base_size_source_note": "120 x 92mm (120 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"This model's lasher tendrils can be replaced with 2 magma cutters."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D3"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000009994",
+					"name": "Thrill Seekers",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Glutton for Punishment",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"heldrake": {
+			"name": "Heldrake",
+			"source_book_id": "000000280",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004092",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "2c13759cbbf08eecc6970e0b4d97c23328828d163bf82243869e9049fd663c98",
+			"source_slice_catalog_sha256": "ed76873e6e04ca54244d8e4057b485cccf8e542058fcef488c89f4831715a29d",
+			"source_file_sha256": {
+				"Factions": "a572751e7050889d3222f91e62c336879017ccdefd10f77ef2a6bddfd1668b2c",
+				"Source": "314bc93a2a51a3c5bf61ee5287f02e46923cf9b1ecb3bf5783bf918cb2ecb9e7",
+				"Datasheets": "4889f460b90b142a79f35f1d32191b2e9fd53b60a113c1a82f16596019e81111",
+				"Datasheets_abilities": "a383b3a232eedaf00f883cd7703ebae1b19890a31034f0131a1dddb343c3773f",
+				"Datasheets_keywords": "dc1c9b866e55a60a22b2de182aba7dfce04f4b7e9689df53d1ab761d17708220",
+				"Datasheets_models": "3f7118d460bc78be861d278d49157566fee2024ceb12f018660afdbae024c29e",
+				"Datasheets_options": "6a8cf746f54d4602479acbc963e11b12213b08ba2fe27de48ce9acf4591abb90",
+				"Datasheets_wargear": "61ddb9b97f2f677abef5b9c0e696a51b8b0fad7820c92599ebcebb9d89661560",
+				"Datasheets_unit_composition": "c3369bd24e5a2138864bc6ea47c9db997156a5edfbd7b3e9047e356886f7743f",
+				"Datasheets_models_cost": "c68c5be81b474c64b86738201348c5456a9154ed0d38d9f6ba2f8b3aefb23354",
+				"Datasheets_stratagems": "cc6bf8a3d78c4a38c82e2c433e4470c6e54b6396d8c42c85f8985a541a0ebd91",
+				"Datasheets_enhancements": "7573bb98a6b68cacab1d035620ea4283eaab6e37437496d17f48ca5b8c3dd407",
+				"Datasheets_detachment_abilities": "164b6fc795a66d4df74f01f6b65eebbcc2b8d6aaa019febe588e2aa6e895b6e3",
+				"Datasheets_leader": "137378981dbfe145cd57981a6eb1174f4f604333f58a7e243451a6f0dacc2477",
+				"Stratagems": "b04811036431fa90e29dcc89f9fd95e38312ee979bf1349a0cf92a15ba9f8c08",
+				"Abilities": "0796c14ffb95d49d55fb92618360bbed921f27a67c76bc3f52b0b5ff9ef98ab2",
+				"Enhancements": "6d4e72d7fcbf98c3b194e55088554847a758788f00221165d8d37e7ddbb9dd0f",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "5be27f696dbf9d88baf6771f625991670430f87728fdee1fb7795eb875fb577b",
+				"Detachments": "4773637b94c925f696b7131bb803ae15031705eeafc934148394c43f7dfc1761",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/emperor-s-children/Heldrake",
+			"points_by_models": {
+				"@int:1": 175
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000f042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe50240",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 10,
+				"save_target": 3,
+				"wounds": 14,
+				"leadership_target": 7,
+				"objective_control": 0,
+				"invulnerable_target": 5,
+				"damaged_threshold": 4
+			},
+			"keywords": [
+				"EMPEROR'S CHILDREN",
+				"VEHICLE",
+				"HELDRAKE",
+				"SLAANESH",
+				"DAEMON",
+				"CHAOS",
+				"FLY"
+			],
+			"ranged": [
+				{
+					"id": "hades-autocannon",
+					"profiles": {
+						"standard": {
+							"name": "Hades autocannon",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 6,
+							"skill": 3,
+							"strength": 8,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "heldrake-claws",
+					"profiles": {
+						"standard": {
+							"name": "Heldrake claws",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 3,
+							"strength": 7,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"anti-fly": 2,
+								"devastating-wounds": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Hover",
+				"Thrill Seekers",
+				"Airborne Predator"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d3",
+				"hover",
+				"thrill-seekers",
+				"airborne-predator"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Emperor's Children App v1.2",
+			"@sn:points": 175,
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"baleflamer": {
+						"id": "baleflamer",
+						"profiles": {
+							"standard": {
+								"name": "Baleflamer",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": "D6+3",
+								"skill": 0,
+								"strength": 6,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"ignores-cover": true,
+									"torrent": true
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:damaged_w": "1-4",
+			"@sn:base_size_source_note": "120 x 92mm flying base (120 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"This model's Hades autocannon can be replaced with 1 baleflamer."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D3"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008342",
+					"name": "Hover",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000009994",
+					"name": "Thrill Seekers",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Airborne Predator",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"chaos-rhino": {
+			"name": "Chaos Rhino",
+			"source_book_id": "000000280",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004093",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "2c13759cbbf08eecc6970e0b4d97c23328828d163bf82243869e9049fd663c98",
+			"source_slice_catalog_sha256": "ed76873e6e04ca54244d8e4057b485cccf8e542058fcef488c89f4831715a29d",
+			"source_file_sha256": {
+				"Factions": "a572751e7050889d3222f91e62c336879017ccdefd10f77ef2a6bddfd1668b2c",
+				"Source": "314bc93a2a51a3c5bf61ee5287f02e46923cf9b1ecb3bf5783bf918cb2ecb9e7",
+				"Datasheets": "4889f460b90b142a79f35f1d32191b2e9fd53b60a113c1a82f16596019e81111",
+				"Datasheets_abilities": "a383b3a232eedaf00f883cd7703ebae1b19890a31034f0131a1dddb343c3773f",
+				"Datasheets_keywords": "dc1c9b866e55a60a22b2de182aba7dfce04f4b7e9689df53d1ab761d17708220",
+				"Datasheets_models": "3f7118d460bc78be861d278d49157566fee2024ceb12f018660afdbae024c29e",
+				"Datasheets_options": "6a8cf746f54d4602479acbc963e11b12213b08ba2fe27de48ce9acf4591abb90",
+				"Datasheets_wargear": "61ddb9b97f2f677abef5b9c0e696a51b8b0fad7820c92599ebcebb9d89661560",
+				"Datasheets_unit_composition": "c3369bd24e5a2138864bc6ea47c9db997156a5edfbd7b3e9047e356886f7743f",
+				"Datasheets_models_cost": "c68c5be81b474c64b86738201348c5456a9154ed0d38d9f6ba2f8b3aefb23354",
+				"Datasheets_stratagems": "cc6bf8a3d78c4a38c82e2c433e4470c6e54b6396d8c42c85f8985a541a0ebd91",
+				"Datasheets_enhancements": "7573bb98a6b68cacab1d035620ea4283eaab6e37437496d17f48ca5b8c3dd407",
+				"Datasheets_detachment_abilities": "164b6fc795a66d4df74f01f6b65eebbcc2b8d6aaa019febe588e2aa6e895b6e3",
+				"Datasheets_leader": "137378981dbfe145cd57981a6eb1174f4f604333f58a7e243451a6f0dacc2477",
+				"Stratagems": "b04811036431fa90e29dcc89f9fd95e38312ee979bf1349a0cf92a15ba9f8c08",
+				"Abilities": "0796c14ffb95d49d55fb92618360bbed921f27a67c76bc3f52b0b5ff9ef98ab2",
+				"Enhancements": "6d4e72d7fcbf98c3b194e55088554847a758788f00221165d8d37e7ddbb9dd0f",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "5be27f696dbf9d88baf6771f625991670430f87728fdee1fb7795eb875fb577b",
+				"Detachments": "4773637b94c925f696b7131bb803ae15031705eeafc934148394c43f7dfc1761",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/emperor-s-children/Chaos-Rhino",
+			"points_by_models": {
+				"@int:1": 70
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000f042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe50240",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 9,
+				"save_target": 3,
+				"wounds": 10,
+				"leadership_target": 6,
+				"objective_control": 2,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"EMPEROR'S CHILDREN",
+				"RHINO",
+				"SLAANESH",
+				"TRANSPORT",
+				"FRAME",
+				"DEDICATED TRANSPORT",
+				"SMOKE",
+				"CHAOS",
+				"VEHICLE"
+			],
+			"ranged": [
+				{
+					"id": "combi-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Combi-bolter",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "armoured-tracks",
+					"profiles": {
+						"standard": {
+							"name": "Armoured tracks",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Firing Deck",
+				"Thrill Seekers",
+				"Assault Vehicle"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d3",
+				"firing-deck",
+				"thrill-seekers",
+				"assault-vehicle"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Emperor's Children App v1.2",
+			"@sn:points": 70,
+			"@sn:fourth_plus_points_by_models": {
+				"@int:1": 80
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"combi-weapon": {
+						"id": "combi-weapon",
+						"profiles": {
+							"standard": {
+								"name": "Combi-weapon",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 1,
+								"skill": 4,
+								"strength": 5,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"anti-infantry": 4,
+									"devastating-wounds": true,
+									"rapid-fire": 1
+								}
+							}
+						}
+					},
+					"havoc-launcher": {
+						"id": "havoc-launcher",
+						"profiles": {
+							"standard": {
+								"name": "Havoc launcher",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": "D6",
+								"skill": 3,
+								"strength": 5,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"blast": 1
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:transport": {
+				"capacity": 12,
+				"firing_deck": 2,
+				"embark_keywords": [
+					"EMPEROR'S CHILDREN",
+					"INFANTRY"
+				],
+				"excluded_keywords": [
+					"TERMINATOR",
+					"FLAWLESS BLADES"
+				],
+				"source_text": "This model has a transport capacity of 12 Emperor's Children Infantry models (excluding TERMINATOR and Flawless Blade models)."
+			},
+			"@sn:base_size_source": "Use model",
+			"@sn:base_size_source_note": "Use model (120 mm circular proxy)",
+			"@sn:base_geometry": "circular vehicle proxy",
+			"@sn:geometry_scope": "Game proxy only; this vehicle's exact source footprint is outside the local geometry model.",
+			"@sn:source_option_descriptions": [
+				"This model can be equipped with one of the following: - 1 combi-bolter - 1 combi-weapon",
+				"This model can be equipped with 1 havoc launcher or can replace 1 combi-bolter with 1 havoc launcher."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D3"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008334",
+					"name": "Firing Deck",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "2"
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000009994",
+					"name": "Thrill Seekers",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Assault Vehicle",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"shalaxi-helbane": {
+			"name": "Shalaxi Helbane",
+			"source_book_id": "000000280",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004094",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "2c13759cbbf08eecc6970e0b4d97c23328828d163bf82243869e9049fd663c98",
+			"source_slice_catalog_sha256": "ed76873e6e04ca54244d8e4057b485cccf8e542058fcef488c89f4831715a29d",
+			"source_file_sha256": {
+				"Factions": "a572751e7050889d3222f91e62c336879017ccdefd10f77ef2a6bddfd1668b2c",
+				"Source": "314bc93a2a51a3c5bf61ee5287f02e46923cf9b1ecb3bf5783bf918cb2ecb9e7",
+				"Datasheets": "4889f460b90b142a79f35f1d32191b2e9fd53b60a113c1a82f16596019e81111",
+				"Datasheets_abilities": "a383b3a232eedaf00f883cd7703ebae1b19890a31034f0131a1dddb343c3773f",
+				"Datasheets_keywords": "dc1c9b866e55a60a22b2de182aba7dfce04f4b7e9689df53d1ab761d17708220",
+				"Datasheets_models": "3f7118d460bc78be861d278d49157566fee2024ceb12f018660afdbae024c29e",
+				"Datasheets_options": "6a8cf746f54d4602479acbc963e11b12213b08ba2fe27de48ce9acf4591abb90",
+				"Datasheets_wargear": "61ddb9b97f2f677abef5b9c0e696a51b8b0fad7820c92599ebcebb9d89661560",
+				"Datasheets_unit_composition": "c3369bd24e5a2138864bc6ea47c9db997156a5edfbd7b3e9047e356886f7743f",
+				"Datasheets_models_cost": "c68c5be81b474c64b86738201348c5456a9154ed0d38d9f6ba2f8b3aefb23354",
+				"Datasheets_stratagems": "cc6bf8a3d78c4a38c82e2c433e4470c6e54b6396d8c42c85f8985a541a0ebd91",
+				"Datasheets_enhancements": "7573bb98a6b68cacab1d035620ea4283eaab6e37437496d17f48ca5b8c3dd407",
+				"Datasheets_detachment_abilities": "164b6fc795a66d4df74f01f6b65eebbcc2b8d6aaa019febe588e2aa6e895b6e3",
+				"Datasheets_leader": "137378981dbfe145cd57981a6eb1174f4f604333f58a7e243451a6f0dacc2477",
+				"Stratagems": "b04811036431fa90e29dcc89f9fd95e38312ee979bf1349a0cf92a15ba9f8c08",
+				"Abilities": "0796c14ffb95d49d55fb92618360bbed921f27a67c76bc3f52b0b5ff9ef98ab2",
+				"Enhancements": "6d4e72d7fcbf98c3b194e55088554847a758788f00221165d8d37e7ddbb9dd0f",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "5be27f696dbf9d88baf6771f625991670430f87728fdee1fb7795eb875fb577b",
+				"Detachments": "4773637b94c925f696b7131bb803ae15031705eeafc934148394c43f7dfc1761",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/emperor-s-children/Shalaxi-Helbane",
+			"points_by_models": {
+				"@int:1": 315
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000c842",
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7eff3f",
+			"stats": {
+				"movement_inches": 14,
+				"toughness": 10,
+				"save_target": 3,
+				"wounds": 20,
+				"leadership_target": 6,
+				"objective_control": 5,
+				"invulnerable_target": 4,
+				"damaged_threshold": 7
+			},
+			"keywords": [
+				"LEGIONS OF EXCESS",
+				"SHALAXI HELBANE",
+				"SUMMONED",
+				"DAEMON",
+				"CHAOS",
+				"PSYKER",
+				"EPIC HERO",
+				"CHARACTER",
+				"MONSTER",
+				"SLAANESH"
+			],
+			"ranged": [
+				{
+					"id": "lash-of-slaanesh",
+					"profiles": {
+						"standard": {
+							"name": "Lash of Slaanesh",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 6,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"assault": true
+							}
+						}
+					}
+				},
+				{
+					"id": "pavane-of-slaanesh",
+					"profiles": {
+						"witchfire": {
+							"name": "Pavane of Slaanesh – witchfire",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": "D6",
+							"skill": 2,
+							"strength": 9,
+							"ap": -1,
+							"damage": "D3",
+							"keywords": {
+								"devastating-wounds": true,
+								"psychic": true
+							}
+						},
+						"focused-witchfire": {
+							"name": "Pavane of Slaanesh – focused witchfire",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": "D6",
+							"skill": 2,
+							"strength": 9,
+							"ap": -2,
+							"damage": "D3",
+							"keywords": {
+								"devastating-wounds": true,
+								"hazardous": true,
+								"psychic": true,
+								"sustained-hits": 3
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "snapping-claws",
+					"profiles": {
+						"standard": {
+							"name": "Snapping claws",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 2,
+							"strength": 6,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {
+								"devastating-wounds": true,
+								"extra-attacks": true
+							}
+						}
+					}
+				},
+				{
+					"id": "soulpiercer",
+					"profiles": {
+						"standard": {
+							"name": "Soulpiercer",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 12,
+							"ap": -3,
+							"damage": "D6+2",
+							"keywords": {
+								"precision": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Deep Strike",
+				"Pact of Excess",
+				"No Prey Can Evade",
+				"Monarch of the Hunt"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d6",
+				"deep-strike",
+				"pact-of-excess",
+				"no-prey-can-evade",
+				"monarch-of-the-hunt"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Emperor's Children App v1.2",
+			"@sn:points": 315,
+			"@sn:damaged_w": "1-7",
+			"@sn:max_supported_copies": 1,
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000009995",
+					"name": "Pact of Excess",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "No Prey Can Evade",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Monarch of the Hunt",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"daemonettes": {
+			"name": "Daemonettes",
+			"source_book_id": "000000280",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004095",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "2c13759cbbf08eecc6970e0b4d97c23328828d163bf82243869e9049fd663c98",
+			"source_slice_catalog_sha256": "ed76873e6e04ca54244d8e4057b485cccf8e542058fcef488c89f4831715a29d",
+			"source_file_sha256": {
+				"Factions": "a572751e7050889d3222f91e62c336879017ccdefd10f77ef2a6bddfd1668b2c",
+				"Source": "314bc93a2a51a3c5bf61ee5287f02e46923cf9b1ecb3bf5783bf918cb2ecb9e7",
+				"Datasheets": "4889f460b90b142a79f35f1d32191b2e9fd53b60a113c1a82f16596019e81111",
+				"Datasheets_abilities": "a383b3a232eedaf00f883cd7703ebae1b19890a31034f0131a1dddb343c3773f",
+				"Datasheets_keywords": "dc1c9b866e55a60a22b2de182aba7dfce04f4b7e9689df53d1ab761d17708220",
+				"Datasheets_models": "3f7118d460bc78be861d278d49157566fee2024ceb12f018660afdbae024c29e",
+				"Datasheets_options": "6a8cf746f54d4602479acbc963e11b12213b08ba2fe27de48ce9acf4591abb90",
+				"Datasheets_wargear": "61ddb9b97f2f677abef5b9c0e696a51b8b0fad7820c92599ebcebb9d89661560",
+				"Datasheets_unit_composition": "c3369bd24e5a2138864bc6ea47c9db997156a5edfbd7b3e9047e356886f7743f",
+				"Datasheets_models_cost": "c68c5be81b474c64b86738201348c5456a9154ed0d38d9f6ba2f8b3aefb23354",
+				"Datasheets_stratagems": "cc6bf8a3d78c4a38c82e2c433e4470c6e54b6396d8c42c85f8985a541a0ebd91",
+				"Datasheets_enhancements": "7573bb98a6b68cacab1d035620ea4283eaab6e37437496d17f48ca5b8c3dd407",
+				"Datasheets_detachment_abilities": "164b6fc795a66d4df74f01f6b65eebbcc2b8d6aaa019febe588e2aa6e895b6e3",
+				"Datasheets_leader": "137378981dbfe145cd57981a6eb1174f4f604333f58a7e243451a6f0dacc2477",
+				"Stratagems": "b04811036431fa90e29dcc89f9fd95e38312ee979bf1349a0cf92a15ba9f8c08",
+				"Abilities": "0796c14ffb95d49d55fb92618360bbed921f27a67c76bc3f52b0b5ff9ef98ab2",
+				"Enhancements": "6d4e72d7fcbf98c3b194e55088554847a758788f00221165d8d37e7ddbb9dd0f",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "5be27f696dbf9d88baf6771f625991670430f87728fdee1fb7795eb875fb577b",
+				"Detachments": "4773637b94c925f696b7131bb803ae15031705eeafc934148394c43f7dfc1761",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/emperor-s-children/Daemonettes",
+			"points_by_models": {
+				"@int:10": 100
+			},
+			"construction_model_sizes": [
+				10
+			],
+			"models": 10,
+			"base_size_source_mm": "@bin:030000000000c841",
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7edf3f",
+			"stats": {
+				"movement_inches": 9,
+				"toughness": 3,
+				"save_target": 7,
+				"wounds": 1,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"LEGIONS OF EXCESS",
+				"INFANTRY",
+				"DAEMONETTES",
+				"SLAANESH",
+				"SUMMONED",
+				"DAEMON",
+				"CHAOS",
+				"BATTLELINE"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "slashing-claws",
+					"profiles": {
+						"standard": {
+							"name": "Slashing claws",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 4,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"devastating-wounds": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Fights First",
+				"Pact of Excess",
+				"Horrifying Beauty",
+				"Daemonic Icon",
+				"Instrument of Chaos"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"fights-first",
+				"pact-of-excess",
+				"horrifying-beauty",
+				"daemonic-icon",
+				"instrument-of-chaos"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Emperor's Children App v1.2",
+			"@sn:points": 100,
+			"@sn:model_roles": [
+				"1 Alluress",
+				"9 Daemonettes"
+			],
+			"@sn:source_option_descriptions": [
+				"1 Daemonette that is not equipped with a daemonic icon can be equipped with 1 instrument of Chaos.",
+				"1 Daemonette that is not equipped with an instrument of Chaos can be equipped with 1 daemonic icon."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008340",
+					"name": "Fights First",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000009995",
+					"name": "Pact of Excess",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Horrifying Beauty",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Daemonic Icon",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Instrument of Chaos",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"fiends": {
+			"name": "Fiends",
+			"source_book_id": "000000280",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004096",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "2c13759cbbf08eecc6970e0b4d97c23328828d163bf82243869e9049fd663c98",
+			"source_slice_catalog_sha256": "ed76873e6e04ca54244d8e4057b485cccf8e542058fcef488c89f4831715a29d",
+			"source_file_sha256": {
+				"Factions": "a572751e7050889d3222f91e62c336879017ccdefd10f77ef2a6bddfd1668b2c",
+				"Source": "314bc93a2a51a3c5bf61ee5287f02e46923cf9b1ecb3bf5783bf918cb2ecb9e7",
+				"Datasheets": "4889f460b90b142a79f35f1d32191b2e9fd53b60a113c1a82f16596019e81111",
+				"Datasheets_abilities": "a383b3a232eedaf00f883cd7703ebae1b19890a31034f0131a1dddb343c3773f",
+				"Datasheets_keywords": "dc1c9b866e55a60a22b2de182aba7dfce04f4b7e9689df53d1ab761d17708220",
+				"Datasheets_models": "3f7118d460bc78be861d278d49157566fee2024ceb12f018660afdbae024c29e",
+				"Datasheets_options": "6a8cf746f54d4602479acbc963e11b12213b08ba2fe27de48ce9acf4591abb90",
+				"Datasheets_wargear": "61ddb9b97f2f677abef5b9c0e696a51b8b0fad7820c92599ebcebb9d89661560",
+				"Datasheets_unit_composition": "c3369bd24e5a2138864bc6ea47c9db997156a5edfbd7b3e9047e356886f7743f",
+				"Datasheets_models_cost": "c68c5be81b474c64b86738201348c5456a9154ed0d38d9f6ba2f8b3aefb23354",
+				"Datasheets_stratagems": "cc6bf8a3d78c4a38c82e2c433e4470c6e54b6396d8c42c85f8985a541a0ebd91",
+				"Datasheets_enhancements": "7573bb98a6b68cacab1d035620ea4283eaab6e37437496d17f48ca5b8c3dd407",
+				"Datasheets_detachment_abilities": "164b6fc795a66d4df74f01f6b65eebbcc2b8d6aaa019febe588e2aa6e895b6e3",
+				"Datasheets_leader": "137378981dbfe145cd57981a6eb1174f4f604333f58a7e243451a6f0dacc2477",
+				"Stratagems": "b04811036431fa90e29dcc89f9fd95e38312ee979bf1349a0cf92a15ba9f8c08",
+				"Abilities": "0796c14ffb95d49d55fb92618360bbed921f27a67c76bc3f52b0b5ff9ef98ab2",
+				"Enhancements": "6d4e72d7fcbf98c3b194e55088554847a758788f00221165d8d37e7ddbb9dd0f",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "5be27f696dbf9d88baf6771f625991670430f87728fdee1fb7795eb875fb577b",
+				"Detachments": "4773637b94c925f696b7131bb803ae15031705eeafc934148394c43f7dfc1761",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/emperor-s-children/Fiends",
+			"points_by_models": {
+				"@int:3": 90,
+				"@int:6": 190
+			},
+			"construction_model_sizes": [
+				3,
+				6
+			],
+			"models": 3,
+			"base_size_source_mm": "@bin:0300000000009642",
+			"base_radius_inches": "@bin:03000100e8f3f97c3e9ff73f",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 5,
+				"save_target": 7,
+				"wounds": 4,
+				"leadership_target": 7,
+				"objective_control": 2,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"LEGIONS OF EXCESS",
+				"SUMMONED",
+				"SLAANESH",
+				"FIENDS",
+				"DAEMON",
+				"CHAOS",
+				"BEAST"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "barbed-tail-and-dissecting-claws",
+					"profiles": {
+						"standard": {
+							"name": "Barbed tail and dissecting claws",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 3,
+							"strength": 5,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"devastating-wounds": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Pact of Excess",
+				"Soporific Musk"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"pact-of-excess",
+				"soporific-musk"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Emperor's Children App v1.2",
+			"@sn:points": 90,
+			"@sn:model_roles": [
+				"1 Blissbringer",
+				"2-5 Fiends"
+			],
+			"@sn:base_size_source_note": "75 x 42mm (75 mm circular proxy)",
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000009995",
+					"name": "Pact of Excess",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Soporific Musk",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"keeper-of-secrets": {
+			"name": "Keeper of Secrets",
+			"source_book_id": "000000280",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004097",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "2c13759cbbf08eecc6970e0b4d97c23328828d163bf82243869e9049fd663c98",
+			"source_slice_catalog_sha256": "ed76873e6e04ca54244d8e4057b485cccf8e542058fcef488c89f4831715a29d",
+			"source_file_sha256": {
+				"Factions": "a572751e7050889d3222f91e62c336879017ccdefd10f77ef2a6bddfd1668b2c",
+				"Source": "314bc93a2a51a3c5bf61ee5287f02e46923cf9b1ecb3bf5783bf918cb2ecb9e7",
+				"Datasheets": "4889f460b90b142a79f35f1d32191b2e9fd53b60a113c1a82f16596019e81111",
+				"Datasheets_abilities": "a383b3a232eedaf00f883cd7703ebae1b19890a31034f0131a1dddb343c3773f",
+				"Datasheets_keywords": "dc1c9b866e55a60a22b2de182aba7dfce04f4b7e9689df53d1ab761d17708220",
+				"Datasheets_models": "3f7118d460bc78be861d278d49157566fee2024ceb12f018660afdbae024c29e",
+				"Datasheets_options": "6a8cf746f54d4602479acbc963e11b12213b08ba2fe27de48ce9acf4591abb90",
+				"Datasheets_wargear": "61ddb9b97f2f677abef5b9c0e696a51b8b0fad7820c92599ebcebb9d89661560",
+				"Datasheets_unit_composition": "c3369bd24e5a2138864bc6ea47c9db997156a5edfbd7b3e9047e356886f7743f",
+				"Datasheets_models_cost": "c68c5be81b474c64b86738201348c5456a9154ed0d38d9f6ba2f8b3aefb23354",
+				"Datasheets_stratagems": "cc6bf8a3d78c4a38c82e2c433e4470c6e54b6396d8c42c85f8985a541a0ebd91",
+				"Datasheets_enhancements": "7573bb98a6b68cacab1d035620ea4283eaab6e37437496d17f48ca5b8c3dd407",
+				"Datasheets_detachment_abilities": "164b6fc795a66d4df74f01f6b65eebbcc2b8d6aaa019febe588e2aa6e895b6e3",
+				"Datasheets_leader": "137378981dbfe145cd57981a6eb1174f4f604333f58a7e243451a6f0dacc2477",
+				"Stratagems": "b04811036431fa90e29dcc89f9fd95e38312ee979bf1349a0cf92a15ba9f8c08",
+				"Abilities": "0796c14ffb95d49d55fb92618360bbed921f27a67c76bc3f52b0b5ff9ef98ab2",
+				"Enhancements": "6d4e72d7fcbf98c3b194e55088554847a758788f00221165d8d37e7ddbb9dd0f",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "5be27f696dbf9d88baf6771f625991670430f87728fdee1fb7795eb875fb577b",
+				"Detachments": "4773637b94c925f696b7131bb803ae15031705eeafc934148394c43f7dfc1761",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/emperor-s-children/Keeper-of-Secrets",
+			"points_by_models": {
+				"@int:1": 265
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000c842",
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7eff3f",
+			"stats": {
+				"movement_inches": 14,
+				"toughness": 10,
+				"save_target": 5,
+				"wounds": 18,
+				"leadership_target": 6,
+				"objective_control": 5,
+				"invulnerable_target": 4,
+				"damaged_threshold": 6
+			},
+			"keywords": [
+				"LEGIONS OF EXCESS",
+				"MONSTER",
+				"CHARACTER",
+				"PSYKER",
+				"CHAOS",
+				"SLAANESH",
+				"KEEPER OF SECRETS",
+				"SUMMONED",
+				"DAEMON"
+			],
+			"ranged": [
+				{
+					"id": "phantasmagoria",
+					"profiles": {
+						"witchfire": {
+							"name": "Phantasmagoria – witchfire",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 6,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {
+								"devastating-wounds": true,
+								"psychic": true
+							}
+						},
+						"focused-witchfire": {
+							"name": "Phantasmagoria – focused witchfire",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 9,
+							"skill": 2,
+							"strength": 6,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {
+								"devastating-wounds": true,
+								"hazardous": true,
+								"psychic": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "snapping-claws",
+					"profiles": {
+						"standard": {
+							"name": "Snapping claws",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 2,
+							"strength": 6,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {
+								"devastating-wounds": true,
+								"extra-attacks": true
+							}
+						}
+					}
+				},
+				{
+					"id": "witstealer-sword",
+					"profiles": {
+						"standard": {
+							"name": "Witstealer sword",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 8,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Deep Strike",
+				"Pact of Excess",
+				"Daemon Lord of Slaanesh (Aura)",
+				"Mesmerising Form",
+				"Shining Aegis"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d6",
+				"deep-strike",
+				"pact-of-excess",
+				"daemon-lord-of-slaanesh",
+				"mesmerising-form",
+				"shining-aegis"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Emperor's Children App v1.2",
+			"@sn:points": 265,
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 280
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"living-whip": {
+						"id": "living-whip",
+						"profiles": {
+							"standard": {
+								"name": "Living whip",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": 6,
+								"skill": 2,
+								"strength": 6,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {
+									"assault": true
+								}
+							}
+						}
+					}
+				},
+				"melee": {
+					"ritual-knife": {
+						"id": "ritual-knife",
+						"profiles": {
+							"standard": {
+								"name": "Ritual knife",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 3,
+								"skill": 2,
+								"strength": 6,
+								"ap": -2,
+								"damage": 2,
+								"keywords": {
+									"extra-attacks": true
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:damaged_w": "1-6",
+			"@sn:source_option_descriptions": [
+				"This model can be equipped with one of the following: - living whip - ritual knife - shining aegis"
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000009995",
+					"name": "Pact of Excess",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Daemon Lord of Slaanesh (Aura)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Mesmerising Form",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Shining Aegis",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"seekers": {
+			"name": "Seekers",
+			"source_book_id": "000000280",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004098",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "2c13759cbbf08eecc6970e0b4d97c23328828d163bf82243869e9049fd663c98",
+			"source_slice_catalog_sha256": "ed76873e6e04ca54244d8e4057b485cccf8e542058fcef488c89f4831715a29d",
+			"source_file_sha256": {
+				"Factions": "a572751e7050889d3222f91e62c336879017ccdefd10f77ef2a6bddfd1668b2c",
+				"Source": "314bc93a2a51a3c5bf61ee5287f02e46923cf9b1ecb3bf5783bf918cb2ecb9e7",
+				"Datasheets": "4889f460b90b142a79f35f1d32191b2e9fd53b60a113c1a82f16596019e81111",
+				"Datasheets_abilities": "a383b3a232eedaf00f883cd7703ebae1b19890a31034f0131a1dddb343c3773f",
+				"Datasheets_keywords": "dc1c9b866e55a60a22b2de182aba7dfce04f4b7e9689df53d1ab761d17708220",
+				"Datasheets_models": "3f7118d460bc78be861d278d49157566fee2024ceb12f018660afdbae024c29e",
+				"Datasheets_options": "6a8cf746f54d4602479acbc963e11b12213b08ba2fe27de48ce9acf4591abb90",
+				"Datasheets_wargear": "61ddb9b97f2f677abef5b9c0e696a51b8b0fad7820c92599ebcebb9d89661560",
+				"Datasheets_unit_composition": "c3369bd24e5a2138864bc6ea47c9db997156a5edfbd7b3e9047e356886f7743f",
+				"Datasheets_models_cost": "c68c5be81b474c64b86738201348c5456a9154ed0d38d9f6ba2f8b3aefb23354",
+				"Datasheets_stratagems": "cc6bf8a3d78c4a38c82e2c433e4470c6e54b6396d8c42c85f8985a541a0ebd91",
+				"Datasheets_enhancements": "7573bb98a6b68cacab1d035620ea4283eaab6e37437496d17f48ca5b8c3dd407",
+				"Datasheets_detachment_abilities": "164b6fc795a66d4df74f01f6b65eebbcc2b8d6aaa019febe588e2aa6e895b6e3",
+				"Datasheets_leader": "137378981dbfe145cd57981a6eb1174f4f604333f58a7e243451a6f0dacc2477",
+				"Stratagems": "b04811036431fa90e29dcc89f9fd95e38312ee979bf1349a0cf92a15ba9f8c08",
+				"Abilities": "0796c14ffb95d49d55fb92618360bbed921f27a67c76bc3f52b0b5ff9ef98ab2",
+				"Enhancements": "6d4e72d7fcbf98c3b194e55088554847a758788f00221165d8d37e7ddbb9dd0f",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "5be27f696dbf9d88baf6771f625991670430f87728fdee1fb7795eb875fb577b",
+				"Detachments": "4773637b94c925f696b7131bb803ae15031705eeafc934148394c43f7dfc1761",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/emperor-s-children/Seekers",
+			"points_by_models": {
+				"@int:5": 85,
+				"@int:10": 155
+			},
+			"construction_model_sizes": [
+				5,
+				10
+			],
+			"models": 5,
+			"base_size_source_mm": "@bin:0300000000007042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe5f23f",
+			"stats": {
+				"movement_inches": 14,
+				"toughness": 4,
+				"save_target": 7,
+				"wounds": 2,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"LEGIONS OF EXCESS",
+				"SEEKERS",
+				"MOUNTED",
+				"CHAOS",
+				"DAEMON",
+				"SUMMONED",
+				"SLAANESH"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "lashing-tongue",
+					"profiles": {
+						"standard": {
+							"name": "Lashing tongue",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 2,
+							"skill": 4,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"extra-attacks": true,
+								"lethal-hits": true
+							}
+						}
+					}
+				},
+				{
+					"id": "slashing-claws",
+					"profiles": {
+						"standard": {
+							"name": "Slashing claws",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 4,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"devastating-wounds": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Scouts 9\"",
+				"Pact of Excess",
+				"Unholy Speed",
+				"Daemonic Icon",
+				"Instrument of Chaos"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"scouts-9",
+				"pact-of-excess",
+				"unholy-speed",
+				"daemonic-icon",
+				"instrument-of-chaos"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Emperor's Children App v1.2",
+			"@sn:points": 85,
+			"@sn:model_roles": [
+				"1 Heartseeker",
+				"4-9 Seekers"
+			],
+			"@sn:base_size_source_note": "60 x 35.5mm (60 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"1 Seeker that is not equipped with a daemonic icon can be equipped with 1 instrument of Chaos.",
+				"1 Seeker that is not equipped with an instrument of Chaos can be equipped with 1 daemonic icon."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008344",
+					"name": "Scouts",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "9\""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000009995",
+					"name": "Pact of Excess",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Unholy Speed",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Daemonic Icon",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Instrument of Chaos",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"defiler": {
+			"name": "Defiler",
+			"source_book_id": "000000280",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004208",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "2c13759cbbf08eecc6970e0b4d97c23328828d163bf82243869e9049fd663c98",
+			"source_slice_catalog_sha256": "ed76873e6e04ca54244d8e4057b485cccf8e542058fcef488c89f4831715a29d",
+			"source_file_sha256": {
+				"Factions": "a572751e7050889d3222f91e62c336879017ccdefd10f77ef2a6bddfd1668b2c",
+				"Source": "314bc93a2a51a3c5bf61ee5287f02e46923cf9b1ecb3bf5783bf918cb2ecb9e7",
+				"Datasheets": "4889f460b90b142a79f35f1d32191b2e9fd53b60a113c1a82f16596019e81111",
+				"Datasheets_abilities": "a383b3a232eedaf00f883cd7703ebae1b19890a31034f0131a1dddb343c3773f",
+				"Datasheets_keywords": "dc1c9b866e55a60a22b2de182aba7dfce04f4b7e9689df53d1ab761d17708220",
+				"Datasheets_models": "3f7118d460bc78be861d278d49157566fee2024ceb12f018660afdbae024c29e",
+				"Datasheets_options": "6a8cf746f54d4602479acbc963e11b12213b08ba2fe27de48ce9acf4591abb90",
+				"Datasheets_wargear": "61ddb9b97f2f677abef5b9c0e696a51b8b0fad7820c92599ebcebb9d89661560",
+				"Datasheets_unit_composition": "c3369bd24e5a2138864bc6ea47c9db997156a5edfbd7b3e9047e356886f7743f",
+				"Datasheets_models_cost": "c68c5be81b474c64b86738201348c5456a9154ed0d38d9f6ba2f8b3aefb23354",
+				"Datasheets_stratagems": "cc6bf8a3d78c4a38c82e2c433e4470c6e54b6396d8c42c85f8985a541a0ebd91",
+				"Datasheets_enhancements": "7573bb98a6b68cacab1d035620ea4283eaab6e37437496d17f48ca5b8c3dd407",
+				"Datasheets_detachment_abilities": "164b6fc795a66d4df74f01f6b65eebbcc2b8d6aaa019febe588e2aa6e895b6e3",
+				"Datasheets_leader": "137378981dbfe145cd57981a6eb1174f4f604333f58a7e243451a6f0dacc2477",
+				"Stratagems": "b04811036431fa90e29dcc89f9fd95e38312ee979bf1349a0cf92a15ba9f8c08",
+				"Abilities": "0796c14ffb95d49d55fb92618360bbed921f27a67c76bc3f52b0b5ff9ef98ab2",
+				"Enhancements": "6d4e72d7fcbf98c3b194e55088554847a758788f00221165d8d37e7ddbb9dd0f",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "5be27f696dbf9d88baf6771f625991670430f87728fdee1fb7795eb875fb577b",
+				"Detachments": "4773637b94c925f696b7131bb803ae15031705eeafc934148394c43f7dfc1761",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/emperor-s-children/Defiler",
+			"points_by_models": {
+				"@int:1": 300
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002043",
+			"base_radius_inches": "@bin:030001004d2693c964320940",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 11,
+				"save_target": 3,
+				"wounds": 18,
+				"leadership_target": 6,
+				"objective_control": 5,
+				"invulnerable_target": 5,
+				"damaged_threshold": 6
+			},
+			"keywords": [
+				"EMPEROR'S CHILDREN",
+				"DEFILER",
+				"DAEMON",
+				"SLAANESH",
+				"CHAOS",
+				"WALKER",
+				"VEHICLE"
+			],
+			"ranged": [
+				{
+					"id": "hades-battle-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Hades battle cannon",
+							"range_inches": "@bin:0300000000004042",
+							"attacks": "D6+3",
+							"skill": 3,
+							"strength": 10,
+							"ap": -1,
+							"damage": 3,
+							"keywords": {
+								"blast": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "excruciator-cannon",
+					"count": 2,
+					"profiles": {
+						"standard": {
+							"name": "Excruciator cannon",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 6,
+							"skill": 3,
+							"strength": 6,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "heavy-missile-launcher",
+					"profiles": {
+						"krak": {
+							"name": "Heavy missile launcher – krak",
+							"range_inches": "@bin:0300000000004042",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 10,
+							"ap": -2,
+							"damage": "D6+1",
+							"keywords": {}
+						},
+						"frag": {
+							"name": "Heavy missile launcher – frag",
+							"range_inches": "@bin:0300000000004042",
+							"attacks": "2D6",
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"blast": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "heavy-baleflamer",
+					"profiles": {
+						"standard": {
+							"name": "Heavy baleflamer",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": "D6+3",
+							"skill": 0,
+							"strength": 7,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"ignores-cover": true,
+								"torrent": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "shearing-claws",
+					"profiles": {
+						"strike": {
+							"name": "Shearing claws – strike",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 3,
+							"strength": 16,
+							"ap": -3,
+							"damage": "D6+1",
+							"keywords": {
+								"precision": true
+							}
+						},
+						"sweep": {
+							"name": "Shearing claws – sweep",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 10,
+							"skill": 3,
+							"strength": 6,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Thrill Seekers",
+				"Scuttling Walker",
+				"Revel in Desecration"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d6",
+				"thrill-seekers",
+				"scuttling-walker",
+				"revel-in-desecration"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Emperor's Children App v1.2",
+			"@sn:points": 300,
+			"@sn:second_plus_points_by_models": {
+				"@int:1": 350
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"ectoplasma-destructor": {
+						"id": "ectoplasma-destructor",
+						"profiles": {
+							"standard": {
+								"name": "Ectoplasma destructor",
+								"range_inches": "@bin:0300000000001042",
+								"attacks": "D6",
+								"skill": 3,
+								"strength": 12,
+								"ap": -3,
+								"damage": 3,
+								"keywords": {
+									"blast": 1
+								}
+							}
+						}
+					},
+					"magma-cutters": {
+						"id": "magma-cutters",
+						"profiles": {
+							"standard": {
+								"name": "Magma cutters",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": 2,
+								"skill": 3,
+								"strength": 9,
+								"ap": -4,
+								"damage": "D6",
+								"keywords": {
+									"melta": 2
+								}
+							}
+						}
+					},
+					"hades-lascannon": {
+						"id": "hades-lascannon",
+						"profiles": {
+							"standard": {
+								"name": "Hades lascannon",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": 2,
+								"skill": 3,
+								"strength": 12,
+								"ap": -3,
+								"damage": "D6+1",
+								"keywords": {}
+							}
+						}
+					},
+					"heavy-reaper-autocannon": {
+						"id": "heavy-reaper-autocannon",
+						"profiles": {
+							"standard": {
+								"name": "Heavy reaper autocannon",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": 4,
+								"skill": 3,
+								"strength": 9,
+								"ap": -1,
+								"damage": 3,
+								"keywords": {
+									"devastating-wounds": true,
+									"sustained-hits": 1
+								}
+							}
+						}
+					}
+				},
+				"melee": {
+					"electroscourge": {
+						"id": "electroscourge",
+						"profiles": {
+							"standard": {
+								"name": "Electroscourge",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 5,
+								"skill": 3,
+								"strength": 12,
+								"ap": -2,
+								"damage": 2,
+								"keywords": {
+									"extra-attacks": true,
+									"sustained-hits": 2
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:damaged_w": "1-6",
+			"@sn:wargear_costs": {
+				"hades-lascannon": 15,
+				"heavy-reaper-autocannon": 15
+			},
+			"@sn:source_option_descriptions": [
+				"This model's Hades battle cannon can be replaced with 1 ectoplasma destructor.",
+				"This model's excruciator cannons can be replaced with 2 magma cutters.",
+				"This model's heavy baleflamer can be replaced with one of the following: - 1 Hades lascannon - 1 heavy reaper autocannon - 1 electroscourge (a model cannot be equipped with more than one electroscourge)",
+				"This model's heavy missile launcher can be replaced with one of the following: - 1 Hades lascannon - 1 heavy reaper autocannon - 1 electroscourge (a model cannot be equipped with more than one electroscourge)"
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000009994",
+					"name": "Thrill Seekers",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Scuttling Walker",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Revel in Desecration",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		}
+	}
+}

@@ -1,3 +1,40 @@
+### M1-C remaining faction profile tables moved to JSON — 2 December 2026
+
+The eleven remaining faction profile modules now load their datasheet tables from JSON, completing the M1-C profile-table migration:
+
+| Module | Before | After |
+|---|---|---|
+| `current_reference_votann_profiles.gd` | 757 | 101 |
+| `current_reference_genestealer_cults_profiles.gd` | 753 | 121 |
+| `current_reference_emperors_children_profiles.gd` | 740 | 120 |
+| `current_reference_adeptus_custodes_profiles.gd` | 722 | 126 |
+| `current_reference_necron_profiles.gd` | 714 | 102 |
+| `current_reference_grey_knights_profiles.gd` | 664 | 122 |
+| `current_reference_drukhari_profiles.gd` | 613 | 106 |
+| `current_reference_imperial_knights_profiles.gd` | 515 | 118 |
+| `current_reference_orks_profiles.gd` | 466 | 115 |
+| `current_reference_orks_remaining_profiles.gd` | 392 | 48 |
+| `current_reference_chaos_knights_profiles.gd` | 370 | 84 |
+
+Totals: **6,706 → 1,163 LOC**, with 15 new tables under `data/edition_11/` (including the Imperial Knights companion table). Each module keeps `profile()`, `catalog()`, `inventory()`, `digest()` and `additional_weapon()` exactly as before; loaders validate `reference_id`, `source_export_updated_at` and `source_snapshot_id` and return `ReferenceData.normalize(table)`.
+
+Two failure modes were caught by the suites rather than assumed:
+
+- The first Imperial Knights pass deleted `_titanic_feet()`, which a test calls directly, and its `profile("sir-hekhtur")` companion is synthesized rather than listed in `SOURCE_SHEETS`. The suite failed ("Sir Hekhtur runtime companion profile loads with exact datasheet ID 000002770"), so the helper was restored and a companion table (`imperial_knights_companion_profiles.json`) plus a companion fallback were added. Dead-code removal now keeps any private helper referenced outside the module.
+- `tests/test_reference_data_schema.py` gained a shared contract for every `*_profiles.json`: provenance metadata, a non-empty `profiles` dictionary, and `name` plus a 9-digit `source_datasheet_id` per entry.
+
+```powershell
+python -m unittest discover -s tests -p "test_*.py"
+python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile targeted --only test_genestealer_cults --only test_leagues_of_votann --only test_adeptus_custodes --only test_grey_knights --only test_drukhari --only test_emperors_children --only test_chaos_knights --only test_imperial_knights --only test_orks_core_rules --only test_saved_armies --only test_prepared_match --timeout 300
+```
+
+- `python -m unittest discover -s tests -p "test_*.py"`: **131 tests OK**.
+- `tools/verify.py` (`20261202T051937104237Z`): **13 processes; PASS** — import, python and all eleven suites passed.
+- Direct runs also passed for `test_orks_batch1`…`test_orks_batch5_6`, `test_necron_warrior_gauss_reaper`, `test_necron_royal_warden`, `test_necron_overlords_lychguard`, `test_necron_imotekh`, `test_necron_silent_king` and `test_necron_saved_equipment`; `test_necron_warriors_current` remains the recorded pre-existing failure.
+- `godot --headless --check-only` on all eleven modules: clean parse.
+
+The pipeline and a short migration recipe are documented in [docs/data/reference-data-tables.md](data/reference-data-tables.md).
+
 ### M1-C Space Marines base profile table moved to JSON — 2 December 2026
 
 `scripts/edition_11/current_reference_marine_profiles.gd` dropped from **4,956 to 2,477 LOC**: the hand-written `_build_profiles()` builder (2,504 lines of dictionary literals) now loads `data/edition_11/space_marines_reference_profiles.json` with 159 datasheet profiles and the same provenance checks as the Necron tables (`reference_id`, `source_export_updated_at`, `source_snapshot_id`). The function name, `_all_profiles()` merging and every external caller are unchanged.

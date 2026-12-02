@@ -81,6 +81,29 @@ class ReferenceDataSchemaTests(unittest.TestCase):
                 self.assertIsInstance(data, dict)
                 self.assertTrue(data, path.name + " is empty")
 
+    def test_profile_tables_share_one_contract(self):
+        tables = sorted(DATA.glob("*_profiles.json"))
+        self.assertTrue(tables, "no faction profile tables found")
+        for path in tables:
+            with self.subTest(table=path.name):
+                data = json.loads(path.read_text(encoding="utf-8"))
+                self.assertIsInstance(data, dict)
+                self.assertTrue(str(data.get("source_export_updated_at", "")).strip(), path.name)
+                self.assertTrue(str(data.get("source_snapshot_id", "")).strip(), path.name)
+                if "reference_id" in data:
+                    self.assertTrue(str(data["reference_id"]).strip(), path.name)
+                profiles = data.get("profiles")
+                self.assertIsInstance(profiles, dict, path.name)
+                self.assertTrue(profiles, path.name)
+                for identity, entry in profiles.items():
+                    self.assertIsInstance(entry, dict, "%s.%s" % (path.name, identity))
+                    self.assertTrue(str(entry.get("name", "")).strip(), "%s.%s" % (path.name, identity))
+                    self.assertRegex(
+                        str(entry.get("source_datasheet_id", "")),
+                        DATASHEET_ID,
+                        "%s.%s" % (path.name, identity),
+                    )
+
     def test_necron_table_records_its_provenance(self):
         self.assertTrue(NECRON_TABLE.is_file(), "necron reference table is missing")
         data = json.loads(NECRON_TABLE.read_text(encoding="utf-8"))
