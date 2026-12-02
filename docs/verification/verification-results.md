@@ -1,3 +1,18 @@
+### M1-C construction-catalog specs moved to JSON — 2 December 2026
+
+`scripts/edition_11/army_capabilities.gd` dropped from 1,491 to 1,050 LOC: the 458-entry `SPECS` construction catalog (keyed by datasheet identity, with faction, folder, model count, template, validation status and `current_reference`) now loads from `data/edition_11/army_capabilities_specs.json` with a `reference_id` provenance check against the module's own `ID`. Callers (`Capabilities.SPECS`, `Army.SPECS`, `Catalog.SPECS` in tests) are unchanged.
+
+```powershell
+python -m unittest tests.test_reference_data_schema -v
+python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile targeted --only test_implemented_catalog --only test_army_legality --only test_leader_catalog --only test_aethon_shaan --only test_ancients --only test_saved_armies --only test_prepared_match --timeout 300
+```
+
+- `tools/verify.py` (`20261202T063306825030Z`): **9 processes; PASS** — import, python and all seven suites passed.
+- `python -m unittest tests.test_reference_data_schema`: **8 tests OK** (new contract for the 458 specs: provenance, faction/folder strings, integer model count, `current_reference` present).
+- Direct runs also passed for `test_army_builder` and `test_marine_detachment_roster_admission`.
+- `test_marine_category_copy_limits` reports 1,365 failures ("necron-warriors has a source-backed current profile for copy-limit evaluation" …). It **fails identically at `18cdd9e`** (checked in a temporary worktree before any M1-C data move), so it is pre-existing and joins the recorded necron catalog failure.
+- `godot --headless --check-only` on `army_capabilities.gd`: clean parse.
+
 ### M1-C Space Marines full catalog moved to JSON — 2 December 2026
 
 `current_reference_marine_profiles.gd` dropped from 2,477 to **1,787 LOC**: the complete runtime catalog (185 profiles — base datasheets, Legends, chapter vehicles and the transport profiles) now loads from `data/edition_11/space_marines_full_profiles.json` with provenance checks. The base builder, the seven merge builders and the intermediate `space_marines_reference_profiles.json` table are gone, so there is one table instead of two.

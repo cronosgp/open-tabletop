@@ -137,6 +137,23 @@ class ReferenceDataSchemaTests(unittest.TestCase):
                 self.assertRegex(str(entry.get("id", "")), DATASHEET_ID)
                 self.assertTrue(str(entry.get("name", "")).strip())
 
+    def test_army_capability_specs_keep_their_contract(self):
+        path = DATA / "army_capabilities_specs.json"
+        self.assertTrue(path.is_file(), "construction catalog specs are missing")
+        data = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(str(data.get("reference_id", "")), "mixed-core-profiles-v109-brutalis-saved-equipment")
+        self.assertEqual(str(data.get("source_scope", "")), "army-capabilities-construction-catalog")
+        specs = data.get("specs")
+        self.assertIsInstance(specs, dict)
+        self.assertEqual(len(specs), 458, "the local construction catalog has 458 specs")
+        for identity, spec in specs.items():
+            with self.subTest(identity=identity):
+                self.assertIsInstance(spec, dict)
+                self.assertTrue(str(spec.get("faction", "")).strip(), identity)
+                self.assertTrue(str(spec.get("folder", "")).strip(), identity)
+                self.assertIsInstance(spec.get("models", 0), int, identity)
+                self.assertIn("current_reference", spec, identity)
+
     def test_values_stay_json_scalars(self):
         for path in sorted(DATA.glob("*.json")):
             data = json.loads(path.read_text(encoding="utf-8"))
