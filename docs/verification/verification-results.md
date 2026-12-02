@@ -1,3 +1,20 @@
+### M1-B unit-action switchboard extraction — 1 December 2026
+
+`scripts/edition_11/unit_actions.gd` dropped from 7,631 to 1,357 LOC (M1 exit criterion `<1,500`) by moving the final `match selected.action:` switchboard and the 150 loadout/ingress/attachment helpers it calls into `scripts/edition_11/unit_action_dispatch.gd`. The moved helpers form a closed set: they never call back into `unit_actions.gd`, so the preload graph stays acyclic. `apply` keeps its early checks and delegates the switchboard; 38 helpers that other scripts and tests call stay available as one-line re-exports in `unit_actions.gd`. No rules logic changed.
+
+```powershell
+python -m unittest tests.test_architecture -v
+python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile targeted --only test_local_match_vertical_slice --only test_marine_drop_pod --only test_deathwatch_saved_loadouts --only test_necron_crypteks --only test_stormlance_enhancements --only test_space_marine_leader_links --only test_necron_warriors_current --only test_sergeant_squad_saved_loadouts --only test_marine_transport_rules --only test_prepared_match --timeout 300
+python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile targeted --only test_deathwatch_saved_loadouts --only test_necron_warriors_current --timeout 300
+```
+
+- `unittest tests.test_architecture`: **11 tests OK**.
+- `tools/verify.py` (`20261202T011953918269Z`): **12 processes; FAIL** — `import`, `python`, `test_local_match_vertical_slice`, `test_marine_drop_pod`, `test_necron_crypteks`, `test_stormlance_enhancements`, `test_space_marine_leader_links`, `test_sergeant_squad_saved_loadouts`, `test_marine_transport_rules` and `test_prepared_match` PASSED. `test_deathwatch_saved_loadouts` failed at `tests/test_deathwatch_saved_loadouts.gd:220` with a `get_child` index-out-of-bounds error, and `test_necron_warriors_current` failed at `tests/test_necron_warriors_current.gd:68` with "Trazyn's D3 Sustained Hits weapon is supported; his three datasheet abilities remain explicit blockers".
+- Bisect at committed baseline `5c6f702` (same two suites, report `20261202T012350129744Z`): **both failed identically** with the same messages and backtraces, so neither failure is caused by this extraction. They join the previously recorded pre-existing failures (`test_tactical_training`, `test_attack_feedback`, `test_contact_flow_ui`, `test_match_hud_shell`).
+- `godot --headless --check-only` on `unit_action_dispatch.gd`, `unit_actions.gd`, `prepared_training.gd`, `combat_scenario.gd`, `phase_resolution.gd`, `match_actor.gd`, `saved_roster_equipment_status.gd`, `main.gd` and `army_builder_panel.gd`: all parsed without errors. An earlier attempt caught a real break (`Combat.UnitActions._intercessor_weapons()` missing) that the re-export pass fixed.
+
+This slice does not change rules behavior, army legality or platform coverage. `main.gd` (7,194 LOC), `detachment_stratagems.gd` and `army_builder_panel.gd` remain above their M1-B targets, and M1-C is not started.
+
 ### Necrons 51/51 datasheet completion and coverage refresh — 19 November 2026
 
 Thirteen additional Necrons App v1.2 datasheets (`000000522` Imotekh the Stormlord, `000002092` Illuminor Szeras, `000004178` Geomancer, `000004186` Nekrosor Ammentar, `000000532` Trazyn the Infinite, `000000533` Catacomb Command Barge, `000000546` Canoptek Wraiths, `000000548` Tomb Blades, `000000543` Ghost Ark, `000000544` Night Scythe, `000000556` Tesseract Vault, `000002360` The Silent King, and `000002361` Convergence of Dominion partially admitted for 2 and 3 models while `convergence-of-dominion/1-models` stays excluded) cleared their source-bounded local checks and entered the consolidated construction catalog (`51/51` Necrons datasheets admitted). The Army Builder coverage ledger was regenerated to `236` admitted profiles (`185` Space Marines, `51` Necrons), `126/126` reviewed saved-equipment schemas, `110` fixed-equipment profiles, `0` stale reviews, and `0` unclassified rows.
