@@ -19,10 +19,16 @@ DATASHEET_ID = re.compile(r"^\d{9}$")
 TYPED_INT_KEY = re.compile(r"^@int:-?\d+$")
 
 NECRON_TABLE = DATA / "necron_remaining_profile_data.json"
+NECRON_SHEETS = DATA / "necron_source_sheets.json"
 NECRON_PROVENANCE = {
     "source_book_id": "000000029",
     "source_book_version": "1.2",
     "source_scope": "Necrons-App-v1.2",
+    "source_export_updated_at": "2026-10-30T22:19:16+03:00",
+    "source_snapshot_id": "20261031T053336Z",
+}
+NECRON_SHEETS_PROVENANCE = {
+    "reference_id": "necrons-e11-fixed-reference-2026-10-31-v2",
     "source_export_updated_at": "2026-10-30T22:19:16+03:00",
     "source_snapshot_id": "20261031T053336Z",
 }
@@ -94,6 +100,19 @@ class ReferenceDataSchemaTests(unittest.TestCase):
                     self.assertIsInstance(entry[field], expected, "%s.%s" % (source, field))
                 self.assertRegex(entry["source_datasheet_id"], DATASHEET_ID)
                 self.assertTrue(entry["name"].strip())
+
+    def test_necron_source_sheets_keep_their_contract(self):
+        data = json.loads(NECRON_SHEETS.read_text(encoding="utf-8"))
+        for key, expected in NECRON_SHEETS_PROVENANCE.items():
+            self.assertEqual(str(data.get(key, "")), expected, key)
+        sheets = data.get("sheets")
+        self.assertIsInstance(sheets, dict)
+        self.assertEqual(len(sheets), 51, "the Necrons v1.2 sheet inventory has 51 entries")
+        for slug, entry in sheets.items():
+            with self.subTest(slug=slug):
+                self.assertIsInstance(entry, dict)
+                self.assertRegex(str(entry.get("id", "")), DATASHEET_ID)
+                self.assertTrue(str(entry.get("name", "")).strip())
 
     def test_values_stay_json_scalars(self):
         for path in sorted(DATA.glob("*.json")):

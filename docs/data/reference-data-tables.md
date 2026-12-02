@@ -1,8 +1,10 @@
 # Reference data tables
 
-Status: **started (M1-C)**. Two tables are JSON-backed today; the remaining hand-written
-dicts inside `scripts/edition_11/current_reference_*_profiles.gd` are still GDScript and
-are migrated one table at a time.
+Status: **started (M1-C)**. Three tables under `data/edition_11/` are JSON-backed today
+(`necron_remaining_profile_data.json`, `necron_source_sheets.json`, and the older
+`space_marines_transport_profiles.json`); the large profile dictionaries still written as
+GDScript code inside `scripts/edition_11/current_reference_*_profiles.gd` are migrated one
+table at a time.
 
 ## Why
 

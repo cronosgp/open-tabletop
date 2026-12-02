@@ -1,4 +1,5 @@
 extends RefCounted
+const ReferenceData = preload("res://scripts/edition_11/reference_data.gd")
 ## Small, source-bounded Necron runtime catalog. Raw exports remain under .tools/.
 const RemainingProfiles = preload("res://scripts/edition_11/current_reference_necron_remaining_profiles.gd")
 const ID := "necrons-e11-fixed-reference-2026-10-31-v2"
@@ -30,59 +31,31 @@ const SOURCE_FILE_SHA256 := {
 
 ## Local source identity inventory. Presence here records cataloging only; a sheet is
 ## usable only when profile() returns a complete record and its admission checks pass.
-const SOURCE_SHEETS := {
-	"imotekh-the-stormlord": {"id": "000000522", "name": "Imotekh The Stormlord"},
-	"overlord": {"id": "000000523", "name": "Overlord"},
-	"orikan-the-diviner": {"id": "000000530", "name": "Orikan The Diviner"},
-	"trazyn-the-infinite": {"id": "000000532", "name": "Trazyn The Infinite"},
-	"catacomb-command-barge": {"id": "000000533", "name": "Catacomb Command Barge"},
-	"necron-warriors": {"id": "000000534", "name": "Necron Warriors"},
-	"immortals": {"id": "000000535", "name": "Immortals"},
-	"lychguard": {"id": "000000536", "name": "Lychguard"},
-	"deathmarks": {"id": "000000537", "name": "Deathmarks"},
-	"flayed-ones": {"id": "000000538", "name": "Flayed Ones"},
-	"triarch-praetorians": {"id": "000000539", "name": "Triarch Praetorians"},
-	"triarch-stalker": {"id": "000000540", "name": "Triarch Stalker"},
-	"ctan-shard-of-the-nightbringer": {"id": "000000541", "name": "C’tan Shard of the Nightbringer"},
-	"ctan-shard-of-the-deceiver": {"id": "000000542", "name": "C’tan Shard of the Deceiver"},
-	"ghost-ark": {"id": "000000543", "name": "Ghost Ark"},
-	"night-scythe": {"id": "000000544", "name": "Night Scythe"},
-	"doom-scythe": {"id": "000000545", "name": "Doom Scythe"},
-	"canoptek-wraiths": {"id": "000000546", "name": "Canoptek Wraiths"},
-	"tomb-blades": {"id": "000000548", "name": "Tomb Blades"},
-	"canoptek-spyders": {"id": "000000551", "name": "Canoptek Spyders"},
-	"monolith": {"id": "000000552", "name": "Monolith"},
-	"annihilation-barge": {"id": "000000553", "name": "Annihilation Barge"},
-	"doomsday-ark": {"id": "000000554", "name": "Doomsday Ark"},
-	"transcendent-ctan": {"id": "000000555", "name": "Transcendent C’tan"},
-	"tesseract-vault": {"id": "000000556", "name": "Tesseract Vault"},
-	"obelisk": {"id": "000000557", "name": "Obelisk"},
-	"illuminor-szeras": {"id": "000002092", "name": "Illuminor Szeras"},
-	"plasmancer": {"id": "000002108", "name": "Plasmancer"},
-	"skorpekh-lord": {"id": "000002109", "name": "Skorpekh Lord"},
-	"skorpekh-destroyers": {"id": "000002110", "name": "Skorpekh Destroyers"},
-	"cryptothralls": {"id": "000002111", "name": "Cryptothralls"},
-	"canoptek-reanimator": {"id": "000002112", "name": "Canoptek Reanimator"},
-	"canoptek-scarab-swarms": {"id": "000002114", "name": "Canoptek Scarab Swarms"},
-	"canoptek-doomstalker": {"id": "000002115", "name": "Canoptek Doomstalker"},
-	"lokhust-heavy-destroyers": {"id": "000002116", "name": "Lokhust Heavy Destroyers"},
-	"royal-warden": {"id": "000002350", "name": "Royal Warden"},
-	"lokhust-lord": {"id": "000002351", "name": "Lokhust Lord"},
-	"technomancer": {"id": "000002352", "name": "Technomancer"},
-	"psychomancer": {"id": "000002353", "name": "Psychomancer"},
-	"chronomancer": {"id": "000002354", "name": "Chronomancer"},
-	"hexmark-destroyer": {"id": "000002355", "name": "Hexmark Destroyer"},
-	"ctan-shard-of-the-void-dragon": {"id": "000002357", "name": "C’tan Shard of the Void Dragon"},
-	"ophydian-destroyers": {"id": "000002358", "name": "Ophydian Destroyers"},
-	"lokhust-destroyers": {"id": "000002359", "name": "Lokhust Destroyers"},
-	"the-silent-king": {"id": "000002360", "name": "The Silent King"},
-	"convergence-of-dominion": {"id": "000002361", "name": "Convergence Of Dominion"},
-	"overlord-with-translocation-shroud": {"id": "000003693", "name": "Overlord with translocation shroud"},
-	"canoptek-macrocytes": {"id": "000004176", "name": "Canoptek Macrocytes"},
-	"canoptek-tomb-crawlers": {"id": "000004177", "name": "Canoptek Tomb Crawlers"},
-	"geomancer": {"id": "000004178", "name": "Geomancer"},
-	"nekrosor-ammentar": {"id": "000004186", "name": "Nekrosor Ammentar"}
-}
+## Source sheet inventory lives in JSON (M1-C static-data separation).
+## Re-export with tools/export_reference_data.gd after a new local snapshot,
+## then run tests/test_reference_data_schema.py.
+const SOURCE_SHEETS_PATH := "res://data/edition_11/necron_source_sheets.json"
+static var SOURCE_SHEETS: Dictionary = _load_source_sheets()
+
+
+static func _load_source_sheets() -> Dictionary:
+	var file := FileAccess.open(SOURCE_SHEETS_PATH, FileAccess.READ)
+	if file == null:
+		return {}
+	var document: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	if not document is Dictionary:
+		return {}
+	if str(document.get("reference_id", "")) != ID:
+		return {}
+	if str(document.get("source_export_updated_at", "")) != EXPORT_UPDATED_AT:
+		return {}
+	if str(document.get("source_snapshot_id", "")) != SNAPSHOT_ID:
+		return {}
+	var table: Variant = document.get("sheets", {})
+	if not table is Dictionary:
+		return {}
+	return ReferenceData.normalize(table)
 
 static func inventory() -> Dictionary:
 	return SOURCE_SHEETS.duplicate(true)

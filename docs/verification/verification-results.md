@@ -18,10 +18,11 @@ python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.
 
 - `python -m unittest discover -s tests -p "test_*.py"`: **129 tests OK**.
 - `tools/verify.py` (`20261202T043916673788Z`): **9 processes; PASS** — import, python and all seven suites passed.
+- The second table, `necron_source_sheets.json` (51 sheets), replaced the `SOURCE_SHEETS` literal in `current_reference_necron_profiles.gd` (741 → 713 LOC). It carries the same provenance checks and a schema test; `tools/verify.py` (`20261202T044627137574Z`) then reported **9 processes; PASS** for `import`, `python`, `test_necron_warrior_gauss_reaper`, `test_necron_royal_warden`, `test_necron_overlords_lychguard`, `test_necron_saved_equipment`, `test_saved_armies`, `test_prepared_match` and `test_local_match_vertical_slice`. `python -m unittest tests.test_reference_data_schema`: **6 tests OK**.
 - `godot --headless --check-only` on the loader and `reference_data.gd`: clean parse.
-- Direct runs also passed for `test_necron_imotekh`, `test_necron_illuminor_szeras`, `test_necron_trazyn_the_infinite`, `test_necron_catacomb_command_barge`, `test_necron_canoptek_wraiths` and `test_necron_crypteks`.
+- Direct runs also passed for `test_necron_imotekh`, `test_necron_illuminor_szeras`, `test_necron_trazyn_the_infinite`, `test_necron_catacomb_command_barge`, `test_necron_canoptek_wraiths`, `test_necron_crypteks` and `test_necron_scarab_swarms`.
 
-Scope limits: only the Necrons remaining-profile table moved in this slice. The Marine main profile set and the Necrons core set are still GDScript literals, and `test_necron_warriors_current` remains a recorded pre-existing failure (Trazyn's datasheet abilities stay explicit blockers).
+Scope limits: the remaining large profile set is built by code (`current_reference_marine_profiles.gd` `_build_profiles()`), not declared as one dictionary, so it needs a function-to-data conversion rather than a literal move. `test_necron_warriors_current` remains a recorded pre-existing failure (Trazyn's datasheet abilities stay explicit blockers).
 
 ### M1-B faction-family detachment extraction — 2 December 2026
 
