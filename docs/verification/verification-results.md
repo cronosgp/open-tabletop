@@ -1,3 +1,21 @@
+### M1-C Space Marines full catalog moved to JSON — 2 December 2026
+
+`current_reference_marine_profiles.gd` dropped from 2,477 to **1,787 LOC**: the complete runtime catalog (185 profiles — base datasheets, Legends, chapter vehicles and the transport profiles) now loads from `data/edition_11/space_marines_full_profiles.json` with provenance checks. The base builder, the seven merge builders and the intermediate `space_marines_reference_profiles.json` table are gone, so there is one table instead of two.
+
+Two operational issues surfaced and are recorded so they are not repeated:
+
+- The first dead-code pass used a block finder that could swallow the next function when two functions were adjacent without a blank line; it deleted the public `wolf_guard_headtaker_model_loadout()`, and `test_marine_saved_loadouts` could not load (Godot then hung instead of exiting). The rework uses line-index boundaries, removes only `_`-prefixed helpers with no reference in `scripts/` or `tests/`, and aborts if any public function disappears.
+- `test_local_match_vertical_slice` then reported "All five local save slots are occupied". That was stale generated user data left by the killed direct runs, not a code regression: the suite passed after removing `%APPDATA%/Godot/app_userdata/<project>/matches`. `tools/verify.py` runs each suite with its own profile directory, so verified runs are unaffected.
+
+```powershell
+python -m unittest tests.test_reference_data_schema -v
+python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile targeted --only test_captain_phobos_profile_parity --only test_gravis_captain_profile_parity --only test_marine_saved_loadouts --only test_marine_detachment_roster_admission --only test_marine_transport_rules --only test_saved_armies --only test_prepared_match --only test_local_match_vertical_slice --timeout 300
+```
+
+- `tools/verify.py` (`20261202T061740176623Z`): **10 processes; PASS** — import, python and all eight suites passed.
+- `python -m unittest tests.test_reference_data_schema`: **7 tests OK** (the generic profile-table contract now covers the full catalog).
+- `godot --headless --check-only` on the Marine module: clean parse.
+
 ### M1-C remaining faction profile tables moved to JSON — 2 December 2026
 
 The eleven remaining faction profile modules now load their datasheet tables from JSON, completing the M1-C profile-table migration:
