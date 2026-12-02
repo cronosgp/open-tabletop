@@ -1,3 +1,21 @@
+### M1-B army-builder workshop extraction — 2 December 2026
+
+The army-builder workshop rendering moved from `scripts/army_builder_panel.gd` into `scripts/ui/army_builder_workshop.gd` (15 functions, 1,000 LOC): profile and draft summaries, saved warlord/leader controls, sergeant loadout summary and controls, predator equipment rows and the appearance labels/assessment helpers. `army_builder_panel.gd` fell from 4,427 to 3,478 LOC and keeps one-line wrappers, so signal wiring and call sites are unchanged.
+
+Four functions stayed in the panel: `_organize_workshop`, `_preview_entry`, `_render_visual_slots` and `_appearance_model_match_assessment`. They define `func()` signal lambdas, and in Godot a lambda retains its defining `GDScript`; the first attempt that moved them left `Resource still in use: res://scripts/ui/army_builder_workshop.gd` at exit in suites whose test scenes are never freed, which `verify.py` treats as a failure. Keeping lambda-bearing construction in the panel avoids that retention without changing behavior. No rules logic changed.
+
+```powershell
+python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile targeted --only test_army_builder --only test_saved_armies --only test_model_equipment_visuals --only test_sergeant_squad_saved_loadouts --only test_workshop_ui --timeout 300
+python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile targeted --only test_workshop_ui --only test_saved_armies --timeout 300
+```
+
+- First attempt (all 19 functions moved, `20261202T034103905412Z`): **7 processes; FAIL** — `test_army_builder`, `test_saved_armies` and `test_sergeant_squad_saved_loadouts` reported `ERROR: 1 resources still in use at exit` (the module script retained) even though their own checks passed.
+- After keeping the four lambda-bearing functions in the panel (`20261202T040708321912Z`): **7 processes; FAIL** — `import`, `python`, `test_army_builder`, `test_saved_armies`, `test_model_equipment_visuals` and `test_sergeant_squad_saved_loadouts` PASSED with no resource-retention error. Only `test_workshop_ui` failed ("Changing target clears linked-unit shortcut", `tests/test_workshop_ui.gd:56`).
+- Bisect at baseline `a4c05a2` (report `20261202T034820139109Z`): `test_workshop_ui` **failed identically** at the same line, so it is pre-existing and joins the recorded failures.
+- `godot --headless --check-only` on `scripts/ui/army_builder_workshop.gd` and `scripts/army_builder_panel.gd`: clean parse.
+
+`detachment_stratagems.gd` and M1-C remain open.
+
 ### M1-B match-flow extraction completes the `main.gd` target — 2 December 2026
 
 The saved-army preparation, session-entry and attack/dice assistance flow moved from `scripts/main.gd` into `scripts/ui/main_match_flow.gd`: local-model preparation and visual readiness, saved-army review/submission helpers, `_host`/`_join`/`_rematch_local`, menu resume, history reset, tactical-screen close and focus restore, dice audit and pending-dice rendering, primary-mission help, objective focus and attack-assignment lines. `main.gd` fell from 4,271 to **3,466 LOC**, meeting the M1-B `<3,500` exit criterion.
