@@ -1,3 +1,18 @@
+### M1-B screen-flow extraction — 2 December 2026
+
+The screen and match-entry flow moved from `scripts/main.gd` into `scripts/ui/main_screen_flow.gd`: 92 functions covering match starts (quick, saved, prepared, guided first session, objectives, model showcase), screen opening and help/history/diagnostics entry points, save/restore helpers, the `_selected_*` decision lookups, board and local-visual sync, hover/annotation updates, model preparation and the `_unhandled_input` router. Each stays callable from `main.gd` through a one-line wrapper. `main.gd` fell from 5,530 to 4,271 LOC.
+
+Two API surfaces the extractor cannot rehost automatically were handled explicitly: the module preloads `Combat` and `MatchResult` because they appear in default parameter values, and `_update_camera` / `_update_board_annotation_hover` stayed in `main.gd` because they read the controller's `BoardLabelZoom` enum, matching the policy used for the refresh presenter. No rules logic changed.
+
+```powershell
+python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile targeted --only test_guided_turn_ui --only test_local_handoff_ui --only test_mission_overview_ui --only test_match_save --only test_saved_mission_pair_resume --only test_saved_armies --only test_local_match_vertical_slice --only test_prepared_match --timeout 300
+```
+
+- `tools/verify.py` (`20261202T031410104497Z`): **10 processes; PASS** — import, python and all eight Godot suites passed (`test_guided_turn_ui`, `test_local_handoff_ui`, `test_mission_overview_ui`, `test_match_save`, `test_saved_mission_pair_resume`, `test_saved_armies`, `test_local_match_vertical_slice`, `test_prepared_match`).
+- `godot --headless --check-only` on `scripts/ui/main_screen_flow.gd` and `scripts/main.gd`: clean parse.
+
+`main.gd` was still above the 3,500 target at 4,271 LOC after this slice; the remaining handler groups, the `detachment_stratagems.gd`/`army_builder_panel.gd` splits and M1-C stayed open at that point.
+
 ### M1-B command-action handler extraction — 1 December 2026
 
 The `_apply_*`, `_toggle_*`, `_set_*` and `_handle_*` handlers moved from `scripts/main.gd` into `scripts/ui/main_command_actions.gd` (43 functions). Each handler keeps its `main.gd` wrapper one line long and does its actual work in the module through `host`. The architecture test that guards "main is a transport/presentation adapter" now checks the wrapper delegation in `main.gd` plus the `MatchCommandService` call in the module, so the same layering rule is enforced at the new location. `main.gd` fell from 5,869 to 5,530 LOC. No rules logic changed.
