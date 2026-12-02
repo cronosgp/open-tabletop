@@ -1,3 +1,20 @@
+### M1-B board refresh presenter extraction — 1 December 2026
+
+The forty zero-argument `_refresh_*` entry points moved from `scripts/main.gd` into `scripts/ui/board_refresh_presenter.gd` using the same host-passing pattern as the earlier presenter slices: each module function takes the main scene as `host` and reads/writes its controls and state. `main.gd` keeps one-line wrappers, so signal connections and call sites are unchanged. The three refreshes that read `main.gd`'s `BoardLabelZoom` enum and the refreshes that take parameters stay in the controller. `main.gd` fell from 7,195 to 6,486 LOC. No rules logic changed.
+
+```powershell
+python -m unittest tests.test_architecture -v
+python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile targeted --only test_guided_turn_ui --only test_gameplay_layout --only test_choice_ownership_ui --only test_decision_ui --only test_local_handoff_ui --only test_mission_overview_ui --only test_prepared_match --only test_local_match_vertical_slice --timeout 300
+python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile targeted --only test_gameplay_layout --only test_choice_ownership_ui --timeout 300
+```
+
+- `unittest tests.test_architecture`: **11 tests OK**.
+- `tools/verify.py` (`20261202T012728869084Z`): **10 processes; FAIL** — `import`, `python`, `test_guided_turn_ui` ("Guided turn UI checks: 0 failures"), `test_decision_ui`, `test_local_handoff_ui`, `test_mission_overview_ui`, `test_prepared_match` and `test_local_match_vertical_slice` PASSED. `test_gameplay_layout` failed at `tests/test_gameplay_layout.gd:19` ("Title screen focuses the first valid primary action" / "Guided match is the focused fallback when no compatible save exists") and `test_choice_ownership_ui` failed at `tests/test_choice_ownership_ui.gd:22` ("The Warlord choice comes before Finish, with the required reason beside that button").
+- Bisect at committed baseline `d0e705b` (same two suites, report `20261202T013147833570Z`): **both failed identically**, so both are pre-existing focus-ordering failures and not caused by this extraction. They join the recorded pre-existing failures (`test_tactical_training`, `test_attack_feedback`, `test_contact_flow_ui`, `test_match_hud_shell`, `test_deathwatch_saved_loadouts` builder-controls crash, `test_necron_warriors_current` Trazyn blockers).
+- `godot --headless --check-only` on `scripts/ui/board_refresh_presenter.gd` and `scripts/main.gd`: clean parse.
+
+`main.gd` remains above its M1-B target and the `detachment_stratagems.gd`/`army_builder_panel.gd` splits plus M1-C are still open.
+
 ### M1-B unit-action switchboard extraction — 1 December 2026
 
 `scripts/edition_11/unit_actions.gd` dropped from 7,631 to 1,357 LOC (M1 exit criterion `<1,500`) by moving the final `match selected.action:` switchboard and the 150 loadout/ingress/attachment helpers it calls into `scripts/edition_11/unit_action_dispatch.gd`. The moved helpers form a closed set: they never call back into `unit_actions.gd`, so the preload graph stays acyclic. `apply` keeps its early checks and delegates the switchboard; 38 helpers that other scripts and tests call stay available as one-line re-exports in `unit_actions.gd`. No rules logic changed.

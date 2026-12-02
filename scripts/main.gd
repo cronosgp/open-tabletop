@@ -13,6 +13,7 @@ const GuidedSessionPresenter = preload("res://scripts/ui/guided_session_presente
 const LayoutController = preload("res://scripts/ui/layout_controller.gd")
 const NetworkStateReceiver = preload("res://scripts/ui/network_state_receiver.gd")
 const SettingsController = preload("res://scripts/ui/settings_controller.gd")
+const BoardRefreshPresenter = preload("res://scripts/ui/board_refresh_presenter.gd")
 const MainUIBuilder = preload("res://scripts/ui/main_ui_builder.gd")
 const MatchPresenter = preload("res://scripts/ui/match_presenter.gd")
 
@@ -710,11 +711,7 @@ func _on_model_download_toggled(enabled: bool) -> void:
 	_save_model_download_preference(enabled)
 
 func _refresh_model_download_status() -> void:
-	if local_model_status == null or auto_models == null: return
-	if auto_models.button_pressed:
-		local_model_status.text = "Models: ForceOrg miniatures download for local matches; tactical training prepares selected units and matched Intercessor Sergeant loadouts before play. Saved links are reused."
-	else:
-		local_model_status.text = "Models: Automatic downloads are off for other local matches. Tactical training still prepares selected visuals before play."
+	BoardRefreshPresenter.refresh_model_download_status(self)
 
 func _ensure_tactical_input_actions() -> void:
 	for action: String in REBINDABLE_ACTIONS:
@@ -1213,30 +1210,7 @@ func _build_tactical_overlay() -> void:
 	handoff_layer.add_child(handoff_component)
 
 func _refresh_local_handoff() -> void:
-	if local_player_handoff == null: return
-	if mode != "local" or not combat_enabled or state.get("phase", "") == "army_selection" or int(state.get("test_winner", 0)) != 0:
-		local_handoff_last_owner = 0
-		local_player_handoff.visible = false
-		return
-	if main_menu == null or main_menu.visible:
-		local_player_handoff.visible = false
-		return
-	var actor := _match_actor()
-	if actor not in [1, 2]:
-		local_player_handoff.visible = false
-		return
-	if local_handoff_last_owner == 0:
-		# Treat Player 1 as the seat that opened a local match. If a resumed
-		# state already belongs to Player 2, cover it with the handoff prompt.
-		local_handoff_last_owner = 1
-	if actor == local_handoff_last_owner:
-		local_player_handoff.visible = false
-		return
-	if local_player_handoff.visible and local_player_handoff.receiving_player == actor: return
-	var phase: String = str(state.get("phase", "")).replace("_", " ").capitalize()
-	var round_number := int(state.get("round", 0))
-	var context := "Round %d · %s" % [round_number, phase] if round_number > 0 else phase
-	local_player_handoff.show_for_player(actor, context)
+	BoardRefreshPresenter.refresh_local_handoff(self)
 
 func _on_local_handoff_confirmed(player: int) -> void:
 	if mode != "local" or player != _match_actor():
@@ -1615,10 +1589,7 @@ func _open_mission_overview() -> void:
 	_show_tactical_screen(mission_overview_scroll, "MISSION  /  OBJECTIVES + CONTROL")
 
 func _refresh_mission_overview() -> void:
-	if mission_overview_view == null: return
-	var previous_scroll := mission_overview_scroll.scroll_vertical
-	mission_overview_view.present(_mission_overview_view_model())
-	mission_overview_scroll.scroll_vertical = previous_scroll
+	BoardRefreshPresenter.refresh_mission_overview(self)
 
 func _mission_overview_view_model() -> Dictionary:
 	return MissionPresenter.view_model(state, Combat, combat_enabled)
@@ -1826,19 +1797,7 @@ func _load_ui_preferences() -> void:
 	SettingsController.load_ui_preferences(self)
 
 func _refresh_control_hints() -> void:
-	var bindings := _read_control_bindings_from_input_map()
-	var inspect_key := _control_key_label(int(bindings.get(INPUT_INSPECT_DATASHEET, KEY_I)))
-	var focus_key := _control_key_label(int(bindings.get(INPUT_FOCUS_SELECTED_UNIT, KEY_F)))
-	var pan_up := _control_key_label(int(bindings.get(INPUT_CAMERA_PAN_UP, KEY_W)))
-	var pan_down := _control_key_label(int(bindings.get(INPUT_CAMERA_PAN_DOWN, KEY_S)))
-	var pan_left := _control_key_label(int(bindings.get(INPUT_CAMERA_PAN_LEFT, KEY_A)))
-	var pan_right := _control_key_label(int(bindings.get(INPUT_CAMERA_PAN_RIGHT, KEY_D)))
-	if datasheet_button != null:
-		datasheet_button.tooltip_text = "Inspect the selected match profile. Keyboard shortcut: %s." % inspect_key
-	if combat_hud != null and combat_hud.has_method("set_focus_binding_label"):
-		combat_hud.set_focus_binding_label(focus_key)
-	if controls_help != null:
-		controls_help.text = "Left: select miniature • Right: move / target\nWheel: zoom • Middle drag: orbit\nPan: Up %s • Down %s • Left %s • Right %s\nFocus %s • Datasheet %s" % [pan_up, pan_down, pan_left, pan_right, focus_key, inspect_key]
+	BoardRefreshPresenter.refresh_control_hints(self)
 
 func _build_action_groups(column: VBoxContainer) -> void:
 	unit_decline_button = _button(column, "Continue without this ability · 0 CP", _request_decline_unit_choice)
@@ -1899,7 +1858,7 @@ func _build_action_groups(column: VBoxContainer) -> void:
 	column.move_child(action_groups.army_selection.container, 0)
 
 func _refresh_action_groups() -> void:
-	ActionFlowPresenter.refresh_action_groups(self)
+	BoardRefreshPresenter.refresh_action_groups(self)
 
 func _promote_primary_actions() -> void:
 	if decision_footer == null or _ui_refresh_depth > 1: return
@@ -1975,31 +1934,7 @@ func _unit_choice_error(model: int) -> String:
 	return Combat.attack_window_error(state, _local_player(), model, state.revision, false)
 
 func _refresh_unit_choices() -> void:
-	action_unit_picker.visible = combat_enabled and ((state.phase == "movement" and begin_move_button.visible and action_groups.movement.container.visible) or (state.phase == "shooting" and (plan_begin.visible or shooting_complete.visible) and action_groups.attack.container.visible) or (state.phase == "charge" and state.pending_charge.is_empty() and action_groups.contact.container.visible) or (state.phase == "fight" and state.pending_contact.is_empty() and attack_draft.is_empty() and (action_groups.contact.container.visible or action_groups.attack.container.visible)))
-	if not action_unit_picker.visible: return
-	action_unit_picker.clear()
-	action_unit_picker.add_item("Choose a unit…", -1)
-	var player := _local_player()
-	action_unit_picker.disabled = _match_actor() != player or state.test_winner != 0 or (mode == "host" and guest_id == 0)
-	var selected_squad: int = state.units[selected].squad if state.units.has(selected) else -1
-	var seen: Array[int] = []
-	var ready := 0
-	for model: int in state.units:
-		var unit: Dictionary = state.units[model]
-		if unit.owner != player or unit.wounds <= 0 or not unit.get("on_battlefield", true) or int(unit.squad) in seen: continue
-		seen.append(int(unit.squad))
-		var error := _unit_choice_error(model)
-		var name: String = "%s · #%d" % [state.squads[unit.squad].name, int(unit.squad)]
-		action_unit_picker.add_item(name + (" · unavailable" if not error.is_empty() else ""), model)
-		var index := action_unit_picker.item_count - 1
-		action_unit_picker.set_item_disabled(index, not error.is_empty())
-		action_unit_picker.set_item_tooltip(index, error if not error.is_empty() else "Select this unit. No move or attack is committed.")
-		if error.is_empty(): ready += 1
-		if int(unit.squad) == selected_squad: action_unit_picker.select(index)
-	if action_unit_picker.selected <= 0:
-		action_unit_picker.set_item_text(0, "Choose a unit (%d)" % ready)
-	action_unit_picker.tooltip_text = "Select a unit here or click a miniature. Unavailable entries explain their validator restriction."
-	if action_unit_picker.disabled: action_unit_picker.visible = false
+	BoardRefreshPresenter.refresh_unit_choices(self)
 
 func _choose_action_unit(index: int) -> void:
 	if action_unit_picker.disabled or not action_unit_picker.visible or index <= 0: return
@@ -2032,170 +1967,16 @@ func _selected_unit_action_elevation(model: int) -> float:
 	return float(state.units[model].get("elevation", 0.0))
 
 func _refresh_unit_action_surface_options() -> void:
-	if unit_action_surface_choice == null: return
-	var previous_model := unit_action_surface_model
-	var previous_elevation := -1.0
-	if unit_action_surface_choice.selected >= 0:
-		var previous_value: Variant = unit_action_surface_choice.get_item_metadata(unit_action_surface_choice.selected)
-		if previous_value is int or previous_value is float: previous_elevation = float(previous_value)
-	unit_action_surface_choice.clear()
-	unit_action_surface_choice.visible = false
-	unit_action_surface_model = -1
-	if not combat_enabled or unit_action_picker.selected < 0: return
-	var choice: Variant = unit_action_picker.get_selected_metadata()
-	if not choice is Dictionary or str(choice.get("action", "")) not in ["heresy-retribution-place", "crusader-surge-place"]: return
-	var model := int(choice.get("model", -1))
-	if not state.get("units", {}).has(model): return
-	var preferred := float(state.units[model].get("elevation", 0.0))
-	if previous_model == model and previous_elevation >= 0.0: preferred = previous_elevation
-	var options: Array[Dictionary] = Combat.Terrain.movement_surface_options(state, state.units[model])
-	var selected_index := 0
-	for option: Dictionary in options:
-		unit_action_surface_choice.add_item("Destination surface: %s · %s in" % [str(option.get("name", "Surface")), _stat_text(option.get("elevation", 0.0))])
-		var index := unit_action_surface_choice.item_count - 1
-		unit_action_surface_choice.set_item_metadata(index, float(option.get("elevation", 0.0)))
-		unit_action_surface_choice.set_item_tooltip(index, "Preview this model's Surge destination on %s. Vertical distance counts unless its movement rules ignore it." % str(option.get("name", "surface")))
-		if absf(float(option.get("elevation", 0.0)) - preferred) <= 0.001: selected_index = index
-	unit_action_surface_choice.select(selected_index)
-	unit_action_surface_choice.visible = options.size() > 1 and int(state.units[model].get("owner", -1)) == _local_player()
-	unit_action_surface_choice.disabled = _match_actor() != _local_player() or (mode == "host" and guest_id == 0)
-	unit_action_surface_model = model
+	BoardRefreshPresenter.refresh_unit_action_surface_options(self)
 
 func _refresh_contact_elevation_options() -> void:
-	if contact_elevation_choice == null: return
-	var preferred := float(state.units[selected].get("elevation", 0.0)) if state.units.has(selected) else 0.0
-	if contact_elevation_model == selected and contact_elevation_choice.selected >= 0:
-		var selected_value: Variant = contact_elevation_choice.get_item_metadata(contact_elevation_choice.selected)
-		if selected_value is int or selected_value is float: preferred = float(selected_value)
-	contact_elevation_choice.clear()
-	var move: Dictionary = state.get("pending_contact", {})
-	if not combat_enabled or move.is_empty() or not state.units.has(selected) or not move.get("origins", {}).has(selected):
-		contact_elevation_choice.visible = false
-		contact_elevation_model = -1
-		return
-	var options: Array[Dictionary] = Combat.Terrain.movement_surface_options(state, state.units[selected])
-	var selected_index := 0
-	for option: Dictionary in options:
-		contact_elevation_choice.add_item("%s · %s in" % [str(option.name), _stat_text(option.elevation)])
-		var index := contact_elevation_choice.item_count - 1
-		contact_elevation_choice.set_item_metadata(index, float(option.elevation))
-		contact_elevation_choice.set_item_tooltip(index, "End this model's contact move at %s. Vertical travel counts unless this move ignores vertical distance." % str(option.name))
-		if absf(float(option.elevation) - preferred) <= 0.001: selected_index = index
-	contact_elevation_choice.select(selected_index)
-	contact_elevation_choice.visible = options.size() > 1 and state.units[selected].owner == _local_player()
-	contact_elevation_choice.disabled = _match_actor() != _local_player() or (mode == "host" and guest_id == 0)
-	contact_elevation_model = selected
+	BoardRefreshPresenter.refresh_contact_elevation_options(self)
 
 func _refresh_movement_elevation_options() -> void:
-	if movement_elevation_choice == null: return
-	var preferred := 0.0
-	if movement_elevation_model == selected and movement_elevation_choice.selected >= 0:
-		var selected_value: Variant = movement_elevation_choice.get_item_metadata(movement_elevation_choice.selected)
-		if selected_value is int or selected_value is float: preferred = float(selected_value)
-	elif state.units.has(selected):
-		preferred = float(state.units[selected].get("elevation", 0.0))
-	movement_elevation_choice.clear()
-	if not combat_enabled or not state.units.has(selected):
-		movement_elevation_choice.visible = false
-		movement_elevation_model = selected
-		return
-	var options: Array[Dictionary] = Combat.Terrain.movement_surface_options(state, state.units[selected])
-	var selected_index := 0
-	for option: Dictionary in options:
-		movement_elevation_choice.add_item("Floor · %s · %s in" % [str(option.name), _stat_text(option.elevation)])
-		var index := movement_elevation_choice.item_count - 1
-		movement_elevation_choice.set_item_metadata(index, float(option.elevation))
-		movement_elevation_choice.set_item_tooltip(index, "End this model's movement at %s. Vertical distance counts toward its movement." % str(option.name))
-		if absf(float(option.elevation) - preferred) <= 0.001: selected_index = index
-	movement_elevation_choice.select(selected_index)
-	movement_elevation_choice.visible = state.phase == "movement" and options.size() > 1 and state.units[selected].owner == _local_player()
-	movement_elevation_choice.disabled = _match_actor() != _local_player() or (mode == "host" and guest_id == 0)
-	movement_elevation_model = selected
+	BoardRefreshPresenter.refresh_movement_elevation_options(self)
 
 func _refresh_movement_choices() -> void:
-	movement_reference.visible = combat_enabled and state.phase == "movement"
-	attack_reference.visible = combat_enabled and state.phase in ["shooting", "fight"]
-	var pending_move: Dictionary = state.get("pending_move", {})
-	if not combat_enabled or (state.phase != "movement" and pending_move.is_empty()):
-		movement_elevation_choice.visible = false
-		take_to_skies_choice.visible = false
-		take_to_skies_choice.set_pressed_no_signal(false)
-		sudden_onslaught_choice.visible = false
-		sudden_onslaught_choice.set_pressed_no_signal(false)
-		return
-	_refresh_movement_elevation_options()
-	var errors: Array[String] = []
-	var references: Array[String] = []
-	var reference_lines: Array[String] = ["MOVEMENT OPTIONS"]
-	# Every movement type shares the same command window, revision and pending
-	# decision gate. Evaluate that authoritative gate once, then only perform
-	# the move-type-specific checks for each reference row.
-	var command_error := _ui_command_error(_local_player())
-	if mode == "host" and guest_id == 0: command_error = "Waiting for player 2 to connect."
-	for move_type: String in MOVE_TYPES:
-		var error := Combat.movement_choice_error_after_command(state, _local_player(), selected, move_type, command_error)
-		errors.append(error)
-		var reference := KeywordGlossary.describe_move_type(move_type)
-		references.append(reference)
-		reference_lines.append(reference + ("\nUnavailable now: " + error if not error.is_empty() else "\nAvailable for the selected unit."))
-	var choosing: bool = state.pending_move.is_empty()
-	var own_model: bool = state.units.has(selected) and state.units[selected].owner == _local_player() and state.units[selected].wounds > 0 and state.units[selected].get("on_battlefield", true)
-	var selected_move: String = MOVE_TYPES[movement_choice.selected] if movement_choice.selected >= 0 and movement_choice.selected < MOVE_TYPES.size() else ""
-	var selected_squad := int(state.units[selected].get("squad", -1)) if own_model else -1
-	var take_skies_draft := _movement_take_to_skies_draft(selected_squad) if own_model else {}
-	var pending_take_skies := not take_skies_draft.is_empty()
-	var take_skies_available := false
-	var selected_move_index := MOVE_TYPES.find(selected_move)
-	if own_model and state.phase == "movement" and choosing and command_error.is_empty() and selected_move_index >= 0 and selected_move_index < errors.size():
-		take_skies_available = errors[selected_move_index].is_empty() and Combat.Terrain.squad_can_fly(state, selected_squad) and selected_move in ["normal", "advance", "ordered_retreat", "desperate_escape", "transdimensional_advance"]
-	take_to_skies_choice.visible = take_skies_available or pending_take_skies
-	take_to_skies_choice.disabled = not take_skies_available or _match_actor() != _local_player() or (mode == "host" and guest_id == 0)
-	if pending_take_skies:
-		take_to_skies_choice.set_pressed_no_signal(true)
-	elif not take_skies_available:
-		take_to_skies_choice.set_pressed_no_signal(false)
-	var declaration_text := ""
-	if pending_take_skies:
-		var unlimited_transdimensional: bool = take_skies_draft.get("transdimensional_displacement", false)
-		declaration_text = "TAKE TO THE SKIES DECLARED • " + ("unlimited Advance cap remains" if unlimited_transdimensional else ("HOVER: no movement reduction" if float(take_skies_draft.get("take_to_skies_penalty", 0.0)) == 0.0 else "maximum move reduced by 2 inches")) + " • FLY models pass through all models and terrain"
-		reference_lines.append(declaration_text)
-	movement_reference.text = "\n\n".join(reference_lines)
-	var sudden_available := false
-	if own_model and state.phase == "movement" and choosing and selected_move == "advance":
-		sudden_available = Combat.DetachmentStratagems.error(state, _local_player(), state.units[selected].squad, Combat.DetachmentStratagems.SUDDEN_ONSLAUGHT).is_empty()
-	sudden_onslaught_choice.visible = sudden_available
-	sudden_onslaught_choice.disabled = mode == "host" and guest_id == 0
-	if not sudden_available: sudden_onslaught_choice.set_pressed_no_signal(false)
-	var stage := 1 if own_model else 0
-	var message := "Choose a model in the army list or click a miniature."
-	if state.phase == "movement" and choosing and not state.units.has(selected):
-		selection_card.get_parent().visible = false
-		begin_move_button.visible = false
-		action_groups.movement.reason.visible = false
-	if own_model: message = "Choose a move, then Begin move. Unavailable choices list the reason below."
-	if own_model and choosing and not errors.has(""):
-		stage = 0
-		message = "No move available for this selection. Choose another unit or continue."
-		if state.squads[state.units[selected].squad].moved:
-			stage = 4
-			choosing = false
-			message = "Move complete. Choose another unit or continue to Shooting."
-			begin_move_button.visible = false
-			action_groups.movement.reason.visible = false
-	if not state.pending_move.is_empty():
-		stage = 2
-		message = "Select each model; right-click its destination."
-		if not state.pending_move.get("spent", {}).is_empty() and not finish_move_button.disabled:
-			stage = 3
-			message = "Review the preview. Confirm move, or keep adjusting models."
-	if _match_actor() != _local_player():
-		message = "Waiting for player %d to resolve movement." % _match_actor()
-		movement_choices.visible = false
-		begin_move_button.visible = false
-		sudden_onslaught_choice.visible = false
-		take_to_skies_choice.visible = false
-		action_groups.phase.reason.visible = false
-	movement_choices.configure(movement_choice.selected, errors, references, stage, choosing and own_model, message)
+	BoardRefreshPresenter.refresh_movement_choices(self)
 
 func _movement_take_to_skies_draft(squad: int) -> Dictionary:
 	if squad < 0: return {}
@@ -2216,7 +1997,7 @@ func _request_charge_target(model: int) -> void:
 	else: _apply_charge(_local_player(), model, state.revision)
 
 func _refresh_contact_flow() -> void:
-	CombatFlowPresenter.refresh_contact_flow(self)
+	BoardRefreshPresenter.refresh_contact_flow(self)
 
 func _charge_take_to_skies_draft(squad: int) -> Dictionary:
 	if squad < 0: return {}
@@ -2247,26 +2028,7 @@ func _open_blockers_help() -> void:
 	if scroll != null: scroll.set_deferred("scroll_vertical", 0)
 
 func _refresh_blockers_help() -> void:
-	var sections: Array[String] = []
-	var references: Array[String] = []
-	for key: String in action_groups:
-		var group: Dictionary = action_groups[key]
-		if not group.container.visible or group.reason.text.is_empty(): continue
-		var blocked := false
-		for control: Control in group.controls:
-			if control is BaseButton and control.visible and control.disabled: blocked = true
-		if not blocked: continue
-		var heading: String = group.container.get_child(0).text
-		var entry := heading + "\n" + str(group.reason.text)
-		var rule := KeywordGlossary.describe_action_group_reference(key, str(state.get("phase", "")))
-		if not rule.is_empty() and rule not in references: references.append(rule)
-		sections.append(entry)
-	blockers_button.visible = combat_enabled and not sections.is_empty() and int(state.get("test_winner", 0)) == 0
-	blockers_reference.visible = combat_enabled and not sections.is_empty()
-	blockers_rules_toggle.visible = combat_enabled and not references.is_empty()
-	blockers_rules.visible = blockers_rules_toggle.visible and blockers_rules_toggle.button_pressed
-	blockers_rules.text = "\n\n".join(references)
-	blockers_reference.text = "CURRENT UNAVAILABLE ACTIONS\n\n" + "\n\n".join(sections) if not sections.is_empty() else "No current action blockers to explain. Select an action in the Command panel to inspect its available choices."
+	BoardRefreshPresenter.refresh_blockers_help(self)
 
 func _layout_ui() -> void:
 	LayoutController.layout_ui(self)
@@ -2833,38 +2595,7 @@ func _apply_official_primary_matchup_defaults() -> void:
 			if checkbox != null: checkbox.set_pressed_no_signal(false)
 
 func _refresh_force_disposition_help() -> void:
-	if official_force_disposition_help == null: return
-	if _mission_force_disposition_reveal_pending():
-		official_force_disposition_help.text = "Player %d is locking a Force Disposition. The first choice stays hidden until both players have locked theirs." % Combat.Mission.actor(state)
-		return
-	if _sealed_force_disposition_reveal_available():
-		official_force_disposition_help.text = "In local play, each player locks a Force Disposition after the match starts. The matchup and primary cards appear only after both choices are locked. Direct primary overrides use the visible setup controls instead."
-		return
-	if checked_rosters_choice == null or not checked_rosters_choice.button_pressed:
-		official_force_disposition_help.text = "Force Dispositions are available for checked Gladius, Black Templars Fist and Vow-sworn profiles against Awakened Dynasty. Fist offers Take and Hold only; Vow-sworn offers Purge the Foe and requires direct primary selections. Without a checked roster, use the direct primary selections below."
-		return
-	var p1_disposition := str(Combat.Mission.FORCE_DISPOSITIONS.get(_selected_official_force_disposition(1), "Unknown"))
-	var p2_disposition := str(Combat.Mission.FORCE_DISPOSITIONS.get(_selected_official_force_disposition(2), "Unknown"))
-	var p1_default := Combat.Mission.default_primary_mission(_selected_official_force_disposition(1), _selected_official_force_disposition(2))
-	var p2_default := Combat.Mission.default_primary_mission(_selected_official_force_disposition(2), _selected_official_force_disposition(1))
-	var p1_default_name := str(Combat.Mission.PRIMARY_MISSIONS.get(p1_default, {}).get("name", "Unsupported pairing"))
-	var p2_default_name := str(Combat.Mission.PRIMARY_MISSIONS.get(p2_default, {}).get("name", "Unsupported pairing"))
-	var p1_mode := "matchup default" if bool(official_primary_matchup_defaults.get(1, true)) else "direct override"
-	var p2_mode := "matchup default" if bool(official_primary_matchup_defaults.get(2, true)) else "direct override"
-	var p1_detachment: Dictionary = Combat.RosterValidation.detachment_for("Space Marines", _selected_marine_detachment())
-	var p2_detachment: Dictionary = Combat.RosterValidation.detachment_for("Necrons")
-	var p1_detachment_name := str(p1_detachment.get("name", "unsupported detachment"))
-	var p2_detachment_name := str(p2_detachment.get("name", "unsupported detachment"))
-	var p1_available_names: Array[String] = []
-	var p2_available_names: Array[String] = []
-	for disposition_id: Variant in p1_detachment.get("force_dispositions", []):
-		p1_available_names.append(str(Combat.Mission.FORCE_DISPOSITIONS.get(str(disposition_id), disposition_id)))
-	for disposition_id: Variant in p2_detachment.get("force_dispositions", []):
-		p2_available_names.append(str(Combat.Mission.FORCE_DISPOSITIONS.get(str(disposition_id), disposition_id)))
-	if p1_default.is_empty() or p2_default.is_empty():
-		official_force_disposition_help.text = "Available from selected detachments — P1 %s: %s; P2 %s: %s. Purge the Foe has no supported matchup-default mapping here; choose a primary mission directly for each player. The checked roster profile records Force Disposition availability but does not certify army legality." % [p1_detachment_name, ", ".join(PackedStringArray(p1_available_names)), p2_detachment_name, ", ".join(PackedStringArray(p2_available_names))]
-		return
-	official_force_disposition_help.text = "Available from selected detachments — P1 %s: %s; P2 %s: %s. Choices: P1 %s; P2 %s. Matchup defaults: P1 %s; P2 %s. Current primary modes: P1 %s; P2 %s. Turn each default checkbox off to override or back on to restore the matchup card." % [p1_detachment_name, ", ".join(PackedStringArray(p1_available_names)), p2_detachment_name, ", ".join(PackedStringArray(p2_available_names)), p1_disposition, p2_disposition, p1_default_name, p2_default_name, p1_mode, p2_mode]
+	BoardRefreshPresenter.refresh_force_disposition_help(self)
 
 func _selected_official_secondary_pair() -> String:
 	if official_secondary_choice == null or official_secondary_choice.selected < 0: return Combat.Mission.DEFAULT_SECONDARY_PAIR
@@ -2899,21 +2630,7 @@ func _refresh_primary_mission_help(player: int = 1) -> void:
 		help.text += "\nEach player scores their own choice. This training setup uses direct primary selection without roster-bound Force Dispositions."
 
 func _refresh_secondary_mission_help() -> void:
-	if official_secondary_help == null: return
-	match _selected_official_secondary_pair():
-		"engage-assassination": official_secondary_help.text = "Engage on All Fronts + Assassination. Both players use this fixed pair."
-		"engage-bring-it-down": official_secondary_help.text = "Engage on All Fronts + Bring It Down. Score 4VP for each enemy model with 10+ Wounds destroyed this turn (max 20VP per card); both armies need an eligible target."
-		"engage-grievous-blow": official_secondary_help.text = "Engage on All Fronts + A Grievous Blow. Score 4VP per enemy unit with a starting strength of 13+ destroyed this turn, up to 5VP; both armies need an eligible unit."
-		"engage-secure-no-mans-land": official_secondary_help.text = "Engage on All Fronts + Secure No Man's Land. Score 5VP at the end of your turn if you control at least two objectives outside both deployment zones."
-		"engage-no-prisoners": official_secondary_help.text = "Engage on All Fronts + No Prisoners. At the end of each turn, score 2VP for each enemy unit destroyed that turn, up to 5VP."
-		"engage-behind-enemy-lines": official_secondary_help.text = "Engage on All Fronts + Behind Enemy Lines. Score 3VP for each friendly unit wholly within the opponent's deployment zone at the end of your turn, up to 5VP; Aircraft and Battle-shocked units do not count."
-		"engage-centre-ground": official_secondary_help.text = "Engage on All Fronts + Centre Ground. At the end of your turn, score 5VP if a friendly unit is within 3 inches of the battlefield centre and no enemy unit is within 6 inches; score 3VP instead if no enemy unit is within 3 inches. Aircraft and Battle-shocked units cannot establish friendly presence."
-		"engage-display-of-might": official_secondary_help.text = "Engage on All Fronts + Display of Might. Score 2VP at the end of your turn or 5VP at the end of your opponent's turn if you have more eligible units wholly in No Man's Land. Aircraft and Battle-shocked units do not count."
-		"engage-overwhelming-force": official_secondary_help.text = "Engage on All Fronts + Overwhelming Force. Score 3VP for each enemy unit destroyed this turn that was within range of an objective at turn start, up to 5VP."
-		"engage-outflank": official_secondary_help.text = "Engage on All Fronts + Outflank. Score 3VP for an eligible unit near a battlefield edge and outside your territory, or 5VP for units near opposite edges when at least one is outside your territory. Aircraft and Battle-shocked units do not count."
-		"engage-forward-position": official_secondary_help.text = "Engage on All Fronts + Forward Position. Score 5VP for controlling the opponent's home objective and 5VP for each expansion objective you control at the end of your turn."
-		"engage-defend-stronghold": official_secondary_help.text = "Engage on All Fronts + Defend Stronghold. From battle round two, score 3VP at the end of your opponent's turn if you control your home objective, plus 2VP if no enemy units are within your deployment zone."
-		"engage-tempting-target": official_secondary_help.text = "Engage on All Fronts + A Tempting Target. After the central objectives are rolled, each opponent chooses one central or expansion objective for the other player. Score 5VP at the end of your turn if you control your chosen target."
+	BoardRefreshPresenter.refresh_secondary_mission_help(self)
 
 func _select_official_secondary_pair(pair_id: String) -> void:
 	if official_secondary_choice == null: return
@@ -2955,60 +2672,10 @@ func _select_official_terrain_layout(layout_id: String) -> void:
 	_refresh_official_layout_preview()
 
 func _refresh_official_layout_controls() -> void:
-	if official_layout_heading == null: return
-	var active := official_mission_choice.button_pressed
-	var sealed_reveal := _sealed_force_disposition_reveal_available()
-	var hidden_reveal_pending := _mission_force_disposition_reveal_pending()
-	var show_force_disposition_controls := active and checked_rosters_choice.button_pressed and not sealed_reveal
-	if combat_enabled and Combat.Mission.enabled(state) and not hidden_reveal_pending:
-		var revealed_dispositions := Combat.Mission.force_disposition_assignments(state)
-		if revealed_dispositions.size() == 2 and revealed_dispositions != official_force_disposition_choices:
-			_select_official_force_dispositions(revealed_dispositions)
-	official_force_disposition_heading.visible = show_force_disposition_controls
-	official_force_disposition_choice_p1.visible = show_force_disposition_controls
-	official_force_disposition_heading_p2.visible = show_force_disposition_controls
-	official_force_disposition_choice_p2.visible = show_force_disposition_controls
-	official_force_disposition_help.visible = active
-	official_force_disposition_choice_p1.disabled = not show_force_disposition_controls or mode != "local"
-	official_force_disposition_choice_p2.disabled = not show_force_disposition_controls or mode != "local"
-	_refresh_force_disposition_help()
-	official_primary_heading.visible = active
-	official_primary_matchup_default_p1.visible = active and checked_rosters_choice.button_pressed and not hidden_reveal_pending
-	official_primary_choice.visible = active and not sealed_reveal
-	official_primary_help.visible = active
-	official_primary_heading_p2.visible = active
-	official_primary_matchup_default_p2.visible = active and checked_rosters_choice.button_pressed and not hidden_reveal_pending
-	official_primary_choice_p2.visible = active and not sealed_reveal
-	official_primary_help_p2.visible = active
-	var has_matchup_defaults := _selected_official_force_dispositions().size() == 2
-	official_primary_matchup_default_p1.disabled = not active or not checked_rosters_choice.button_pressed or mode != "local" or hidden_reveal_pending
-	official_primary_matchup_default_p2.disabled = not active or not checked_rosters_choice.button_pressed or mode != "local" or hidden_reveal_pending
-	official_primary_choice.disabled = not active or mode != "local" or sealed_reveal or (has_matchup_defaults and official_primary_matchup_default_p1.button_pressed)
-	official_primary_choice_p2.disabled = not active or mode != "local" or sealed_reveal or (has_matchup_defaults and official_primary_matchup_default_p2.button_pressed)
-	official_secondary_heading.visible = active
-	official_secondary_choice.visible = active
-	official_secondary_help.visible = active
-	official_secondary_choice.disabled = not active or mode != "local"
-	var mirrored_primary := _selected_official_primary_mission(1) == "battlefield-dominance" and _selected_official_primary_mission(2) == "battlefield-dominance"
-	official_layout_heading.text = "11e Event Companion terrain · Take and Hold mirror" if mirrored_primary else "11e Event Companion terrain · bounded training proxy"
-	official_layout_heading.tooltip_text = "Terrain-only presets A/B/C. The supported primary cards are selected per player, while the Take and Hold mirror terrain proxies remain in use. Exact recommended layouts for every primary-mission pairing are not implemented."
-	official_layout_heading.visible = active
-	official_layout_choice.visible = active
-	official_layout_preview.visible = active
-	official_layout_preview_status.visible = active
-	if active: _refresh_official_layout_preview()
+	BoardRefreshPresenter.refresh_official_layout_controls(self)
 
 func _refresh_official_layout_preview() -> void:
-	if official_layout_choice == null or official_layout_preview == null or official_layout_preview_status == null: return
-	var cache_path := ProjectSettings.globalize_path("res://" + Combat.Terrain.event_layout_image_path(_selected_official_terrain_layout()))
-	official_layout_preview.texture = null
-	if FileAccess.file_exists(cache_path):
-		var image := Image.new()
-		if image.load(cache_path) == OK:
-			official_layout_preview.texture = ImageTexture.create_from_image(image)
-			official_layout_preview_status.text = "Terrain preview only. Mission, objectives, deployment and scoring stay unchanged. Runtime terrain uses bounded wall and first-floor proxies."
-			return
-	official_layout_preview_status.text = "The 11th-edition source diagram is not cached on this computer. The preset remains playable with bounded wall and first-floor proxies."
+	BoardRefreshPresenter.refresh_official_layout_preview(self)
 
 func _initial_state() -> Dictionary:
 	if combat_enabled and saved_army_mode: return PreparedTraining.waiting({"manual_allocation": manual_allocation, "varied_equipment": false, "core_stratagems": core_stratagems, "movement_rerolls": movement_rerolls, "attack_rerolls": attack_rerolls, "save_rerolls": save_rerolls, "damage_rerolls": damage_rerolls, "hazard_rerolls": hazard_rerolls, "escape_rerolls": escape_rerolls, "count_rerolls": count_rerolls, "objective_secured": objective_secured, "implacable_eradication": implacable_eradication, "hail_of_bolts": hail_of_bolts, "oath_of_moment": oath_of_moment, "reanimation_protocols": reanimation_protocols, "combat_doctrines": combat_doctrines, "marine_detachment": marine_detachment if combat_doctrines else "none", "marine_detachments": _selected_marine_detachments() if combat_doctrines else {1: "none", 2: "none"}, "marine_chapters": _selected_marine_chapters(), "awakened_dynasty": awakened_dynasty, "unit_abilities": unit_abilities, "official_mission": official_mission, "primary_mission": _selected_official_primary_mission(), "primary_missions": _selected_official_primary_missions(), "primary_overrides": _selected_official_primary_overrides(), "force_dispositions": _selected_official_force_dispositions(), "secondary_pair": _selected_official_secondary_pair(), "terrain_layout": _match_terrain_layout(), "checked_rosters": checked_rosters})
@@ -3017,30 +2684,7 @@ func _initial_state() -> Dictionary:
 	return TestBattlefield.apply(Combat.initial_state(terrain_layout, mission_id, squads_per_side, manual_allocation, varied_equipment)) if combat_enabled else Rules.initial_state()
 
 func _refresh_army_choices() -> void:
-	if saved_army_pickers.is_empty(): return
-	var presets := TrainingRoster.presets(checked_rosters_choice.button_pressed)
-	for owner: int in saved_army_pickers:
-		var picker: OptionButton = saved_army_pickers[owner]
-		var previous := ""
-		if picker.item_count > 0 and picker.get_selected_metadata() is Dictionary: previous = str(picker.get_selected_metadata().get("id", ""))
-		picker.clear()
-		picker.add_item("Player %d: choose a saved list" % owner)
-		picker.set_item_metadata(0, {})
-		for list: Dictionary in presets:
-			var report := Combat.RosterValidation.inspect(list) if str(list.get("id", "")).begins_with("preset:checked-mfm16") else TrainingRoster.inspect(list)
-			picker.add_item("P%d • %s • %d/%d pts" % [owner, list.name, report.total, list.points_limit])
-			picker.set_item_metadata(picker.item_count - 1, list.duplicate(true))
-			if list.id == previous or (previous.is_empty() and str(list.id) == "reference:core-v2:Space Marines"): picker.select(picker.item_count - 1)
-		for profile: Dictionary in army_builder.store.data.profiles:
-			for list: Dictionary in profile.lists:
-				picker.add_item("%s / %s" % [profile.name, list.name])
-				picker.set_item_metadata(picker.item_count - 1, list.duplicate(true))
-				if list.id == previous: picker.select(picker.item_count - 1)
-		if checked_rosters_choice.button_pressed and (previous.is_empty() or previous.begins_with("preset:") or previous.begins_with("reference:")):
-			for index in range(picker.item_count):
-				var candidate: Variant = picker.get_item_metadata(index)
-				if candidate is Dictionary and candidate.get("id", "") == "preset:checked-mfm16:" + ("Space Marines" if owner == 1 else "Necrons"): picker.select(index)
-	_review_saved_armies()
+	BoardRefreshPresenter.refresh_army_choices(self)
 
 func _set_training_swap(swapped: bool) -> void:
 	training_swap_sides = swapped
@@ -3979,34 +3623,7 @@ func _remember_player_side() -> void:
 	_look_from_player_side(_table_seat(), false)
 
 func _refresh_side_anchors() -> void:
-	if side_anchor_root == null: return
-	var seat := _table_seat() if combat_enabled else 0
-	var half := Rules.half_board(state)
-	var key := "%s:%s:%s:%s:%s" % [combat_enabled, seat, half, _player_outward(1), _player_outward(2)]
-	if key == side_anchor_key: return
-	side_anchor_key = key
-	for child in side_anchor_root.get_children():
-		side_anchor_root.remove_child(child)
-		child.queue_free()
-	if not combat_enabled: return
-	for player: int in [1, 2]:
-		var outward := _player_outward(player)
-		if outward.length_squared() < 0.01:
-			outward = Vector2(-1, 0) if player == 1 else Vector2(1, 0)
-		var direction := outward.normalized()
-		var reach_x := half.x / absf(direction.x) if absf(direction.x) > 0.001 else INF
-		var reach_z := half.y / absf(direction.y) if absf(direction.y) > 0.001 else INF
-		var edge := direction * minf(reach_x, reach_z) * 0.9
-		var marker := Label3D.new()
-		marker.text = "P%d" % player
-		marker.font_size = 48
-		marker.pixel_size = 0.016
-		marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		marker.position = Vector3(edge.x, 0.35, edge.y)
-		marker.modulate = Color("f2df83") if player == seat else Color("8aa0ab")
-		marker.outline_size = 8
-		marker.outline_modulate = Color("10171d")
-		side_anchor_root.add_child(marker)
+	BoardRefreshPresenter.refresh_side_anchors(self)
 
 func _camera_board_area() -> Rect2:
 	var viewport_size := get_viewport().get_visible_rect().size
@@ -4081,20 +3698,7 @@ func _apply_camera_plan(plan: Dictionary) -> void:
 	focus_tween.tween_method(_set_focus_zoom, zoom, float(plan.zoom), 0.28)
 
 func _refresh_decision_camera() -> void:
-	if auto_frame_toggle == null or not auto_frame_toggle.button_pressed: return
-	# Gameplay is reparented out of the workshop tabs during a match.
-	if not combat_enabled or main_menu == null or main_menu.visible or tactical_overlay_content != null: return
-	var subject := _decision_camera_subject()
-	var key := str(subject.get("key", ""))
-	var board_area := _camera_board_area()
-	if key.is_empty(): return
-	if key == last_camera_key and (camera_manual_override or last_camera_area.is_equal_approx(board_area)): return
-	var plan := DecisionCamera.plan(camera, pivot, state, subject.models, board_area, angle)
-	if plan.is_empty(): return
-	if key != last_camera_key: camera_manual_override = false
-	last_camera_key = key
-	last_camera_area = board_area
-	_apply_camera_plan(plan)
+	BoardRefreshPresenter.refresh_decision_camera(self)
 
 func _process(delta: float) -> void:
 	if not placement_feedback.message.is_empty() and state.units.has(placement_feedback.model):
@@ -4417,26 +4021,13 @@ func _local_player() -> int:
 	return (_match_actor() if combat_enabled else int(state.active)) if mode == "local" else (1 if mode == "host" else 2)
 
 func _refresh_tactical_opportunity_cue() -> void:
-	if tactical_opportunity_label == null: return
-	var cue := ""
-	if combat_enabled and guided_first_session and saved_army_mode and int(state.get("test_winner", 0)) == 0 and TrainingRoster.Tactical.matches(state):
-		var actor := _match_actor()
-		if actor > 0:
-			cue = TrainingRoster.Tactical.opportunity_status(_available_unit_choices(actor))
-			if not cue.is_empty() and mode != "local" and actor != _local_player():
-				cue = "WAITING — Player %d: %s" % [actor, cue]
-		if not state.get("manual_allocation", false):
-			cue = "Automatic allocation assist is active. Start new tactical training for defender choices." + ("\n" + cue if not cue.is_empty() else "")
-	tactical_opportunity_label.add_theme_color_override("font_color", Color("e8bd73") if combat_enabled and not state.get("manual_allocation", false) else Color("8ad9a7"))
-	tactical_opportunity_label.text = cue
-	tactical_opportunity_label.tooltip_text = cue
-	tactical_opportunity_label.visible = not cue.is_empty()
+	BoardRefreshPresenter.refresh_tactical_opportunity_cue(self)
 
 func _refresh_decision() -> void:
-	CombatFlowPresenter.refresh_decision(self)
+	BoardRefreshPresenter.refresh_decision(self)
 
 func _refresh_first_session_guide() -> void:
-	GuidedSessionPresenter.refresh(self)
+	BoardRefreshPresenter.refresh_first_session_guide(self)
 
 func _first_session_keyword(term: String, explanation: String) -> PanelContainer:
 	var chip := PanelContainer.new()
@@ -4474,71 +4065,10 @@ func _keep_model_card_visible() -> void:
 			selection_panel.visible = true
 
 func _refresh_army_roster() -> void:
-	if army_roster == null or not combat_enabled:
-		return
-	var shown_player := _match_actor()
-	if shown_player <= 0:
-		shown_player = int(state.get("active", 1))
-	army_roster.present(state, selected, shown_player)
+	BoardRefreshPresenter.refresh_army_roster(self)
 
 func _refresh_selection_card() -> void:
-	_refresh_army_roster()
-	selection_stats.visible = false
-	selection_health.visible = false
-	if not state.units.has(selected):
-		var setup_context: bool = combat_enabled and (state.get("phase", "") == "army_selection" or Combat.UnitActions.setup_actor(state) > 0 or Combat.UnitActions.battle_actor(state) > 0 or Combat.Mission.actor(state) > 0)
-		selection_card.get_parent().visible = not setup_context
-		selection_card.text = "No model selected. Click a miniature."
-		datasheet_button.visible = false
-		datasheet_details.visible = false
-		return
-	var unit: Dictionary = state.units[selected]
-	if not combat_enabled:
-		selection_card.text = "Model %d\n%s" % [selected, "Moved" if unit.moved else "Ready to move"]
-		datasheet_button.visible = false
-		datasheet_details.visible = false
-		return
-	var squad: Dictionary = state.squads[unit.squad]
-	datasheet_button.visible = true
-	datasheet_details.visible = tactical_overlay_content == datasheet_details
-	if datasheet_details.visible:
-		if datasheet_presented_model_id != selected:
-			datasheet_details.scroll_vertical = 0
-			datasheet_details.scroll_horizontal = 0
-			datasheet_presented_model_id = selected
-		datasheet_view.present(_selected_datasheet_model(unit, squad))
-	selection_card.get_parent().visible = true
-	if selection_panel != null: selection_panel.visible = true
-	selection_card.text = "%s\n%s · W %d/%d" % [squad.name, ArmyList.model_label(state, selected), unit.wounds, unit.max_wounds]
-	selection_health.visible = true
-	selection_health.max_value = maxi(1, int(unit.max_wounds))
-	selection_health.value = unit.wounds
-	var profile := _selected_datasheet_model(unit, squad, false)
-	var quick_stats: Array = [profile.attributes[0], profile.attributes[2], profile.attributes[5]]
-	var stats_key := var_to_str(quick_stats)
-	if selection_stats_key != stats_key:
-		UnitDatasheet.fill_stats(selection_stats, quick_stats, 3)
-		selection_stats_key = stats_key
-	selection_stats.visible = true
-	if not unit.get("on_battlefield", true): selection_card.text += "\nStrategic Reserves"
-	elif unit.wounds <= 0: selection_card.text += "\nDestroyed"
-	elif squad.battle_shocked: selection_card.text += "\nBattle-shocked"
-	if state.phase == "movement" and unit.wounds > 0 and unit.get("on_battlefield", true):
-		var unlimited_transdimensional_move: bool = state.pending_move.get("squad", -1) == unit.squad and state.pending_move.get("transdimensional_displacement", false)
-		selection_card.text += "\nMove remaining: no maximum distance" if unlimited_transdimensional_move else "\nMove remaining %.1f\"" % Combat.movement_remaining(state, selected)
-	elif not state.get("pending_contact", {}).is_empty() and state.pending_contact.get("origins", {}).has(selected) and unit.wounds > 0:
-		selection_card.text += "\nContact remaining %.1f\"" % Combat.ContactActions.remaining(state, selected)
-	elif not squad.get("action", {}).is_empty(): selection_card.text += "\nSecure Ground in progress"
-	if Combat.UnitActions.TargetAuguryWeb.active(state, selected): selection_card.text += "\nTarget Augury Web · Lethal Hits until Player %d's next Command phase" % int(unit.get("owner", -1))
-	var machine_war_doctrine := Combat.Doctrines.master_machine_war_doctrine(state, int(unit.get("squad", -1)))
-	if not machine_war_doctrine.is_empty(): selection_card.text += "\nMaster of the Machine War · %s Doctrine until Player %d's next Command phase" % ["Devastator" if machine_war_doctrine == "devastator" else "Tactical", int(unit.get("owner", -1))]
-	var adept_effect: Dictionary = state.get("marine_enhancements", {}).get("adept_active", {})
-	if int(adept_effect.get("target", -1)) == int(unit.get("squad", -2)):
-		var attacker_squad := int(adept_effect.get("attacker_squad", -1))
-		var attacker_name := str(state.squads.get(attacker_squad, {}).get("name", "the attacking enemy"))
-		selection_card.text += "\nAdept of the Omnissiah · Feel No Pain 5+ against %s until it finishes attacking" % attacker_name
-	var prevention_rules: Variant = Combat.UnitPrevention.rules(state, selected)
-	selection_card.tooltip_text = "Feel No Pain: " + Combat.Attacks.Prevention.describe(prevention_rules) if prevention_rules is Array and not prevention_rules.is_empty() else "Selected model. Open its datasheet for weapons and ability references."
+	BoardRefreshPresenter.refresh_selection_card(self)
 
 func _invulnerable_text(defense: Dictionary) -> String:
 	var general := int(defense.get("invulnerable_target", 0))
@@ -4650,61 +4180,22 @@ func _required_stat_text(value: Variant) -> String:
 	return _stat_text(value)
 
 func _refresh_command_panel_title() -> void:
-	if command_panel_title == null: return
-	if not combat_enabled:
-		command_panel_title.text = "ACTIONS"
-	elif int(state.get("test_winner", 0)) != 0:
-		command_panel_title.text = "MATCH RESULT"
-	elif Combat.UnitActions.setup_actor(state) > 0:
-		command_panel_title.text = "ARMY PREPARATION"
-	else:
-		var phase := str(state.get("phase", ""))
-		command_panel_title.text = {"army_selection": "ARMY SELECTION", "start_turn": "START OF TURN", "end_turn": "END OF TURN"}.get(phase, phase.replace("_", " ").to_upper())
-		if command_panel_title.text.is_empty(): command_panel_title.text = "ACTIONS"
+	BoardRefreshPresenter.refresh_command_panel_title(self)
 
 func _refresh_for_selection() -> void:
-	_selection_refresh = true
-	_refresh()
-	_selection_refresh = false
+	BoardRefreshPresenter.refresh_for_selection(self)
 
 func _refresh_setup_option_controls() -> void:
-	var local_setup := mode == "local"
-	if marine_detachment_choice != null: marine_detachment_choice.disabled = not local_setup
-	if marine_detachment_choice_p2 != null: marine_detachment_choice_p2.disabled = not local_setup
-	if marine_chapter_choice_p1 != null: marine_chapter_choice_p1.disabled = not local_setup
-	if marine_chapter_choice_p2 != null: marine_chapter_choice_p2.disabled = not local_setup
+	BoardRefreshPresenter.refresh_setup_option_controls(self)
 
 func _refresh() -> void:
 	MatchPresenter.refresh(self)
 
 func _refresh_choice_ownership() -> void:
-	_refresh_waiting_inspection()
-	if not combat_enabled or mode == "local" or _match_actor() == _local_player(): return
-	var own_unit_choices := not _available_unit_choices(_local_player()).is_empty()
-	for key: String in action_groups:
-		if key != "unit" or not own_unit_choices: action_groups[key].container.visible = false
-	action_unit_picker.visible = false
-	if reaction_die != null: reaction_die.visible = false
-	reaction_reference.visible = false
-	defense_reference.visible = false
-	if state.units.has(selected) and state.units[selected].owner == _local_player():
-		_refresh_selection_card()
+	BoardRefreshPresenter.refresh_choice_ownership(self)
 
 func _refresh_waiting_inspection() -> void:
-	waiting_unit_picker.clear()
-	waiting_unit_picker.visible = combat_enabled and mode != "local" and _match_actor() != _local_player() and int(state.get("test_winner", 0)) == 0 and state.phase != "army_selection"
-	_refresh_waiting_activity(waiting_unit_picker.visible)
-	if not waiting_unit_picker.visible: return
-	waiting_unit_picker.add_item("Inspect your units…", -1)
-	var seen: Array[int] = []
-	for id: int in state.units:
-		var unit: Dictionary = state.units[id]
-		if unit.owner != _local_player() or unit.wounds <= 0 or not unit.get("on_battlefield", true) or int(unit.squad) in seen: continue
-		seen.append(int(unit.squad))
-		waiting_unit_picker.add_item("Inspect · " + str(state.squads[unit.squad].name), id)
-		waiting_unit_picker.set_item_tooltip(waiting_unit_picker.item_count - 1, "%s · Player %d · inspection only" % [state.squads[unit.squad].name, unit.owner])
-		if state.units.has(selected) and state.units[selected].squad == unit.squad: waiting_unit_picker.select(waiting_unit_picker.item_count - 1)
-	waiting_unit_picker.disabled = waiting_unit_picker.item_count <= 1
+	BoardRefreshPresenter.refresh_waiting_inspection(self)
 
 func _refresh_waiting_activity(waiting: bool) -> void:
 	var message := ""
@@ -4734,21 +4225,7 @@ func _inspect_waiting_unit(index: int) -> void:
 	_refresh()
 
 func _refresh_match_result() -> void:
-	match_result_panel.visible = combat_enabled and int(state.get("test_winner", 0)) in [-1, 1, 2]
-	match_result_panel.set_workshop_available(not combat_enabled)
-	if not match_result_panel.visible: return
-	var record := MatchResult.build(state, journal.checkpoint())
-	if displayed_result_id != record.id:
-		match_result_panel.show_notice("")
-		match_result_panel.show_saved("")
-		displayed_result_id = record.id
-	var reason := "" if mode == "local" else "LAN rematch is not available yet. Return to the menu to arrange the next match."
-	match_result_panel.show_result(record, mode == "local", reason)
-	for group: Dictionary in action_groups.values(): group.container.visible = false
-	for control: Control in [first_session_panel, selection_card.get_parent(), action_unit_picker, contact_flow, result_summary, dice_toggle, dice_visual, status]: control.visible = false
-	var column: Node = match_result_panel.get_parent()
-	column.move_child(match_result_panel, 0)
-	combat_hud.set_complete(int(state.round))
+	BoardRefreshPresenter.refresh_match_result(self)
 
 func _copy_final_result() -> void:
 	var record := MatchResult.build(state, journal.checkpoint())
@@ -4797,64 +4274,7 @@ func _rematch_local(directory: String = MatchResult.DIRECTORY) -> bool:
 	return true
 
 func _refresh_result_summary() -> void:
-	if combat_tray.is_inside_tree():
-		combat_tray.sync(state, Combat.Stratagems.pending(state) if combat_enabled else {}, dice_animation_toggle.button_pressed, combat_enabled and not main_menu.visible and tactical_overlay_content == null)
-		_layout_combat_tray()
-	attack_feedback.sync(state, combat_enabled and _board_motion_enabled(), not main_menu.visible and tactical_overlay_content == null)
-	result_summary.visible = combat_enabled and state.has("last_attack")
-	health_overlay_toggle.visible = combat_enabled
-	dice_toggle.visible = result_summary.visible
-	if not result_summary.visible:
-		result_summary.text = ""
-		dice_visual.visible = false
-		dice_toggle.button_pressed = false
-		return
-	var last: Dictionary = state.last_attack
-	_refresh_dice_visual(last)
-	result_summary.text = "Last completed attack"
-	if not state.get("pending_attack", {}).is_empty() or not state.get("pending_hazard", {}).is_empty(): result_summary.text += " • another attack is pending"
-	result_summary.text += "\n" + str(last.get("message", ""))
-	var targets: Dictionary = {}
-	var prevented := 0
-	var discarded := 0
-	for pool: Dictionary in last.get("pools", []):
-		var target_id: int = pool.get("target_squad", -1)
-		if not targets.has(target_id): targets[target_id] = {"attacks": 0, "damage": 0, "destroyed": 0}
-		targets[target_id].attacks += int(pool.get("attacks", 0))
-		targets[target_id].damage += int(pool.get("damage_applied", 0))
-		targets[target_id].destroyed += int(pool.get("models_destroyed", 0))
-		prevented += int(pool.get("prevented_wounds", 0))
-		discarded += int(pool.get("excess_damage_discarded", 0))
-	for target_id: int in targets:
-		var target_name: String = state.squads[target_id].name if state.squads.has(target_id) else "Target"
-		var totals: Dictionary = targets[target_id]
-		result_summary.text += "\n%s: %d attacks • %d damage applied • %d models destroyed" % [target_name, totals.attacks, totals.damage, totals.destroyed]
-	if prevented > 0: result_summary.text += "\nFeel No Pain: %d wounds prevented" % prevented
-	if discarded > 0: result_summary.text += "\nExcess damage discarded: %d" % discarded
-	var hazard: Dictionary = last.get("hazardous", {})
-	var hazard_lost := 0
-	var hazard_prevented := 0
-	if int(hazard.get("total", 0)) > 0:
-		for prevention: Dictionary in hazard.get("prevention", []):
-			hazard_lost += int(prevention.get("lost", 0))
-			hazard_prevented += int(prevention.get("prevented", 0))
-		result_summary.text += "\nHazardous (attacking unit): %d wounds lost • %d prevented" % [hazard_lost, hazard_prevented]
-		if int(hazard.get("discarded", 0)) > 0: result_summary.text += " • %d unallocated wounds discarded" % hazard.discarded
-	var full_result := result_summary.text
-	result_summary.tooltip_text = full_result
-	var compact_lines: Array[String] = ["Last completed attack"]
-	for target_id: int in targets:
-		var target_name: String = state.squads[target_id].name if state.squads.has(target_id) else "Target"
-		var totals: Dictionary = targets[target_id]
-		compact_lines.append("%s · %d attacks · %d damage · %d destroyed" % [target_name, totals.attacks, totals.damage, totals.destroyed])
-	if prevented > 0: compact_lines.append("Feel No Pain prevented %d wounds" % prevented)
-	if discarded > 0: compact_lines.append("Excess damage discarded: %d" % discarded)
-	if int(hazard.get("total", 0)) > 0:
-		var hazard_line := "Hazardous · %d wounds lost · %d prevented" % [hazard_lost, hazard_prevented]
-		if int(hazard.get("discarded", 0)) > 0: hazard_line += " · %d unallocated wounds discarded" % int(hazard.discarded)
-		compact_lines.append(hazard_line)
-	if not state.get("pending_attack", {}).is_empty() or not state.get("pending_hazard", {}).is_empty(): compact_lines.append("Another attack is still pending")
-	result_summary.text = "\n".join(compact_lines)
+	BoardRefreshPresenter.refresh_result_summary(self)
 
 func _attack_assignment_lines(last: Dictionary) -> Array[String]:
 	var lines: Array[String] = []
@@ -5400,52 +4820,10 @@ func _selected_shooting_complete() -> bool:
 	return bool(state.squads[state.units[selected].squad].get("shot", false))
 
 func _refresh_attack_plan() -> void:
-	ActionFlowPresenter.refresh_attack_plan(self)
+	BoardRefreshPresenter.refresh_attack_plan(self)
 
 func _refresh_damage_preview() -> void:
-	damage_preview.text = "Conditional raw damage if every generated attack becomes one unsaved wound:"
-	if attack_draft.entries.is_empty():
-		damage_preview.text += "\nAssign attacks to see each weapon's damage range."
-		return
-	var preview_state := state
-	if not attack_draft.melee and Combat.DetachmentStratagems.point_blank_brutality_available(state, _local_player(), attack_draft.squad):
-		preview_state = state.duplicate(true)
-		preview_state._point_blank_legality_preview = true
-	var prepared := Combat.AttackPlan.prepare(preview_state, attack_draft.squad, attack_draft.melee, attack_draft.entries, lethal_choice.button_pressed, attack_draft.get("hail_target", -1), attack_draft.get("indirect_shooting", false))
-	if not prepared.get("error", "").is_empty():
-		damage_preview.text += "\nComplete a valid assignment to calculate the profile values."
-		return
-	var total_minimum := 0
-	var total_maximum := 0
-	for batch: Dictionary in prepared.get("batches", []):
-		var damage := Combat.Attacks.RandomStat.spec(batch.weapon.damage)
-		if not damage.get("error", "").is_empty(): continue
-		var attack_minimum := 0
-		var attack_maximum := 0
-		var sources: Array = batch.get("context", {}).get("attack_sources", [])
-		if sources.is_empty():
-			var low_pool := Combat.Attacks.generate_attacks(batch.weapon, batch.get("context", {}).duplicate(true), func(): return 1)
-			var high_pool := Combat.Attacks.generate_attacks(batch.weapon, batch.get("context", {}).duplicate(true), func(): return 6)
-			if not low_pool.get("error", "").is_empty() or not high_pool.get("error", "").is_empty(): continue
-			attack_minimum = int(low_pool.count)
-			attack_maximum = int(high_pool.count)
-		else:
-			for source: Dictionary in sources:
-				var generated := Combat.Attacks.RandomStat.spec(source.expression)
-				if not generated.get("error", "").is_empty(): continue
-				var fixed_bonus := int(source.get("bonus", 0))
-				attack_minimum += int(generated.minimum) + fixed_bonus
-				attack_maximum += int(generated.maximum) + fixed_bonus
-		var low := attack_minimum * int(damage.minimum)
-		var high := attack_maximum * int(damage.maximum)
-		total_minimum += low
-		total_maximum += high
-		var target_name: String = state.squads[batch.target].name if state.squads.has(batch.target) else "Target"
-		var attack_range := str(attack_minimum) if attack_minimum == attack_maximum else "%d–%d" % [attack_minimum, attack_maximum]
-		damage_preview.text += "\n%s → %s: %s generated attacks × %s = %d–%d raw damage" % [", ".join(batch.get("labels", [batch.weapon.get("name", "Weapon")])), target_name, attack_range, str(batch.weapon.damage), low, high]
-	if total_maximum > 0:
-		damage_preview.text += "\nAll pools: %d–%d in this conditional scenario." % [total_minimum, total_maximum]
-	damage_preview.text += "\nAttack/wound rolls, critical or extra hits, saves and damage prevention can change applied damage. This is not a prediction."
+	BoardRefreshPresenter.refresh_damage_preview(self)
 
 func _plan_weapon_choice() -> Dictionary:
 	if plan_weapon.selected < 0 or plan_weapon.item_count == 0: return {}
@@ -6207,7 +5585,7 @@ func _request_end() -> void:
 		_apply_end(_local_player(), int(state.get("revision", -1)), selected)
 
 func _refresh_command_reaction() -> void:
-	ActionFlowPresenter.refresh_command_reaction(self)
+	BoardRefreshPresenter.refresh_command_reaction(self)
 
 func _free_movement_reroll_label(window: Dictionary) -> String:
 	if window.get("valour", false): return "Unstoppable Valour: re-roll Charge · 0 CP"
@@ -6619,18 +5997,7 @@ func _apply_fight(player: int, attacker: int, target: int, revision: int) -> voi
 	_present_match_command(player, result)
 
 func _refresh_oath() -> void:
-	var pending: bool = combat_enabled and Combat.OathOfMoment.needs_choice(state)
-	for control in [oath_help, oath_target, oath_confirm]: control.visible = pending
-	if not pending: return
-	var previous := oath_target.get_selected_id()
-	oath_target.clear()
-	for target: int in Combat.OathOfMoment.targets(state, state.active): oath_target.add_item(state.squads[target].name, target)
-	oath_target.select(maxi(0, oath_target.get_item_index(previous)))
-	var waiting: bool = _local_player() != state.active or (mode == "host" and guest_id == 0)
-	oath_target.disabled = waiting
-	oath_confirm.disabled = waiting or oath_target.item_count == 0
-	oath_help.text = "Player %d: choose one enemy, then Confirm." % state.active
-	oath_help.tooltip_text = "Until your next Command phase, Marine attacks against that enemy re-roll failed hits and may gain the Codex +1 wound bonus. No CP."
+	BoardRefreshPresenter.refresh_oath(self)
 
 func _request_oath_target() -> void:
 	var target := oath_target.get_selected_id()
@@ -6655,25 +6022,7 @@ func _apply_oath_target(player: int, target: int, revision: int, decision_id: St
 	_present_match_command(player, result)
 
 func _refresh_vowed_target() -> void:
-	var pending: bool = combat_enabled and Combat.VowedTarget.needs_choice(state)
-	if pending:
-		var active_decision := _pending_ui_decision(["awakened-attachment", "mission-preparation", "unit-actions", "combat-doctrines", "oath-of-moment", "vowed-target", "reanimation", "stratagems", "damage-allocation"])
-		pending = str(active_decision.get("source", "")) == "vowed-target"
-	for control in [vowed_help, vowed_objective, vowed_confirm]: control.visible = pending
-	if not pending: return
-	end_button.disabled = true
-	var previous := vowed_objective.get_selected_id()
-	vowed_objective.clear()
-	for index in Combat.VowedTarget.objective_indices(state):
-		var objective: Dictionary = state.mission.objectives[index]
-		vowed_objective.add_item(str(objective.get("name", "Objective %d" % (index + 1))), index)
-	vowed_objective.add_item("Do not use Vowed Target this Command phase", -2)
-	vowed_objective.select(maxi(0, vowed_objective.get_item_index(previous)))
-	var waiting: bool = _local_player() != state.active or (mode == "host" and guest_id == 0)
-	vowed_objective.disabled = waiting
-	vowed_confirm.disabled = waiting or vowed_objective.item_count == 0
-	vowed_help.text = "Player %d: choose an objective or skip now. Deathwing Infantry attacks against enemies in its range gain +1 to Wound until your next Command phase." % state.active
-	vowed_help.tooltip_text = "The local prompt appears at Command entry. The selected objective can be controlled by either player. Objective range follows the current mission geometry."
+	BoardRefreshPresenter.refresh_vowed_target(self)
 
 func _request_vowed_objective() -> void:
 	if vowed_objective.selected < 0: return
@@ -6708,42 +6057,7 @@ func _reanimation_model_selected(_index: int) -> void:
 	reanimation_z.value = point.y
 
 func _refresh_reanimation() -> void:
-	var window: Dictionary = Combat.Reanimation.pending(state) if combat_enabled else {}
-	var controls := [reanimation_help, reanimation_squad, reanimation_roll, reanimation_model, reanimation_x, reanimation_z, reanimation_place, reanimation_suggest, reanimation_failure, reanimation_reset, reanimation_confirm]
-	for control in controls: control.visible = not window.is_empty()
-	if window.is_empty(): return
-	end_button.disabled = true
-	var waiting: bool = _local_player() != window.player or (mode == "host" and guest_id == 0)
-	var current: Dictionary = window.current
-	if current.get("reroll_pending", false):
-		for control in [reanimation_squad, reanimation_roll, reanimation_model, reanimation_x, reanimation_z, reanimation_place, reanimation_suggest, reanimation_failure, reanimation_reset, reanimation_confirm]: control.visible = false
-		reanimation_help.text = "Their Number is Legion: choose keep or re-roll in the unit ability controls."
-		return
-	var choosing := current.is_empty()
-	var previous := reanimation_squad.get_selected_id()
-	reanimation_squad.clear()
-	for squad: int in window.remaining: reanimation_squad.add_item(state.squads[squad].name, squad)
-	reanimation_squad.select(maxi(0, reanimation_squad.get_item_index(previous)))
-	reanimation_squad.visible = choosing
-	reanimation_roll.visible = choosing
-	reanimation_squad.disabled = waiting
-	reanimation_roll.disabled = waiting
-	for control in [reanimation_model, reanimation_x, reanimation_z, reanimation_place, reanimation_suggest, reanimation_failure, reanimation_reset, reanimation_confirm]:
-		control.visible = not choosing
-		if control is BaseButton or control is OptionButton: control.disabled = waiting
-		if control is SpinBox: control.editable = not waiting
-	if choosing:
-		reanimation_help.text = "Player %d: choose the next unit and roll D3. Intact units still activate. Living models heal before troops return; destroyed units and Characters do not return. %d units remaining." % [window.player, window.remaining.size()]
-		return
-	previous = reanimation_model.get_selected_id()
-	reanimation_model.clear()
-	for model: int in Combat.Reanimation.returnable(state):
-		var suffix := " [preview]" if current.placements.has(model) else " [declared unplaceable]" if model in current.unplaced else ""
-		reanimation_model.add_item("Model %d%s" % [model, suffix], model)
-	reanimation_model.select(maxi(0, reanimation_model.get_item_index(previous)))
-	_reanimation_model_selected(0)
-	reanimation_confirm.disabled = waiting or not Combat.Reanimation.confirm_error(state).is_empty()
-	reanimation_help.text = "%s • D6 %d → %s %d\nReturn attempts %d/%d. Purple = preview. Living-model healing is reserved first.\nChoose a destroyed model, set X/Z or right-click, then confirm. Return within 2 inches of a Command-entry survivor. Equipment is preserved." % [state.squads[current.squad].name, current.raw_roll, current.get("healing_die", "D3"), current.budget, current.placements.size() + current.unplaced.size(), current.slots]
+	BoardRefreshPresenter.refresh_reanimation(self)
 
 func _request_reanimation(action: String) -> void:
 	var point := Vector2(reanimation_x.value, reanimation_z.value)
@@ -6775,14 +6089,7 @@ func _apply_reanimation(player: int, choice: Dictionary, point: Vector2, revisio
 	_present_match_command(player, result)
 
 func _refresh_doctrine() -> void:
-	var pending: bool = combat_enabled and Combat.Doctrines.needs_choice(state)
-	for control in [doctrine_help, doctrine_choice, doctrine_confirm]: control.visible = pending
-	if not pending:
-		doctrine_skip.visible = false
-		return
-	end_button.disabled = true
-	var waiting: bool = _local_player() != state.active or (mode == "host" and guest_id == 0)
-	DoctrinePanel.present(state, Combat.Doctrines, doctrine_choice, doctrine_confirm, doctrine_skip, doctrine_help, waiting)
+	BoardRefreshPresenter.refresh_doctrine(self)
 
 func _request_combat_doctrine() -> void:
 	var index := doctrine_choice.get_selected_id()
@@ -6815,22 +6122,7 @@ func _apply_combat_doctrine(player: int, doctrine: String, decision_id: String, 
 	_feedback(player, result.message)
 
 func _refresh_awakened() -> void:
-	var pending: bool = combat_enabled and Combat.Mission.actor(state) < 0 and Combat.Awakened.needs_setup(state)
-	for control in [awakened_help, awakened_target, awakened_confirm]: control.visible = pending
-	if not pending: return
-	end_button.disabled = true
-	var previous := awakened_target.get_selected_id()
-	awakened_target.clear()
-	awakened_target.add_item("Leave Overlord standalone (no Command Protocols bonus)", 0)
-	for squad: int in Combat.Awakened.candidates(state): awakened_target.add_item("Lead " + state.squads[squad].name, squad)
-	awakened_target.select(maxi(0, awakened_target.get_item_index(previous)))
-	var owner := Combat.Awakened.setup_actor(state)
-	var waiting: bool = _local_player() != owner or (mode == "host" and guest_id == 0)
-	awakened_target.disabled = waiting
-	awakened_confirm.disabled = waiting
-	awakened_help.text = "Player %d: attach %s or leave it standalone, then Confirm." % [owner, state.squads[state.awakened_dynasty.pending[0]].name]
-	awakened_help.tooltip_text = "A led unit receives +1 to hit while its Necron Character and bodyguards survive."
-	if Combat.Reanimation.enabled(state): awakened_help.tooltip_text += " Reanimation heals survivors first, then returns destroyed troops. Destroyed Characters do not return."
+	BoardRefreshPresenter.refresh_awakened(self)
 
 func _request_awakened_attachment() -> void:
 	var target := awakened_target.get_selected_id()
@@ -6861,7 +6153,7 @@ func _open_unit_choice_help() -> void:
 	if scroll != null: scroll.call_deferred("ensure_control_visible", unit_choice_reference)
 
 func _refresh_unit_actions() -> void:
-	UnitActionPresenter.refresh(self)
+	BoardRefreshPresenter.refresh_unit_actions(self)
 
 func _refresh_unit_decline_choice(choices: Array) -> void:
 	var decision := _pending_ui_decision(["unit-actions"])
