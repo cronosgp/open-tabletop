@@ -1,3 +1,21 @@
+### M1-B faction-family detachment extraction — 2 December 2026
+
+The faction-family detachment handlers moved from `scripts/edition_11/detachment_stratagems.gd` into `scripts/edition_11/detachment_stratagem_families.gd`: 99 functions covering Dark Angels/Deathwing/Inner Circle/Darkflight, Phobos/Shadow/Mortis/Transhuman, Gauntlet, Templar vows and Imperial Fists, Ironstorm and Medusa. `detachment_stratagems.gd` fell from 3,734 to 3,090 LOC and keeps one-line wrappers, so every existing `DetachmentStratagems.*` call site and preload is unchanged.
+
+Because these are static functions, the module receives the facade script object as `host`: `host.enabled(...)` and `host.SOME_CONST` resolve through the facade's wrappers. A plain self-preload was the first attempt and the architecture test rejected it (`frozenset({'detachment_stratagems'})` self-cycle), so the facade resolves its own script object lazily through `load()` and a cached `static var`. No rules logic changed.
+
+```powershell
+python -m unittest tests.test_architecture -v
+python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile targeted --only test_detachment_stratagems --only test_ironstorm_stratagems --only test_vow_sworn_stratagems --only test_stratagems --only test_prepared_match --only test_local_match_vertical_slice --timeout 300
+```
+
+- `unittest tests.test_architecture`: **11 tests OK** (after replacing the self-preload).
+- `tools/verify.py` (`20261202T042529806909Z`): **8 processes; PASS** — import, python and all six suites passed.
+- Direct runs also passed for `test_gladius_enhancements`, `test_stormlance_enhancements`, `test_per_player_detachments` and `test_deathwing_knights`. `test_spearpoint_stratagems` reported 2 failures ("Withdraw and Regroup opens in the ordered Fight-end window…", "Player 2 can decline earlier end choices…") and **fails identically at baseline `ec2b933`**, so it is pre-existing.
+- `godot --headless --check-only` on the facade and the new module: clean parse. The module needed 33 `Variant` annotations for `var x := host.…` inference errors.
+
+M1-C remains open.
+
 ### M1-B army-builder workshop extraction — 2 December 2026
 
 The army-builder workshop rendering moved from `scripts/army_builder_panel.gd` into `scripts/ui/army_builder_workshop.gd` (15 functions, 1,000 LOC): profile and draft summaries, saved warlord/leader controls, sergeant loadout summary and controls, predator equipment rows and the appearance labels/assessment helpers. `army_builder_panel.gd` fell from 4,427 to 3,478 LOC and keeps one-line wrappers, so signal wiring and call sites are unchanged.
