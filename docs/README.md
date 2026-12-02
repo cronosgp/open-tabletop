@@ -56,6 +56,7 @@ Use the root [README](../README.md) for a project overview and clean-checkout st
 - [Space Marine enhancement implementations](stormlance-enhancements.md) — source-linked local enhancement choices and effect boundaries.
 - [Datasheet implementation architecture](datasheet-implementation-architecture.md) — admitted-profile structure, equipment boundaries and source-identity rules.
 - [Construction catalog policy](construction-catalog-policy.md) — local runtime choices, blocked profiles and legacy list handling.
+- [Reference data tables](data/reference-data-tables.md) — M1-C JSON-backed profile tables, provenance metadata, exporter, loader normalisation and schema checks.
 - [Data-pack format](data/data-packs.md) — existing format and legacy adapter status.
 - [11e starter lab](data/11e-starter.md) — isolated exercise and its legacy sample inputs.
 - [Faction catalog](data/faction-catalog.md) · [ForceOrg import](data/forceorg-import.md) · [Model import validation](data/model-import-validation.md)

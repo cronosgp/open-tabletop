@@ -1,3 +1,28 @@
+### M1-C Necron remaining-profile table moved to JSON — 2 December 2026
+
+`scripts/edition_11/current_reference_necron_remaining_profiles.gd` dropped from **7,355 to 66 LOC**: its 19-datasheet `SOURCE_PROFILE_DATA` literal now lives in `data/edition_11/necron_remaining_profile_data.json` with provenance metadata (`source_book_id` `000000029`, `source_book_version` `1.2`, `source_export_updated_at` `2026-10-30T22:19:16+03:00`, `source_snapshot_id` `20261031T053336Z`). The loader refuses data whose metadata does not match the constants beside it, so a stale or substituted file fails closed. Runtime API (`SOURCE_PROFILE_DATA`, `inventory()`, `profile()`, `catalog()`) is unchanged.
+
+Three problems surfaced during the move and are handled explicitly:
+
+- JSON has no integer type, so whole floats are normalized back to `int` (`reference_data.gd`); without this, weapon and points comparisons failed.
+- JSON keys are strings, so the exporter tags non-string keys (`{1: 360}` → `"@int:1"`) and the loader restores them; without this, copy-point lookups returned `-1` and model-count configurations were reported blocked.
+- A first loader with no provenance check would have accepted any file; the loader now validates book id, export timestamp and snapshot id before serving data.
+
+`tools/export_reference_data.gd` is the reusable exporter (constant → JSON, optional metadata), and `tests/test_reference_data_schema.py` validates provenance, required entry fields, value types and key tagging for every table under `data/edition_11`. The pipeline is documented in [docs/data/reference-data-tables.md](data/reference-data-tables.md).
+
+```powershell
+python -m unittest discover -s tests -p "test_*.py"
+python -m unittest tests.test_reference_data_schema -v
+python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile targeted --only test_necron_saved_equipment --only test_necron_tomb_blades --only test_necron_convergence_dominion --only test_necron_silent_king --only test_necron_tesseract_vault --only test_saved_armies --only test_prepared_match --timeout 300
+```
+
+- `python -m unittest discover -s tests -p "test_*.py"`: **129 tests OK**.
+- `tools/verify.py` (`20261202T043916673788Z`): **9 processes; PASS** — import, python and all seven suites passed.
+- `godot --headless --check-only` on the loader and `reference_data.gd`: clean parse.
+- Direct runs also passed for `test_necron_imotekh`, `test_necron_illuminor_szeras`, `test_necron_trazyn_the_infinite`, `test_necron_catacomb_command_barge`, `test_necron_canoptek_wraiths` and `test_necron_crypteks`.
+
+Scope limits: only the Necrons remaining-profile table moved in this slice. The Marine main profile set and the Necrons core set are still GDScript literals, and `test_necron_warriors_current` remains a recorded pre-existing failure (Trazyn's datasheet abilities stay explicit blockers).
+
 ### M1-B faction-family detachment extraction — 2 December 2026
 
 The faction-family detachment handlers moved from `scripts/edition_11/detachment_stratagems.gd` into `scripts/edition_11/detachment_stratagem_families.gd`: 99 functions covering Dark Angels/Deathwing/Inner Circle/Darkflight, Phobos/Shadow/Mortis/Transhuman, Gauntlet, Templar vows and Imperial Fists, Ironstorm and Medusa. `detachment_stratagems.gd` fell from 3,734 to 3,090 LOC and keeps one-line wrappers, so every existing `DetachmentStratagems.*` call site and preload is unchanged.

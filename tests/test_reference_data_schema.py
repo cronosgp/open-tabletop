@@ -1,0 +1,118 @@
+"""Schema checks for the JSON reference tables used by the M1-C static-data split.
+
+The tables are exported from the original GDScript dictionaries with
+``tools/export_reference_data.gd``. That exporter tags non-string dictionary keys
+(``"@int:3"``) so the loader can restore them, and it writes plain string metadata
+next to the table so the runtime loader can check provenance before trusting the
+data. These checks fail the ``python`` verification step when a re-export drops a
+required field, loses the provenance block or changes a value type.
+"""
+
+import json
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data" / "edition_11"
+DATASHEET_ID = re.compile(r"^\d{9}$")
+TYPED_INT_KEY = re.compile(r"^@int:-?\d+$")
+
+NECRON_TABLE = DATA / "necron_remaining_profile_data.json"
+NECRON_PROVENANCE = {
+    "source_book_id": "000000029",
+    "source_book_version": "1.2",
+    "source_scope": "Necrons-App-v1.2",
+    "source_export_updated_at": "2026-10-30T22:19:16+03:00",
+    "source_snapshot_id": "20261031T053336Z",
+}
+
+REQUIRED_ENTRY_FIELDS = {
+    "name": str,
+    "source_datasheet_id": str,
+    "source_url": str,
+    "source_role": str,
+    "source_is_support": bool,
+    "source_leader_relations": list,
+    "source_leader_datasheet_ids": list,
+    "source_bodyguard_datasheet_ids": list,
+    "source_stratagem_ids": list,
+    "supported_rule_ids": list,
+    "unsupported_abilities": list,
+    "pending_source_checks": list,
+    "source_profile_readiness": str,
+}
+
+
+def iter_leaves(value, path="root"):
+    if isinstance(value, dict):
+        for key, item in value.items():
+            yield from iter_leaves(item, "%s.%s" % (path, key))
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            yield from iter_leaves(item, "%s[%d]" % (path, index))
+    else:
+        yield path, value
+
+
+def iter_keys(value, path="root"):
+    if isinstance(value, dict):
+        for key, item in value.items():
+            yield path, key
+            yield from iter_keys(item, "%s.%s" % (path, key))
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            yield from iter_keys(item, "%s[%d]" % (path, index))
+
+
+class ReferenceDataSchemaTests(unittest.TestCase):
+    def test_tables_are_plain_json_objects(self):
+        files = sorted(DATA.glob("*.json"))
+        self.assertTrue(files, "no reference tables found under data/edition_11")
+        for path in files:
+            with self.subTest(table=path.name):
+                data = json.loads(path.read_text(encoding="utf-8"))
+                self.assertIsInstance(data, dict)
+                self.assertTrue(data, path.name + " is empty")
+
+    def test_necron_table_records_its_provenance(self):
+        self.assertTrue(NECRON_TABLE.is_file(), "necron reference table is missing")
+        data = json.loads(NECRON_TABLE.read_text(encoding="utf-8"))
+        for key, expected in NECRON_PROVENANCE.items():
+            self.assertEqual(str(data.get(key, "")), expected, key)
+        self.assertIn("profiles", data)
+        self.assertIsInstance(data["profiles"], dict)
+
+    def test_necron_profiles_keep_their_contract(self):
+        data = json.loads(NECRON_TABLE.read_text(encoding="utf-8"))["profiles"]
+        self.assertEqual(len(data), 19, "the local Necrons v1.2 slice has 19 remaining datasheets")
+        for source, entry in data.items():
+            with self.subTest(source=source):
+                self.assertIsInstance(entry, dict)
+                for field, expected in REQUIRED_ENTRY_FIELDS.items():
+                    self.assertIn(field, entry, "%s is missing %s" % (source, field))
+                    self.assertIsInstance(entry[field], expected, "%s.%s" % (source, field))
+                self.assertRegex(entry["source_datasheet_id"], DATASHEET_ID)
+                self.assertTrue(entry["name"].strip())
+
+    def test_values_stay_json_scalars(self):
+        for path in sorted(DATA.glob("*.json")):
+            data = json.loads(path.read_text(encoding="utf-8"))
+            for location, value in iter_leaves(data):
+                with self.subTest(table=path.name, path=location):
+                    self.assertIn(type(value), (str, int, float, bool), location)
+                    if isinstance(value, float):
+                        self.assertNotEqual(value, float("inf"), location)
+
+    def test_integer_keys_are_tagged_for_the_loader(self):
+        for path in sorted(DATA.glob("*.json")):
+            data = json.loads(path.read_text(encoding="utf-8"))
+            for location, key in iter_keys(data):
+                if not isinstance(key, str):
+                    continue
+                if key.startswith("@"):
+                    self.assertRegex(key, TYPED_INT_KEY, "%s.%s" % (location, key))
+
+
+if __name__ == "__main__":
+    unittest.main()
