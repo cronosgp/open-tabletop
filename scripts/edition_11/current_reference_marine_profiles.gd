@@ -45,30 +45,13 @@ const DETACHMENT_KEYWORD_GRANTS := {
 }
 static var _profile_catalog_cache: Dictionary = {}
 
+## The complete runtime catalog (base datasheets, Legends, chapter vehicles and transports)
+## lives in data/edition_11/space_marines_full_profiles.json (M1-C). Re-export with
+## tools/export_reference_data.gd after a new local snapshot, then run
+## tests/test_reference_data_schema.py.
+const FULL_CATALOG_PATH := "res://data/edition_11/space_marines_full_profiles.json"
 const PROFILE_TABLE_PATH := "res://data/edition_11/space_marines_reference_profiles.json"
 
-
-static func _build_profiles() -> Dictionary:
-	## Base datasheet profiles now live in data/edition_11/space_marines_reference_profiles.json
-	## (M1-C static-data separation). Re-export with tools/export_reference_data.gd after a
-	## new local snapshot, then run tests/test_reference_data_schema.py.
-	var file := FileAccess.open(PROFILE_TABLE_PATH, FileAccess.READ)
-	if file == null:
-		return {}
-	var document: Variant = JSON.parse_string(file.get_as_text())
-	file.close()
-	if not document is Dictionary:
-		return {}
-	if str(document.get("reference_id", "")) != ID:
-		return {}
-	if str(document.get("source_export_updated_at", "")) != VERIFIED_EXPORT_UPDATED_AT:
-		return {}
-	if str(document.get("source_snapshot_id", "")) != VERIFIED_EXPORT_SNAPSHOT_ID:
-		return {}
-	var table: Variant = document.get("profiles", {})
-	if not table is Dictionary:
-		return {}
-	return ReferenceData.normalize(table)
 static func wolf_guard_headtaker_model_loadout(role: String, storm_shield: bool = false) -> Dictionary:
 	if role == "wolf-guard-headtaker":
 		var stats := {"movement_inches": 7, "toughness": 5, "save_target": 3, "wounds": 3, "leadership_target": 6, "objective_control": 1, "invulnerable_target": 4 if storm_shield else 0}
@@ -100,133 +83,29 @@ static func desolation_weapons(rocket_kind: String = "superfrag") -> Array[Dicti
 		{"id": "rocket-launcher", "profiles": {"standard": rocket}}
 	]
 
+static func _load_full_catalog() -> Dictionary:
+	var file := FileAccess.open(FULL_CATALOG_PATH, FileAccess.READ)
+	if file == null:
+		return {}
+	var document: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	if not document is Dictionary:
+		return {}
+	if str(document.get("reference_id", "")) != ID:
+		return {}
+	if str(document.get("source_export_updated_at", "")) != VERIFIED_EXPORT_UPDATED_AT:
+		return {}
+	if str(document.get("source_snapshot_id", "")) != VERIFIED_EXPORT_SNAPSHOT_ID:
+		return {}
+	var table: Variant = document.get("profiles", {})
+	if not table is Dictionary:
+		return {}
+	return ReferenceData.normalize(table)
+
 static func _all_profiles() -> Dictionary:
 	if _profile_catalog_cache.is_empty():
-		_profile_catalog_cache = _build_profiles()
-		_profile_catalog_cache.merge(_space_wolves_walker_profiles(), true)
-		_profile_catalog_cache.merge(transport_profiles(), true)
-		_profile_catalog_cache.merge(_legends_transport_profiles(), true)
-		_profile_catalog_cache.merge(_legends_razorback_profiles(), true)
-		_profile_catalog_cache.merge(_legends_hammerfall_profiles(), true)
-		_profile_catalog_cache.merge({"mastodon": _legends_mastodon_profile()}, true)
-		_profile_catalog_cache.merge(_legends_scout_profiles(), true)
-		_profile_catalog_cache.merge(_legends_falchion_profiles(), true)
-		_profile_catalog_cache.merge(_chapter_vehicle_profiles(_profile_catalog_cache), true)
-		_apply_current_source_verification(_profile_catalog_cache)
+		_profile_catalog_cache = _load_full_catalog()
 	return _profile_catalog_cache
-
-static func _apply_current_source_verification(profiles: Dictionary) -> void:
-	for identity: String in profiles:
-		var profile: Dictionary = profiles[identity]
-		var book_id := str(profile.get("source_book_id", ""))
-		var slice_sha256 := str(VERIFIED_EXPORT_SLICE_SHA256_BY_BOOK.get(book_id, ""))
-		if str(profile.get("source_datasheet_id", "")).is_empty() or slice_sha256.is_empty():
-			push_error("Cannot bind current Wahapedia verification provenance for Marine profile %s" % identity)
-			continue
-		profile["source_verified_against_snapshot_id"] = VERIFIED_EXPORT_SNAPSHOT_ID
-		profile["source_verified_against_export_updated_at"] = VERIFIED_EXPORT_UPDATED_AT
-		profile["source_verified_against_manifest_sha256"] = VERIFIED_EXPORT_MANIFEST_SHA256
-		profile["source_verified_against_slice_manifest_sha256"] = slice_sha256
-
-static func _legends_transport_profiles() -> Dictionary:
-	return {
-		"land-raider-excelsior": {
-			"name": "Land Raider Excelsior", "source_book_id": "000000356", "source_datasheet_id": "000000067", "source_role": "Transport",
-			"source_snapshot_id": VERIFIED_EXPORT_SNAPSHOT_ID, "source_export_updated_at": VERIFIED_EXPORT_UPDATED_AT,
-			"source_manifest_sha256": VERIFIED_EXPORT_MANIFEST_SHA256, "source_slice_manifest_sha256": VERIFIED_EXPORT_SLICE_SHA256_BY_BOOK["000000356"],
-			"source_url": "https://wahapedia.ru/wh40k11ed/factions/space-marines/Land-Raider-Excelsior", "source_scope": "Warhammer Legends",
-			"points": 250, "points_by_models": {1: 250}, "second_plus_points_by_models": {1: 250}, "third_plus_points_by_models": {1: 250},
-			"source_cost_sections": {"first": {"1": 250}, "second_plus": {"1": 250}, "third_plus": {"1": 250}},
-			"models": 1, "max_supported_copies": 3,
-			"base_size_source": "Use model", "base_radius_inches": 30.0 / 25.4, "base_geometry": "circular-model-footprint-proxy",
-			"geometry_scope": "The verified source says Use model and gives no footprint diameter. The simulation uses a labelled 60 mm circular footprint proxy; exact physical model clearance is not certified.",
-			"damaged_threshold": 5,
-			"stats": {"movement_inches": 10, "toughness": 12, "save_target": 2, "wounds": 16, "leadership_target": 6, "objective_control": 5, "invulnerable_target": 5},
-			"keywords": ["ADEPTUS ASTARTES", "SMOKE", "IMPERIUM", "TRANSPORT", "FRAME", "VEHICLE"],
-			"default_loadout_by_role": {"Land Raider Excelsior": {"Armoured Tracks": 1, "Godhammer Lascannon": 2, "Grav-cannon": 1}},
-			"ranged": [
-				{"id": "godhammer-lascannon", "profiles": {"standard": _weapon("Godhammer Lascannon", 48.0, 2, 3, 12, -3, "D3+3", {})}},
-				{"id": "godhammer-lascannon-2", "profiles": {"standard": _weapon("Godhammer Lascannon", 48.0, 2, 3, 12, -3, "D3+3", {})}},
-				{"id": "grav-cannon", "profiles": {"standard": _weapon("Grav-cannon", 24.0, 3, 3, 6, -1, 3, {"anti-vehicle": 2})}}
-			],
-			"melee": [{"id": "armoured-tracks", "profiles": {"standard": _weapon("Armoured Tracks", 0.0, 6, 4, 8, 0, 1, {})}}],
-			"additional_weapon_profiles": {"ranged": [
-				{"id": "multi-melta", "profiles": {"standard": _weapon("Multi-melta", 18.0, 2, 3, 10, -3, "D3+2", {"melta": 3})}},
-				{"id": "hunter-killer-missile", "profiles": {"standard": _weapon("Hunter-killer Missile", 48.0, 1, 2, 14, -3, "D3+3", {"one-shot": true})}},
-				{"id": "storm-bolter", "profiles": {"standard": _weapon("Storm Bolter", 24.0, 2, 3, 5, -1, 1, {"rapid-fire": 2})}},
-				{"id": "combi-weapon", "physical_weapon_id": "combi-weapon", "profiles": {
-					"damnatus": _weapon("Combi-weapon - Damnatus", 12.0, 1, 3, 9, -3, "D3+2", {"melta": 2}),
-					"infernus": _weapon("Combi-weapon - Infernus", 12.0, 3, null, 4, 0, 1, {"torrent": true, "blast": 1}),
-					"purgatus": _weapon("Combi-weapon - Purgatus", 24.0, 2, 3, 7, -2, 2, {})}}
-			]},
-			"transport": {
-				"capacity": 12, "required": ["ADEPTUS ASTARTES", "INFANTRY"],
-				"double_space": ["JUMP PACK", "GRAVIS", "TERMINATOR"], "triple_space": ["CENTURION"],
-				"options": {"add": ["Multi-melta", "Hunter-killer Missile", "Storm Bolter", "Combi-weapon - Damnatus"]},
-				"abilities": [
-					{"name": "Damaged", "parameter": "5", "type": "Core", "text": "While a model’s remaining wounds are equal to or less than 5, that model is damaged: while damaged, its attacks have -1 to Hit rolls."},
-					{"name": "Deadly Demise", "parameter": "D6", "type": "Core", "text": "Each time a model with this ability is destroyed, after units embarked within it have made their Emergency Disembark moves, roll one D6. On a 6, each unit within 6 inches suffers D6 mortal wounds; roll separately for each unit."},
-					{"name": "Combat Doctrines", "type": "Faction", "text": "At the start of your Command phase, select one listed Combat Doctrine. It is active for friendly ADEPTUS ASTARTES units with this ability until the start of your next Command phase. Assault Doctrine: an Advance move does not prevent the unit declaring a Charge. Devastator Doctrine: ranged attacks gain Assault. Tactical Doctrine: a Fall Back move does not prevent the unit shooting or declaring a Charge. Each doctrine can be selected once per battle; only one doctrine can be active for each unit."},
-					{"name": "Rites of Battle", "type": "Datasheet", "text": "Once per battle round, one unit from your army with this ability can use it when it is targeted with a Stratagem. If it does, reduce the cost of that Stratagem by 1 CP."}
-				]
-			},
-			"special_rules": ["Combat Doctrines", "Damaged 5", "Deadly Demise D6", "Rites of Battle"]
-		},
-		"rhino-primaris": _rhino_primaris_profile()
-	}
-
-static func _legends_razorback_profiles() -> Dictionary:
-	return {
-		"razorback": _legend_razorback_profile("Razorback", "000000129", "Razorback", 95, ["JUMP PACK", "TERMINATOR", "CENTURION", "GRAVIS"], false),
-		"relic-razorback": _legend_razorback_profile("Relic Razorback", "000002720", "Relic-Razorback", 105, ["JUMP PACK", "GRAVIS", "CENTURION", "TERMINATOR"], true)
-	}
-
-static func _legends_hammerfall_profiles() -> Dictionary:
-	return {"hammerfall-bunker": _legend_hammerfall_bunker_profile()}
-
-static func _legend_hammerfall_bunker_profile() -> Dictionary:
-	var heavy_bolter_array := _weapon("Hammerfall Heavy Bolter Array", 36.0, 6, 4, 5, -1, 2, {"sustained-hits": 1, "rapid-fire": 2, "twin-linked": true})
-	var heavy_flamer_array := _weapon("Hammerfall Heavy Flamer Array", 12.0, 6, null, 5, -1, 1, {"twin-linked": true, "torrent": true, "blast": 2})
-	var superfrag := _weapon("Hammerfall Missile Launcher - Superfrag", 48.0, 7, 4, 5, -1, 1, {"blast": 1})
-	var superkrak := _weapon("Hammerfall Missile Launcher - Superkrak", 48.0, 2, 4, 10, -2, "D3+3", {})
-	var abilities: Array[Dictionary] = [
-		{"name": "Deadly Demise", "parameter": "D6", "source_ability_id": "000008339", "type": "Core", "text": "Each time this model is destroyed, after any embarked units make their Emergency Disembark moves, roll one D6. On a 6, each unit within 6 inches suffers D6 mortal wounds; roll separately for each unit."},
-		{"name": "Damaged", "parameter": "5", "source_ability_id": "000011125", "type": "Core", "text": "While this model has 5 or fewer wounds remaining, its attacks have -1 to Hit."},
-		{"name": "Combat Doctrines", "source_ability_id": "000011158", "type": "Faction", "text": "At the start of your Command phase, select one Combat Doctrine for friendly ADEPTUS ASTARTES units with this ability until the start of your next Command phase."},
-		{"name": "Ceramite Cover", "type": "Datasheet", "text": "When an attack targets a unit that is not fully visible to the attacking model because of this unit, the target has the benefit of cover against that attack."},
-		{"name": "Defensive Array (Once per phase, per unit)", "type": "Datasheet", "text": "You can target this unit with the Fire Overwatch stratagem regardless of any other uses of that stratagem this phase. If you do, that use is -1 CP."},
-		{"name": "Fortification", "type": "Datasheet", "text": "While an enemy unit is engaged with only FORTIFICATION units, it can be selected as a target of ranged attacks. Those attacks have -1 to Hit (excluding CLOSE-QUARTERS attacks). When that enemy unit is selected to Fall Back and is not Battle-shocked, its Hazard rolls automatically pass."}
-	]
-	var source_files: Array[Dictionary] = [
-		{"name": "Datasheets.csv", "sha256": "45df2602251657c5713b341dbe70127630a76a657c43525703b3b19c6cb9d469"},
-		{"name": "Datasheets_abilities.csv", "sha256": "182b80e44d7f4ae1025a71d8ff3776c33bcc58d8b2e1709cf26448f356e51b1d"},
-		{"name": "Datasheets_keywords.csv", "sha256": "5e1d811ca8b5a92427a2b5a33fe6f731e7ef877fc08a6761e02822402a3561a8"},
-		{"name": "Datasheets_models.csv", "sha256": "4647792360285babac2fc5ef5adf2708397f47f455fbaa0773491a96aa7a3da5"},
-		{"name": "Datasheets_models_cost.csv", "sha256": "0236376fcb947a8c9e4883df7af0f38a0923b11d8d907035e5e9e47c52446de8"},
-		{"name": "Datasheets_options.csv", "sha256": "44a652d49f7e93d6f7acaae805d907b3ce156cbd14c1db7fe35fd66712f4a0fe"},
-		{"name": "Datasheets_unit_composition.csv", "sha256": "b980856c29676675f81abfbbcc1161ad64253f15925df21c8968cd8bbaca13e7"},
-		{"name": "Datasheets_wargear.csv", "sha256": "13e3e6d1e0c4114e41d1cc9c80fe94d8e0e37b628b9af5625d88aeba0c7cbe9d"}
-	]
-	return {
-		"name": "Hammerfall Bunker", "source_book_id": "000000356", "source_datasheet_id": "000000097", "source_role": "Fortifications",
-		"source_snapshot_id": VERIFIED_EXPORT_SNAPSHOT_ID, "source_retrieved_at_utc": "2026-10-30T01:33:48.347556+00:00", "source_export_updated_at": VERIFIED_EXPORT_UPDATED_AT,
-		"source_manifest_sha256": VERIFIED_EXPORT_MANIFEST_SHA256, "source_slice_manifest_sha256": VERIFIED_EXPORT_SLICE_SHA256_BY_BOOK["000000356"],
-		"source_files": source_files, "source_url": "https://wahapedia.ru/wh40k11ed/factions/space-marines/Hammerfall-Bunker", "source_scope": "Warhammer Legends",
-		"points": 175, "points_by_models": {1: 175}, "second_plus_points_by_models": {1: 175}, "third_plus_points_by_models": {1: 175},
-		"source_cost_sections": {"first": {"1": 175}, "second_plus": {"1": 175}, "third_plus": {"1": 175}},
-		"models": 1, "max_supported_copies": 3, "damaged_threshold": 5, "base_size_source": "Use model", "base_radius_inches": 60.0 / 25.4, "base_geometry": "circular-model-footprint-proxy",
-		"geometry_scope": "The verified source says Use model without hull dimensions. The game uses a labelled 120 mm circular interaction proxy; exact physical footprint, placement and clearance are not certified.",
-		"stats": {"movement_inches": 0, "toughness": 12, "save_target": 2, "wounds": 14, "leadership_target": 6, "objective_control": 0, "invulnerable_target": 0},
-		"keywords": ["ADEPTUS ASTARTES", "VEHICLE", "FORTIFICATION", "FRAME", "IMPERIUM"],
-		"default_loadout_by_role": {"Hammerfall Bunker": {"Hammerfall Heavy Bolter Array": 1, "Hammerfall Missile Launcher": 1}},
-		"ranged": [
-			{"id": "hammerfall-heavy-bolter-array", "profiles": {"standard": heavy_bolter_array}},
-			{"id": "hammerfall-missile-launcher", "profiles": {"superfrag": superfrag, "superkrak": superkrak}}
-		],
-		"melee": [], "additional_weapon_profiles": {"ranged": [{"id": "hammerfall-heavy-flamer-array", "profiles": {"standard": heavy_flamer_array}}]},
-		"options": {"replacement_groups": {"heavy-weapon-array": {"name": "Hammerfall Heavy Bolter Array", "from_ids": ["hammerfall-heavy-bolter-array"], "choices": {"hammerfall-heavy-flamer-array": {"name": "Hammerfall Heavy Flamer Array", "to_ids": ["hammerfall-heavy-flamer-array"]}}}}},
-		"abilities": abilities, "special_rules": ["Combat Doctrines", "Deadly Demise D6", "Damaged 5", "Ceramite Cover", "Defensive Array", "Fortification"]
-	}
 
 static func hammerfall_weapons(heavy_flamer_array: bool = false) -> Dictionary:
 	var source := profile("hammerfall-bunker")
@@ -238,420 +117,9 @@ static func hammerfall_weapons(heavy_flamer_array: bool = false) -> Dictionary:
 			if str(weapon.get("id", "")) == "hammerfall-heavy-flamer-array": ranged.append(weapon.duplicate(true))
 	return {"ranged": ranged, "melee": []}
 
-static func _legend_razorback_profile(profile_name: String, datasheet_id: String, url_name: String, points: int, forbidden_keywords: Array[String], relic: bool) -> Dictionary:
-	var twin_heavy_bolter := _weapon("Twin Heavy Bolter", 36.0, 3, 3, 5, -1, 2, {"twin-linked": true, "rapid-fire": 2, "sustained-hits": 1})
-	var twin_lascannon := _weapon("Twin Lascannon", 48.0, 1, 3, 12, -3, "D3+3", {"twin-linked": true})
-	var hunter_killer := _weapon("Hunter-killer Missile", 48.0, 1, 2, 14, -3, "D3+3", {"one-shot": true})
-	var storm_bolter := _weapon("Storm Bolter", 24.0, 2, 3, 5, -1, 1, {"rapid-fire": 2})
-	var additional_ranged: Array = [
-		{"id": "twin-lascannon", "profiles": {"standard": twin_lascannon.duplicate(true)}},
-		{"id": "hunter-killer-missile", "profiles": {"standard": hunter_killer.duplicate(true)}},
-		{"id": "storm-bolter", "profiles": {"standard": storm_bolter.duplicate(true)}}
-	]
-	var replacement_choices: Dictionary = {
-		"twin-lascannon": {"name": "Twin Lascannon", "to_ids": ["twin-lascannon"]}
-	}
-	if relic:
-		additional_ranged.append({"id": "multi-melta", "profiles": {"standard": _weapon("Multi-melta", 18.0, 2, 3, 10, -3, "D3+2", {"melta": 3})}})
-		additional_ranged.append({"id": "twin-assault-cannon", "profiles": {"standard": _weapon("Twin Assault Cannon", 24.0, 6, 3, 6, -2, 1, {"twin-linked": true, "sustained-hits": 1})}})
-		replacement_choices["multi-melta"] = {"name": "Multi-melta", "to_ids": ["multi-melta"]}
-		replacement_choices["twin-assault-cannon"] = {"name": "Twin Assault Cannon", "to_ids": ["twin-assault-cannon"]}
-	var abilities: Array[Dictionary] = [
-		{"name": "Deadly Demise", "parameter": "D3", "type": "Core", "text": "Each time this model is destroyed, after any embarked units make their Emergency Disembark moves, roll one D6. On a 6, each unit within 6 inches suffers D3 mortal wounds; roll separately for each unit."},
-		{"name": "Combat Doctrines", "type": "Faction", "text": "At the start of your Command phase, select one Combat Doctrine for friendly ADEPTUS ASTARTES units with this ability until the start of your next Command phase."},
-		{"name": "Fire Support", "type": "Datasheet", "text": "In your Shooting phase, when this unit has shot, select one enemy unit hit by those attacks. Attacks that target that unit made by friendly ADEPTUS ASTARTES units that Disembarked from this TRANSPORT this turn can re-roll Wound rolls."}
-	]
-	if relic:
-		abilities[2].source_name = "Fire Supprt"
-		abilities[2].source_name_note = "The verified export spells the ability name Fire Supprt; its description matches Fire Support and is normalized for runtime lookup."
-	var source_files: Array[Dictionary] = [
-		{"name": "Datasheets.csv", "sha256": "45df2602251657c5713b341dbe70127630a76a657c43525703b3b19c6cb9d469"},
-		{"name": "Datasheets_abilities.csv", "sha256": "182b80e44d7f4ae1025a71d8ff3776c33bcc58d8b2e1709cf26448f356e51b1d"},
-		{"name": "Datasheets_keywords.csv", "sha256": "5e1d811ca8b5a92427a2b5a33fe6f731e7ef877fc08a6761e02822402a3561a8"},
-		{"name": "Datasheets_models.csv", "sha256": "4647792360285babac2fc5ef5adf2708397f47f455fbaa0773491a96aa7a3da5"},
-		{"name": "Datasheets_models_cost.csv", "sha256": "0236376fcb947a8c9e4883df7af0f38a0923b11d8d907035e5e9e47c52446de8"},
-		{"name": "Datasheets_options.csv", "sha256": "44a652d49f7e93d6f7acaae805d907b3ce156cbd14c1db7fe35fd66712f4a0fe"},
-		{"name": "Datasheets_unit_composition.csv", "sha256": "b980856c29676675f81abfbbcc1161ad64253f15925df21c8968cd8bbaca13e7"},
-		{"name": "Datasheets_wargear.csv", "sha256": "13e3e6d1e0c4114e41d1cc9c80fe94e8d0e37b628b9af5625d88aeba0c7cbe9d"}
-	]
-	return {
-		"name": profile_name, "source_book_id": "000000356", "source_datasheet_id": datasheet_id, "source_role": "Dedicated Transports",
-		"source_snapshot_id": VERIFIED_EXPORT_SNAPSHOT_ID, "source_retrieved_at_utc": "2026-10-30T01:33:48.347556+00:00", "source_export_updated_at": VERIFIED_EXPORT_UPDATED_AT,
-		"source_manifest_sha256": VERIFIED_EXPORT_MANIFEST_SHA256, "source_slice_manifest_sha256": VERIFIED_EXPORT_SLICE_SHA256_BY_BOOK["000000356"],
-		"source_files": source_files, "source_url": "https://wahapedia.ru/wh40k11ed/factions/space-marines/%s" % url_name, "source_scope": "Warhammer Legends",
-		"points": points, "points_by_models": {1: points}, "second_plus_points_by_models": {1: points}, "third_plus_points_by_models": {1: points},
-		"source_cost_sections": {"first": {"1": points}, "second_plus": {"1": points}, "third_plus": {"1": points}},
-		"models": 1, "max_supported_copies": 6,
-		"base_size_source": "Use model", "base_radius_inches": 60.0 / 25.4, "base_geometry": "circular-model-footprint-proxy",
-		"geometry_scope": "The verified source says Use model and does not define a hull footprint. The game uses a labelled 120 mm circular interaction proxy; exact physical placement, overlap and clearance are not certified.",
-		"stats": {"movement_inches": 12, "toughness": 9, "save_target": 3, "wounds": 10, "leadership_target": 6, "objective_control": 2, "invulnerable_target": 0},
-		"keywords": ["ADEPTUS ASTARTES", "SMOKE", "FRAME", "VEHICLE", "DEDICATED TRANSPORT", "TRANSPORT", "IMPERIUM"],
-		"default_loadout_by_role": {profile_name: {"Armoured Tracks": 1, "Twin Heavy Bolter": 1}},
-		"ranged": [{"id": "twin-heavy-bolter", "profiles": {"standard": twin_heavy_bolter.duplicate(true)}}],
-		"melee": [{"id": "armoured-tracks", "profiles": {"standard": _weapon("Armoured Tracks", 0.0, 3, 4, 6, 0, 1, {})}}],
-		"additional_weapon_profiles": {"ranged": additional_ranged},
-		"transport": {
-			"capacity": 6, "required": ["ADEPTUS ASTARTES", "INFANTRY"], "forbidden": forbidden_keywords.duplicate(),
-			"options": {"add": ["Hunter-killer Missile", "Storm Bolter"], "replacement_groups": {
-				"primary-weapon": {"name": "Twin Heavy Bolter", "from_ids": ["twin-heavy-bolter"], "choices": replacement_choices}}},
-			"abilities": abilities.duplicate(true)
-		},
-		"abilities": abilities.duplicate(true),
-		"special_rules": ["Combat Doctrines", "Deadly Demise D3", "Fire Support"]
-	}
-
-static func _legends_mastodon_profile() -> Dictionary:
-	var heavy_bolter := _weapon("Heavy Bolter", 36.0, 3, 3, 5, -1, 2, {"rapid-fire": 2, "sustained-hits": 1})
-	var heavy_flamer := _weapon("Heavy Flamer", 12.0, 3, null, 5, -1, 1, {"blast": 2, "torrent": true})
-	var lascannon := _weapon("Lascannon", 48.0, 1, 3, 12, -3, "D3+3", {})
-	var volkite_culverin := _weapon("Volkite Culverin", 36.0, 4, 3, 6, 0, 2, {"devastating-wounds": true})
-	var optional_profiles: Array = [
-		{"id": "mastodon-hb-for-flamers-left", "profiles": {"standard": heavy_bolter.duplicate(true)}},
-		{"id": "mastodon-hb-for-flamers-right", "profiles": {"standard": heavy_bolter.duplicate(true)}},
-		{"id": "mastodon-las-for-flamers-left", "profiles": {"standard": lascannon.duplicate(true)}},
-		{"id": "mastodon-las-for-flamers-right", "profiles": {"standard": lascannon.duplicate(true)}},
-		{"id": "mastodon-volkite-for-flamers-left", "profiles": {"standard": volkite_culverin.duplicate(true)}},
-		{"id": "mastodon-volkite-for-flamers-right", "profiles": {"standard": volkite_culverin.duplicate(true)}},
-		{"id": "mastodon-hb-for-lascannons-left", "profiles": {"standard": heavy_bolter.duplicate(true)}},
-		{"id": "mastodon-hb-for-lascannons-right", "profiles": {"standard": heavy_bolter.duplicate(true)}},
-		{"id": "mastodon-flamer-for-lascannons-left", "profiles": {"standard": heavy_flamer.duplicate(true)}},
-		{"id": "mastodon-flamer-for-lascannons-right", "profiles": {"standard": heavy_flamer.duplicate(true)}},
-		{"id": "mastodon-volkite-for-lascannons-left", "profiles": {"standard": volkite_culverin.duplicate(true)}},
-		{"id": "mastodon-volkite-for-lascannons-right", "profiles": {"standard": volkite_culverin.duplicate(true)}}
-	]
-	var source_files: Array[Dictionary] = [
-		{"name": "Datasheets.csv", "sha256": "45df2602251657c5713b341dbe70127630a76a657c43525703b3b19c6cb9d469"},
-		{"name": "Datasheets_abilities.csv", "sha256": "182b80e44d7f4ae1025a71d8ff3776c33bcc58d8b2e1709cf26448f356e51b1d"},
-		{"name": "Datasheets_keywords.csv", "sha256": "5e1d811ca8b5a92427a2b5a33fe6f731e7ef877fc08a6761e02822402a3561a8"},
-		{"name": "Datasheets_models.csv", "sha256": "4647792360285babac2fc5ef5adf2708397f47f455fbaa0773491a96aa7a3da5"},
-		{"name": "Datasheets_models_cost.csv", "sha256": "0236376fcb947a8c9e4883df7af0f38a0923b11d8d907035e5e9e47c52446de8"},
-		{"name": "Datasheets_options.csv", "sha256": "44a652d49f7e93d6f7acaae805d907b3ce156cbd14c1db7fe35fd66712f4a0fe"},
-		{"name": "Datasheets_unit_composition.csv", "sha256": "b980856c29676675f81abfbbcc1161ad64253f15925df21c8968cd8bbaca13e7"},
-		{"name": "Datasheets_wargear.csv", "sha256": "13e3e6d1e0c4114e41d1cc9c80fe94d8e0e37b628b9af5625d88aeba0c7cbe9d"}
-	]
-	return {
-		"name": "Mastodon", "source_book_id": "000000356", "source_datasheet_id": "000001189", "source_role": "Transport",
-		"source_snapshot_id": VERIFIED_EXPORT_SNAPSHOT_ID, "source_retrieved_at_utc": "2026-10-30T01:33:48.347556+00:00", "source_export_updated_at": VERIFIED_EXPORT_UPDATED_AT,
-		"source_manifest_sha256": VERIFIED_EXPORT_MANIFEST_SHA256, "source_slice_manifest_sha256": VERIFIED_EXPORT_SLICE_SHA256_BY_BOOK["000000356"],
-		"source_files": source_files, "source_url": "https://wahapedia.ru/wh40k11ed/factions/space-marines/Mastodon", "source_scope": "Warhammer Legends",
-		"points": 540, "points_by_models": {1: 540}, "second_plus_points_by_models": {1: 540}, "third_plus_points_by_models": {1: 540},
-		"source_cost_sections": {"first": {"1": 540}, "second_plus": {"1": 540}, "third_plus": {"1": 540}},
-		"models": 1, "max_supported_copies": 3,
-		"base_size_source": "Use model", "base_radius_inches": 60.0 / 25.4, "base_geometry": "circular-model-footprint-proxy",
-		"geometry_scope": "The verified source says Use model and supplies no hull dimensions. The match uses a labelled 60 mm circle proxy for interaction testing only; exact Mastodon placement, overlap and clearance are not certified.",
-		"damaged_threshold": 10,
-		"stats": {"movement_inches": 9, "toughness": 14, "save_target": 2, "wounds": 30, "leadership_target": 6, "objective_control": 12, "invulnerable_target": 0},
-		"keywords": ["ADEPTUS ASTARTES", "TITANIC", "SMOKE", "IMPERIUM", "VEHICLE", "FRAME", "TRANSPORT"],
-		"default_loadout_by_role": {"Mastodon": {"Armoured Tracks": 1, "Heavy Flamer": 2, "Lascannon": 2, "Siege Melta Array": 1, "Skyreaper Battery": 1}},
-		"ranged": [
-			{"id": "mastodon-heavy-flamer-left", "profiles": {"standard": heavy_flamer.duplicate(true)}},
-			{"id": "mastodon-heavy-flamer-right", "profiles": {"standard": heavy_flamer.duplicate(true)}},
-			{"id": "mastodon-lascannon-left", "profiles": {"standard": lascannon.duplicate(true)}},
-			{"id": "mastodon-lascannon-right", "profiles": {"standard": lascannon.duplicate(true)}},
-			{"id": "siege-melta-array", "profiles": {"standard": _weapon("Siege Melta Array", 24.0, 6, 3, 10, -3, "D3+2", {"melta": 3})}},
-			{"id": "skyreaper-battery", "profiles": {"standard": _weapon("Skyreaper Battery", 48.0, 8, 3, 7, -1, 2, {"anti-fly": 4})}}
-		],
-		"melee": [{"id": "armoured-tracks", "profiles": {"standard": _weapon("Armoured Tracks", 0.0, 6, 4, 8, 0, 1, {})}}],
-		"additional_weapon_profiles": {"ranged": optional_profiles},
-		"transport": {
-			"capacity": 45, "required": ["ADEPTUS ASTARTES"], "required_any": ["INFANTRY"], "required_any_groups": ["DREADNOUGHT"],
-			"double_space": ["JUMP PACK", "GRAVIS", "TERMINATOR"], "triple_space": ["CENTURION"],
-			"identity_groups": {"DREADNOUGHT": {
-				"display_name": "Dreadnought", "identities": ["dreadnought", "venerable-dreadnought", "venerable-dreadnought-legends", "ballistus-dreadnought", "redemptor-dreadnought", "brutalis-dreadnought", "death-company-dreadnought", "wulfen-dreadnought"],
-				"capacity_by_wounds": true}}, "max_models_by_identity_group": {"DREADNOUGHT": 2},
-			"options": {"replacement_groups": {
-				"heavy-flamers": {"name": "2 Heavy Flamers", "from_ids": ["mastodon-heavy-flamer-left", "mastodon-heavy-flamer-right"], "choices": {
-					"heavy-bolters": {"name": "2 Heavy Bolters", "to_ids": ["mastodon-hb-for-flamers-left", "mastodon-hb-for-flamers-right"]},
-					"lascannons": {"name": "2 Lascannons", "to_ids": ["mastodon-las-for-flamers-left", "mastodon-las-for-flamers-right"]},
-					"volkite-culverins": {"name": "2 Volkite Culverins", "to_ids": ["mastodon-volkite-for-flamers-left", "mastodon-volkite-for-flamers-right"]}}},
-				"lascannons": {"name": "2 Lascannons", "from_ids": ["mastodon-lascannon-left", "mastodon-lascannon-right"], "choices": {
-					"heavy-bolters": {"name": "2 Heavy Bolters", "to_ids": ["mastodon-hb-for-lascannons-left", "mastodon-hb-for-lascannons-right"]},
-					"heavy-flamers": {"name": "2 Heavy Flamers", "to_ids": ["mastodon-flamer-for-lascannons-left", "mastodon-flamer-for-lascannons-right"]},
-					"volkite-culverins": {"name": "2 Volkite Culverins", "to_ids": ["mastodon-volkite-for-lascannons-left", "mastodon-volkite-for-lascannons-right"]}}}}},
-			"abilities": [
-				{"name": "Damaged", "parameter": "10", "type": "Core", "text": "While a model’s remaining wounds are equal to or less than 10, that model is damaged: while damaged, its attacks have -1 to Hit rolls."},
-				{"name": "Deadly Demise", "parameter": "2D6", "type": "Core", "text": "Each time this model is destroyed, after any embarked units make their Emergency Disembark moves, roll 2D6. On a 6, each unit within 6 inches suffers D6 mortal wounds; roll separately for each unit."},
-				{"name": "Combat Doctrines", "type": "Faction", "text": "At the start of your Command phase, select one Combat Doctrine for friendly ADEPTUS ASTARTES units with this ability until the start of your next Command phase."},
-				{"name": "Inviolable Transport", "type": "Datasheet", "text": "Attacks allocated to this unit have -1 Damage."}
-			]
-		},
-		"special_rules": ["Combat Doctrines", "Damaged 10", "Deadly Demise 2D6", "Inviolable Transport"]
-	}
-
-static func _rhino_primaris_profile() -> Dictionary:
-	var source: Dictionary = transport_profiles().get("rhino", {}).duplicate(true)
-	if source.is_empty():
-		push_error("The verified common Rhino transport template is unavailable for Rhino Primaris.")
-		return {}
-	source.merge({
-		"name": "Rhino Primaris", "source_book_id": "000000356", "source_datasheet_id": "000000085", "source_role": "Transport",
-		"source_snapshot_id": VERIFIED_EXPORT_SNAPSHOT_ID, "source_retrieved_at_utc": "2026-10-30T01:33:48.347556+00:00", "source_export_updated_at": VERIFIED_EXPORT_UPDATED_AT,
-		"source_manifest_sha256": VERIFIED_EXPORT_MANIFEST_SHA256, "source_slice_manifest_sha256": VERIFIED_EXPORT_SLICE_SHA256_BY_BOOK["000000356"],
-		"source_url": "https://wahapedia.ru/wh40k11ed/factions/space-marines/Rhino-Primaris", "source_scope": "Warhammer Legends",
-		"source_files": [
-			{"name": "Datasheets.csv", "sha256": "45df2602251657c5713b341dbe70127630a76a657c43525703b3b19c6cb9d469"},
-			{"name": "Datasheets_abilities.csv", "sha256": "182b80e44d7f4ae1025a71d8ff3776c33bcc58d8b2e1709cf26448f356e51b1d"},
-			{"name": "Datasheets_keywords.csv", "sha256": "5e1d811ca8b5a92427a2b5a33fe6f731e7ef877fc08a6761e02822402a3561a8"},
-			{"name": "Datasheets_models.csv", "sha256": "4647792360285babac2fc5ef5adf2708397f47f455fbaa0773491a96aa7a3da5"},
-			{"name": "Datasheets_models_cost.csv", "sha256": "0236376fcb947a8c9e4883df7af0f38a0923b11d8d907035e5e9e47c52446de8"},
-			{"name": "Datasheets_options.csv", "sha256": "44a652d49f7e93d6f7acaae805d907b3ce156cbd14c1db7fe35fd66712f4a0fe"},
-			{"name": "Datasheets_unit_composition.csv", "sha256": "b980856c29676675f81abfbbcc1161ad64253f15925df21c8968cd8bbaca13e7"},
-			{"name": "Datasheets_wargear.csv", "sha256": "13e3e6d1e0c4114e41d1cc9c80fe94d8e0e37b628b9af5625d88aeba0c7cbe9d"}
-		],
-		"points": 95, "points_by_models": {1: 95}, "second_plus_points_by_models": {1: 95}, "third_plus_points_by_models": {1: 95},
-		"source_cost_sections": {"first": {"1": 95}, "second_plus": {"1": 95}, "third_plus": {"1": 95}},
-		"models": 1, "max_supported_copies": 3,
-		"base_size_source": "Use model", "base_radius_inches": 60.0 / 25.4, "base_geometry": "circular-model-footprint-proxy",
-		"geometry_scope": "The verified source says Use model and gives no footprint diameter. The simulation uses a labelled 120 mm circular footprint proxy; exact physical hull clearance is not certified.",
-		"stats": {"movement_inches": 12, "toughness": 9, "save_target": 3, "wounds": 10, "leadership_target": 6, "objective_control": 3, "invulnerable_target": 0},
-		"keywords": ["ADEPTUS ASTARTES", "TRANSPORT", "IMPERIUM", "SMOKE", "VEHICLE", "FRAME"],
-		"default_loadout_by_role": {"Rhino Primaris": {"Armoured Tracks": 1, "Twin Plasma Gun": 1}},
-		"ranged": [{"id": "twin-plasma-gun", "profiles": {
-			"standard": _weapon("Twin Plasma Gun - Standard", 24.0, 1, 3, 7, -2, 1, {"rapid-fire": 1, "twin-linked": true}),
-			"supercharge": _weapon("Twin Plasma Gun - Supercharge", 24.0, 1, 3, 8, -3, 2, {"rapid-fire": 1, "hazardous": true, "twin-linked": true})
-		}}],
-		"melee": [{"id": "armoured-tracks", "profiles": {"standard": _weapon("Armoured Tracks", 0.0, 3, 4, 6, 0, 1, {})}}],
-		"additional_weapon_profiles": {"ranged": [
-			{"id": "hunter-killer-missile", "profiles": {"standard": _weapon("Hunter-killer Missile", 48.0, 1, 2, 14, -3, "D3+3", {"one-shot": true})}}
-		]},
-		"transport": {
-			"capacity": 6, "required": ["ADEPTUS ASTARTES", "INFANTRY"],
-			"forbidden": ["JUMP PACK", "GRAVIS", "CENTURION", "TERMINATOR"], "double_space": [],
-			"options": {"add": ["Hunter-killer Missile"]},
-			"abilities": [{"name": "Deadly Demise", "parameter": "D3", "type": "Core", "text": "Each time this model is destroyed, after any embarked units make their Emergency Disembark moves, roll one D6. On a 6, each unit within 6 inches suffers D3 mortal wounds; roll separately for each unit."}]
-		},
-		"abilities": [
-			{"name": "Deadly Demise", "parameter": "D3", "type": "Core", "text": "Each time this model is destroyed, after any embarked units make their Emergency Disembark moves, roll one D6. On a 6, each unit within 6 inches suffers D3 mortal wounds; roll separately for each unit."},
-			{"name": "Combat Doctrines", "type": "Faction", "text": "At the start of your Command phase, select one Combat Doctrine for friendly ADEPTUS ASTARTES units with this ability until the start of your next Command phase. Assault Doctrine permits charging after Advancing; Devastator Doctrine grants Assault to ranged weapons; Tactical Doctrine permits shooting and charging after Falling Back. Each doctrine can be selected once per battle and only one doctrine can be active per unit."},
-			{"name": "Self-repair", "type": "Datasheet", "text": "In your Command phase, this unit heals 1 wound."},
-			{"name": "Orbital Comms Array", "type": "Datasheet", "text": "While a friendly ADEPTUS ASTARTES unit is within 6 inches of this unit, each time you target that unit with a stratagem roll 1D6; on a 5+, you gain 1 CP."}
-		],
-		"special_rules": ["Combat Doctrines", "Deadly Demise D3", "Self-repair", "Orbital Comms Array"]
-	}, true)
-	source.erase("base_size_source_mm")
-	source.erase("fourth_plus_points_by_models")
-	return source
-
-static func _legends_scout_profiles() -> Dictionary:
-	return {"scout-bike-squad": {
-		"name": "Scout Bike Squad", "source_book_id": "000000356", "source_datasheet_id": "000000137", "source_role": "Mounted",
-		"source_snapshot_id": VERIFIED_EXPORT_SNAPSHOT_ID, "source_retrieved_at_utc": "2026-10-30T01:33:48.347556+00:00", "source_export_updated_at": VERIFIED_EXPORT_UPDATED_AT,
-		"source_manifest_sha256": VERIFIED_EXPORT_MANIFEST_SHA256, "source_slice_manifest_sha256": VERIFIED_EXPORT_SLICE_SHA256_BY_BOOK["000000356"],
-		"source_url": "https://wahapedia.ru/wh40k11ed/factions/space-marines/Scout-Bike-Squad", "source_scope": "Warhammer Legends",
-		"source_files": [
-			{"name": "Datasheets.csv", "sha256": "45df2602251657c5713b341dbe70127630a76a657c43525703b3b19c6cb9d469"},
-			{"name": "Datasheets_abilities.csv", "sha256": "182b80e44d7f4ae1025a71d8ff3776c33bcc58d8b2e1709cf26448f356e51b1d"},
-			{"name": "Datasheets_keywords.csv", "sha256": "5e1d811ca8b5a92427a2b5a33fe6f731e7ef877fc08a6761e02822402a3561a8"},
-			{"name": "Datasheets_models.csv", "sha256": "4647792360285babac2fc5ef5adf2708397f47f455fbaa0773491a96aa7a3da5"},
-			{"name": "Datasheets_models_cost.csv", "sha256": "0236376fcb947a8c9e4883df7af0f38a0923b11d8d907035e5e9e47c52446de8"},
-			{"name": "Datasheets_options.csv", "sha256": "44a652d49f7e93d6f7acaae805d907b3ce156cbd14c1db7fe35fd66712f4a0fe"},
-			{"name": "Datasheets_unit_composition.csv", "sha256": "b980856c29676675f81abfbbcc1161ad64253f15925df21c8968cd8bbaca13e7"},
-			{"name": "Datasheets_wargear.csv", "sha256": "13e3e6d1e0c4114e41d1cc9c80fe94d8e0e37b628b9af5625d88aeba0c7cbe9d"}
-		],
-		"points": 75, "points_by_models": {3: 75, 6: 150}, "second_plus_points_by_models": {3: 75, 6: 150}, "third_plus_points_by_models": {3: 75, 6: 150},
-		"source_cost_sections": {"first": {3: 75, 6: 150}, "second_plus": {3: 75, 6: 150}, "third_plus": {3: 75, 6: 150}},
-		"models": 3, "max_supported_copies": 3,
-		"source_unit_composition": {3: {"Scout Biker Sergeant": 1, "Scout Biker": 2}, 6: {"Scout Biker Sergeant": 1, "Scout Biker": 5}},
-		"base_size_source_mm": [75, 25], "base_geometry": "oval", "base_radius_inches": 37.5 / 25.4,
-		"geometry_scope": "The source specifies a 75 x 25 mm oval. The simulation uses a labelled 75 mm bounding-circle proxy, so exact oval clearance is not certified.",
-		"stats": {"movement_inches": 12, "toughness": 5, "save_target": 4, "wounds": 3, "leadership_target": 6, "objective_control": 2, "invulnerable_target": 0},
-		"model_role_stats": {"Scout Biker Sergeant": {"M": "12\"", "T": 5, "Sv": "4+", "W": 3, "Ld": "6+", "OC": 2}, "Scout Biker": {"M": "12\"", "T": 5, "Sv": "4+", "W": 3, "Ld": "6+", "OC": 2}},
-		"keywords": ["ADEPTUS ASTARTES", "MOUNTED", "IMPERIUM", "EXPLOSIVES", "SMOKE", "RAVENWING"],
-		"default_loadout_by_role": {
-			"Scout Biker Sergeant": {"Bolt Pistol": 1, "Combat Knife": 1, "Shotgun": 1, "Twin Boltgun": 1},
-			"Scout Biker": {"Bolt Pistol": 1, "Combat Knife": 1, "Shotgun": 1, "Twin Boltgun": 1}},
-		"ranged": [
-			{"id": "bolt-pistol", "profiles": {"standard": _weapon("Bolt Pistol", 12.0, 1, 3, 5, -1, 1, {"close-quarters": true})}},
-			{"id": "shotgun", "profiles": {"standard": _weapon("Shotgun", 18.0, 2, 3, 4, -1, 1, {"assault": true, "blast": 1})}},
-			{"id": "twin-boltgun", "profiles": {"standard": _weapon("Twin Boltgun", 24.0, 2, 3, 5, -1, 1, {"rapid-fire": 1, "twin-linked": true})}}
-		],
-		"melee": [{"id": "combat-knife", "profiles": {"standard": _weapon("Combat Knife", 0.0, 3, 3, 4, -1, 1, {})}}],
-		"additional_weapon_profiles": {"ranged": [
-			{"id": "boltgun", "profiles": {"standard": _weapon("Boltgun", 24.0, 1, 3, 5, -1, 1, {"rapid-fire": 1})}},
-			{"id": "combi-weapon", "physical_weapon_id": "combi-weapon", "profiles": {
-				"damnatus": _weapon("Combi-weapon - Damnatus", 12.0, 1, 3, 9, -3, "D3+2", {"melta": 2}),
-				"infernus": _weapon("Combi-weapon - Infernus", 12.0, 3, 0, 4, 0, 1, {"torrent": true, "blast": 1}),
-				"purgatus": _weapon("Combi-weapon - Purgatus", 24.0, 2, 3, 7, -2, 2, {})}},
-			{"id": "grav-pistol", "profiles": {"standard": _weapon("Grav-pistol", 12.0, 2, 3, 2, -1, 3, {"anti-vehicle": 2, "close-quarters": true})}},
-			{"id": "grenade-launcher", "profiles": {
-				"frag": _weapon("Grenade Launcher - Frag", 24.0, 4, 4, 4, -1, 1, {"blast": 1}),
-				"krak": _weapon("Grenade Launcher - Krak", 24.0, 1, 4, 10, -2, 3, {"rapid-fire": 1})}},
-			{"id": "hand-flamer", "profiles": {"standard": _weapon("Hand Flamer", 9.0, 3, 0, 4, 0, 1, {"torrent": true, "close-quarters": true})}},
-			{"id": "inferno-pistol", "profiles": {"standard": _weapon("Inferno Pistol", 9.0, 1, 3, 8, -3, "D3+2", {"melta": 2, "close-quarters": true})}},
-			{"id": "plasma-pistol", "profiles": {
-				"standard": _weapon("Plasma Pistol - Standard", 12.0, 1, 3, 7, -2, 1, {"close-quarters": true}),
-				"supercharge": _weapon("Plasma Pistol - Supercharge", 12.0, 1, 3, 8, -3, 2, {"hazardous": true, "close-quarters": true})}},
-			{"id": "storm-bolter", "profiles": {"standard": _weapon("Storm Bolter", 24.0, 2, 3, 5, -1, 1, {"rapid-fire": 2})}}
-		], "melee": [
-			{"id": "chainsword", "profiles": {"standard": _weapon("Chainsword", 0.0, 4, 3, 4, -1, 1, {})}},
-			{"id": "power-fist", "profiles": {"standard": _weapon("Power Fist", 0.0, 2, 3, 8, -2, 2, {})}},
-			{"id": "power-weapon", "profiles": {"standard": _weapon("Power Weapon", 0.0, 4, 3, 4, -2, 1, {})}},
-			{"id": "thunder-hammer", "profiles": {"standard": _weapon("Thunder Hammer", 0.0, 3, 4, 8, -2, 3, {"devastating-wounds": true})}}
-		]},
-		"datasheet_options": [
-			"Any number of models can each have their Twin Boltgun replaced with 1 Grenade Launcher.",
-			"The Scout Biker Sergeant can have their Bolt Pistol replaced with one of the following: 1 Boltgun, 1 Chainsword, 1 Combi-weapon, 1 Grav-pistol, 1 Hand Flamer, 1 Inferno Pistol, 1 Plasma Pistol, 1 Power Fist, 1 Power Weapon, 1 Storm Bolter, 1 Thunder Hammer."
-		],
-		"abilities": [
-			{"name": "Scouts", "parameter": "9\"", "type": "Core", "text": "The source lists Scouts with a 9-inch parameter. The Core rule determines whether the unit makes a Scout move or is set up in Strategic Reserves."},
-			{"name": "Combat Doctrines", "type": "Faction", "text": "At the start of your Command phase, select one Combat Doctrine for friendly ADEPTUS ASTARTES units with this ability until the start of your next Command phase. Assault Doctrine permits charging after Advancing; Devastator Doctrine grants Assault to ranged weapons; Tactical Doctrine permits shooting and charging after Falling Back. Each doctrine can be selected once per battle and only one doctrine can be active per unit."},
-			{"name": "Outflank", "type": "Datasheet", "text": "When this unit makes an ingress move, it can be set up within your opponent’s deployment zone."}
-		],
-		"special_rules": ["Scouts 9", "Combat Doctrines", "Outflank"]
-	}}
-
-static func _legends_falchion_profiles() -> Dictionary:
-	return {
-		"falchion": {
-			"name": "Falchion", "source_book_id": "000000356", "source_datasheet_id": "000001666", "source_role": "Titanic",
-			"source_snapshot_id": VERIFIED_EXPORT_SNAPSHOT_ID, "source_export_updated_at": VERIFIED_EXPORT_UPDATED_AT,
-			"source_manifest_sha256": VERIFIED_EXPORT_MANIFEST_SHA256, "source_slice_manifest_sha256": VERIFIED_EXPORT_SLICE_SHA256_BY_BOOK["000000356"],
-			"source_url": "https://wahapedia.ru/wh40k11ed/factions/space-marines/Falchion", "source_scope": "Warhammer Legends",
-			"points": 420, "points_by_models": {1: 420}, "second_plus_points_by_models": {1: 420}, "third_plus_points_by_models": {1: 420},
-			"source_cost_sections": {"first": {"1": 420}, "second_plus": {"1": 420}, "third_plus": {"1": 420}},
-			"models": 1, "max_supported_copies": 3, "damaged_threshold": 8,
-			"base_size_source": "Use model", "base_radius_inches": 30.0 / 25.4, "base_geometry": "circular-model-footprint-proxy",
-			"geometry_scope": "The verified source says Use model and gives no footprint diameter. The simulation uses a labelled 60 mm circular footprint proxy; exact physical model clearance is not certified.",
-			"stats": {"movement_inches": 9, "toughness": 13, "save_target": 2, "wounds": 24, "leadership_target": 6, "objective_control": 8, "invulnerable_target": 0},
-			"keywords": ["ADEPTUS ASTARTES", "FRAME", "SMOKE", "IMPERIUM", "TITANIC", "VEHICLE"],
-			"default_loadout_by_role": {"Falchion": {"Armoured Tracks": 1, "Quad Lascannon": 2, "Twin Falchion Volcano Cannon": 1, "Twin Heavy Bolter": 1}},
-			"options": {"optional-weapon": ["heavy-bolter", "heavy-flamer", "multi-melta", "storm-bolter"], "main-armament": ["quad-lascannons", "laser-destroyers"], "twin-heavy-bolter-replacement": ["twin-heavy-bolter", "twin-heavy-flamer"]},
-			"ranged": [
-				{"id": "quad-lascannon", "profiles": {"standard": _weapon("Quad Lascannon", 48.0, 4, 3, 12, -3, "D3+3", {})}},
-				{"id": "quad-lascannon-2", "profiles": {"standard": _weapon("Quad Lascannon", 48.0, 4, 3, 12, -3, "D3+3", {})}},
-				{"id": "twin-falchion-volcano-cannon", "profiles": {"standard": _weapon("Twin Falchion Volcano Cannon", 120.0, "D3+1", 3, 24, -4, 12, {"blast": 1, "twin-linked": true})}},
-				{"id": "twin-heavy-bolter", "profiles": {"standard": _weapon("Twin Heavy Bolter", 36.0, 3, 3, 5, -1, 2, {"rapid-fire": 2, "twin-linked": true, "sustained-hits": 1})}}
-			],
-			"melee": [{"id": "armoured-tracks", "profiles": {"standard": _weapon("Armoured Tracks", 0.0, 6, 4, 8, 0, 1, {})}}],
-			"additional_weapon_profiles": {"ranged": [
-				{"id": "heavy-bolter", "profiles": {"standard": _weapon("Heavy Bolter", 36.0, 3, 3, 5, -1, 2, {"rapid-fire": 2, "sustained-hits": 1})}},
-				{"id": "heavy-flamer", "profiles": {"standard": _weapon("Heavy Flamer", 12.0, 3, null, 5, -1, 1, {"torrent": true, "blast": 2})}},
-				{"id": "laser-destroyer", "profiles": {"standard": _weapon("Laser Destroyer", 72.0, 2, 3, 14, -3, "D6+3", {"heavy": true})}},
-				{"id": "multi-melta", "profiles": {"standard": _weapon("Multi-melta", 18.0, 2, 3, 10, -3, "D3+2", {"melta": 3})}},
-				{"id": "quad-lascannon", "profiles": {"standard": _weapon("Quad Lascannon", 48.0, 4, 3, 12, -3, "D3+3", {})}},
-				{"id": "storm-bolter", "profiles": {"standard": _weapon("Storm Bolter", 24.0, 2, 3, 5, -1, 1, {"rapid-fire": 2})}},
-				{"id": "twin-heavy-bolter", "profiles": {"standard": _weapon("Twin Heavy Bolter", 36.0, 3, 3, 5, -1, 2, {"rapid-fire": 2, "twin-linked": true, "sustained-hits": 1})}},
-				{"id": "twin-heavy-flamer", "profiles": {"standard": _weapon("Twin Heavy Flamer", 12.0, 3, null, 5, -1, 1, {"blast": 2, "twin-linked": true, "torrent": true})}}
-			]},
-			"abilities": [
-				{"name": "Deadly Demise", "parameter": "D6+2", "type": "Core", "text": "Each time a model with this ability is destroyed, after any embarked units make their Emergency Disembark moves, roll one D6. On a 6, each unit within 6 inches suffers D6+2 mortal wounds; roll separately for each unit."},
-				{"name": "Damaged", "parameter": "8", "type": "Core", "text": "While a model has 8 or fewer wounds remaining, it is damaged and its attacks have -1 to Hit rolls."},
-				{"name": "Combat Doctrines", "type": "Faction", "text": "At the start of your Command phase, choose one Combat Doctrine for friendly ADEPTUS ASTARTES units with this ability until your next Command phase. Assault Doctrine permits charging after Advancing; Devastator Doctrine grants Assault to ranged weapons; Tactical Doctrine permits shooting and charging after Falling Back. Each doctrine can be selected once per battle and only one can be active per unit."},
-				{"name": "Titan-killer", "type": "Datasheet", "text": "The Twin Falchion Volcano Cannon ranged attacks made by this unit against a MONSTER or VEHICLE unit have Devastating Wounds."}
-			],
-			"special_rules": ["Combat Doctrines", "Deadly Demise D6+2", "Damaged 8", "Titan-killer"]
-		}
-	}
-
-static func _space_wolves_walker_profiles() -> Dictionary:
-	var metadata := {
-		"source_book_id": "000000036",
-		"source_export_updated_at": "2026-10-28T23:48:19+03:00",
-		"source_snapshot_id": "20261029T003124Z",
-		"source_manifest_sha256": "457067e2a3aa94f341e020792d56dfae4a36fe30272d0daf7eeb1de6ed2dab9d",
-		"source_slice_manifest_sha256": "d7e1cd38ee48ed72c881e42652e3cf185056736f1e373f625411e1e250dda764",
-	}
-	var profiles := {
-		"bjorn-the-fell-handed": {
-			"name": "Bjorn the Fell-handed", "source_datasheet_id": "000000302", "source_role": "Vehicle Epic Hero",
-			"source_url": "https://wahapedia.ru/wh40k11ed/factions/space-marines/Bjorn-The-Fell-handed",
-			"points": 160, "points_by_models": {1: 160}, "models": 1, "max_supported_copies": 1,
-			"base_size_source_mm": 60, "base_radius_inches": 30.0 / 25.4,
-			"stats": {"movement_inches": 9, "toughness": 10, "save_target": 2, "wounds": 8, "leadership_target": 6, "objective_control": 3, "invulnerable_target": 5},
-			"keywords": ["SPACE WOLVES", "ADEPTUS ASTARTES", "VEHICLE", "SMOKE", "IMPERIUM", "DREADNOUGHT", "EPIC HERO", "CHARACTER", "WALKER"],
-			"default_loadout_by_role": {"Bjorn the Fell-handed": {"Assault Cannon": 1, "Heavy Flamer": 1, "Trueclaw": 1}},
-			"walker_loadout_options": {"ranged-primary": ["assault-cannon", "helfrost-cannon", "multi-melta"]},
-			"ranged": [
-				{"id": "assault-cannon", "profiles": {"standard": _weapon("Assault Cannon", 24.0, 6, 2, 6, -2, 1, {"sustained-hits": 1})}},
-				{"id": "heavy-flamer", "profiles": {"standard": _weapon("Heavy Flamer", 12.0, 3, null, 5, -1, 1, {"torrent": true, "blast": 2})}},
-			],
-			"melee": [{"id": "trueclaw", "profiles": {"standard": _weapon("Trueclaw", 0.0, 6, 2, 12, -2, 3, {"lethal-hits": true})}}],
-			"additional_weapon_profiles": {"ranged": [
-				{"id": "helfrost-cannon", "profiles": {
-					"dispersed": _weapon("Helfrost Cannon - Dispersed", 12.0, 3, null, 6, -1, 2, {"torrent": true}),
-					"focused": _weapon("Helfrost Cannon - Focused", 36.0, 1, 2, 10, -3, 5, {})}},
-				{"id": "multi-melta", "profiles": {"standard": _weapon("Multi-melta", 18.0, 2, 2, 10, -3, "D3+2", {"melta": 3})}},
-			]},
-		},
-		"murderfang": {
-			"name": "Murderfang", "source_datasheet_id": "000000314", "source_role": "Vehicle Epic Hero",
-			"source_url": "https://wahapedia.ru/wh40k11ed/factions/space-marines/Murderfang",
-			"points": 150, "points_by_models": {1: 150}, "models": 1, "max_supported_copies": 1,
-			"base_size_source_mm": 60, "base_radius_inches": 30.0 / 25.4,
-			"stats": {"movement_inches": 9, "toughness": 9, "save_target": 2, "wounds": 8, "leadership_target": 6, "objective_control": 0, "invulnerable_target": 0},
-			"keywords": ["ADEPTUS ASTARTES", "SPACE WOLVES", "DREADNOUGHT", "CHARACTER", "EPIC HERO", "WULFEN", "VEHICLE", "IMPERIUM", "WALKER"],
-			"default_loadout_by_role": {"Murderfang": {"Heavy Flamer": 1, "Murderclaws": 1, "Storm Bolter": 1}},
-			"ranged": [
-				{"id": "heavy-flamer", "profiles": {"standard": _weapon("Heavy Flamer", 12.0, 3, null, 5, -1, 1, {"blast": 2, "torrent": true})}},
-				{"id": "storm-bolter", "profiles": {"standard": _weapon("Storm Bolter", 24.0, 2, 3, 5, -1, 1, {"rapid-fire": 2})}},
-			],
-			"melee": [{"id": "murderclaws", "profiles": {"standard": _weapon("Murderclaws", 0.0, 8, 3, 14, -2, 3, {"twin-linked": true, "sustained-hits": 1})}}],
-		},
-		"venerable-dreadnought": {
-			"name": "Venerable Dreadnought", "source_datasheet_id": "000002801", "source_role": "Walker",
-			"source_url": "https://wahapedia.ru/wh40k11ed/factions/space-marines/Venerable-Dreadnought-1",
-			"points": 130, "points_by_models": {1: 130}, "third_plus_points_by_models": {1: 140}, "models": 1, "max_supported_copies": 3,
-			"base_size_source_mm": 60, "base_radius_inches": 30.0 / 25.4,
-			"stats": {"movement_inches": 8, "toughness": 9, "save_target": 2, "wounds": 8, "leadership_target": 6, "objective_control": 3, "invulnerable_target": 0},
-			"keywords": ["SPACE WOLVES", "ADEPTUS ASTARTES", "SMOKE", "IMPERIUM", "DREADNOUGHT", "WALKER", "VEHICLE"],
-			"default_loadout_by_role": {"Venerable Dreadnought": {"Assault Cannon": 1, "Dreadnought Combat Weapon": 1, "Storm Bolter": 1}},
-			"walker_loadout_options": {"ranged-primary": ["assault-cannon", "helfrost-cannon", "multi-melta"], "ranged-secondary": ["storm-bolter", "heavy-flamer"], "melee-package": ["combat-weapon", "fenrisian-great-axe-blizzard-shield"]},
-			"ranged": [
-				{"id": "assault-cannon", "profiles": {"standard": _weapon("Assault Cannon", 24.0, 6, 3, 6, -2, 1, {"sustained-hits": 1})}},
-				{"id": "storm-bolter", "profiles": {"standard": _weapon("Storm Bolter", 24.0, 2, 3, 5, -1, 1, {"rapid-fire": 2})}},
-			],
-			"melee": [{"id": "dreadnought-combat-weapon", "profiles": {"standard": _weapon("Dreadnought Combat Weapon", 0.0, 5, 3, 12, -2, 3, {})}}],
-			"additional_weapon_profiles": {"ranged": [
-				{"id": "heavy-flamer", "profiles": {"standard": _weapon("Heavy Flamer", 12.0, 3, null, 5, -1, 1, {"blast": 2, "torrent": true})}},
-				{"id": "helfrost-cannon", "profiles": {
-					"dispersed": _weapon("Helfrost Cannon - Dispersed", 12.0, 3, null, 6, -1, 2, {"torrent": true}),
-					"focused": _weapon("Helfrost Cannon - Focused", 36.0, 1, 3, 10, -3, 5, {})}},
-				{"id": "multi-melta", "profiles": {"standard": _weapon("Multi-melta", 18.0, 2, 3, 10, -3, "D3+2", {"melta": 3})}},
-			], "melee": [
-				{"id": "fenrisian-great-axe", "profiles": {
-					"strike": _weapon("Fenrisian Great Axe - Strike", 0.0, 6, 3, 10, -2, "D3+3", {}),
-					"sweep": _weapon("Fenrisian Great Axe - Sweep", 0.0, 12, 3, 6, -2, 1, {})}},
-			]},
-		},
-		"wulfen-dreadnought": {
-			"name": "Wulfen Dreadnought", "source_datasheet_id": "000004133", "source_role": "Walker",
-			"source_url": "https://wahapedia.ru/wh40k11ed/factions/space-marines/Wulfen-Dreadnought-1",
-			"points": 140, "points_by_models": {1: 140}, "third_plus_points_by_models": {1: 150}, "models": 1, "max_supported_copies": 3,
-			"base_size_source_mm": 60, "base_radius_inches": 30.0 / 25.4,
-			"stats": {"movement_inches": 9, "toughness": 9, "save_target": 2, "wounds": 8, "leadership_target": 6, "objective_control": 0, "invulnerable_target": 0},
-			"keywords": ["ADEPTUS ASTARTES", "SPACE WOLVES", "IMPERIUM", "VEHICLE", "DREADNOUGHT", "WULFEN", "WALKER"],
-			"default_loadout_by_role": {"Wulfen Dreadnought": {"Storm Bolter": 1, "Fenrisian Great Axe": 1, "Great Wolf Claw": 1}},
-			"walker_loadout_options": {"ranged-secondary": ["storm-bolter", "heavy-flamer"], "melee-weapon": ["fenrisian-great-axe", "blizzard-shield"]},
-			"ranged": [{"id": "storm-bolter", "profiles": {"standard": _weapon("Storm Bolter", 24.0, 2, 3, 5, -1, 1, {"rapid-fire": 2})}}],
-			"melee": [
-				{"id": "fenrisian-great-axe", "profiles": {
-					"strike": _weapon("Fenrisian Great Axe - Strike", 0.0, 6, 3, 10, -2, "D3+3", {}),
-					"sweep": _weapon("Fenrisian Great Axe - Sweep", 0.0, 12, 3, 6, -2, 1, {})}},
-				{"id": "great-wolf-claw", "profiles": {"standard": _weapon("Great Wolf Claw", 0.0, 6, 3, 10, -3, 3, {})}},
-			],
-			"additional_weapon_profiles": {"ranged": [
-				{"id": "heavy-flamer", "profiles": {"standard": _weapon("Heavy Flamer", 12.0, 3, null, 5, -1, 1, {"blast": 2, "torrent": true})}}
-			]},
-		},
-	}
-	for identity: String in profiles:
-		profiles[identity].merge(metadata, true)
-	return profiles
-
-
 static func catalog() -> Dictionary:
 	# Keep the canonical cache private; callers receive an isolated copy.
 	return _all_profiles().duplicate(true)
-
-static func _aethon_claws() -> Dictionary:
-	var weapon := {"id": "claws-of-severax", "profiles": {"standard": _weapon("Claws of Severax", 0.0, 7, 2, 5, -2, 2, {"twin-linked": true, "sustained-hits": 2})}}
-	weapon.profiles.standard.target_restricted_traits = {"sustained-hits": ["MONSTER", "VEHICLE"]}
-	return weapon
-
-static func _kor_sarro_anzuQ() -> Dictionary:
-	var stats := _weapon("Anzuq", 18.0, 2, 3, 4, -1, 2, {"close-quarters": true, "devastating-wounds": true, "anti-infantry": 4})
-	stats.target_required_traits = {"devastating-wounds": ["INFANTRY"]}
-	return stats
 
 static func profile(identity: String) -> Dictionary:
 	return _all_profiles().get(identity, {}).duplicate(true)
@@ -1066,33 +534,6 @@ static func death_company_dreadnought_weapons(twin_multi_melta: bool = false, bl
 	if melee.is_empty(): return {}
 	return {"ranged": ranged, "melee": [melee]}
 
-static func _death_company_squad_profile(jump_packs: bool) -> Dictionary:
-	var identity := "death-company-marines-with-jump-packs" if jump_packs else "death-company-marines"
-	var display_name := "Death Company Marines With Jump Packs" if jump_packs else "Death Company Marines"
-	var datasheet_id := "000002737" if jump_packs else "000001997"
-	var cost := {5: 130, 10: 260} if jump_packs else {5: 90, 10: 170}
-	var third_cost := {5: 160, 10: 290} if jump_packs else {5: 105, 10: 185}
-	var keywords: Array[String] = ["INFANTRY", "EXPLOSIVES", "DEATH COMPANY", "IMPERIUM", "TACTICUS"]
-	if jump_packs:
-		keywords.append("JUMP PACK")
-		keywords.append("FLY")
-	keywords.append("ADEPTUS ASTARTES")
-	keywords.append("BLOOD ANGELS")
-	return {
-		"name": display_name, "source_book_id": "000000021", "source_datasheet_id": datasheet_id,
-		"source_export_updated_at": "2026-10-21T16:06:23+03:00", "source_snapshot_id": "20261021T130623Z",
-		"source_manifest_sha256": "169db99791a91582fd043902303e73c4af83ec63e96c01817ce52cb5ce4deccf",
-		"source_slice_manifest_sha256": "74de1b23c1319c395f9071449b47531870067eb0aa9c2de3ff6110ccd9e162c5",
-		"points": int(cost[5]), "points_by_models": cost, "third_plus_points_by_models": third_cost,
-		"max_supported_copies": 3, "models": 5, "base_size_source_mm": 32, "base_radius_inches": 16.0 / 25.4,
-		"stats": {"movement_inches": 12 if jump_packs else 6, "toughness": 5, "save_target": 3, "wounds": 2, "leadership_target": 6, "objective_control": 1, "invulnerable_target": 0},
-		"keywords": keywords,
-		"options": {"melee_packages": ["chainsword", "eviscerator", "power-fist", "power-weapon"] if jump_packs else ["chainsword", "bolt-rifle-fire", "eviscerator", "power-fist", "power-weapon", "thunder-hammer"], "pistol_packages": ["heavy-bolt-pistol", "hand-flamer", "inferno-pistol", "plasma-pistol"]},
-		"ranged": [_death_company_heavy_bolt_pistol()],
-		"melee": [_death_company_chainsword()],
-		"additional_weapon_profiles": {"ranged": _death_company_optional_ranged(jump_packs), "melee": _death_company_optional_melee(jump_packs)}
-	}
-
 static func death_company_melee_options(identity: String) -> Array[String]:
 	var profile_record := profile(identity)
 	var options: Array[String] = []
@@ -1164,60 +605,6 @@ static func death_company_model_weapons(identity: String, melee_package: String 
 		if replacement.is_empty(): return {}
 		melee.append(replacement)
 	return {"ranged": ranged, "melee": melee}
-
-static func _chapter_vehicle_profiles(base_profiles: Dictionary = {}) -> Dictionary:
-	var bases := base_profiles.duplicate(true)
-	if bases.is_empty():
-		bases = _build_profiles()
-		bases.merge(transport_profiles(), true)
-	var result := {}
-	for identity: String in BLACK_TEMPLARS_VEHICLE_SOURCES:
-		var source: Dictionary = BLACK_TEMPLARS_VEHICLE_SOURCES[identity]
-		var base: Dictionary = bases.get(str(source.get("base", "")), {})
-		if base.is_empty(): continue
-		var profile: Dictionary = base.duplicate(true)
-		profile.name = source.name
-		profile.source_book_id = "000000162"
-		profile.source_datasheet_id = source.datasheet_id
-		profile.source_snapshot_id = CHAPTER_VEHICLE_SOURCE_SNAPSHOT
-		profile.source_export_updated_at = CHAPTER_VEHICLE_SOURCE_UPDATED_AT
-		profile.source_manifest_sha256 = CHAPTER_VEHICLE_SOURCE_MANIFEST_SHA256
-		profile.source_slice_manifest_sha256 = CHAPTER_VEHICLE_SLICE_MANIFEST_SHA256
-		profile.points = int(source.cost)
-		profile.points_by_models = {1: int(source.cost)}
-		profile.third_plus_points_by_models = {1: int(source.third_cost)}
-		profile.max_supported_copies = 3
-		profile.points_source = "wahapedia_e11_local_export_2026_10_21_black_templars_app"
-		profile.wargear_costs = source.wargear_costs.duplicate(true)
-		profile.keywords = source.keywords.duplicate()
-		if source.has("fourth_cost"):
-			profile.fourth_plus_points_by_models = {1: int(source.fourth_cost)}
-		if source.has("excluded_weapon_profiles"):
-			var excluded: Array = source.excluded_weapon_profiles
-			var additional: Dictionary = profile.get("additional_weapon_profiles", {})
-			for group: String in additional:
-				additional[group] = (additional[group] as Array).filter(func(weapon: Dictionary) -> bool: return str(weapon.get("id", "")) not in excluded)
-			profile.additional_weapon_profiles = additional
-		if source.has("excluded_impulsor_systems"):
-			var transport: Dictionary = profile.get("transport", {}).duplicate(true)
-			var options: Dictionary = transport.get("options", {}).duplicate(true)
-			options.one_of = (options.get("one_of", []) as Array).filter(func(option: String) -> bool: return option not in source.excluded_impulsor_systems)
-			options.wargear_costs = source.wargear_costs.duplicate(true)
-			transport.options = options
-			profile.transport = transport
-		if identity in ["black-templars-impulsor", "black-templars-repulsor", "black-templars-repulsor-executioner"]:
-			# Source-listed on these three BT sheets; the verified final export's
-			# weapon fields exactly match the shared Land Raider Multi-melta.
-			var multi_melta: Dictionary = {}
-			for weapon: Dictionary in bases.get("land-raider", {}).get("additional_weapon_profiles", {}).get("ranged", []):
-				if str(weapon.get("id", "")) == "multi-melta": multi_melta = weapon.duplicate(true)
-			if not multi_melta.is_empty(): profile.additional_weapon_profiles.ranged.append(multi_melta)
-			var options: Dictionary = profile.transport.options
-			options.wargear_costs = source.wargear_costs.duplicate(true)
-			if identity == "black-templars-impulsor": options.pintle_one_of = ["Ironhail Heavy Stubber", "Multi-melta"]
-			else: options.add = ["Multi-melta"]
-		result[identity] = profile
-	return result
 
 static func unit_keywords_for_composition(profile_record: Dictionary, composition_choice: Dictionary = {}) -> Array[String]:
 	var result: Array[String] = []
@@ -1832,21 +1219,6 @@ static func victrix_honour_guard_composition_options() -> Array[Dictionary]:
 static func firestrike_autocannon() -> Dictionary:
 	return profile("firestrike-servo-turrets").additional_weapon_profiles.ranged[0].duplicate(true)
 
-static func _redemptor_heavy_onslaught() -> Dictionary:
-	var weapon := {"id": "heavy-onslaught-gatling-cannon", "profiles": {"standard": _weapon("Heavy Onslaught Gatling Cannon", 24.0, 12, 3, 6, -1, 1, {"devastating-wounds": true, "sustained-hits": 2})}}
-	weapon.profiles.standard.target_restricted_traits = {"devastating-wounds": ["MONSTER", "VEHICLE"], "sustained-hits": ["MONSTER", "VEHICLE"]}
-	return weapon
-
-static func _redemptor_onslaught() -> Dictionary:
-	var weapon := {"id": "onslaught-gatling-cannon", "profiles": {"standard": _weapon("Onslaught Gatling Cannon", 24.0, 8, 3, 5, -1, 1, {"devastating-wounds": true})}}
-	weapon.profiles.standard.target_restricted_traits = {"devastating-wounds": ["MONSTER", "VEHICLE"]}
-	return weapon
-
-static func _hailstrike_onslaught() -> Dictionary:
-	var weapon := _weapon("Onslaught Gatling Cannon", 24.0, 8, 3, 5, -1, 1, {"devastating-wounds": true, "ignores-cover": true})
-	weapon.target_restricted_traits = {"devastating-wounds": ["MONSTER", "VEHICLE"]}
-	return weapon
-
 static func redemptor_weapons(fragstorm: bool = true, heavy_flamer: bool = true, macro_plasma: bool = false, icarus_rocket_pod: bool = false) -> Array[Dictionary]:
 	var data := profile("redemptor-dreadnought")
 	var options: Dictionary = data.additional_weapon_profiles
@@ -1855,51 +1227,6 @@ static func redemptor_weapons(fragstorm: bool = true, heavy_flamer: bool = true,
 		options.macro_plasma.duplicate(true) if macro_plasma else data.ranged[2].duplicate(true)]
 	if icarus_rocket_pod: ranged.append(options.icarus_rocket_pod.duplicate(true))
 	return ranged
-
-static func _brutalis_talons() -> Dictionary:
-	var weapon := {"id": "brutalis-talons", "profiles": {"standard": _weapon("Brutalis Talons", 0.0, 8, 3, 10, -2, 2, {"sustained-hits": 1, "twin-linked": true, "cleave": 2})}}
-	weapon.profiles.standard.target_restricted_traits = {"sustained-hits": ["MONSTER", "VEHICLE"]}
-	return weapon
-
-static func _death_company_blood_talons() -> Dictionary:
-	var weapon := {"id": "blood-talons", "profiles": {"standard": _weapon("Blood Talons", 0.0, 8, 3, 10, -2, 2, {"sustained-hits": 1, "twin-linked": true, "cleave": 2})}}
-	weapon.profiles.standard.target_restricted_traits = {"sustained-hits": ["MONSTER", "VEHICLE"]}
-	return weapon
-
-static func _death_company_heavy_bolt_pistol() -> Dictionary:
-	return {"id": "heavy-bolt-pistol", "profiles": {"standard": _weapon("Heavy Bolt Pistol", 18.0, 1, 3, 5, -1, 1, {"close-quarters": true})}}
-
-static func _death_company_chainsword() -> Dictionary:
-	return {"id": "chainsword", "profiles": {"standard": _weapon("Chainsword", 0.0, 4, 3, 5, -1, 1, {})}}
-
-static func _death_company_optional_ranged(jump_packs: bool) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	if not jump_packs:
-		result.append({"id": "bolt-rifle-fire", "profiles": {
-			"focused-fire": _weapon("Bolt Rifle - Focused Fire", 24.0, 1, 3, 6, -1, 2, {"heavy": true, "rapid-fire": 1}),
-			"saturation": _weapon("Bolt Rifle - Saturation", 24.0, 2, 3, 5, -1, 1, {"assault": true, "rapid-fire": 1})}})
-		result.append({"id": "grenade-launcher", "profiles": {
-			"frag": _weapon("Grenade Launcher - Frag", 24.0, 4, 3, 4, -1, 1, {"blast": 1}),
-			"krak": _weapon("Grenade Launcher - Krak", 24.0, 2, 3, 10, -2, 3, {"rapid-fire": 1})}})
-	result.append_array([
-		{"id": "hand-flamer", "profiles": {"standard": _weapon("Hand Flamer", 9.0, 3, 0, 4, 0, 1, {"torrent": true, "close-quarters": true})}},
-		{"id": "inferno-pistol", "profiles": {"standard": _weapon("Inferno Pistol", 9.0, 1, 3, 8, -3, "D3+2", {"melta": 1, "close-quarters": true})}},
-		{"id": "plasma-pistol", "profiles": {
-			"standard": _weapon("Plasma Pistol - Standard", 12.0, 1, 3, 7, -2, 1, {"close-quarters": true}),
-			"supercharge": _weapon("Plasma Pistol - Supercharge", 12.0, 1, 3, 8, -3, 2, {"hazardous": true, "close-quarters": true})}}
-	])
-	return result
-
-static func _death_company_optional_melee(jump_packs: bool) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	if not jump_packs: result.append({"id": "combat-blade", "profiles": {"standard": _weapon("Combat Blade", 0.0, 3, 3, 5, 0, 1, {})}})
-	result.append_array([
-		{"id": "eviscerator", "profiles": {"standard": _weapon("Eviscerator", 0.0, 3, 3, 7, -2, 2, {"cleave": 1})}},
-		{"id": "power-fist", "profiles": {"standard": _weapon("Power Fist", 0.0, 3, 3, 8, -2, 2, {})}},
-		{"id": "power-weapon", "profiles": {"standard": _weapon("Power Weapon", 0.0, 4, 3, 5, -2, 1, {})}}
-	])
-	if not jump_packs: result.append({"id": "thunder-hammer", "profiles": {"standard": _weapon("Thunder Hammer", 0.0, 3, 4, 8, -2, 3, {"devastating-wounds": true})}})
-	return result
 
 static func brutalis_weapons(talons: bool = false, multi_melta: bool = false) -> Dictionary:
 	var data := profile("brutalis-dreadnought")
@@ -2033,14 +1360,6 @@ static func vanguard_veteran_squad_weapons(loadout: String = "bolt-pistol") -> D
 static func _weapon(label: String, range_inches: float, attacks: Variant, skill: Variant, strength: int, ap: int, damage: Variant, keywords: Dictionary) -> Dictionary:
 	return {"name": label, "range_inches": range_inches, "attacks": attacks, "skill": skill,
 		"strength": strength, "ap": ap, "damage": damage, "keywords": keywords}
-
-static func _onslaught_gatling_cannon() -> Dictionary:
-	var weapon := {"id": "onslaught-gatling-cannon", "profiles": {"standard": _weapon("Onslaught Gatling Cannon", 24.0, 8, 3, 5, -1, 1, {"devastating-wounds": true})}}
-	weapon.profiles.standard.target_restricted_traits = {"devastating-wounds": ["MONSTER", "VEHICLE"]}
-	return weapon
-
-static func _invader_atv_multi_melta() -> Dictionary:
-	return {"id": "multi-melta", "profiles": {"standard": _weapon("Multi-melta", 18.0, 2, 3, 10, -3, "D3+2", {"melta": 3})}}
 
 static func invader_atv_weapons(multi_melta: bool = false) -> Array[Dictionary]:
 	var source := profile("invader-atvs")
@@ -2465,13 +1784,3 @@ static func falchion_weapons(optional_weapon: String = "none", main_armament: St
 			ranged.append(weapon.duplicate(true))
 	if ranged.size() != 4 + int(optional_weapon != "none"): return {}
 	return {"ranged": ranged, "melee": data.get("melee", []).duplicate(true), "optional_weapon": optional_weapon, "main_armament": main_armament, "twin_bolter_replacement": twin_bolter_replacement}
-
-static func _gladiator_reaper_cannon() -> Dictionary:
-	var cannon := _weapon("Twin Heavy Onslaught Gatling Cannon", 24.0, 12, 3, 6, -1, 1, {"twin-linked": true, "sustained-hits": 2, "devastating-wounds": true})
-	cannon.target_restricted_traits = {"sustained-hits": ["MONSTER", "VEHICLE"], "devastating-wounds": ["MONSTER", "VEHICLE"]}
-	return cannon
-
-static func _land_speeder_onslaught() -> Dictionary:
-	var cannon := _weapon("Onslaught Gatling Cannon", 24.0, 8, 3, 5, -1, 1, {"devastating-wounds": true})
-	cannon.target_restricted_traits = {"devastating-wounds": ["MONSTER", "VEHICLE"]}
-	return cannon

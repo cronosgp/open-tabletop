@@ -5,7 +5,7 @@ its data from `data/edition_11/*.json`:
 
 | Table | Source module | Entries |
 |---|---|---|
-| `space_marines_reference_profiles.json` | `current_reference_marine_profiles.gd` | 159 |
+| `space_marines_full_profiles.json` | `current_reference_marine_profiles.gd` | 185 (base + Legends + chapter vehicles + transports) |
 | `necron_remaining_profile_data.json` | `current_reference_necron_remaining_profiles.gd` | 19 |
 | `necron_core_reference_profiles.json` | `current_reference_necron_profiles.gd` | 34 |
 | `necron_source_sheets.json` | `current_reference_necron_profiles.gd` | 51 sheets |
