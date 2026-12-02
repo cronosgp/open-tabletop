@@ -707,6 +707,7 @@ static func start_guided_first_session(host) -> void:
 		host._set_tactical_launch_button("Matching training miniatures…", true)
 		if host.main_menu != null: host.main_menu.show_status("Checking the local model catalog for a shared visual group for each force…")
 		var catalog_issue: String = await host._load_tactical_visual_catalog()
+		if not is_instance_valid(host): return
 		if not catalog_issue.is_empty() and host.main_menu != null:
 			host.main_menu.show_status("The local catalog could not be used for group matching. Tactical training will use normal miniature preparation.")
 	host._apply_tactical_visual_palettes()

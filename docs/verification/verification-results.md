@@ -1,3 +1,20 @@
+### M1-B match-flow extraction completes the `main.gd` target — 2 December 2026
+
+The saved-army preparation, session-entry and attack/dice assistance flow moved from `scripts/main.gd` into `scripts/ui/main_match_flow.gd`: local-model preparation and visual readiness, saved-army review/submission helpers, `_host`/`_join`/`_rematch_local`, menu resume, history reset, tactical-screen close and focus restore, dice audit and pending-dice rendering, primary-mission help, objective focus and attack-assignment lines. `main.gd` fell from 4,271 to **3,466 LOC**, meeting the M1-B `<3,500` exit criterion.
+
+Two `await host.get_tree().process_frame` paths (`begin_local_visual_preparation`, `focus_mission_objective`) and the catalog await in `start_tactical_training` now check `is_instance_valid(host)` after resuming. Previously the coroutine belonged to the main scene and was discarded with it; resuming inside a static module would otherwise touch a freed host. The first verification run caught exactly that (`Invalid access to property or key 'local_visual_preflight_pending' on a base object of type 'previously freed'`), and the guard fixed it.
+
+```powershell
+python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile targeted --only test_saved_armies --only test_match_save --only test_saved_mission_pair_resume --only test_guided_turn_ui --only test_decision_ui --only test_local_match_vertical_slice --only test_prepared_match --only test_local_handoff_ui --timeout 300
+python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile targeted --only test_guided_turn_ui --only test_saved_armies --only test_saved_mission_pair_resume --only test_local_match_vertical_slice --only test_prepared_match --only test_decision_ui --timeout 300
+```
+
+- First run (`20261202T032237519152Z`): **10 processes; FAIL** — seven suites passed but `test_guided_turn_ui` reported the freed-host runtime error above at `main_match_flow.gd:610` after its own checks had passed ("Guided turn UI checks: 0 failures").
+- After the `is_instance_valid(host)` guards, rerun (`20261202T033039949869Z`): **8 processes; PASS** — import, python and all six suites passed.
+- `godot --headless --check-only` on `scripts/ui/main_match_flow.gd`, `scripts/ui/main_screen_flow.gd` and `scripts/main.gd`: clean parse.
+
+No rules logic changed. The `detachment_stratagems.gd` and `army_builder_panel.gd` splits and M1-C remain open.
+
 ### M1-B screen-flow extraction — 2 December 2026
 
 The screen and match-entry flow moved from `scripts/main.gd` into `scripts/ui/main_screen_flow.gd`: 92 functions covering match starts (quick, saved, prepared, guided first session, objectives, model showcase), screen opening and help/history/diagnostics entry points, save/restore helpers, the `_selected_*` decision lookups, board and local-visual sync, hover/annotation updates, model preparation and the `_unhandled_input` router. Each stays callable from `main.gd` through a one-line wrapper. `main.gd` fell from 5,530 to 4,271 LOC.

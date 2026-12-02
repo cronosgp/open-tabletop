@@ -17,6 +17,7 @@ const BoardRefreshPresenter = preload("res://scripts/ui/board_refresh_presenter.
 const MainControlBuilder = preload("res://scripts/ui/main_control_builder.gd")
 const MainCommandActions = preload("res://scripts/ui/main_command_actions.gd")
 const MainScreenFlow = preload("res://scripts/ui/main_screen_flow.gd")
+const MainMatchFlow = preload("res://scripts/ui/main_match_flow.gd")
 const MainUIBuilder = preload("res://scripts/ui/main_ui_builder.gd")
 const MatchPresenter = preload("res://scripts/ui/match_presenter.gd")
 
@@ -934,32 +935,7 @@ func _can_receive_tactical_focus(target) -> bool:
 	return true
 
 func _close_tactical_screen() -> void:
-	if tactical_overlay_content == null: return
-	_cancel_binding_capture()
-	var closing_content := tactical_overlay_content
-	var return_focus := tactical_overlay_return_focus
-	var hide_overlay_only_content := tactical_overlay_parent == tactical_overlay_body
-	if closing_content != settings_panel and is_instance_valid(tactical_overlay_parent):
-		closing_content.reparent(tactical_overlay_parent)
-		if tactical_overlay_parent == match_tabs and tactical_overlay_index >= 0:
-			match_tabs.move_child(closing_content, mini(tactical_overlay_index, match_tabs.get_child_count() - 1))
-	elif closing_content == settings_panel and closing_content.get_parent() == tactical_overlay_body:
-		# Keep the settings controls owned by the scene. Removing this subtree
-		# leaves it detached when the overlay was never opened (or is closed
-		# during a headless test), which leaks the entire settings UI at exit.
-		settings_panel.visible = false
-	if hide_overlay_only_content: closing_content.visible = false
-	if closing_content == datasheet_details: datasheet_details.visible = false
-	tactical_overlay_content = null
-	tactical_overlay_parent = null
-	tactical_overlay_index = -1
-	tactical_overlay_return_focus = null
-	tactical_overlay.visible = false
-	_layout_ui()
-	# Tactical screens are read-only; commands and incoming states refresh the match when they change.
-	# A keyboard-opened overlay can start without an existing GUI focus owner.
-	# Always run the shared restore path so it can choose the menu or command fallback.
-	call_deferred("_restore_tactical_overlay_focus", return_focus)
+	MainMatchFlow.close_tactical_screen(self)
 
 func _open_history_screen() -> void:
 	MainScreenFlow.open_history_screen(self)
@@ -989,32 +965,7 @@ func _mission_overview_view_model() -> Dictionary:
 	return MissionPresenter.view_model(state, Combat, combat_enabled)
 
 func _focus_mission_objective(index: int) -> void:
-	var objectives: Array = state.get("mission", {}).get("objectives", [])
-	if index < 0 or index >= objectives.size(): return
-	var objective: Dictionary = objectives[index]
-	var points: Array[Vector3] = []
-	var bounds: Variant = objective.get("bounds", null)
-	var elevation := float(objective.get("elevation", 0.0)) + 0.1
-	if bounds is Rect2 and (bounds as Rect2).size.length_squared() > 0.01:
-		var area := bounds as Rect2
-		for corner: Vector2 in [area.position, Vector2(area.end.x, area.position.y), area.end, Vector2(area.position.x, area.end.y)]:
-			points.append(Vector3(corner.x, elevation, corner.y))
-	else:
-		var location: Variant = objective.get("position", null)
-		if location is Vector2:
-			points.append(Vector3((location as Vector2).x, elevation, (location as Vector2).y))
-	if points.is_empty(): return
-	_close_tactical_screen()
-	await get_tree().process_frame
-	var plan := DecisionCamera.plan_points(camera, pivot, state, points, _camera_board_area(), angle)
-	if plan.is_empty():
-		var center := Vector3.ZERO
-		for point: Vector3 in points: center += point
-		center /= points.size()
-		center.y = 0.0
-		plan = {"position": center, "zoom": clampf(zoom, 14.0, 24.0)}
-	_manual_camera_control()
-	_apply_camera_plan(plan)
+	MainMatchFlow.focus_mission_objective(self, index)
 
 func _mission_overview_copy() -> String:
 	return MissionPresenter.tooltip_copy(state, Combat, combat_enabled)
@@ -1145,55 +1096,7 @@ func _refresh_action_groups() -> void:
 	BoardRefreshPresenter.refresh_action_groups(self)
 
 func _promote_primary_actions() -> void:
-	if decision_footer == null or _ui_refresh_depth > 1: return
-	if combat_enabled and Combat.UnitActions.setup_actor(state) > 0:
-		var no_secondary: Array[Button] = []
-		decision_footer.present(null, no_secondary, "", local_player_handoff == null or not local_player_handoff.visible)
-		return
-	var primary: Button = null
-	var secondary: Array[Button] = []
-	var disabled_reason := ""
-	if combat_enabled and int(state.get("test_winner", 0)) == 0:
-		for key: String in ["defense", "reaction", "doctrine", "oath", "awakened", "reanimation", "deployment", "movement", "contact", "attack", "unit", "objectives", "phase", "army_selection"]:
-			if not action_groups.has(key) or not action_groups[key].container.visible: continue
-			var group: Dictionary = action_groups[key]
-			var choices: Array[Button] = []
-			for control: Control in group.controls:
-				if not control is Button or control is OptionButton or control is CheckBox or control is CheckButton: continue
-				var visible_here := control.visible
-				var ancestor := control.get_parent()
-				while ancestor != null and ancestor != group.container:
-					if ancestor is Control and not ancestor.visible: visible_here = false
-					ancestor = ancestor.get_parent()
-				if visible_here: choices.append(control)
-			if choices.is_empty(): continue
-			# Keep existing ordering/meaning: preparation and commit controls are
-			# selected explicitly; optional inspection is never the primary command.
-			var preferred: Array = {"defense":[allocate_button],"reaction":[reaction_roll,reaction_use],"doctrine":[doctrine_confirm],"deployment":[deployment_suggested_button,deployment_confirm_button],"movement":[finish_move_button,begin_move_button,escape_wound_button,coherency_button],"contact":[confirm_contact_button,begin_contact_button,charge_button],"attack":[plan_confirm,plan_begin,plan_add],"unit":[unit_action_button,setup_finish_button],"phase":[end_button]}.get(key, [])
-			for candidate in preferred:
-				if candidate in choices:
-					primary = candidate
-					break
-			if primary == null: primary = choices[0]
-			var secondary_candidates: Array = {"defense":[precision_skip],"reaction":[reaction_use,reaction_sudden],"doctrine":[doctrine_skip],"deployment":[deployment_preset_button],"movement":[cancel_move_button,abandon_move_button],"contact":[cancel_contact_button],"attack":[plan_cancel,plan_clear],"unit":[unit_decline_button]}.get(key, [])
-			for candidate in secondary_candidates:
-				if candidate in choices and candidate != primary and candidate not in secondary: secondary.append(candidate)
-			disabled_reason = str(group.reason.text) if not group.reason.text.is_empty() else str(primary.tooltip_text)
-			break
-		if primary != null and primary.disabled and primary != end_button and action_unit_picker.visible and end_button.visible and not end_button.disabled and _has_no_enabled_unit_choices():
-			primary = end_button
-			secondary.clear()
-	var choice_text := ""
-	if primary == unit_action_button and unit_action_picker.visible and unit_action_picker.selected >= 0:
-		var selected_choice: Variant = unit_action_picker.get_selected_metadata()
-		if selected_choice is Dictionary:
-			var full_label := str(selected_choice.get("label", ""))
-			var closed_label := unit_action_picker.get_item_text(unit_action_picker.selected)
-			if str(selected_choice.get("action", "")) == "warlord":
-				choice_text = closed_label
-			elif full_label != closed_label or _match_actor() != int(state.get("active", _match_actor())):
-				choice_text = full_label
-	decision_footer.present(primary, secondary, disabled_reason, local_player_handoff == null or not local_player_handoff.visible, choice_text)
+	MainMatchFlow.promote_primary_actions(self)
 
 func _has_no_enabled_unit_choices() -> bool:
 	for index in range(1, action_unit_picker.item_count):
@@ -1382,36 +1285,7 @@ func _new_setup_divider() -> ColorRect:
 	return divider
 
 func _refresh_local_match_preparation_progress(show_progress: bool, caption: String = "", checking_sources: bool = false, preparation_finished: bool = false) -> void:
-	if not show_progress:
-		if local_match_preparation_progress != null: local_match_preparation_progress.visible = false
-		if local_match_preparation_caption != null: local_match_preparation_caption.visible = false
-		if main_menu != null: main_menu.clear_preparation_progress()
-		return
-	var total := 0
-	var ready := 0
-	var unit_total := 0
-	var unit_ready := 0
-	var variant_total := 0
-	var variant_ready := 0
-	if model_imports != null and not checking_sources:
-		unit_total = model_imports.automatic_total
-		unit_ready = model_imports.automatic_ready
-		variant_total = model_imports.automatic_appearance_total
-		variant_ready = model_imports.automatic_appearance_ready
-		total = unit_total + variant_total
-		ready = unit_ready + variant_ready
-	var display_total := maxi(1, total)
-	if local_match_preparation_progress != null:
-		local_match_preparation_progress.max_value = float(display_total)
-		local_match_preparation_progress.value = float(display_total) if preparation_finished else clampf(float(ready), 0.0, float(display_total))
-		local_match_preparation_progress.indeterminate = total == 0
-		local_match_preparation_progress.visible = true
-	if caption.is_empty():
-		caption = "Checking selected model sources…" if total == 0 else "Preparing selected models and weapon variants…"
-	if local_match_preparation_caption != null:
-		local_match_preparation_caption.text = caption
-		local_match_preparation_caption.visible = true
-	if main_menu != null: main_menu.show_preparation_progress(caption, ready, total, unit_ready, unit_total, variant_ready, variant_total, preparation_finished)
+	MainMatchFlow.refresh_local_match_preparation_progress(self, show_progress, caption, checking_sources, preparation_finished)
 
 func _model_preparation_status(message: String) -> void:
 	MainScreenFlow.model_preparation_status(self, message)
@@ -1442,35 +1316,7 @@ func _menu_start_guided() -> void:
 		main_menu.show_status(status.text)
 
 func _menu_resume() -> void:
-	if combat_enabled:
-		_dismiss_home(menu_return_tab if menu_return_tab > 0 else 1, false)
-		return
-	if not recovery_offer.is_empty():
-		var current := MatchRecovery.find()
-		if current.is_empty() or current.pid != recovery_offer.pid or current.slot != recovery_offer.slot:
-			_update_main_menu_resume_state()
-			return
-		_set_active_save_slot(int(current.slot))
-		_load_match(false, false, current.saved)
-		if resume_succeeded:
-			_dismiss_home(1, false)
-		else:
-			main_menu.show_status(status.text)
-			_update_main_menu_resume_state()
-		return
-	var slots := MatchSave.existing_slots()
-	if slots.size() != 1:
-		_open_saved_matches()
-		return
-	if int(slots[0]) != active_save_slot or not resume_compatible:
-		_open_saved_matches()
-		return
-	_load_match()
-	if resume_succeeded:
-		_dismiss_home(1, false)
-	else:
-		main_menu.show_status(status.text)
-		_update_main_menu_resume_state()
+	MainMatchFlow.menu_resume(self)
 
 func _update_main_menu_resume_state() -> void:
 	MainScreenFlow.update_main_menu_resume_state(self)
@@ -1633,32 +1479,7 @@ func _selected_official_secondary_pair() -> String:
 	return MainScreenFlow.selected_official_secondary_pair(self)
 
 func _refresh_primary_mission_help(player: int = 1) -> void:
-	var help: Label = official_primary_help if player == 1 else official_primary_help_p2
-	if help == null: return
-	if _mission_force_disposition_reveal_pending() or _sealed_force_disposition_reveal_available():
-		help.text = "This player's primary is determined from both Force Dispositions after both players lock their choices."
-		return
-	match _selected_official_primary_mission(player):
-		"battlefield-dominance": help.text = "Score from controlling objectives; the selected Event Companion terrain and shared fixed secondaries remain in use."
-		"meatgrinder": help.text = "Reward enemy unit destruction, objective control and taking the opponent’s home objective."
-		"destroyers-wrath": help.text = "End turn: +3VP if you destroyed an enemy unit. From round two, score +4VP for a non-home objective and +6VP for controlling more objectives; end turn also scores +4VP if enemy losses exceed your previous-turn losses."
-		"outmanoeuvre": help.text = "Round 1 end turn: 4VP per non-home objective. Rounds 2–3 Command: 5VP each. Rounds 4–5 end turn: 6VP each. Enemy home objective at any turn end: +10VP."
-		"immovable-object": help.text = "End turn: +3VP if you control a central objective. From rounds 2–4 at Command, and round 5 at turn end, score 5VP per controlled non-home objective."
-		"delaying-action": help.text = "End turn: +2VP per enemy unit destroyed. From round 2, score +4VP at the checkpoint for any objective other than either home objective, and +3VP at turn end if you control a central and an expansion objective."
-		"inescapable-dominion": help.text = "End turn: +4VP if you control at least three objectives. From round 2 at the checkpoint, score +5VP if you control at least two objectives and +4VP if you control more objectives than your opponent. At battle end, score +5VP if you control the opponent's home objective."
-		"sabotage": help.text = "Shooting phase: start Sabotage at a non-home objective within range; each unit starting this phase must choose a different objective. It completes at end of turn only if you control that objective. Score +3VP per completed unit, plus +2VP per such unit within range of an objective in enemy territory. From round 2 at the checkpoint, score +4VP if you control any non-home objective."
-		"reconnaissance-sweep": help.text = "Score for spreading units across table quarters, destroying enemy units and controlling objectives."
-		"secure-asset": help.text = "Start Secure Asset in the Shooting phase at a controlled non-home objective; hold it through end of turn."
-	var force_dispositions := _selected_official_force_dispositions()
-	var default_primary := ""
-	if force_dispositions.size() == 2:
-		default_primary = Combat.Mission.default_primary_mission(str(force_dispositions.get(player, "")), str(force_dispositions.get(3 - player, "")))
-	if not default_primary.is_empty() and bool(official_primary_matchup_defaults.get(player, false)):
-		help.text += "\nThis matchup default is selected from your Force Disposition and your opponent's. The primary dropdown is disabled until you turn this option off."
-	elif not force_dispositions.is_empty():
-		help.text += "\nThis is a direct primary selection override for your recorded Force Disposition matchup."
-	else:
-		help.text += "\nEach player scores their own choice. This training setup uses direct primary selection without roster-bound Force Dispositions."
+	MainMatchFlow.refresh_primary_mission_help(self, player)
 
 func _refresh_secondary_mission_help() -> void:
 	BoardRefreshPresenter.refresh_secondary_mission_help(self)
@@ -1753,49 +1574,7 @@ func _save_selected_army(owner: int) -> void:
 	MainScreenFlow.save_selected_army(self, owner)
 
 func _prepare_local_models(force: bool = false) -> void:
-	if auto_models == null or (not force and not auto_models.button_pressed): return
-	var definitions: Array[String] = []
-	var requests := {}
-	var prepared_squads := {}
-	for model_id: int in state.get("units", {}):
-		var unit: Dictionary = state.units[model_id]
-		var squad_id := int(unit.get("squad", model_id))
-		var definition := str(unit.get("definition_id", ""))
-		if definition.is_empty(): continue
-		var appearance_key := "%d|%s" % [squad_id, definition]
-		var appearance_index := _local_unit_appearance_index(model_id)
-		if not prepared_squads.has(appearance_key):
-			prepared_squads[appearance_key] = true
-			if definition not in definitions: definitions.append(definition)
-			if not requests.has(definition): requests[definition] = {"count": 0, "manual": [], "role_families": []}
-			var request: Dictionary = requests[definition]
-			# Narrow role preflight to the selected TTS source group; the hint alone
-			# does not certify matching paint, so unknown groups fail closed.
-			request["all_role_variants"] = true
-			var manual := _local_unit_visual_variant(model_id, appearance_index)
-			var palette := _local_palette_variant(model_id, appearance_index)
-			var family_identity := manual if not manual.is_empty() else palette
-			var family: String = model_imports.visual_family_for(family_identity, definition, maxi(0, appearance_index))
-			if not family.is_empty() and family not in request.role_families: request.role_families.append(family)
-			var needs_automatic := false
-			for candidate_id: int in state.units:
-				var candidate: Dictionary = state.units[candidate_id]
-				if int(candidate.get("squad", -1)) != squad_id or str(candidate.get("definition_id", "")) != definition: continue
-				if _local_model_visual_override(candidate_id, appearance_index).is_empty():
-					needs_automatic = true
-					break
-			if manual.is_empty() and palette.is_empty() and needs_automatic: request.count = int(request.count) + 1
-			for choice: String in [manual, palette]:
-				if not choice.is_empty() and choice not in request.manual: request.manual.append(choice)
-		# A model-specific override may not be the first model in the squad. Include
-		# every requested sculpt in preparation even though the unit is counted once.
-		var override_id := _local_model_visual_override(model_id, appearance_index)
-		if not override_id.is_empty() and not requests[definition].manual.has(override_id):
-			requests[definition].manual.append(override_id)
-	for definition: String in requests.keys():
-		if requests[definition].count <= 1 and requests[definition].manual.is_empty() and not requests[definition].get("all_role_variants", false):
-			requests.erase(definition)
-	model_imports.prepare_armies(definitions, false, false, requests)
+	MainMatchFlow.prepare_local_models(self, force)
 
 func _picked_army(owner: int) -> Dictionary:
 	var picker: OptionButton = saved_army_pickers[owner]
@@ -1845,34 +1624,7 @@ func _review_saved_armies() -> void:
 	SavedMatchLauncher.review_saved_armies(self)
 
 func _saved_appearance_readiness(army: Dictionary) -> Dictionary:
-	var counts := {"count": 0, "ready": 0, "pending": 0, "missing": 0, "failed": 0}
-	if model_imports == null: return counts
-	var faction := str(army.get("faction", ""))
-	var palette: Dictionary = army.get("visual_palette", {})
-	for entry: Dictionary in army.get("entries", []):
-		var definition := _canonical_visual_definition(faction, str(entry.get("unit_id", "")))
-		if definition.is_empty(): continue
-		var models := maxi(0, int(entry.get("models", 0)))
-		var copies := maxi(0, int(entry.get("copies", 0)))
-		for copy_index in range(copies):
-			var shared_identity := ArmyBuilder.Roster.unit_visual_variant(entry, copy_index)
-			if shared_identity.is_empty():
-				for palette_definition: String in palette:
-					if _canonical_visual_definition(faction, palette_definition) != definition: continue
-					shared_identity = ArmyBuilder.Roster.palette_variant(army, palette_definition, copy_index)
-					break
-			for model_index in range(models):
-				var identity := ArmyBuilder.Roster.model_visual_override(entry, copy_index, model_index)
-				if identity.is_empty(): identity = shared_identity
-				if identity.is_empty(): continue
-				counts.count = int(counts.count) + 1
-				var availability: Dictionary = model_imports.visual_variant_status(identity, definition)
-				match str(availability.get("state", "missing")):
-					"ready": counts.ready = int(counts.ready) + 1
-					"download_pending", "downloading": counts.pending = int(counts.pending) + 1
-					"conversion_failed": counts.failed = int(counts.failed) + 1
-					_: counts.missing = int(counts.missing) + 1
-	return counts
+	return MainMatchFlow.saved_appearance_readiness(self, army)
 
 func _toggle_saved_army_details() -> void:
 	MainCommandActions.toggle_saved_army_details(self)
@@ -1895,74 +1647,10 @@ func _set_visual_preflight_button(label: String, disabled: bool, tooltip: String
 	MainCommandActions.set_visual_preflight_button(self, label, disabled, tooltip)
 
 func _visual_preparation_for_selections(selections: Dictionary) -> Dictionary:
-	var definitions: Array[String] = []
-	var requests: Dictionary = {}
-	for owner: int in selections:
-		var army: Dictionary = _picked_army(owner)
-		var faction := str(army.get("faction", selections[owner].get("faction", "")))
-		var palette: Dictionary = army.get("visual_palette", {})
-		for entry: Dictionary in army.get("entries", []):
-			var definition := _canonical_visual_definition(faction, str(entry.get("unit_id", "")))
-			if definition.is_empty(): continue
-			if definition not in definitions: definitions.append(definition)
-			if not requests.has(definition): requests[definition] = {"count": 0, "manual": [], "role_families": []}
-			var request: Dictionary = requests[definition]
-			# Preflight only weapon sculpts from each selected copy's source group.
-			request["all_role_variants"] = true
-			var models := maxi(1, int(entry.get("models", 1)))
-			var copies := maxi(1, int(entry.get("copies", 1)))
-			for copy_index in range(copies):
-				var shared_variant := ArmyBuilder.Roster.unit_visual_variant(entry, copy_index)
-				if not shared_variant.is_empty() and shared_variant not in request.manual: request.manual.append(shared_variant)
-				var palette_variant := ""
-				for palette_definition: String in palette:
-					if _canonical_visual_definition(faction, palette_definition) != definition: continue
-					palette_variant = ArmyBuilder.Roster.palette_variant(army, palette_definition, copy_index)
-					if not palette_variant.is_empty() and palette_variant not in request.manual: request.manual.append(palette_variant)
-					break
-				var family_identity := shared_variant if not shared_variant.is_empty() else palette_variant
-				var role_family: String = model_imports.visual_family_for(family_identity, definition, copy_index)
-				if not role_family.is_empty() and role_family not in request.role_families: request.role_families.append(role_family)
-				var has_shared_appearance := not shared_variant.is_empty() or not palette_variant.is_empty()
-				var needs_automatic := false
-				for model_index in range(models):
-					var override_id := ArmyBuilder.Roster.model_visual_override(entry, copy_index, model_index)
-					if not override_id.is_empty() and override_id not in request.manual: request.manual.append(override_id)
-					if override_id.is_empty(): needs_automatic = true
-				if not has_shared_appearance and needs_automatic: request.count = mini(4, int(request.count) + 1)
-	for definition: String in requests.keys():
-		if int(requests[definition].get("count", 0)) <= 1 and requests[definition].get("manual", []).is_empty() and not requests[definition].get("all_role_variants", false): requests.erase(definition)
-	return {"definitions": definitions, "requests": requests}
+	return MainMatchFlow.visual_preparation_for_selections(self, selections)
 
 func _begin_local_visual_preparation(selections: Dictionary, tactical_training: bool, quick_match: bool = false) -> void:
-	if model_imports == null:
-		status.text = "Model preparation is unavailable. Continue with the built-in miniatures or open Models / Import."
-		return
-	if model_imports.automatic_running:
-		status.text = "Another model preparation is already running. Wait for it to finish, then start the match again."
-		return
-	var preparation := _visual_preparation_for_selections(selections)
-	local_visual_preflight_pending = true
-	local_visuals_ready_for_launch = false
-	local_visual_preflight_digest = _selected_army_visual_digest()
-	local_visual_preflight_succeeded = false
-	local_visual_preflight_tactical = tactical_training
-	local_visual_preflight_quick_match = quick_match
-	_refresh_local_match_preparation_progress(true, "Preparing selected miniatures…", true)
-	_set_visual_preflight_button("Cancel model preparation", false, "Stop preparing local miniatures. The match can still use built-in miniatures.")
-	if local_match_status != null: local_match_status.text = "Preparing local miniatures before the match starts…"
-	await get_tree().process_frame
-	if not local_visual_preflight_pending: return
-	var started: bool = model_imports.prepare_armies(preparation.definitions, false, false, preparation.requests)
-	if not started:
-		local_visual_preflight_pending = false
-		_refresh_local_match_preparation_progress(false)
-		_set_visual_preflight_button("Quick Match" if quick_match else "Start configured match", false)
-		if main_menu != null and tactical_training:
-			_set_tactical_launch_button("Start tactical training", false)
-			main_menu.show_status("Model preparation could not start. Wait for the current import to finish and try again.")
-	elif local_visual_preflight_pending:
-		_refresh_local_match_preparation_progress(true)
+	MainMatchFlow.begin_local_visual_preparation(self, selections, tactical_training, quick_match)
 
 func _cancel_local_visual_preparation() -> void:
 	local_visual_preflight_pending = false
@@ -1986,38 +1674,7 @@ func _connected_to_server() -> void:
 	status.text = "Connected. Verifying session seat…"
 
 func _submit_saved_army() -> void:
-	if not saved_army_mode or state.get("phase", "") != "army_selection": return
-	var owner := 2 if mode == "client" else 1
-	if network_army_picker != null and network_army_picker.selected >= 0 and network_army_picker.selected < saved_army_pickers[owner].item_count:
-		saved_army_pickers[owner].select(network_army_picker.selected)
-	var report := _saved_army_report(owner)
-	if not report.error.is_empty():
-		network_army_status.text = report.error
-		status.text = report.error
-		return
-	if mode == "client":
-		local_visual_armies[owner] = _picked_army(owner)
-		submitted_army = report.selection
-		var declaration_result := TrainingRoster.stable_formation_declaration(_picked_army(owner), {"models": report.local_model_refs, "copies": report.local_copy_refs})
-		if not str(declaration_result.get("error", "")).is_empty():
-			network_army_status.text = str(declaration_result.error)
-			status.text = str(declaration_result.error)
-			return
-		submitted_army_declaration = declaration_result.declaration.duplicate(true)
-		request_saved_army.rpc_id(1, {"packet_version": 1, "selection": _gameplay_roster(submitted_army), "formation": submitted_army_declaration})
-		network_army_status.text = "Your list and saved formation candidates were sent to the host. Waiting for both lists to pass validation."
-	elif mode == "host":
-		local_visual_armies[owner] = _picked_army(owner)
-		pending_armies[1] = _gameplay_roster(report.selection)
-		var declaration_result := TrainingRoster.stable_formation_declaration(_picked_army(owner), {"models": report.local_model_refs, "copies": report.local_copy_refs})
-		if not str(declaration_result.get("error", "")).is_empty():
-			network_army_status.text = str(declaration_result.error)
-			status.text = str(declaration_result.error)
-			return
-		pending_army_declarations[1] = declaration_result.declaration.duplicate(true)
-		_try_saved_armies()
-		if state.phase == "army_selection": network_army_status.text = "Player 1 list submitted. Waiting for Player 2."
-	_refresh_network_army_selection()
+	MainMatchFlow.submit_saved_army(self)
 
 func _network_army_selected(index: int) -> void:
 	var owner := _local_player()
@@ -2027,155 +1684,21 @@ func _network_army_selected(index: int) -> void:
 	_refresh_network_army_selection()
 
 func _refresh_network_army_selection() -> void:
-	if network_army_picker == null: return
-	var selecting: bool = combat_enabled and saved_army_mode and state.get("phase", "") == "army_selection" and mode != "local"
-	network_army_status.visible = selecting
-	network_army_picker.visible = selecting
-	network_army_submit.visible = selecting
-	if not selecting: return
-	var owner := _local_player()
-	var source: OptionButton = saved_army_pickers.get(owner)
-	if source == null:
-		network_army_status.text = "This connection has no army-selection seat."
-		network_army_picker.disabled = true
-		network_army_submit.disabled = true
-		return
-	var selected_id := ""
-	if source.selected >= 0 and source.get_selected_metadata() is Dictionary: selected_id = str(source.get_selected_metadata().get("id", ""))
-	network_army_picker.clear()
-	var selected_index := -1
-	for index in range(source.item_count):
-		network_army_picker.add_item(source.get_item_text(index))
-		var item: Variant = source.get_item_metadata(index)
-		network_army_picker.set_item_metadata(index, item)
-		if item is Dictionary and not selected_id.is_empty() and str(item.get("id", "")) == selected_id: selected_index = index
-	if selected_index >= 0: network_army_picker.select(selected_index)
-	var ready: Array = state.get("ready_armies", [])
-	var ready_labels: Array[String] = []
-	for player in [1, 2]: ready_labels.append("P%d %s" % [player, "submitted" if player in ready else "waiting"])
-	network_army_status.text = "Player %d: choose your list and submit.\n%s" % [owner, " • ".join(ready_labels)]
-	if mode == "client" and not submitted_army.is_empty():
-		network_army_status.text = "Your list and saved formation candidates were sent to the host. Waiting for both lists to pass validation.\n%s" % " • ".join(ready_labels)
-	elif mode == "host" and 1 in ready and 2 not in ready:
-		network_army_status.text = "Player 1 list submitted. Waiting for Player 2.\n%s" % " • ".join(ready_labels)
-	network_army_picker.disabled = false
-	network_army_submit.disabled = false
+	MainMatchFlow.refresh_network_army_selection(self)
 
 @rpc("any_peer", "call_remote", "reliable")
 func request_saved_army(selection: Dictionary) -> void:
-	if mode != "host" or not saved_army_mode or not match_session.accepts_guest_command(multiplayer.get_remote_sender_id()): return
-	var submitted_selection := selection
-	var formation: Dictionary = {}
-	if selection.has("packet_version") or selection.has("selection") or selection.has("formation"):
-		if selection.size() != 3 or int(selection.get("packet_version", -1)) != 1 or not selection.get("selection", null) is Dictionary or not selection.get("formation", null) is Dictionary:
-			_feedback(2, "The submitted army and formation packet is invalid.")
-			return
-		submitted_selection = selection.selection
-		formation = selection.formation.duplicate(true)
-	if not TrainingRoster.valid_match_formation_declaration(formation):
-		_feedback(2, "The submitted Warlord or Leader references are invalid.")
-		return
-	var report := TrainingRoster.admit_current_catalog(_gameplay_roster(submitted_selection))
-	if not report.error.is_empty():
-		_feedback(2, report.error)
-		return
-	if state.phase != "army_selection":
-		if state.has("saved_army_setup") and _selection_digest(report.selection) == _selection_digest(state.saved_army_setup.armies[2]): _broadcast()
-		else: _feedback(2, "The list does not match this match's locked selection.")
-		return
-	pending_armies[2] = report.selection
-	pending_army_declarations[2] = formation
-	_try_saved_armies()
+	MainMatchFlow.request_saved_army(self, selection)
 
 func _gameplay_roster(selection: Dictionary) -> Dictionary:
-	var projected := selection.duplicate(true)
-	projected.erase("visual_palette")
-	var entries: Variant = projected.get("entries", [])
-	if entries is Array:
-		for entry: Variant in entries:
-			if entry is Dictionary:
-				if not entry.has("eliminator_sergeant_loadouts") and str(entry.get("unit_id", entry.get("definition_id", ""))).ends_with(":eliminator-squad"):
-					entry.eliminator_sergeant_loadouts = ArmyBuilder.Roster.eliminator_sergeant_loadouts(entry)
-				if not entry.has("eliminator_trooper_loadouts") and str(entry.get("unit_id", entry.get("definition_id", ""))).ends_with(":eliminator-squad"):
-					entry.eliminator_trooper_loadouts = ArmyBuilder.Roster.eliminator_trooper_loadouts(entry)
-				if not entry.has("necron_warrior_loadouts") and str(entry.get("unit_id", entry.get("definition_id", ""))).ends_with(":necron-warriors"):
-					var warrior_loadouts: Array[Array] = []
-					for copy_index in range(int(entry.get("copies", 0))): warrior_loadouts.append(ArmyBuilder.Roster.necron_warrior_loadouts(entry, copy_index))
-					entry.necron_warrior_loadouts = warrior_loadouts
-				if not entry.has("immortal_loadouts") and str(entry.get("unit_id", entry.get("definition_id", ""))).ends_with(":immortals"):
-					var immortal_loadouts: Array[Array] = []
-					for copy_index in range(int(entry.get("copies", 0))): immortal_loadouts.append(ArmyBuilder.Roster.immortal_loadouts(entry, copy_index))
-					entry.immortal_loadouts = immortal_loadouts
-				if not entry.has("canoptek_macrocytes_loadouts") and str(entry.get("unit_id", entry.get("definition_id", ""))).ends_with(":canoptek-macrocytes"):
-					var macrocyte_loadouts: Array[Array] = []
-					for copy_index in range(int(entry.get("copies", 0))): macrocyte_loadouts.append(ArmyBuilder.Roster.canoptek_macrocytes_loadouts(entry, copy_index))
-					entry.canoptek_macrocytes_loadouts = macrocyte_loadouts
-				if not entry.has("canoptek_spyders_loadouts") and str(entry.get("unit_id", entry.get("definition_id", ""))).ends_with(":canoptek-spyders"):
-					var spyder_loadouts: Array[Array] = []
-					for copy_index in range(int(entry.get("copies", 0))): spyder_loadouts.append(ArmyBuilder.Roster.canoptek_spyders_loadouts(entry, copy_index))
-					entry.canoptek_spyders_loadouts = spyder_loadouts
-				if not entry.has("canoptek_tomb_crawlers_loadouts") and str(entry.get("unit_id", entry.get("definition_id", ""))).ends_with(":canoptek-tomb-crawlers"):
-					var tomb_crawler_loadouts: Array[Array] = []
-					for copy_index in range(int(entry.get("copies", 0))): tomb_crawler_loadouts.append(ArmyBuilder.Roster.canoptek_tomb_crawlers_loadouts(entry, copy_index))
-					entry.canoptek_tomb_crawlers_loadouts = tomb_crawler_loadouts
-				if not entry.has("necron_annihilation_barge_loadouts") and str(entry.get("unit_id", entry.get("definition_id", ""))).ends_with(":annihilation-barge"):
-					var barge_loadouts: Array[Array] = []
-					for copy_index in range(int(entry.get("copies", 0))): barge_loadouts.append(ArmyBuilder.Roster.necron_vehicle_loadouts(entry, copy_index))
-					entry.necron_annihilation_barge_loadouts = barge_loadouts
-				if not entry.has("necron_monolith_loadouts") and str(entry.get("unit_id", entry.get("definition_id", ""))).ends_with(":monolith"):
-					var monolith_loadouts: Array[Array] = []
-					for copy_index in range(int(entry.get("copies", 0))): monolith_loadouts.append(ArmyBuilder.Roster.necron_vehicle_loadouts(entry, copy_index))
-					entry.necron_monolith_loadouts = monolith_loadouts
-				entry.erase("copy_instance_ids")
-				entry.erase("model_equipment_by_id")
-				entry.erase("visual_variants")
-				entry.erase("visual_model_overrides")
-				entry.erase("visual_model_overrides_by_id")
-	return projected
+	return MainMatchFlow.gameplay_roster(self, selection)
 
 func _selection_digest(selection: Dictionary) -> String:
 	var roster := _gameplay_roster(selection)
 	return Combat.RosterValidation.selection_digest(roster) if checked_rosters else TrainingRoster.digest(roster)
 
 func _try_saved_armies() -> void:
-	state.ready_armies = pending_armies.keys()
-	if pending_armies.size() != 2:
-		_broadcast()
-		return
-	var local_visual_owners: Array = local_visual_armies.keys()
-	for owner_value: Variant in local_visual_owners:
-		var owner := int(owner_value)
-		if not pending_armies.has(owner): continue
-		var snapshot := ArmyBuilder.Roster.visual_snapshot(local_visual_armies[owner])
-		if snapshot.is_empty() or not _visual_snapshot_matches_selection(snapshot, pending_armies[owner]):
-			local_visual_armies.erase(owner)
-	var army_declarations := {}
-	for owner in [1, 2]:
-		var declaration: Dictionary = pending_army_declarations.get(owner, {})
-		if not declaration.is_empty(): army_declarations[owner] = declaration.duplicate(true)
-	var candidate := PreparedTraining.initial_state({"manual_allocation": manual_allocation, "varied_equipment": false, "core_stratagems": core_stratagems, "movement_rerolls": movement_rerolls, "attack_rerolls": attack_rerolls, "save_rerolls": save_rerolls, "damage_rerolls": damage_rerolls, "hazard_rerolls": hazard_rerolls, "escape_rerolls": escape_rerolls, "count_rerolls": count_rerolls, "objective_secured": objective_secured, "implacable_eradication": implacable_eradication, "hail_of_bolts": hail_of_bolts, "oath_of_moment": oath_of_moment, "reanimation_protocols": reanimation_protocols, "combat_doctrines": combat_doctrines, "marine_detachment": marine_detachment if combat_doctrines else "none", "marine_detachments": _selected_marine_detachments() if combat_doctrines else {1: "none", 2: "none"}, "marine_chapters": _selected_marine_chapters(), "awakened_dynasty": awakened_dynasty, "unit_abilities": unit_abilities, "official_mission": official_mission, "primary_mission": _selected_official_primary_mission(), "primary_missions": _selected_official_primary_missions(), "primary_overrides": _selected_official_primary_overrides(), "force_dispositions": _selected_official_force_dispositions(), "secondary_pair": _selected_official_secondary_pair(), "terrain_layout": _match_terrain_layout(), "checked_rosters": checked_rosters, "army_declarations": army_declarations}, pending_armies)
-	if candidate.has("error"):
-		_broadcast()
-		status.text = candidate.error
-		_feedback(2, candidate.error)
-		return
-	# Newly agreed tactical formations use their own identity. Old saves still
-	# reconstruct from their original setup without implicit scenario migration.
-	if TrainingRoster.Tactical.matches(candidate) and unit_abilities and combat_doctrines and core_stratagems and _selected_marine_detachments() == {1: "gladius", 2: "gladius"}:
-		var tactical_setup: Dictionary = candidate.saved_army_setup.duplicate(true)
-		tactical_setup.options.training_scenario_id = TrainingRoster.Tactical.ID
-		candidate = PreparedTraining.from_setup(tactical_setup)
-		if candidate.has("error"):
-			_feedback(2, candidate.error)
-			status.text = candidate.error
-			return
-	state = candidate
-	state.auto_advance_empty_phases = auto_advance_empty_phases_choice == null or auto_advance_empty_phases_choice.button_pressed
-	_reset_history()
-	selected = -1
-	_spawn_pieces()
-	_broadcast()
-	status.text = "Both lists passed partial training validation. Deployment started."
+	MainMatchFlow.try_saved_armies(self)
 
 func _start_prepared_match() -> void:
 	MainScreenFlow.start_prepared_match(self)
@@ -2705,57 +2228,13 @@ func _open_result_folder(path: String) -> void:
 	MainScreenFlow.open_result_folder(self, path)
 
 func _rematch_local(directory: String = MatchResult.DIRECTORY) -> bool:
-	if mode != "local" or not combat_enabled or int(state.get("test_winner", 0)) not in [-1, 1, 2]: return false
-	var candidate := MatchRestart.build(_save_config(), state)
-	if candidate.has("error"):
-		match_result_panel.show_notice(candidate.error)
-		return false
-	var saved := _save_final_result(directory)
-	if not saved.error.is_empty(): return false
-	var save_target_notice := _prepare_new_match_save_target()
-	state = candidate
-	attack_draft = {}
-	selected = -1
-	host_session = {}
-	board_presentation_state.clear()
-	rng.randomize()
-	_reset_history()
-	_spawn_pieces()
-	match_result_panel.show_notice("")
-	status.text = "New local match · same armies and options."
-	if not save_target_notice.is_empty(): status.text += " " + save_target_notice
-	gameplay_scroll.scroll_vertical = 0
-	_dismiss_home(1)
-	return true
+	return MainMatchFlow.rematch_local(self, directory)
 
 func _refresh_result_summary() -> void:
 	BoardRefreshPresenter.refresh_result_summary(self)
 
 func _attack_assignment_lines(last: Dictionary) -> Array[String]:
-	var lines: Array[String] = []
-	for assignment: Dictionary in last.get("assignments", []):
-		var model := int(assignment.get("model", -1))
-		var target := int(assignment.get("target", -1))
-		var model_label := "Model %d" % model
-		if state.units.has(model):
-			var unit: Dictionary = state.units[model]
-			model_label = "%s · Model %d" % [str(state.squads.get(unit.get("squad", -1), {}).get("name", "Unit")), model]
-		var target_label: String = str(state.squads.get(target, {}).get("name", "Target"))
-		var row := "%s → %s" % [model_label, target_label]
-		var weapon_id := str(assignment.get("weapon", ""))
-		var profile_id := str(assignment.get("profile", ""))
-		if not weapon_id.is_empty():
-			var option := {}
-			if state.units.has(model):
-				for melee: bool in [false, true]:
-					var candidate: Dictionary = Combat.AttackPlan.Equipment.select(state, model, melee, weapon_id, profile_id)
-					if not candidate.has("error"):
-						option = candidate
-						break
-			if not option.is_empty(): row += " · " + str(option.get("label", weapon_id))
-			else: row += " · " + weapon_id
-		if row not in lines: lines.append(row)
-	return lines
+	return MainMatchFlow.attack_assignment_lines(self, last)
 
 func _refresh_dice_visual(last: Dictionary) -> void:
 	CombatFlowPresenter.refresh_dice_visual(self, last)
@@ -2768,33 +2247,7 @@ func _ensure_dice_details_visible() -> void:
 	if is_instance_valid(gameplay_scroll) and is_instance_valid(dice_visual_rolls): gameplay_scroll.ensure_control_visible(dice_visual_rolls)
 
 func _refresh_dice_audit() -> void:
-	if dice_audit_label == null: return
-	var source := "Rolled locally" if mode == "local" else "Rolled by host" if mode == "host" else "Recorded by match host"
-	if mode == "client":
-		dice_audit_label.text = "Dice source: %s • see the host's match history for recorded rolls" % source
-		dice_audit_label.tooltip_text = "In LAN play the host resolves and records dice. Host authority does not independently prove RNG fairness or unpredictability."
-		return
-	if journal.entries.is_empty():
-		dice_audit_label.text = "Dice source: %s • no history record yet" % source
-		dice_audit_label.tooltip_text = "The match journal is created on save or the first action that changes match state."
-		return
-	var roll_entry: Dictionary = {}
-	for index in range(journal.entries.size() - 1, -1, -1):
-		var candidate: Dictionary = journal.entries[index]
-		if not candidate.get("dice", []).is_empty():
-			roll_entry = candidate
-			break
-	var checkpoint: Dictionary = journal.checkpoint()
-	var prefix := str(checkpoint.get("hash", ""))
-	var hash_label := prefix.substr(0, 12) if prefix.length() >= 12 else prefix
-	if roll_entry.is_empty():
-		dice_audit_label.text = "Dice source: %s • no D6 recorded yet • history chain #%d • %s" % [source, int(checkpoint.get("count", 0)), hash_label]
-	else:
-		dice_audit_label.text = "Dice source: %s • latest recorded D6: entry #%d (%d dice) • chain %s" % [source, int(roll_entry.get("sequence", 0)), roll_entry.get("dice", []).size(), hash_label]
-	dice_audit_label.tooltip_text = "The chained hash links these history records. Loading against the matching save verifies the committed prefix for changes. It does not independently prove that the host RNG was fair or unpredictable. Full chain tip: %s" % prefix
-	if not autosave_error.is_empty():
-		dice_audit_label.text += " • history save issue"
-		dice_audit_label.tooltip_text += "\nCurrent save status: " + autosave_error
+	MainMatchFlow.refresh_dice_audit(self)
 
 func _add_die_note(message: String) -> void:
 	MainControlBuilder.add_die_note(self, message)
@@ -2977,48 +2430,7 @@ func _allocation_consequence(preview: String) -> String:
 	return ""
 
 func _damage_allocation_preview(model: int, current: Dictionary) -> String:
-	var damage_spec := Combat.Attacks.RandomStat.spec(current.get("damage", 1))
-	if not str(damage_spec.get("error", "")).is_empty(): return "Damage and remaining wounds are not yet known."
-	var raw_minimum := int(damage_spec.get("minimum", 0))
-	var raw_maximum := int(damage_spec.get("maximum", raw_minimum))
-	var minimum := Combat.UnitAbilities.damage(state, model, raw_minimum)
-	var maximum := Combat.UnitAbilities.damage(state, model, raw_maximum)
-	var raw_range := str(raw_minimum) if raw_minimum == raw_maximum else "%d–%d" % [raw_minimum, raw_maximum]
-	var effective_range := str(minimum) if minimum == maximum else "%d–%d" % [minimum, maximum]
-	var preview := "Damage preview: %s" % effective_range
-	if minimum != raw_minimum or maximum != raw_maximum:
-		preview += " after supported damage reduction (raw %s)" % raw_range
-	preview += " before prevention."
-	var cursor := int(current.get("cursor", 0))
-	var steps: Array = current.get("steps", [])
-	if cursor >= steps.size():
-		preview += " Remaining wounds are not determined yet."
-		return preview
-	var step: Dictionary = steps[cursor]
-	var kind := "normal" if step.get("kind", "normal") == "normal" else "mortal"
-	var special_kind := "psychic" if current.get("weapon", {}).get("keywords", {}).get("psychic", false) else ""
-	var prevention_rules: Variant = Combat.UnitPrevention.rules(state, model)
-	var prevention_error := Combat.Attacks.Prevention.validate(prevention_rules)
-	if not prevention_error.is_empty():
-		preview += " Remaining wounds are uncertain because prevention rules are unresolved."
-		return preview
-	var best_prevention_target := 0
-	for rule: Dictionary in prevention_rules:
-		if rule.against in ["any", kind, special_kind] and (best_prevention_target == 0 or rule.target < best_prevention_target):
-			best_prevention_target = rule.target
-	if best_prevention_target > 0:
-		preview += " Best applicable Feel No Pain: %d+; final wounds depend on its rolls." % best_prevention_target
-		return preview
-	var before := int(state.units[model].wounds)
-	var lowest_remaining := maxi(0, before - maximum)
-	var highest_remaining := maxi(0, before - minimum)
-	if lowest_remaining == highest_remaining:
-		if lowest_remaining == 0: preview += " Preview: %d → 0 wounds before any post-destruction effect." % before
-		else: preview += " Preview: %d → %d wounds remaining." % [before, lowest_remaining]
-	else:
-		preview += " Possible remaining wounds: %d–%d." % [lowest_remaining, highest_remaining]
-		if lowest_remaining == 0: preview += " Destruction depends on the damage result."
-	return preview
+	return MainMatchFlow.damage_allocation_preview(self, model, current)
 
 func _refresh_defense_presentation(allocating: bool, hazard: bool) -> void:
 	if not allocating: return
@@ -3101,31 +2513,7 @@ func _begin_attack_plan() -> void:
 	_refresh()
 
 func _assign_attack() -> void:
-	if attack_draft.is_empty() or not state.units.has(selected) or state.units[selected].squad != attack_draft.squad or plan_target.get_selected_id() < 0: return
-	var target := plan_target.get_selected_id()
-	var choice := _plan_weapon_choice()
-	if choice.is_empty(): return
-	var equipped := Combat.AttackPlan.Equipment.explicit_loadout(state, selected, attack_draft.melee)
-	# Assignment replaces this model/target row; other melee targets are retained.
-	var entries: Array = []
-	for entry: Dictionary in attack_draft.entries:
-		if entry.model == selected:
-			if equipped:
-				if attack_draft.melee:
-					var previous := Combat.AttackPlan.Equipment.select(state, selected, true, entry.get("weapon", ""), entry.get("profile", ""))
-					if previous.has("error"): continue
-					if entry.get("weapon", "") == choice.weapon and entry.get("profile", "") != choice.profile: continue
-					if not Combat.AttackPlan.Traits.extra(choice.stats) and not Combat.AttackPlan.Traits.extra(previous.stats) and entry.get("weapon", "") != choice.weapon: continue
-				if entry.get("weapon", "") == choice.weapon and (not attack_draft.melee or entry.target == target): continue
-			elif not attack_draft.melee or entry.target == target: continue
-		entries.append(entry)
-	var row := {"model": selected, "target": target, "amount": int(plan_amount.value) if attack_draft.melee else 1}
-	if equipped:
-		row.weapon = choice.weapon
-		row.profile = choice.profile
-	entries.append(row)
-	attack_draft.entries = entries
-	_refresh()
+	MainMatchFlow.assign_attack(self)
 
 func _clear_attack_model() -> void:
 	if attack_draft.is_empty(): return
@@ -3165,61 +2553,10 @@ func _sync_terrain() -> void:
 	MainScreenFlow.sync_terrain(self)
 
 func _host() -> void:
-	if not saved_army_mode and saved_training_consent.button_pressed:
-		_start_saved_match(false)
-		if not saved_army_mode or not combat_enabled: return
-	if saved_army_mode and not saved_training_consent.button_pressed:
-		status.text = "Accept the partial rules before starting LAN training."
-		return
-	var initial := _initial_state()
-	if initial.has("error"):
-		status.text = initial.error
-		return
-	var transport_error: String = session_transport.start_host(PORT, 1)
-	if not transport_error.is_empty():
-		status.text = transport_error
-		return
-	var save_target_notice := _prepare_new_match_save_target()
-	mode = "host"
-	match_session.start_host()
-	state = initial
-	_reset_history()
-	if saved_army_mode:
-		pending_armies = {}
-		pending_army_declarations = {}
-		state.ready_armies = []
-		saved_army_pickers[1].select(0)
-	_spawn_pieces()
-	selected = -1
-	status.text = "Waiting for player 2. Each player submits a saved list and any Warlord or Leader candidates."
-	if not save_target_notice.is_empty(): status.text += " " + save_target_notice
-	_refresh()
+	MainMatchFlow.start_host_session(self)
 
 func _join() -> void:
-	if not saved_army_mode and saved_training_consent.button_pressed:
-		_start_saved_match(false)
-		if not saved_army_mode or not combat_enabled: return
-	if saved_army_mode:
-		if not saved_training_consent.button_pressed:
-			status.text = "Accept the partial rules before joining LAN training."
-			return
-		submitted_army = {}
-		submitted_army_declaration = {}
-		saved_army_pickers[2].select(0)
-		validated_saved_setup = ""
-		state = _initial_state()
-		_reset_history()
-		_spawn_pieces()
-	var transport_error: String = session_transport.start_client(address.text.strip_edges(), PORT)
-	if not transport_error.is_empty():
-		status.text = transport_error
-		return
-	mode = "client"
-	awaiting_initial_authoritative_snapshot = true
-	match_session.guest_ready()
-	selected = -1
-	status.text = "Connecting…"
-	_refresh()
+	MainMatchFlow.join(self)
 
 func _offline(message: String) -> void:
 	MatchRecovery.dismiss(OS.get_process_id())
@@ -3383,29 +2720,7 @@ func _prepared_options_for_restore(config: Dictionary, saved_state: Dictionary) 
 	return options
 
 func _reset_history() -> void:
-	local_handoff_last_owner = 0
-	if local_player_handoff != null: local_player_handoff.hide()
-	compact_army_override = false
-	preparation_camera_layout_area = Rect2()
-	if combat_hud != null: combat_hud.set_asset_warning("")
-	for record: Dictionary in casualty_tweens.values(): record.tween.kill()
-	casualty_tweens.clear()
-	attack_feedback.reset()
-	combat_tray.reset()
-	_clear_placement_feedback()
-	_stop_camera_motion()
-	last_camera_key = ""
-	last_camera_area = Rect2()
-	camera_manual_override = false
-	if camera != null:
-		pivot.position = Vector3.ZERO
-		var board_size: Vector2 = Rules.half_board(state) * 2.0
-		zoom = maxf(18.0, maxf(board_size.x, board_size.y) * 0.82)
-		_update_camera()
-	journal.storage_directory = match_journal_directory
-	journal.reset(state)
-	autosave_error = ""
-	if history_panel != null: history_panel.show_page(journal.page())
+	MainMatchFlow.reset_history(self)
 
 func _journal_page(start: int = -1) -> Dictionary:
 	var page: Dictionary = journal.page(start)
@@ -3448,49 +2763,7 @@ func _local_visual_presentation() -> Dictionary:
 	return {"error": "", "snapshot": {"schema_version": 1, "visual_armies": snapshots}}
 
 func _visual_snapshot_matches_selection(snapshot: Dictionary, selection: Dictionary) -> bool:
-	if not ArmyBuilder.Roster.valid_visual_snapshot(snapshot) or selection.is_empty(): return false
-	var snapshot_entries: Array = snapshot.get("entries", []) if snapshot.get("entries", []) is Array else []
-	var has_copy_bindings := int(snapshot.get("schema_version", 1)) == 2
-	if int(snapshot.get("schema_version", 1)) >= 3 and not snapshot_entries.is_empty():
-		has_copy_bindings = snapshot_entries[0] is Dictionary and snapshot_entries[0].has("match_unit_indices")
-	if has_copy_bindings:
-		var expected_by_unit_index: Dictionary = {}
-		var canonical_unit_index := 0
-		for entry_value: Variant in selection.get("entries", []):
-			if not entry_value is Dictionary: return false
-			var identity := str(entry_value.get("definition_id", ""))
-			if identity.is_empty(): identity = TrainingRoster.Capabilities.canonical_id(str(selection.get("faction", snapshot.get("faction", ""))), str(entry_value.get("unit_id", "")))
-			if identity.is_empty(): return false
-			var copy_count := int(entry_value.get("copies", 0))
-			var models := int(entry_value.get("models", 0))
-			if copy_count <= 0 or models <= 0: return false
-			for _copy_index in range(copy_count):
-				expected_by_unit_index[canonical_unit_index] = "%s:%d" % [identity, models]
-				canonical_unit_index += 1
-		var seen_unit_indices: Dictionary = {}
-		for entry: Dictionary in snapshot.get("entries", []):
-			var identity := _canonical_visual_definition(str(snapshot.get("faction", "")), str(entry.get("unit_id", "")))
-			if identity.is_empty(): return false
-			var actual_key := "%s:%d" % [identity, int(entry.get("models", 0))]
-			for raw_unit_index: Variant in entry.get("match_unit_indices", []):
-				var unit_index := int(raw_unit_index)
-				if not expected_by_unit_index.has(unit_index) or str(expected_by_unit_index[unit_index]) != actual_key or seen_unit_indices.has(unit_index): return false
-				seen_unit_indices[unit_index] = true
-		return seen_unit_indices.size() == expected_by_unit_index.size()
-	var expected: Dictionary = {}
-	for entry_value: Variant in selection.get("entries", []):
-		if not entry_value is Dictionary: return false
-		var identity := str(entry_value.get("definition_id", ""))
-		if identity.is_empty(): identity = TrainingRoster.Capabilities.canonical_id(str(selection.get("faction", snapshot.get("faction", ""))), str(entry_value.get("unit_id", "")))
-		var key := "%s:%d" % [identity, int(entry_value.get("models", 0))]
-		expected[key] = int(expected.get(key, 0)) + int(entry_value.get("copies", 0))
-	var actual: Dictionary = {}
-	for entry: Dictionary in snapshot.get("entries", []):
-		var identity := TrainingRoster.Capabilities.canonical_id(str(snapshot.get("faction", "")), str(entry.get("unit_id", "")))
-		if identity.is_empty(): return false
-		var key := "%s:%d" % [identity, int(entry.get("models", 0))]
-		actual[key] = int(actual.get(key, 0)) + int(entry.get("copies", 0))
-	return actual == expected
+	return MainMatchFlow.visual_snapshot_matches_selection(self, snapshot, selection)
 
 func _restore_local_visual_presentation(saved: Dictionary) -> String:
 	local_visual_armies = {}
@@ -3573,37 +2846,7 @@ func _report_structural_match_load_failure(saved: Dictionary, saved_override: Di
 		status.text += " The previous backup also failed validation. Primary save error: " + str(saved.get("primary_error", "The primary save could not be used."))
 
 func _saved_attack_draft_structure_error(draft: Dictionary, saved_state: Dictionary) -> String:
-	if draft.is_empty(): return ""
-	for key in ["squad", "attacker", "revision"]:
-		if not draft.has(key) or not draft[key] is int: return "The saved attack plan is malformed."
-	if not draft.has("melee") or not draft.melee is bool: return "The saved attack plan is malformed."
-	if not draft.has("pack_hash") or not draft.pack_hash is String: return "The saved attack plan is malformed."
-	if not draft.has("entries") or not draft.entries is Array: return "The saved attack plan is malformed."
-	if draft.has("hail_target") and not draft.hail_target is int: return "The saved attack plan is malformed."
-	if draft.has("indirect_shooting") and not draft.indirect_shooting is bool: return "The saved attack plan is malformed."
-	for entry: Variant in draft.entries:
-		if not entry is Dictionary: return "The saved attack assignment is malformed."
-		for key in ["model", "target", "amount"]:
-			if not entry.has(key) or not entry[key] is int: return "The saved attack assignment is malformed."
-		for key in ["weapon", "profile"]:
-			if entry.has(key) and not entry[key] is String: return "The saved attack assignment is malformed."
-	var matches_saved_state: bool = int(draft.revision) == int(saved_state.get("revision", -1)) and str(draft.pack_hash) == str(saved_state.get("pack_hash", ""))
-	if not matches_saved_state: return ""
-	var squads: Variant = saved_state.get("squads", {})
-	var units: Variant = saved_state.get("units", {})
-	if not squads is Dictionary or not units is Dictionary: return "The saved attack plan references incomplete match data."
-	var squad_id := int(draft.squad)
-	var attacker_id := int(draft.attacker)
-	if not squads.has(squad_id) or not units.has(attacker_id): return "The saved attack plan references an unknown unit."
-	var attacker: Variant = units[attacker_id]
-	if not attacker is Dictionary or int(attacker.get("squad", -1)) != squad_id: return "The saved attack plan references an invalid attacker."
-	for entry: Dictionary in draft.entries:
-		var model_id := int(entry.model)
-		var target_id := int(entry.target)
-		if not squads.has(target_id) or not units.has(model_id): return "The saved attack assignment references an unknown model or target."
-		var model: Variant = units[model_id]
-		if not model is Dictionary or int(model.get("squad", -1)) != squad_id: return "The saved attack assignment references a model outside its attacking unit."
-	return ""
+	return MainMatchFlow.saved_attack_draft_structure_error(self, draft, saved_state)
 
 func _load_match(as_host: bool = false, validate_only: bool = false, saved_override: Dictionary = {}) -> void:
 	MatchLoader.load(self, as_host, validate_only, saved_override)
@@ -3704,54 +2947,7 @@ func _select_reaction_die(die: int) -> void:
 	_refresh()
 
 func _refresh_pending_dice(window: Dictionary, single: bool, waiting: bool) -> void:
-	for button: Button in reaction_dice_buttons.values(): button.visible = false
-	if not reaction_dice.visible: return
-	var indices: Array = window.eligible.duplicate() if single else range(window.rolls.size())
-	var shown := indices.slice(0, 12)
-	var selected_die := reaction_die.get_selected_id() if single else -1
-	if selected_die in indices and selected_die not in shown and not shown.is_empty(): shown[shown.size() - 1] = selected_die
-	for die: int in shown:
-		if not reaction_dice_buttons.has(die):
-			var button := Button.new()
-			button.custom_minimum_size = Vector2(64, 64)
-			button.toggle_mode = true
-			button.pressed.connect(_select_reaction_die.bind(die))
-			var content := VBoxContainer.new()
-			content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			content.offset_left = 6
-			content.offset_right = -6
-			content.offset_top = 4
-			content.offset_bottom = -4
-			content.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			button.add_child(content)
-			var label := Label.new()
-			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			label.add_theme_font_size_override("font_size", 12)
-			label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			content.add_child(label)
-			var face := DicePipFace.new()
-			face.custom_minimum_size = Vector2(28, 28)
-			face.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-			face.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			content.add_child(face)
-			button.set_meta("label", label)
-			button.set_meta("face", face)
-			reaction_dice.add_child(button)
-			reaction_dice_buttons[die] = button
-		var button: Button = reaction_dice_buttons[die]
-		button.visible = true
-		button.disabled = waiting or not single
-		button.set_pressed_no_signal(single and die == selected_die)
-		var label: Label = button.get_meta("label")
-		label.text = "%s#%d" % ["✓ " if single and die == selected_die else "", die + 1]
-		var face: Control = button.get_meta("face")
-		face.value = int(window.rolls[die])
-		face.queue_redraw()
-		button.tooltip_text = "D6 #%d = %d" % [die + 1, int(window.rolls[die])]
-		if window.has("labels"): button.tooltip_text += "\n" + str(window.labels[die])
-	reaction_dice_hint.text = "Select one D6 to replace." if single else "The re-roll replaces both D6." if window.kind == "after_charge_roll" else "The re-roll replaces this D6."
-	if indices.size() > 12: reaction_dice_hint.text += " Showing %d of %d; all dice in Help." % [shown.size(), indices.size()]
-	if waiting: reaction_dice_hint.visible = false
+	MainMatchFlow.refresh_pending_dice(self, window, single, waiting)
 
 func _request_use_reaction() -> void:
 	var window: Dictionary = Combat.Stratagems.pending(state)
