@@ -1,3 +1,18 @@
+### M1-B board/HUD control builder extraction — 1 December 2026
+
+The remaining board, HUD and panel construction moved from `scripts/main.gd` into `scripts/ui/main_control_builder.gd`: `_build_board`, `_spawn_pieces`, `_create_health_tag`, the tactical overlay, title field guide, mission overview, army and command panels, action groups, setup equipment rows, die tiles/notes and annotation fitting. The module takes the main scene as `host` and assigns controls back onto it, so node ownership, signal connections and call sites are unchanged. `main.gd` fell from 6,486 to 5,869 LOC.
+
+```powershell
+python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile targeted --only test_guided_turn_ui --only test_decision_ui --only test_local_handoff_ui --only test_mission_overview_ui --only test_prepared_match --only test_local_match_vertical_slice --only test_action_guidance --only test_selection_card --only test_unit_choice_help_ui --timeout 300
+python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile targeted --only test_unit_choice_help_ui --timeout 300
+```
+
+- `tools/verify.py` (`20261202T013350282647Z`): **11 processes; FAIL** — `import`, `python`, `test_guided_turn_ui`, `test_decision_ui`, `test_local_handoff_ui`, `test_mission_overview_ui`, `test_prepared_match`, `test_local_match_vertical_slice`, `test_action_guidance` and `test_selection_card` PASSED. `test_unit_choice_help_ui` failed with `Invalid access to property or key 'units'` in `spawn_pieces` and `'phase'` in the decision refresh.
+- Bisect at committed baseline `2c0fb7b` (report `20261202T013841991133Z`): the suite **failed identically** at `main.gd:808`, so this is a pre-existing fixture/state failure, not caused by the extraction. It joins the recorded pre-existing failures (`test_tactical_training`, `test_attack_feedback`, `test_contact_flow_ui`, `test_match_hud_shell`, `test_deathwatch_saved_loadouts`, `test_necron_warriors_current`, `test_gameplay_layout`, `test_choice_ownership_ui`).
+- `godot --headless --check-only` on `scripts/ui/main_control_builder.gd` and `scripts/main.gd`: clean parse.
+
+`main.gd` is still above its M1-B target; the `detachment_stratagems.gd`/`army_builder_panel.gd` splits and M1-C remain open.
+
 ### M1-B board refresh presenter extraction — 1 December 2026
 
 The forty zero-argument `_refresh_*` entry points moved from `scripts/main.gd` into `scripts/ui/board_refresh_presenter.gd` using the same host-passing pattern as the earlier presenter slices: each module function takes the main scene as `host` and reads/writes its controls and state. `main.gd` keeps one-line wrappers, so signal connections and call sites are unchanged. The three refreshes that read `main.gd`'s `BoardLabelZoom` enum and the refreshes that take parameters stay in the controller. `main.gd` fell from 7,195 to 6,486 LOC. No rules logic changed.
