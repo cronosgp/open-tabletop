@@ -2,6 +2,14 @@ extends SceneTree
 const Catalog = preload("res://scripts/implemented_army_catalog.gd")
 const Roster = preload("res://scripts/army_roster.gd")
 const NecronProfiles = preload("res://scripts/edition_11/current_reference_necron_profiles.gd")
+const ChaosKnightsProfiles = preload("res://scripts/edition_11/current_reference_chaos_knights_profiles.gd")
+const ImperialKnightsProfiles = preload("res://scripts/edition_11/current_reference_imperial_knights_profiles.gd")
+const VotannProfiles = preload("res://scripts/edition_11/current_reference_votann_profiles.gd")
+const DrukhariProfiles = preload("res://scripts/edition_11/current_reference_drukhari_profiles.gd")
+const EmperorsChildrenProfiles = preload("res://scripts/edition_11/current_reference_emperors_children_profiles.gd")
+const GenestealerCultsProfiles = preload("res://scripts/edition_11/current_reference_genestealer_cults_profiles.gd")
+const GreyKnightsProfiles = preload("res://scripts/edition_11/current_reference_grey_knights_profiles.gd")
+const AdeptusCustodesProfiles = preload("res://scripts/edition_11/current_reference_adeptus_custodes_profiles.gd")
 var failures := 0
 func check(ok: bool, message: String) -> void:
 	if not ok:
@@ -15,7 +23,27 @@ func run() -> void:
 	Roster.write_json(source.cache_directory.path_join("11e.json"), {"canary": "External API cache must not be loaded or rewritten"})
 	var cache_before := FileAccess.get_file_as_string(source.cache_directory.path_join("11e.json"))
 	check(source.select_edition("11e").is_empty() and not source.catalog.units.is_empty(), "Local catalog loads without an API/cache")
-	check(source.catalog.units.size() == 236 and source.excluded.size() == 2, "The 85 shared-book and 76 Chapter profiles, twenty-four locally checked Legends profiles, and all fifty-one locally checked Necron sheets publish; only Convergence of Dominion 1-model and conflicting Decimus 5-model sizes stay excluded (got %d selectable, %d excluded: %s)" % [source.catalog.units.size(), source.excluded.size(), str(source.excluded)])
+	check(source.catalog.units.size() == 457 and source.excluded.size() == 3, "The 85 shared-book and 76 Chapter profiles, twenty-four locally checked Legends profiles, all fifty-one locally checked Necron sheets, all fifty-four locally checked Orks sheets, all eleven locally checked Chaos Knights sheets, all twelve locally checked Imperial Knights muster sheets, all twenty-two locally checked Leagues of Votann sheets, all twenty-three locally checked Drukhari sheets, all twenty-three locally checked Emperor's Children sheets, all twenty-four locally checked Genestealer Cults sheets, all twenty-five locally checked Grey Knights sheets, and all twenty-seven locally checked Adeptus Custodes sheets publish; only Convergence of Dominion 1-model, conflicting Decimus 5-model sizes, and Sir Hekhtur companion stay excluded (got %d selectable, %d excluded: %s)" % [source.catalog.units.size(), source.excluded.size(), str(source.excluded)])
+	check(source.excluded.has("sir-hekhtur") and ImperialKnightsProfiles.profile("sir-hekhtur").source_datasheet_id == "000002770", "Sir Hekhtur remains excluded from standalone muster catalog as Canis Rex companion")
+	for ik_slug: String in ImperialKnightsProfiles.SOURCE_SHEETS:
+		check(not source.excluded.has(ik_slug), "Imperial Knights datasheet %s is admitted into the consolidated 11e catalog" % ik_slug)
+	for lov_slug: String in VotannProfiles.SOURCE_SHEETS:
+		check(not source.excluded.has(lov_slug), "Leagues of Votann datasheet %s is admitted into the consolidated 11e catalog" % lov_slug)
+	for dru_slug: String in DrukhariProfiles.SOURCE_SHEETS:
+		check(not source.excluded.has(dru_slug), "Drukhari datasheet %s is admitted into the consolidated 11e catalog" % dru_slug)
+	for ec_slug: String in EmperorsChildrenProfiles.SOURCE_SHEETS:
+		check(not source.excluded.has(ec_slug), "Emperor's Children datasheet %s is admitted into the consolidated 11e catalog" % ec_slug)
+	for gsc_slug: String in GenestealerCultsProfiles.SOURCE_SHEETS:
+		check(not source.excluded.has(gsc_slug), "Genestealer Cults datasheet %s is admitted into the consolidated 11e catalog" % gsc_slug)
+	for gk_slug: String in GreyKnightsProfiles.SOURCE_SHEETS:
+		check(not source.excluded.has(gk_slug), "Grey Knights datasheet %s is admitted into the consolidated 11e catalog" % gk_slug)
+	for ac_slug: String in AdeptusCustodesProfiles.SOURCE_SHEETS:
+		check(not source.excluded.has(ac_slug), "Adeptus Custodes datasheet %s is admitted into the consolidated 11e catalog" % ac_slug)
+	for excluded_ac: String in ["aleya", "valerian", "custodian-guard-sodality-with-adrasite-spears", "sagittarum-custodians-sodality", "custodian-guard-sodality-with-pyrithite-spears"]:
+		check(not AdeptusCustodesProfiles.SOURCE_SHEETS.has(excluded_ac) and not source.excluded.has(excluded_ac), "Adeptus Custodes Warhammer Legends sheet %s remains excluded from 000000024" % excluded_ac)
+	check(not GreyKnightsProfiles.SOURCE_SHEETS.has("kaldor-draigo") and not GreyKnightsProfiles.SOURCE_SHEETS.has("brother-captain-stern"), "Grey Knights Warhammer Legends characters remain excluded from 000000013")
+	check(EmperorsChildrenProfiles.profile("noise-marines").source_datasheet_id == "000004088", "Emperor's Children Noise Marines resolves exclusively to 000004088 and excludes CSM 000004099")
+	check(not DrukhariProfiles.SOURCE_SHEETS.has("urien-rakarth") and not source.excluded.has("urien-rakarth"), "Uncosted Warhammer Legends Urien Rakarth stays outside selectable 000000031 Drukhari profiles")
 	check(not source.excluded.has("canoptek-reanimator") and NecronProfiles.profile("canoptek-reanimator").source_datasheet_id == "000002112" and not source.excluded.has("royal-warden") and NecronProfiles.profile("royal-warden").source_datasheet_id == "000002350" and not source.excluded.has("necron-warriors") and NecronProfiles.profile("necron-warriors").source_datasheet_id == "000000534" and not source.excluded.has("immortals") and NecronProfiles.profile("immortals").source_datasheet_id == "000000535" and not source.excluded.has("deathmarks") and NecronProfiles.profile("deathmarks").source_datasheet_id == "000000537" and not source.excluded.has("flayed-ones") and NecronProfiles.profile("flayed-ones").source_datasheet_id == "000000538" and not source.excluded.has("canoptek-scarab-swarms") and NecronProfiles.profile("canoptek-scarab-swarms").source_datasheet_id == "000002114" and not source.excluded.has("hexmark-destroyer") and NecronProfiles.profile("hexmark-destroyer").source_datasheet_id == "000002355" and not source.excluded.has("canoptek-doomstalker") and NecronProfiles.profile("canoptek-doomstalker").source_datasheet_id == "000002115" and not source.excluded.has("doomsday-ark") and NecronProfiles.profile("doomsday-ark").source_datasheet_id == "000000554" and not source.excluded.has("monolith") and NecronProfiles.profile("monolith").source_datasheet_id == "000000552" and not source.excluded.has("annihilation-barge") and NecronProfiles.profile("annihilation-barge").source_datasheet_id == "000000553" and not source.excluded.has("ctan-shard-of-the-deceiver") and NecronProfiles.profile("ctan-shard-of-the-deceiver").source_datasheet_id == "000000542" and not source.excluded.has("ctan-shard-of-the-nightbringer") and NecronProfiles.profile("ctan-shard-of-the-nightbringer").source_datasheet_id == "000000541" and not source.excluded.has("ctan-shard-of-the-void-dragon") and NecronProfiles.profile("ctan-shard-of-the-void-dragon").source_datasheet_id == "000002357", "The previously checked current Necron sheets remain admitted from their source profiles")
 	check(not source.excluded.has("canoptek-macrocytes") and NecronProfiles.profile("canoptek-macrocytes").source_datasheet_id == "000004176", "Canoptek Macrocytes are admitted from the locally checked App v1.2 source profile")
 	check(not source.excluded.has("canoptek-spyders") and NecronProfiles.profile("canoptek-spyders").source_datasheet_id == "000000551", "Canoptek Spyders are admitted from the locally checked App v1.2 source profile")
@@ -53,6 +81,8 @@ func run() -> void:
 	check(not source.excluded.has("tesseract-vault") and NecronProfiles.profile("tesseract-vault").source_datasheet_id == "000000556", "Tesseract Vault is admitted from the locally checked App v1.2 source profile")
 	check(not source.excluded.has("the-silent-king") and NecronProfiles.profile("the-silent-king").source_datasheet_id == "000002360", "The Silent King is admitted from the locally checked App v1.2 source profile")
 	check(not source.excluded.has("convergence-of-dominion") and source.excluded.has("convergence-of-dominion/1-models") and NecronProfiles.profile("convergence-of-dominion").source_datasheet_id == "000002361", "Convergence of Dominion is partially admitted (2 and 3 models) while 1-model stays excluded")
+	for ck_slug: String in ChaosKnightsProfiles.SOURCE_SHEETS:
+		check(not source.excluded.has(ck_slug) and not ChaosKnightsProfiles.profile(ck_slug).is_empty(), "Chaos Knights sheet %s is admitted from the locally checked App v1.2 profile" % ck_slug)
 	var mutable_profile := Catalog.Current.profile("high-marshal-helbrecht")
 	mutable_profile.stats.toughness = 99
 	mutable_profile.ranged.clear()

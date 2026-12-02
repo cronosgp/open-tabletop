@@ -1,0 +1,5046 @@
+{
+	"reference_id": "000000046",
+	"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+	"source_snapshot_id": "20261031T053336Z",
+	"profiles": {
+		"morkanaut": {
+			"name": "Morkanaut",
+			"source_book_id": "000000046",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000000042",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "e1b230898eedfa32c66ec839812270a6a3fc364eee9b95732585c204cf9d40f1",
+			"source_slice_catalog_sha256": "23d403a227ecaaeedd0c78492e0210e5f0b347f78faaee7549dee2d4a3bd9cb9",
+			"source_file_sha256": {
+				"Factions.csv": "5d6fa825d2c7e8934c64cf4d85696cfea98b6e981d06103eb250ac7df2947535",
+				"Source.csv": "20177d38c72e09e3c7a3976f197581c9258eee704433e1196e90e9664ed6e102",
+				"Datasheets.csv": "353a6c7f769435cc4c3ff5b932a39e3b7bbbc9ed58c0f5316f1b60e98b2cd620",
+				"Datasheets_abilities.csv": "6e68866cd1cd64096380367fd1dd957fb7c7cf64f220aaf9d660c4db1281c513",
+				"Datasheets_keywords.csv": "3a5cd3e2b170831e830ef2189cbf3a7dff9caf817c26219f793ebe34f12e0131",
+				"Datasheets_models.csv": "e4282a1be0b643fbf437c465aaf8c336a4bbb22ed4e5114217d836d5eacb614f",
+				"Datasheets_options.csv": "680fabab698203695614252b649baa03a693298453f668ce07426587ce93a0f7",
+				"Datasheets_wargear.csv": "9fdc42b03f27174ca1fc5664a59aa356b089cd34c14061849fab3251758d4863",
+				"Datasheets_unit_composition.csv": "db79eb633bc6ee8164448e659b38bd35c7cde535d79fa1ba7ffbc35d66f4f319",
+				"Datasheets_models_cost.csv": "2e677a38bf3036645a0efed691785c2b939c0c26a20c0da07929e60bcd59f657",
+				"Datasheets_stratagems.csv": "1b4b75d1018bfed807224e99ce18728bf503eb924714c0abddd170486e46e46b",
+				"Datasheets_enhancements.csv": "3325055b51af129796e79d735a18a4fb80967f3ac3ada346d6d897bfa7de1446",
+				"Datasheets_detachment_abilities.csv": "2cbcff8d7eab717d5097c36cdddef581a5a922ac36510b1fcd6b7a697b7c4795",
+				"Datasheets_leader.csv": "0cc428cab9808e9431fadb5eeab8c3e389a30308be8f18b635bc6c840672df77"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/orks/Morkanaut",
+			"points": 345,
+			"points_by_models": {
+				"@int:1": 345
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002a43",
+			"base_radius_inches": "@bin:03000100b2582c168bc50a40",
+			"stats": {
+				"movement_inches": 9,
+				"toughness": 12,
+				"save_target": 2,
+				"wounds": 20,
+				"leadership_target": 7,
+				"objective_control": 8,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"ORKS",
+				"WALKER",
+				"TRANSPORT",
+				"TITANIC",
+				"VEHICLE",
+				"TOWERING"
+			],
+			"ranged": [
+				{
+					"id": "dual-big-shoota",
+					"profiles": {
+						"standard": {
+							"name": "Dual Big Shoota",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 6,
+							"skill": 4,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"lethal-hits-non-monster-vehicle": true,
+								"rapid-fire": 4
+							}
+						}
+					}
+				},
+				{
+					"id": "kustom-mega-blasta",
+					"profiles": {
+						"standard": {
+							"name": "Kustom Mega-blasta",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 9,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {
+								"hazardous": true
+							}
+						}
+					}
+				},
+				{
+					"id": "kustom-mega-zappa",
+					"profiles": {
+						"standard": {
+							"name": "Kustom Mega-zappa",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 12,
+							"ap": -2,
+							"damage": 4,
+							"keywords": {
+								"blast": 1,
+								"hazardous": true
+							}
+						}
+					}
+				},
+				{
+					"id": "rokkit-launcha",
+					"profiles": {
+						"blasta": {
+							"name": "Rokkit Launcha - Blasta",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 4,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"blast": 2
+							}
+						},
+						"busta": {
+							"name": "Rokkit Launcha - Busta",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 4,
+							"strength": 10,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "klaw-of-mork",
+					"profiles": {
+						"standard": {
+							"name": "Klaw of Mork",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 3,
+							"strength": 18,
+							"ap": -3,
+							"damage": 6,
+							"keywords": {
+								"cleave": 2
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Damaged",
+				"Deadly Demise",
+				"Super-heavy Walker",
+				"Waaagh!",
+				"Gut Hatch",
+				"Big an’ Shooty"
+			],
+			"supported_rule_ids": [
+				"waaagh"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Orks App v1.2",
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 375
+			},
+			"@sn:base_size_source_note": "170 x 109mm (170 mm circular proxy)",
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000011125",
+					"name": "Damaged",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "7"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6"
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000010844",
+					"name": "Super-heavy Walker",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "000003676",
+					"name": "Waaagh!",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Gut Hatch",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Big an’ Shooty",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_20"
+		},
+		"gorkanaut": {
+			"name": "Gorkanaut",
+			"source_book_id": "000000046",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000000043",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "e1b230898eedfa32c66ec839812270a6a3fc364eee9b95732585c204cf9d40f1",
+			"source_slice_catalog_sha256": "23d403a227ecaaeedd0c78492e0210e5f0b347f78faaee7549dee2d4a3bd9cb9",
+			"source_file_sha256": {
+				"Factions.csv": "5d6fa825d2c7e8934c64cf4d85696cfea98b6e981d06103eb250ac7df2947535",
+				"Source.csv": "20177d38c72e09e3c7a3976f197581c9258eee704433e1196e90e9664ed6e102",
+				"Datasheets.csv": "353a6c7f769435cc4c3ff5b932a39e3b7bbbc9ed58c0f5316f1b60e98b2cd620",
+				"Datasheets_abilities.csv": "6e68866cd1cd64096380367fd1dd957fb7c7cf64f220aaf9d660c4db1281c513",
+				"Datasheets_keywords.csv": "3a5cd3e2b170831e830ef2189cbf3a7dff9caf817c26219f793ebe34f12e0131",
+				"Datasheets_models.csv": "e4282a1be0b643fbf437c465aaf8c336a4bbb22ed4e5114217d836d5eacb614f",
+				"Datasheets_options.csv": "680fabab698203695614252b649baa03a693298453f668ce07426587ce93a0f7",
+				"Datasheets_wargear.csv": "9fdc42b03f27174ca1fc5664a59aa356b089cd34c14061849fab3251758d4863",
+				"Datasheets_unit_composition.csv": "db79eb633bc6ee8164448e659b38bd35c7cde535d79fa1ba7ffbc35d66f4f319",
+				"Datasheets_models_cost.csv": "2e677a38bf3036645a0efed691785c2b939c0c26a20c0da07929e60bcd59f657",
+				"Datasheets_stratagems.csv": "1b4b75d1018bfed807224e99ce18728bf503eb924714c0abddd170486e46e46b",
+				"Datasheets_enhancements.csv": "3325055b51af129796e79d735a18a4fb80967f3ac3ada346d6d897bfa7de1446",
+				"Datasheets_detachment_abilities.csv": "2cbcff8d7eab717d5097c36cdddef581a5a922ac36510b1fcd6b7a697b7c4795",
+				"Datasheets_leader.csv": "0cc428cab9808e9431fadb5eeab8c3e389a30308be8f18b635bc6c840672df77"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/orks/Gorkanaut",
+			"points": 325,
+			"points_by_models": {
+				"@int:1": 325
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002a43",
+			"base_radius_inches": "@bin:03000100b2582c168bc50a40",
+			"stats": {
+				"movement_inches": 9,
+				"toughness": 12,
+				"save_target": 2,
+				"wounds": 20,
+				"leadership_target": 7,
+				"objective_control": 8,
+				"invulnerable_target": 6
+			},
+			"keywords": [
+				"ORKS",
+				"WALKER",
+				"TOWERING",
+				"TITANIC",
+				"VEHICLE",
+				"TRANSPORT"
+			],
+			"ranged": [
+				{
+					"id": "deffstorm-mega-shoota",
+					"profiles": {
+						"aimed": {
+							"name": "Deffstorm Mega-shoota - Aimed",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 20,
+							"skill": 5,
+							"strength": 6,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"lethal-hits-non-monster-vehicle": true
+							}
+						},
+						"point-blank": {
+							"name": "Deffstorm Mega-shoota - Point Blank",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": "3D6",
+							"skill": "-",
+							"strength": 6,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"torrent": true
+							}
+						}
+					}
+				},
+				{
+					"id": "dual-big-shoota",
+					"profiles": {
+						"standard": {
+							"name": "Dual Big Shoota",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 6,
+							"skill": 5,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"lethal-hits-non-monster-vehicle": true,
+								"rapid-fire": 4
+							}
+						}
+					}
+				},
+				{
+					"id": "rokkit-launcha",
+					"profiles": {
+						"blasta": {
+							"name": "Rokkit Launcha - Blasta",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 5,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"blast": 2
+							}
+						},
+						"busta": {
+							"name": "Rokkit Launcha - Busta",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 5,
+							"strength": 10,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "skorcha",
+					"profiles": {
+						"standard": {
+							"name": "Skorcha",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 3,
+							"skill": "-",
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"blast": 1,
+								"torrent": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "klaw-of-gork",
+					"profiles": {
+						"standard": {
+							"name": "Klaw of Gork",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 3,
+							"strength": 18,
+							"ap": -3,
+							"damage": 6,
+							"keywords": {
+								"cleave": 3
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Damaged",
+				"Deadly Demise",
+				"Super-heavy Walker",
+				"Waaagh!",
+				"Gut Hatch",
+				"Big an’ Stompy"
+			],
+			"supported_rule_ids": [
+				"waaagh"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Orks App v1.2",
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 355
+			},
+			"@sn:base_size_source_note": "170 x 109mm (170 mm circular proxy)",
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000011125",
+					"name": "Damaged",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "7"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6"
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000010844",
+					"name": "Super-heavy Walker",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "000003676",
+					"name": "Waaagh!",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Gut Hatch",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Big an’ Stompy",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_20"
+		},
+		"flash-gitz": {
+			"name": "Flash Gitz",
+			"source_book_id": "000000046",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000000045",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "e1b230898eedfa32c66ec839812270a6a3fc364eee9b95732585c204cf9d40f1",
+			"source_slice_catalog_sha256": "23d403a227ecaaeedd0c78492e0210e5f0b347f78faaee7549dee2d4a3bd9cb9",
+			"source_file_sha256": {
+				"Factions.csv": "5d6fa825d2c7e8934c64cf4d85696cfea98b6e981d06103eb250ac7df2947535",
+				"Source.csv": "20177d38c72e09e3c7a3976f197581c9258eee704433e1196e90e9664ed6e102",
+				"Datasheets.csv": "353a6c7f769435cc4c3ff5b932a39e3b7bbbc9ed58c0f5316f1b60e98b2cd620",
+				"Datasheets_abilities.csv": "6e68866cd1cd64096380367fd1dd957fb7c7cf64f220aaf9d660c4db1281c513",
+				"Datasheets_keywords.csv": "3a5cd3e2b170831e830ef2189cbf3a7dff9caf817c26219f793ebe34f12e0131",
+				"Datasheets_models.csv": "e4282a1be0b643fbf437c465aaf8c336a4bbb22ed4e5114217d836d5eacb614f",
+				"Datasheets_options.csv": "680fabab698203695614252b649baa03a693298453f668ce07426587ce93a0f7",
+				"Datasheets_wargear.csv": "9fdc42b03f27174ca1fc5664a59aa356b089cd34c14061849fab3251758d4863",
+				"Datasheets_unit_composition.csv": "db79eb633bc6ee8164448e659b38bd35c7cde535d79fa1ba7ffbc35d66f4f319",
+				"Datasheets_models_cost.csv": "2e677a38bf3036645a0efed691785c2b939c0c26a20c0da07929e60bcd59f657",
+				"Datasheets_stratagems.csv": "1b4b75d1018bfed807224e99ce18728bf503eb924714c0abddd170486e46e46b",
+				"Datasheets_enhancements.csv": "3325055b51af129796e79d735a18a4fb80967f3ac3ada346d6d897bfa7de1446",
+				"Datasheets_detachment_abilities.csv": "2cbcff8d7eab717d5097c36cdddef581a5a922ac36510b1fcd6b7a697b7c4795",
+				"Datasheets_leader.csv": "0cc428cab9808e9431fadb5eeab8c3e389a30308be8f18b635bc6c840672df77"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/orks/Flash-Gitz",
+			"points": 110,
+			"points_by_models": {
+				"@int:5": 110,
+				"@int:10": 220
+			},
+			"construction_model_sizes": [
+				5,
+				10
+			],
+			"models": 5,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 5,
+				"save_target": 4,
+				"wounds": 3,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"ORKS",
+				"EXPLOSIVES",
+				"INFANTRY"
+			],
+			"ranged": [
+				{
+					"id": "snazzgun",
+					"profiles": {
+						"cutta": {
+							"name": "Snazzgun - Cutta",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 4,
+							"strength": 9,
+							"ap": -3,
+							"damage": "D3+2",
+							"keywords": {
+								"hazardous": true,
+								"melta": 2
+							}
+						},
+						"dakka": {
+							"name": "Snazzgun - Dakka",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 6,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"lethal-hits-non-monster-vehicle": true,
+								"sustained-hits": 1
+							}
+						},
+						"kill-shot": {
+							"name": "Snazzgun - Kill Shot",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 2,
+							"skill": 4,
+							"strength": 8,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"hazardous": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "choppa",
+					"profiles": {
+						"standard": {
+							"name": "Choppa",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Waaagh!",
+				"Finderz Keeperz"
+			],
+			"supported_rule_ids": [
+				"waaagh"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Orks App v1.2",
+			"@sn:source_leader_datasheet_ids": [
+				"000000012",
+				"000000013",
+				"000003707"
+			],
+			"@sn:third_plus_points_by_models": {
+				"@int:5": 150,
+				"@int:10": 260
+			},
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000003676",
+					"name": "Waaagh!",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "",
+					"name": "Finderz Keeperz",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_20"
+		},
+		"stompa": {
+			"name": "Stompa",
+			"source_book_id": "000000046",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000000046",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "e1b230898eedfa32c66ec839812270a6a3fc364eee9b95732585c204cf9d40f1",
+			"source_slice_catalog_sha256": "23d403a227ecaaeedd0c78492e0210e5f0b347f78faaee7549dee2d4a3bd9cb9",
+			"source_file_sha256": {
+				"Factions.csv": "5d6fa825d2c7e8934c64cf4d85696cfea98b6e981d06103eb250ac7df2947535",
+				"Source.csv": "20177d38c72e09e3c7a3976f197581c9258eee704433e1196e90e9664ed6e102",
+				"Datasheets.csv": "353a6c7f769435cc4c3ff5b932a39e3b7bbbc9ed58c0f5316f1b60e98b2cd620",
+				"Datasheets_abilities.csv": "6e68866cd1cd64096380367fd1dd957fb7c7cf64f220aaf9d660c4db1281c513",
+				"Datasheets_keywords.csv": "3a5cd3e2b170831e830ef2189cbf3a7dff9caf817c26219f793ebe34f12e0131",
+				"Datasheets_models.csv": "e4282a1be0b643fbf437c465aaf8c336a4bbb22ed4e5114217d836d5eacb614f",
+				"Datasheets_options.csv": "680fabab698203695614252b649baa03a693298453f668ce07426587ce93a0f7",
+				"Datasheets_wargear.csv": "9fdc42b03f27174ca1fc5664a59aa356b089cd34c14061849fab3251758d4863",
+				"Datasheets_unit_composition.csv": "db79eb633bc6ee8164448e659b38bd35c7cde535d79fa1ba7ffbc35d66f4f319",
+				"Datasheets_models_cost.csv": "2e677a38bf3036645a0efed691785c2b939c0c26a20c0da07929e60bcd59f657",
+				"Datasheets_stratagems.csv": "1b4b75d1018bfed807224e99ce18728bf503eb924714c0abddd170486e46e46b",
+				"Datasheets_enhancements.csv": "3325055b51af129796e79d735a18a4fb80967f3ac3ada346d6d897bfa7de1446",
+				"Datasheets_detachment_abilities.csv": "2cbcff8d7eab717d5097c36cdddef581a5a922ac36510b1fcd6b7a697b7c4795",
+				"Datasheets_leader.csv": "0cc428cab9808e9431fadb5eeab8c3e389a30308be8f18b635bc6c840672df77"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/orks/Stompa",
+			"points": 700,
+			"points_by_models": {
+				"@int:1": 700
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000f042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe50240",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 14,
+				"save_target": 2,
+				"wounds": 30,
+				"leadership_target": 6,
+				"objective_control": 12,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"ORKS",
+				"VEHICLE",
+				"FRAME",
+				"TITANIC",
+				"TOWERING",
+				"TRANSPORT",
+				"WALKER"
+			],
+			"ranged": [
+				{
+					"id": "big-shoota",
+					"profiles": {
+						"standard": {
+							"name": "Big Shoota",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 5,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"lethal-hits-non-monster-vehicle": true,
+								"rapid-fire": 2
+							}
+						}
+					}
+				},
+				{
+					"id": "deffkannon-and-supa-rokkits",
+					"profiles": {
+						"standard": {
+							"name": "Deffkannon and Supa-rokkits",
+							"range_inches": "@bin:0300000000009042",
+							"attacks": 12,
+							"skill": 5,
+							"strength": 14,
+							"ap": -3,
+							"damage": "D6+2",
+							"keywords": {
+								"blast": 2
+							}
+						}
+					}
+				},
+				{
+					"id": "skorcha",
+					"profiles": {
+						"standard": {
+							"name": "Skorcha",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 3,
+							"skill": "-",
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"blast": 2,
+								"torrent": true
+							}
+						}
+					}
+				},
+				{
+					"id": "supa-gatler",
+					"profiles": {
+						"aimed": {
+							"name": "Supa-gatler - Aimed",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 30,
+							"skill": 5,
+							"strength": 7,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"lethal-hits-non-monster-vehicle": true,
+								"sustained-hits": 1
+							}
+						},
+						"point-blank": {
+							"name": "Supa-gatler - Point Blank",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": "3D6+3",
+							"skill": "-",
+							"strength": 7,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"torrent": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "mega-choppa",
+					"profiles": {
+						"standard": {
+							"name": "Mega-choppa",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 3,
+							"strength": 24,
+							"ap": -4,
+							"damage": 10,
+							"keywords": {
+								"cleave": 4
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Damaged",
+				"Deadly Demise",
+				"Super-heavy Walker",
+				"Waaagh!",
+				"Idol of Belligerence",
+				"Waaagh! Effigy"
+			],
+			"supported_rule_ids": [
+				"waaagh"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Orks App v1.2",
+			"@sn:second_plus_points_by_models": {
+				"@int:1": 800
+			},
+			"@sn:base_size_source_note": "Use model (120 mm circular proxy)",
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000011125",
+					"name": "Damaged",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "10"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "2D6"
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000010844",
+					"name": "Super-heavy Walker",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "000003676",
+					"name": "Waaagh!",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Idol of Belligerence",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Waaagh! Effigy",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_20"
+		},
+		"big-mek-with-shokk-attack-gun": {
+			"name": "Big Mek With Shokk Attack Gun",
+			"source_book_id": "000000046",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000001536",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "e1b230898eedfa32c66ec839812270a6a3fc364eee9b95732585c204cf9d40f1",
+			"source_slice_catalog_sha256": "23d403a227ecaaeedd0c78492e0210e5f0b347f78faaee7549dee2d4a3bd9cb9",
+			"source_file_sha256": {
+				"Factions.csv": "5d6fa825d2c7e8934c64cf4d85696cfea98b6e981d06103eb250ac7df2947535",
+				"Source.csv": "20177d38c72e09e3c7a3976f197581c9258eee704433e1196e90e9664ed6e102",
+				"Datasheets.csv": "353a6c7f769435cc4c3ff5b932a39e3b7bbbc9ed58c0f5316f1b60e98b2cd620",
+				"Datasheets_abilities.csv": "6e68866cd1cd64096380367fd1dd957fb7c7cf64f220aaf9d660c4db1281c513",
+				"Datasheets_keywords.csv": "3a5cd3e2b170831e830ef2189cbf3a7dff9caf817c26219f793ebe34f12e0131",
+				"Datasheets_models.csv": "e4282a1be0b643fbf437c465aaf8c336a4bbb22ed4e5114217d836d5eacb614f",
+				"Datasheets_options.csv": "680fabab698203695614252b649baa03a693298453f668ce07426587ce93a0f7",
+				"Datasheets_wargear.csv": "9fdc42b03f27174ca1fc5664a59aa356b089cd34c14061849fab3251758d4863",
+				"Datasheets_unit_composition.csv": "db79eb633bc6ee8164448e659b38bd35c7cde535d79fa1ba7ffbc35d66f4f319",
+				"Datasheets_models_cost.csv": "2e677a38bf3036645a0efed691785c2b939c0c26a20c0da07929e60bcd59f657",
+				"Datasheets_stratagems.csv": "1b4b75d1018bfed807224e99ce18728bf503eb924714c0abddd170486e46e46b",
+				"Datasheets_enhancements.csv": "3325055b51af129796e79d735a18a4fb80967f3ac3ada346d6d897bfa7de1446",
+				"Datasheets_detachment_abilities.csv": "2cbcff8d7eab717d5097c36cdddef581a5a922ac36510b1fcd6b7a697b7c4795",
+				"Datasheets_leader.csv": "0cc428cab9808e9431fadb5eeab8c3e389a30308be8f18b635bc6c840672df77"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/orks/Big-Mek-With-Shokk-Attack-Gun",
+			"points": 110,
+			"points_by_models": {
+				"@int:1": 110
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 5,
+				"save_target": 4,
+				"wounds": 5,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"ORKS",
+				"EXPLOSIVES",
+				"CHARACTER",
+				"BIG MEK",
+				"INFANTRY"
+			],
+			"ranged": [
+				{
+					"id": "shokk-attack-gun",
+					"profiles": {
+						"standard": {
+							"name": "Shokk Attack Gun",
+							"range_inches": "@bin:0300000000007042",
+							"attacks": "D3+3",
+							"skill": 5,
+							"strength": 12,
+							"ap": -4,
+							"damage": "D6+1",
+							"keywords": {
+								"blast": 1,
+								"heavy": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "big-meks-toolz",
+					"profiles": {
+						"standard": {
+							"name": "Big Mek’s Toolz",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Leader",
+				"Waaagh!",
+				"More Dakka",
+				"Support Shokka"
+			],
+			"supported_rule_ids": [
+				"waaagh"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Orks App v1.2",
+			"@sn:source_bodyguard_datasheet_ids": [
+				"000000016",
+				"000000020",
+				"000000021",
+				"000000038"
+			],
+			"@sn:second_plus_points_by_models": {
+				"@int:1": 125
+			},
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000003676",
+					"name": "Waaagh!",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "More Dakka",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Support Shokka",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_20"
+		},
+		"deffkilla-wartrike": {
+			"name": "Deffkilla Wartrike",
+			"source_book_id": "000000046",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000001537",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "e1b230898eedfa32c66ec839812270a6a3fc364eee9b95732585c204cf9d40f1",
+			"source_slice_catalog_sha256": "23d403a227ecaaeedd0c78492e0210e5f0b347f78faaee7549dee2d4a3bd9cb9",
+			"source_file_sha256": {
+				"Factions.csv": "5d6fa825d2c7e8934c64cf4d85696cfea98b6e981d06103eb250ac7df2947535",
+				"Source.csv": "20177d38c72e09e3c7a3976f197581c9258eee704433e1196e90e9664ed6e102",
+				"Datasheets.csv": "353a6c7f769435cc4c3ff5b932a39e3b7bbbc9ed58c0f5316f1b60e98b2cd620",
+				"Datasheets_abilities.csv": "6e68866cd1cd64096380367fd1dd957fb7c7cf64f220aaf9d660c4db1281c513",
+				"Datasheets_keywords.csv": "3a5cd3e2b170831e830ef2189cbf3a7dff9caf817c26219f793ebe34f12e0131",
+				"Datasheets_models.csv": "e4282a1be0b643fbf437c465aaf8c336a4bbb22ed4e5114217d836d5eacb614f",
+				"Datasheets_options.csv": "680fabab698203695614252b649baa03a693298453f668ce07426587ce93a0f7",
+				"Datasheets_wargear.csv": "9fdc42b03f27174ca1fc5664a59aa356b089cd34c14061849fab3251758d4863",
+				"Datasheets_unit_composition.csv": "db79eb633bc6ee8164448e659b38bd35c7cde535d79fa1ba7ffbc35d66f4f319",
+				"Datasheets_models_cost.csv": "2e677a38bf3036645a0efed691785c2b939c0c26a20c0da07929e60bcd59f657",
+				"Datasheets_stratagems.csv": "1b4b75d1018bfed807224e99ce18728bf503eb924714c0abddd170486e46e46b",
+				"Datasheets_enhancements.csv": "3325055b51af129796e79d735a18a4fb80967f3ac3ada346d6d897bfa7de1446",
+				"Datasheets_detachment_abilities.csv": "2cbcff8d7eab717d5097c36cdddef581a5a922ac36510b1fcd6b7a697b7c4795",
+				"Datasheets_leader.csv": "0cc428cab9808e9431fadb5eeab8c3e389a30308be8f18b635bc6c840672df77"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/orks/Deffkilla-Wartrike",
+			"points": 80,
+			"points_by_models": {
+				"@int:1": 80
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000001643",
+			"base_radius_inches": "@bin:03000100e8f3f97c3e9f0740",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 6,
+				"save_target": 4,
+				"wounds": 9,
+				"leadership_target": 6,
+				"objective_control": 3,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"ORKS",
+				"WARBOSS",
+				"SPEED FREEKS",
+				"CHARACTER",
+				"MOUNTED"
+			],
+			"ranged": [
+				{
+					"id": "boomstikks",
+					"profiles": {
+						"standard": {
+							"name": "Boomstikks",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 6,
+							"skill": 5,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"assault": true,
+								"lethal-hits-non-monster-vehicle": true
+							}
+						}
+					}
+				},
+				{
+					"id": "snagga-klaw",
+					"profiles": {
+						"standard": {
+							"name": "Snagga Klaw",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 5,
+							"strength": 7,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"assault": true,
+								"precision": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "killa-jet",
+					"profiles": {
+						"burna": {
+							"name": "Killa Jet - Burna",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"cleave": 1,
+								"extra-attacks": true
+							}
+						},
+						"cutta": {
+							"name": "Killa Jet - Cutta",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 10,
+							"ap": -3,
+							"damage": "D6+2",
+							"keywords": {
+								"extra-attacks": true
+							}
+						}
+					}
+				},
+				{
+					"id": "snagga-klaw",
+					"profiles": {
+						"standard": {
+							"name": "Snagga Klaw",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 2,
+							"strength": 7,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"cleave": 2
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Leader",
+				"Da Boss",
+				"Waaagh!",
+				"Get Back in da Race! (Once per battle round, per army)",
+				"Fuel-mixa Grot"
+			],
+			"supported_rule_ids": [
+				"waaagh"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Orks App v1.2",
+			"@sn:source_bodyguard_datasheet_ids": [
+				"000000033"
+			],
+			"@sn:base_size_source_note": "150 x 95mm (150 mm circular proxy)",
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "1"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000011126",
+					"name": "Da Boss",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "000003676",
+					"name": "Waaagh!",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Get Back in da Race! (Once per battle round, per army)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Fuel-mixa Grot",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_20"
+		},
+		"zodgrod-wortsnagga": {
+			"name": "Zodgrod Wortsnagga",
+			"source_book_id": "000000046",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002488",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "e1b230898eedfa32c66ec839812270a6a3fc364eee9b95732585c204cf9d40f1",
+			"source_slice_catalog_sha256": "23d403a227ecaaeedd0c78492e0210e5f0b347f78faaee7549dee2d4a3bd9cb9",
+			"source_file_sha256": {
+				"Factions.csv": "5d6fa825d2c7e8934c64cf4d85696cfea98b6e981d06103eb250ac7df2947535",
+				"Source.csv": "20177d38c72e09e3c7a3976f197581c9258eee704433e1196e90e9664ed6e102",
+				"Datasheets.csv": "353a6c7f769435cc4c3ff5b932a39e3b7bbbc9ed58c0f5316f1b60e98b2cd620",
+				"Datasheets_abilities.csv": "6e68866cd1cd64096380367fd1dd957fb7c7cf64f220aaf9d660c4db1281c513",
+				"Datasheets_keywords.csv": "3a5cd3e2b170831e830ef2189cbf3a7dff9caf817c26219f793ebe34f12e0131",
+				"Datasheets_models.csv": "e4282a1be0b643fbf437c465aaf8c336a4bbb22ed4e5114217d836d5eacb614f",
+				"Datasheets_options.csv": "680fabab698203695614252b649baa03a693298453f668ce07426587ce93a0f7",
+				"Datasheets_wargear.csv": "9fdc42b03f27174ca1fc5664a59aa356b089cd34c14061849fab3251758d4863",
+				"Datasheets_unit_composition.csv": "db79eb633bc6ee8164448e659b38bd35c7cde535d79fa1ba7ffbc35d66f4f319",
+				"Datasheets_models_cost.csv": "2e677a38bf3036645a0efed691785c2b939c0c26a20c0da07929e60bcd59f657",
+				"Datasheets_stratagems.csv": "1b4b75d1018bfed807224e99ce18728bf503eb924714c0abddd170486e46e46b",
+				"Datasheets_enhancements.csv": "3325055b51af129796e79d735a18a4fb80967f3ac3ada346d6d897bfa7de1446",
+				"Datasheets_detachment_abilities.csv": "2cbcff8d7eab717d5097c36cdddef581a5a922ac36510b1fcd6b7a697b7c4795",
+				"Datasheets_leader.csv": "0cc428cab9808e9431fadb5eeab8c3e389a30308be8f18b635bc6c840672df77"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/orks/Zodgrod-Wortsnagga",
+			"points": 50,
+			"points_by_models": {
+				"@int:1": 50
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000004842",
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7eef3f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 5,
+				"save_target": 5,
+				"wounds": 5,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 6
+			},
+			"keywords": [
+				"ORKS",
+				"CHARACTER",
+				"RUNTHERD",
+				"INFANTRY",
+				"EPIC HERO"
+			],
+			"ranged": [
+				{
+					"id": "squigstoppa",
+					"profiles": {
+						"standard": {
+							"name": "Squigstoppa",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 5,
+							"strength": 4,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"anti-monster": 4,
+								"anti-vehicle": 4,
+								"close-quarters": true,
+								"devastating-wounds-monster-vehicle": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "da-grabzappa",
+					"profiles": {
+						"standard": {
+							"name": "Da Grabzappa",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 2,
+							"strength": 7,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Leader",
+				"Waaagh!",
+				"Super Runts"
+			],
+			"supported_rule_ids": [
+				"waaagh"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Orks App v1.2",
+			"@sn:source_bodyguard_datasheet_ids": [
+				"000000017"
+			],
+			"@sn:max_supported_copies": 1,
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000003676",
+					"name": "Waaagh!",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Super Runts",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_20"
+		},
+		"beastboss": {
+			"name": "Beastboss",
+			"source_book_id": "000000046",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002489",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "e1b230898eedfa32c66ec839812270a6a3fc364eee9b95732585c204cf9d40f1",
+			"source_slice_catalog_sha256": "23d403a227ecaaeedd0c78492e0210e5f0b347f78faaee7549dee2d4a3bd9cb9",
+			"source_file_sha256": {
+				"Factions.csv": "5d6fa825d2c7e8934c64cf4d85696cfea98b6e981d06103eb250ac7df2947535",
+				"Source.csv": "20177d38c72e09e3c7a3976f197581c9258eee704433e1196e90e9664ed6e102",
+				"Datasheets.csv": "353a6c7f769435cc4c3ff5b932a39e3b7bbbc9ed58c0f5316f1b60e98b2cd620",
+				"Datasheets_abilities.csv": "6e68866cd1cd64096380367fd1dd957fb7c7cf64f220aaf9d660c4db1281c513",
+				"Datasheets_keywords.csv": "3a5cd3e2b170831e830ef2189cbf3a7dff9caf817c26219f793ebe34f12e0131",
+				"Datasheets_models.csv": "e4282a1be0b643fbf437c465aaf8c336a4bbb22ed4e5114217d836d5eacb614f",
+				"Datasheets_options.csv": "680fabab698203695614252b649baa03a693298453f668ce07426587ce93a0f7",
+				"Datasheets_wargear.csv": "9fdc42b03f27174ca1fc5664a59aa356b089cd34c14061849fab3251758d4863",
+				"Datasheets_unit_composition.csv": "db79eb633bc6ee8164448e659b38bd35c7cde535d79fa1ba7ffbc35d66f4f319",
+				"Datasheets_models_cost.csv": "2e677a38bf3036645a0efed691785c2b939c0c26a20c0da07929e60bcd59f657",
+				"Datasheets_stratagems.csv": "1b4b75d1018bfed807224e99ce18728bf503eb924714c0abddd170486e46e46b",
+				"Datasheets_enhancements.csv": "3325055b51af129796e79d735a18a4fb80967f3ac3ada346d6d897bfa7de1446",
+				"Datasheets_detachment_abilities.csv": "2cbcff8d7eab717d5097c36cdddef581a5a922ac36510b1fcd6b7a697b7c4795",
+				"Datasheets_leader.csv": "0cc428cab9808e9431fadb5eeab8c3e389a30308be8f18b635bc6c840672df77"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/orks/Beastboss",
+			"points": 85,
+			"points_by_models": {
+				"@int:1": 85
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000004842",
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7eef3f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 6,
+				"save_target": 4,
+				"wounds": 6,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"ORKS",
+				"INFANTRY",
+				"WARBOSS",
+				"CHARACTER",
+				"BEAST SNAGGA"
+			],
+			"ranged": [
+				{
+					"id": "shoota",
+					"profiles": {
+						"standard": {
+							"name": "Shoota",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 2,
+							"skill": 4,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"lethal-hits-non-monster-vehicle": true,
+								"rapid-fire": 1
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "beast-snagga-klaw-and-beastchoppa",
+					"profiles": {
+						"standard": {
+							"name": "Beast Snagga Klaw and Beastchoppa",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 12,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"sustained-hits-monster-vehicle": 2
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Feel No Pain",
+				"Leader",
+				"Da Boss",
+				"Waaagh!",
+				"Keep Huntin’! (Once per battle round, per army)",
+				"Dodge Dis!"
+			],
+			"supported_rule_ids": [
+				"waaagh"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Orks App v1.2",
+			"@sn:source_bodyguard_datasheet_ids": [
+				"000002494"
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008338",
+					"name": "Feel No Pain",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "6+"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000011126",
+					"name": "Da Boss",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "000003676",
+					"name": "Waaagh!",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Keep Huntin’! (Once per battle round, per army)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Dodge Dis!",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_20"
+		},
+		"beastboss-on-squigosaur": {
+			"name": "Beastboss on Squigosaur",
+			"source_book_id": "000000046",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002490",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "e1b230898eedfa32c66ec839812270a6a3fc364eee9b95732585c204cf9d40f1",
+			"source_slice_catalog_sha256": "23d403a227ecaaeedd0c78492e0210e5f0b347f78faaee7549dee2d4a3bd9cb9",
+			"source_file_sha256": {
+				"Factions.csv": "5d6fa825d2c7e8934c64cf4d85696cfea98b6e981d06103eb250ac7df2947535",
+				"Source.csv": "20177d38c72e09e3c7a3976f197581c9258eee704433e1196e90e9664ed6e102",
+				"Datasheets.csv": "353a6c7f769435cc4c3ff5b932a39e3b7bbbc9ed58c0f5316f1b60e98b2cd620",
+				"Datasheets_abilities.csv": "6e68866cd1cd64096380367fd1dd957fb7c7cf64f220aaf9d660c4db1281c513",
+				"Datasheets_keywords.csv": "3a5cd3e2b170831e830ef2189cbf3a7dff9caf817c26219f793ebe34f12e0131",
+				"Datasheets_models.csv": "e4282a1be0b643fbf437c465aaf8c336a4bbb22ed4e5114217d836d5eacb614f",
+				"Datasheets_options.csv": "680fabab698203695614252b649baa03a693298453f668ce07426587ce93a0f7",
+				"Datasheets_wargear.csv": "9fdc42b03f27174ca1fc5664a59aa356b089cd34c14061849fab3251758d4863",
+				"Datasheets_unit_composition.csv": "db79eb633bc6ee8164448e659b38bd35c7cde535d79fa1ba7ffbc35d66f4f319",
+				"Datasheets_models_cost.csv": "2e677a38bf3036645a0efed691785c2b939c0c26a20c0da07929e60bcd59f657",
+				"Datasheets_stratagems.csv": "1b4b75d1018bfed807224e99ce18728bf503eb924714c0abddd170486e46e46b",
+				"Datasheets_enhancements.csv": "3325055b51af129796e79d735a18a4fb80967f3ac3ada346d6d897bfa7de1446",
+				"Datasheets_detachment_abilities.csv": "2cbcff8d7eab717d5097c36cdddef581a5a922ac36510b1fcd6b7a697b7c4795",
+				"Datasheets_leader.csv": "0cc428cab9808e9431fadb5eeab8c3e389a30308be8f18b635bc6c840672df77"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/orks/Beastboss-on-Squigosaur",
+			"points": 140,
+			"points_by_models": {
+				"@int:1": 140
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000a042",
+			"base_radius_inches": "@bin:030001004d2693c96432f93f",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 9,
+				"save_target": 3,
+				"wounds": 10,
+				"leadership_target": 6,
+				"objective_control": 3,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"ORKS",
+				"WARBOSS",
+				"MONSTER",
+				"BEAST SNAGGA",
+				"CHARACTER"
+			],
+			"ranged": [
+				{
+					"id": "slugga",
+					"profiles": {
+						"standard": {
+							"name": "Slugga",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 5,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true,
+								"lethal-hits-non-monster-vehicle": true
+							}
+						}
+					}
+				},
+				{
+					"id": "thump-gun",
+					"profiles": {
+						"standard": {
+							"name": "Thump Gun",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 3,
+							"skill": 5,
+							"strength": 6,
+							"ap": 0,
+							"damage": 2,
+							"keywords": {
+								"anti-monster": 4,
+								"anti-vehicle": 4
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "beastchoppa",
+					"profiles": {
+						"standard": {
+							"name": "Beastchoppa - Standard",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 6,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"cleave": 1
+							}
+						},
+						"hunter": {
+							"name": "Beastchoppa - Hunter",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 12,
+							"ap": -2,
+							"damage": "D6",
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "squigosaurs-jaws",
+					"profiles": {
+						"standard": {
+							"name": "Squigosaur’s Jaws",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 7,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {
+								"anti-monster": 3,
+								"anti-vehicle": 3,
+								"extra-attacks": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Feel No Pain",
+				"Da Boss",
+				"Waaagh!",
+				"Thundering Stampede (Aura)",
+				"Keep Huntin’! (Once per battle round, per army)",
+				"Boss of da Hunt"
+			],
+			"supported_rule_ids": [
+				"waaagh"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Orks App v1.2",
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 155
+			},
+			"@sn:source_option_descriptions": [
+				"This model can be equipped with 1 Thump Gun."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008338",
+					"name": "Feel No Pain",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "5+"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000011126",
+					"name": "Da Boss",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000003676",
+					"name": "Waaagh!",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Thundering Stampede (Aura)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Keep Huntin’! (Once per battle round, per army)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Boss of da Hunt",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_20"
+		},
+		"painboss": {
+			"name": "Painboss",
+			"source_book_id": "000000046",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002491",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "e1b230898eedfa32c66ec839812270a6a3fc364eee9b95732585c204cf9d40f1",
+			"source_slice_catalog_sha256": "23d403a227ecaaeedd0c78492e0210e5f0b347f78faaee7549dee2d4a3bd9cb9",
+			"source_file_sha256": {
+				"Factions.csv": "5d6fa825d2c7e8934c64cf4d85696cfea98b6e981d06103eb250ac7df2947535",
+				"Source.csv": "20177d38c72e09e3c7a3976f197581c9258eee704433e1196e90e9664ed6e102",
+				"Datasheets.csv": "353a6c7f769435cc4c3ff5b932a39e3b7bbbc9ed58c0f5316f1b60e98b2cd620",
+				"Datasheets_abilities.csv": "6e68866cd1cd64096380367fd1dd957fb7c7cf64f220aaf9d660c4db1281c513",
+				"Datasheets_keywords.csv": "3a5cd3e2b170831e830ef2189cbf3a7dff9caf817c26219f793ebe34f12e0131",
+				"Datasheets_models.csv": "e4282a1be0b643fbf437c465aaf8c336a4bbb22ed4e5114217d836d5eacb614f",
+				"Datasheets_options.csv": "680fabab698203695614252b649baa03a693298453f668ce07426587ce93a0f7",
+				"Datasheets_wargear.csv": "9fdc42b03f27174ca1fc5664a59aa356b089cd34c14061849fab3251758d4863",
+				"Datasheets_unit_composition.csv": "db79eb633bc6ee8164448e659b38bd35c7cde535d79fa1ba7ffbc35d66f4f319",
+				"Datasheets_models_cost.csv": "2e677a38bf3036645a0efed691785c2b939c0c26a20c0da07929e60bcd59f657",
+				"Datasheets_stratagems.csv": "1b4b75d1018bfed807224e99ce18728bf503eb924714c0abddd170486e46e46b",
+				"Datasheets_enhancements.csv": "3325055b51af129796e79d735a18a4fb80967f3ac3ada346d6d897bfa7de1446",
+				"Datasheets_detachment_abilities.csv": "2cbcff8d7eab717d5097c36cdddef581a5a922ac36510b1fcd6b7a697b7c4795",
+				"Datasheets_leader.csv": "0cc428cab9808e9431fadb5eeab8c3e389a30308be8f18b635bc6c840672df77"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/orks/Painboss",
+			"points": 60,
+			"points_by_models": {
+				"@int:1": 60
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 5,
+				"save_target": 4,
+				"wounds": 4,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 6
+			},
+			"keywords": [
+				"ORKS",
+				"INFANTRY",
+				"BEAST SNAGGA",
+				"CHARACTER"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "beast-snagga-klaw",
+					"profiles": {
+						"standard": {
+							"name": "Beast Snagga Klaw",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 10,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"anti-monster": 4,
+								"anti-vehicle": 4
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Support",
+				"Waaagh!",
+				"Push Dat Bit Back In (Once per battle, per unit)",
+				"Hardy Bioniks",
+				"Runnin’ wiv da Herd"
+			],
+			"supported_rule_ids": [
+				"waaagh"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Orks App v1.2",
+			"@sn:source_bodyguard_datasheet_ids": [
+				"000002494",
+				"000002496"
+			],
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 70
+			},
+			"@sn:source_is_support": true,
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000010857",
+					"name": "Support",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000003676",
+					"name": "Waaagh!",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Push Dat Bit Back In (Once per battle, per unit)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Hardy Bioniks",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Runnin’ wiv da Herd",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_20"
+		},
+		"mozrog-skragbad": {
+			"name": "Mozrog Skragbad",
+			"source_book_id": "000000046",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002493",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "e1b230898eedfa32c66ec839812270a6a3fc364eee9b95732585c204cf9d40f1",
+			"source_slice_catalog_sha256": "23d403a227ecaaeedd0c78492e0210e5f0b347f78faaee7549dee2d4a3bd9cb9",
+			"source_file_sha256": {
+				"Factions.csv": "5d6fa825d2c7e8934c64cf4d85696cfea98b6e981d06103eb250ac7df2947535",
+				"Source.csv": "20177d38c72e09e3c7a3976f197581c9258eee704433e1196e90e9664ed6e102",
+				"Datasheets.csv": "353a6c7f769435cc4c3ff5b932a39e3b7bbbc9ed58c0f5316f1b60e98b2cd620",
+				"Datasheets_abilities.csv": "6e68866cd1cd64096380367fd1dd957fb7c7cf64f220aaf9d660c4db1281c513",
+				"Datasheets_keywords.csv": "3a5cd3e2b170831e830ef2189cbf3a7dff9caf817c26219f793ebe34f12e0131",
+				"Datasheets_models.csv": "e4282a1be0b643fbf437c465aaf8c336a4bbb22ed4e5114217d836d5eacb614f",
+				"Datasheets_options.csv": "680fabab698203695614252b649baa03a693298453f668ce07426587ce93a0f7",
+				"Datasheets_wargear.csv": "9fdc42b03f27174ca1fc5664a59aa356b089cd34c14061849fab3251758d4863",
+				"Datasheets_unit_composition.csv": "db79eb633bc6ee8164448e659b38bd35c7cde535d79fa1ba7ffbc35d66f4f319",
+				"Datasheets_models_cost.csv": "2e677a38bf3036645a0efed691785c2b939c0c26a20c0da07929e60bcd59f657",
+				"Datasheets_stratagems.csv": "1b4b75d1018bfed807224e99ce18728bf503eb924714c0abddd170486e46e46b",
+				"Datasheets_enhancements.csv": "3325055b51af129796e79d735a18a4fb80967f3ac3ada346d6d897bfa7de1446",
+				"Datasheets_detachment_abilities.csv": "2cbcff8d7eab717d5097c36cdddef581a5a922ac36510b1fcd6b7a697b7c4795",
+				"Datasheets_leader.csv": "0cc428cab9808e9431fadb5eeab8c3e389a30308be8f18b635bc6c840672df77"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/orks/Mozrog-Skragbad",
+			"points": 170,
+			"points_by_models": {
+				"@int:1": 170
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000a042",
+			"base_radius_inches": "@bin:030001004d2693c96432f93f",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 9,
+				"save_target": 3,
+				"wounds": 10,
+				"leadership_target": 6,
+				"objective_control": 3,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"ORKS",
+				"MONSTER",
+				"BEAST SNAGGA",
+				"EPIC HERO",
+				"CHARACTER"
+			],
+			"ranged": [
+				{
+					"id": "thump-gun",
+					"profiles": {
+						"standard": {
+							"name": "Thump Gun",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 3,
+							"skill": 5,
+							"strength": 6,
+							"ap": 0,
+							"damage": 2,
+							"keywords": {
+								"anti-monster": 4,
+								"anti-vehicle": 4
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "big-chompas-jaws",
+					"profiles": {
+						"standard": {
+							"name": "Big Chompa’s Jaws",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 7,
+							"ap": -2,
+							"damage": 4,
+							"keywords": {
+								"anti-monster": 3,
+								"anti-vehicle": 3,
+								"extra-attacks": true
+							}
+						}
+					}
+				},
+				{
+					"id": "gutrippa",
+					"profiles": {
+						"standard": {
+							"name": "Gutrippa - Standard",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 9,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"cleave": 1
+							}
+						},
+						"hunter": {
+							"name": "Gutrippa - Hunter",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 12,
+							"ap": -2,
+							"damage": "D6+1",
+							"keywords": {
+								"lethal-hits": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Feel No Pain",
+				"Waaagh!",
+				"One Last Kill",
+				"Da Bigger Dey Iz…",
+				"Beast Snagga Following"
+			],
+			"supported_rule_ids": [
+				"waaagh"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Orks App v1.2",
+			"@sn:max_supported_copies": 1,
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008338",
+					"name": "Feel No Pain",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "5+"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000003676",
+					"name": "Waaagh!",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "One Last Kill",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Da Bigger Dey Iz…",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Beast Snagga Following",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_20"
+		},
+		"beast-snagga-boyz": {
+			"name": "Beast Snagga Boyz",
+			"source_book_id": "000000046",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002494",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "e1b230898eedfa32c66ec839812270a6a3fc364eee9b95732585c204cf9d40f1",
+			"source_slice_catalog_sha256": "23d403a227ecaaeedd0c78492e0210e5f0b347f78faaee7549dee2d4a3bd9cb9",
+			"source_file_sha256": {
+				"Factions.csv": "5d6fa825d2c7e8934c64cf4d85696cfea98b6e981d06103eb250ac7df2947535",
+				"Source.csv": "20177d38c72e09e3c7a3976f197581c9258eee704433e1196e90e9664ed6e102",
+				"Datasheets.csv": "353a6c7f769435cc4c3ff5b932a39e3b7bbbc9ed58c0f5316f1b60e98b2cd620",
+				"Datasheets_abilities.csv": "6e68866cd1cd64096380367fd1dd957fb7c7cf64f220aaf9d660c4db1281c513",
+				"Datasheets_keywords.csv": "3a5cd3e2b170831e830ef2189cbf3a7dff9caf817c26219f793ebe34f12e0131",
+				"Datasheets_models.csv": "e4282a1be0b643fbf437c465aaf8c336a4bbb22ed4e5114217d836d5eacb614f",
+				"Datasheets_options.csv": "680fabab698203695614252b649baa03a693298453f668ce07426587ce93a0f7",
+				"Datasheets_wargear.csv": "9fdc42b03f27174ca1fc5664a59aa356b089cd34c14061849fab3251758d4863",
+				"Datasheets_unit_composition.csv": "db79eb633bc6ee8164448e659b38bd35c7cde535d79fa1ba7ffbc35d66f4f319",
+				"Datasheets_models_cost.csv": "2e677a38bf3036645a0efed691785c2b939c0c26a20c0da07929e60bcd59f657",
+				"Datasheets_stratagems.csv": "1b4b75d1018bfed807224e99ce18728bf503eb924714c0abddd170486e46e46b",
+				"Datasheets_enhancements.csv": "3325055b51af129796e79d735a18a4fb80967f3ac3ada346d6d897bfa7de1446",
+				"Datasheets_detachment_abilities.csv": "2cbcff8d7eab717d5097c36cdddef581a5a922ac36510b1fcd6b7a697b7c4795",
+				"Datasheets_leader.csv": "0cc428cab9808e9431fadb5eeab8c3e389a30308be8f18b635bc6c840672df77"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/orks/Beast-Snagga-Boyz",
+			"points": 80,
+			"points_by_models": {
+				"@int:10": 80,
+				"@int:20": 160
+			},
+			"construction_model_sizes": [
+				10,
+				20
+			],
+			"models": 10,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 5,
+				"save_target": 5,
+				"wounds": 1,
+				"leadership_target": 7,
+				"objective_control": 2,
+				"invulnerable_target": 6
+			},
+			"keywords": [
+				"ORKS",
+				"INFANTRY",
+				"BEAST SNAGGA",
+				"MOB",
+				"BATTLELINE"
+			],
+			"ranged": [
+				{
+					"id": "slugga",
+					"profiles": {
+						"standard": {
+							"name": "Slugga",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 5,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true,
+								"lethal-hits-non-monster-vehicle": true
+							}
+						}
+					}
+				},
+				{
+					"id": "thump-gun",
+					"profiles": {
+						"standard": {
+							"name": "Thump Gun",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 3,
+							"skill": 5,
+							"strength": 6,
+							"ap": 0,
+							"damage": 2,
+							"keywords": {
+								"anti-monster": 4,
+								"anti-vehicle": 4
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "choppa",
+					"profiles": {
+						"standard": {
+							"name": "Choppa - Standard",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {}
+						},
+						"hunter": {
+							"name": "Choppa - Hunter",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 6,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "power-snappa",
+					"profiles": {
+						"standard": {
+							"name": "Power Snappa",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 8,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"anti-monster": 4,
+								"anti-vehicle": 4
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Waaagh!",
+				"Mobbed"
+			],
+			"supported_rule_ids": [
+				"waaagh"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Orks App v1.2",
+			"@sn:source_leader_datasheet_ids": [
+				"000000004",
+				"000002489",
+				"000002491"
+			],
+			"@sn:fourth_plus_points_by_models": {
+				"@int:10": 90,
+				"@int:20": 170
+			},
+			"@sn:source_option_descriptions": [
+				"For every 10 models in this unit, 1 Beast Snagga Boy model can be equipped with 1 Thump Gun."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000003676",
+					"name": "Waaagh!",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "",
+					"name": "Mobbed",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_20"
+		},
+		"squighog-boyz": {
+			"name": "Squighog Boyz",
+			"source_book_id": "000000046",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002496",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "e1b230898eedfa32c66ec839812270a6a3fc364eee9b95732585c204cf9d40f1",
+			"source_slice_catalog_sha256": "23d403a227ecaaeedd0c78492e0210e5f0b347f78faaee7549dee2d4a3bd9cb9",
+			"source_file_sha256": {
+				"Factions.csv": "5d6fa825d2c7e8934c64cf4d85696cfea98b6e981d06103eb250ac7df2947535",
+				"Source.csv": "20177d38c72e09e3c7a3976f197581c9258eee704433e1196e90e9664ed6e102",
+				"Datasheets.csv": "353a6c7f769435cc4c3ff5b932a39e3b7bbbc9ed58c0f5316f1b60e98b2cd620",
+				"Datasheets_abilities.csv": "6e68866cd1cd64096380367fd1dd957fb7c7cf64f220aaf9d660c4db1281c513",
+				"Datasheets_keywords.csv": "3a5cd3e2b170831e830ef2189cbf3a7dff9caf817c26219f793ebe34f12e0131",
+				"Datasheets_models.csv": "e4282a1be0b643fbf437c465aaf8c336a4bbb22ed4e5114217d836d5eacb614f",
+				"Datasheets_options.csv": "680fabab698203695614252b649baa03a693298453f668ce07426587ce93a0f7",
+				"Datasheets_wargear.csv": "9fdc42b03f27174ca1fc5664a59aa356b089cd34c14061849fab3251758d4863",
+				"Datasheets_unit_composition.csv": "db79eb633bc6ee8164448e659b38bd35c7cde535d79fa1ba7ffbc35d66f4f319",
+				"Datasheets_models_cost.csv": "2e677a38bf3036645a0efed691785c2b939c0c26a20c0da07929e60bcd59f657",
+				"Datasheets_stratagems.csv": "1b4b75d1018bfed807224e99ce18728bf503eb924714c0abddd170486e46e46b",
+				"Datasheets_enhancements.csv": "3325055b51af129796e79d735a18a4fb80967f3ac3ada346d6d897bfa7de1446",
+				"Datasheets_detachment_abilities.csv": "2cbcff8d7eab717d5097c36cdddef581a5a922ac36510b1fcd6b7a697b7c4795",
+				"Datasheets_leader.csv": "0cc428cab9808e9431fadb5eeab8c3e389a30308be8f18b635bc6c840672df77"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/orks/Squighog-Boyz",
+			"points": 130,
+			"points_by_models": {
+				"@int:4": 130,
+				"@int:8": 260
+			},
+			"construction_model_sizes": [
+				4,
+				8
+			],
+			"models": 4,
+			"base_size_source_mm": "@bin:0300000000009642",
+			"base_radius_inches": "@bin:03000100e8f3f97c3e9ff73f",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 6,
+				"save_target": 4,
+				"wounds": 3,
+				"leadership_target": 7,
+				"objective_control": 2,
+				"invulnerable_target": 6
+			},
+			"keywords": [
+				"ORKS",
+				"BEAST SNAGGA",
+				"EXPLOSIVES",
+				"MOBILE",
+				"MOUNTED"
+			],
+			"ranged": [
+				{
+					"id": "saddlegits-shiv",
+					"profiles": {
+						"standard": {
+							"name": "Saddlegit’s Shiv",
+							"range_inches": "@bin:0300000000001041",
+							"attacks": 1,
+							"skill": 4,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"assault": true
+							}
+						}
+					}
+				},
+				{
+					"id": "slugga",
+					"profiles": {
+						"standard": {
+							"name": "Slugga",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 5,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true,
+								"lethal-hits-non-monster-vehicle": true
+							}
+						}
+					}
+				},
+				{
+					"id": "stikka",
+					"profiles": {
+						"standard": {
+							"name": "Stikka",
+							"range_inches": "@bin:0300000000001041",
+							"attacks": 1,
+							"skill": 5,
+							"strength": 5,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"anti-monster": 4,
+								"anti-vehicle": 4,
+								"assault": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "big-choppa",
+					"profiles": {
+						"standard": {
+							"name": "Big Choppa",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 7,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"anti-monster": 4,
+								"anti-vehicle": 4,
+								"cleave": 2
+							}
+						}
+					}
+				},
+				{
+					"id": "squigs-jaws",
+					"profiles": {
+						"standard": {
+							"name": "Squig’s Jaws",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 6,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"extra-attacks": true
+							}
+						}
+					}
+				},
+				{
+					"id": "stikka",
+					"profiles": {
+						"standard": {
+							"name": "Stikka",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"anti-monster": 4,
+								"anti-vehicle": 4
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Waaagh!",
+				"Bomb Squig (Once per battle, per unit)",
+				"Brutal Impact"
+			],
+			"supported_rule_ids": [
+				"waaagh"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Orks App v1.2",
+			"@sn:source_leader_datasheet_ids": [
+				"000002491"
+			],
+			"@sn:third_plus_points_by_models": {
+				"@int:4": 160,
+				"@int:8": 290
+			},
+			"@sn:base_size_source_note": "75 x 42mm (75 mm circular proxy)",
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000003676",
+					"name": "Waaagh!",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "",
+					"name": "Bomb Squig (Once per battle, per unit)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Brutal Impact",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_20"
+		},
+		"kill-rig": {
+			"name": "Kill Rig",
+			"source_book_id": "000000046",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002497",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "e1b230898eedfa32c66ec839812270a6a3fc364eee9b95732585c204cf9d40f1",
+			"source_slice_catalog_sha256": "23d403a227ecaaeedd0c78492e0210e5f0b347f78faaee7549dee2d4a3bd9cb9",
+			"source_file_sha256": {
+				"Factions.csv": "5d6fa825d2c7e8934c64cf4d85696cfea98b6e981d06103eb250ac7df2947535",
+				"Source.csv": "20177d38c72e09e3c7a3976f197581c9258eee704433e1196e90e9664ed6e102",
+				"Datasheets.csv": "353a6c7f769435cc4c3ff5b932a39e3b7bbbc9ed58c0f5316f1b60e98b2cd620",
+				"Datasheets_abilities.csv": "6e68866cd1cd64096380367fd1dd957fb7c7cf64f220aaf9d660c4db1281c513",
+				"Datasheets_keywords.csv": "3a5cd3e2b170831e830ef2189cbf3a7dff9caf817c26219f793ebe34f12e0131",
+				"Datasheets_models.csv": "e4282a1be0b643fbf437c465aaf8c336a4bbb22ed4e5114217d836d5eacb614f",
+				"Datasheets_options.csv": "680fabab698203695614252b649baa03a693298453f668ce07426587ce93a0f7",
+				"Datasheets_wargear.csv": "9fdc42b03f27174ca1fc5664a59aa356b089cd34c14061849fab3251758d4863",
+				"Datasheets_unit_composition.csv": "db79eb633bc6ee8164448e659b38bd35c7cde535d79fa1ba7ffbc35d66f4f319",
+				"Datasheets_models_cost.csv": "2e677a38bf3036645a0efed691785c2b939c0c26a20c0da07929e60bcd59f657",
+				"Datasheets_stratagems.csv": "1b4b75d1018bfed807224e99ce18728bf503eb924714c0abddd170486e46e46b",
+				"Datasheets_enhancements.csv": "3325055b51af129796e79d735a18a4fb80967f3ac3ada346d6d897bfa7de1446",
+				"Datasheets_detachment_abilities.csv": "2cbcff8d7eab717d5097c36cdddef581a5a922ac36510b1fcd6b7a697b7c4795",
+				"Datasheets_leader.csv": "0cc428cab9808e9431fadb5eeab8c3e389a30308be8f18b635bc6c840672df77"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/orks/Kill-Rig",
+			"points": 175,
+			"points_by_models": {
+				"@int:1": 175
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002a43",
+			"base_radius_inches": "@bin:03000100b2582c168bc50a40",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 10,
+				"save_target": 3,
+				"wounds": 16,
+				"leadership_target": 7,
+				"objective_control": 5,
+				"invulnerable_target": 6
+			},
+			"keywords": [
+				"ORKS",
+				"TRANSPORT",
+				"PSYKER",
+				"WAGON",
+				"MONSTER",
+				"BEAST SNAGGA"
+			],
+			"ranged": [
+				{
+					"id": "eavy-lobba",
+					"profiles": {
+						"standard": {
+							"name": "’Eavy Lobba",
+							"range_inches": "@bin:0300000000004042",
+							"attacks": 3,
+							"skill": 5,
+							"strength": 6,
+							"ap": 0,
+							"damage": 2,
+							"keywords": {
+								"blast": 2,
+								"indirect-fire": true
+							}
+						}
+					}
+				},
+				{
+					"id": "stikka-kannon",
+					"profiles": {
+						"standard": {
+							"name": "Stikka Kannon",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 5,
+							"strength": 12,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {
+								"anti-monster": 2,
+								"anti-vehicle": 2
+							}
+						}
+					}
+				},
+				{
+					"id": "wurrtower",
+					"profiles": {
+						"standard": {
+							"name": "Wurrtower",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 1,
+							"skill": "-",
+							"strength": 12,
+							"ap": -3,
+							"damage": 6,
+							"keywords": {
+								"hazardous": true,
+								"psychic": true,
+								"torrent": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "butcha-boyz",
+					"profiles": {
+						"standard": {
+							"name": "Butcha Boyz",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"anti-monster": 4,
+								"anti-vehicle": 4,
+								"extra-attacks": true
+							}
+						}
+					}
+				},
+				{
+					"id": "savage-horns-and-hooves",
+					"profiles": {
+						"standard": {
+							"name": "Savage Horns and Hooves",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 4,
+							"strength": 8,
+							"ap": -1,
+							"damage": 3,
+							"keywords": {
+								"extra-attacks": true,
+								"lance": true
+							}
+						}
+					}
+				},
+				{
+					"id": "saw-blades",
+					"profiles": {
+						"standard": {
+							"name": "Saw Blades",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 3,
+							"strength": 10,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"cleave": 1,
+								"extra-attacks": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Damaged",
+				"Deadly Demise",
+				"Feel No Pain",
+				"Unstable Energies",
+				"Waaagh!",
+				"Wurrboy (psyker level 1)",
+				"Beastscent (psychic level 1)",
+				"Warpath (psychic level 1)"
+			],
+			"supported_rule_ids": [
+				"waaagh"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Orks App v1.2",
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 195
+			},
+			"@sn:base_size_source_note": "170 x 109mm (170 mm circular proxy)",
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000011125",
+					"name": "Damaged",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "6"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6"
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008338",
+					"name": "Feel No Pain",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "5+"
+				},
+				{
+					"source_line": 4,
+					"ability_id": "000011127",
+					"name": "Unstable Energies",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "000003676",
+					"name": "Waaagh!",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Wurrboy (psyker level 1)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 7,
+					"ability_id": "",
+					"name": "Beastscent (psychic level 1)",
+					"model_role": "",
+					"type": "Psychic",
+					"parameter": ""
+				},
+				{
+					"source_line": 8,
+					"ability_id": "",
+					"name": "Warpath (psychic level 1)",
+					"model_role": "",
+					"type": "Psychic",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_20"
+		},
+		"hunta-rig": {
+			"name": "Hunta Rig",
+			"source_book_id": "000000046",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002498",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "e1b230898eedfa32c66ec839812270a6a3fc364eee9b95732585c204cf9d40f1",
+			"source_slice_catalog_sha256": "23d403a227ecaaeedd0c78492e0210e5f0b347f78faaee7549dee2d4a3bd9cb9",
+			"source_file_sha256": {
+				"Factions.csv": "5d6fa825d2c7e8934c64cf4d85696cfea98b6e981d06103eb250ac7df2947535",
+				"Source.csv": "20177d38c72e09e3c7a3976f197581c9258eee704433e1196e90e9664ed6e102",
+				"Datasheets.csv": "353a6c7f769435cc4c3ff5b932a39e3b7bbbc9ed58c0f5316f1b60e98b2cd620",
+				"Datasheets_abilities.csv": "6e68866cd1cd64096380367fd1dd957fb7c7cf64f220aaf9d660c4db1281c513",
+				"Datasheets_keywords.csv": "3a5cd3e2b170831e830ef2189cbf3a7dff9caf817c26219f793ebe34f12e0131",
+				"Datasheets_models.csv": "e4282a1be0b643fbf437c465aaf8c336a4bbb22ed4e5114217d836d5eacb614f",
+				"Datasheets_options.csv": "680fabab698203695614252b649baa03a693298453f668ce07426587ce93a0f7",
+				"Datasheets_wargear.csv": "9fdc42b03f27174ca1fc5664a59aa356b089cd34c14061849fab3251758d4863",
+				"Datasheets_unit_composition.csv": "db79eb633bc6ee8164448e659b38bd35c7cde535d79fa1ba7ffbc35d66f4f319",
+				"Datasheets_models_cost.csv": "2e677a38bf3036645a0efed691785c2b939c0c26a20c0da07929e60bcd59f657",
+				"Datasheets_stratagems.csv": "1b4b75d1018bfed807224e99ce18728bf503eb924714c0abddd170486e46e46b",
+				"Datasheets_enhancements.csv": "3325055b51af129796e79d735a18a4fb80967f3ac3ada346d6d897bfa7de1446",
+				"Datasheets_detachment_abilities.csv": "2cbcff8d7eab717d5097c36cdddef581a5a922ac36510b1fcd6b7a697b7c4795",
+				"Datasheets_leader.csv": "0cc428cab9808e9431fadb5eeab8c3e389a30308be8f18b635bc6c840672df77"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/orks/Hunta-Rig",
+			"points": 165,
+			"points_by_models": {
+				"@int:1": 165
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002a43",
+			"base_radius_inches": "@bin:03000100b2582c168bc50a40",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 10,
+				"save_target": 3,
+				"wounds": 16,
+				"leadership_target": 7,
+				"objective_control": 5,
+				"invulnerable_target": 6
+			},
+			"keywords": [
+				"ORKS",
+				"BEAST SNAGGA",
+				"TRANSPORT",
+				"WAGON",
+				"MONSTER"
+			],
+			"ranged": [
+				{
+					"id": "eavy-lobba",
+					"profiles": {
+						"standard": {
+							"name": "’Eavy Lobba",
+							"range_inches": "@bin:0300000000004042",
+							"attacks": 3,
+							"skill": 5,
+							"strength": 6,
+							"ap": 0,
+							"damage": 2,
+							"keywords": {
+								"blast": 2,
+								"indirect-fire": true
+							}
+						}
+					}
+				},
+				{
+					"id": "stikka-kannon",
+					"profiles": {
+						"standard": {
+							"name": "Stikka Kannon",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 5,
+							"strength": 12,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {
+								"anti-monster": 2,
+								"anti-vehicle": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "butcha-boyz",
+					"profiles": {
+						"standard": {
+							"name": "Butcha Boyz",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"anti-monster": 4,
+								"anti-vehicle": 4
+							}
+						}
+					}
+				},
+				{
+					"id": "savage-horns-and-hooves",
+					"profiles": {
+						"standard": {
+							"name": "Savage Horns and Hooves",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 4,
+							"strength": 8,
+							"ap": -1,
+							"damage": 3,
+							"keywords": {
+								"extra-attacks": true,
+								"lance": true
+							}
+						}
+					}
+				},
+				{
+					"id": "saw-blades",
+					"profiles": {
+						"standard": {
+							"name": "Saw Blades",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 3,
+							"strength": 10,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"cleave": 1,
+								"extra-attacks": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Damaged",
+				"Deadly Demise",
+				"Feel No Pain",
+				"Firing Deck",
+				"Waaagh!",
+				"Fully Loaded Butchery",
+				"Tramplasquig Charge"
+			],
+			"supported_rule_ids": [
+				"waaagh"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Orks App v1.2",
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 185
+			},
+			"@sn:base_size_source_note": "170 x 109mm (170 mm circular proxy)",
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000011125",
+					"name": "Damaged",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "6"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6"
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008338",
+					"name": "Feel No Pain",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "5+"
+				},
+				{
+					"source_line": 4,
+					"ability_id": "000008334",
+					"name": "Firing Deck",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "11"
+				},
+				{
+					"source_line": 5,
+					"ability_id": "000003676",
+					"name": "Waaagh!",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Fully Loaded Butchery",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 7,
+					"ability_id": "",
+					"name": "Tramplasquig Charge",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_20"
+		},
+		"biged-bossbunka": {
+			"name": "Big’ed Bossbunka",
+			"source_book_id": "000000046",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002499",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "e1b230898eedfa32c66ec839812270a6a3fc364eee9b95732585c204cf9d40f1",
+			"source_slice_catalog_sha256": "23d403a227ecaaeedd0c78492e0210e5f0b347f78faaee7549dee2d4a3bd9cb9",
+			"source_file_sha256": {
+				"Factions.csv": "5d6fa825d2c7e8934c64cf4d85696cfea98b6e981d06103eb250ac7df2947535",
+				"Source.csv": "20177d38c72e09e3c7a3976f197581c9258eee704433e1196e90e9664ed6e102",
+				"Datasheets.csv": "353a6c7f769435cc4c3ff5b932a39e3b7bbbc9ed58c0f5316f1b60e98b2cd620",
+				"Datasheets_abilities.csv": "6e68866cd1cd64096380367fd1dd957fb7c7cf64f220aaf9d660c4db1281c513",
+				"Datasheets_keywords.csv": "3a5cd3e2b170831e830ef2189cbf3a7dff9caf817c26219f793ebe34f12e0131",
+				"Datasheets_models.csv": "e4282a1be0b643fbf437c465aaf8c336a4bbb22ed4e5114217d836d5eacb614f",
+				"Datasheets_options.csv": "680fabab698203695614252b649baa03a693298453f668ce07426587ce93a0f7",
+				"Datasheets_wargear.csv": "9fdc42b03f27174ca1fc5664a59aa356b089cd34c14061849fab3251758d4863",
+				"Datasheets_unit_composition.csv": "db79eb633bc6ee8164448e659b38bd35c7cde535d79fa1ba7ffbc35d66f4f319",
+				"Datasheets_models_cost.csv": "2e677a38bf3036645a0efed691785c2b939c0c26a20c0da07929e60bcd59f657",
+				"Datasheets_stratagems.csv": "1b4b75d1018bfed807224e99ce18728bf503eb924714c0abddd170486e46e46b",
+				"Datasheets_enhancements.csv": "3325055b51af129796e79d735a18a4fb80967f3ac3ada346d6d897bfa7de1446",
+				"Datasheets_detachment_abilities.csv": "2cbcff8d7eab717d5097c36cdddef581a5a922ac36510b1fcd6b7a697b7c4795",
+				"Datasheets_leader.csv": "0cc428cab9808e9431fadb5eeab8c3e389a30308be8f18b635bc6c840672df77"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/orks/Big-ed-Bossbunka",
+			"points": 135,
+			"points_by_models": {
+				"@int:1": 135
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000007042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe5f23f",
+			"stats": {
+				"movement_inches": 0,
+				"toughness": 10,
+				"save_target": 3,
+				"wounds": 12,
+				"leadership_target": 7,
+				"objective_control": 0,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"ORKS",
+				"VEHICLE",
+				"FORTIFICATION",
+				"FRAME",
+				"TRANSPORT"
+			],
+			"ranged": [
+				{
+					"id": "big-shoota",
+					"profiles": {
+						"standard": {
+							"name": "Big Shoota",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 5,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"lethal-hits-non-monster-vehicle": true,
+								"rapid-fire": 2
+							}
+						}
+					}
+				},
+				{
+					"id": "gaze-of-gork",
+					"profiles": {
+						"glare": {
+							"name": "Gaze of Gork - Glare",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 3,
+							"skill": 5,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"blast": 1
+							}
+						},
+						"squint": {
+							"name": "Gaze of Gork - Squint",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 1,
+							"skill": 5,
+							"strength": 12,
+							"ap": -3,
+							"damage": 3,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"melee": [],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Firing Deck",
+				"Waaagh!",
+				"Raucous Occupants",
+				"Fortification",
+				"Ramshackle Cover"
+			],
+			"supported_rule_ids": [
+				"waaagh"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Orks App v1.2",
+			"@sn:base_size_source_note": "Use model (60 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"This model can be equipped with up to 3 Big Shootas."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D3"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008334",
+					"name": "Firing Deck",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "11"
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000003676",
+					"name": "Waaagh!",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Raucous Occupants",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Fortification",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Ramshackle Cover",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_20"
+		},
+		"big-mek": {
+			"name": "Big Mek",
+			"source_book_id": "000000046",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000003707",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "e1b230898eedfa32c66ec839812270a6a3fc364eee9b95732585c204cf9d40f1",
+			"source_slice_catalog_sha256": "23d403a227ecaaeedd0c78492e0210e5f0b347f78faaee7549dee2d4a3bd9cb9",
+			"source_file_sha256": {
+				"Factions.csv": "5d6fa825d2c7e8934c64cf4d85696cfea98b6e981d06103eb250ac7df2947535",
+				"Source.csv": "20177d38c72e09e3c7a3976f197581c9258eee704433e1196e90e9664ed6e102",
+				"Datasheets.csv": "353a6c7f769435cc4c3ff5b932a39e3b7bbbc9ed58c0f5316f1b60e98b2cd620",
+				"Datasheets_abilities.csv": "6e68866cd1cd64096380367fd1dd957fb7c7cf64f220aaf9d660c4db1281c513",
+				"Datasheets_keywords.csv": "3a5cd3e2b170831e830ef2189cbf3a7dff9caf817c26219f793ebe34f12e0131",
+				"Datasheets_models.csv": "e4282a1be0b643fbf437c465aaf8c336a4bbb22ed4e5114217d836d5eacb614f",
+				"Datasheets_options.csv": "680fabab698203695614252b649baa03a693298453f668ce07426587ce93a0f7",
+				"Datasheets_wargear.csv": "9fdc42b03f27174ca1fc5664a59aa356b089cd34c14061849fab3251758d4863",
+				"Datasheets_unit_composition.csv": "db79eb633bc6ee8164448e659b38bd35c7cde535d79fa1ba7ffbc35d66f4f319",
+				"Datasheets_models_cost.csv": "2e677a38bf3036645a0efed691785c2b939c0c26a20c0da07929e60bcd59f657",
+				"Datasheets_stratagems.csv": "1b4b75d1018bfed807224e99ce18728bf503eb924714c0abddd170486e46e46b",
+				"Datasheets_enhancements.csv": "3325055b51af129796e79d735a18a4fb80967f3ac3ada346d6d897bfa7de1446",
+				"Datasheets_detachment_abilities.csv": "2cbcff8d7eab717d5097c36cdddef581a5a922ac36510b1fcd6b7a697b7c4795",
+				"Datasheets_leader.csv": "0cc428cab9808e9431fadb5eeab8c3e389a30308be8f18b635bc6c840672df77"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/orks/Big-Mek",
+			"points": 100,
+			"points_by_models": {
+				"@int:1": 100
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000004842",
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7eef3f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 5,
+				"save_target": 3,
+				"wounds": 6,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"ORKS",
+				"INFANTRY",
+				"CHARACTER",
+				"EXPLOSIVES"
+			],
+			"ranged": [
+				{
+					"id": "kustom-mega-blasta",
+					"profiles": {
+						"standard": {
+							"name": "Kustom Mega-blasta",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 9,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {
+								"hazardous": true
+							}
+						}
+					}
+				},
+				{
+					"id": "traktor-blasta",
+					"profiles": {
+						"standard": {
+							"name": "Traktor Blasta",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 6,
+							"ap": -2,
+							"damage": "D3+3",
+							"keywords": {
+								"anti-fly": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "drilla",
+					"profiles": {
+						"standard": {
+							"name": "Drilla",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 12,
+							"ap": -3,
+							"damage": 3,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "power-klaw",
+					"profiles": {
+						"standard": {
+							"name": "Power Klaw",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 3,
+							"strength": 10,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Leader",
+				"Waaagh!",
+				"More Dakka",
+				"Shokk-boosta"
+			],
+			"supported_rule_ids": [
+				"waaagh"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Orks App v1.2",
+			"@sn:source_bodyguard_datasheet_ids": [
+				"000000016",
+				"000000020",
+				"000000021",
+				"000000038",
+				"000000045",
+				"000003861"
+			],
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 115
+			},
+			"@sn:source_option_descriptions": [
+				"This model’s Power Klaw can be replaced with 1 Drilla.",
+				"This model’s Kustom Mega-blasta can be replaced with 1 Traktor Blasta."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000003676",
+					"name": "Waaagh!",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "More Dakka",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Shokk-boosta",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_20"
+		},
+		"breaka-boyz": {
+			"name": "Breaka Boyz",
+			"source_book_id": "000000046",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000003861",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "e1b230898eedfa32c66ec839812270a6a3fc364eee9b95732585c204cf9d40f1",
+			"source_slice_catalog_sha256": "23d403a227ecaaeedd0c78492e0210e5f0b347f78faaee7549dee2d4a3bd9cb9",
+			"source_file_sha256": {
+				"Factions.csv": "5d6fa825d2c7e8934c64cf4d85696cfea98b6e981d06103eb250ac7df2947535",
+				"Source.csv": "20177d38c72e09e3c7a3976f197581c9258eee704433e1196e90e9664ed6e102",
+				"Datasheets.csv": "353a6c7f769435cc4c3ff5b932a39e3b7bbbc9ed58c0f5316f1b60e98b2cd620",
+				"Datasheets_abilities.csv": "6e68866cd1cd64096380367fd1dd957fb7c7cf64f220aaf9d660c4db1281c513",
+				"Datasheets_keywords.csv": "3a5cd3e2b170831e830ef2189cbf3a7dff9caf817c26219f793ebe34f12e0131",
+				"Datasheets_models.csv": "e4282a1be0b643fbf437c465aaf8c336a4bbb22ed4e5114217d836d5eacb614f",
+				"Datasheets_options.csv": "680fabab698203695614252b649baa03a693298453f668ce07426587ce93a0f7",
+				"Datasheets_wargear.csv": "9fdc42b03f27174ca1fc5664a59aa356b089cd34c14061849fab3251758d4863",
+				"Datasheets_unit_composition.csv": "db79eb633bc6ee8164448e659b38bd35c7cde535d79fa1ba7ffbc35d66f4f319",
+				"Datasheets_models_cost.csv": "2e677a38bf3036645a0efed691785c2b939c0c26a20c0da07929e60bcd59f657",
+				"Datasheets_stratagems.csv": "1b4b75d1018bfed807224e99ce18728bf503eb924714c0abddd170486e46e46b",
+				"Datasheets_enhancements.csv": "3325055b51af129796e79d735a18a4fb80967f3ac3ada346d6d897bfa7de1446",
+				"Datasheets_detachment_abilities.csv": "2cbcff8d7eab717d5097c36cdddef581a5a922ac36510b1fcd6b7a697b7c4795",
+				"Datasheets_leader.csv": "0cc428cab9808e9431fadb5eeab8c3e389a30308be8f18b635bc6c840672df77"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/orks/Breaka-Boyz",
+			"points": 120,
+			"points_by_models": {
+				"@int:6": 120
+			},
+			"construction_model_sizes": [
+				6
+			],
+			"models": 6,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 5,
+				"save_target": 4,
+				"wounds": 2,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"ORKS",
+				"INFANTRY",
+				"EXPLOSIVES"
+			],
+			"ranged": [
+				{
+					"id": "rokkit-pistol",
+					"profiles": {
+						"standard": {
+							"name": "Rokkit Pistol",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 5,
+							"strength": 10,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {
+								"close-quarters": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "smash-hammer",
+					"profiles": {
+						"standard": {
+							"name": "Smash Hammer - Standard",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 7,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						},
+						"hunter": {
+							"name": "Smash Hammer - Hunter",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 12,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "choppa",
+					"profiles": {
+						"standard": {
+							"name": "Choppa",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "knucklebustas",
+					"profiles": {
+						"standard": {
+							"name": "Knucklebustas",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 5,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"anti-monster": 4,
+								"anti-vehicle": 4
+							}
+						}
+					}
+				},
+				{
+					"id": "tankhammer",
+					"profiles": {
+						"standard": {
+							"name": "Tankhammer",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 12,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {
+								"devastating-wounds": true,
+								"hazardous": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Waaagh!",
+				"Bomb Squigs (Once per turn, twice per battle, per unit)",
+				"Trophy Hunters"
+			],
+			"supported_rule_ids": [
+				"waaagh"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Orks App v1.2",
+			"@sn:source_leader_datasheet_ids": [
+				"000000001",
+				"000000013",
+				"000003707",
+				"000004228"
+			],
+			"@sn:third_plus_points_by_models": {
+				"@int:6": 130
+			},
+			"@sn:source_option_descriptions": [
+				"The Nob can have their Smash Hammer replaced with 1 Rokkit Pistol.",
+				"1 Breaka Boy model can have their Smash Hammer replaced with 1 Knucklebustas.",
+				"1 Breaka Boy model can have their Smash Hammer replaced with 1 Tankhammer."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000003676",
+					"name": "Waaagh!",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "",
+					"name": "Bomb Squigs (Once per turn, twice per battle, per unit)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Trophy Hunters",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_20"
+		},
+		"wazdakka-gutsmek": {
+			"name": "Wazdakka Gutsmek",
+			"source_book_id": "000000046",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004221",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "e1b230898eedfa32c66ec839812270a6a3fc364eee9b95732585c204cf9d40f1",
+			"source_slice_catalog_sha256": "23d403a227ecaaeedd0c78492e0210e5f0b347f78faaee7549dee2d4a3bd9cb9",
+			"source_file_sha256": {
+				"Factions.csv": "5d6fa825d2c7e8934c64cf4d85696cfea98b6e981d06103eb250ac7df2947535",
+				"Source.csv": "20177d38c72e09e3c7a3976f197581c9258eee704433e1196e90e9664ed6e102",
+				"Datasheets.csv": "353a6c7f769435cc4c3ff5b932a39e3b7bbbc9ed58c0f5316f1b60e98b2cd620",
+				"Datasheets_abilities.csv": "6e68866cd1cd64096380367fd1dd957fb7c7cf64f220aaf9d660c4db1281c513",
+				"Datasheets_keywords.csv": "3a5cd3e2b170831e830ef2189cbf3a7dff9caf817c26219f793ebe34f12e0131",
+				"Datasheets_models.csv": "e4282a1be0b643fbf437c465aaf8c336a4bbb22ed4e5114217d836d5eacb614f",
+				"Datasheets_options.csv": "680fabab698203695614252b649baa03a693298453f668ce07426587ce93a0f7",
+				"Datasheets_wargear.csv": "9fdc42b03f27174ca1fc5664a59aa356b089cd34c14061849fab3251758d4863",
+				"Datasheets_unit_composition.csv": "db79eb633bc6ee8164448e659b38bd35c7cde535d79fa1ba7ffbc35d66f4f319",
+				"Datasheets_models_cost.csv": "2e677a38bf3036645a0efed691785c2b939c0c26a20c0da07929e60bcd59f657",
+				"Datasheets_stratagems.csv": "1b4b75d1018bfed807224e99ce18728bf503eb924714c0abddd170486e46e46b",
+				"Datasheets_enhancements.csv": "3325055b51af129796e79d735a18a4fb80967f3ac3ada346d6d897bfa7de1446",
+				"Datasheets_detachment_abilities.csv": "2cbcff8d7eab717d5097c36cdddef581a5a922ac36510b1fcd6b7a697b7c4795",
+				"Datasheets_leader.csv": "0cc428cab9808e9431fadb5eeab8c3e389a30308be8f18b635bc6c840672df77"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/orks/Wazdakka-Gutsmek",
+			"points": 200,
+			"points_by_models": {
+				"@int:1": 200
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000f042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe50240",
+			"stats": {
+				"movement_inches": 14,
+				"toughness": 8,
+				"save_target": 3,
+				"wounds": 10,
+				"leadership_target": 6,
+				"objective_control": 3,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"ORKS",
+				"CHARACTER",
+				"VEHICLE",
+				"MOUNTED",
+				"SPEED FREEKS",
+				"SMOKE",
+				"EPIC HERO"
+			],
+			"ranged": [
+				{
+					"id": "grabba-dragga",
+					"profiles": {
+						"standard": {
+							"name": "Grabba Dragga",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 2,
+							"strength": 10,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {
+								"assault": true,
+								"precision": true
+							}
+						}
+					}
+				},
+				{
+					"id": "psyko-gatler",
+					"profiles": {
+						"standard": {
+							"name": "Psyko-gatler",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 12,
+							"skill": 4,
+							"strength": 6,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"assault": true,
+								"lethal-hits-non-monster-vehicle": true,
+								"sustained-hits": 1
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "speeding-bulk-and-flaming-exhaust",
+					"profiles": {
+						"standard": {
+							"name": "Speeding Bulk and Flaming Exhaust",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 2,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"cleave": 1,
+								"extra-attacks": true
+							}
+						}
+					}
+				},
+				{
+					"id": "fixits-wrench",
+					"profiles": {
+						"standard": {
+							"name": "Fixit’s Wrench",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 1,
+							"skill": 4,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"extra-attacks": true
+							}
+						}
+					}
+				},
+				{
+					"id": "grabba-dragga",
+					"profiles": {
+						"standard": {
+							"name": "Grabba Dragga",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 10,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {
+								"cleave": 2,
+								"lance": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Deep Strike",
+				"Lone Operative",
+				"Waaagh!",
+				"Full Throttle",
+				"Turbo Engine",
+				"Shokk Attack Engine",
+				"Pulse Jet"
+			],
+			"supported_rule_ids": [
+				"waaagh"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Orks App v1.2",
+			"@sn:max_supported_copies": 1,
+			"@sn:base_size_source_note": "120 x 92mm (120 mm circular proxy)",
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D3"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008336",
+					"name": "Lone Operative",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "000003676",
+					"name": "Waaagh!",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Full Throttle",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Turbo Engine",
+					"model_role": "",
+					"type": "Primarch",
+					"parameter": ""
+				},
+				{
+					"source_line": 7,
+					"ability_id": "",
+					"name": "Shokk Attack Engine",
+					"model_role": "",
+					"type": "Primarch",
+					"parameter": ""
+				},
+				{
+					"source_line": 8,
+					"ability_id": "",
+					"name": "Pulse Jet",
+					"model_role": "",
+					"type": "Primarch",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_20"
+		},
+		"bannernob": {
+			"name": "Bannernob",
+			"source_book_id": "000000046",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004227",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "e1b230898eedfa32c66ec839812270a6a3fc364eee9b95732585c204cf9d40f1",
+			"source_slice_catalog_sha256": "23d403a227ecaaeedd0c78492e0210e5f0b347f78faaee7549dee2d4a3bd9cb9",
+			"source_file_sha256": {
+				"Factions.csv": "5d6fa825d2c7e8934c64cf4d85696cfea98b6e981d06103eb250ac7df2947535",
+				"Source.csv": "20177d38c72e09e3c7a3976f197581c9258eee704433e1196e90e9664ed6e102",
+				"Datasheets.csv": "353a6c7f769435cc4c3ff5b932a39e3b7bbbc9ed58c0f5316f1b60e98b2cd620",
+				"Datasheets_abilities.csv": "6e68866cd1cd64096380367fd1dd957fb7c7cf64f220aaf9d660c4db1281c513",
+				"Datasheets_keywords.csv": "3a5cd3e2b170831e830ef2189cbf3a7dff9caf817c26219f793ebe34f12e0131",
+				"Datasheets_models.csv": "e4282a1be0b643fbf437c465aaf8c336a4bbb22ed4e5114217d836d5eacb614f",
+				"Datasheets_options.csv": "680fabab698203695614252b649baa03a693298453f668ce07426587ce93a0f7",
+				"Datasheets_wargear.csv": "9fdc42b03f27174ca1fc5664a59aa356b089cd34c14061849fab3251758d4863",
+				"Datasheets_unit_composition.csv": "db79eb633bc6ee8164448e659b38bd35c7cde535d79fa1ba7ffbc35d66f4f319",
+				"Datasheets_models_cost.csv": "2e677a38bf3036645a0efed691785c2b939c0c26a20c0da07929e60bcd59f657",
+				"Datasheets_stratagems.csv": "1b4b75d1018bfed807224e99ce18728bf503eb924714c0abddd170486e46e46b",
+				"Datasheets_enhancements.csv": "3325055b51af129796e79d735a18a4fb80967f3ac3ada346d6d897bfa7de1446",
+				"Datasheets_detachment_abilities.csv": "2cbcff8d7eab717d5097c36cdddef581a5a922ac36510b1fcd6b7a697b7c4795",
+				"Datasheets_leader.csv": "0cc428cab9808e9431fadb5eeab8c3e389a30308be8f18b635bc6c840672df77"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/orks/Bannernob",
+			"points": 30,
+			"points_by_models": {
+				"@int:1": 30
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 5,
+				"save_target": 4,
+				"wounds": 4,
+				"leadership_target": 7,
+				"objective_control": 3,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"ORKS",
+				"CHARACTER",
+				"INFANTRY"
+			],
+			"ranged": [
+				{
+					"id": "shoota",
+					"profiles": {
+						"standard": {
+							"name": "Shoota",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 2,
+							"skill": 5,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"lethal-hits-non-monster-vehicle": true,
+								"rapid-fire": 1
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "kustom-choppa",
+					"profiles": {
+						"standard": {
+							"name": "Kustom Choppa",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 5,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Support",
+				"Waaagh!",
+				"Waaagh! Banner"
+			],
+			"supported_rule_ids": [
+				"waaagh"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Orks App v1.2",
+			"@sn:source_bodyguard_datasheet_ids": [
+				"000000016",
+				"000000021"
+			],
+			"@sn:source_is_support": true,
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000010857",
+					"name": "Support",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000003676",
+					"name": "Waaagh!",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Waaagh! Banner",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_20"
+		},
+		"bigboss": {
+			"name": "Bigboss",
+			"source_book_id": "000000046",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004228",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "e1b230898eedfa32c66ec839812270a6a3fc364eee9b95732585c204cf9d40f1",
+			"source_slice_catalog_sha256": "23d403a227ecaaeedd0c78492e0210e5f0b347f78faaee7549dee2d4a3bd9cb9",
+			"source_file_sha256": {
+				"Factions.csv": "5d6fa825d2c7e8934c64cf4d85696cfea98b6e981d06103eb250ac7df2947535",
+				"Source.csv": "20177d38c72e09e3c7a3976f197581c9258eee704433e1196e90e9664ed6e102",
+				"Datasheets.csv": "353a6c7f769435cc4c3ff5b932a39e3b7bbbc9ed58c0f5316f1b60e98b2cd620",
+				"Datasheets_abilities.csv": "6e68866cd1cd64096380367fd1dd957fb7c7cf64f220aaf9d660c4db1281c513",
+				"Datasheets_keywords.csv": "3a5cd3e2b170831e830ef2189cbf3a7dff9caf817c26219f793ebe34f12e0131",
+				"Datasheets_models.csv": "e4282a1be0b643fbf437c465aaf8c336a4bbb22ed4e5114217d836d5eacb614f",
+				"Datasheets_options.csv": "680fabab698203695614252b649baa03a693298453f668ce07426587ce93a0f7",
+				"Datasheets_wargear.csv": "9fdc42b03f27174ca1fc5664a59aa356b089cd34c14061849fab3251758d4863",
+				"Datasheets_unit_composition.csv": "db79eb633bc6ee8164448e659b38bd35c7cde535d79fa1ba7ffbc35d66f4f319",
+				"Datasheets_models_cost.csv": "2e677a38bf3036645a0efed691785c2b939c0c26a20c0da07929e60bcd59f657",
+				"Datasheets_stratagems.csv": "1b4b75d1018bfed807224e99ce18728bf503eb924714c0abddd170486e46e46b",
+				"Datasheets_enhancements.csv": "3325055b51af129796e79d735a18a4fb80967f3ac3ada346d6d897bfa7de1446",
+				"Datasheets_detachment_abilities.csv": "2cbcff8d7eab717d5097c36cdddef581a5a922ac36510b1fcd6b7a697b7c4795",
+				"Datasheets_leader.csv": "0cc428cab9808e9431fadb5eeab8c3e389a30308be8f18b635bc6c840672df77"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/orks/Bigboss",
+			"points": 50,
+			"points_by_models": {
+				"@int:1": 50
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 5,
+				"save_target": 4,
+				"wounds": 5,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"ORKS",
+				"CHARACTER",
+				"INFANTRY"
+			],
+			"ranged": [
+				{
+					"id": "slugga",
+					"profiles": {
+						"standard": {
+							"name": "Slugga",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 5,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true,
+								"lethal-hits-non-monster-vehicle": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "big-choppa",
+					"profiles": {
+						"standard": {
+							"name": "Big Choppa",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 3,
+							"strength": 7,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"precision": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Support",
+				"Waaagh!",
+				"Sumfin’ to Prove"
+			],
+			"supported_rule_ids": [
+				"waaagh"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Orks App v1.2",
+			"@sn:source_bodyguard_datasheet_ids": [
+				"000000016",
+				"000000021",
+				"000003861"
+			],
+			"@sn:source_is_support": true,
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000010857",
+					"name": "Support",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000003676",
+					"name": "Waaagh!",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Sumfin’ to Prove",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_20"
+		},
+		"big-mek-dakkarig": {
+			"name": "Big Mek Dakkarig",
+			"source_book_id": "000000046",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004229",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "e1b230898eedfa32c66ec839812270a6a3fc364eee9b95732585c204cf9d40f1",
+			"source_slice_catalog_sha256": "23d403a227ecaaeedd0c78492e0210e5f0b347f78faaee7549dee2d4a3bd9cb9",
+			"source_file_sha256": {
+				"Factions.csv": "5d6fa825d2c7e8934c64cf4d85696cfea98b6e981d06103eb250ac7df2947535",
+				"Source.csv": "20177d38c72e09e3c7a3976f197581c9258eee704433e1196e90e9664ed6e102",
+				"Datasheets.csv": "353a6c7f769435cc4c3ff5b932a39e3b7bbbc9ed58c0f5316f1b60e98b2cd620",
+				"Datasheets_abilities.csv": "6e68866cd1cd64096380367fd1dd957fb7c7cf64f220aaf9d660c4db1281c513",
+				"Datasheets_keywords.csv": "3a5cd3e2b170831e830ef2189cbf3a7dff9caf817c26219f793ebe34f12e0131",
+				"Datasheets_models.csv": "e4282a1be0b643fbf437c465aaf8c336a4bbb22ed4e5114217d836d5eacb614f",
+				"Datasheets_options.csv": "680fabab698203695614252b649baa03a693298453f668ce07426587ce93a0f7",
+				"Datasheets_wargear.csv": "9fdc42b03f27174ca1fc5664a59aa356b089cd34c14061849fab3251758d4863",
+				"Datasheets_unit_composition.csv": "db79eb633bc6ee8164448e659b38bd35c7cde535d79fa1ba7ffbc35d66f4f319",
+				"Datasheets_models_cost.csv": "2e677a38bf3036645a0efed691785c2b939c0c26a20c0da07929e60bcd59f657",
+				"Datasheets_stratagems.csv": "1b4b75d1018bfed807224e99ce18728bf503eb924714c0abddd170486e46e46b",
+				"Datasheets_enhancements.csv": "3325055b51af129796e79d735a18a4fb80967f3ac3ada346d6d897bfa7de1446",
+				"Datasheets_detachment_abilities.csv": "2cbcff8d7eab717d5097c36cdddef581a5a922ac36510b1fcd6b7a697b7c4795",
+				"Datasheets_leader.csv": "0cc428cab9808e9431fadb5eeab8c3e389a30308be8f18b635bc6c840672df77"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/orks/Big-Mek-Dakkarig",
+			"points": 160,
+			"points_by_models": {
+				"@int:1": 160
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000b442",
+			"base_radius_inches": "@bin:03000100178bc562b158fc3f",
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 8,
+				"save_target": 3,
+				"wounds": 11,
+				"leadership_target": 7,
+				"objective_control": 3,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"ORKS",
+				"VEHICLE",
+				"WALKER",
+				"CHARACTER",
+				"BIG MEK"
+			],
+			"ranged": [
+				{
+					"id": "blitzkannon",
+					"profiles": {
+						"standard": {
+							"name": "Blitzkannon",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 8,
+							"skill": 4,
+							"strength": 7,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"ignores-cover": true,
+								"lethal-hits-non-monster-vehicle": true
+							}
+						}
+					}
+				},
+				{
+					"id": "multi-busta-launcha",
+					"profiles": {
+						"standard": {
+							"name": "Multi-busta Launcha",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 6,
+							"skill": 5,
+							"strength": 10,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {
+								"ignores-cover": true,
+								"lethal-hits": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "stompy-feet",
+					"profiles": {
+						"standard": {
+							"name": "Stompy Feet",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 6,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Waaagh!",
+				"Even More Dakka",
+				"Blitz Dem Gitz!"
+			],
+			"supported_rule_ids": [
+				"waaagh"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Orks App v1.2",
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 180
+			},
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "1"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000003676",
+					"name": "Waaagh!",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Even More Dakka",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Blitz Dem Gitz!",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_20"
+		},
+		"runtherd": {
+			"name": "Runtherd",
+			"source_book_id": "000000046",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004239",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "e1b230898eedfa32c66ec839812270a6a3fc364eee9b95732585c204cf9d40f1",
+			"source_slice_catalog_sha256": "23d403a227ecaaeedd0c78492e0210e5f0b347f78faaee7549dee2d4a3bd9cb9",
+			"source_file_sha256": {
+				"Factions.csv": "5d6fa825d2c7e8934c64cf4d85696cfea98b6e981d06103eb250ac7df2947535",
+				"Source.csv": "20177d38c72e09e3c7a3976f197581c9258eee704433e1196e90e9664ed6e102",
+				"Datasheets.csv": "353a6c7f769435cc4c3ff5b932a39e3b7bbbc9ed58c0f5316f1b60e98b2cd620",
+				"Datasheets_abilities.csv": "6e68866cd1cd64096380367fd1dd957fb7c7cf64f220aaf9d660c4db1281c513",
+				"Datasheets_keywords.csv": "3a5cd3e2b170831e830ef2189cbf3a7dff9caf817c26219f793ebe34f12e0131",
+				"Datasheets_models.csv": "e4282a1be0b643fbf437c465aaf8c336a4bbb22ed4e5114217d836d5eacb614f",
+				"Datasheets_options.csv": "680fabab698203695614252b649baa03a693298453f668ce07426587ce93a0f7",
+				"Datasheets_wargear.csv": "9fdc42b03f27174ca1fc5664a59aa356b089cd34c14061849fab3251758d4863",
+				"Datasheets_unit_composition.csv": "db79eb633bc6ee8164448e659b38bd35c7cde535d79fa1ba7ffbc35d66f4f319",
+				"Datasheets_models_cost.csv": "2e677a38bf3036645a0efed691785c2b939c0c26a20c0da07929e60bcd59f657",
+				"Datasheets_stratagems.csv": "1b4b75d1018bfed807224e99ce18728bf503eb924714c0abddd170486e46e46b",
+				"Datasheets_enhancements.csv": "3325055b51af129796e79d735a18a4fb80967f3ac3ada346d6d897bfa7de1446",
+				"Datasheets_detachment_abilities.csv": "2cbcff8d7eab717d5097c36cdddef581a5a922ac36510b1fcd6b7a697b7c4795",
+				"Datasheets_leader.csv": "0cc428cab9808e9431fadb5eeab8c3e389a30308be8f18b635bc6c840672df77"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/orks/Runtherd",
+			"points": 10,
+			"points_by_models": {
+				"@int:1": 10
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 5,
+				"save_target": 5,
+				"wounds": 3,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"ORKS",
+				"INFANTRY",
+				"CHARACTER"
+			],
+			"ranged": [
+				{
+					"id": "slugga",
+					"profiles": {
+						"standard": {
+							"name": "Slugga",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 5,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true,
+								"lethal-hits-non-monster-vehicle": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "runtherds-toolz",
+					"profiles": {
+						"standard": {
+							"name": "Runtherd’s Toolz",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Support",
+				"Waaagh!",
+				"That’ll Learn Ya (Once per battle round, per unit)"
+			],
+			"supported_rule_ids": [
+				"waaagh"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Orks App v1.2",
+			"@sn:source_bodyguard_datasheet_ids": [
+				"000000017"
+			],
+			"@sn:source_is_support": true,
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000010857",
+					"name": "Support",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000003676",
+					"name": "Waaagh!",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "That’ll Learn Ya (Once per battle round, per unit)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_20"
+		},
+		"wartrakks": {
+			"name": "Wartrakks",
+			"source_book_id": "000000046",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004240",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "e1b230898eedfa32c66ec839812270a6a3fc364eee9b95732585c204cf9d40f1",
+			"source_slice_catalog_sha256": "23d403a227ecaaeedd0c78492e0210e5f0b347f78faaee7549dee2d4a3bd9cb9",
+			"source_file_sha256": {
+				"Factions.csv": "5d6fa825d2c7e8934c64cf4d85696cfea98b6e981d06103eb250ac7df2947535",
+				"Source.csv": "20177d38c72e09e3c7a3976f197581c9258eee704433e1196e90e9664ed6e102",
+				"Datasheets.csv": "353a6c7f769435cc4c3ff5b932a39e3b7bbbc9ed58c0f5316f1b60e98b2cd620",
+				"Datasheets_abilities.csv": "6e68866cd1cd64096380367fd1dd957fb7c7cf64f220aaf9d660c4db1281c513",
+				"Datasheets_keywords.csv": "3a5cd3e2b170831e830ef2189cbf3a7dff9caf817c26219f793ebe34f12e0131",
+				"Datasheets_models.csv": "e4282a1be0b643fbf437c465aaf8c336a4bbb22ed4e5114217d836d5eacb614f",
+				"Datasheets_options.csv": "680fabab698203695614252b649baa03a693298453f668ce07426587ce93a0f7",
+				"Datasheets_wargear.csv": "9fdc42b03f27174ca1fc5664a59aa356b089cd34c14061849fab3251758d4863",
+				"Datasheets_unit_composition.csv": "db79eb633bc6ee8164448e659b38bd35c7cde535d79fa1ba7ffbc35d66f4f319",
+				"Datasheets_models_cost.csv": "2e677a38bf3036645a0efed691785c2b939c0c26a20c0da07929e60bcd59f657",
+				"Datasheets_stratagems.csv": "1b4b75d1018bfed807224e99ce18728bf503eb924714c0abddd170486e46e46b",
+				"Datasheets_enhancements.csv": "3325055b51af129796e79d735a18a4fb80967f3ac3ada346d6d897bfa7de1446",
+				"Datasheets_detachment_abilities.csv": "2cbcff8d7eab717d5097c36cdddef581a5a922ac36510b1fcd6b7a697b7c4795",
+				"Datasheets_leader.csv": "0cc428cab9808e9431fadb5eeab8c3e389a30308be8f18b635bc6c840672df77"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/orks/Wartrakks",
+			"points": 70,
+			"points_by_models": {
+				"@int:1": 70,
+				"@int:2": 130
+			},
+			"construction_model_sizes": [
+				1,
+				2
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000d242",
+			"base_radius_inches": "@bin:030001002391482412890040",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 6,
+				"save_target": 4,
+				"wounds": 7,
+				"leadership_target": 7,
+				"objective_control": 3,
+				"invulnerable_target": 6
+			},
+			"keywords": [
+				"ORKS",
+				"MOUNTED",
+				"SPEED FREEKS"
+			],
+			"ranged": [
+				{
+					"id": "kustom-shoota",
+					"profiles": {
+						"standard": {
+							"name": "Kustom Shoota",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 4,
+							"skill": 5,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"lethal-hits-non-monster-vehicle": true,
+								"rapid-fire": 2
+							}
+						}
+					}
+				},
+				{
+					"id": "multi-busta-launcha",
+					"profiles": {
+						"standard": {
+							"name": "Multi-busta Launcha",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": "D3+3",
+							"skill": 5,
+							"strength": 10,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "kustom-choppa",
+					"profiles": {
+						"standard": {
+							"name": "Kustom Choppa",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 5,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Waaagh!",
+				"Speednob Support",
+				"Bust ’Em"
+			],
+			"supported_rule_ids": [
+				"waaagh"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Orks App v1.2",
+			"@sn:base_size_source_note": "105 x 70mm (105 mm circular proxy)",
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000003676",
+					"name": "Waaagh!",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "",
+					"name": "Speednob Support",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Bust ’Em",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_20"
+		},
+		"gunwagon": {
+			"name": "Gunwagon",
+			"source_book_id": "000000046",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004241",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "e1b230898eedfa32c66ec839812270a6a3fc364eee9b95732585c204cf9d40f1",
+			"source_slice_catalog_sha256": "23d403a227ecaaeedd0c78492e0210e5f0b347f78faaee7549dee2d4a3bd9cb9",
+			"source_file_sha256": {
+				"Factions.csv": "5d6fa825d2c7e8934c64cf4d85696cfea98b6e981d06103eb250ac7df2947535",
+				"Source.csv": "20177d38c72e09e3c7a3976f197581c9258eee704433e1196e90e9664ed6e102",
+				"Datasheets.csv": "353a6c7f769435cc4c3ff5b932a39e3b7bbbc9ed58c0f5316f1b60e98b2cd620",
+				"Datasheets_abilities.csv": "6e68866cd1cd64096380367fd1dd957fb7c7cf64f220aaf9d660c4db1281c513",
+				"Datasheets_keywords.csv": "3a5cd3e2b170831e830ef2189cbf3a7dff9caf817c26219f793ebe34f12e0131",
+				"Datasheets_models.csv": "e4282a1be0b643fbf437c465aaf8c336a4bbb22ed4e5114217d836d5eacb614f",
+				"Datasheets_options.csv": "680fabab698203695614252b649baa03a693298453f668ce07426587ce93a0f7",
+				"Datasheets_wargear.csv": "9fdc42b03f27174ca1fc5664a59aa356b089cd34c14061849fab3251758d4863",
+				"Datasheets_unit_composition.csv": "db79eb633bc6ee8164448e659b38bd35c7cde535d79fa1ba7ffbc35d66f4f319",
+				"Datasheets_models_cost.csv": "2e677a38bf3036645a0efed691785c2b939c0c26a20c0da07929e60bcd59f657",
+				"Datasheets_stratagems.csv": "1b4b75d1018bfed807224e99ce18728bf503eb924714c0abddd170486e46e46b",
+				"Datasheets_enhancements.csv": "3325055b51af129796e79d735a18a4fb80967f3ac3ada346d6d897bfa7de1446",
+				"Datasheets_detachment_abilities.csv": "2cbcff8d7eab717d5097c36cdddef581a5a922ac36510b1fcd6b7a697b7c4795",
+				"Datasheets_leader.csv": "0cc428cab9808e9431fadb5eeab8c3e389a30308be8f18b635bc6c840672df77"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/orks/Gunwagon",
+			"points": 150,
+			"points_by_models": {
+				"@int:1": 150
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000007042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe5f23f",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 12,
+				"save_target": 3,
+				"wounds": 16,
+				"leadership_target": 7,
+				"objective_control": 5,
+				"invulnerable_target": 6
+			},
+			"keywords": [
+				"ORKS",
+				"VEHICLE",
+				"FRAME",
+				"TRANSPORT",
+				"WAGON"
+			],
+			"ranged": [
+				{
+					"id": "big-shoota",
+					"profiles": {
+						"standard": {
+							"name": "Big Shoota",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 5,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"lethal-hits-non-monster-vehicle": true,
+								"rapid-fire": 2
+							}
+						}
+					}
+				},
+				{
+					"id": "kannon",
+					"profiles": {
+						"frag": {
+							"name": "Kannon - Frag",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 4,
+							"skill": 4,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"blast": 3,
+								"rapid-fire": 4
+							}
+						},
+						"shell": {
+							"name": "Kannon - Shell",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 2,
+							"skill": 4,
+							"strength": 10,
+							"ap": -2,
+							"damage": "D6+1",
+							"keywords": {
+								"rapid-fire": 2
+							}
+						}
+					}
+				},
+				{
+					"id": "killkannon",
+					"profiles": {
+						"standard": {
+							"name": "Killkannon",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 4,
+							"skill": 4,
+							"strength": 6,
+							"ap": -3,
+							"damage": 2,
+							"keywords": {
+								"anti-infantry": 3,
+								"blast": 1,
+								"rapid-fire": 4
+							}
+						}
+					}
+				},
+				{
+					"id": "lobba",
+					"profiles": {
+						"standard": {
+							"name": "Lobba",
+							"range_inches": "@bin:0300000000004042",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"blast": 3,
+								"indirect-fire": true
+							}
+						}
+					}
+				},
+				{
+					"id": "zzap-gun",
+					"profiles": {
+						"standard": {
+							"name": "Zzap Gun",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 2,
+							"skill": 4,
+							"strength": 8,
+							"ap": -2,
+							"damage": 4,
+							"keywords": {
+								"anti-monster": 4,
+								"anti-vehicle": 4,
+								"devastating-wounds-monster-vehicle": true,
+								"rapid-fire": 2,
+								"sustained-hits": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "crushin-bulk",
+					"profiles": {
+						"standard": {
+							"name": "Crushin’ Bulk",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 3,
+							"strength": 8,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"cleave": 2
+							}
+						}
+					}
+				},
+				{
+					"id": "grabbin-klaw",
+					"profiles": {
+						"standard": {
+							"name": "Grabbin’ Klaw",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 10,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"extra-attacks": true
+							}
+						}
+					}
+				},
+				{
+					"id": "wreckin-ball",
+					"profiles": {
+						"standard": {
+							"name": "Wreckin’ Ball",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 10,
+							"ap": 0,
+							"damage": "D6",
+							"keywords": {
+								"cleave": 2,
+								"extra-attacks": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Damaged",
+				"Deadly Demise",
+				"Waaagh!",
+				"Mobile Arsenal"
+			],
+			"supported_rule_ids": [
+				"waaagh"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Orks App v1.2",
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 160
+			},
+			"@sn:wargear_costs": {
+				"zzap-gun": 10
+			},
+			"@sn:base_size_source_note": "Use model (60 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"This model can be equipped with 1 Wreckin’ Ball.",
+				"This model can be equipped with 1 Grabbin’ Klaw.",
+				"This model can be equipped with 1 Lobba.",
+				"This model can be equipped with up to 4 Big Shoota.",
+				"This model’s Kannon can be replaced with one of the following: 1 Killkannon 1 Zzap Gun"
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000011125",
+					"name": "Damaged",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "6"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6"
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000003676",
+					"name": "Waaagh!",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Mobile Arsenal",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_20"
+		},
+		"nazdreg": {
+			"name": "Nazdreg",
+			"source_book_id": "000000046",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004242",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "e1b230898eedfa32c66ec839812270a6a3fc364eee9b95732585c204cf9d40f1",
+			"source_slice_catalog_sha256": "23d403a227ecaaeedd0c78492e0210e5f0b347f78faaee7549dee2d4a3bd9cb9",
+			"source_file_sha256": {
+				"Factions.csv": "5d6fa825d2c7e8934c64cf4d85696cfea98b6e981d06103eb250ac7df2947535",
+				"Source.csv": "20177d38c72e09e3c7a3976f197581c9258eee704433e1196e90e9664ed6e102",
+				"Datasheets.csv": "353a6c7f769435cc4c3ff5b932a39e3b7bbbc9ed58c0f5316f1b60e98b2cd620",
+				"Datasheets_abilities.csv": "6e68866cd1cd64096380367fd1dd957fb7c7cf64f220aaf9d660c4db1281c513",
+				"Datasheets_keywords.csv": "3a5cd3e2b170831e830ef2189cbf3a7dff9caf817c26219f793ebe34f12e0131",
+				"Datasheets_models.csv": "e4282a1be0b643fbf437c465aaf8c336a4bbb22ed4e5114217d836d5eacb614f",
+				"Datasheets_options.csv": "680fabab698203695614252b649baa03a693298453f668ce07426587ce93a0f7",
+				"Datasheets_wargear.csv": "9fdc42b03f27174ca1fc5664a59aa356b089cd34c14061849fab3251758d4863",
+				"Datasheets_unit_composition.csv": "db79eb633bc6ee8164448e659b38bd35c7cde535d79fa1ba7ffbc35d66f4f319",
+				"Datasheets_models_cost.csv": "2e677a38bf3036645a0efed691785c2b939c0c26a20c0da07929e60bcd59f657",
+				"Datasheets_stratagems.csv": "1b4b75d1018bfed807224e99ce18728bf503eb924714c0abddd170486e46e46b",
+				"Datasheets_enhancements.csv": "3325055b51af129796e79d735a18a4fb80967f3ac3ada346d6d897bfa7de1446",
+				"Datasheets_detachment_abilities.csv": "2cbcff8d7eab717d5097c36cdddef581a5a922ac36510b1fcd6b7a697b7c4795",
+				"Datasheets_leader.csv": "0cc428cab9808e9431fadb5eeab8c3e389a30308be8f18b635bc6c840672df77"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/orks/Nazdreg",
+			"points": 165,
+			"points_by_models": {
+				"@int:1": 165
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000007042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe5f23f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 7,
+				"save_target": 2,
+				"wounds": 8,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"ORKS",
+				"INFANTRY",
+				"CHARACTER",
+				"EPIC HERO",
+				"WARBOSS",
+				"MEGA ARMOUR"
+			],
+			"ranged": [
+				{
+					"id": "kustom-blasta-x",
+					"profiles": {
+						"gatler": {
+							"name": "Kustom Blasta X - Gatler",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 6,
+							"skill": 4,
+							"strength": 9,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {
+								"hazardous": true
+							}
+						},
+						"shoota": {
+							"name": "Kustom Blasta X - Shoota",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 4,
+							"skill": 4,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"lethal-hits-non-monster-vehicle": true,
+								"rapid-fire": 2
+							}
+						},
+						"skorcha": {
+							"name": "Kustom Blasta X - Skorcha",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 3,
+							"skill": "-",
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"blast": 1,
+								"torrent": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "kustom-blasta-x",
+					"profiles": {
+						"standard": {
+							"name": "Kustom Blasta X",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"cleave": 1,
+								"extra-attacks": true
+							}
+						}
+					}
+				},
+				{
+					"id": "moonchewa",
+					"profiles": {
+						"standard": {
+							"name": "Moonchewa",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 2,
+							"strength": 12,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {
+								"cleave": 1,
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Leader",
+				"Da Boss",
+				"Waaagh!",
+				"Intimidating Motivation (Once per battle round, per army)",
+				"Nazdreg’s Know-wotz",
+				"Supreme Kunnin’ (Once per phase, per army)"
+			],
+			"supported_rule_ids": [
+				"waaagh"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Orks App v1.2",
+			"@sn:source_bodyguard_datasheet_ids": [
+				"000000024"
+			],
+			"@sn:max_supported_copies": 1,
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000011126",
+					"name": "Da Boss",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "000003676",
+					"name": "Waaagh!",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Intimidating Motivation (Once per battle round, per army)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Nazdreg’s Know-wotz",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 7,
+					"ability_id": "",
+					"name": "Supreme Kunnin’ (Once per phase, per army)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_20"
+		},
+		"rukkatrukk-squigbuggies": {
+			"name": "Rukkatrukk Squigbuggies",
+			"source_book_id": "000000046",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004243",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "e1b230898eedfa32c66ec839812270a6a3fc364eee9b95732585c204cf9d40f1",
+			"source_slice_catalog_sha256": "23d403a227ecaaeedd0c78492e0210e5f0b347f78faaee7549dee2d4a3bd9cb9",
+			"source_file_sha256": {
+				"Factions.csv": "5d6fa825d2c7e8934c64cf4d85696cfea98b6e981d06103eb250ac7df2947535",
+				"Source.csv": "20177d38c72e09e3c7a3976f197581c9258eee704433e1196e90e9664ed6e102",
+				"Datasheets.csv": "353a6c7f769435cc4c3ff5b932a39e3b7bbbc9ed58c0f5316f1b60e98b2cd620",
+				"Datasheets_abilities.csv": "6e68866cd1cd64096380367fd1dd957fb7c7cf64f220aaf9d660c4db1281c513",
+				"Datasheets_keywords.csv": "3a5cd3e2b170831e830ef2189cbf3a7dff9caf817c26219f793ebe34f12e0131",
+				"Datasheets_models.csv": "e4282a1be0b643fbf437c465aaf8c336a4bbb22ed4e5114217d836d5eacb614f",
+				"Datasheets_options.csv": "680fabab698203695614252b649baa03a693298453f668ce07426587ce93a0f7",
+				"Datasheets_wargear.csv": "9fdc42b03f27174ca1fc5664a59aa356b089cd34c14061849fab3251758d4863",
+				"Datasheets_unit_composition.csv": "db79eb633bc6ee8164448e659b38bd35c7cde535d79fa1ba7ffbc35d66f4f319",
+				"Datasheets_models_cost.csv": "2e677a38bf3036645a0efed691785c2b939c0c26a20c0da07929e60bcd59f657",
+				"Datasheets_stratagems.csv": "1b4b75d1018bfed807224e99ce18728bf503eb924714c0abddd170486e46e46b",
+				"Datasheets_enhancements.csv": "3325055b51af129796e79d735a18a4fb80967f3ac3ada346d6d897bfa7de1446",
+				"Datasheets_detachment_abilities.csv": "2cbcff8d7eab717d5097c36cdddef581a5a922ac36510b1fcd6b7a697b7c4795",
+				"Datasheets_leader.csv": "0cc428cab9808e9431fadb5eeab8c3e389a30308be8f18b635bc6c840672df77"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/orks/Rukkatrukk-Squigbuggies",
+			"points": 85,
+			"points_by_models": {
+				"@int:1": 85,
+				"@int:2": 160
+			},
+			"construction_model_sizes": [
+				1,
+				2
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000001643",
+			"base_radius_inches": "@bin:03000100e8f3f97c3e9f0740",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 7,
+				"save_target": 4,
+				"wounds": 9,
+				"leadership_target": 7,
+				"objective_control": 3,
+				"invulnerable_target": 6
+			},
+			"keywords": [
+				"ORKS",
+				"SPEED FREEKS",
+				"EXPLOSIVES",
+				"VEHICLE"
+			],
+			"ranged": [
+				{
+					"id": "sawn-off-shotgun",
+					"profiles": {
+						"standard": {
+							"name": "Sawn-off Shotgun",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 2,
+							"skill": 5,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"assault": true,
+								"lethal-hits-non-monster-vehicle": true
+							}
+						}
+					}
+				},
+				{
+					"id": "squig-launchas",
+					"profiles": {
+						"standard": {
+							"name": "Squig Launchas",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": "D6+6",
+							"skill": 4,
+							"strength": 5,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"ignores-cover": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "saw-blades",
+					"profiles": {
+						"standard": {
+							"name": "Saw Blades",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 7,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"cleave": 1
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Waaagh!",
+				"Squig Barrage"
+			],
+			"supported_rule_ids": [
+				"waaagh"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Orks App v1.2",
+			"@sn:base_size_source_note": "150 x 95mm (150 mm circular proxy)",
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "1"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000003676",
+					"name": "Waaagh!",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Squig Barrage",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_20"
+		}
+	}
+}

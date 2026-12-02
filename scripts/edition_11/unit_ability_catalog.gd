@@ -1,247 +1,32 @@
 extends RefCounted
+const ReferenceData = preload("res://scripts/edition_11/reference_data.gd")
 ## Read-only identity, eligibility and granted-ability queries shared by rules modules.
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
 const Detection = preload("res://scripts/edition_11/detection_rules.gd")
 const LeaderCatalog = preload("res://scripts/edition_11/leader_catalog.gd")
 const ID := Detection.ABILITY_IMPLEMENTATION_ID
-const RULES := {
-	"company-heroes": ["raise-the-banner", "command-squad"],
-	"crusader-squad": ["righteous-zeal"],
-	"sword-brethren-squad": ["combat-doctrines", "exploit-their-cowardice"],
-	"crusade-ancient": ["support", "combat-doctrines", "martial-honour", "vengeful-exhortation"],
-	"execrator": ["leader", "combat-doctrines", "remorseless-persecution", "condemnatory-annihilation"],
-	"wardens-of-ultramar": ["support", "combat-doctrines", "raise-the-banner", "strategium-command"],
-	"outrider-squad": ["full-throttle-assault"],
-	"scout-bike-squad": ["scouts-9", "combat-doctrines", "outflank"],
-	"mastodon": ["combat-doctrines", "damaged-10", "transport-deadly-demise", "inviolable-transport"],
-	"razorback": ["combat-doctrines", "transport-deadly-demise", "razorback-fire-support"],
-	"relic-razorback": ["combat-doctrines", "transport-deadly-demise", "razorback-fire-support"],
-	"hammerfall-bunker": ["combat-doctrines", "damaged-5", "deadly-demise-d6", "ceramite-cover", "defensive-array", "fortification"],
-	"gladiator-reaper": ["damaged-4", "deadly-demise-d3", "reaping-tally"],
-	"gladiator-valiant": ["damaged-4", "deadly-demise-d3", "priority-target-acquisition"],
-	"gladiator-lancer": ["damaged-4", "deadly-demise-d3", "aquilon-optics"],
-	"land-speeder": ["deep-strike", "purgation-run"],
-	"land-speeder-vengeance": ["deep-strike", "deadly-demise-d3", "combat-doctrines", "storm-of-vengeance"],
-	"ravenwing-darkshroud": ["deep-strike", "deadly-demise-d3", "lone-operative", "combat-doctrines", "icon-of-old-caliban"],
-	"ravenwing-black-knights": ["combat-doctrines", "knights-of-caliban"],
-	"inner-circle-companions": ["combat-doctrines", "stealth", "braziers-of-judgement", "emnity-for-the-unworthy"],
-	"asmodai": ["leader", "combat-doctrines", "transhuman-strategist", "exemplar-of-hate", "feared-interrogator"],
-	"lazarus": ["leader", "combat-doctrines", "transhuman-strategist", "intractable-will", "the-spiritshield-helm"],
-	"azrael": ["leader", "combat-doctrines", "transhuman-strategist", "masterful-tactician", "supreme-grand-master", "watcher-in-the-dark"],
-	"belial": ["leader", "deep-strike", "combat-doctrines", "transhuman-strategist", "grand-master-of-the-deathwing", "strikes-of-retribution"],
-	"ezekiel": ["leader", "combat-doctrines", "transhuman-strategist", "book-of-salvation", "chief-librarian", "psychic-hood", "engulfing-fear", "whispers-of-the-shadow-forest"],
-	"sammael": ["leader", "combat-doctrines", "transhuman-strategist", "cut-off-their-escape", "grand-master-of-the-ravenwing"],
-	"ravenwing-command-squad": ["support", "combat-doctrines", "ravenwing-astartes-banner", "ravenwing-honour-or-death", "narthecium"],
-	"nephilim-jetfighter": ["damaged-3", "deadly-demise-d3", "combat-doctrines", "lightning-fast-manoeuvres"],
-	"ravenwing-dark-talon": ["damaged-3", "deadly-demise-d3", "combat-doctrines", "stasis-bomb"],
-	"deathwing-knights": ["deep-strike", "teleport-homer", "combat-doctrines", "inner-circle", "watcher-in-the-dark"],
-	"deathwing-terminator-squad": ["deep-strike", "combat-doctrines", "deathwing", "watcher-in-the-dark"],
-	"invader-atvs": ["combat-doctrines", "aggressive-reconnaissance"],
-	"storm-speeder-hammerstrike": ["damaged-4", "deadly-demise-d3", "deep-strike", "hammerstrike"],
-	"storm-speeder-hailstrike": ["damaged-4", "deadly-demise-d3", "deep-strike", "hailstrike"],
-	"storm-speeder-thunderstrike": ["damaged-4", "deadly-demise-d3", "deep-strike", "thunderstrike", "shattered-defences"],
-	# Their current effects live on the imported transport_profile and are resolved by TransportRules.
-	"land-raider": ["transport-deadly-demise"],
-	"land-raider-crusader": ["transport-deadly-demise"],
-	"land-raider-redeemer": ["transport-deadly-demise"],
-	"land-raider-excelsior": ["combat-doctrines", "damaged-5", "deadly-demise-d6", "rites-of-battle"],
-	"drop-pod": ["deep-strike", "transport-deadly-demise"],
-	"impulsor": ["transport-deadly-demise"],
-	"rhino-primaris": ["combat-doctrines", "transport-deadly-demise", "rhino-primaris-self-repair", "rhino-primaris-orbital-comms-array"],
-	"repulsor": ["transport-deadly-demise"],
-	"repulsor-executioner": ["transport-deadly-demise", "executioner"],
-	"scout-squad": ["scouts-6", "infiltrators", "flexible-asset"],
-	"rhino": ["veiling-smoke", "transport-deadly-demise"],
-	"incursor-squad": ["scouts-6", "divinator-class-auspexes", "haywire-mine"],
-	"reiver-squad": ["scouts-6", "deep-strike", "terror-troops", "fearsome-assault", "grapnel-launchers", "grav-chutes"],
-	"firestrike-servo-turrets": ["sentinel-protocols", "sentinel-overwatch-extra-use"],
-	"tarantula-air-defence-battery": ["combat-doctrines", "deadly-demise-1", "sentry-programming"],
-	"tarantula-sentry-battery": ["combat-doctrines", "sentinel-protocols"],
-	"rapier-carrier": ["combat-doctrines", "powerful-volley"],
-	"centurion-devastator-squad": ["combat-doctrines", "decimator-protocols"],
-	"centurion-assault-squad": ["combat-doctrines", "annihilator-protocols"],
-	"vindicator": ["combat-doctrines", "deadly-demise-d3", "damaged-4", "siege-shield"],
-	"predator-annihilator": ["combat-doctrines", "deadly-demise-d3", "damaged-4", "predator-annihilator"],
-	"predator-destructor": ["combat-doctrines", "deadly-demise-d3", "damaged-4", "predator-destructor"],
-	"whirlwind": ["combat-doctrines", "deadly-demise-d3", "damaged-4", "punishing-bombardment"],
-	"stormhawk-interceptor": ["combat-doctrines", "deadly-demise-d3", "interceptor"],
-	"stormtalon-gunship": ["combat-doctrines", "deadly-demise-d3", "strafing-run"],
-	"cerberus": ["combat-doctrines", "deadly-demise-d6", "atomantic-arc-reactor"],
-	"dreadnought": ["combat-doctrines", "deadly-demise-1", "wisdom-of-the-ancients"],
-	"venerable-dreadnought-legends": ["combat-doctrines", "deadly-demise-1", "wisdom-of-the-ancients"],
-	"typhon": ["combat-doctrines", "deadly-demise-d6", "damaged-6", "sunderer-of-fortresses"],
-	"falchion": ["combat-doctrines", "deadly-demise-d6-plus-two", "damaged-8", "titan-killer"],
-	"ballistus-dreadnought": ["ballistus-strike", "damaged-4", "deadly-demise-d3"],
-	"redemptor-dreadnought": ["damaged-4", "deadly-demise-d3", "duty-eternal"],
-	"brutalis-dreadnought": ["damaged-4", "deadly-demise-d3", "brutalis-charge"],
-	"death-company-dreadnought": ["damaged-4", "deadly-demise-d3", "combat-doctrines", "feel-no-pain-6", "black-rage", "driven-by-fury"],
-	"death-company-marines": ["combat-doctrines", "feel-no-pain-6", "black-rage", "an-honourable-death-in-combat"],
-	"death-company-marines-with-jump-packs": ["deep-strike", "combat-doctrines", "feel-no-pain-6", "black-rage", "savage-fury"],
-	"talonstrike-kill-team": ["deep-strike", "combat-doctrines", "talonstrike-doctrines"],
-	"fortis-kill-team": ["combat-doctrines", "fortis-doctrines"],
-	"spectrus-kill-team": ["infiltrators", "scouts-6", "combat-doctrines", "spectrus-doctrines", "helix-gauntlet"],
-	"indomitor-kill-team": ["combat-doctrines", "indomitor-doctrines"],
-	"decimus-kill-team": ["combat-doctrines", "death-to-the-alien", "storm-shield"],
-	"deathwatch-veterans": ["death-to-the-alien", "storm-shield"],
-	"deathwatch-terminator-squad": ["deep-strike", "combat-doctrines", "deathwatch-terminatus-assault", "teleport-homer", "storm-shield"],
-	"corvus-blackstar": ["damaged-5", "transport-deadly-demise", "combat-doctrines", "blackstar-cluster-launcher", "stealth"],
-	"blood-claws": ["combat-doctrines", "berserk-charge"],
-	"grey-hunters": ["combat-doctrines", "old-greymanes", "cunning-hunters"],
-	"fenrisian-wolves": ["combat-doctrines", "predatory-instinct", "hunting-hounds"],
-	"wolf-guard-terminators": ["deep-strike", "combat-doctrines", "rugged-resilience", "storm-shield"],
-	"thunderwolf-cavalry": ["combat-doctrines", "thunderous-charge", "storm-shield"],
-	"wulfen": ["combat-doctrines", "savage-frenzy", "death-totem", "curse-of-the-wulfen", "bestial-forms"],
-	"wulfen-with-storm-shields": ["combat-doctrines", "death-totem", "curse-of-the-wulfen", "bestial-forms", "hammer-blow"],
-	"wolf-scouts": ["scouts-8", "infiltrators", "combat-doctrines", "deadly-stalkers", "hunting-hounds", "haywire-mine"],
-	"wolf-guard-headtakers": ["combat-doctrines", "headhunter-quarry", "let-loose-the-wolves", "hunting-hounds", "storm-shield"],
-	"arjac-rockfist": ["leader", "deep-strike", "combat-doctrines", "champion-of-the-kingsguard", "anvil-of-endurance"],
-	"logan-grimnar": ["leader", "deep-strike", "combat-doctrines", "high-king-of-fenris", "guile-of-the-wolf"],
-	"ragnar-blackmane": ["leader", "combat-doctrines", "transhuman-strategist", "battle-lust", "war-howl"],
-	"ulrik-the-slayer": ["leader", "combat-doctrines", "transhuman-strategist", "slayer-s-oath", "oathbound"],
-	"iron-priest": ["leader", "combat-doctrines", "transhuman-strategist", "gift-of-the-iron-wolf", "iron-priest-lone-operative", "judgement-of-the-omnissiah"],
-	"wolf-guard-battle-leader": ["leader", "combat-doctrines", "transhuman-strategist", "tempered-ferocity", "heroic-last-stand"],
-	"wolf-priest": ["leader", "combat-doctrines", "transhuman-strategist", "healing-balms", "litany-of-hate"],
-	"bjorn-the-fell-handed": ["deadly-demise-1", "feel-no-pain-5", "combat-doctrines", "legendary-tenacity", "ancient-tactician"],
-	"murderfang": ["deadly-demise-1", "feel-no-pain-6", "combat-doctrines", "curse-of-the-wulfen", "murder-maker", "bestial-fury", "force-of-untamed-destruction"],
-	"venerable-dreadnought": ["deadly-demise-1", "combat-doctrines", "fervour-of-the-ancients"],
-	"wulfen-dreadnought": ["deadly-demise-1", "feel-no-pain-6", "curse-of-the-wulfen", "combat-doctrines", "violent-fury", "bestial-rage", "blizzard-shield", "bestial-forms"],
-	"njal-stormcaller": ["leader", "combat-doctrines", "wind-walker", "high-rune-priest", "murderous-hurricane", "storm-caller", "tempests-wrath"],
-	"watch-master": ["leader", "combat-doctrines", "transhuman-strategist", "strategic-knowledge", "watch-master", "purgatus-quarry"],
-	"watch-captain-artemis": ["leader", "combat-doctrines", "transhuman-strategist", "feel-no-pain-6", "tactical-instinct", "unstoppable-champion"],
-	"death-company-captain": ["leader", "combat-doctrines", "feel-no-pain-6", "death-visions-of-sanguinius", "black-rage", "forlorn-hero"],
-	"death-company-captain-with-jump-pack": ["leader", "deep-strike", "combat-doctrines", "feel-no-pain-6", "black-rage", "death-visions-of-sanguinius", "lost-to-fury"],
-	"sanguinary-guard": ["deep-strike", "combat-doctrines", "heirs-of-azkaellon", "angelic-visage"],
-	"commander-dante": ["deep-strike", "leader", "combat-doctrines", "transhuman-strategist", "death-mask-of-sanguinius", "warden-of-the-imperium-nihilus"],
-	"the-sanguinor": ["deep-strike", "fights-first", "lone-operative", "combat-doctrines", "aura-of-fervour", "miraculous-saviour"],
-	"mephiston": ["feel-no-pain-5", "fights-first", "lone-operative", "combat-doctrines", "transhuman-strategist", "chief-librarian", "quickening", "transfixing-gaze"],
-	"astorath": ["leader", "deep-strike", "combat-doctrines", "redeemer-of-the-lost", "mass-of-doom"],
-	"lemartes": ["leader", "deep-strike", "feel-no-pain-6", "combat-doctrines", "fury-unbound", "guardian-of-the-lost"],
-	"invictor-tactical-warsuit": ["damaged-4", "deadly-demise-d3", "scouts-8", "forward-assault-warsuit"],
-	"desolation-squad": ["targeter-optics"],
-	"infiltrator-squad": ["infiltrators", "omni-scramblers", "helix-gauntlet"],
-	"lieutenant-in-phobos-armour": ["support", "combat-doctrines", "infiltrators", "deep-strike", "tactical-precision", "demi-company-commander"],
-	"lieutenant-with-combi-weapon": ["feel-no-pain-5", "infiltrators", "lone-operative", "stealth", "combat-doctrines", "priority-target-identified", "evade-and-survive"],
-	"techmarine": ["leader", "techmarine-lone-operative", "blessings-of-the-omnissiah"],
-	"captain-in-gravis-armour": ["leader", "strategic-acumen", "transhuman-strategist", "refuse-to-yield"],
-	"tor-garadon": ["leader", "combat-doctrines", "transhuman-strategist", "siege-captain", "signum-array"],
-	"darnath-lysander": ["deep-strike", "leader", "combat-doctrines", "transhuman-strategist", "rampart", "icon-of-obstinacy"],
-	"suboden-khan": ["leader", "combat-doctrines", "transhuman-strategist", "spear-of-chogoris", "skilled-riders"],
-	"iron-father-feirros": ["feel-no-pain-5", "leader", "combat-doctrines", "transhuman-strategist", "master-of-the-forge", "rites-of-tempering", "iron-father"],
-	"caanok-var": ["feel-no-pain-5", "deep-strike", "leader", "combat-doctrines", "transhuman-strategist", "cold-and-calculating", "cerebrex-logic-engine"],
-	"chief-librarian-tigurius": ["leader", "combat-doctrines", "transhuman-strategist", "librarius", "hood-of-hellfire", "prescience", "telepathic-assault"],
-	"cato-sicarius": ["leader", "combat-doctrines", "transhuman-strategist", "captain-of-the-honour-guard", "knight-champion-of-macragge", "honour-or-death"],
-	"victrix-honour-guard": ["combat-doctrines", "glory-of-ultramar", "honour-guard-of-macragge", "banner-of-macragge"],
-	"kayvaan-shrike": ["deep-strike", "lone-operative", "leader", "combat-doctrines", "transhuman-strategist", "stealth", "trifold-path-of-shadow", "echo-of-the-ravenspire"],
-	"ancient-in-terminator-armour": ["support", "deep-strike", "combat-doctrines", "raise-the-banner", "never-shall-the-standard-fall"],
-	"captain-in-terminator-armour": ["leader", "deep-strike", "combat-doctrines", "strategic-acumen", "unstoppable-valour", "transhuman-strategist"],
-	"chaplain-in-terminator-armour": ["leader", "deep-strike", "combat-doctrines", "litany-of-hate", "zealous-fortitude", "relic-shield"],
-	"librarian-in-terminator-armour": ["leader", "deep-strike", "combat-doctrines", "librarius", "psychic-hood", "might-of-heroes", "thunderous-force"],
-	"librarian": ["leader", "combat-doctrines", "librarius", "psychic-hood", "veil-of-time", "force-dome"],
-	"aethon-shaan": ["deep-strike", "lone-operative", "stealth", "combat-doctrines", "transhuman-strategist", "master-of-shadows", "blackwing-mantle"],
-	"librarian-in-phobos-armour": ["leader", "deep-strike", "scouts-6", "infiltrators", "stealth", "combat-doctrines", "librarius", "psychic-hood", "shrouding", "soul-sight"],
-	"captain-in-phobos-armour": ["leader", "deep-strike", "scouts-6", "infiltrators", "stealth", "strategic-acumen", "transhuman-strategist", "tactical-fluidity"],
-	"apothecary": ["support", "narthecium"],
-	"sanguinary-priest": ["support", "narthecium", "blood-chalice"],
-	"ancient": ["support", "raise-the-banner", "honour-of-the-company"],
-	"bladeguard-ancient": ["support", "raise-the-banner", "deeds-of-legend"],
-	"bladeguard-veteran-squad": ["bladeguard"],
-	"judiciar": ["support", "fights-first", "tempormortis"],
-	"chaplain": ["leader", "litany-of-hate", "spiritual-leader"],
-	"chaplain-on-bike": ["leader", "litany-of-hate", "catechism-of-fire"],
-	"captain-on-bike": ["leader", "combat-doctrines", "strategic-acumen", "transhuman-strategist", "into-the-fray"],
-	"adrax-agatone": ["leader", "combat-doctrines", "lord-of-the-pyroclasts", "unto-the-anvil", "transhuman-strategist"],
-	"kaius-konorius": ["support", "combat-doctrines", "veteran-bodyguard", "calgars-champion"],
-	"chaplain-with-jump-pack": ["leader", "deep-strike", "litany-of-hate", "exhortation-of-rage"],
-	"sternguard-veteran-squad": ["veteran-marksmen"],
-	"eliminator-squad": ["chameleoline-cloaks", "stealth", "infiltrators", "special-issue-optics-and-ammunition"],
-	"eradicator-squad-with-melta-rifles": ["total-obliteration"],
-	"eradicator-squad-with-heavy-bolters": ["overlapping-destruction"],
-	"apothecary-biologis": ["support", "vivispectral-analysis-targeting"],
-	"aggressor-squad": ["close-quarters-firestorm"],
-	"infernus-squad": ["driven-from-cover"],
-	"hellblaster-squad": ["rites-of-thermal-appeasement"],
-	"intercessor-squad": ["bolter-discipline", "tactical-mainstay"],
-	"assault-intercessor-squad": ["targeted-intercession"],
-	"assault-intercessors-with-jump-packs": ["deep-strike", "hammer-of-wrath"],
-	"inceptor-squad": ["deep-strike", "meteoric-descent", "parabolic-jetleap"],
-	"captain-with-jump-pack": ["leader", "deep-strike", "combat-doctrines", "strategic-acumen", "angel-s-wrath", "transhuman-strategist", "relic-shield"],
-	"vanguard-veteran-squad-with-jump-packs": ["deep-strike", "vanguard-assault", "combat-shield"],
-	"vanguard-veteran-squad": ["scouts-6", "combat-doctrines", "vanguard-assault-lethal-hits", "storm-shield"],
-	"heavy-intercessor-squad": ["unyielding-in-the-face-of-the-foe"],
-	"terminator-squad": ["deep-strike", "teleport-homer", "fury-of-the-first"],
-	"terminator-assault-squad": ["deep-strike", "teleport-homer", "terminatus-assault", "storm-shield"],
-	"captain": ["leader", "combat-doctrines", "strategic-acumen", "finest-hour", "transhuman-strategist", "relic-shield"],
-	"blood-angels-captain": ["leader", "combat-doctrines", "strategic-acumen", "finest-hour", "transhuman-strategist"],
-	"baal-predator": ["damaged-4", "deadly-demise-d3", "combat-doctrines", "overcharged-engines"],
-	"lieutenant": ["support", "combat-doctrines", "tactical-precision", "demi-company-commander", "storm-shield"],
-	"vulkan-hestan": ["feel-no-pain-6", "leader", "combat-doctrines", "transhuman-strategist", "seeker-of-the-unfound", "forgefather"],
-	"roboute-guilliman": ["codex-adept", "primarch-of-the-xiii", "author-of-the-codex", "feel-no-pain-5-guilliman", "leader-of-the-astartes", "supreme-commander", "transhuman-strategist"],
-	"lion-eljonson": ["deep-strike", "fights-first", "combat-doctrines", "transhuman-strategist", "dark-angels-bodyguard", "emperors-shield", "primarch-of-the-first-legion", "the-watchers", "master-strategist", "mist-wreathed-shadow-realms", "martial-exemplar", "no-hiding-from-the-watchers", "supreme-commander"],
-	"emperor-s-champion": ["leader", "lone-operative", "combat-doctrines", "armour-of-faith", "chosen-of-the-emperor", "sigismunds-heir"],
-	"high-marshal-helbrecht": ["leader", "combat-doctrines", "transhuman-strategist", "high-marshal", "crusade-of-wrath"],
-	"chaplain-grimaldus": ["leader", "feel-no-pain-5", "combat-doctrines", "temple-relics", "faithful-cenobytes", "litanies-of-the-devout"],
-	"castellan": ["support", "combat-doctrines", "vehement-aggression"],
-	"marshal": ["leader", "combat-doctrines", "transhuman-strategist", "inspirational-exemplar", "pious-fervour"],
-	"black-templars-gladiator-lancer": ["damaged-4", "deadly-demise-d3", "aquilon-optics"],
-	"black-templars-gladiator-reaper": ["damaged-4", "deadly-demise-d3", "reaping-tally"],
-	"black-templars-gladiator-valiant": ["damaged-4", "deadly-demise-d3", "priority-target-acquisition"],
-	"black-templars-impulsor": ["transport-deadly-demise"],
-	"black-templars-repulsor": ["transport-deadly-demise", "combat-embarkation"],
-	"black-templars-repulsor-executioner": ["transport-deadly-demise", "executioner"],
-	"marneus-calgar": ["deep-strike", "leader", "combat-doctrines", "transhuman-strategist", "codex-adept", "master-tactician", "thunderhawk-insertion"],
-	"kor-sarro-khan": ["leader", "combat-doctrines", "transhuman-strategist", "trophy-taker", "for-the-khan"],
-	"captain-titus": ["feel-no-pain-5", "leader", "combat-doctrines", "transhuman-strategist", "press-the-attack", "righteous-fury", "honour-of-ultramar"],
-	"annihilation-barge": ["deadly-demise-1", "reanimation-protocols", "malevolent-arcing"],
-	"ctan-shard-of-the-deceiver": ["deep-strike", "deadly-demise-d6", "feel-no-pain-5", "stealth", "necrodermis", "enslaved-star-god", "grand-illusion"],
-	"ctan-shard-of-the-nightbringer": ["deep-strike", "deadly-demise-d6", "feel-no-pain-5", "necrodermis", "enslaved-star-god", "drain-life"],
-	"ctan-shard-of-the-void-dragon": ["deep-strike", "deadly-demise-d6", "feel-no-pain-5", "necrodermis", "enslaved-star-god", "matter-absorption"],
-	"canoptek-spyders": ["deadly-demise-1", "fabricator-claw-array", "gloom-prism", "canoptek-swarm"],
-	"canoptek-tomb-crawlers": ["weapon-sentinels", "canoptek-retinue"],
-	"doom-scythe": ["deadly-demise-d3", "damaged-4", "atavistic-instigation"],
-	"convergence-of-dominion": ["reanimation-protocols", "reanimation-nodes", "ancient-cover", "convergence-fortification", "convergence-deployment"],
-	"night-scythe": ["deep-strike", "deadly-demise-d3", "reanimation-protocols", "damaged-4", "hover", "invasion-beams", "quantum-invader"],
-	"obelisk": ["deep-strike", "deadly-demise-d6", "reanimation-protocols", "gravitic-pulse", "damaged-8"],
-	"tesseract-vault": ["reanimation-protocols", "deadly-demise-d6-plus-three", "powers-of-the-ctan", "damaged-8-vault"],
-	"the-silent-king": ["reanimation-protocols", "deadly-demise-d6-plus-three-szarekh", "triarch-abilities", "the-silent-king-aura", "supreme-commander", "triarchal-menhirs", "damaged-6-silent-king", "phaeron-of-the-stars", "phaeron-of-the-blades", "relentless-march"],
-	"transcendent-ctan": ["reanimation-protocols", "deep-strike", "deadly-demise-d6", "feel-no-pain-5", "necrodermis", "enslaved-star-god", "ctan-shard", "transdimensional-displacement"],
-	"cryptothralls": ["reanimation-protocols", "bound-creation", "systematic-vigour", "cryptek-retinue"],
-	"canoptek-macrocytes": ["scouts-8", "harassment-swarm", "accelerator-mandible", "nanoscarab-projector"],
-	"tomb-blades": ["reanimation-protocols", "scouts-9", "evasion-engrams", "stealth"],
-	"necron-warriors": ["their-number-is-legion"],
-	"immortals": ["implacable-eradication"],
-	"catacomb-command-barge": ["deadly-demise-1", "reanimation-protocols", "resurrection-orb", "carrier-wave", "advanced-quantum-shielding"],
-	"canoptek-wraiths": ["reanimation-protocols", "wraith-form"],
-	"triarch-stalker": ["deadly-demise-d3", "scouts-8", "reanimation-protocols", "targeting-relay"],
-	"hexmark-destroyer": ["deep-strike", "lone-operative", "inescapable-death", "multi-threat-eliminator"],
-	"ophydian-destroyers": ["deep-strike", "reanimation-protocols", "plasmacyte", "tunnelling-horrors"],
-	"skorpekh-destroyers": ["reanimation-protocols", "plasmacyte", "whirling-onslaught"],
-	"lokhust-destroyers": ["reanimation-protocols", "hard-wired-for-destruction"],
-	"lokhust-heavy-destroyers": ["reanimation-protocols", "optimised-for-slaughter"],
-	"ghost-ark": ["deadly-demise-d3", "reanimation-protocols", "repair-barge"],
-	"canoptek-doomstalker": ["deadly-demise-d3", "damaged-4", "sentinel-construct"],
-	"canoptek-reanimator": ["feel-no-pain-4", "nanoscarab-reanimation-beam"],
-	"canoptek-scarab-swarms": ["self-destruction", "chittering-swarm"],
-	"doomsday-ark": ["deadly-demise-d3", "damaged-5", "overwhelming-obliteration"],
-	"monolith": ["deep-strike", "deadly-demise-d6", "reanimation-protocols", "eternity-gate", "damaged-7"],
-	"overlord": ["leader", "my-will-be-done", "implacable-resilience", "resurrection-orb"],
-	"overlord-with-translocation-shroud": ["leader", "reanimation-protocols", "my-will-be-done", "resurrection-orb", "translocation-shroud"],
-	"lychguard": ["reanimation-protocols", "dispersion-shield", "guardian-protocols"],
-	"orikan-the-diviner": ["support", "reanimation-protocols", "master-chronomancer", "the-stars-are-right"],
-	"trazyn-the-infinite": ["leader", "reanimation-protocols", "ancient-collector", "surrogate-hosts"],
-	"deathmarks": ["deep-strike", "hyperspace-hunters"],
-	"flayed-ones": ["infiltrators", "stealth", "flesh-hunger"],
-	"triarch-praetorians": ["deep-strike", "reanimation-protocols", "relentless-combatants"],
-	"imotekh-the-stormlord": ["leader", "reanimation-protocols", "grand-strategist", "lord-of-the-storm"],
-	"illuminor-szeras": ["feel-no-pain-4", "reanimation-protocols", "illuminor", "mechanical-augmentation", "atomic-energy-manipulator"],
-	"skorpekh-lord": ["leader", "reanimation-protocols", "united-in-destruction", "crimson-harvest"],
-	"lokhust-lord": ["leader", "reanimation-protocols", "nanoscarab-amulet", "resurrection-orb", "destroyer-cult", "driven-by-hatred"],
-	"plasmancer": ["support", "reanimation-protocols", "harbinger-of-destruction", "living-lightning"],
-	"technomancer": ["support", "reanimation-protocols", "rites-of-reanimation", "technomancer"],
-	"psychomancer": ["support", "reanimation-protocols", "nightmare-shroud", "harbinger-of-despair"],
-	"chronomancer": ["support", "reanimation-protocols", "stealth", "timesplinter-mantle", "chronometron"],
-	"geomancer": ["support", "reanimation-protocols", "tectonic-reverberations", "obelisk-node-control", "vanguard-protocols", "scouts-8"],
-	"nekrosor-ammentar": ["deep-strike", "fights-first", "reanimation-protocols", "protective-disciples", "infectious-murder-madness", "prophet-of-destruction", "nullstone-field-generator"],
-	"royal-warden": ["leader", "adaptive-strategy", "engrammatic-logic"]}
+## RULES lives in data/edition_11/unit_ability_rules.json (M1-C).
+## Re-export with tools/export_reference_data.gd after editing the catalog, then run
+## tests/test_reference_data_schema.py.
+const CATALOG_ID := "unit-ability-catalog-11e"
+const RULES_PATH := "res://data/edition_11/unit_ability_rules.json"
+static var RULES: Dictionary = _load_rules()
+
+
+static func _load_rules() -> Dictionary:
+	var file := FileAccess.open(RULES_PATH, FileAccess.READ)
+	if file == null:
+		return {}
+	var document: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	if not document is Dictionary:
+		return {}
+	if str(document.get("reference_id", "")) != CATALOG_ID:
+		return {}
+	var table: Variant = document.get("rules", {})
+	if not table is Dictionary:
+		return {}
+	return ReferenceData.normalize(table)
 
 static func identity(unit: Dictionary) -> String:
 	return str(unit.get("definition_id", "")).get_slice(":", 3)
@@ -271,6 +56,9 @@ static func sources(state: Dictionary, squad: int, name: String) -> Array[int]:
 			if name == "leader": continue
 			if name == "support": result.append(model); continue
 		if name == "deep-strike" and int(state.get("unit_abilities", {}).get("thunderhawk_targets", {}).get(state.squads[squad].owner, -1)) == squad:
+			result.append(model)
+			continue
+		if name == "deep-strike" and _unit_has_votann_teleport_crest(state, squad):
 			result.append(model)
 			continue
 		if name == "deep-strike" and unit_identity == "reiver-squad" and not state.squads[squad].get("reiver_grav_chutes", false): continue
@@ -321,6 +109,12 @@ static func sources(state: Dictionary, squad: int, name: String) -> Array[int]:
 			if not has_macrocytes: continue
 		if name in RULES.get(identity(state.units[model]), []): result.append(model)
 	return result
+
+static func _unit_has_votann_teleport_crest(state: Dictionary, squad: int) -> bool:
+	for model: int in Geometry.alive(state, squad):
+		if str(state.units[model].get("votann_crest", "")) == "teleport-crest":
+			return true
+	return false
 
 static func has(state: Dictionary, squad: int, name: String) -> bool:
 	return not sources(state, squad, name).is_empty()

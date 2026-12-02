@@ -11,6 +11,10 @@ const NecronConvergence = preload("res://scripts/edition_11/necron_convergence_o
 const NecronCryptothralls = preload("res://scripts/edition_11/necron_cryptothralls.gd")
 const NekrosorAmmentar = preload("res://scripts/edition_11/nekrosor_ammentar.gd")
 const UnitAbilities = preload("res://scripts/edition_11/unit_abilities.gd")
+const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
+const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
+const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd")
+const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
 const GRANTS := {
 	"chaplain-grimaldus": [{"target": 5, "against": "any"}],
 	"death-company-dreadnought": [{"target": 6, "against": "any"}],
@@ -90,10 +94,24 @@ static func rules(state: Dictionary, model: int) -> Variant:
  if AbilityCatalog.enabled(state) and model in AbilityCatalog.sources(state, int(state.units[model].get("squad", -1)), "feel-no-pain-4"):
   var fnp4 := {"target": 4, "against": "any"}
   if fnp4 not in result: result.append(fnp4)
+ if AbilityCatalog.enabled(state) and model in AbilityCatalog.sources(state, int(state.units[model].get("squad", -1)), "feel-no-pain-5"):
+  var fnp5 := {"target": 5, "against": "any"}
+  if fnp5 not in result: result.append(fnp5)
+ if AbilityCatalog.enabled(state) and model in AbilityCatalog.sources(state, int(state.units[model].get("squad", -1)), "feel-no-pain-6"):
+  var fnp6 := {"target": 6, "against": "any"}
+  if fnp6 not in result: result.append(fnp6)
  if UnitAbilities.enabled(state) and UnitAbilities.leading(state, int(state.units[model].get("squad", -1)), "rites-of-reanimation"):
   var rites_fnp := {"target": 5, "against": "any"}
   if rites_fnp not in result: result.append(rites_fnp)
  for rule: Dictionary in NekrosorAmmentar.feel_no_pain_grants(state, squad):
+  if rule not in result: result.append(rule)
+ for rule: Dictionary in VotannRules.fortify_feel_no_pain(state, int(state.units[model].get("squad", -1))):
+  if rule not in result: result.append(rule)
+ for rule: Dictionary in GenestealerCultsRules.feels_no_pain_for_unit(state, state.units[model]):
+  if rule not in result: result.append(rule)
+ for rule: Dictionary in GreyKnightsRules.feels_no_pain_for_unit(state, state.units[model]):
+  if rule not in result: result.append(rule)
+ for rule: Dictionary in AdeptusCustodesRules.feels_no_pain_for_unit(state, state.units[model]):
   if rule not in result: result.append(rule)
  for rule: Dictionary in NecronCryptothralls.bound_creation_grants(state, model):
   if rule not in result: result.append(rule.duplicate())

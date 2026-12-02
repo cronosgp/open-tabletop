@@ -21,7 +21,7 @@ Each local `Datasheets_options.csv` row says: “For every 3 models in this unit
 | `Datasheets_models_cost.csv` | `2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e` |
 | `Datasheets_wargear.csv` | `565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d` |
 
-The Black Knights row is sourced from the local export and cross-checked against the existing [Black Knights sheet audit](../marine-ravenwing-black-knights.md). The Command Squad identity, fixed roles, weapons and prices match the existing [Command Squad sheet audit](../marine-ravenwing-command-squad.md). No online lookup was needed for this implementation.
+The Black Knights row is sourced from the local export and cross-checked against the existing [Black Knights sheet audit](../data/audits/space-marines/marine-ravenwing-black-knights.md). The Command Squad identity, fixed roles, weapons and prices match the existing [Command Squad sheet audit](../data/audits/space-marines/marine-ravenwing-command-squad.md). No online lookup was needed for this implementation.
 
 ## Saved behavior
 

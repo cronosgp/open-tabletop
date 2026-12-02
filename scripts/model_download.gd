@@ -55,12 +55,24 @@ static func recover_interrupted_sessions() -> int:
 		if match == null: continue
 		var owner_pid := int(match.get_string(1))
 		var token := match.get_string(2)
-		if owner_pid <= 0 or OS.is_process_running(owner_pid): continue
+		if owner_pid <= 0 or _owner_process_running(owner_pid): continue
 		var manifest_path := recovery_directory.path_join(candidate)
 		if _recover_manifest_file(manifest_path, owner_pid, token):
 			DirAccess.remove_absolute(manifest_path)
 			recovered += 1
 	return recovered
+
+
+## Portable owner-liveness probe. `OS.is_process_running` logs an engine error on Unix
+## for pids the engine did not spawn itself, and the recorded owner here belongs to a
+## previous run, so Linux uses /proc instead. Other platforms keep the engine probe.
+static func _owner_process_running(pid: int) -> bool:
+	if pid <= 0: return false
+	if OS.get_name() == "Linux":
+		return DirAccess.dir_exists_absolute("/proc/%d" % pid)
+	if OS.get_name() == "Windows":
+		return OS.is_process_running(pid)
+	return false
 
 static func _recover_manifest_file(manifest_path: String, owner_pid: int, token: String) -> bool:
 	var file := FileAccess.open(manifest_path, FileAccess.READ)

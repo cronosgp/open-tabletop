@@ -15,6 +15,17 @@ const SilentKing = preload("res://scripts/edition_11/silent_king.gd")
 const NecronVehicleLoadouts = preload("res://scripts/edition_11/necron_vehicle_loadouts.gd")
 const ChapterRules = preload("res://scripts/edition_11/chapter_rules.gd")
 const StormlanceEnhancements = preload("res://scripts/edition_11/stormlance_enhancements.gd")
+const WarHorde = preload("res://scripts/edition_11/war_horde.gd")
+const ChaosKnightsRules = preload("res://scripts/edition_11/chaos_knights_rules.gd")
+const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_rules.gd")
+const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
+const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
+const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_children_rules.gd")
+const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
+const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd")
+const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
+const ArmyLegality = preload("res://scripts/edition_11/army_legality.gd")
+const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
 const ID := "prepared-objective-training-v2"
 
 static func quick_match_options() -> Dictionary:
@@ -135,7 +146,7 @@ static func initial_state(options: Dictionary = {}, selections: Dictionary = {},
 		if options.get("official_mission", false) and selected_detachment not in ["gladius", "fist-of-the-god-emperor", "vow-sworn-crusaders"]: return {"error": "This Space Marine detachment is not reconciled for the selected CA mission."}
 	if options.get("combat_doctrines", false) and options.get("oath_of_moment", false): return {"error": "11e Combat Doctrines replaces the historical Oath of Moment profile; these options cannot be combined."}
 	for key: Variant in options:
-		if key in ["marine_detachment", "marine_detachments", "marine_chapters", "terrain_layout", "primary_mission", "primary_missions", "primary_overrides", "secondary_pair", "force_dispositions", "sealed_force_disposition_reveal", "training_scenario_id", "army_declarations"]: continue
+		if key in ["marine_detachment", "marine_detachments", "marine_chapters", "votann_detachment", "drukhari_detachment", "emperors_children_detachment", "genestealer_cults_detachment", "grey_knights_detachment", "adeptus_custodes_detachment", "terrain_layout", "primary_mission", "primary_missions", "primary_overrides", "secondary_pair", "force_dispositions", "sealed_force_disposition_reveal", "training_scenario_id", "army_declarations"]: continue
 		if key not in ["manual_allocation", "varied_equipment", "core_stratagems", "movement_rerolls", "attack_rerolls", "save_rerolls", "damage_rerolls", "hazard_rerolls", "count_rerolls", "objective_secured", "implacable_eradication", "escape_rerolls", "hail_of_bolts", "oath_of_moment", "reanimation_protocols", "combat_doctrines", "awakened_dynasty", "unit_abilities", "official_mission", "checked_rosters", "legacy_necron_reference"]: return {"error": "Unsupported match option: " + str(key)}
 		if not options[key] is bool: return {"error": "Match options must be boolean: " + str(key)}
 	if options.get("unit_abilities", false) and (options.get("hail_of_bolts", false) or options.get("objective_secured", false) or options.get("oath_of_moment", false)): return {"error": "Current datasheets cannot combine with historical Hail of Bolts, Objective Secured or Oath profiles."}
@@ -178,6 +189,12 @@ static func initial_state(options: Dictionary = {}, selections: Dictionary = {},
 			var prefer_current_reference: bool = not is_legacy_necron_roster
 			var report := Combat.RosterValidation.admit(selections[owner], detachment_id if is_marine_roster else "") if options.get("checked_rosters", false) else Training.admit(selections[owner], roster_context, prefer_current_reference)
 			if not report.error.is_empty(): return report
+			if bool(options.get("enforce_full_legality", false)) or str(options.get("legality_mode", "")) == "matched_play":
+				var r_faction := str(report.selection.get("faction", ""))
+				var legality_detachment := detachment_id if is_marine_roster else str(options.get(FactionRegistry.detachment_option_key(r_faction), FactionRegistry.default_detachment(r_faction)))
+				var legality := ArmyLegality.evaluate_selection(report, {"detachment_id": legality_detachment, "legality_mode": str(options.get("legality_mode", "matched_play"))})
+				if not bool(legality.get("valid", false)):
+					return {"error": str(legality.get("error", "Roster failed 11e army legality validation."))}
 			for resolved: Dictionary in report.definitions.values() if report.has("definitions") else []:
 				if resolved.get("requires_current_abilities", false) and not options.get("unit_abilities", false): return {"error": "This current datasheet requires unit abilities to be enabled."}
 			reports[owner] = report
@@ -185,6 +202,9 @@ static func initial_state(options: Dictionary = {}, selections: Dictionary = {},
 			for entry: Dictionary in report.selection.get("entries", []):
 				var enhancement_id := str(entry.get("enhancement_id", ""))
 				if enhancement_id != "":
+					var enhancement_owner := FactionRegistry.enhancement_owner(enhancement_id)
+					if not enhancement_owner.is_empty() and enhancement_owner != "Space Marines" and enhancement_owner == report.selection.faction:
+						continue
 					var enhancement: Dictionary = StormlanceEnhancements.RECORDS.get(enhancement_id, {})
 					var assigned_detachment := str(marine_detachments.get(owner, marine_detachments.get(str(owner), marine_detachment)))
 					if enhancement.is_empty() or str(enhancement.get("detachment", "")) != assigned_detachment:
@@ -334,6 +354,8 @@ static func initial_state(options: Dictionary = {}, selections: Dictionary = {},
 	if options.get("checked_rosters", false):
 		Combat.RosterValidation.enable(state, reports)
 		state.saved_army_setup.options.checked_rosters = true
+	if bool(options.get("enforce_full_legality", false)) or str(options.get("legality_mode", "")) == "matched_play":
+		state.enforce_full_legality = true
 	var manifest_options := {
 		"manual_allocation": manual, "varied_equipment": varied, "core_stratagems": core,
 		"movement_rerolls": movement_rerolls, "attack_rerolls": attack_rerolls,
@@ -346,6 +368,48 @@ static func initial_state(options: Dictionary = {}, selections: Dictionary = {},
 		if options.training_scenario_id != Training.Tactical.ID or not Training.Tactical.matches(state): return {"error": "The tactical scenario requires its versioned current Marine formations."}
 		state.saved_army_setup.options.training_scenario_id = Training.Tactical.ID
 	Combat.Doctrines.apply_detachment_roster_keywords(state)
+	var votann_detachments: Dictionary = {}
+	var requested_lov := str(options.get("votann_detachment", "needgaard-oathband"))
+	for owner in [1, 2]:
+		if VotannRules.is_votann_player(state, owner):
+			votann_detachments[owner] = requested_lov
+	if not votann_detachments.is_empty():
+		VotannRules.enable(state, votann_detachments)
+	var drukhari_detachments: Dictionary = {}
+	var requested_dru := str(options.get("drukhari_detachment", "skysplinter-assault"))
+	for owner in [1, 2]:
+		if DrukhariRules.is_drukhari_player(state, owner):
+			drukhari_detachments[owner] = requested_dru
+	if not drukhari_detachments.is_empty():
+		DrukhariRules.enable(state, drukhari_detachments)
+	var ec_detachments: Dictionary = {}
+	var requested_ec := str(options.get("emperors_children_detachment", "mercurial-host"))
+	for owner: int in [1, 2]:
+		if EmperorsChildrenRules.is_emperors_children_player(state, owner):
+			ec_detachments[owner] = requested_ec
+	if not ec_detachments.is_empty():
+		EmperorsChildrenRules.enable(state, ec_detachments)
+	var gsc_detachments: Dictionary = {}
+	var requested_gsc := str(options.get("genestealer_cults_detachment", "host-of-ascension"))
+	for owner: int in [1, 2]:
+		if GenestealerCultsRules.is_genestealer_cults_player(state, owner):
+			gsc_detachments[owner] = requested_gsc
+	if not gsc_detachments.is_empty():
+		GenestealerCultsRules.enable(state, gsc_detachments)
+	var gk_detachments: Dictionary = {}
+	var requested_gk := str(options.get("grey_knights_detachment", "brotherhood-strike"))
+	for owner: int in [1, 2]:
+		if GreyKnightsRules.is_grey_knights_player(state, owner):
+			gk_detachments[owner] = requested_gk
+	if not gk_detachments.is_empty():
+		GreyKnightsRules.enable(state, gk_detachments)
+	var ac_detachments: Dictionary = {}
+	var requested_ac := str(options.get("adeptus_custodes_detachment", "lions-of-the-emperor"))
+	for owner: int in [1, 2]:
+		if AdeptusCustodesRules.is_adeptus_custodes_player(state, owner):
+			ac_detachments[owner] = requested_ac
+	if not ac_detachments.is_empty():
+		AdeptusCustodesRules.enable(state, ac_detachments)
 	MatchManifest.seal(state, options, reports, manifest_options, ID)
 	Deployment.begin(state)
 	var saved_declaration_error := _apply_saved_warlords(state, options.get("army_declarations", {}))
@@ -429,16 +493,45 @@ static func from_setup(setup: Variant) -> Dictionary:
 	if not setup is Dictionary or setup.size() != 3 or setup.get("schema_version") != 1 or not setup.get("options") is Dictionary or not setup.get("armies") is Dictionary: return {"error": "Invalid public training setup."}
 	return initial_state(setup.options, setup.armies)
 
+static func _faction_for_definition(definition_id: String) -> String:
+	if definition_id.contains(":necrons:"): return "Necrons"
+	if definition_id.contains(":orks:"): return "Orks"
+	if definition_id.contains(":chaos-knights:"): return "Chaos Knights"
+	if definition_id.contains(":imperial-knights:"): return "Imperial Knights"
+	if definition_id.contains(":leagues-of-votann:"): return "Leagues of Votann"
+	if definition_id.contains(":drukhari:"): return "Drukhari"
+	if definition_id.contains(":emperors-children:"): return "Emperor's Children"
+	if definition_id.contains(":genestealer-cults:"): return "Genestealer Cults"
+	if definition_id.contains(":grey-knights:"): return "Grey Knights"
+	if definition_id.contains(":adeptus-custodes:"): return "Adeptus Custodes"
+	return "Space Marines"
+
+static func _saved_equipment_lock_key(faction: String) -> String:
+	match faction:
+		"Necrons": return "necron_saved_equipment_locked"
+		"Orks": return "ork_saved_equipment_locked"
+		"Chaos Knights": return "chaos_knights_saved_equipment_locked"
+		"Imperial Knights": return "imperial_knights_saved_equipment_locked"
+		"Leagues of Votann": return "votann_saved_equipment_locked"
+		"Drukhari": return "drukhari_saved_equipment_locked"
+		"Emperor's Children": return "emperors_children_saved_equipment_locked"
+		"Genestealer Cults": return "genestealer_cults_saved_equipment_locked"
+		"Grey Knights": return "grey_knights_saved_equipment_locked"
+		"Adeptus Custodes": return "adeptus_custodes_saved_equipment_locked"
+	return ""
+
 static func _current_reference_setup(selections: Dictionary, legacy_necron_reference: bool = false) -> bool:
 	if selections.size() != 2: return false
 	var has_necrons := false
 	for owner in [1, 2]:
 		var selection: Variant = selections.get(owner, selections.get(str(owner), {}))
-		if not selection is Dictionary or int(selection.get("schema_version", 0)) != 2: return false
-		var faction := str(selection.get("faction", ""))
+		if not selection is Dictionary: return false
+		var selection_dict: Dictionary = selection
+		if int(selection_dict.get("schema_version", 0)) != 2: return false
+		var faction: String = str(selection_dict.get("faction", ""))
 		if faction == "Necrons":
 			has_necrons = true
-		elif faction != "Space Marines":
+		elif not faction in ["Space Marines", "Orks", "Chaos Knights", "Imperial Knights", "Leagues of Votann", "Drukhari", "Emperor's Children", "Genestealer Cults", "Grey Knights", "Adeptus Custodes"]:
 			return false
 	if has_necrons and legacy_necron_reference: return false
 	return true
@@ -650,6 +743,8 @@ static func _materialize_mixed(state: Dictionary, original: Dictionary, report: 
 					unit.wolf_guard_headtaker_model = model
 					unit.wolf_guard_headtaker_role = str(headtaker_roles[model]) if model < headtaker_roles.size() else ""
 					unit.wolf_guard_headtaker_storm_shield = false
+				if entry.definition_id.contains(":leagues-of-votann:") or entry.definition_id.contains(":drukhari:") or entry.definition_id.contains(":emperors-children:"):
+					unit.saved_equipment_model_index = model
 				unit.keywords = resolved.unit.keywords.duplicate()
 				unit.movement = group.stats.movement_inches
 				unit.wounds = int(group.stats.wounds)
@@ -1266,13 +1361,64 @@ static func _current_loadouts(state: Dictionary, reports: Dictionary = {}) -> St
 			if not admitted.is_empty():
 				cache[owner_source_key] = admitted
 			else:
-				var faction := "Necrons" if str(unit.definition_id).contains(":necrons:") else "Space Marines"
+				var inferred_faction: String = _faction_for_definition(str(unit.get("definition_id", "")))
 				# The fixed scenario and legacy training rosters stay on their historical pack unless admission supplied a current profile.
-				cache[owner_source_key] = Training.Capabilities.resolve(faction, unit.definition_id, faction != "Necrons")
+				cache[owner_source_key] = Training.Capabilities.resolve(inferred_faction, unit.definition_id, inferred_faction == "Space Marines")
 			if not cache[owner_source_key].get("error", "").is_empty(): return cache[owner_source_key].error
 		var resolved: Dictionary = cache[owner_source_key]
 		if resolved.get("requires_current_abilities", false):
 			current_reference_digests[str(resolved.spec.faction)] = str(resolved.get("pack_hash", ""))
+		var definition_id: String = str(unit.get("definition_id", ""))
+		var unit_faction: String = _faction_for_definition(definition_id)
+		if unit_faction != "Space Marines" and unit_faction != "Necrons" and bool(resolved.get("uses_current_reference", false)):
+			var current_profile: Dictionary = Training.Capabilities.current_reference_profile(unit_faction, source)
+			if current_profile.is_empty():
+				return "Missing verified 11e local profile for %s (%s)." % [source, unit_faction]
+			var profile_ranged: Variant = current_profile.get("ranged", [])
+			unit.ranged_weapons = profile_ranged.duplicate(true) if profile_ranged is Array else []
+			var profile_melee: Variant = current_profile.get("melee", [])
+			unit.melee_weapons = profile_melee.duplicate(true) if profile_melee is Array else []
+			var profile_keywords: Variant = current_profile.get("keywords", [])
+			if profile_keywords is Array:
+				unit.keywords = profile_keywords.duplicate(true)
+			var profile_transport: Variant = current_profile.get("transport", {})
+			if profile_transport is Dictionary and not profile_transport.is_empty():
+				unit.transport_profile = profile_transport.duplicate(true)
+			var profile_core: Variant = current_profile.get("core_abilities", [])
+			if profile_core is Array:
+				unit.core_abilities = profile_core.duplicate(true)
+			var profile_fnp: Variant = current_profile.get("stats", {}).get("feel_no_pain", [])
+			if profile_fnp is Array and not profile_fnp.is_empty():
+				unit.feel_no_pain = profile_fnp.duplicate(true)
+			if unit_faction == "Leagues of Votann" and source in ["grimnyr", "brokhyr-iron-master"]:
+				var votann_loadouts: Array = current_profile.get("model_loadouts", [])
+				var votann_index := int(unit.get("saved_equipment_model_index", model % 100))
+				if votann_index >= 0 and votann_index < votann_loadouts.size():
+					var ml: Dictionary = votann_loadouts[votann_index]
+					var mstats: Dictionary = ml.stats
+					unit.votann_model_role = str(ml.get("role", ""))
+					unit.keywords = ml.keywords.duplicate()
+					unit.ranged_weapons = ml.ranged.duplicate(true)
+					unit.melee_weapons = ml.melee.duplicate(true)
+					unit.radius = float(ml.base_radius_inches)
+					unit.movement = int(mstats.movement_inches)
+					unit.max_wounds = int(mstats.wounds)
+					unit.wounds = mini(int(unit.wounds), int(mstats.wounds))
+					unit.leadership_target = int(mstats.leadership_target)
+					unit.objective_control = int(mstats.objective_control)
+					unit.defense = {"toughness": mstats.toughness, "save_target": mstats.save_target, "invulnerable_target": mstats.invulnerable_target}
+				continue
+			if (unit.has("saved_model_equipment") or unit_faction in ["Imperial Knights", "Leagues of Votann", "Drukhari", "Emperor's Children", "Genestealer Cults", "Grey Knights", "Adeptus Custodes"]) and SavedEquipment.supports(definition_id):
+				var saved_squad_id: int = int(unit.get("squad", -1))
+				var saved_squad_raw: Variant = state.squads.get(saved_squad_id, {})
+				var saved_model_count: int = int(saved_squad_raw.get("starting_strength", 0)) if saved_squad_raw is Dictionary else 0
+				var saved_model_index := int(unit.get("saved_equipment_model_index", model % 100 if unit_faction in ["Leagues of Votann", "Drukhari", "Emperor's Children", "Genestealer Cults", "Grey Knights", "Adeptus Custodes"] else (0 if unit_faction == "Imperial Knights" else -1)))
+				var equip_payload: Dictionary = unit.saved_model_equipment if unit.has("saved_model_equipment") else SavedEquipment.defaults_for_model(definition_id, saved_model_count, saved_model_index)
+				SavedEquipment.prepare(unit, definition_id, equip_payload, saved_model_count, saved_model_index)
+				var lock_key: String = _saved_equipment_lock_key(unit_faction)
+				if not lock_key.is_empty() and not bool(unit.get(lock_key, false)):
+					return "The saved %s weapon choice is missing from the matching local datasheet profile." % unit_faction
+			continue
 		if source == "canoptek-macrocytes":
 			unit.canoptek_macrocytes_loadout = str(unit.get("canoptek_macrocytes_loadout", CanoptekMacrocytes.GAUSS_SCALPEL))
 			var macrocyte_weapons := CanoptekMacrocytes.weapons(str(unit.canoptek_macrocytes_loadout))
@@ -1339,7 +1485,6 @@ static func _current_loadouts(state: Dictionary, reports: Dictionary = {}) -> St
 			elif source == "lokhust-lord" and not unit.has("lokhust_lord_wargear"):
 				unit.wargear = []
 				unit.lokhust_lord_wargear = "none"
-		var definition_id := str(unit.get("definition_id", ""))
 		if definition_id.begins_with("40kdc:11e:necrons:") and unit.has("saved_model_equipment") and SavedEquipment.supports(definition_id):
 			if not resolved.get("uses_current_reference", false) or str(resolved.get("pack_hash", "")) != CurrentNecronProfiles.digest():
 				return "Saved Necron model equipment requires the matching verified 11e local profile."

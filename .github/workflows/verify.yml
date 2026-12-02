@@ -12,7 +12,7 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -31,6 +31,21 @@ jobs:
         run: python tools/verify.py --profile demo --network --timeout 300
       - name: Verify current-catalog tactical training locally
         run: python tools/verify.py --profile focused --only test_tactical_training --only test_tactical_combat_flow --timeout 300
+      - name: Verify Tier-1 catalog and 11-faction smoke gate
+        run: >
+          python tools/verify.py --profile focused
+          --only test_implemented_catalog
+          --only test_necron_crypteks
+          --only test_orks_batch1
+          --only test_chaos_knights
+          --only test_imperial_knights
+          --only test_leagues_of_votann
+          --only test_drukhari
+          --only test_emperors_children
+          --only test_genestealer_cults
+          --only test_grey_knights
+          --only test_adeptus_custodes
+          --timeout 300
       - name: Export and start demo pack
         run: python tools/build_demo.py --timeout 300
       - name: Retain reports

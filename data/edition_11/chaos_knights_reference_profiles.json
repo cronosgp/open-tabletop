@@ -1,0 +1,2356 @@
+{
+	"reference_id": "chaos-knights-e11-fixed-reference-2026-10-31-v1",
+	"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+	"source_snapshot_id": "20261031T053336Z",
+	"profiles": {
+		"knight-despoiler": {
+			"name": "Knight Despoiler",
+			"source_book_id": "000000070",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000001658",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "5723b9486fb7252183d9eddce1f1a01c09acf98a6357d29fcb7ce418e491cef2",
+			"source_slice_catalog_sha256": "e61d4472d0b378f5621db43e747ae69207d638c9c052b0e61760af4cfbc877fb",
+			"source_file_sha256": {
+				"Factions.csv": "fd25f1a1f8a7a1e0e99c9214d9dd599eb7117166d84f40bc7089167410cbb5c2",
+				"Source.csv": "60d6aef9110bfbe2b94f0ae483fba4ff0dd21e7c26dbaebababa0c8ebc1f1099",
+				"Datasheets.csv": "4fc4d7a03919937bcb629e7631951c0082134d69ce00653a299507dd860bf9a8",
+				"Datasheets_abilities.csv": "e776930d98f3354f6f77e4ee98e0b99ef62b5436378493fb8b2eed0416a907e8",
+				"Datasheets_keywords.csv": "62b28f331c4d3438014f87bdc3bd0795256e4e9eb5032954bad5341610b4d868",
+				"Datasheets_models.csv": "edf92db8d5ce37241164d5b2f27fd870b9d363dd815249df0e42ef525ee8818f",
+				"Datasheets_options.csv": "b8813a0f81efaa1a9f7f643d979c0a9a77447bbd39f3f9a30f86d767e65a6675",
+				"Datasheets_wargear.csv": "918dc79ce6df3d2a99790ad7c2370f232ba2245cabf801c7efdaed1cffad96f7",
+				"Datasheets_unit_composition.csv": "15ef6a069fd710bbe79c843f00eba17f926911906c97d2fc63ed4893a776d305",
+				"Datasheets_models_cost.csv": "249f16f0e23916bc3a02ce1de0513a6e7595f0722230340e9994f7f1b883103e",
+				"Datasheets_stratagems.csv": "407e87488c09220d5c98e93f32d1db3e759087e060f9ceae449cb3a452eeb378",
+				"Datasheets_enhancements.csv": "450b6f528b7c2c4ae6eb8f97564c11986333228da8ba9dc25b7df6db3a3cb00b",
+				"Datasheets_detachment_abilities.csv": "6bbd3b7fb50dee8d88249c084f6f27a314c93cbf5a99daa7d4311f5807e3941f6c",
+				"Datasheets_leader.csv": "7a547c829682f010c1d3bdda8eed1789ac4d3079c62fd7ad9e6703235fe1b824"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/chaos-knights/Knight-Despoiler",
+			"points": 360,
+			"points_by_models": {
+				"@int:1": 360
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002a43",
+			"base_radius_inches": "@bin:03000100b2582c168bc50a40",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 11,
+				"save_target": 3,
+				"wounds": 26,
+				"leadership_target": 6,
+				"objective_control": 10,
+				"invulnerable_target": 5,
+				"damaged_w": 9,
+				"damaged_oc_penalty": 5
+			},
+			"keywords": [
+				"CHAOS KNIGHTS",
+				"CHAOS",
+				"WALKER",
+				"VEHICLE",
+				"KNIGHT DESPOILER",
+				"ABHORRENT",
+				"TOWERING",
+				"TITANIC",
+				"CHARACTER"
+			],
+			"ranged": [
+				{
+					"id": "daemonbreath-meltagun",
+					"profiles": {
+						"standard": {
+							"name": "Daemonbreath Meltagun",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 9,
+							"ap": -4,
+							"damage": "D6",
+							"keywords": {
+								"melta": 2
+							}
+						}
+					}
+				},
+				{
+					"id": "diabolus-heavy-stubber",
+					"profiles": {
+						"standard": {
+							"name": "Diabolus Heavy Stubber",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 3
+							}
+						}
+					}
+				},
+				{
+					"id": "daemonbreath-thermal-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Daemonbreath Thermal Cannon",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": "2D3",
+							"skill": 3,
+							"strength": 12,
+							"ap": -4,
+							"damage": "D6",
+							"keywords": {
+								"blast": 1,
+								"melta": 6
+							}
+						}
+					}
+				},
+				{
+					"id": "despoiler-gatling-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Despoiler Gatling Cannon",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 18,
+							"skill": 3,
+							"strength": 6,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "heavy-darkflamer",
+					"profiles": {
+						"standard": {
+							"name": "Heavy Darkflamer",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": "D6",
+							"skill": "-",
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"ignores-cover": true,
+								"torrent": true
+							}
+						}
+					}
+				},
+				{
+					"id": "despoiler-battle-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Despoiler Battle Cannon",
+							"range_inches": "@bin:0300000000009042",
+							"attacks": "D6+3",
+							"skill": 3,
+							"strength": 10,
+							"ap": -1,
+							"damage": 3,
+							"keywords": {
+								"blast": 1,
+								"rapid-fire": "D6+3"
+							}
+						}
+					}
+				},
+				{
+					"id": "havoc-missile-pod",
+					"profiles": {
+						"standard": {
+							"name": "Havoc Missile Pod",
+							"range_inches": "@bin:0300000000004042",
+							"attacks": "D6+1",
+							"skill": 3,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"blast": 1,
+								"indirect-fire": true
+							}
+						}
+					}
+				},
+				{
+					"id": "ruinspear-rocket-pod",
+					"profiles": {
+						"standard": {
+							"name": "Ruinspear Rocket Pod",
+							"range_inches": "@bin:0300000000004042",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 8,
+							"ap": -2,
+							"damage": "D6",
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "hellstorm-autocannons",
+					"profiles": {
+						"standard": {
+							"name": "Hellstorm Autocannons",
+							"range_inches": "@bin:0300000000004042",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 7,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"anti-fly": 2,
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "reaper-chainsword",
+					"profiles": {
+						"strike": {
+							"name": "Reaper Chainsword – strike",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 14,
+							"ap": -4,
+							"damage": 6,
+							"keywords": {}
+						},
+						"sweep": {
+							"name": "Reaper Chainsword – sweep",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 12,
+							"skill": 3,
+							"strength": 9,
+							"ap": -3,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "warpstrike-claw",
+					"profiles": {
+						"strike": {
+							"name": "Warpstrike Claw – strike",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 20,
+							"ap": -3,
+							"damage": 8,
+							"keywords": {}
+						},
+						"sweep": {
+							"name": "Warpstrike Claw – sweep",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 8,
+							"skill": 3,
+							"strength": 10,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "titanic-feet",
+					"profiles": {
+						"standard": {
+							"name": "Titanic Feet",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 4,
+							"strength": 8,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Harbingers of Dread",
+				"Super-heavy Walker",
+				"Dread Dominion (Aura)",
+				"Seething Hatred"
+			],
+			"supported_rule_ids": [
+				"harbingers-of-dread",
+				"super-heavy-walker"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Chaos Knights App v1.2",
+			"@sn:second_plus_points_by_models": {
+				"@int:1": 390
+			},
+			"@sn:base_size_source_note": "170 x 109mm (170 mm circular proxy)",
+			"@sn:wargear_costs": {
+				"despoiler-gatling-cannon": 25,
+				"despoiler-battle-cannon": 10
+			},
+			"@sn:source_option_descriptions": [
+				"This model's daemonbreath meltagun can be replaced with 1 diabolus heavy stubber.",
+				"This model's reaper chainsword can be replaced with: 1 daemonbreath thermal cannon, 1 despoiler gatling cannon and 1 heavy darkflamer, or 1 despoiler battle cannon and 1 diabolus heavy stubber.",
+				"This model's warpstrike claw can be replaced with: 1 daemonbreath thermal cannon, 1 despoiler gatling cannon and 1 heavy darkflamer, or 1 despoiler battle cannon and 1 diabolus heavy stubber.",
+				"This model can be equipped with: 1 havoc missile pod, 1 ruinspear rocket pod, or 1 hellstorm autocannons."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008512",
+					"name": "Harbingers of Dread",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008513",
+					"name": "Super-heavy Walker",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Dread Dominion (Aura)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Seething Hatred",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"knight-tyrant": {
+			"name": "Knight Tyrant",
+			"source_book_id": "000000070",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000001659",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "5723b9486fb7252183d9eddce1f1a01c09acf98a6357d29fcb7ce418e491cef2",
+			"source_slice_catalog_sha256": "e61d4472d0b378f5621db43e747ae69207d638c9c052b0e61760af4cfbc877fb",
+			"source_file_sha256": {
+				"Factions.csv": "fd25f1a1f8a7a1e0e99c9214d9dd599eb7117166d84f40bc7089167410cbb5c2",
+				"Source.csv": "60d6aef9110bfbe2b94f0ae483fba4ff0dd21e7c26dbaebababa0c8ebc1f1099",
+				"Datasheets.csv": "4fc4d7a03919937bcb629e7631951c0082134d69ce00653a299507dd860bf9a8",
+				"Datasheets_abilities.csv": "e776930d98f3354f6f77e4ee98e0b99ef62b5436378493fb8b2eed0416a907e8",
+				"Datasheets_keywords.csv": "62b28f331c4d3438014f87bdc3bd0795256e4e9eb5032954bad5341610b4d868",
+				"Datasheets_models.csv": "edf92db8d5ce37241164d5b2f27fd870b9d363dd815249df0e42ef525ee8818f",
+				"Datasheets_options.csv": "b8813a0f81efaa1a9f7f643d979c0a9a77447bbd39f3f9a30f86d767e65a6675",
+				"Datasheets_wargear.csv": "918dc79ce6df3d2a99790ad7c2370f232ba2245cabf801c7efdaed1cffad96f7",
+				"Datasheets_unit_composition.csv": "15ef6a069fd710bbe79c843f00eba17f926911906c97d2fc63ed4893a776d305",
+				"Datasheets_models_cost.csv": "249f16f0e23916bc3a02ce1de0513a6e7595f0722230340e9994f7f1b883103e",
+				"Datasheets_stratagems.csv": "407e87488c09220d5c98e93f32d1db3e759087e060f9ceae449cb3a452eeb378",
+				"Datasheets_enhancements.csv": "450b6f528b7c2c4ae6eb8f97564c11986333228da8ba9dc25b7df6db3a3cb00b",
+				"Datasheets_detachment_abilities.csv": "6bbd3b7fb50dee8d88249c084f6f27a314c93cbf5a99daa7d4311f5807e3941f6c",
+				"Datasheets_leader.csv": "7a547c829682f010c1d3bdda8eed1789ac4d3079c62fd7ad9e6703235fe1b824"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/chaos-knights/Knight-Tyrant",
+			"points": 390,
+			"points_by_models": {
+				"@int:1": 390
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002a43",
+			"base_radius_inches": "@bin:03000100b2582c168bc50a40",
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 12,
+				"save_target": 3,
+				"wounds": 28,
+				"leadership_target": 6,
+				"objective_control": 10,
+				"invulnerable_target": 5,
+				"damaged_w": 10,
+				"damaged_oc_penalty": 5
+			},
+			"keywords": [
+				"CHAOS KNIGHTS",
+				"TOWERING",
+				"CHARACTER",
+				"KNIGHT TYRANT",
+				"VEHICLE",
+				"WALKER",
+				"TITANIC",
+				"CHAOS"
+			],
+			"ranged": [
+				{
+					"id": "brimstone-volcano-lance",
+					"profiles": {
+						"standard": {
+							"name": "Brimstone Volcano Lance",
+							"range_inches": "@bin:0300000000007042",
+							"attacks": "D3",
+							"skill": 3,
+							"strength": 20,
+							"ap": -5,
+							"damage": "D6+8",
+							"keywords": {
+								"blast": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "ectoplasma-decimator",
+					"profiles": {
+						"standard": {
+							"name": "Ectoplasma Decimator – standard",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": "D6+3",
+							"skill": 3,
+							"strength": 8,
+							"ap": -3,
+							"damage": 2,
+							"keywords": {
+								"blast": 1
+							}
+						},
+						"supercharge": {
+							"name": "Ectoplasma Decimator – supercharge",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": "D6+3",
+							"skill": 3,
+							"strength": 9,
+							"ap": -4,
+							"damage": 3,
+							"keywords": {
+								"blast": 1,
+								"hazardous": true
+							}
+						}
+					}
+				},
+				{
+					"id": "darkflame-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Darkflame Cannon",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": "3D6",
+							"skill": "-",
+							"strength": 8,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"ignores-cover": true,
+								"torrent": true
+							}
+						}
+					}
+				},
+				{
+					"id": "warpshock-harpoon",
+					"profiles": {
+						"standard": {
+							"name": "Warpshock Harpoon",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": "D3",
+							"skill": 3,
+							"strength": 24,
+							"ap": -6,
+							"damage": 12,
+							"keywords": {
+								"blast": 1,
+								"devastating-wounds": true
+							}
+						}
+					}
+				},
+				{
+					"id": "gheiststrike-missile-launcher",
+					"profiles": {
+						"standard": {
+							"name": "Gheiststrike Missile Launcher",
+							"range_inches": "@bin:0300000000009042",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 12,
+							"ap": -6,
+							"damage": "D6+1",
+							"keywords": {
+								"anti-titanic": 4,
+								"devastating-wounds": true
+							}
+						}
+					}
+				},
+				{
+					"id": "twin-desecrator-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Twin Desecrator Cannon",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": "D6",
+							"skill": 3,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"blast": 1,
+								"twin-linked": true
+							}
+						}
+					}
+				},
+				{
+					"id": "twin-daemonbreath-meltagun",
+					"profiles": {
+						"standard": {
+							"name": "Twin Daemonbreath Meltagun",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 9,
+							"ap": -4,
+							"damage": "D6",
+							"keywords": {
+								"melta": 2,
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "titanic-feet",
+					"profiles": {
+						"standard": {
+							"name": "Titanic Feet",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 4,
+							"strength": 8,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Harbingers of Dread",
+				"Super-heavy Walker",
+				"Infernal Aegis (Aura)",
+				"Bastion of Corruption"
+			],
+			"supported_rule_ids": [
+				"harbingers-of-dread",
+				"super-heavy-walker"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Chaos Knights App v1.2",
+			"@sn:second_plus_points_by_models": {
+				"@int:1": 410
+			},
+			"@sn:base_size_source_note": "170 x 109mm (170 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"This model's 2 gheiststrike missile launchers and twin Desecrator cannon can be replaced with 1 gheiststrike missile launcher and 2 twin Desecrator cannons.",
+				"This model's brimstone volcano lance and ectoplasma decimator can be replaced with 1 darkflame cannon and 1 warpshock harpoon."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6+2"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008512",
+					"name": "Harbingers of Dread",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008513",
+					"name": "Super-heavy Walker",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Infernal Aegis (Aura)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Bastion of Corruption",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"knight-desecrator": {
+			"name": "Knight Desecrator",
+			"source_book_id": "000000070",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000001660",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "5723b9486fb7252183d9eddce1f1a01c09acf98a6357d29fcb7ce418e491cef2",
+			"source_slice_catalog_sha256": "e61d4472d0b378f5621db43e747ae69207d638c9c052b0e61760af4cfbc877fb",
+			"source_file_sha256": {
+				"Factions.csv": "fd25f1a1f8a7a1e0e99c9214d9dd599eb7117166d84f40bc7089167410cbb5c2",
+				"Source.csv": "60d6aef9110bfbe2b94f0ae483fba4ff0dd21e7c26dbaebababa0c8ebc1f1099",
+				"Datasheets.csv": "4fc4d7a03919937bcb629e7631951c0082134d69ce00653a299507dd860bf9a8",
+				"Datasheets_abilities.csv": "e776930d98f3354f6f77e4ee98e0b99ef62b5436378493fb8b2eed0416a907e8",
+				"Datasheets_keywords.csv": "62b28f331c4d3438014f87bdc3bd0795256e4e9eb5032954bad5341610b4d868",
+				"Datasheets_models.csv": "edf92db8d5ce37241164d5b2f27fd870b9d363dd815249df0e42ef525ee8818f",
+				"Datasheets_options.csv": "b8813a0f81efaa1a9f7f643d979c0a9a77447bbd39f3f9a30f86d767e65a6675",
+				"Datasheets_wargear.csv": "918dc79ce6df3d2a99790ad7c2370f232ba2245cabf801c7efdaed1cffad96f7",
+				"Datasheets_unit_composition.csv": "15ef6a069fd710bbe79c843f00eba17f926911906c97d2fc63ed4893a776d305",
+				"Datasheets_models_cost.csv": "249f16f0e23916bc3a02ce1de0513a6e7595f0722230340e9994f7f1b883103e",
+				"Datasheets_stratagems.csv": "407e87488c09220d5c98e93f32d1db3e759087e060f9ceae449cb3a452eeb378",
+				"Datasheets_enhancements.csv": "450b6f528b7c2c4ae6eb8f97564c11986333228da8ba9dc25b7df6db3a3cb00b",
+				"Datasheets_detachment_abilities.csv": "6bbd3b7fb50dee8d88249c084f6f27a314c93cbf5a99daa7d4311f5807e3941f6c",
+				"Datasheets_leader.csv": "7a547c829682f010c1d3bdda8eed1789ac4d3079c62fd7ad9e6703235fe1b824"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/chaos-knights/Knight-Desecrator",
+			"points": 350,
+			"points_by_models": {
+				"@int:1": 350
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002a43",
+			"base_radius_inches": "@bin:03000100b2582c168bc50a40",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 11,
+				"save_target": 3,
+				"wounds": 26,
+				"leadership_target": 6,
+				"objective_control": 10,
+				"invulnerable_target": 5,
+				"damaged_w": 9,
+				"damaged_oc_penalty": 5
+			},
+			"keywords": [
+				"CHAOS KNIGHTS",
+				"CHARACTER",
+				"ABHORRENT",
+				"TOWERING",
+				"TITANIC",
+				"WALKER",
+				"VEHICLE",
+				"CHAOS",
+				"KNIGHT DESECRATOR"
+			],
+			"ranged": [
+				{
+					"id": "desecrator-laser-destructor",
+					"profiles": {
+						"standard": {
+							"name": "Desecrator Laser Destructor",
+							"range_inches": "@bin:0300000000009042",
+							"attacks": 3,
+							"skill": 2,
+							"strength": 18,
+							"ap": -4,
+							"damage": "D6+3",
+							"keywords": {
+								"devastating-wounds-monster-vehicle": true
+							}
+						}
+					}
+				},
+				{
+					"id": "diabolus-heavy-stubber",
+					"profiles": {
+						"standard": {
+							"name": "Diabolus Heavy Stubber",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 2,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 3
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "reaper-chainsword",
+					"profiles": {
+						"strike": {
+							"name": "Reaper Chainsword – strike",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 14,
+							"ap": -4,
+							"damage": 6,
+							"keywords": {}
+						},
+						"sweep": {
+							"name": "Reaper Chainsword – sweep",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 12,
+							"skill": 3,
+							"strength": 9,
+							"ap": -3,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "warpstrike-claw",
+					"profiles": {
+						"strike": {
+							"name": "Warpstrike Claw – strike",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 20,
+							"ap": -3,
+							"damage": 8,
+							"keywords": {}
+						},
+						"sweep": {
+							"name": "Warpstrike Claw – sweep",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 8,
+							"skill": 3,
+							"strength": 10,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Harbingers of Dread",
+				"Super-heavy Walker",
+				"Obsessive Ruthlessness",
+				"Taskmaster (Aura)"
+			],
+			"supported_rule_ids": [
+				"harbingers-of-dread",
+				"super-heavy-walker"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Chaos Knights App v1.2",
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 370
+			},
+			"@sn:base_size_source_note": "170 x 109mm (170 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"This model's reaper chainsword can be replaced with 1 warpstrike claw."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008512",
+					"name": "Harbingers of Dread",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008513",
+					"name": "Super-heavy Walker",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Obsessive Ruthlessness",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Taskmaster (Aura)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"knight-rampager": {
+			"name": "Knight Rampager",
+			"source_book_id": "000000070",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000001661",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "5723b9486fb7252183d9eddce1f1a01c09acf98a6357d29fcb7ce418e491cef2",
+			"source_slice_catalog_sha256": "e61d4472d0b378f5621db43e747ae69207d638c9c052b0e61760af4cfbc877fb",
+			"source_file_sha256": {
+				"Factions.csv": "fd25f1a1f8a7a1e0e99c9214d9dd599eb7117166d84f40bc7089167410cbb5c2",
+				"Source.csv": "60d6aef9110bfbe2b94f0ae483fba4ff0dd21e7c26dbaebababa0c8ebc1f1099",
+				"Datasheets.csv": "4fc4d7a03919937bcb629e7631951c0082134d69ce00653a299507dd860bf9a8",
+				"Datasheets_abilities.csv": "e776930d98f3354f6f77e4ee98e0b99ef62b5436378493fb8b2eed0416a907e8",
+				"Datasheets_keywords.csv": "62b28f331c4d3438014f87bdc3bd0795256e4e9eb5032954bad5341610b4d868",
+				"Datasheets_models.csv": "edf92db8d5ce37241164d5b2f27fd870b9d363dd815249df0e42ef525ee8818f",
+				"Datasheets_options.csv": "b8813a0f81efaa1a9f7f643d979c0a9a77447bbd39f3f9a30f86d767e65a6675",
+				"Datasheets_wargear.csv": "918dc79ce6df3d2a99790ad7c2370f232ba2245cabf801c7efdaed1cffad96f7",
+				"Datasheets_unit_composition.csv": "15ef6a069fd710bbe79c843f00eba17f926911906c97d2fc63ed4893a776d305",
+				"Datasheets_models_cost.csv": "249f16f0e23916bc3a02ce1de0513a6e7595f0722230340e9994f7f1b883103e",
+				"Datasheets_stratagems.csv": "407e87488c09220d5c98e93f32d1db3e759087e060f9ceae449cb3a452eeb378",
+				"Datasheets_enhancements.csv": "450b6f528b7c2c4ae6eb8f97564c11986333228da8ba9dc25b7df6db3a3cb00b",
+				"Datasheets_detachment_abilities.csv": "6bbd3b7fb50dee8d88249c084f6f27a314c93cbf5a99daa7d4311f5807e3941f6c",
+				"Datasheets_leader.csv": "7a547c829682f010c1d3bdda8eed1789ac4d3079c62fd7ad9e6703235fe1b824"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/chaos-knights/Knight-Rampager",
+			"points": 350,
+			"points_by_models": {
+				"@int:1": 350
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002a43",
+			"base_radius_inches": "@bin:03000100b2582c168bc50a40",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 11,
+				"save_target": 3,
+				"wounds": 26,
+				"leadership_target": 6,
+				"objective_control": 10,
+				"invulnerable_target": 5,
+				"damaged_w": 9,
+				"damaged_oc_penalty": 5
+			},
+			"keywords": [
+				"CHAOS KNIGHTS",
+				"ABHORRENT",
+				"CHARACTER",
+				"CHAOS",
+				"KNIGHT RAMPAGER",
+				"WALKER",
+				"TITANIC",
+				"VEHICLE",
+				"TOWERING"
+			],
+			"ranged": [
+				{
+					"id": "diabolus-heavy-stubber",
+					"profiles": {
+						"standard": {
+							"name": "Diabolus Heavy Stubber",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 3
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "reaper-chainsword",
+					"profiles": {
+						"strike": {
+							"name": "Reaper Chainsword – strike",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 14,
+							"ap": -4,
+							"damage": 6,
+							"keywords": {
+								"sustained-hits": 1
+							}
+						},
+						"sweep": {
+							"name": "Reaper Chainsword – sweep",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 18,
+							"skill": 2,
+							"strength": 9,
+							"ap": -3,
+							"damage": 2,
+							"keywords": {
+								"sustained-hits": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "warpstrike-claw",
+					"profiles": {
+						"strike": {
+							"name": "Warpstrike Claw – strike",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 20,
+							"ap": -3,
+							"damage": 8,
+							"keywords": {
+								"sustained-hits": 1
+							}
+						},
+						"sweep": {
+							"name": "Warpstrike Claw – sweep",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 12,
+							"skill": 2,
+							"strength": 10,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {
+								"sustained-hits": 1
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Harbingers of Dread",
+				"Super-heavy Walker",
+				"Bloodlust",
+				"Frenzied Rampage (Aura)"
+			],
+			"supported_rule_ids": [
+				"harbingers-of-dread",
+				"super-heavy-walker"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Chaos Knights App v1.2",
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 370
+			},
+			"@sn:base_size_source_note": "170 x 109mm (170 mm circular proxy)",
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008512",
+					"name": "Harbingers of Dread",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008513",
+					"name": "Super-heavy Walker",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Bloodlust",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Frenzied Rampage (Aura)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"war-dog-executioner": {
+			"name": "War Dog Executioner",
+			"source_book_id": "000000070",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002562",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "5723b9486fb7252183d9eddce1f1a01c09acf98a6357d29fcb7ce418e491cef2",
+			"source_slice_catalog_sha256": "e61d4472d0b378f5621db43e747ae69207d638c9c052b0e61760af4cfbc877fb",
+			"source_file_sha256": {
+				"Factions.csv": "fd25f1a1f8a7a1e0e99c9214d9dd599eb7117166d84f40bc7089167410cbb5c2",
+				"Source.csv": "60d6aef9110bfbe2b94f0ae483fba4ff0dd21e7c26dbaebababa0c8ebc1f1099",
+				"Datasheets.csv": "4fc4d7a03919937bcb629e7631951c0082134d69ce00653a299507dd860bf9a8",
+				"Datasheets_abilities.csv": "e776930d98f3354f6f77e4ee98e0b99ef62b5436378493fb8b2eed0416a907e8",
+				"Datasheets_keywords.csv": "62b28f331c4d3438014f87bdc3bd0795256e4e9eb5032954bad5341610b4d868",
+				"Datasheets_models.csv": "edf92db8d5ce37241164d5b2f27fd870b9d363dd815249df0e42ef525ee8818f",
+				"Datasheets_options.csv": "b8813a0f81efaa1a9f7f643d979c0a9a77447bbd39f3f9a30f86d767e65a6675",
+				"Datasheets_wargear.csv": "918dc79ce6df3d2a99790ad7c2370f232ba2245cabf801c7efdaed1cffad96f7",
+				"Datasheets_unit_composition.csv": "15ef6a069fd710bbe79c843f00eba17f926911906c97d2fc63ed4893a776d305",
+				"Datasheets_models_cost.csv": "249f16f0e23916bc3a02ce1de0513a6e7595f0722230340e9994f7f1b883103e",
+				"Datasheets_stratagems.csv": "407e87488c09220d5c98e93f32d1db3e759087e060f9ceae449cb3a452eeb378",
+				"Datasheets_enhancements.csv": "450b6f528b7c2c4ae6eb8f97564c11986333228da8ba9dc25b7df6db3a3cb00b",
+				"Datasheets_detachment_abilities.csv": "6bbd3b7fb50dee8d88249c084f6f27a314c93cbf5a99daa7d4311f5807e3941f6c",
+				"Datasheets_leader.csv": "7a547c829682f010c1d3bdda8eed1789ac4d3079c62fd7ad9e6703235fe1b824"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/chaos-knights/War-Dog-Executioner",
+			"points": 130,
+			"points_by_models": {
+				"@int:1": 130
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000c842",
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7eff3f",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 9,
+				"save_target": 3,
+				"wounds": 14,
+				"leadership_target": 7,
+				"objective_control": 6,
+				"invulnerable_target": 5,
+				"damaged_w": 5,
+				"damaged_oc_penalty": 3
+			},
+			"keywords": [
+				"CHAOS KNIGHTS",
+				"WAR DOG",
+				"CHAOS",
+				"WALKER",
+				"VEHICLE",
+				"EXECUTIONER"
+			],
+			"ranged": [
+				{
+					"id": "war-dog-autocannon",
+					"profiles": {
+						"standard": {
+							"name": "War Dog Autocannon",
+							"range_inches": "@bin:0300000000004042",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 9,
+							"ap": -1,
+							"damage": 3,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "diabolus-heavy-stubber",
+					"profiles": {
+						"standard": {
+							"name": "Diabolus Heavy Stubber",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 3
+							}
+						}
+					}
+				},
+				{
+					"id": "daemonbreath-meltagun",
+					"profiles": {
+						"standard": {
+							"name": "Daemonbreath Meltagun",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 9,
+							"ap": -4,
+							"damage": "D6",
+							"keywords": {
+								"melta": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "armoured-feet",
+					"profiles": {
+						"standard": {
+							"name": "Armoured Feet",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Harbingers of Dread",
+				"Executioner"
+			],
+			"supported_rule_ids": [
+				"harbingers-of-dread"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Chaos Knights App v1.2",
+			"@sn:source_option_descriptions": [
+				"This model's diabolus heavy stubber can be replaced with 1 daemonbreath meltagun."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D3"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008512",
+					"name": "Harbingers of Dread",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Executioner",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"war-dog-stalker": {
+			"name": "War Dog Stalker",
+			"source_book_id": "000000070",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002563",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "5723b9486fb7252183d9eddce1f1a01c09acf98a6357d29fcb7ce418e491cef2",
+			"source_slice_catalog_sha256": "e61d4472d0b378f5621db43e747ae69207d638c9c052b0e61760af4cfbc877fb",
+			"source_file_sha256": {
+				"Factions.csv": "fd25f1a1f8a7a1e0e99c9214d9dd599eb7117166d84f40bc7089167410cbb5c2",
+				"Source.csv": "60d6aef9110bfbe2b94f0ae483fba4ff0dd21e7c26dbaebababa0c8ebc1f1099",
+				"Datasheets.csv": "4fc4d7a03919937bcb629e7631951c0082134d69ce00653a299507dd860bf9a8",
+				"Datasheets_abilities.csv": "e776930d98f3354f6f77e4ee98e0b99ef62b5436378493fb8b2eed0416a907e8",
+				"Datasheets_keywords.csv": "62b28f331c4d3438014f87bdc3bd0795256e4e9eb5032954bad5341610b4d868",
+				"Datasheets_models.csv": "edf92db8d5ce37241164d5b2f27fd870b9d363dd815249df0e42ef525ee8818f",
+				"Datasheets_options.csv": "b8813a0f81efaa1a9f7f643d979c0a9a77447bbd39f3f9a30f86d767e65a6675",
+				"Datasheets_wargear.csv": "918dc79ce6df3d2a99790ad7c2370f232ba2245cabf801c7efdaed1cffad96f7",
+				"Datasheets_unit_composition.csv": "15ef6a069fd710bbe79c843f00eba17f926911906c97d2fc63ed4893a776d305",
+				"Datasheets_models_cost.csv": "249f16f0e23916bc3a02ce1de0513a6e7595f0722230340e9994f7f1b883103e",
+				"Datasheets_stratagems.csv": "407e87488c09220d5c98e93f32d1db3e759087e060f9ceae449cb3a452eeb378",
+				"Datasheets_enhancements.csv": "450b6f528b7c2c4ae6eb8f97564c11986333228da8ba9dc25b7df6db3a3cb00b",
+				"Datasheets_detachment_abilities.csv": "6bbd3b7fb50dee8d88249c084f6f27a314c93cbf5a99daa7d4311f5807e3941f6c",
+				"Datasheets_leader.csv": "7a547c829682f010c1d3bdda8eed1789ac4d3079c62fd7ad9e6703235fe1b824"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/chaos-knights/War-Dog-Stalker",
+			"points": 135,
+			"points_by_models": {
+				"@int:1": 135
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000c842",
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7eff3f",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 9,
+				"save_target": 3,
+				"wounds": 14,
+				"leadership_target": 7,
+				"objective_control": 6,
+				"invulnerable_target": 5,
+				"damaged_w": 5,
+				"damaged_oc_penalty": 3
+			},
+			"keywords": [
+				"CHAOS KNIGHTS",
+				"VEHICLE",
+				"STALKER",
+				"WAR DOG",
+				"WALKER",
+				"CHAOS"
+			],
+			"ranged": [
+				{
+					"id": "avenger-chaincannon",
+					"profiles": {
+						"standard": {
+							"name": "Avenger Chaincannon",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 12,
+							"skill": 3,
+							"strength": 6,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "daemonbreath-spear",
+					"profiles": {
+						"standard": {
+							"name": "Daemonbreath Spear",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 12,
+							"ap": -4,
+							"damage": "D6",
+							"keywords": {
+								"melta": 4
+							}
+						}
+					}
+				},
+				{
+					"id": "diabolus-heavy-stubber",
+					"profiles": {
+						"standard": {
+							"name": "Diabolus Heavy Stubber",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 3
+							}
+						}
+					}
+				},
+				{
+					"id": "havoc-multi-launcher",
+					"profiles": {
+						"standard": {
+							"name": "Havoc Multi-launcher",
+							"range_inches": "@bin:0300000000004042",
+							"attacks": "D6",
+							"skill": 3,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"blast": 1,
+								"indirect-fire": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "slaughterclaw",
+					"profiles": {
+						"standard": {
+							"name": "Slaughterclaw",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 12,
+							"ap": -3,
+							"damage": "D6+2",
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "reaper-chaintalon",
+					"profiles": {
+						"strike": {
+							"name": "Reaper Chaintalon – strike",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 10,
+							"ap": -3,
+							"damage": 3,
+							"keywords": {}
+						},
+						"sweep": {
+							"name": "Reaper Chaintalon – sweep",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 8,
+							"skill": 3,
+							"strength": 8,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Scouts",
+				"Harbingers of Dread",
+				"Stalker"
+			],
+			"supported_rule_ids": [
+				"harbingers-of-dread"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Chaos Knights App v1.2",
+			"@sn:scout_inches": 6,
+			"@sn:source_option_descriptions": [
+				"This model's avenger chaincannon can be replaced with 1 daemonbreath spear.",
+				"This model's diabolus heavy stubber can be replaced with 1 havoc multi-launcher.",
+				"This model's slaughterclaw can be replaced with 1 reaper chaintalon."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D3"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008344",
+					"name": "Scouts",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "6\""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008512",
+					"name": "Harbingers of Dread",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Stalker",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"war-dog-karnivore": {
+			"name": "War Dog Karnivore",
+			"source_book_id": "000000070",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002564",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "5723b9486fb7252183d9eddce1f1a01c09acf98a6357d29fcb7ce418e491cef2",
+			"source_slice_catalog_sha256": "e61d4472d0b378f5621db43e747ae69207d638c9c052b0e61760af4cfbc877fb",
+			"source_file_sha256": {
+				"Factions.csv": "fd25f1a1f8a7a1e0e99c9214d9dd599eb7117166d84f40bc7089167410cbb5c2",
+				"Source.csv": "60d6aef9110bfbe2b94f0ae483fba4ff0dd21e7c26dbaebababa0c8ebc1f1099",
+				"Datasheets.csv": "4fc4d7a03919937bcb629e7631951c0082134d69ce00653a299507dd860bf9a8",
+				"Datasheets_abilities.csv": "e776930d98f3354f6f77e4ee98e0b99ef62b5436378493fb8b2eed0416a907e8",
+				"Datasheets_keywords.csv": "62b28f331c4d3438014f87bdc3bd0795256e4e9eb5032954bad5341610b4d868",
+				"Datasheets_models.csv": "edf92db8d5ce37241164d5b2f27fd870b9d363dd815249df0e42ef525ee8818f",
+				"Datasheets_options.csv": "b8813a0f81efaa1a9f7f643d979c0a9a77447bbd39f3f9a30f86d767e65a6675",
+				"Datasheets_wargear.csv": "918dc79ce6df3d2a99790ad7c2370f232ba2245cabf801c7efdaed1cffad96f7",
+				"Datasheets_unit_composition.csv": "15ef6a069fd710bbe79c843f00eba17f926911906c97d2fc63ed4893a776d305",
+				"Datasheets_models_cost.csv": "249f16f0e23916bc3a02ce1de0513a6e7595f0722230340e9994f7f1b883103e",
+				"Datasheets_stratagems.csv": "407e87488c09220d5c98e93f32d1db3e759087e060f9ceae449cb3a452eeb378",
+				"Datasheets_enhancements.csv": "450b6f528b7c2c4ae6eb8f97564c11986333228da8ba9dc25b7df6db3a3cb00b",
+				"Datasheets_detachment_abilities.csv": "6bbd3b7fb50dee8d88249c084f6f27a314c93cbf5a99daa7d4311f5807e3941f6c",
+				"Datasheets_leader.csv": "7a547c829682f010c1d3bdda8eed1789ac4d3079c62fd7ad9e6703235fe1b824"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/chaos-knights/War-Dog-Karnivore",
+			"points": 145,
+			"points_by_models": {
+				"@int:1": 145
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000c842",
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7eff3f",
+			"stats": {
+				"movement_inches": 14,
+				"toughness": 9,
+				"save_target": 3,
+				"wounds": 14,
+				"leadership_target": 7,
+				"objective_control": 6,
+				"invulnerable_target": 5,
+				"damaged_w": 5,
+				"damaged_oc_penalty": 3
+			},
+			"keywords": [
+				"CHAOS KNIGHTS",
+				"VEHICLE",
+				"WALKER",
+				"KARNIVORE",
+				"WAR DOG",
+				"CHAOS"
+			],
+			"ranged": [
+				{
+					"id": "diabolus-heavy-stubber",
+					"profiles": {
+						"standard": {
+							"name": "Diabolus Heavy Stubber",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 3
+							}
+						}
+					}
+				},
+				{
+					"id": "havoc-multi-launcher",
+					"profiles": {
+						"standard": {
+							"name": "Havoc Multi-launcher",
+							"range_inches": "@bin:0300000000004042",
+							"attacks": "D6",
+							"skill": 3,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"blast": 1,
+								"indirect-fire": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "reaper-chaintalon",
+					"profiles": {
+						"standard": {
+							"name": "Reaper Chaintalon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 12,
+							"skill": 3,
+							"strength": 8,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {
+								"sustained-hits": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "slaughterclaw",
+					"profiles": {
+						"standard": {
+							"name": "Slaughterclaw",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 3,
+							"strength": 12,
+							"ap": -3,
+							"damage": "D6+2",
+							"keywords": {
+								"sustained-hits": 1
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Harbingers of Dread",
+				"Karnivore"
+			],
+			"supported_rule_ids": [
+				"harbingers-of-dread"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Chaos Knights App v1.2",
+			"@sn:source_option_descriptions": [
+				"This model's diabolus heavy stubber can be replaced with 1 havoc multi-launcher."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D3"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008512",
+					"name": "Harbingers of Dread",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Karnivore",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"war-dog-brigand": {
+			"name": "War Dog Brigand",
+			"source_book_id": "000000070",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002565",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "5723b9486fb7252183d9eddce1f1a01c09acf98a6357d29fcb7ce418e491cef2",
+			"source_slice_catalog_sha256": "e61d4472d0b378f5621db43e747ae69207d638c9c052b0e61760af4cfbc877fb",
+			"source_file_sha256": {
+				"Factions.csv": "fd25f1a1f8a7a1e0e99c9214d9dd599eb7117166d84f40bc7089167410cbb5c2",
+				"Source.csv": "60d6aef9110bfbe2b94f0ae483fba4ff0dd21e7c26dbaebababa0c8ebc1f1099",
+				"Datasheets.csv": "4fc4d7a03919937bcb629e7631951c0082134d69ce00653a299507dd860bf9a8",
+				"Datasheets_abilities.csv": "e776930d98f3354f6f77e4ee98e0b99ef62b5436378493fb8b2eed0416a907e8",
+				"Datasheets_keywords.csv": "62b28f331c4d3438014f87bdc3bd0795256e4e9eb5032954bad5341610b4d868",
+				"Datasheets_models.csv": "edf92db8d5ce37241164d5b2f27fd870b9d363dd815249df0e42ef525ee8818f",
+				"Datasheets_options.csv": "b8813a0f81efaa1a9f7f643d979c0a9a77447bbd39f3f9a30f86d767e65a6675",
+				"Datasheets_wargear.csv": "918dc79ce6df3d2a99790ad7c2370f232ba2245cabf801c7efdaed1cffad96f7",
+				"Datasheets_unit_composition.csv": "15ef6a069fd710bbe79c843f00eba17f926911906c97d2fc63ed4893a776d305",
+				"Datasheets_models_cost.csv": "249f16f0e23916bc3a02ce1de0513a6e7595f0722230340e9994f7f1b883103e",
+				"Datasheets_stratagems.csv": "407e87488c09220d5c98e93f32d1db3e759087e060f9ceae449cb3a452eeb378",
+				"Datasheets_enhancements.csv": "450b6f528b7c2c4ae6eb8f97564c11986333228da8ba9dc25b7df6db3a3cb00b",
+				"Datasheets_detachment_abilities.csv": "6bbd3b7fb50dee8d88249c084f6f27a314c93cbf5a99daa7d4311f5807e3941f6c",
+				"Datasheets_leader.csv": "7a547c829682f010c1d3bdda8eed1789ac4d3079c62fd7ad9e6703235fe1b824"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/chaos-knights/War-Dog-Brigand",
+			"points": 135,
+			"points_by_models": {
+				"@int:1": 135
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000c842",
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7eff3f",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 9,
+				"save_target": 3,
+				"wounds": 14,
+				"leadership_target": 7,
+				"objective_control": 6,
+				"invulnerable_target": 5,
+				"damaged_w": 5,
+				"damaged_oc_penalty": 3
+			},
+			"keywords": [
+				"CHAOS KNIGHTS",
+				"WAR DOG",
+				"WALKER",
+				"BRIGAND",
+				"CHAOS",
+				"VEHICLE"
+			],
+			"ranged": [
+				{
+					"id": "avenger-chaincannon",
+					"profiles": {
+						"standard": {
+							"name": "Avenger Chaincannon",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 12,
+							"skill": 3,
+							"strength": 6,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "daemonbreath-spear",
+					"profiles": {
+						"standard": {
+							"name": "Daemonbreath Spear",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 12,
+							"ap": -4,
+							"damage": "D6",
+							"keywords": {
+								"melta": 4
+							}
+						}
+					}
+				},
+				{
+					"id": "diabolus-heavy-stubber",
+					"profiles": {
+						"standard": {
+							"name": "Diabolus Heavy Stubber",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 3
+							}
+						}
+					}
+				},
+				{
+					"id": "havoc-multi-launcher",
+					"profiles": {
+						"standard": {
+							"name": "Havoc Multi-launcher",
+							"range_inches": "@bin:0300000000004042",
+							"attacks": "D6",
+							"skill": 3,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"blast": 1,
+								"indirect-fire": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "armoured-feet",
+					"profiles": {
+						"standard": {
+							"name": "Armoured Feet",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Harbingers of Dread",
+				"Brigand"
+			],
+			"supported_rule_ids": [
+				"harbingers-of-dread"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Chaos Knights App v1.2",
+			"@sn:source_option_descriptions": [
+				"This model's diabolus heavy stubber can be replaced with 1 havoc multi-launcher."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D3"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008512",
+					"name": "Harbingers of Dread",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Brigand",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"war-dog-huntsman": {
+			"name": "War Dog Huntsman",
+			"source_book_id": "000000070",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002566",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "5723b9486fb7252183d9eddce1f1a01c09acf98a6357d29fcb7ce418e491cef2",
+			"source_slice_catalog_sha256": "e61d4472d0b378f5621db43e747ae69207d638c9c052b0e61760af4cfbc877fb",
+			"source_file_sha256": {
+				"Factions.csv": "fd25f1a1f8a7a1e0e99c9214d9dd599eb7117166d84f40bc7089167410cbb5c2",
+				"Source.csv": "60d6aef9110bfbe2b94f0ae483fba4ff0dd21e7c26dbaebababa0c8ebc1f1099",
+				"Datasheets.csv": "4fc4d7a03919937bcb629e7631951c0082134d69ce00653a299507dd860bf9a8",
+				"Datasheets_abilities.csv": "e776930d98f3354f6f77e4ee98e0b99ef62b5436378493fb8b2eed0416a907e8",
+				"Datasheets_keywords.csv": "62b28f331c4d3438014f87bdc3bd0795256e4e9eb5032954bad5341610b4d868",
+				"Datasheets_models.csv": "edf92db8d5ce37241164d5b2f27fd870b9d363dd815249df0e42ef525ee8818f",
+				"Datasheets_options.csv": "b8813a0f81efaa1a9f7f643d979c0a9a77447bbd39f3f9a30f86d767e65a6675",
+				"Datasheets_wargear.csv": "918dc79ce6df3d2a99790ad7c2370f232ba2245cabf801c7efdaed1cffad96f7",
+				"Datasheets_unit_composition.csv": "15ef6a069fd710bbe79c843f00eba17f926911906c97d2fc63ed4893a776d305",
+				"Datasheets_models_cost.csv": "249f16f0e23916bc3a02ce1de0513a6e7595f0722230340e9994f7f1b883103e",
+				"Datasheets_stratagems.csv": "407e87488c09220d5c98e93f32d1db3e759087e060f9ceae449cb3a452eeb378",
+				"Datasheets_enhancements.csv": "450b6f528b7c2c4ae6eb8f97564c11986333228da8ba9dc25b7df6db3a3cb00b",
+				"Datasheets_detachment_abilities.csv": "6bbd3b7fb50dee8d88249c084f6f27a314c93cbf5a99daa7d4311f5807e3941f6c",
+				"Datasheets_leader.csv": "7a547c829682f010c1d3bdda8eed1789ac4d3079c62fd7ad9e6703235fe1b824"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/chaos-knights/War-Dog-Huntsman",
+			"points": 135,
+			"points_by_models": {
+				"@int:1": 135
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000c842",
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7eff3f",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 9,
+				"save_target": 3,
+				"wounds": 14,
+				"leadership_target": 7,
+				"objective_control": 6,
+				"invulnerable_target": 5,
+				"damaged_w": 5,
+				"damaged_oc_penalty": 3
+			},
+			"keywords": [
+				"CHAOS KNIGHTS",
+				"CHAOS",
+				"WALKER",
+				"VEHICLE",
+				"WAR DOG",
+				"HUNTSMAN"
+			],
+			"ranged": [
+				{
+					"id": "daemonbreath-spear",
+					"profiles": {
+						"standard": {
+							"name": "Daemonbreath Spear",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 12,
+							"ap": -4,
+							"damage": "D6",
+							"keywords": {
+								"melta": 4
+							}
+						}
+					}
+				},
+				{
+					"id": "diabolus-heavy-stubber",
+					"profiles": {
+						"standard": {
+							"name": "Diabolus Heavy Stubber",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 3
+							}
+						}
+					}
+				},
+				{
+					"id": "daemonbreath-meltagun",
+					"profiles": {
+						"standard": {
+							"name": "Daemonbreath Meltagun",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 9,
+							"ap": -4,
+							"damage": "D6",
+							"keywords": {
+								"melta": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "reaper-chaintalon",
+					"profiles": {
+						"strike": {
+							"name": "Reaper Chaintalon – strike",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 10,
+							"ap": -3,
+							"damage": 3,
+							"keywords": {}
+						},
+						"sweep": {
+							"name": "Reaper Chaintalon – sweep",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 8,
+							"skill": 3,
+							"strength": 8,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Harbingers of Dread",
+				"Huntsman"
+			],
+			"supported_rule_ids": [
+				"harbingers-of-dread"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Chaos Knights App v1.2",
+			"@sn:source_option_descriptions": [
+				"This model's diabolus heavy stubber can be replaced with 1 daemonbreath meltagun."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D3"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008512",
+					"name": "Harbingers of Dread",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Huntsman",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"knight-abominant": {
+			"name": "Knight Abominant",
+			"source_book_id": "000000070",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002567",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "5723b9486fb7252183d9eddce1f1a01c09acf98a6357d29fcb7ce418e491cef2",
+			"source_slice_catalog_sha256": "e61d4472d0b378f5621db43e747ae69207d638c9c052b0e61760af4cfbc877fb",
+			"source_file_sha256": {
+				"Factions.csv": "fd25f1a1f8a7a1e0e99c9214d9dd599eb7117166d84f40bc7089167410cbb5c2",
+				"Source.csv": "60d6aef9110bfbe2b94f0ae483fba4ff0dd21e7c26dbaebababa0c8ebc1f1099",
+				"Datasheets.csv": "4fc4d7a03919937bcb629e7631951c0082134d69ce00653a299507dd860bf9a8",
+				"Datasheets_abilities.csv": "e776930d98f3354f6f77e4ee98e0b99ef62b5436378493fb8b2eed0416a907e8",
+				"Datasheets_keywords.csv": "62b28f331c4d3438014f87bdc3bd0795256e4e9eb5032954bad5341610b4d868",
+				"Datasheets_models.csv": "edf92db8d5ce37241164d5b2f27fd870b9d363dd815249df0e42ef525ee8818f",
+				"Datasheets_options.csv": "b8813a0f81efaa1a9f7f643d979c0a9a77447bbd39f3f9a30f86d767e65a6675",
+				"Datasheets_wargear.csv": "918dc79ce6df3d2a99790ad7c2370f232ba2245cabf801c7efdaed1cffad96f7",
+				"Datasheets_unit_composition.csv": "15ef6a069fd710bbe79c843f00eba17f926911906c97d2fc63ed4893a776d305",
+				"Datasheets_models_cost.csv": "249f16f0e23916bc3a02ce1de0513a6e7595f0722230340e9994f7f1b883103e",
+				"Datasheets_stratagems.csv": "407e87488c09220d5c98e93f32d1db3e759087e060f9ceae449cb3a452eeb378",
+				"Datasheets_enhancements.csv": "450b6f528b7c2c4ae6eb8f97564c11986333228da8ba9dc25b7df6db3a3cb00b",
+				"Datasheets_detachment_abilities.csv": "6bbd3b7fb50dee8d88249c084f6f27a314c93cbf5a99daa7d4311f5807e3941f6c",
+				"Datasheets_leader.csv": "7a547c829682f010c1d3bdda8eed1789ac4d3079c62fd7ad9e6703235fe1b824"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/chaos-knights/Knight-Abominant",
+			"points": 350,
+			"points_by_models": {
+				"@int:1": 350
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002a43",
+			"base_radius_inches": "@bin:03000100b2582c168bc50a40",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 11,
+				"save_target": 3,
+				"wounds": 26,
+				"leadership_target": 6,
+				"objective_control": 10,
+				"invulnerable_target": 5,
+				"damaged_w": 9,
+				"damaged_oc_penalty": 5
+			},
+			"keywords": [
+				"CHAOS KNIGHTS",
+				"WALKER",
+				"ABHORRENT",
+				"PSYKER",
+				"CHARACTER",
+				"CHAOS",
+				"KNIGHT ABOMINANT",
+				"TOWERING",
+				"TITANIC",
+				"VEHICLE"
+			],
+			"ranged": [
+				{
+					"id": "diabolus-heavy-stubber",
+					"profiles": {
+						"standard": {
+							"name": "Diabolus Heavy Stubber",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 3
+							}
+						}
+					}
+				},
+				{
+					"id": "volkite-combustor",
+					"profiles": {
+						"standard": {
+							"name": "Volkite Combustor",
+							"range_inches": "@bin:030000000000f041",
+							"attacks": 12,
+							"skill": 3,
+							"strength": 12,
+							"ap": 0,
+							"damage": 3,
+							"keywords": {
+								"devastating-wounds": true,
+								"ignores-cover": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "balemace",
+					"profiles": {
+						"standard": {
+							"name": "Balemace",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 8,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"extra-attacks": true
+							}
+						}
+					}
+				},
+				{
+					"id": "electroscourge",
+					"profiles": {
+						"standard": {
+							"name": "Electroscourge",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 9,
+							"skill": 3,
+							"strength": 10,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {
+								"sustained-hits": 1
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Harbingers of Dread",
+				"Super-heavy Walker",
+				"Vortex Terrors (Psychic)",
+				"Warp Storms (Psychic)"
+			],
+			"supported_rule_ids": [
+				"harbingers-of-dread",
+				"super-heavy-walker"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Chaos Knights App v1.2",
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 370
+			},
+			"@sn:base_size_source_note": "170 x 109mm (170 mm circular proxy)",
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008512",
+					"name": "Harbingers of Dread",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008513",
+					"name": "Super-heavy Walker",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Vortex Terrors (Psychic)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Warp Storms (Psychic)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		},
+		"knight-ruinator": {
+			"name": "Knight Ruinator",
+			"source_book_id": "000000070",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004134",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "5723b9486fb7252183d9eddce1f1a01c09acf98a6357d29fcb7ce418e491cef2",
+			"source_slice_catalog_sha256": "e61d4472d0b378f5621db43e747ae69207d638c9c052b0e61760af4cfbc877fb",
+			"source_file_sha256": {
+				"Factions.csv": "fd25f1a1f8a7a1e0e99c9214d9dd599eb7117166d84f40bc7089167410cbb5c2",
+				"Source.csv": "60d6aef9110bfbe2b94f0ae483fba4ff0dd21e7c26dbaebababa0c8ebc1f1099",
+				"Datasheets.csv": "4fc4d7a03919937bcb629e7631951c0082134d69ce00653a299507dd860bf9a8",
+				"Datasheets_abilities.csv": "e776930d98f3354f6f77e4ee98e0b99ef62b5436378493fb8b2eed0416a907e8",
+				"Datasheets_keywords.csv": "62b28f331c4d3438014f87bdc3bd0795256e4e9eb5032954bad5341610b4d868",
+				"Datasheets_models.csv": "edf92db8d5ce37241164d5b2f27fd870b9d363dd815249df0e42ef525ee8818f",
+				"Datasheets_options.csv": "b8813a0f81efaa1a9f7f643d979c0a9a77447bbd39f3f9a30f86d767e65a6675",
+				"Datasheets_wargear.csv": "918dc79ce6df3d2a99790ad7c2370f232ba2245cabf801c7efdaed1cffad96f7",
+				"Datasheets_unit_composition.csv": "15ef6a069fd710bbe79c843f00eba17f926911906c97d2fc63ed4893a776d305",
+				"Datasheets_models_cost.csv": "249f16f0e23916bc3a02ce1de0513a6e7595f0722230340e9994f7f1b883103e",
+				"Datasheets_stratagems.csv": "407e87488c09220d5c98e93f32d1db3e759087e060f9ceae449cb3a452eeb378",
+				"Datasheets_enhancements.csv": "450b6f528b7c2c4ae6eb8f97564c11986333228da8ba9dc25b7df6db3a3cb00b",
+				"Datasheets_detachment_abilities.csv": "6bbd3b7fb50dee8d88249c084f6f27a314c93cbf5a99daa7d4311f5807e3941f6c",
+				"Datasheets_leader.csv": "7a547c829682f010c1d3bdda8eed1789ac4d3079c62fd7ad9e6703235fe1b824"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/chaos-knights/Knight-Ruinator",
+			"points": 325,
+			"points_by_models": {
+				"@int:1": 325
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002a43",
+			"base_radius_inches": "@bin:03000100b2582c168bc50a40",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 11,
+				"save_target": 3,
+				"wounds": 26,
+				"leadership_target": 6,
+				"objective_control": 10,
+				"invulnerable_target": 5,
+				"damaged_w": 9,
+				"damaged_oc_penalty": 5
+			},
+			"keywords": [
+				"CHAOS KNIGHTS",
+				"CHARACTER",
+				"ABHORRENT",
+				"TOWERING",
+				"TITANIC",
+				"VEHICLE",
+				"WALKER",
+				"KNIGHT RUINATOR",
+				"CHAOS"
+			],
+			"ranged": [
+				{
+					"id": "darkflame-lance",
+					"profiles": {
+						"standard": {
+							"name": "Darkflame Lance",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": "D6+6",
+							"skill": "-",
+							"strength": 8,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"ignores-cover": true,
+								"torrent": true
+							}
+						}
+					}
+				},
+				{
+					"id": "terrorpulse-missiles",
+					"profiles": {
+						"standard": {
+							"name": "Terrorpulse Missiles",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": "D6+6",
+							"skill": 3,
+							"strength": 8,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"blast": 1
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "fellbore",
+					"profiles": {
+						"strike": {
+							"name": "Fellbore – strike",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 14,
+							"ap": -3,
+							"damage": 6,
+							"keywords": {
+								"anti-monster": 2,
+								"anti-vehicle": 2
+							}
+						},
+						"sweep": {
+							"name": "Fellbore – sweep",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 10,
+							"skill": 3,
+							"strength": 9,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Harbingers of Dread",
+				"Super-heavy Walker",
+				"Methodical Destruction",
+				"Close-range Killers (Aura)"
+			],
+			"supported_rule_ids": [
+				"harbingers-of-dread",
+				"super-heavy-walker"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Chaos Knights App v1.2",
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 345
+			},
+			"@sn:base_size_source_note": "170 x 109mm (170 mm circular proxy)",
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D6"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008512",
+					"name": "Harbingers of Dread",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008513",
+					"name": "Super-heavy Walker",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Methodical Destruction",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Close-range Killers (Aura)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_29"
+		}
+	}
+}

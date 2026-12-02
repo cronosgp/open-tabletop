@@ -3,10 +3,16 @@ extends RefCounted
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
 
 const Detection = preload("res://scripts/edition_11/detection_rules.gd")
+const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
+const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_children_rules.gd")
+const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
 
 static func first(state: Dictionary, squad: int) -> bool:
 	if state.squads[squad].charged or state.squads[squad].get("fights_first", false): return true
 	if state.get("unit_abilities", {}).get("implementation", "") != Detection.ABILITY_IMPLEMENTATION_ID: return false
+	if DrukhariRules.fights_first(state, squad): return true
+	if EmperorsChildrenRules.fights_first(state, squad): return true
+	if GenestealerCultsRules.fights_first(state, squad): return true
 	# Tempormortis grants the whole current unit Fights First while its source lives.
 	for model: int in Geometry.alive(state, squad):
 		if state.units[model].get("definition_id", "") == "40kdc:11e:adeptus-astartes:judiciar": return true

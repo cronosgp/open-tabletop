@@ -7,6 +7,14 @@ const Traits = preload("res://scripts/edition_11/weapon_traits.gd")
 const MarineEnhancements = preload("res://scripts/edition_11/stormlance_enhancements.gd")
 const AncientFury = preload("res://scripts/edition_11/medusa_ancient_fury.gd")
 const ChaplainGrimaldus = preload("res://scripts/edition_11/chaplain_grimaldus.gd")
+const OrksWaaagh = preload("res://scripts/edition_11/orks_waaagh.gd")
+const ChaosKnightsRules = preload("res://scripts/edition_11/chaos_knights_rules.gd")
+const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_rules.gd")
+const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
+const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
+const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_children_rules.gd")
+const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
+const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
 
 static func character(model: Dictionary) -> bool:
 	for keyword: Variant in model.get("keywords", []):
@@ -46,6 +54,32 @@ static func profile(state: Dictionary, model: int, melee: bool = false) -> Dicti
 		result.invulnerable_target = 4 if int(result.invulnerable_target) == 0 else mini(4, int(result.invulnerable_target))
 	if UnitAbilities.rampart_active(state, model):
 		result.invulnerable_target = mini(2, int(result.invulnerable_target)) if int(result.invulnerable_target) > 0 else 2
+	var riled_up_invuln := OrksWaaagh.riled_up_invulnerable(state, int(unit.get("squad", -1)))
+	if riled_up_invuln > 0:
+		result.invulnerable_target = riled_up_invuln if int(result.invulnerable_target) == 0 else mini(riled_up_invuln, int(result.invulnerable_target))
+	var ck_invuln := ChaosKnightsRules.invulnerable_save_override(unit, melee)
+	if ck_invuln > 0:
+		result.invulnerable_target = ck_invuln if int(result.invulnerable_target) == 0 else mini(ck_invuln, int(result.invulnerable_target))
+	var ik_invuln := ImperialKnightsRules.invulnerable_save_override(state, unit, melee)
+	if ik_invuln > 0:
+		result.invulnerable_target = ik_invuln if int(result.invulnerable_target) == 0 else mini(ik_invuln, int(result.invulnerable_target))
+	var lov_invuln := VotannRules.invulnerable_save_override(state, unit, melee)
+	if lov_invuln > 0:
+		result.invulnerable_target = lov_invuln if int(result.invulnerable_target) == 0 else mini(lov_invuln, int(result.invulnerable_target))
+	if DrukhariRules.is_drukhari_model(unit):
+		var dru_invuln := DrukhariRules.invulnerable_save_override(state, unit, melee)
+		if dru_invuln == 0 and str(unit.get("definition_id", "")).get_slice(":", 3) == "archon":
+			result.invulnerable_target = 0
+		elif dru_invuln > 0:
+			result.invulnerable_target = dru_invuln if int(result.invulnerable_target) == 0 else mini(dru_invuln, int(result.invulnerable_target))
+	if GenestealerCultsRules.is_genestealer_cults_model(unit):
+		var gsc_invuln := GenestealerCultsRules.invulnerable_save_override(state, unit, melee)
+		if gsc_invuln > 0:
+			result.invulnerable_target = gsc_invuln if int(result.invulnerable_target) == 0 else mini(gsc_invuln, int(result.invulnerable_target))
+	if AdeptusCustodesRules.is_adeptus_custodes_model(unit):
+		var ac_invuln := AdeptusCustodesRules.invulnerable_save_override(state, unit, melee)
+		if ac_invuln > 0:
+			result.invulnerable_target = ac_invuln if int(result.invulnerable_target) == 0 else mini(ac_invuln, int(result.invulnerable_target))
 	if result.invulnerable_target == null: result.invulnerable_target = 0
 	for key in ["wounds_per_model", "toughness", "save_target", "invulnerable_target", "melee_invulnerable_target"]:
 		var value: Variant = result[key]

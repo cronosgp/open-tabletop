@@ -26,6 +26,7 @@ const MixedWolves = preload("res://scripts/edition_11/mixed_space_wolves_equipme
 const TransportEquipment = preload("res://scripts/edition_11/transport_equipment.gd")
 const Marines = preload("res://scripts/edition_11/current_reference_marine_profiles.gd")
 const NecronEquipment = preload("res://scripts/edition_11/necron_saved_equipment.gd")
+const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
 const INVICTOR := "40kdc:11e:adeptus-astartes:invictor-tactical-warsuit"
 const DREADNOUGHT := "40kdc:11e:adeptus-astartes:dreadnought"
 const VENERABLE_DREADNOUGHT := "40kdc:11e:adeptus-astartes:venerable-dreadnought-legends"
@@ -72,7 +73,8 @@ const CENTURION_DEVASTATOR := "40kdc:11e:adeptus-astartes:centurion-devastator-s
 const WOLF_GUARD_BATTLE_LEADER := "40kdc:11e:adeptus-astartes:wolf-guard-battle-leader"
 
 static func supports(definition: String) -> bool:
-	if NecronEquipment.supports(definition): return true
+	for adapter: Variant in FactionRegistry.equipment_adapters():
+		if adapter.supports(definition): return true
 	if Deathwing.supports(definition): return true
 	if Terminators.supports(definition): return true
 	if Deathwatch.supports(definition): return true
@@ -98,7 +100,8 @@ static func supports(definition: String) -> bool:
 	return definition in [INVICTOR, ANCIENT, VINDICATOR, WHIRLWIND, HAMMERFALL, NEPHILIM, CERBERUS, TYPHON, FALCHION, STORMHAWK, STORMTALON, BJORN, SPACE_WOLVES_VENERABLE, WULFEN_DREADNOUGHT, DEATH_COMPANY_DREADNOUGHT, DEATH_COMPANY_CAPTAIN, DEATH_COMPANY_JUMP_CAPTAIN, BLOOD_ANGELS_CAPTAIN, CAPTAIN, CAPTAIN_WITH_JUMP_PACK, GRAVIS_CAPTAIN, TERMINATOR_CAPTAIN, BIKE_CAPTAIN, BRUTALIS, SANGUINARY_GUARD, DEATH_COMPANY_MARINES, DEATH_COMPANY_JUMP_PACK_MARINES, TARANTULA_SENTRY_BATTERY, CASTELLAN, MARSHAL, LIEUTENANT, DREADNOUGHT, VENERABLE_DREADNOUGHT, RHINO, RHINO_PRIMARIS]
 
 static func is_model_scoped(definition: String) -> bool:
-	if NecronEquipment.supports(definition): return NecronEquipment.is_model_scoped(definition)
+	for adapter: Variant in FactionRegistry.equipment_adapters():
+		if adapter.supports(definition): return adapter.is_model_scoped(definition)
 	if Deathwing.supports(definition): return true
 	if Terminators.supports(definition): return true
 	if Deathwatch.supports(definition): return true
@@ -124,7 +127,8 @@ static func uses_stacked_model_controls(definition: String) -> bool:
 	return Deathwatch.supports(definition) or definition == VanguardVeterans.JUMP_PACKS or Ravenwing.supports(definition) or ScoutBikes.supports(definition) or SwordBrethren.supports(definition) or Indomitor.supports(definition) or Crusader.supports(definition) or Decimus.supports(definition) or Fortis.supports(definition) or Spectrus.supports(definition) or Talonstrike.supports(definition)
 
 static func defaults(definition: String) -> Dictionary:
-	if NecronEquipment.supports(definition): return NecronEquipment.defaults(definition)
+	for adapter: Variant in FactionRegistry.equipment_adapters():
+		if adapter.supports(definition): return adapter.defaults(definition)
 	if Deathwing.supports(definition): return Deathwing.defaults(definition)
 	if Terminators.supports(definition): return Terminators.defaults(definition)
 	if Deathwatch.supports(definition): return Deathwatch.defaults(definition)
@@ -196,6 +200,9 @@ static func defaults(definition: String) -> Dictionary:
 ## Some mixed-role units need a different schema-shaped default for each stable model.
 static func defaults_for_model(definition: String, models: int, model_index: int) -> Dictionary:
 	if NecronEquipment.supports(definition): return NecronEquipment.defaults(definition)
+	for adapter: Variant in FactionRegistry.equipment_adapters():
+		if adapter == NecronEquipment: continue
+		if adapter.supports(definition): return adapter.defaults_for_model(definition, models, model_index)
 	if Indomitor.supports(definition): return Indomitor.defaults_for_model(definition, models, model_index)
 	if Crusader.supports(definition): return Crusader.defaults_for_model(definition, models, model_index)
 	if Decimus.supports(definition): return Decimus.defaults_for_model(definition, models, model_index)
@@ -205,7 +212,8 @@ static func defaults_for_model(definition: String, models: int, model_index: int
 	return defaults(definition)
 
 static func valid(definition: String, equipment: Variant, models: int) -> bool:
-	if NecronEquipment.supports(definition): return NecronEquipment.valid(definition, equipment, models)
+	for adapter: Variant in FactionRegistry.equipment_adapters():
+		if adapter.supports(definition): return adapter.valid(definition, equipment, models)
 	if Deathwing.supports(definition): return Deathwing.valid(definition, equipment, models)
 	if Terminators.supports(definition): return Terminators.valid(definition, equipment, models)
 	if Deathwatch.supports(definition): return Deathwatch.valid(definition, equipment, models)
@@ -323,7 +331,8 @@ static func valid(definition: String, equipment: Variant, models: int) -> bool:
 	return true
 
 static func valid_for_model(definition: String, model_index: int, equipment: Variant, models: int) -> bool:
-	if NecronEquipment.supports(definition): return NecronEquipment.valid_for_model(definition, equipment, models, model_index)
+	for adapter: Variant in FactionRegistry.equipment_adapters():
+		if adapter.supports(definition): return adapter.valid_for_model(definition, equipment, models, model_index)
 	if Indomitor.supports(definition): return Indomitor.valid_for_model(definition, equipment, models, model_index)
 	if Crusader.supports(definition): return Crusader.valid_for_model(definition, equipment, models, model_index)
 	if Decimus.supports(definition): return Decimus.valid_for_model(definition, equipment, models, model_index)
@@ -333,7 +342,8 @@ static func valid_for_model(definition: String, model_index: int, equipment: Var
 	return valid(definition, equipment, models)
 
 static func valid_saved_loadout(definition: String, loadout: Variant, models: int) -> bool:
-	if NecronEquipment.supports(definition): return NecronEquipment.valid_saved(definition, loadout, models)
+	for adapter: Variant in FactionRegistry.equipment_adapters():
+		if adapter.supports(definition): return adapter.valid_saved(definition, loadout, models)
 	if Deathwing.supports(definition): return Deathwing.valid_saved(definition, loadout, models)
 	if Terminators.supports(definition): return Terminators.valid_saved(definition, loadout, models)
 	if Deathwatch.supports(definition): return Deathwatch.valid_saved(definition, loadout, models)
@@ -389,7 +399,8 @@ static func valid_saved_loadout(definition: String, loadout: Variant, models: in
 	return valid(definition, loadout, models)
 
 static func visual_model_role(definition: String, models: int, model_index: int) -> String:
-	if NecronEquipment.supports(definition): return NecronEquipment.role(definition, models, model_index)
+	for adapter: Variant in FactionRegistry.equipment_adapters():
+		if adapter.supports(definition): return adapter.role(definition, models, model_index)
 	if Deathwing.supports(definition): return Deathwing.role(definition, models, model_index)
 	if Terminators.supports(definition): return Terminators.role(definition, models, model_index)
 	if Deathwatch.supports(definition): return Deathwatch.role(definition, models, model_index)
@@ -410,7 +421,8 @@ static func visual_model_role(definition: String, models: int, model_index: int)
 	return ""
 
 static func model_label(definition: String, models: int, model_index: int) -> String:
-	if NecronEquipment.supports(definition): return NecronEquipment.model_label(definition, models, model_index)
+	for adapter: Variant in FactionRegistry.equipment_adapters():
+		if adapter.supports(definition): return adapter.model_label(definition, models, model_index)
 	if Deathwing.supports(definition): return ("Knight Master" if definition == Deathwing.KNIGHTS else "Sergeant") if model_index == 0 else "Model %d" % (model_index + 1)
 	if Terminators.supports(definition): return ("Pack Leader" if definition == Terminators.WOLVES else "Sergeant") if model_index == 0 else "Model %d" % (model_index + 1)
 	if definition == Deathwatch.VETERANS: return "Watch Sergeant" if model_index == 0 else "Deathwatch Veteran %d" % (model_index + 1)
@@ -434,7 +446,8 @@ static func model_label(definition: String, models: int, model_index: int) -> St
 	return "Sergeant" if definition == BLADEGUARD and model_index == 0 else "Model %d" % (model_index + 1)
 
 static func controls_for_model(definition: String, model_index: int, models: int = 0) -> Array[Dictionary]:
-	if NecronEquipment.supports(definition): return NecronEquipment.controls_for_model(definition, models, model_index)
+	for adapter: Variant in FactionRegistry.equipment_adapters():
+		if adapter.supports(definition): return adapter.controls_for_model(definition, models, model_index)
 	if Deathwing.supports(definition): return Deathwing.controls_for_model(definition, models, model_index)
 	if Terminators.supports(definition): return Terminators.controls_for_model(definition, models, model_index)
 	if Deathwatch.supports(definition): return Deathwatch.controls_for_model(definition, models, model_index)
@@ -458,7 +471,8 @@ static func controls_for_model(definition: String, model_index: int, models: int
 	return descriptors
 
 static func controls(definition: String) -> Array[Dictionary]:
-	if NecronEquipment.supports(definition): return NecronEquipment.controls(definition)
+	for adapter: Variant in FactionRegistry.equipment_adapters():
+		if adapter.supports(definition): return adapter.controls(definition)
 	if Deathwing.supports(definition): return Deathwing.controls(definition)
 	if Terminators.supports(definition): return Terminators.controls(definition)
 	if Deathwatch.supports(definition): return Deathwatch.controls(definition)
@@ -648,9 +662,10 @@ static func controls(definition: String) -> Array[Dictionary]:
 	return [{"field": "invictor_cannon", "label": "Main weapon", "choices": [{"id": "incendium", "label": "Incendium Cannon"}, {"id": "autocannon", "label": "Twin Ironhail Autocannon"}]}]
 
 static func prepare(unit: Dictionary, definition: String, equipment: Dictionary, models: int = 0, model_index: int = -1) -> void:
-	if NecronEquipment.supports(definition):
-		NecronEquipment.prepare(unit, definition, equipment, models, model_index)
-		return
+	for adapter: Variant in FactionRegistry.equipment_adapters():
+		if adapter.supports(definition):
+			adapter.prepare(unit, definition, equipment, models, model_index)
+			return
 	if Deathwing.supports(definition):
 		Deathwing.prepare(unit, definition, equipment, models, model_index)
 		return
@@ -1088,7 +1103,8 @@ static func prepare(unit: Dictionary, definition: String, equipment: Dictionary,
 	unit.invictor_loadout_locked = true
 
 static func points_for_loadout(definition: String, loadout: Variant, models: int) -> int:
-	if NecronEquipment.supports(definition): return NecronEquipment.points(definition, loadout, models)
+	for adapter: Variant in FactionRegistry.equipment_adapters():
+		if adapter.supports(definition): return adapter.points(definition, loadout, models)
 	if Deathwing.supports(definition): return Deathwing.points(definition, loadout, models)
 	if Terminators.supports(definition): return Terminators.points(definition, loadout, models)
 	if Deathwatch.supports(definition): return Deathwatch.points(definition, loadout, models)
@@ -1122,7 +1138,8 @@ static func points_for_loadout(definition: String, loadout: Variant, models: int
 static func summary(definition: String, equipment: Dictionary, models: int = 0, model_index: int = -1) -> String:
 	var labels: Array[String] = []
 	var descriptors := controls(definition)
-	if NecronEquipment.supports(definition) and model_index >= 0: descriptors = NecronEquipment.controls_for_model(definition, models, model_index)
+	for adapter: Variant in FactionRegistry.equipment_adapters():
+		if adapter.supports(definition) and model_index >= 0: descriptors = adapter.controls_for_model(definition, models, model_index)
 	if VanguardVeterans.supports(definition) and model_index >= 0: descriptors = VanguardVeterans.controls_for_model(definition, models, model_index)
 	if Indomitor.supports(definition) and model_index >= 0: descriptors = Indomitor.controls_for_model(definition, models, model_index)
 	if Decimus.supports(definition) and model_index >= 0: descriptors = Decimus.controls_for_model(definition, models, model_index)

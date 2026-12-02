@@ -13,6 +13,7 @@ const CombiLieutenant = preload("res://scripts/edition_11/combi_lieutenant.gd")
 const Techmarine = preload("res://scripts/edition_11/techmarine.gd")
 const Doctrines = preload("res://scripts/edition_11/combat_doctrines.gd")
 const LeaderCatalog = preload("res://scripts/edition_11/leader_catalog.gd")
+const OrksWaaagh = preload("res://scripts/edition_11/orks_waaagh.gd")
 const MarineEnhancements = preload("res://scripts/edition_11/stormlance_enhancements.gd")
 const AbilityCatalog = preload("res://scripts/edition_11/unit_ability_catalog.gd")
 const CanoptekMacrocytes = preload("res://scripts/edition_11/canoptek_macrocytes.gd")
@@ -22,8 +23,20 @@ const UlrikTheSlayer = preload("res://scripts/edition_11/ulrik_the_slayer.gd")
 const IlluminorSzeras = preload("res://scripts/edition_11/illuminor_szeras.gd")
 const Geomancer = preload("res://scripts/edition_11/geomancer.gd")
 const NekrosorAmmentar = preload("res://scripts/edition_11/nekrosor_ammentar.gd")
+const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_rules.gd")
+const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
+const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
+const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_children_rules.gd")
+const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
+const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd")
+const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
 const ID := AbilityCatalog.ID
-const RULES := AbilityCatalog.RULES
+## RULES is re-exported from the JSON-backed ability catalog. It cannot stay a `const`
+## because the catalog now loads its table at runtime (M1-C), so this alias is a lazy
+## static var initialised after both scripts load.
+static var RULES: Dictionary = {}
+static func _static_init() -> void:
+	RULES = AbilityCatalog.RULES
 const CHAPLAIN_MODEL_IDENTITIES := ["chaplain", "chaplain-in-terminator-armour", "chaplain-on-bike", "chaplain-with-jump-pack", "astorath", "lemartes", "chaplain-grimaldus", "execrator"]
 const TRANSPORT_DEADLY_DEMISE := {
 	"land-raider": "D6",
@@ -48,7 +61,8 @@ static func identity(unit: Dictionary) -> String:
 
 static func cannot_be_warlord(state: Dictionary, model: int) -> bool:
 	if not state.get("units", {}).has(model): return false
-	return "enslaved-star-god" in RULES.get(identity(state.units[model]), [])
+	var abilities: Array = RULES.get(identity(state.units[model]), [])
+	return "enslaved-star-god" in abilities or "using-sir-hekhtur" in abilities or ImperialKnightsRules.cannot_be_warlord(state.units[model])
 
 static func enabled(state: Dictionary) -> bool:
 	return AbilityCatalog.enabled(state)
@@ -93,6 +107,8 @@ static func scout_distance(state: Dictionary, squad: int) -> int:
 		var model_identity := identity(state.units[model])
 		if model_identity == "geomancer":
 			current = Geomancer.VANGUARD_SCOUT_DISTANCE if Geomancer.vanguard_protocols_active(state, model) else 0
+		elif bool(state.squads.get(squad, {}).get("attached", false)) and has(state, squad, "archons-retinue") and str(state.units[model].get("attachment_role", "")) in ["leader", "support"]:
+			current = 7
 		else:
 			for rule: String in RULES.get(model_identity, []):
 				if rule.begins_with("scouts-"): current = maxi(current, int(rule.get_slice("-", 1)))
@@ -379,7 +395,7 @@ static func melee_bonus(state: Dictionary, squad: int) -> int:
 	return int(has(state, squad, "deeds-of-legend") and near_objective(state, squad)) + int(has(state, squad, "vanguard-assault") and state.squads[squad].get("charged", false)) + int(has(state, squad, "book-of-salvation")) + int(has(state, squad, "crusade-of-wrath"))
 
 static func advance_modifier(state: Dictionary, squad: int) -> int:
-	return int(has(state, squad, "angel-s-wrath")) + int(has(state, squad, "ravenwing-honour-or-death")) + int(ChaplainGrimaldus.active_relic(state, squad, "advance-and-charge")) + int(_space_wolves_fervour_active(state, squad))
+	return int(has(state, squad, "angel-s-wrath")) + int(has(state, squad, "ravenwing-honour-or-death")) + int(ChaplainGrimaldus.active_relic(state, squad, "advance-and-charge")) + int(_space_wolves_fervour_active(state, squad)) + ImperialKnightsRules.advance_bonus(state, squad) + VotannRules.advance_bonus(state, squad) + DrukhariRules.matchless_swiftness_advance_bonus(state, squad) + EmperorsChildrenRules.honour_the_prince_advance_bonus(state, squad)
 
 static func carrier_wave_oc_bonus(state: Dictionary, model_id: int) -> int:
 	if not enabled(state) or not state.get("units", {}).has(model_id): return 0
@@ -405,7 +421,7 @@ static func carrier_wave_oc_bonus(state: Dictionary, model_id: int) -> int:
 	return 0
 
 static func charge_modifier(state: Dictionary, squad: int) -> int:
-	return int(has(state, squad, "angel-s-wrath")) + int(has(state, squad, "ravenwing-honour-or-death")) + int(has(state, squad, "sigismunds-heir")) + int(has(state, squad, "savage-fury")) + int(ChaplainGrimaldus.active_relic(state, squad, "advance-and-charge")) + int(_space_wolves_fervour_active(state, squad)) - Geomancer.charge_penalty(state, squad)
+	return int(has(state, squad, "angel-s-wrath")) + int(has(state, squad, "ravenwing-honour-or-death")) + int(has(state, squad, "sigismunds-heir")) + int(has(state, squad, "savage-fury")) + int(ChaplainGrimaldus.active_relic(state, squad, "advance-and-charge")) + int(_space_wolves_fervour_active(state, squad)) - Geomancer.charge_penalty(state, squad) + ImperialKnightsRules.charge_bonus(state, squad) + VotannRules.charge_bonus(state, squad) + DrukhariRules.nowhere_to_run_charge_penalty(state, squad) + EmperorsChildrenRules.charge_bonus(state, squad) + GenestealerCultsRules.charge_bonus(state, squad) + GreyKnightsRules.charge_modifier(state, squad) + AdeptusCustodesRules.charge_modifier(state, squad)
 
 static func _space_wolves_fervour_active(state: Dictionary, target_squad: int) -> bool:
 	if not enabled(state) or not state.squads.has(target_squad): return false
@@ -445,7 +461,7 @@ static func savage_frenzy_forces_desperate_escape(state: Dictionary, fleeing_squ
 	return _forces_desperate_escape_from(state, fleeing_squad, ["savage-frenzy"])
 
 static func forces_desperate_escape(state: Dictionary, fleeing_squad: int) -> bool:
-	return _forces_desperate_escape_from(state, fleeing_squad, ["cut-off-their-escape", "savage-frenzy"])
+	return _forces_desperate_escape_from(state, fleeing_squad, ["cut-off-their-escape", "savage-frenzy", "corner-the-quarry"])
 
 static func _forces_desperate_escape_from(state: Dictionary, fleeing_squad: int, ability_names: Array[String]) -> bool:
 	if not enabled(state) or not state.squads.has(fleeing_squad) or _unit_has_keyword(state, fleeing_squad, "MONSTER") or _unit_has_keyword(state, fleeing_squad, "VEHICLE"): return false
@@ -467,7 +483,7 @@ static func _unit_has_keyword(state: Dictionary, squad: int, keyword: String) ->
 static func sammael_escape_hazard_modifiers(state: Dictionary, fleeing_squad: int, hazard_count: int) -> Array[int]:
 	return forced_escape_hazard_modifiers(state, fleeing_squad, hazard_count, ["cut-off-their-escape"])
 
-static func forced_escape_hazard_modifiers(state: Dictionary, fleeing_squad: int, hazard_count: int, ability_names: Array[String] = ["cut-off-their-escape", "savage-frenzy"]) -> Array[int]:
+static func forced_escape_hazard_modifiers(state: Dictionary, fleeing_squad: int, hazard_count: int, ability_names: Array[String] = ["cut-off-their-escape", "savage-frenzy", "corner-the-quarry"]) -> Array[int]:
 	var result: Array[int] = []
 	if not state.squads.get(fleeing_squad, {}).get("battle_shocked", false) or not _forces_desperate_escape_from(state, fleeing_squad, ability_names): return result
 	for _die in range(hazard_count): result.append(-1)
@@ -514,6 +530,8 @@ static func melee_attack_count(state: Dictionary, model: int, weapon: Dictionary
 	bonus += pious_fervour_bonus(state, model)
 	if state.get("unit_abilities", {}).get("banner_active", {}).has(int(state.units[model].squad)): bonus += 1
 	bonus += MarineEnhancements.standard_melee_attack_bonus(state, int(state.units[model].squad))
+	bonus += ImperialKnightsRules.melee_attack_bonus(state, model, weapon)
+	bonus += DrukhariRules.melee_attack_bonus(state, model, weapon) + EmperorsChildrenRules.melee_attack_bonus(state, model, weapon) + GenestealerCultsRules.melee_attack_bonus(state, model, weapon) + GreyKnightsRules.melee_attack_bonus(state, model, weapon) + AdeptusCustodesRules.melee_attack_bonus(state, model, weapon)
 	var base_attacks := int(weapon.attacks) * 3 if not (weapon.attacks is String) and the_stars_are_right_active(state, model) and str(weapon.get("name", "")) == "Staff of Tomorrow" else (1 if weapon.attacks is String else int(weapon.attacks))
 	if not (weapon.attacks is String) and identity(state.units[model]) == "the-silent-king" and str(state.units[model].get("silent_king_role", "")) == "szarekh" and int(state.units[model].get("wounds", 0)) > 0 and int(state.units[model].get("wounds", 0)) <= 6:
 		base_attacks = ceili(float(base_attacks) / 2.0)
@@ -534,8 +552,9 @@ static func cunning_hunters_active(state: Dictionary, squad: int) -> bool:
 	return false
 
 static func weapon(state: Dictionary, model: int, target: int, original: Dictionary, melee: bool) -> Dictionary:
-	if not enabled(state): return original.duplicate(true)
 	var copy := original.duplicate(true)
+	GreyKnightsRules.weapon_adjustments(state, model, melee, copy)
+	if not enabled(state): return copy
 	var squad: int = state.units[model].squad
 	if melee and the_stars_are_right_active(state, model) and str(copy.get("name", "")) == "Staff of Tomorrow":
 		copy.attacks = int(copy.attacks) * 3
@@ -551,6 +570,8 @@ static func weapon(state: Dictionary, model: int, target: int, original: Diction
 		copy.ap = int(copy.ap) - 1
 	if not melee and has(state, squad, "strategic-knowledge"): copy.keywords["assault"] = true
 	if not melee and has(state, squad, "wind-walker"): copy.keywords["assault"] = true
+	if not melee and OrksWaaagh.riled_up_assault(state, squad): copy.keywords["assault"] = true
+	if not melee and (ImperialKnightsRules.bold_gallantry_assault(state, squad) or ImperialKnightsRules.bondsman_has(state, squad, "errants-duty") or EmperorsChildrenRules.thrill_seekers_applies(state, squad)): copy.keywords["assault"] = true
 	if melee and RagnarBlackmane.blood_claws_war_howl_active(state, squad):
 		copy.strength += 1
 		copy.keywords["sustained-hits"] = maxi(1, int(copy.keywords.get("sustained-hits", 0)))
@@ -775,8 +796,9 @@ static func offer_cover_target(state: Dictionary, squad: int, prepared: Dictiona
 			targets.append(target)
 	if not targets.is_empty(): state.unit_abilities.window = {"kind": window_kind, "owners": [state.squads[squad].owner], "targets": targets, "source": squad}
 
-static func hazard_modifier(state: Dictionary, squad: int, weapon_id: String) -> int:
-	return 1 if has(state, squad, "rites-of-thermal-appeasement") and weapon_id in ["plasma-incinerator", "plasma-pistol"] else 0
+static func hazard_modifier(state: Dictionary, squad: int, weapon_id: String, profile_id: String = "") -> int:
+	var mod := 1 if has(state, squad, "rites-of-thermal-appeasement") and weapon_id in ["plasma-incinerator", "plasma-pistol"] else 0
+	return mod + VotannRules.overcharge_hazard_modifier(weapon_id, profile_id)
 
 static func save_bonus(state: Dictionary, squad: int, control_value: Callable) -> int:
 	var prescience: Dictionary = state.get("unit_abilities", {}).get("tigurius_prescience", {}).get(squad, {})
@@ -879,6 +901,11 @@ static func damage(state: Dictionary, model: int, amount: int, damage_kind: Stri
 	var prepared_attack: Dictionary = pending_attack.get("prepared", {})
 	var fortitude_targets: Variant = prepared_attack.get("terminator_fortitude_targets", [])
 	if fortitude_targets is Array and int(state.units[model].get("squad", -1)) in fortitude_targets: reduced -= 1
+	if damage_kind == "normal":
+		if enabled(state):
+			reduced -= ImperialKnightsRules.bondsman_damage_reduction(state, model)
+		reduced -= GreyKnightsRules.damage_reduction(state, model, damage_kind)
+		reduced -= AdeptusCustodesRules.damage_reduction(state, model, damage_kind)
 	return maxi(1, reduced) if reduced < amount else amount
 
 static func damaged_attack_penalty(state: Dictionary, model: int) -> int:
@@ -901,13 +928,29 @@ static func damaged_attack_penalty(state: Dictionary, model: int) -> int:
 	return -1 if threshold > 0 and int(unit.get("wounds", 0)) > 0 and int(unit.wounds) <= threshold else 0
 
 static func discount(state: Dictionary, player: int, squad: int) -> int:
+	if GreyKnightsRules.stratagem_cp_discount(state, player, squad, "") > 0: return 1
 	if not enabled(state): return 0
+	if ImperialKnightsRules.legendary_freeblade_discount(state, player, squad) > 0: return 1
+	if VotannRules.stratagem_cp_discount(state, player, squad) > 0: return 1
+	if DrukhariRules.stratagem_cp_discount(state, player, squad) > 0: return 1
 	if has(state, squad, "ancient-tactician") and int(state.unit_abilities.used.get("ancient-tactician:%d" % player, -1)) != int(state.turn): return 1
 	if has(state, squad, "rites-of-battle") and int(state.unit_abilities.used.get("rites-of-battle:%d" % player, -1)) != int(state.round): return 1
 	return 1 if has(state, squad, "my-will-be-done") and state.unit_abilities.discount_armed.get(squad, -1) == state.round and state.unit_abilities.discounts.get(player, -1) != state.round else 0
 
 static func consume_discount(state: Dictionary, player: int, squad: int) -> void:
 	if discount(state, player, squad) == 0: return
+	if GreyKnightsRules.stratagem_cp_discount(state, player, squad, "") > 0:
+		GreyKnightsRules.consume_stratagem_cp_discount(state, player, squad, "")
+		return
+	if ImperialKnightsRules.legendary_freeblade_discount(state, player, squad) > 0:
+		ImperialKnightsRules.consume_legendary_freeblade(state, player, squad)
+		return
+	if VotannRules.stratagem_cp_discount(state, player, squad) > 0:
+		VotannRules.consume_stratagem_cp_discount(state, player, squad)
+		return
+	if DrukhariRules.stratagem_cp_discount(state, player, squad) > 0:
+		DrukhariRules.consume_stratagem_cp_discount(state, player, squad)
+		return
 	if has(state, squad, "ancient-tactician") and int(state.unit_abilities.used.get("ancient-tactician:%d" % player, -1)) != int(state.turn):
 		state.unit_abilities.used["ancient-tactician:%d" % player] = int(state.turn)
 		return
@@ -963,11 +1006,13 @@ static func _friendly_dark_angel_unit(state: Dictionary, squad: int) -> bool:
 	return false
 
 static func lone_operative_active(state: Dictionary, model: int) -> bool:
+	if GreyKnightsRules.lone_operative_active(state, model): return true
 	if not enabled(state) or not state.units.has(model): return false
 	var own_squad: int = int(state.units[model].squad)
 	if identity(state.units[model]) in ["techmarine", "iron-father-feirros", "iron-priest"]: return Techmarine.lone_operative_active(state, model)
 	if identity(state.units[model]) == "illuminor-szeras": return IlluminorSzeras.lone_operative_active(state, model)
 	if identity(state.units[model]) == "nekrosor-ammentar": return NekrosorAmmentar.lone_operative_active(state, model)
+	if has(state, own_squad, "shade-weavers"): return true
 	if has(state, own_squad, "lone-operative") and not state.squads[own_squad].get("attached", false): return true
 	if identity(state.units[model]) == "lion-eljonson":
 		var owner: int = int(state.units[model].owner)
@@ -989,9 +1034,12 @@ static func lone_operative_active(state: Dictionary, model: int) -> bool:
 	return false
 
 static func lone_operative_range(state: Dictionary, model: int) -> float:
+	var gk_range := GreyKnightsRules.lone_operative_range(state, model)
+	if gk_range > 0.0: return gk_range
 	if not lone_operative_active(state, model): return 0.0
 	if identity(state.units[model]) == "illuminor-szeras": return IlluminorSzeras.LONE_OP_RANGE
 	if identity(state.units[model]) == "nekrosor-ammentar": return NekrosorAmmentar.LONE_OP_RANGE
+	if identity(state.units[model]) == "mandrakes": return 18.0
 	return 15.0 if identity(state.units[model]) == "ravenwing-darkshroud" else 12.0
 
 static func lone_operative(state: Dictionary, squad: int) -> bool:
@@ -1003,6 +1051,7 @@ static func lone_operative(state: Dictionary, squad: int) -> bool:
 
 static func start_command(state: Dictionary) -> Array[Dictionary]:
 	if not enabled(state): return []
+	ImperialKnightsRules.start_command(state, int(state.active))
 	resolve_grand_strategist(state)
 	for squad: int in state.unit_abilities.get("tigurius_prescience", {}).keys():
 		if int(state.unit_abilities.tigurius_prescience[squad].get("expires_turn", -1)) <= state.turn: state.unit_abilities.tigurius_prescience.erase(squad)
@@ -1089,6 +1138,7 @@ static func implacable_mode(state: Dictionary, squad: int, target: int) -> Strin
 	return "failed" if near_objective(state, target) else "ones"
 
 static func potential_discount(state: Dictionary, player: int, squad: int) -> int:
+	if GreyKnightsRules.stratagem_cp_discount(state, player, squad, "") > 0: return 1
 	if not enabled(state): return 0
 	if has(state, squad, "ancient-tactician") and int(state.unit_abilities.used.get("ancient-tactician:%d" % player, -1)) != int(state.turn): return 1
 	if has(state, squad, "rites-of-battle") and int(state.unit_abilities.used.get("rites-of-battle:%d" % player, -1)) != int(state.round): return 1

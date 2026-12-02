@@ -1,5 +1,7 @@
 # Project assessment and tactical consolidation plan
 
+> **Archived point-in-time assessment (24 October 2026).** Retained for historical context; superseded by the canonical [roadmap](roadmap.md) and [support matrix](support-matrix.md).
+
 Assessment date: 24 October 2026. This is a review of the current working tree and recorded checks, not a release certification. Use the [support matrix](support-matrix.md) for runtime boundaries and the [training checkpoint](../guides/tactical-training.md) for exact commands and latest integration results.
 
 ## Where the project stands

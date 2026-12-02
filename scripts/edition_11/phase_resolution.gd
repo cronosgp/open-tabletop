@@ -19,6 +19,7 @@ const VowedTarget = preload("res://scripts/edition_11/vowed_target.gd")
 const TemplarVows = preload("res://scripts/edition_11/templar_vows.gd")
 const PhaseProgression = preload("res://scripts/edition_11/phase_progression.gd")
 const PhaseCloseGate = preload("res://scripts/edition_11/phase_close_gate.gd")
+const PhaseEligibility = preload("res://scripts/edition_11/phase_eligibility.gd")
 const Reanimation = preload("res://scripts/edition_11/reanimation_protocols.gd")
 const Reivers = preload("res://scripts/edition_11/reivers.gd")
 const Asmodai = preload("res://scripts/edition_11/asmodai.gd")
@@ -31,9 +32,29 @@ const AircraftRules = preload("res://scripts/edition_11/aircraft_rules.gd")
 const StasisBomb = preload("res://scripts/edition_11/stasis_bomb.gd")
 const CanoptekMacrocytes = preload("res://scripts/edition_11/canoptek_macrocytes.gd")
 const TrazynTheInfinite = preload("res://scripts/edition_11/trazyn_the_infinite.gd")
+const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
+const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
+const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_children_rules.gd")
+const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
+const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd")
+const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
 
 ## The facade supplies journal/fight hooks to keep this coordinator below it in the dependency graph.
 static func advance_after_admission(state: Dictionary, roller: Callable, hooks: Dictionary) -> String:
+	var emit_event: Callable = hooks.get("event", Callable())
+	var error := _advance_once(state, roller, hooks)
+	if not error.is_empty(): return error
+	for _step in range(2):
+		var skip_check := PhaseEligibility.can_auto_skip(state, hooks)
+		if not bool(skip_check.get("skip", false)):
+			break
+		if emit_event.is_valid():
+			emit_event.call(state, str(skip_check.get("reason", "Phase skipped.")))
+		error = _advance_once(state, roller, hooks)
+		if not error.is_empty(): return error
+	return ""
+
+static func _advance_once(state: Dictionary, roller: Callable, hooks: Dictionary) -> String:
 	var progression_error := PhaseCloseGate.progression_error(state)
 	if not progression_error.is_empty(): return progression_error
 	var emit_event: Callable = hooks.get("event", Callable())
@@ -41,8 +62,10 @@ static func advance_after_admission(state: Dictionary, roller: Callable, hooks: 
 
 	if state.phase == "start_turn":
 		UnitActions.start_round(state)
+		AdeptusCustodesRules.start_battle_round(state)
 		Mission.start_turn(state)
 	if state.phase == "command":
+		AdeptusCustodesRules.start_command(state)
 		if UnitActions.offer_command_healing(state):
 			var healing_suspend_error := _suspend_phase_close_for_command_choice(state, "command-phase-healing")
 			if not healing_suspend_error.is_empty(): return healing_suspend_error
@@ -98,7 +121,21 @@ static func advance_after_admission(state: Dictionary, roller: Callable, hooks: 
 	var trazyn_note := TrazynTheInfinite.secure_controlled_objectives(state)
 	if not trazyn_note.is_empty():
 		emit_event.call(state, trazyn_note)
-	if state.phase == "end_turn": Actions.complete_end_turn(state)
+	if state.phase == "command":
+		VotannRules.end_command(state)
+		DrukhariRules.end_command(state)
+		EmperorsChildrenRules.end_command(state)
+		GenestealerCultsRules.end_command(state)
+		GreyKnightsRules.end_command(state)
+		AdeptusCustodesRules.end_command(state)
+	if state.phase == "end_turn":
+		Actions.complete_end_turn(state)
+		VotannRules.end_turn(state)
+		DrukhariRules.end_turn(state)
+		EmperorsChildrenRules.end_turn(state)
+		GenestealerCultsRules.end_turn(state)
+		GreyKnightsRules.end_turn(state)
+		AdeptusCustodesRules.end_turn(state)
 	if state.phase == "command":
 		for healed: Dictionary in MarineEnhancements.ironstorm_command_healing(state, state.active):
 			emit_event.call(state, "Redoubtable Machine Spirit restores 1 wound to %s." % str(state.squads[healed.squad].get("name", "Vehicle")))

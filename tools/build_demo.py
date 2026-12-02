@@ -89,6 +89,17 @@ func run() -> void:
 \tvar game = load(\"res://scenes/main.tscn\").instantiate()
 \troot.add_child(game)
 \tgame._start_guided_first_session()
+\t# Guided start can prepare miniatures asynchronously; wait for the match to materialise.
+\tfor _wait in range(600):
+\t\tif game.guided_first_session or game.combat_enabled: break
+\t\tawait process_frame
+\t# A clean runner has no local models: finish the empty preparation round trip so the
+\t# deferred launcher retry can start the match with built-in miniatures.
+\tif not game.combat_enabled and game.local_visual_preflight_pending:
+\t\tgame.model_imports.automatic_finished.emit(0, 0, \"Demo build: no local models to prepare.\")
+\t\tfor _wait in range(240):
+\t\t\tif game.combat_enabled: break
+\t\t\tawait process_frame
 \tvar points: Dictionary = game.state.get(\"training_points\", {})
 \tgame._refresh_first_session_guide()
 \tgame._refresh_decision()
@@ -140,6 +151,15 @@ func run() -> void:
 \t\trecovery_ok = game.resume_succeeded and game.state == saved_state and game.rng.state == saved_rng
 \tvar ok: bool = game.saved_army_mode and game.guided_first_session and points == {1: 290, 2: 235} and title_ok and guide_ok and setup_ok and inspect_id >= 0 and reference_absent and implemented_scope_visible and inspection_read_only and recovery_ok
 \tprint(\"PCK tactical smoke: %s (title=%s guide=%s setup=%s reference_absent=%s implemented_scope=%s inspection_read_only=%s save_recovery=%s save_error=%s)\" % [\"PASS\" if ok else \"FAIL\", title_ok, guide_ok, setup_ok, reference_absent, implemented_scope_visible, inspection_read_only, recovery_ok, save_error])
+\t# Let pending background preview reads finish before the scene is freed; a coroutine
+\t# resuming on a freed panel prints an engine error that verify.py counts as failure.
+\tif game.model_imports != null:
+\t\tvar pending_worker: Variant = game.model_imports.preview_worker
+\t\tif pending_worker != null and pending_worker.is_started(): pending_worker.wait_to_finish()
+\t\tgame.model_imports.preview_worker = null
+\t\tgame.model_imports.visual_preparation_busy = false
+\t\tawait process_frame
+\t\tawait process_frame
 \tgame.free()
 \tawait process_frame
 \tquit(0 if ok else 1)

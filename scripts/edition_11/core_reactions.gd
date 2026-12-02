@@ -15,6 +15,11 @@ const ChaplainGrimaldus = preload("res://scripts/edition_11/chaplain_grimaldus.g
 const MarineEnhancements = preload("res://scripts/edition_11/stormlance_enhancements.gd")
 const DeadlyDemise = preload("res://scripts/edition_11/deadly_demise.gd")
 const DefenderGroups = preload("res://scripts/edition_11/defender_groups.gd")
+const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
+const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
+const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_children_rules.gd")
+const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
+const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd")
 const ID := "core-reaction-stratagems-2026-10-high-marshal-helbrecht-v3-defensive-array"
 const SMOKE := "smokescreen"
 const EXPLOSIVES := "explosives"
@@ -129,6 +134,7 @@ static func overwatch_targets(s: Dictionary, squad: int) -> Array[int]:
 	var result: Array[int] = []
 	for target: int in s.squads:
 		if s.squads[target].owner == s.squads[squad].owner or living(s, target).is_empty(): continue
+		if DrukhariRules.blocks_fire_overwatch(s, target) or GreyKnightsRules.blocks_fire_overwatch(s, target): continue
 		if visible_within(s, squad, target, 24.0): result.append(target)
 	return result
 
@@ -145,6 +151,11 @@ static func cost_of(s: Dictionary, player: int, squad: int, rule: String) -> int
 	var extra := 1 if rule == FRAY else 0
 	var base := 2 if rule == COUNTER else 1
 	var discount := maxi(A.discount(s, player, squad), MarineEnhancements.laurels_vigilance_discount(s, player, squad, "heroic-intervention" if rule == FRAY else rule))
+	var lov_strat_id := "fire-overwatch" if rule == OVERWATCH else ("heroic-intervention" if rule in [HEROIC, FRAY] else rule)
+	discount = maxi(discount, VotannRules.stratagem_cp_discount(s, player, squad, lov_strat_id))
+	discount = maxi(discount, DrukhariRules.stratagem_cp_discount(s, player, squad))
+	discount = maxi(discount, GenestealerCultsRules.stratagem_cp_discount(s, player, squad, lov_strat_id))
+	discount = maxi(discount, GreyKnightsRules.stratagem_cp_discount(s, player, squad, lov_strat_id))
 	if rule in [HEROIC, FRAY] and (A.has(s, squad, "honour-or-death") or A.has(s, squad, "ravenwing-honour-or-death")): discount = maxi(discount, 1)
 	var price := maxi(0, base - discount) + extra
 	if rule in [HEROIC, FRAY] and A.has(s, squad, "blackwing-mantle") and s.get("unit_abilities", {}).get("used", {}).get("blackwing:%d" % player, "") != phase_key(s): price = maxi(0, price - 1)
@@ -222,12 +233,13 @@ static func error(s: Dictionary, player: int, squad: int, rule: String, model: i
 		var extra_overwatch_use := rule == OVERWATCH and (inescapable_death_free(s, squad) or A.has(s, squad, "sentinel-overwatch-extra-use") or A.has(s, squad, "sentry-programming") or A.has(s, squad, "defensive-array")) and int(use.squad) != squad
 		var prior_extra_overwatch_does_not_consume_use: bool = rule == OVERWATCH and used == OVERWATCH and s.squads.has(int(use.squad)) and (A.has(s, int(use.squad), "sentinel-overwatch-extra-use") or A.has(s, int(use.squad), "sentry-programming")) and int(use.squad) != squad
 		var blackwing_heroic_exception := blackwing and rule in [HEROIC, FRAY] and used in [HEROIC, FRAY]
+		var berehk_heroic_exception: bool = rule in [HEROIC, FRAY] and used in [HEROIC, FRAY] and (VotannRules._squad_has_slug(s, squad, "berehk-stornbrow") or (s.squads.has(int(use.squad)) and VotannRules._squad_has_slug(s, int(use.squad), "berehk-stornbrow")) or GreyKnightsRules.guardians_of_the_machine_eligible(s, player, squad) or (s.squads.has(int(use.squad)) and GreyKnightsRules.guardians_of_the_machine_eligible(s, player, int(use.squad)))) and int(use.squad) != squad
 		if rule == CRUSHING and used == CRUSHING:
 			var new_use_is_brutalis: bool = A.has(s, squad, BRUTALIS_CHARGE)
 			var prior_use_is_brutalis: bool = s.squads.has(int(use.squad)) and A.has(s, int(use.squad), BRUTALIS_CHARGE)
 			if not new_use_is_brutalis and not prior_use_is_brutalis: return "Tank Shock has already been used this phase."
 			if new_use_is_brutalis and int(use.squad) == squad: return "This Brutalis unit has already used Tank Shock this phase."
-		elif ((used == rule and not extra_overwatch_use and not prior_extra_overwatch_does_not_consume_use and not smoke_cross_use_exception) or (rule == EXPLOSIVES and used == "grenades") or (rule in [HEROIC, FRAY] and used in [HEROIC, FRAY])) and not blackwing_heroic_exception: return "This stratagem has already been used this phase."
+		elif ((used == rule and not extra_overwatch_use and not prior_extra_overwatch_does_not_consume_use and not smoke_cross_use_exception) or (rule == EXPLOSIVES and used == "grenades") or (rule in [HEROIC, FRAY] and used in [HEROIC, FRAY])) and not blackwing_heroic_exception and not berehk_heroic_exception: return "This stratagem has already been used this phase."
 		if int(use.squad) == squad and not (blackwing and used in [HEROIC, FRAY]): return "This unit has already been targeted by another stratagem this phase."
 	return ""
 
@@ -525,7 +537,12 @@ static func apply(s: Dictionary, player: int, selected: Dictionary, roller: Call
 	var blackwing := rule in [HEROIC, FRAY] and A.has(s, selected.target, "blackwing-mantle")
 	s.cp[player] -= cost_of(s, player, selected.target, rule)
 	var laurels_discount := MarineEnhancements.laurels_vigilance_discount(s, player, selected.target, "heroic-intervention" if rule in [HEROIC, FRAY] else rule)
-	A.consume_discount(s, player, selected.target)
+	var lov_strat_id := "fire-overwatch" if rule == OVERWATCH else ("heroic-intervention" if rule in [HEROIC, FRAY] else rule)
+	if A.discount(s, player, selected.target) > 0: A.consume_discount(s, player, selected.target)
+	elif VotannRules.stratagem_cp_discount(s, player, selected.target, lov_strat_id) > 0: VotannRules.consume_stratagem_cp_discount(s, player, selected.target, lov_strat_id)
+	elif GenestealerCultsRules.stratagem_cp_discount(s, player, selected.target, lov_strat_id) > 0: GenestealerCultsRules.consume_stratagem_cp_discount(s, player, selected.target, lov_strat_id)
+	elif GreyKnightsRules.stratagem_cp_discount(s, player, selected.target, lov_strat_id) > 0: GreyKnightsRules.consume_stratagem_cp_discount(s, player, selected.target, lov_strat_id)
+	else: DrukhariRules.consume_stratagem_cp_discount(s, player, selected.target)
 	if laurels_discount > 0: MarineEnhancements.consume_laurels_vigilance(s, player)
 	var recorded := HEROIC if rule == FRAY else rule
 	if blackwing: s.unit_abilities.used["blackwing:%d" % player] = phase_key(s)

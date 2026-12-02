@@ -60,6 +60,9 @@ static func clear_path(state: Dictionary, model_id: int, destination: Vector2, m
 	if state.get("squads", {}).get(int(model.get("squad", -1)), {}).get("reiver_grapnel_launchers", false): through_models = true
 	if Terrain.take_to_skies_active(state, model_id): through_models = true
 	if Terrain.translocation_shroud_active(state, model_id): through_models = true
+	var ac_katah: Variant = state.get("adeptus_custodes", {}).get("active_katah", {}).get(int(model.get("squad", -1)), {})
+	if ac_katah is Dictionary and str(ac_katah.get("stance", "")) == "calistus" and int(ac_katah.get("turn", -1)) == int(state.get("turn", -2)) and str(state.get("phase", "")) == "movement" and move_type in ["normal", "advance", "fall_back"]:
+		through_models = true
 	var target_elevation := float(model.get("elevation", 0.0)) if destination_elevation < 0.0 else destination_elevation
 	var ignores_vertical := Terrain.ignores_vertical_movement(state, model_id)
 	if not destination.is_finite() or Terrain.movement_distance(model.position, float(model.get("elevation", 0.0)), destination, target_elevation, ignores_vertical) > maximum + EPSILON: return false
@@ -74,19 +77,23 @@ static func clear_path(state: Dictionary, model_id: int, destination: Vector2, m
 			if other.wounds <= 0 or not other.get("on_battlefield", true): continue
 			if AircraftRules.is_aircraft(state, int(other.get("squad", -1))): continue
 			var is_enemy: bool = other.owner != model.owner
-			if not is_enemy and not monster_vehicle_move_blocks_large_model(model, other, move_type): continue
-			if is_enemy and monster_vehicle_can_pass_enemy_model(model, other, move_type): continue
+			if not is_enemy and not monster_vehicle_move_blocks_large_model(model, other, move_type, state, model_id): continue
+			if is_enemy and monster_vehicle_can_pass_enemy_model(model, other, move_type, state, model_id): continue
 			var other_elevation := float(other.get("elevation", 0.0))
 			if absf(other_elevation - float(model.get("elevation", 0.0))) > EPSILON and absf(other_elevation - target_elevation) > EPSILON: continue
 			var closest := Geometry2D.get_closest_point_to_segment(other.position, model.position, destination)
 			if closest.distance_to(other.position) < radius + float(other.radius) - EPSILON: return false
 	return true
 
-static func monster_vehicle_move_blocks_large_model(model: Dictionary, other: Dictionary, move_type: String) -> bool:
+static func monster_vehicle_move_blocks_large_model(model: Dictionary, other: Dictionary, move_type: String, state: Dictionary = {}, model_id: int = -1) -> bool:
+	if not state.is_empty() and model_id >= 0 and Terrain.super_heavy_walker_active(state, model_id, move_type):
+		return Terrain.has_keyword(other, ["titanic"])
 	if move_type not in ["normal", "advance"]: return false
 	return Terrain.has_keyword(model, ["monster", "vehicle"]) and Terrain.has_keyword(other, ["monster", "vehicle"])
 
-static func monster_vehicle_can_pass_enemy_model(model: Dictionary, other: Dictionary, move_type: String) -> bool:
+static func monster_vehicle_can_pass_enemy_model(model: Dictionary, other: Dictionary, move_type: String, state: Dictionary = {}, model_id: int = -1) -> bool:
+	if not state.is_empty() and model_id >= 0 and Terrain.super_heavy_walker_active(state, model_id, move_type):
+		return not Terrain.has_keyword(other, ["titanic"])
 	if move_type not in ["normal", "advance"]: return false
 	if not Terrain.has_keyword(model, ["monster", "vehicle"]): return false
 	return not Terrain.has_keyword(other, ["monster", "vehicle"])

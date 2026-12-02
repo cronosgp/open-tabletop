@@ -1,4 +1,5 @@
 extends RefCounted
+const ReferenceData = preload("res://scripts/edition_11/reference_data.gd")
 const SavedEquipment = preload("res://scripts/edition_11/saved_equipment_profiles.gd")
 ## Explicit core-profile admission, independent of display names and API prices.
 const Pack = preload("res://scripts/data_pack.gd")
@@ -6,18 +7,36 @@ const Roster = preload("res://scripts/army_roster.gd")
 const Attacks = preload("res://scripts/edition_11/attack_sequence.gd")
 const CurrentMarines = preload("res://scripts/edition_11/current_reference_marine_profiles.gd")
 const CurrentNecrons = preload("res://scripts/edition_11/current_reference_necron_profiles.gd")
+const CurrentOrks = preload("res://scripts/edition_11/current_reference_orks_profiles.gd")
+const CurrentChaosKnights = preload("res://scripts/edition_11/current_reference_chaos_knights_profiles.gd")
+const ChaosKnightsRules = preload("res://scripts/edition_11/chaos_knights_rules.gd")
+const CurrentImperialKnights = preload("res://scripts/edition_11/current_reference_imperial_knights_profiles.gd")
+const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_rules.gd")
+const CurrentVotann = preload("res://scripts/edition_11/current_reference_votann_profiles.gd")
+const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
+const CurrentDrukhari = preload("res://scripts/edition_11/current_reference_drukhari_profiles.gd")
+const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
+const CurrentEmperorsChildren = preload("res://scripts/edition_11/current_reference_emperors_children_profiles.gd")
+const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_children_rules.gd")
+const CurrentGenestealerCults = preload("res://scripts/edition_11/current_reference_genestealer_cults_profiles.gd")
+const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
+const CurrentGreyKnights = preload("res://scripts/edition_11/current_reference_grey_knights_profiles.gd")
+const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd")
+const CurrentAdeptusCustodes = preload("res://scripts/edition_11/current_reference_adeptus_custodes_profiles.gd")
+const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
 const CanoptekMacrocytes = preload("res://scripts/edition_11/canoptek_macrocytes.gd")
 const CanoptekSpyders = preload("res://scripts/edition_11/canoptek_spyders.gd")
 const CanoptekTombCrawlers = preload("res://scripts/edition_11/canoptek_tomb_crawlers.gd")
 const NecronVehicleLoadouts = preload("res://scripts/edition_11/necron_vehicle_loadouts.gd")
 const StormlanceEnhancements = preload("res://scripts/edition_11/stormlance_enhancements.gd")
+const WarHorde = preload("res://scripts/edition_11/war_horde.gd")
 const UnitAbilityCatalog = preload("res://scripts/edition_11/unit_ability_catalog.gd")
 const ID := "mixed-core-profiles-v109-brutalis-saved-equipment"
 const DIRECTORY := "res://data/imported/starter-11e-v1"
 const MAX_SQUADS := 6
 ## Saved current-catalog lists use this ceiling. Direct core-profile calls keep MAX_SQUADS.
 const MATCH_UNIT_CAP := 24
-const STANDARD_COPY_LIMITS := {"incursion": 2, "strike_force": 3}
+const STANDARD_COPY_LIMITS := {"incursion": 2, "strike_force": 3, "onslaught": 3}
 const INTERCESSOR_SQUAD_ID := "40kdc:11e:adeptus-astartes:intercessor-squad"
 const ELIMINATOR_SQUAD_ID := "40kdc:11e:adeptus-astartes:eliminator-squad"
 const OUTRIDER_SQUAD_ID := "40kdc:11e:adeptus-astartes:outrider-squad"
@@ -41,248 +60,27 @@ const CANOPTEK_SPIDERS_ID := "40kdc:11e:necrons:canoptek-spyders"
 const CANOPTEK_TOMB_CRAWLERS_ID := "40kdc:11e:necrons:canoptek-tomb-crawlers"
 const NECRON_ANNIHILATION_BARGE_ID := "40kdc:11e:necrons:annihilation-barge"
 const NECRON_MONOLITH_ID := "40kdc:11e:necrons:monolith"
-const SPECS := {
-	"crusade-ancient": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28"},
-	"execrator": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28"},
-	"chaplain-grimaldus": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 4, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 1},
-	"sword-brethren-squad": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 4, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 3},
-	"crusader-squad": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 10, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_partial_2026_10_30", "max_supported_copies": 6},
-	"castellan": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28"},
-	"high-marshal-helbrecht": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 1},
-	"marshal": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28"},
-	"emperor-s-champion": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 1},
-	"black-templars-gladiator-lancer": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 3},
-	"black-templars-gladiator-reaper": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 3},
-	"black-templars-gladiator-valiant": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 3},
-	"black-templars-impulsor": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 3},
-	"black-templars-repulsor": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 3},
-	"black-templars-repulsor-executioner": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 3},
-	"victrix-honour-guard": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 3, "template": 1, "aliases": [], "current_reference": true, "max_supported_copies": 1, "validation_status": "tests_passed_local_targeted"},
-	"marneus-calgar": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "max_supported_copies": 1, "validation_status": "tests_passed_local_targeted"},
-	"kor-sarro-khan": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "max_supported_copies": 1, "validation_status": "tests_passed_local_targeted"},
-	"captain-titus": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "max_supported_copies": 1, "validation_status": "tests_passed_local_targeted"},
-	"wardens-of-ultramar": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 6, "template": 1, "aliases": [], "current_reference": true, "max_supported_copies": 1, "validation_status": "source_bounded_local_scope_passed_2026_10_27"},
-	"land-raider": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "max_supported_copies": 3, "validation_status": "source_bounded_local_scope_passed_2026_10_28"},
-	"land-raider-excelsior": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "max_supported_copies": 3, "validation_status": "source_bounded_local_scope_passed_2026_10_30", "source_scope": "Warhammer Legends"},
-	"land-raider-crusader": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "max_supported_copies": 3, "validation_status": "source_bounded_local_scope_passed_2026_10_28"},
-	"land-raider-redeemer": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "max_supported_copies": 3, "validation_status": "source_bounded_local_scope_passed_2026_10_28"},
-	"drop-pod": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "max_supported_copies": 4, "validation_status": "tests_passed_local_targeted"},
-	"impulsor": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "max_supported_copies": 3, "validation_status": "source_bounded_local_scope_passed_2026_10_28"},
-	"repulsor": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "max_supported_copies": 3, "validation_status": "source_bounded_local_scope_passed_2026_10_28"},
-	"repulsor-executioner": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "max_supported_copies": 3, "validation_status": "source_bounded_local_scope_passed_2026_10_28"},
-	"rhino": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "max_supported_copies": 3, "validation_status": "source_bounded_local_scope_passed_2026_10_28"},
-	"rhino-primaris": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "max_supported_copies": 3, "source_scope": "Warhammer Legends", "validation_status": "source_bounded_local_scope_passed_2026_10_30"},
-	"razorback": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "max_supported_copies": 6, "source_scope": "Warhammer Legends", "validation_status": "source_bounded_local_scope_passed_2026_10_30"},
-	"relic-razorback": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "max_supported_copies": 6, "source_scope": "Warhammer Legends", "validation_status": "source_bounded_local_scope_passed_2026_10_30"},
-	"hammerfall-bunker": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "max_supported_copies": 3, "source_scope": "Warhammer Legends", "validation_status": "source_bounded_local_rules_passed_placement_partial_2026_10_30"},
-	"mastodon": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "max_supported_copies": 3, "source_scope": "Warhammer Legends", "validation_status": "source_bounded_local_rules_passed_placement_partial_2026_10_30"},
-	"company-heroes": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 4, "template": 1, "aliases": [], "current_reference": true},
-	"outrider-squad": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 3, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28"},
-	"gladiator-reaper": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 3},
-	"gladiator-valiant": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 3},
-	"gladiator-lancer": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 3},
-	"land-speeder": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 3},
-	"land-speeder-vengeance": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 3},
-	"ravenwing-darkshroud": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 3},
-	"azrael": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 1},
-	"belial": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 1},
-	"ezekiel": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 1},
-	"lion-eljonson": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 1},
-	"sammael": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 1},
-	"ravenwing-command-squad": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 3, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 3},
-	"nephilim-jetfighter": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 3},
-	"ravenwing-dark-talon": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 3},
-	"deathwing-knights": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 3},
-	"deathwing-terminator-squad": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 3},
-	"ravenwing-black-knights": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 3, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28"},
-	"inner-circle-companions": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 3, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28"},
-	"asmodai": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 1},
-	"lazarus": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 1},
-	"invader-atvs": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 3},
-	"storm-speeder-hammerstrike": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 3},
-	"storm-speeder-hailstrike": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 3},
-	"storm-speeder-thunderstrike": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 3},
-	"infiltrator-squad": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 5, "template": 1, "aliases": ["70dc-ed18-2788-b35a"], "current_reference": true, "validation_status": "tests_passed_local_targeted"},
-	"assault-intercessors-with-jump-packs": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted"},
-	"captain-with-jump-pack": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted"},
-	"vanguard-veteran-squad-with-jump-packs": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted"},
-	"vanguard-veteran-squad": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 3, "source_scope": "Warhammer Legends"},
-	"chaplain-with-jump-pack": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted"},
-	"lieutenant-in-phobos-armour": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": ["fe0e-6070-e7b-d4b8"], "current_reference": true, "validation_status": "tests_passed_local_targeted", "inactive_in_admitted_formations": ["scouts-6", "deep-strike"]},
-	"lieutenant-with-combi-weapon": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted"},
-	"techmarine": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted"},
-	"roboute-guilliman": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted"},
-	"captain-in-gravis-armour": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": ["1d56-1cc3-de57-10e2"], "current_reference": true, "validation_status": "source_bounded_local_scope_passed"},
-	"tor-garadon": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 1},
-	"darnath-lysander": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 1},
-	"suboden-khan": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 1},
-	"iron-father-feirros": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 1},
-	"caanok-var": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 1},
-	"chief-librarian-tigurius": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 1},
-	"kayvaan-shrike": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 1},
-	"cato-sicarius": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 1},
-	"ancient-in-terminator-armour": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": ["fc7f-8176-c10c-ca8"], "current_reference": true, "validation_status": "tests_passed_local_targeted"},
-	"captain-in-terminator-armour": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": ["dc24-dd64-5d97-df3c"], "current_reference": true},
-	"chaplain-in-terminator-armour": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": ["c026-b762-d0a6-5ef1"], "current_reference": true},
-	"apothecary": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": ["8a9d-11f-fad-bd0f"], "current_reference": true},
-	"ancient": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": ["6562-d718-b8e0-c457"], "current_reference": true, "validation_status": "tests_passed_local_targeted"},
-	"bladeguard-ancient": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": ["9ca5-e5f4-f85d-bcca"], "current_reference": true, "validation_status": "tests_passed_local_targeted"},
-	"bladeguard-veteran-squad": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 3, "template": 1, "aliases": ["7044-bf1-f949-c32d"], "current_reference": true},
-	"judiciar": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": ["8dcb-987c-1ab4-b976"], "current_reference": true},
-	"chaplain": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": ["ceb5-55c7-2d49-d952"], "current_reference": true},
-	"chaplain-on-bike": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "max_supported_copies": 3, "validation_status": "tests_passed_local_targeted"},
-	"captain-on-bike": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "max_supported_copies": 3, "validation_status": "tests_passed_local_targeted"},
-	"adrax-agatone": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "max_supported_copies": 1, "validation_status": "tests_passed_local_targeted"},
-	"kaius-konorius": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "max_supported_copies": 1, "validation_status": "tests_passed_local_targeted"},
-	"sternguard-veteran-squad": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 5, "template": 1, "aliases": ["907f-11-c4d1-ec21"], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 2},
-	"eliminator-squad": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 3, "template": 1, "aliases": ["d6c3-e9d2-430d-6c2f"], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 2},
-	"eradicator-squad-with-melta-rifles": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 3, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 2},
-	"eradicator-squad-with-heavy-bolters": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 3, "template": 1, "aliases": ["3bc7-8328-a080-3958"], "current_reference": true, "validation_status": "tests_passed_local_targeted"},
-	"apothecary-biologis": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": ["c6e9-c0c8-5f13-5771"], "current_reference": true},
-	"aggressor-squad": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 3, "template": 1, "aliases": ["129d-2da5-66f3-f4ec"], "current_reference": true},
-	"infernus-squad": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 5, "template": 1, "aliases": ["b007-fc7b-8e4a-b017"], "current_reference": true, "validation_status": "tests_passed_local_targeted"},
-	"hellblaster-squad": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 5, "template": 1, "aliases": ["7102-b3a4-9bfc-1b84"], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 2},
-	"intercessor-squad": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 5, "template": 1, "aliases": ["8da0-4570-c3c-819f"], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 4},
-	"terminator-squad": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 5, "template": 1, "aliases": ["4808-a80b-309a-7933", "80ad-6e62-65e3-e667"], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28"},
-	"terminator-assault-squad": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 2},
-	"librarian-in-terminator-armour": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted"},
-	"librarian-in-phobos-armour": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted"},
-	"librarian": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted"},
-	"aethon-shaan": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "max_supported_copies": 1, "validation_status": "tests_passed_local_targeted"},
-	"captain-in-phobos-armour": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted"},
-	"scout-squad": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted"},
-	"scout-bike-squad": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 3, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_30", "max_supported_copies": 3, "source_scope": "Warhammer Legends"},
-	"incursor-squad": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted"},
-	"reiver-squad": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted"},
-	"firestrike-servo-turrets": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted"},
-	"tarantula-air-defence-battery": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 3, "source_scope": "Warhammer Legends"},
-	"tarantula-sentry-battery": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 3, "source_scope": "Warhammer Legends"},
-	"rapier-carrier": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 3, "source_scope": "Warhammer Legends"},
-	"centurion-devastator-squad": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 3, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 3, "source_scope": "Warhammer Legends"},
-	"centurion-assault-squad": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 3, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 3, "source_scope": "Warhammer Legends"},
-	"vindicator": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 3, "source_scope": "Warhammer Legends"},
-	"predator-annihilator": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 3, "source_scope": "Warhammer Legends"},
-	"predator-destructor": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 3, "source_scope": "Warhammer Legends"},
-	"whirlwind": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 3, "source_scope": "Warhammer Legends"},
-	"stormhawk-interceptor": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_30", "max_supported_copies": 3, "source_scope": "Warhammer Legends"},
-	"stormtalon-gunship": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_30", "max_supported_copies": 3, "source_scope": "Warhammer Legends"},
-	"cerberus": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_30", "max_supported_copies": 3, "source_scope": "Warhammer Legends"},
-	"dreadnought": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 3, "source_scope": "Warhammer Legends"},
-	"typhon": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_30", "max_supported_copies": 3, "source_scope": "Warhammer Legends"},
-	"falchion": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_30", "max_supported_copies": 3, "source_scope": "Warhammer Legends"},
-	"venerable-dreadnought-legends": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_30", "max_supported_copies": 3, "source_scope": "Warhammer Legends"},
-	"ballistus-dreadnought": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted"},
-	"redemptor-dreadnought": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 3},
-	"brutalis-dreadnought": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 3},
-	"invictor-tactical-warsuit": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 3},
-	"desolation-squad": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 2},
-	"necron-warriors": {"faction": "Necrons", "folder": "necrons", "models": 10, "template": 2,
-		"aliases": ["58e9-5212-f5a6-c12d"], "gun": ["gauss-flayer", "Gauss flayer"], "blade": ["close-combat-weapon", "Close combat weapon"],
-		"current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_31", "source_datasheet_id": "000000534", "source_name": "Necron Warriors", "source_scope": "Necrons App v1.2", "construction_model_sizes": [10, 20], "max_supported_copies": 4},
-	"immortals": {"faction": "Necrons", "folder": "necrons", "models": 5, "template": 2,
-		"aliases": ["f81-b23c-e183-39d7"], "gun": ["gauss-blaster", "Gauss blaster"], "blade": ["close-combat-weapon-immortals", "Close combat weapon"],
-		"current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_31", "source_datasheet_id": "000000535", "source_name": "Immortals", "source_scope": "Necrons App v1.2", "construction_model_sizes": [5, 10]},
-	"assault-intercessor-squad": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted"},
-	"inceptor-squad": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 3, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted"},
-	"heavy-intercessor-squad": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted"},
-	"lieutenant": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "gun": ["master-crafted-bolter-lieutenant", "Master-crafted Bolter"], "blade": ["ceramite-fists-lieutenant", "Ceramite Fists"]},
-	"vulkan-hestan": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 1},
-	"royal-warden": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 2, "aliases": [], "gun": ["relic-gauss-blaster", "Relic gauss blaster"], "blade": ["close-combat-weapon-royal-warden", "Close combat weapon"], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_31", "source_datasheet_id": "000002350", "source_name": "Royal Warden", "source_scope": "Necrons App v1.2"},
-	"captain": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28"},
-	"blood-angels-captain": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28"},
-	"sanguinary-priest": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28"},
-	"baal-predator": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 3},
-	"death-company-dreadnought": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 3},
-	"death-company-marines": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 3},
-	"fortis-kill-team": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 10, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 3},
-	"talonstrike-kill-team": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 10, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 3},
-	"spectrus-kill-team": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 10, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_29", "max_supported_copies": 3},
-	"watch-master": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_29", "max_supported_copies": 3},
-	"watch-captain-artemis": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "tests_passed_local_targeted", "max_supported_copies": 1},
-	"indomitor-kill-team": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 10, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 3},
-	"decimus-kill-team": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 10, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_wahapedia_configuration_passed_2026_10_30_points_crosscheck_conflict", "construction_model_sizes": [10], "max_supported_copies": 3},
-	"deathwatch-veterans": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28"},
-	"deathwatch-terminator-squad": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 3},
-	"corvus-blackstar": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_29", "max_supported_copies": 3},
-	"blood-claws": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 10, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_29", "max_supported_copies": 3},
-	"grey-hunters": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 10, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_29", "max_supported_copies": 3},
-	"fenrisian-wolves": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_29", "max_supported_copies": 3},
-	"wolf-guard-terminators": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_29", "max_supported_copies": 3},
-	"thunderwolf-cavalry": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 3, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_29", "max_supported_copies": 3},
-	"wulfen": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_29", "max_supported_copies": 3},
-	"wulfen-with-storm-shields": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_29", "max_supported_copies": 3},
-	"wolf-scouts": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 6, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_29", "max_supported_copies": 3},
-	"wolf-guard-headtakers": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 6, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_partial_2026_10_30", "construction_model_sizes": [6, 12], "max_supported_copies": 3},
-	"arjac-rockfist": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_29", "max_supported_copies": 1},
-	"logan-grimnar": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_29", "max_supported_copies": 1},
-	"ragnar-blackmane": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_29", "max_supported_copies": 1},
-	"ulrik-the-slayer": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_29", "max_supported_copies": 1},
-	"iron-priest": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_29", "max_supported_copies": 3},
-	"wolf-guard-battle-leader": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_29", "max_supported_copies": 3},
-	"wolf-priest": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_29", "max_supported_copies": 3},
-	"bjorn-the-fell-handed": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_29", "max_supported_copies": 1},
-	"murderfang": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_29", "max_supported_copies": 1},
-	"venerable-dreadnought": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_29", "max_supported_copies": 3},
-	"wulfen-dreadnought": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_29", "max_supported_copies": 3},
-	"njal-stormcaller": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_29", "max_supported_copies": 1},
-	"death-company-marines-with-jump-packs": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 3},
-	"sanguinary-guard": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 3, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 3},
-	"commander-dante": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 1},
-	"the-sanguinor": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 1},
-	"mephiston": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 1},
-	"death-company-captain": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 3},
-	"death-company-captain-with-jump-pack": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 3},
-	"astorath": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 1},
-	"lemartes": {"faction": "Space Marines", "folder": "adeptus-astartes", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_28", "max_supported_copies": 1},
-	"overlord": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 2,
-		"aliases": [], "gun": ["staff-of-light-overlord", "Ranged"], "blade": ["staff-of-light-overlord", "Melee"], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000000523", "source_name": "Overlord", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1]},
-	"imotekh-the-stormlord": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000000522", "source_name": "Imotekh The Stormlord", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1], "max_supported_copies": 1},
-	"orikan-the-diviner": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000000530", "source_name": "Orikan The Diviner", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1]},
-	"trazyn-the-infinite": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000000532", "source_name": "Trazyn The Infinite", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1], "max_supported_copies": 1},
-	"catacomb-command-barge": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000000533", "source_name": "Catacomb Command Barge", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1]},
-	"lychguard": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000000536", "source_name": "Lychguard", "source_scope": "Necrons App v1.2", "construction_model_sizes": [5, 10]},
-	"deathmarks": {"faction": "Necrons", "folder": "necrons", "models": 5, "template": 2, "aliases": [], "gun": ["synaptic-disintegrator", "Synaptic disintegrator"], "blade": ["close-combat-weapon-deathmarks", "Close combat weapon"], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_31", "source_datasheet_id": "000000537", "source_name": "Deathmarks", "source_scope": "Necrons App v1.2", "construction_model_sizes": [5, 10]},
-	"flayed-ones": {"faction": "Necrons", "folder": "necrons", "models": 5, "template": 2, "aliases": [], "blade": ["flayer-claws", "Flayer claws"], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_31", "source_datasheet_id": "000000538", "source_name": "Flayed Ones", "source_scope": "Necrons App v1.2", "construction_model_sizes": [5, 10]},
-	"triarch-praetorians": {"faction": "Necrons", "folder": "necrons", "models": 5, "template": 2, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000000539", "source_name": "Triarch Praetorians", "source_scope": "Necrons App v1.2", "construction_model_sizes": [5, 10]},
-	"triarch-stalker": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000000540", "source_name": "Triarch Stalker", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1]},
-	"ctan-shard-of-the-nightbringer": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000000541", "source_name": "C’tan Shard of the Nightbringer", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1]},
-	"ctan-shard-of-the-deceiver": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000000542", "source_name": "C’tan Shard of the Deceiver", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1]},
-	"ghost-ark": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000000543", "source_name": "Ghost Ark", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1]},
-	"night-scythe": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000000544", "source_name": "Night Scythe", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1]},
-	"doom-scythe": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000000545", "source_name": "Doom Scythe", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1]},
-	"canoptek-wraiths": {"faction": "Necrons", "folder": "necrons", "models": 3, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000000546", "source_name": "Canoptek Wraiths", "source_scope": "Necrons App v1.2", "construction_model_sizes": [3, 6]},
-	"tomb-blades": {"faction": "Necrons", "folder": "necrons", "models": 3, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000000548", "source_name": "Tomb Blades", "source_scope": "Necrons App v1.2", "construction_model_sizes": [3, 6]},
-	"canoptek-spyders": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000000551", "source_name": "Canoptek Spyders", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1, 2]},
-	"monolith": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000000552", "source_name": "Monolith", "source_scope": "Necrons App v1.2"},
-	"annihilation-barge": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000000553", "source_name": "Annihilation Barge", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1]},
-	"doomsday-ark": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "gun": ["doomsday-cannon", "Doomsday cannon"], "blade": ["armoured-bulk", "Armoured bulk"], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_31", "source_datasheet_id": "000000554", "source_name": "Doomsday Ark", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1]},
-	"transcendent-ctan": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000000555", "source_name": "Transcendent C’tan", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1]},
-	"tesseract-vault": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000000556", "source_name": "Tesseract Vault", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1]},
-	"obelisk": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000000557", "source_name": "Obelisk", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1]},
-	"illuminor-szeras": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000002092", "source_name": "Illuminor Szeras", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1], "max_supported_copies": 1},
-	"plasmancer": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000002108", "source_name": "Plasmancer", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1]},
-	"skorpekh-lord": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000002109", "source_name": "Skorpekh Lord", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1]},
-	"skorpekh-destroyers": {"faction": "Necrons", "folder": "necrons", "models": 3, "template": 1, "aliases": [], "blade": ["skorpekh-hyperphase-weapons", "Skorpekh hyperphase weapons"], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000002110", "source_name": "Skorpekh Destroyers", "source_scope": "Necrons App v1.2", "construction_model_sizes": [3, 6]},
-	"cryptothralls": {"faction": "Necrons", "folder": "necrons", "models": 2, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000002111", "source_name": "Cryptothralls", "source_scope": "Necrons App v1.2", "construction_model_sizes": [2]},
-	"canoptek-reanimator": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_31", "source_datasheet_id": "000002112", "source_name": "Canoptek Reanimator", "source_scope": "Necrons App v1.2"},
-	"canoptek-scarab-swarms": {"faction": "Necrons", "folder": "necrons", "models": 3, "template": 2, "aliases": [], "blade": ["feeder-mandibles", "Feeder mandibles"], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_31", "source_datasheet_id": "000002114", "source_name": "Canoptek Scarab Swarms", "source_scope": "Necrons App v1.2", "construction_model_sizes": [3, 6]},
-	"canoptek-doomstalker": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "gun": ["doomsday-blaster", "Doomsday blaster"], "blade": ["doomstalker-limbs", "Doomstalker limbs"], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_31", "source_datasheet_id": "000002115", "source_name": "Canoptek Doomstalker", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1]},
-	"lokhust-heavy-destroyers": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "gun": ["gauss-destructor", "Gauss destructor"], "blade": ["close-combat-weapon-lokhust-heavy", "Close combat weapon"], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000002116", "source_name": "Lokhust Heavy Destroyers", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1, 2, 3]},
-	"lokhust-lord": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000002351", "source_name": "Lokhust Lord", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1]},
-	"technomancer": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000002352", "source_name": "Technomancer", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1]},
-	"psychomancer": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000002353", "source_name": "Psychomancer", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1]},
-	"chronomancer": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000002354", "source_name": "Chronomancer", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1]},
-	"hexmark-destroyer": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "gun": ["enmitic-disintegrator-pistols", "Enmitic disintegrator pistols"], "blade": ["close-combat-weapon-hexmark", "Close combat weapon"], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_10_31", "source_datasheet_id": "000002355", "source_name": "Hexmark Destroyer", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1]},
-	"ctan-shard-of-the-void-dragon": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000002357", "source_name": "C’tan Shard of the Void Dragon", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1]},
-	"ophydian-destroyers": {"faction": "Necrons", "folder": "necrons", "models": 3, "template": 1, "aliases": [], "blade": ["ophydian-hyperphase-weapons", "Ophydian hyperphase weapons"], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000002358", "source_name": "Ophydian Destroyers", "source_scope": "Necrons App v1.2", "construction_model_sizes": [3, 6]},
-	"lokhust-destroyers": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "gun": ["gauss-cannon", "Gauss cannon"], "blade": ["close-combat-weapon-lokhust", "Close combat weapon"], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000002359", "source_name": "Lokhust Destroyers", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1, 2, 3, 6]},
-	"the-silent-king": {"faction": "Necrons", "folder": "necrons", "models": 3, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000002360", "source_name": "The Silent King", "source_scope": "Necrons App v1.2", "construction_model_sizes": [3], "max_supported_copies": 1},
-	"convergence-of-dominion": {"faction": "Necrons", "folder": "necrons", "models": 2, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_partial_2026_11_19", "source_datasheet_id": "000002361", "source_name": "Convergence Of Dominion", "source_scope": "Necrons App v1.2", "construction_model_sizes": [2, 3]},
-	"overlord-with-translocation-shroud": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000003693", "source_name": "Overlord with translocation shroud", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1]},
-	"canoptek-macrocytes": {"faction": "Necrons", "folder": "necrons", "models": 5, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000004176", "source_name": "Canoptek Macrocytes", "source_scope": "Necrons App v1.2", "construction_model_sizes": [5]},
-	"canoptek-tomb-crawlers": {"faction": "Necrons", "folder": "necrons", "models": 2, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000004177", "source_name": "Canoptek Tomb Crawlers", "source_scope": "Necrons App v1.2", "construction_model_sizes": [2]},
-	"geomancer": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000004178", "source_name": "Geomancer", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1]},
-	"nekrosor-ammentar": {"faction": "Necrons", "folder": "necrons", "models": 1, "template": 1, "aliases": [], "current_reference": true, "validation_status": "source_bounded_local_scope_passed_2026_11_12", "source_datasheet_id": "000004186", "source_name": "Nekrosor Ammentar", "source_scope": "Necrons App v1.2", "construction_model_sizes": [1], "max_supported_copies": 1}}
+## The construction catalog specs live in data/edition_11/army_capabilities_specs.json (M1-C).
+## Re-export with tools/export_reference_data.gd after changing the catalog, then run
+## tests/test_reference_data_schema.py.
+const SPECS_PATH := "res://data/edition_11/army_capabilities_specs.json"
+static var SPECS: Dictionary = _load_specs()
+
+
+static func _load_specs() -> Dictionary:
+	var file := FileAccess.open(SPECS_PATH, FileAccess.READ)
+	if file == null:
+		return {}
+	var document: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	if not document is Dictionary:
+		return {}
+	if str(document.get("reference_id", "")) != ID:
+		return {}
+	var table: Variant = document.get("specs", {})
+	if not table is Dictionary:
+		return {}
+	return ReferenceData.normalize(table)
 
 static func weapon(unit: Dictionary, choice: Array) -> Dictionary:
 	for item: Dictionary in unit.get("source_weapon_definitions", []):
@@ -300,17 +98,36 @@ static func canonical_id(faction: String, identity: String) -> String:
 		var spec: Dictionary = SPECS[source]
 		if spec.faction != faction: continue
 		for alias: String in spec.get("aliases", []):
-			if identity == "openhammer:11e:%s:%s" % [faction.uri_encode(), alias]: return "40kdc:11e:%s:%s" % [spec.folder, source]
+			if identity == "openhammer:11e:%s:%s" % [faction.uri_encode(), alias] or identity == "40kdc:11e:%s:%s" % [spec.folder, alias]:
+				return "40kdc:11e:%s:%s" % [spec.folder, source]
 	return identity
 
 static func current_reference_profile(faction: String, source: String) -> Dictionary:
 	if faction == "Space Marines": return CurrentMarines.profile(source)
 	if faction == "Necrons": return CurrentNecrons.profile(source)
+	if faction == "Orks": return CurrentOrks.profile(source)
+	if faction == "Chaos Knights": return CurrentChaosKnights.profile(source)
+	if faction == "Imperial Knights": return CurrentImperialKnights.profile(source)
+	if faction == "Leagues of Votann": return CurrentVotann.profile(source)
+	if faction == "Drukhari": return CurrentDrukhari.profile(source)
+	if faction == "Emperor's Children": return CurrentEmperorsChildren.profile(source)
+	if faction == "Genestealer Cults": return CurrentGenestealerCults.profile(source)
+	if faction == "Grey Knights": return CurrentGreyKnights.profile(source)
+	if faction == "Adeptus Custodes": return CurrentAdeptusCustodes.profile(source)
 	return {}
 
 static func current_reference_digest(faction: String) -> String:
 	if faction == "Space Marines": return CurrentMarines.digest()
 	if faction == "Necrons": return CurrentNecrons.digest()
+	if faction == "Orks": return CurrentOrks.digest()
+	if faction == "Chaos Knights": return CurrentChaosKnights.digest()
+	if faction == "Imperial Knights": return CurrentImperialKnights.digest()
+	if faction == "Leagues of Votann": return CurrentVotann.digest()
+	if faction == "Drukhari": return CurrentDrukhari.digest()
+	if faction == "Emperor's Children": return CurrentEmperorsChildren.digest()
+	if faction == "Genestealer Cults": return CurrentGenestealerCults.digest()
+	if faction == "Grey Knights": return CurrentGreyKnights.digest()
+	if faction == "Adeptus Custodes": return CurrentAdeptusCustodes.digest()
 	return ""
 
 static func standard_unit_copy_limit(category: String, keywords: Array) -> int:
@@ -327,7 +144,7 @@ static func local_copy_limit(profile: Dictionary, spec: Dictionary) -> int:
 
 static func current_catalog_choice(unit: Dictionary) -> Dictionary:
 	var faction := str(unit.get("faction", ""))
-	if unit.get("edition", "") != "11e" or faction not in ["Space Marines", "Necrons"]: return {}
+	if unit.get("edition", "") != "11e" or faction not in ["Space Marines", "Necrons", "Orks", "Chaos Knights", "Imperial Knights", "Leagues of Votann", "Drukhari", "Emperor's Children", "Genestealer Cults", "Grey Knights", "Adeptus Custodes"]: return {}
 	var identity := canonical_id(faction, str(unit.get("id", "")))
 	var source := identity.get_slice(":", 3)
 	if identity != "40kdc:11e:%s:%s" % [str(SPECS.get(source, {}).get("folder", "")), source]: return {}
@@ -496,7 +313,7 @@ static func resolve(faction: String, identity: String, prefer_current_reference:
 						expanded_ranged.append(ranged_copy)
 				unit.fixed_ranged_weapons = expanded_ranged
 			unit.source_scope = str(current.get("source_scope", ""))
-			return {"error": "", "unit": unit, "spec": spec, "cost": current.points, "models": current.models,
+			return {"error": "", "unit": unit, "spec": spec, "cost": int(current.get("points", 0)), "models": current.models,
 				"weapons": {"gun": gun, "blade": blade}, "uses_current_reference": true,
 				"pack_hash": current_reference_digest(faction), "unsupported_abilities": current.get("unsupported_abilities", []).duplicate(),
 				"unsupported_weapon_rules": current.get("unsupported_weapon_rules", []).duplicate(), "requires_current_abilities": true}
@@ -728,6 +545,8 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 		var composition_choice_id := str(entry.get("composition_choice_id", ""))
 		var composition_choice: Dictionary = {}
 		if resolved.get("uses_current_reference", false):
+			if identity == "40kdc:11e:imperial-knights:sir-hekhtur":
+				return {"error": "Sir Hekhtur cannot be selected independently; include Canis Rex instead."}
 			current_profile_data = current_reference_profile(selection.faction, identity.get_slice(":", 3))
 			if int(entry.models) not in construction_model_sizes(identity.get_slice(":", 3), current_profile_data):
 				return {"error": "This model-count configuration is blocked pending source reconciliation: %s (%d models)." % [resolved.unit.name, int(entry.models)]}
@@ -752,10 +571,50 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 			elif not composition_choice_id.is_empty(): return {"error": "This datasheet has no selectable model-role composition."}
 		elif entry.models != resolved.models: return {"error": "%s requires %d models in this core-profile mode." % [resolved.unit.name, resolved.models]}
 		if enhancement_id != "":
-			if not resolved.get("uses_current_reference", false) or not StormlanceEnhancements.valid_for(identity, enhancement_id, str(StormlanceEnhancements.RECORDS.get(enhancement_id, {}).get("detachment", ""))): return {"error": "Enhancement is not eligible for this current datasheet in the local Wahapedia catalog."}
+			var enh_eligible := false
+			var enh_cost := 0
+			if resolved.get("uses_current_reference", false):
+				if WarHorde.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Orks":
+					var u_keywords := str(resolved.unit.get("keywords", [])).to_upper()
+					enh_eligible = "CHARACTER" in u_keywords and "EPIC HERO" not in u_keywords
+					enh_cost = int(WarHorde.ENHANCEMENTS[enhancement_id].cost)
+				elif ChaosKnightsRules.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Chaos Knights":
+					var ck_keywords := str(resolved.unit.get("keywords", [])).to_upper()
+					enh_eligible = "CHARACTER" in ck_keywords and "EPIC HERO" not in ck_keywords
+					enh_cost = int(ChaosKnightsRules.ENHANCEMENTS[enhancement_id].cost)
+				elif ImperialKnightsRules.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Imperial Knights":
+					var ik_keywords := str(resolved.unit.get("keywords", [])).to_upper()
+					enh_eligible = "CHARACTER" in ik_keywords and "EPIC HERO" not in ik_keywords
+					enh_cost = int(ImperialKnightsRules.ENHANCEMENTS[enhancement_id].cost)
+				elif VotannRules.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Leagues of Votann":
+					var lov_keywords := str(resolved.unit.get("keywords", [])).to_upper()
+					enh_eligible = "CHARACTER" in lov_keywords and "EPIC HERO" not in lov_keywords
+					if enh_eligible and enhancement_id == "iron-ambassador":
+						enh_eligible = identity.get_slice(":", 3) in ["kahl", "einhyr-champion"]
+					enh_cost = int(VotannRules.ENHANCEMENTS[enhancement_id].cost)
+				elif DrukhariRules.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Drukhari":
+					enh_eligible = DrukhariRules.enhancement_allowed_for_unit(enhancement_id, identity, resolved.unit.get("keywords", []))
+					enh_cost = int(DrukhariRules.ENHANCEMENTS[enhancement_id].cost)
+				elif EmperorsChildrenRules.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Emperor's Children":
+					enh_eligible = EmperorsChildrenRules.enhancement_allowed_for_unit(enhancement_id, identity, resolved.unit.get("keywords", []))
+					enh_cost = int(EmperorsChildrenRules.ENHANCEMENTS[enhancement_id].cost)
+				elif GenestealerCultsRules.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Genestealer Cults":
+					enh_eligible = GenestealerCultsRules.enhancement_allowed_for_unit(enhancement_id, identity, resolved.unit.get("keywords", []))
+					enh_cost = int(GenestealerCultsRules.ENHANCEMENTS[enhancement_id].cost)
+				elif GreyKnightsRules.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Grey Knights":
+					enh_eligible = GreyKnightsRules.enhancement_allowed_for_unit(enhancement_id, identity, resolved.unit.get("keywords", []))
+					enh_cost = int(GreyKnightsRules.ENHANCEMENTS[enhancement_id].cost)
+				elif AdeptusCustodesRules.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Adeptus Custodes":
+					enh_eligible = AdeptusCustodesRules.enhancement_allowed_for_unit(enhancement_id, identity, resolved.unit.get("keywords", []))
+					enh_cost = int(AdeptusCustodesRules.ENHANCEMENTS[enhancement_id].cost)
+				elif StormlanceEnhancements.valid_for(identity, enhancement_id, str(StormlanceEnhancements.RECORDS.get(enhancement_id, {}).get("detachment", ""))):
+					enh_eligible = true
+					enh_cost = int(StormlanceEnhancements.RECORDS[enhancement_id].cost)
+			if not enh_eligible: return {"error": "Enhancement is not eligible for this current datasheet in the local Wahapedia catalog."}
 			if enhancement_counts.has(enhancement_id): return {"error": "Each selected detachment enhancement can be assigned only once in this list."}
+			if enhancement_counts.size() >= 3: return {"error": "An army can include at most 3 Enhancements."}
 			enhancement_counts[enhancement_id] = true
-			variant.cost = int(variant.cost) + int(StormlanceEnhancements.RECORDS[enhancement_id].cost)
+			variant.cost = int(variant.cost) + enh_cost
 			variant.enhancement_id = enhancement_id
 		var intercessor_sergeant := identity == INTERCESSOR_SQUAD_ID
 		var eliminator_sergeant := identity == ELIMINATOR_SQUAD_ID
@@ -831,11 +690,19 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 			var configuration := configuration_key(copy_variant)
 			configurations[configuration] = copy_variant
 			if resolved.get("uses_current_reference", false):
-				var premium := int(StormlanceEnhancements.RECORDS[enhancement_id].cost) if enhancement_id != "" else 0
+				var premium := Roster.enhancement_cost(enhancement_id) if enhancement_id != "" else 0
 				var banner_cost := int(composition_choice.get("wargear_cost", 0))
 				var model_wargear_cost := 0
 				if copy_variant.has("saved_model_equipment"):
 					model_wargear_cost += SavedEquipment.points_for_loadout(identity, copy_variant.saved_model_equipment, int(entry.models))
+				elif (identity.begins_with("40kdc:11e:drukhari:") or identity.begins_with("40kdc:11e:emperors-children:") or identity.begins_with("40kdc:11e:genestealer-cults:") or identity.begins_with("40kdc:11e:grey-knights:") or identity.begins_with("40kdc:11e:adeptus-custodes:")) and SavedEquipment.supports(identity):
+					var default_loadout: Variant = SavedEquipment.defaults(identity)
+					if SavedEquipment.is_model_scoped(identity):
+						var model_loadouts: Array = []
+						for model_idx in range(int(entry.models)):
+							model_loadouts.append(SavedEquipment.defaults_for_model(identity, int(entry.models), model_idx))
+						default_loadout = model_loadouts
+					model_wargear_cost += SavedEquipment.points_for_loadout(identity, default_loadout, int(entry.models))
 				if identity == INVADER_ATV_ID and copy_variant.has("invader_atv_multi_melta_choices"):
 					var multi_melta_choices: Array = copy_variant.invader_atv_multi_melta_choices
 					var multi_melta_count := 0
@@ -846,7 +713,7 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 				var second_sizes: Dictionary = source_points.get("second_plus_points_by_models", current_profile_data.get("second_plus_points_by_models", {}))
 				var second_base := int(second_sizes.get(entry.models, standard_cost - premium - banner_cost - model_wargear_cost))
 				var third_sizes: Dictionary = source_points.get("third_plus_points_by_models", current_profile_data.get("third_plus_points_by_models", {}))
-				var fourth_sizes: Dictionary = source_points.get("fourth_plus_points_by_models", third_sizes)
+				var fourth_sizes: Dictionary = source_points.get("fourth_plus_points_by_models", current_profile_data.get("fourth_plus_points_by_models", third_sizes))
 				pricing[configuration] = {"standard": standard_cost,
 					"second_plus": second_base + premium + banner_cost + model_wargear_cost,
 					"third_plus": int(third_sizes.get(entry.models, second_base)) + premium + banner_cost + model_wargear_cost,

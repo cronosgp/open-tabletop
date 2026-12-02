@@ -1,0 +1,4543 @@
+{
+	"reference_id": "necrons-e11-fixed-reference-2026-10-31-v2",
+	"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+	"source_snapshot_id": "20261031T053336Z",
+	"profiles": {
+		"necron-warriors": {
+			"name": "Necron Warriors",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000000534",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Necron-Warriors",
+			"points": 85,
+			"points_by_models": {
+				"@int:10": 85,
+				"@int:20": 190
+			},
+			"construction_model_sizes": [
+				10,
+				20
+			],
+			"models": 10,
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 4,
+				"save_target": 4,
+				"wounds": 1,
+				"leadership_target": 7,
+				"objective_control": 2,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"NECRONS",
+				"INFANTRY",
+				"BATTLELINE",
+				"NECRON WARRIORS"
+			],
+			"ranged": [
+				{
+					"id": "gauss-flayer",
+					"profiles": {
+						"standard": {
+							"name": "Gauss flayer",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 1,
+							"skill": 4,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"lethal-hits": true,
+								"rapid-fire": 1
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "close-combat-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Close combat weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 1,
+							"skill": 4,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"additional_weapon_profiles": {
+				"ranged": [
+					{
+						"id": "gauss-reaper",
+						"profiles": {
+							"standard": {
+								"name": "Gauss reaper",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": 2,
+								"skill": 4,
+								"strength": 4,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"lethal-hits": true
+								}
+							}
+						}
+					}
+				]
+			},
+			"supported_rule_ids": [
+				"reanimation-protocols",
+				"their-number-is-legion"
+			],
+			"source_ability_names": [
+				"Reanimation Protocols",
+				"Their Number is Legion"
+			],
+			"source_options": [
+				{
+					"id": "gauss-reaper-replacement",
+					"kind": "per_model_weapon_replacement",
+					"from": "gauss-flayer",
+					"to": "gauss-reaper",
+					"minimum": 0,
+					"maximum": "unit_size",
+					"implemented": true
+				}
+			],
+			"source_scope": "Necrons App v1.2",
+			"unsupported_abilities": []
+		},
+		"immortals": {
+			"name": "Immortals",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000000535",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Immortals",
+			"points": 65,
+			"points_by_models": {
+				"@int:5": 65,
+				"@int:10": 130
+			},
+			"construction_model_sizes": [
+				5,
+				10
+			],
+			"models": 5,
+			"base_size_source_mm": 32,
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 5,
+				"save_target": 3,
+				"wounds": 1,
+				"leadership_target": 7,
+				"objective_control": 2,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"NECRONS",
+				"BATTLELINE",
+				"INFANTRY",
+				"IMMORTALS"
+			],
+			"ranged": [
+				{
+					"id": "gauss-blaster",
+					"profiles": {
+						"standard": {
+							"name": "Gauss blaster",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"lethal-hits": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "close-combat-weapon-immortals",
+					"profiles": {
+						"standard": {
+							"name": "Close combat weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"additional_weapon_profiles": {
+				"ranged": [
+					{
+						"id": "tesla-carbine",
+						"profiles": {
+							"standard": {
+								"name": "Tesla carbine",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 2,
+								"skill": 3,
+								"strength": 5,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"assault": true,
+									"sustained-hits": 2
+								}
+							}
+						}
+					}
+				]
+			},
+			"source_options": [
+				{
+					"id": "immortals-tesla-carbine-replacement",
+					"kind": "per_model_weapon_replacement",
+					"from": "gauss-blaster",
+					"to": "tesla-carbine",
+					"minimum": 0,
+					"maximum": "unit_size",
+					"implemented": true
+				}
+			],
+			"source_ability_names": [
+				"Reanimation Protocols",
+				"Implacable Eradication"
+			],
+			"supported_rule_ids": [
+				"reanimation-protocols",
+				"implacable-eradication"
+			],
+			"source_leader_datasheet_ids": [
+				"000000522",
+				"000000523",
+				"000000524",
+				"000000527",
+				"000000528",
+				"000000530",
+				"000000531",
+				"000000532",
+				"000002350",
+				"000002352",
+				"000002353",
+				"000002354",
+				"000002108",
+				"000003693",
+				"000004178"
+			],
+			"source_scope": "Necrons App v1.2",
+			"unsupported_abilities": []
+		},
+		"overlord": {
+			"name": "Overlord",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000000523",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Overlord",
+			"points": 90,
+			"points_by_models": {
+				"@int:1": 90
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"max_supported_copies": 3,
+			"base_size_source_mm": 40,
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 5,
+				"save_target": 2,
+				"wounds": 6,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"NECRONS",
+				"NOBLE",
+				"CHARACTER",
+				"INFANTRY",
+				"OVERLORD"
+			],
+			"ranged": [
+				{
+					"id": "tachyon-arrow",
+					"profiles": {
+						"standard": {
+							"name": "Tachyon arrow",
+							"range_inches": "@bin:0300000000009042",
+							"attacks": 1,
+							"skill": 2,
+							"strength": 16,
+							"ap": -5,
+							"damage": "D6+2",
+							"keywords": {
+								"one-shot": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "overlords-blade",
+					"profiles": {
+						"standard": {
+							"name": "Overlord's blade",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 2,
+							"strength": 8,
+							"ap": -3,
+							"damage": 2,
+							"keywords": {
+								"devastating-wounds": true
+							}
+						}
+					}
+				}
+			],
+			"additional_weapon_profiles": {
+				"ranged": [
+					{
+						"id": "staff-of-light-overlord",
+						"profiles": {
+							"standard": {
+								"name": "Staff of light",
+								"range_inches": "@bin:0300000000009041",
+								"attacks": 3,
+								"skill": 2,
+								"strength": 5,
+								"ap": -2,
+								"damage": 1,
+								"keywords": {}
+							}
+						}
+					}
+				],
+				"melee": [
+					{
+						"id": "staff-of-light-overlord",
+						"profiles": {
+							"standard": {
+								"name": "Staff of light",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 4,
+								"skill": 2,
+								"strength": 5,
+								"ap": -2,
+								"damage": 1,
+								"keywords": {}
+							}
+						}
+					},
+					{
+						"id": "voidscythe",
+						"profiles": {
+							"standard": {
+								"name": "Voidscythe",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 12,
+								"ap": -3,
+								"damage": 3,
+								"keywords": {
+									"devastating-wounds": true
+								}
+							}
+						}
+					}
+				]
+			},
+			"source_options": [
+				{
+					"id": "overlord-arrow-melee-replacement",
+					"kind": "linked_weapon_replacement_group",
+					"replaces": [
+						"tachyon-arrow",
+						"overlords-blade"
+					],
+					"choices": [
+						[
+							"staff-of-light-overlord"
+						],
+						[
+							"voidscythe"
+						]
+					],
+					"implemented": true
+				},
+				{
+					"id": "overlord-resurrection-orb",
+					"kind": "conditional_wargear_addition",
+					"item": "resurrection-orb",
+					"condition": "tachyon-arrow-not-equipped",
+					"implemented": true
+				}
+			],
+			"source_ability_names": [
+				"Leader",
+				"Reanimation Protocols",
+				"Resurrection Orb",
+				"My Will Be Done",
+				"Implacable Resilience",
+				"One Shot"
+			],
+			"supported_rule_ids": [
+				"leader",
+				"reanimation-protocols",
+				"resurrection-orb",
+				"my-will-be-done",
+				"implacable-resilience",
+				"one-shot"
+			],
+			"source_bodyguard_datasheet_ids": [
+				"000000534",
+				"000000536",
+				"000000535"
+			],
+			"source_scope": "Necrons App v1.2",
+			"unsupported_abilities": [],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_11_12"
+		},
+		"royal-warden": {
+			"name": "Royal Warden",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002350",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Royal-Warden",
+			"points": 50,
+			"points_by_models": {
+				"@int:1": 50
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": 32,
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 5,
+				"save_target": 3,
+				"wounds": 4,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"NECRONS",
+				"ROYAL WARDEN",
+				"CHARACTER",
+				"INFANTRY"
+			],
+			"ranged": [
+				{
+					"id": "relic-gauss-blaster",
+					"profiles": {
+						"standard": {
+							"name": "Relic gauss blaster",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"lethal-hits": true,
+								"rapid-fire": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "close-combat-weapon-royal-warden",
+					"profiles": {
+						"standard": {
+							"name": "Close combat weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Leader",
+				"Reanimation Protocols",
+				"Adaptive Strategy",
+				"Engrammatic Logic"
+			],
+			"supported_rule_ids": [
+				"leader",
+				"reanimation-protocols",
+				"adaptive-strategy",
+				"engrammatic-logic"
+			],
+			"source_bodyguard_datasheet_ids": [
+				"000000534",
+				"000000535"
+			],
+			"source_scope": "Necrons App v1.2",
+			"unsupported_abilities": []
+		},
+		"orikan-the-diviner": {
+			"name": "Orikan The Diviner",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000000530",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Orikan-The-Diviner",
+			"points": 90,
+			"points_by_models": {
+				"@int:1": 90
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 4,
+				"save_target": 4,
+				"wounds": 4,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"NECRONS",
+				"INFANTRY",
+				"CHARACTER",
+				"EPIC HERO",
+				"CRYPTEK",
+				"CHRONOMANCER",
+				"ORIKAN THE DIVINER"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "staff-of-tomorrow",
+					"profiles": {
+						"standard": {
+							"name": "Staff of Tomorrow",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 4,
+							"ap": -3,
+							"damage": "D3",
+							"keywords": {
+								"devastating-wounds": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Support",
+				"Reanimation Protocols",
+				"Master Chronomancer",
+				"The Stars Are Right"
+			],
+			"supported_rule_ids": [
+				"support",
+				"reanimation-protocols",
+				"master-chronomancer",
+				"the-stars-are-right"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Necrons App v1.2",
+			"@sn:source_bodyguard_datasheet_ids": [
+				"000000534",
+				"000000535"
+			],
+			"@sn:max_supported_copies": 1,
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_12"
+		},
+		"trazyn-the-infinite": {
+			"name": "Trazyn The Infinite",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000000532",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Trazyn-The-Infinite",
+			"points": 60,
+			"points_by_models": {
+				"@int:1": 60
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000c841",
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7edf3f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 5,
+				"save_target": 2,
+				"wounds": 6,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"NECRONS",
+				"NOBLE",
+				"EPIC HERO",
+				"CHARACTER",
+				"INFANTRY",
+				"TRAZYN THE INFINITE"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "empathic-obliterator",
+					"profiles": {
+						"standard": {
+							"name": "Empathic Obliterator",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 2,
+							"strength": 7,
+							"ap": 0,
+							"damage": "D3",
+							"keywords": {
+								"sustained-hits": "D3"
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Leader",
+				"Reanimation Protocols",
+				"Ancient Collector",
+				"Surrogate Hosts"
+			],
+			"supported_rule_ids": [
+				"leader",
+				"reanimation-protocols",
+				"ancient-collector",
+				"surrogate-hosts"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Necrons App v1.2",
+			"@sn:source_bodyguard_datasheet_ids": [
+				"000000534",
+				"000000536",
+				"000000535"
+			],
+			"@sn:max_supported_copies": 1,
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_12"
+		},
+		"lychguard": {
+			"name": "Lychguard",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000000536",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Lychguard",
+			"points": 80,
+			"points_by_models": {
+				"@int:5": 80,
+				"@int:10": 160
+			},
+			"construction_model_sizes": [
+				5,
+				10
+			],
+			"models": 5,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 5,
+				"save_target": 3,
+				"wounds": 2,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"NECRONS",
+				"INFANTRY",
+				"LYCHGUARD"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "warscythe",
+					"profiles": {
+						"standard": {
+							"name": "Warscythe",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 8,
+							"ap": -3,
+							"damage": 2,
+							"keywords": {
+								"devastating-wounds": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Reanimation Protocols",
+				"Dispersion Shield",
+				"Guardian Protocols"
+			],
+			"supported_rule_ids": [
+				"reanimation-protocols",
+				"dispersion-shield",
+				"guardian-protocols"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Necrons App v1.2",
+			"@sn:source_leader_datasheet_ids": [
+				"000000522",
+				"000000523",
+				"000000524",
+				"000000527",
+				"000000528",
+				"000000532",
+				"000003693"
+			],
+			"@sn:source_options": [
+				{
+					"id": "lychguard-shielded-loadout",
+					"kind": "replace_all_warscythes_with_swords_and_shields",
+					"grants": "dispersion-shield",
+					"implemented": true
+				}
+			],
+			"@sn:additional_weapon_profiles": {
+				"melee": [
+					{
+						"id": "hyperphase-sword",
+						"profiles": {
+							"standard": {
+								"name": "Hyperphase sword",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 6,
+								"ap": -2,
+								"damage": 1,
+								"keywords": {}
+							}
+						}
+					}
+				]
+			},
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_12"
+		},
+		"deathmarks": {
+			"name": "Deathmarks",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000000537",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Deathmarks",
+			"points": 60,
+			"points_by_models": {
+				"@int:5": 60,
+				"@int:10": 120
+			},
+			"construction_model_sizes": [
+				5,
+				10
+			],
+			"models": 5,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 5,
+				"save_target": 3,
+				"wounds": 1,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"NECRONS",
+				"INFANTRY",
+				"DEATHMARKS"
+			],
+			"ranged": [
+				{
+					"id": "synaptic-disintegrator",
+					"profiles": {
+						"standard": {
+							"name": "Synaptic disintegrator",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 5,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"heavy": true,
+								"precision": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "close-combat-weapon-deathmarks",
+					"profiles": {
+						"standard": {
+							"name": "Close combat weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Reanimation Protocols",
+				"Hyperspace Hunters"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"reanimation-protocols",
+				"hyperspace-hunters"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Necrons App v1.2",
+			"@sn:third_plus_points_by_models": {
+				"@int:5": 70,
+				"@int:10": 130
+			}
+		},
+		"flayed-ones": {
+			"name": "Flayed Ones",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000000538",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Flayed-Ones",
+			"points": 55,
+			"points_by_models": {
+				"@int:5": 55,
+				"@int:10": 100
+			},
+			"construction_model_sizes": [
+				5,
+				10
+			],
+			"models": 5,
+			"base_size_source_mm": "@bin:030000000000e441",
+			"base_radius_inches": "@bin:030001007d3e9fcfe7f3e13f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 4,
+				"save_target": 4,
+				"wounds": 1,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"NECRONS",
+				"INFANTRY",
+				"FLAYED ONES"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "flayer-claws",
+					"profiles": {
+						"standard": {
+							"name": "Flayer claws",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 4,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"sustained-hits": 1,
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Infiltrators",
+				"Stealth",
+				"Reanimation Protocols",
+				"Flesh Hunger"
+			],
+			"supported_rule_ids": [
+				"infiltrators",
+				"stealth",
+				"reanimation-protocols",
+				"flesh-hunger"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Necrons App v1.2"
+		},
+		"triarch-praetorians": {
+			"name": "Triarch Praetorians",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000000539",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Triarch-Praetorians",
+			"points": 80,
+			"points_by_models": {
+				"@int:5": 80,
+				"@int:10": 160
+			},
+			"construction_model_sizes": [
+				5,
+				10
+			],
+			"models": 5,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 5,
+				"save_target": 3,
+				"wounds": 2,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"NECRONS",
+				"FLY",
+				"TRIARCH",
+				"PRAETORIANS",
+				"INFANTRY"
+			],
+			"ranged": [
+				{
+					"id": "rod-of-covenant",
+					"profiles": {
+						"standard": {
+							"name": "Rod of covenant",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 5,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "rod-of-covenant",
+					"profiles": {
+						"standard": {
+							"name": "Rod of covenant",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 5,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Reanimation Protocols",
+				"Relentless Combatants"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"reanimation-protocols",
+				"relentless-combatants"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Necrons App v1.2",
+			"@sn:source_options": [
+				{
+					"id": "praetorians-rod-replacement",
+					"kind": "all_models_linked_weapon_replacement",
+					"from": [
+						"rod-of-covenant-ranged",
+						"rod-of-covenant-melee"
+					],
+					"to": [
+						"particle-caster",
+						"voidblade"
+					],
+					"implemented": true
+				}
+			],
+			"@sn:additional_weapon_profiles": {
+				"ranged": [
+					{
+						"id": "particle-caster",
+						"profiles": {
+							"standard": {
+								"name": "Particle caster",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": 3,
+								"skill": 3,
+								"strength": 5,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"devastating-wounds": true,
+									"pistol": true
+								}
+							}
+						}
+					}
+				],
+				"melee": [
+					{
+						"id": "voidblade",
+						"profiles": {
+							"standard": {
+								"name": "Voidblade",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 4,
+								"skill": 3,
+								"strength": 5,
+								"ap": -2,
+								"damage": 1,
+								"keywords": {}
+							}
+						}
+					}
+				]
+			},
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_12"
+		},
+		"skorpekh-destroyers": {
+			"name": "Skorpekh Destroyers",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002110",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Skorpekh-Destroyers",
+			"points": 85,
+			"points_by_models": {
+				"@int:3": 85,
+				"@int:6": 170
+			},
+			"construction_model_sizes": [
+				3,
+				6
+			],
+			"models": 3,
+			"base_size_source_mm": "@bin:0300000000004842",
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7eef3f",
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 6,
+				"save_target": 3,
+				"wounds": 3,
+				"leadership_target": 7,
+				"objective_control": 2,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"NECRONS",
+				"INFANTRY",
+				"SKORPEKH DESTROYERS",
+				"DESTROYER CULT"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "skorpekh-hyperphase-weapons",
+					"profiles": {
+						"standard": {
+							"name": "Skorpekh hyperphase weapons",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 7,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Reanimation Protocols",
+				"Plasmacyte",
+				"Whirling Onslaught"
+			],
+			"supported_rule_ids": [
+				"reanimation-protocols",
+				"plasmacyte",
+				"whirling-onslaught"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Necrons App v1.2",
+			"@sn:source_leader_datasheet_ids": [
+				"000002109"
+			],
+			"@sn:source_options": [
+				{
+					"id": "skorpekh-plasmacyte-count",
+					"kind": "size_scaled_wargear_count",
+					"models_per_wargear": 3,
+					"wargear": "Plasmacyte",
+					"implemented": true
+				}
+			],
+			"@sn:third_plus_points_by_models": {
+				"@int:3": 95,
+				"@int:6": 180
+			},
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_12"
+		},
+		"canoptek-scarab-swarms": {
+			"name": "Canoptek Scarab Swarms",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002114",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Canoptek-Scarab-Swarms",
+			"points": 40,
+			"points_by_models": {
+				"@int:3": 40,
+				"@int:6": 80
+			},
+			"construction_model_sizes": [
+				3,
+				6
+			],
+			"models": 3,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 2,
+				"save_target": 6,
+				"wounds": 4,
+				"leadership_target": 8,
+				"objective_control": 0,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"NECRONS",
+				"CANOPTEK",
+				"SCARAB SWARMS",
+				"SWARM",
+				"FLY"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "feeder-mandibles",
+					"profiles": {
+						"standard": {
+							"name": "Feeder mandibles",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 5,
+							"strength": 2,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"lethal-hits": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Reanimation Protocols",
+				"Self-destruction",
+				"Chittering Swarm"
+			],
+			"supported_rule_ids": [
+				"reanimation-protocols",
+				"self-destruction",
+				"chittering-swarm"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Necrons App v1.2"
+		},
+		"canoptek-wraiths": {
+			"name": "Canoptek Wraiths",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000000546",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Canoptek-Wraiths",
+			"points": 95,
+			"points_by_models": {
+				"@int:3": 95,
+				"@int:6": 220
+			},
+			"construction_model_sizes": [
+				3,
+				6
+			],
+			"models": 3,
+			"base_size_source_mm": "@bin:0300000000004842",
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7eef3f",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 6,
+				"save_target": 3,
+				"wounds": 4,
+				"leadership_target": 8,
+				"objective_control": 2,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"NECRONS",
+				"BEASTS",
+				"CANOPTEK",
+				"WRAITHS",
+				"FLY"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "vicious-claws",
+					"profiles": {
+						"standard": {
+							"name": "Vicious claws",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 4,
+							"strength": 6,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Reanimation Protocols",
+				"Wraith Form"
+			],
+			"supported_rule_ids": [
+				"reanimation-protocols",
+				"wraith-form"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Necrons App v1.2",
+			"@sn:source_options": [
+				{
+					"id": "wraith-optional-ranged-weapons",
+					"kind": "per-model-selective-ranged-weapon",
+					"choices": [
+						"particle-caster",
+						"transdimensional-beamer"
+					],
+					"maximum": "unit_size",
+					"implemented": true
+				},
+				{
+					"id": "wraith-whip-coils",
+					"kind": "per-model-melee-replacement",
+					"from": "vicious-claws",
+					"to": "whip-coils",
+					"maximum": "unit_size",
+					"implemented": true
+				}
+			],
+			"@sn:second_plus_points_by_models": {
+				"@int:3": 115,
+				"@int:6": 240
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": [
+					{
+						"id": "particle-caster",
+						"profiles": {
+							"standard": {
+								"name": "Particle caster",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": 3,
+								"skill": 4,
+								"strength": 5,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"close-quarters": true,
+									"devastating-wounds": true
+								}
+							}
+						}
+					},
+					{
+						"id": "transdimensional-beamer",
+						"profiles": {
+							"standard": {
+								"name": "Transdimensional beamer",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": 1,
+								"skill": 4,
+								"strength": 4,
+								"ap": -2,
+								"damage": 3,
+								"keywords": {}
+							}
+						}
+					}
+				],
+				"melee": [
+					{
+						"id": "whip-coils",
+						"profiles": {
+							"standard": {
+								"name": "Whip coils",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 8,
+								"skill": 4,
+								"strength": 5,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {}
+							}
+						}
+					}
+				]
+			},
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_12"
+		},
+		"canoptek-reanimator": {
+			"name": "Canoptek Reanimator",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002112",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Canoptek-Reanimator",
+			"points": 75,
+			"points_by_models": {
+				"@int:1": 75
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000007042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe5f23f",
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 6,
+				"save_target": 3,
+				"wounds": 6,
+				"leadership_target": 8,
+				"objective_control": 3,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"NECRONS",
+				"WALKER",
+				"VEHICLE",
+				"CANOPTEK",
+				"REANIMATOR"
+			],
+			"ranged": [
+				{
+					"id": "atomiser-beam",
+					"count": 2,
+					"profiles": {
+						"standard": {
+							"name": "Atomiser beam",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 6,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "reanimators-claws",
+					"profiles": {
+						"standard": {
+							"name": "Reanimator’s claws",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 4,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Feel No Pain 4+",
+				"Reanimation Protocols",
+				"Nanoscarab Reanimation Beam (Aura)"
+			],
+			"supported_rule_ids": [
+				"feel-no-pain-4",
+				"reanimation-protocols",
+				"nanoscarab-reanimation-beam"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Necrons App v1.2",
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008338",
+					"name": "Feel No Pain",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "4+"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008369",
+					"name": "Reanimation Protocols",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Nanoscarab Reanimation Beam (Aura)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			]
+		},
+		"ghost-ark": {
+			"name": "Ghost Ark",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000000543",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Ghost-Ark",
+			"points": 100,
+			"points_by_models": {
+				"@int:1": 100
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000007042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe5f23f",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 9,
+				"save_target": 3,
+				"wounds": 14,
+				"leadership_target": 7,
+				"objective_control": 3,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"NECRONS",
+				"VEHICLE",
+				"FLY",
+				"FRAME",
+				"TRANSPORT",
+				"GHOST ARK",
+				"DEDICATED TRANSPORT"
+			],
+			"ranged": [
+				{
+					"id": "gauss-flayer-array",
+					"count": 2,
+					"profiles": {
+						"standard": {
+							"name": "Gauss flayer array",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 5,
+							"skill": 3,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"lethal-hits": true,
+								"rapid-fire": 5
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "armoured-bulk",
+					"profiles": {
+						"standard": {
+							"name": "Armoured bulk",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise D3",
+				"Reanimation Protocols",
+				"Repair Barge"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d3",
+				"reanimation-protocols",
+				"repair-barge"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Necrons App v1.2",
+			"@sn:transport": {
+				"capacity": 11,
+				"required": [
+					"NECRONS",
+					"INFANTRY"
+				],
+				"required_any": [
+					"NECRON WARRIORS",
+					"CHARACTER"
+				],
+				"max_models_by_keyword": {
+					"NECRON WARRIORS": 10,
+					"CHARACTER": 1
+				}
+			}
+		},
+		"canoptek-doomstalker": {
+			"name": "Canoptek Doomstalker",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002115",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Canoptek-Doomstalker",
+			"points": 130,
+			"points_by_models": {
+				"@int:1": 130
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000b442",
+			"base_radius_inches": "@bin:03000100178bc562b158fc3f",
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 8,
+				"save_target": 3,
+				"wounds": 12,
+				"leadership_target": 8,
+				"objective_control": 4,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"NECRONS",
+				"DOOMSTALKER",
+				"WALKER",
+				"CANOPTEK",
+				"VEHICLE"
+			],
+			"ranged": [
+				{
+					"id": "doomsday-blaster",
+					"profiles": {
+						"standard": {
+							"name": "Doomsday blaster",
+							"range_inches": "@bin:0300000000004042",
+							"attacks": "D6+1",
+							"skill": 4,
+							"strength": 14,
+							"ap": -3,
+							"damage": 3,
+							"keywords": {
+								"blast": true,
+								"heavy": true
+							}
+						}
+					}
+				},
+				{
+					"id": "twin-gauss-flayer",
+					"profiles": {
+						"standard": {
+							"name": "Twin gauss flayer",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 1,
+							"skill": 4,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"lethal-hits": true,
+								"rapid-fire": 1,
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "doomstalker-limbs",
+					"profiles": {
+						"standard": {
+							"name": "Doomstalker limbs",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise D3",
+				"Reanimation Protocols",
+				"Sentinel Construct",
+				"Damaged 4"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d3",
+				"reanimation-protocols",
+				"sentinel-construct",
+				"damaged-4"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Necrons App v1.2",
+			"@sn:source_damaged_wounds": "1-4",
+			"@sn:source_damaged_description": "While this model has 1-4 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll."
+		},
+		"doomsday-ark": {
+			"name": "Doomsday Ark",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000000554",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Doomsday-Ark",
+			"points": 200,
+			"points_by_models": {
+				"@int:1": 200
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000007042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe5f23f",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 9,
+				"save_target": 3,
+				"wounds": 14,
+				"leadership_target": 7,
+				"objective_control": 5,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"NECRONS",
+				"FLY",
+				"FRAME",
+				"DOOMSDAY ARK",
+				"VEHICLE"
+			],
+			"ranged": [
+				{
+					"id": "doomsday-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Doomsday cannon",
+							"range_inches": "@bin:0300000000009042",
+							"attacks": "D6+1",
+							"skill": 3,
+							"strength": 18,
+							"ap": -4,
+							"damage": 4,
+							"keywords": {
+								"blast": true,
+								"heavy": true
+							}
+						}
+					}
+				},
+				{
+					"id": "gauss-flayer-array",
+					"count": 2,
+					"profiles": {
+						"standard": {
+							"name": "Gauss flayer array",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 5,
+							"skill": 3,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"lethal-hits": true,
+								"rapid-fire": 5
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "armoured-bulk",
+					"profiles": {
+						"standard": {
+							"name": "Armoured bulk",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise D3",
+				"Reanimation Protocols",
+				"Overwhelming Obliteration",
+				"Damaged 5"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d3",
+				"reanimation-protocols",
+				"overwhelming-obliteration",
+				"damaged-5"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Necrons App v1.2",
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 230
+			},
+			"@sn:source_damaged_wounds": "1-5",
+			"@sn:source_damaged_description": "While this model has 1-5 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll."
+		},
+		"monolith": {
+			"name": "Monolith",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000000552",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Monolith",
+			"points": 420,
+			"points_by_models": {
+				"@int:1": 420
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002043",
+			"base_radius_inches": "@bin:030001004d2693c964320940",
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 13,
+				"save_target": 2,
+				"wounds": 22,
+				"leadership_target": 7,
+				"objective_control": 8,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"NECRONS",
+				"TITANIC",
+				"FLY",
+				"FRAME",
+				"TOWERING",
+				"MONOLITH",
+				"VEHICLE"
+			],
+			"ranged": [
+				{
+					"id": "gauss-flux-arc",
+					"count": 4,
+					"profiles": {
+						"standard": {
+							"name": "Gauss flux arc",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 6,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"lethal-hits": true,
+								"rapid-fire": 3
+							}
+						}
+					}
+				},
+				{
+					"id": "particle-whip",
+					"profiles": {
+						"standard": {
+							"name": "Particle whip",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": "3D6",
+							"skill": 3,
+							"strength": 8,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"blast": true,
+								"devastating-wounds": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "portal-of-exile",
+					"profiles": {
+						"standard": {
+							"name": "Portal of exile",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 8,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise D6",
+				"Deep Strike",
+				"Reanimation Protocols",
+				"Eternity Gate",
+				"Damaged"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d6",
+				"deep-strike",
+				"reanimation-protocols",
+				"eternity-gate",
+				"damaged-7"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Necrons App v1.2",
+			"@sn:source_options": [
+				{
+					"id": "monolith-gauss-flux-arc-replacement",
+					"kind": "all_models_weapon_replacement",
+					"from": "4 gauss flux arcs",
+					"to": "4 death rays",
+					"implemented": true
+				}
+			],
+			"@sn:additional_weapon_profiles": {
+				"ranged": [
+					{
+						"id": "death-ray",
+						"profiles": {
+							"standard": {
+								"name": "Death ray",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 1,
+								"skill": 3,
+								"strength": 12,
+								"ap": -4,
+								"damage": "D6+1",
+								"keywords": {
+									"sustained-hits": "D3"
+								}
+							}
+						}
+					}
+				]
+			},
+			"@sn:source_repeat_copy_costs": {
+				"2ND+": {
+					"@int:1": 440
+				}
+			},
+			"@sn:second_plus_points_by_models": {
+				"@int:1": 440
+			},
+			"@sn:source_damaged_wounds": "1-7",
+			"@sn:source_damaged_description": "While this model has 1-7 wounds remaining, subtract 4 from its Objective Control characteristic and each time this model makes an attack, subtract 1 from the Hit roll."
+		},
+		"catacomb-command-barge": {
+			"name": "Catacomb Command Barge",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000000533",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Catacomb-Command-Barge",
+			"points": 120,
+			"points_by_models": {
+				"@int:1": 120
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000007042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe5f23f",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 8,
+				"save_target": 3,
+				"wounds": 9,
+				"leadership_target": 6,
+				"objective_control": 3,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"NECRONS",
+				"VEHICLE",
+				"CHARACTER",
+				"NOBLE",
+				"FLY",
+				"FRAME",
+				"CATACOMB COMMAND BARGE"
+			],
+			"ranged": [
+				{
+					"id": "gauss-cannon-command-barge",
+					"profiles": {
+						"standard": {
+							"name": "Gauss cannon",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 5,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"lethal-hits": true
+							}
+						}
+					}
+				},
+				{
+					"id": "staff-of-light-command-barge",
+					"profiles": {
+						"standard": {
+							"name": "Staff of light",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 3,
+							"skill": 2,
+							"strength": 5,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "staff-of-light-command-barge",
+					"profiles": {
+						"standard": {
+							"name": "Staff of light",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 5,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise 1",
+				"Reanimation Protocols",
+				"Resurrection Orb",
+				"Carrier Wave (Aura)",
+				"Advanced Quantum Shielding"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-1",
+				"reanimation-protocols",
+				"resurrection-orb",
+				"carrier-wave",
+				"advanced-quantum-shielding"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Necrons App v1.2",
+			"@sn:source_options": [
+				{
+					"id": "command-barge-gauss-cannon-replacement",
+					"kind": "weapon_replacement",
+					"from": "gauss-cannon",
+					"to": "tesla-cannon",
+					"implemented": true
+				},
+				{
+					"id": "command-barge-staff-melee-replacement",
+					"kind": "weapon_replacement",
+					"from": "staff-of-light-melee",
+					"to": "overlords-blade",
+					"implemented": true
+				},
+				{
+					"id": "command-barge-resurrection-orb",
+					"kind": "optional_wargear_addition",
+					"item": "resurrection-orb",
+					"minimum": 0,
+					"maximum": 1,
+					"implemented": true
+				}
+			],
+			"@sn:additional_weapon_profiles": {
+				"ranged": [
+					{
+						"id": "tesla-cannon-command-barge",
+						"profiles": {
+							"standard": {
+								"name": "Tesla cannon",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 4,
+								"skill": 3,
+								"strength": 6,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"sustained-hits": 2
+								}
+							}
+						}
+					}
+				],
+				"melee": [
+					{
+						"id": "overlords-blade-command-barge",
+						"profiles": {
+							"standard": {
+								"name": "Overlord’s blade",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 4,
+								"skill": 2,
+								"strength": 8,
+								"ap": -3,
+								"damage": 2,
+								"keywords": {
+									"devastating-wounds": true
+								}
+							}
+						}
+					}
+				]
+			},
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_12"
+		},
+		"triarch-stalker": {
+			"name": "Triarch Stalker",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000000540",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Triarch-Stalker",
+			"points": 110,
+			"points_by_models": {
+				"@int:1": 110
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe50240",
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 8,
+				"save_target": 3,
+				"wounds": 12,
+				"leadership_target": 7,
+				"objective_control": 4,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"NECRONS",
+				"STALKER",
+				"VEHICLE",
+				"TRIARCH",
+				"WALKER",
+				"FRAME"
+			],
+			"ranged": [
+				{
+					"id": "heat-ray",
+					"profiles": {
+						"dispersed": {
+							"name": "Heat ray – dispersed",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": "2D6",
+							"skill": "-",
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"ignores-cover": true,
+								"torrent": true
+							}
+						},
+						"focused": {
+							"name": "Heat ray – focused",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 9,
+							"ap": -4,
+							"damage": "D6",
+							"keywords": {
+								"melta": 4
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "stalkers-forelimbs",
+					"profiles": {
+						"standard": {
+							"name": "Stalker’s forelimbs",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 7,
+							"ap": -1,
+							"damage": 3,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise D3",
+				"Scouts 8",
+				"Reanimation Protocols",
+				"Targeting Relay"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d3",
+				"scouts-8",
+				"reanimation-protocols",
+				"targeting-relay"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Necrons App v1.2",
+			"@sn:source_options": [
+				{
+					"id": "triarch-stalker-heat-ray-replacement",
+					"kind": "weapon_replacement",
+					"from": "heat-ray",
+					"choices": [
+						"particle-shredder",
+						"heavy-gauss-cannon-array"
+					],
+					"implemented": true
+				}
+			],
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 120
+			},
+			"@sn:source_base_size_label": "Use model",
+			"@sn:base_size_proxy_mm": 120,
+			"@sn:base_size_proxy_note": "The local sheet does not specify model dimensions; runtime uses a labelled 120 mm circular proxy. Exact hull distance is not certified.",
+			"@sn:unsupported_geometry": [
+				"Exact Triarch Stalker model footprint and base clearance"
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_12",
+			"@sn:additional_weapon_profiles": {
+				"ranged": [
+					{
+						"id": "particle-shredder",
+						"profiles": {
+							"standard": {
+								"name": "Particle shredder",
+								"range_inches": "@bin:0300000000009041",
+								"attacks": "D6+6",
+								"skill": 2,
+								"strength": 7,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"blast": true,
+									"devastating-wounds": true
+								}
+							}
+						}
+					},
+					{
+						"id": "heavy-gauss-cannon-array",
+						"profiles": {
+							"standard": {
+								"name": "Heavy gauss cannon array",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 6,
+								"skill": 3,
+								"strength": 8,
+								"ap": -2,
+								"damage": 2,
+								"keywords": {
+									"lethal-hits": true
+								}
+							}
+						}
+					}
+				]
+			}
+		},
+		"hexmark-destroyer": {
+			"name": "Hexmark Destroyer",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002355",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Hexmark-Destroyer",
+			"points": 75,
+			"points_by_models": {
+				"@int:1": 75
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000004842",
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7eef3f",
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 5,
+				"save_target": 3,
+				"wounds": 5,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"NECRONS",
+				"INFANTRY",
+				"CHARACTER",
+				"DESTROYER CULT",
+				"HEXMARK DESTROYER"
+			],
+			"ranged": [
+				{
+					"id": "enmitic-disintegrator-pistols",
+					"profiles": {
+						"standard": {
+							"name": "Enmitic disintegrator pistols",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 6,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true,
+								"ignores-cover": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "close-combat-weapon-hexmark",
+					"profiles": {
+						"standard": {
+							"name": "Close combat weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Lone Operative",
+				"Reanimation Protocols",
+				"Inescapable Death",
+				"Multi-threat Eliminator"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"lone-operative",
+				"reanimation-protocols",
+				"inescapable-death",
+				"multi-threat-eliminator"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Necrons App v1.2"
+		},
+		"ophydian-destroyers": {
+			"name": "Ophydian Destroyers",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002358",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Ophydian-Destroyers",
+			"points": 80,
+			"points_by_models": {
+				"@int:3": 80,
+				"@int:6": 150
+			},
+			"construction_model_sizes": [
+				3,
+				6
+			],
+			"models": 3,
+			"base_size_source_mm": "@bin:0300000000004842",
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7eef3f",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 5,
+				"save_target": 4,
+				"wounds": 3,
+				"leadership_target": 7,
+				"objective_control": 2,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"NECRONS",
+				"OPHYDIAN DESTROYERS",
+				"DESTROYER CULT",
+				"INFANTRY"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "ophydian-hyperphase-weapons",
+					"profiles": {
+						"standard": {
+							"name": "Ophydian hyperphase weapons",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 3,
+							"strength": 4,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Reanimation Protocols",
+				"Plasmacyte",
+				"Tunnelling Horrors"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"reanimation-protocols",
+				"plasmacyte",
+				"tunnelling-horrors"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Necrons App v1.2",
+			"@sn:source_options": [
+				{
+					"id": "ophydian-plasmacyte-count",
+					"kind": "size_scaled_wargear_count",
+					"models_per_wargear": 3,
+					"wargear": "Plasmacyte",
+					"implemented": true
+				}
+			],
+			"@sn:third_plus_points_by_models": {
+				"@int:3": 90,
+				"@int:6": 160
+			},
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_12"
+		},
+		"lokhust-destroyers": {
+			"name": "Lokhust Destroyers",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002359",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Lokhust-Destroyers",
+			"points": 40,
+			"points_by_models": {
+				"@int:1": 40,
+				"@int:2": 55,
+				"@int:3": 80,
+				"@int:6": 190
+			},
+			"construction_model_sizes": [
+				1,
+				2,
+				3,
+				6
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000007042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe5f23f",
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 6,
+				"save_target": 3,
+				"wounds": 3,
+				"leadership_target": 7,
+				"objective_control": 2,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"NECRONS",
+				"MOUNTED",
+				"FLY",
+				"DESTROYER CULT",
+				"LOKHUST DESTROYERS"
+			],
+			"ranged": [
+				{
+					"id": "gauss-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Gauss cannon",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 5,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"lethal-hits": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "close-combat-weapon-lokhust",
+					"profiles": {
+						"standard": {
+							"name": "Close combat weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Reanimation Protocols",
+				"Hard-wired for Destruction"
+			],
+			"supported_rule_ids": [
+				"reanimation-protocols",
+				"hard-wired-for-destruction"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Necrons App v1.2",
+			"@sn:source_leader_datasheet_ids": [
+				"000002351"
+			],
+			"@sn:source_options": [
+				{
+					"id": "lokhust-unpriced-sizes",
+					"kind": "unpriced-composition",
+					"unpriced_sizes": [
+						4,
+						5
+					],
+					"implemented": false
+				}
+			],
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 70,
+				"@int:2": 85,
+				"@int:3": 110,
+				"@int:6": 220
+			},
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_12"
+		},
+		"lokhust-heavy-destroyers": {
+			"name": "Lokhust Heavy Destroyers",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002116",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Lokhust-Heavy-Destroyers",
+			"points": 50,
+			"points_by_models": {
+				"@int:1": 50,
+				"@int:2": 100,
+				"@int:3": 165
+			},
+			"construction_model_sizes": [
+				1,
+				2,
+				3
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000007042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe5f23f",
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 6,
+				"save_target": 3,
+				"wounds": 4,
+				"leadership_target": 7,
+				"objective_control": 2,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"NECRONS",
+				"DESTROYER CULT",
+				"MOUNTED",
+				"LOKHUST HEAVY DESTROYERS",
+				"FLY"
+			],
+			"ranged": [
+				{
+					"id": "gauss-destructor",
+					"profiles": {
+						"standard": {
+							"name": "Gauss destructor",
+							"range_inches": "@bin:0300000000004042",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 14,
+							"ap": -4,
+							"damage": 6,
+							"keywords": {
+								"heavy": true,
+								"lethal-hits": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "close-combat-weapon-lokhust-heavy",
+					"profiles": {
+						"standard": {
+							"name": "Close combat weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Reanimation Protocols",
+				"Optimised for Slaughter"
+			],
+			"supported_rule_ids": [
+				"reanimation-protocols",
+				"optimised-for-slaughter"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Necrons App v1.2",
+			"@sn:source_leader_datasheet_ids": [
+				"000002351"
+			],
+			"@sn:source_options": [
+				{
+					"id": "lokhust-heavy-enmitic-replacement",
+					"kind": "per_model_weapon_replacement",
+					"from": "gauss-destructor",
+					"to": "enmitic-exterminator",
+					"minimum": 0,
+					"maximum": "unit_size",
+					"implemented": true
+				}
+			],
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 60,
+				"@int:2": 110,
+				"@int:3": 175
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": [
+					{
+						"id": "enmitic-exterminator",
+						"profiles": {
+							"standard": {
+								"name": "Enmitic exterminator",
+								"range_inches": "@bin:0300000000001042",
+								"attacks": 6,
+								"skill": 3,
+								"strength": 6,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"heavy": true,
+									"rapid-fire": 6,
+									"sustained-hits": 1
+								}
+							}
+						}
+					}
+				]
+			},
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_12"
+		},
+		"imotekh-the-stormlord": {
+			"name": "Imotekh The Stormlord",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000000522",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Imotekh-The-Stormlord",
+			"points": 100,
+			"points_by_models": {
+				"@int:1": 100
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 5,
+				"save_target": 2,
+				"wounds": 6,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"NECRONS",
+				"NOBLE",
+				"INFANTRY",
+				"EPIC HERO",
+				"CHARACTER",
+				"IMOTEKH THE STORMLORD"
+			],
+			"ranged": [
+				{
+					"id": "gauntlet-of-fire",
+					"profiles": {
+						"standard": {
+							"name": "Gauntlet of Fire",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": "D6",
+							"skill": "-",
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"ignores-cover": true,
+								"torrent": true
+							}
+						}
+					}
+				},
+				{
+					"id": "staff-of-the-destroyer",
+					"profiles": {
+						"standard": {
+							"name": "Staff of the Destroyer",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 3,
+							"skill": 2,
+							"strength": 6,
+							"ap": -3,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "staff-of-the-destroyer",
+					"profiles": {
+						"standard": {
+							"name": "Staff of the Destroyer",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 2,
+							"strength": 6,
+							"ap": -3,
+							"damage": 2,
+							"keywords": {
+								"devastating-wounds": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Leader",
+				"Reanimation Protocols",
+				"Grand Strategist",
+				"Lord of the Storm"
+			],
+			"supported_rule_ids": [
+				"leader",
+				"reanimation-protocols",
+				"grand-strategist",
+				"lord-of-the-storm"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Necrons App v1.2",
+			"@sn:source_bodyguard_datasheet_ids": [
+				"000000534",
+				"000000536",
+				"000000535"
+			],
+			"@sn:max_supported_copies": 1,
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_12"
+		},
+		"illuminor-szeras": {
+			"name": "Illuminor Szeras",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002092",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Illuminor-Szeras",
+			"points": 175,
+			"points_by_models": {
+				"@int:1": 175
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000a042",
+			"base_radius_inches": "@bin:030001004d2693c96432f93f",
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 8,
+				"save_target": 2,
+				"wounds": 9,
+				"leadership_target": 6,
+				"objective_control": 3,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"NECRONS",
+				"CHARACTER",
+				"EPIC HERO",
+				"ILLUMINOR SZERAS",
+				"CRYPTEK",
+				"INFANTRY"
+			],
+			"ranged": [
+				{
+					"id": "eldritch-lance",
+					"profiles": {
+						"standard": {
+							"name": "Eldritch lance",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 9,
+							"ap": -3,
+							"damage": 3,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "eldritch-lance",
+					"profiles": {
+						"standard": {
+							"name": "Eldritch lance",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 9,
+							"ap": -3,
+							"damage": 3,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "impaling-legs",
+					"profiles": {
+						"standard": {
+							"name": "Impaling legs",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 6,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"extra-attacks": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Feel No Pain 4+",
+				"Reanimation Protocols",
+				"Illuminor",
+				"Mechanical Augmentation (Aura)",
+				"Atomic Energy Manipulator"
+			],
+			"supported_rule_ids": [
+				"feel-no-pain-4",
+				"reanimation-protocols",
+				"illuminor",
+				"mechanical-augmentation",
+				"atomic-energy-manipulator"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Necrons App v1.2",
+			"@sn:max_supported_copies": 1,
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008338",
+					"name": "Feel No Pain",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "4+"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008369",
+					"name": "Reanimation Protocols",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Illuminor",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Mechanical Augmentation (Aura)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Atomic Energy Manipulator",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_12"
+		},
+		"plasmancer": {
+			"name": "Plasmancer",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002108",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Plasmancer",
+			"points": 60,
+			"points_by_models": {
+				"@int:1": 60
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 4,
+				"save_target": 4,
+				"wounds": 4,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"NECRONS",
+				"INFANTRY",
+				"CHARACTER",
+				"CRYPTEK",
+				"PLASMANCER"
+			],
+			"ranged": [
+				{
+					"id": "plasmic-lance",
+					"profiles": {
+						"standard": {
+							"name": "Plasmic lance",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 7,
+							"ap": -3,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "plasmic-lance",
+					"profiles": {
+						"standard": {
+							"name": "Plasmic lance",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 2,
+							"skill": 4,
+							"strength": 7,
+							"ap": -3,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Support",
+				"Reanimation Protocols",
+				"Harbinger of Destruction",
+				"Living Lightning"
+			],
+			"supported_rule_ids": [
+				"support",
+				"reanimation-protocols",
+				"harbinger-of-destruction",
+				"living-lightning"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Necrons App v1.2",
+			"@sn:source_bodyguard_datasheet_ids": [
+				"000000534",
+				"000000535"
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_12"
+		},
+		"skorpekh-lord": {
+			"name": "Skorpekh Lord",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002109",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Skorpekh-Lord",
+			"points": 95,
+			"points_by_models": {
+				"@int:1": 95
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000007042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe5f23f",
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 7,
+				"save_target": 3,
+				"wounds": 7,
+				"leadership_target": 6,
+				"objective_control": 2,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"NECRONS",
+				"SKORPEKH LORD",
+				"CHARACTER",
+				"INFANTRY",
+				"DESTROYER CULT"
+			],
+			"ranged": [
+				{
+					"id": "enmitic-annihilator",
+					"profiles": {
+						"standard": {
+							"name": "Enmitic annihilator",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 2,
+							"skill": 2,
+							"strength": 6,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "flensing-claw",
+					"profiles": {
+						"standard": {
+							"name": "Flensing claw",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 8,
+							"skill": 2,
+							"strength": 6,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "hyperphase-harvester",
+					"profiles": {
+						"standard": {
+							"name": "Hyperphase harvester",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 2,
+							"strength": 10,
+							"ap": -3,
+							"damage": 3,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Leader",
+				"Reanimation Protocols",
+				"United in Destruction",
+				"Crimson Harvest"
+			],
+			"supported_rule_ids": [
+				"leader",
+				"reanimation-protocols",
+				"united-in-destruction",
+				"crimson-harvest"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Necrons App v1.2",
+			"@sn:source_bodyguard_datasheet_ids": [
+				"000002110"
+			],
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 105
+			},
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_12"
+		},
+		"lokhust-lord": {
+			"name": "Lokhust Lord",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002351",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Lokhust-Lord",
+			"points": 80,
+			"points_by_models": {
+				"@int:1": 80
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000007042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe5f23f",
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 6,
+				"save_target": 3,
+				"wounds": 6,
+				"leadership_target": 6,
+				"objective_control": 2,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"NECRONS",
+				"FLY",
+				"MOUNTED",
+				"CHARACTER",
+				"DESTROYER CULT",
+				"LOKHUST LORD"
+			],
+			"ranged": [
+				{
+					"id": "staff-of-light-lokhust-lord",
+					"profiles": {
+						"standard": {
+							"name": "Staff of light",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 3,
+							"skill": 2,
+							"strength": 5,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "staff-of-light-lokhust-lord",
+					"profiles": {
+						"standard": {
+							"name": "Staff of light",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 2,
+							"strength": 5,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Leader",
+				"Reanimation Protocols",
+				"Nanoscarab Amulet",
+				"Resurrection Orb",
+				"Destroyer Cult",
+				"Driven by Hatred"
+			],
+			"supported_rule_ids": [
+				"leader",
+				"reanimation-protocols",
+				"nanoscarab-amulet",
+				"resurrection-orb",
+				"destroyer-cult",
+				"driven-by-hatred"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Necrons App v1.2",
+			"@sn:source_bodyguard_datasheet_ids": [
+				"000002116",
+				"000002359"
+			],
+			"@sn:source_options": [
+				{
+					"id": "lokhust-lord-staff-replacement",
+					"kind": "linked-weapon-replacement",
+					"from": [
+						"staff-of-light-ranged",
+						"staff-of-light-melee"
+					],
+					"to": [
+						"lords-blade"
+					],
+					"implemented": true
+				},
+				{
+					"id": "lokhust-lord-wargear",
+					"kind": "select-one-wargear",
+					"choices": [
+						"nanoscarab-amulet",
+						"resurrection-orb"
+					],
+					"implemented": true
+				}
+			],
+			"@sn:additional_weapon_profiles": {
+				"melee": [
+					{
+						"id": "lords-blade",
+						"profiles": {
+							"standard": {
+								"name": "Lord’s blade",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 4,
+								"skill": 2,
+								"strength": 8,
+								"ap": -3,
+								"damage": 2,
+								"keywords": {
+									"devastating-wounds": true
+								}
+							}
+						}
+					}
+				]
+			},
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_12"
+		},
+		"technomancer": {
+			"name": "Technomancer",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002352",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Technomancer",
+			"points": 80,
+			"points_by_models": {
+				"@int:1": 80
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000004842",
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7eef3f",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 4,
+				"save_target": 4,
+				"wounds": 4,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"NECRONS",
+				"FLY",
+				"INFANTRY",
+				"CHARACTER",
+				"CRYPTEK",
+				"TECHNOMANCER"
+			],
+			"ranged": [
+				{
+					"id": "staff-of-light-technomancer",
+					"profiles": {
+						"standard": {
+							"name": "Staff of light",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 5,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "staff-of-light-technomancer",
+					"profiles": {
+						"standard": {
+							"name": "Staff of light",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 2,
+							"skill": 4,
+							"strength": 5,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Support",
+				"Reanimation Protocols",
+				"Rites of Reanimation",
+				"Technomancer"
+			],
+			"supported_rule_ids": [
+				"support",
+				"reanimation-protocols",
+				"rites-of-reanimation",
+				"technomancer"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Necrons App v1.2",
+			"@sn:source_bodyguard_datasheet_ids": [
+				"000000534",
+				"000000535",
+				"000000546"
+			],
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 90
+			},
+			"@sn:second_plus_points_by_models": {
+				"@int:1": 90
+			},
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_12"
+		},
+		"psychomancer": {
+			"name": "Psychomancer",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002353",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Psychomancer",
+			"points": 65,
+			"points_by_models": {
+				"@int:1": 65
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 4,
+				"save_target": 4,
+				"wounds": 4,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"NECRONS",
+				"PSYCHOMANCER",
+				"INFANTRY",
+				"CHARACTER",
+				"CRYPTEK"
+			],
+			"ranged": [
+				{
+					"id": "abyssal-lance",
+					"profiles": {
+						"standard": {
+							"name": "Abyssal lance",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 1,
+							"skill": 4,
+							"strength": 6,
+							"ap": -3,
+							"damage": 3,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "abyssal-lance",
+					"profiles": {
+						"standard": {
+							"name": "Abyssal lance",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 1,
+							"skill": 4,
+							"strength": 6,
+							"ap": -3,
+							"damage": 3,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Support",
+				"Reanimation Protocols",
+				"Nightmare Shroud (Aura)",
+				"Harbinger of Despair"
+			],
+			"supported_rule_ids": [
+				"support",
+				"reanimation-protocols",
+				"nightmare-shroud",
+				"harbinger-of-despair"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Necrons App v1.2",
+			"@sn:source_bodyguard_datasheet_ids": [
+				"000000534",
+				"000000535"
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_12"
+		},
+		"chronomancer": {
+			"name": "Chronomancer",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002354",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Chronomancer",
+			"points": 70,
+			"points_by_models": {
+				"@int:1": 70
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 5,
+				"toughness": 4,
+				"save_target": 4,
+				"wounds": 4,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"NECRONS",
+				"CHARACTER",
+				"INFANTRY",
+				"CHRONOMANCER",
+				"CRYPTEK"
+			],
+			"ranged": [
+				{
+					"id": "aeonstave",
+					"profiles": {
+						"standard": {
+							"name": "Aeonstave",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": "D6",
+							"skill": 4,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"blast": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "aeonstave",
+					"profiles": {
+						"standard": {
+							"name": "Aeonstave",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Support",
+				"Reanimation Protocols",
+				"Timesplinter Mantle",
+				"Chronometron"
+			],
+			"supported_rule_ids": [
+				"support",
+				"reanimation-protocols",
+				"stealth",
+				"timesplinter-mantle",
+				"chronometron"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Necrons App v1.2",
+			"@sn:source_bodyguard_datasheet_ids": [
+				"000000534",
+				"000000535"
+			],
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 80
+			},
+			"@sn:second_plus_points_by_models": {
+				"@int:1": 80
+			},
+			"@sn:source_loadout_label": "Chronomancer’s stave",
+			"@sn:source_wargear_table_label": "Aeonstave",
+			"@sn:source_label_note": "The local export and current App page both use Chronomancer’s stave in composition text and Aeonstave in the weapon table; runtime profile keys the weapon-table entry.",
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_12"
+		},
+		"geomancer": {
+			"name": "Geomancer",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004178",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Geomancer",
+			"points": 75,
+			"points_by_models": {
+				"@int:1": 75
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000004842",
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7eef3f",
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 4,
+				"save_target": 4,
+				"wounds": 4,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"NECRONS",
+				"INFANTRY",
+				"CHARACTER",
+				"CRYPTEK",
+				"GEOMANCER"
+			],
+			"ranged": [
+				{
+					"id": "tremorglaive",
+					"profiles": {
+						"reverberating_beam": {
+							"name": "Tremorglaive – reverberating beam",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 2,
+							"skill": 4,
+							"strength": 8,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"melta": 2
+							}
+						},
+						"shock_wave_pulse": {
+							"name": "Tremorglaive – shock wave pulse",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": "D6+2",
+							"skill": "-",
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"ignores-cover": true,
+								"torrent": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "tremorglaive",
+					"profiles": {
+						"standard": {
+							"name": "Tremorglaive",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 2,
+							"skill": 4,
+							"strength": 8,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Support",
+				"Reanimation Protocols",
+				"Tectonic Reverberations",
+				"Obelisk Node Control",
+				"VANGUARD PROTOCOLS"
+			],
+			"supported_rule_ids": [
+				"support",
+				"reanimation-protocols",
+				"tectonic-reverberations",
+				"obelisk-node-control",
+				"vanguard-protocols",
+				"scouts-8"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Necrons App v1.2",
+			"@sn:source_bodyguard_datasheet_ids": [
+				"000000534",
+				"000000535",
+				"000004176"
+			],
+			"@sn:source_is_support": true,
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000010857",
+					"name": "Support",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008369",
+					"name": "Reanimation Protocols",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Tectonic Reverberations",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Obelisk Node Control",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "VANGUARD PROTOCOLS",
+					"model_role": "",
+					"type": "Fortification (левая колонка)",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_12"
+		},
+		"nekrosor-ammentar": {
+			"name": "Nekrosor Ammentar",
+			"source_book_id": "000000029",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004186",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "651601ce1262894f1fb5f20429daab8e88e0eab6fd8260b5b40041dc9dfbaae4",
+			"source_slice_catalog_sha256": "cee4e1ebfb73eda7c9596be33c4fed12fc421ed15f02932e11a948758078283f",
+			"source_file_sha256": {
+				"Factions.csv": "d5038518059e5deeafa8d74e814a51598929a45c2864d3056c92c8629e7d4608",
+				"Source.csv": "1b9d28d0d8c8c47746088e5f778afe1b4eb39a7e3ac35a7a8d4cce3a276ad9a9",
+				"Datasheets.csv": "39ce33b9f3031ca127f6e94a5d1039bafa01c93f843008623b54731f397afb9c",
+				"Datasheets_abilities.csv": "49b054afc2f9977b9c8168ee446b016bd097b047adbd7ec35d23df5f054d7fe6",
+				"Datasheets_keywords.csv": "bdb2431dd3a24d34ec91e1aa1e7ddae9da3565faa18a56abcd8ead5247b4e341",
+				"Datasheets_models.csv": "9cb303097f003f2eaa3bfc7cba8d3d7579b0364a35a139bafa5c0705bbd68d03",
+				"Datasheets_options.csv": "642b8b74e57ac45aa5a383f46afd1cbd0a7e873a19dbee5a624cfbf6043e3853",
+				"Datasheets_wargear.csv": "565b48410062728c942c709d0e61408660f18914b652fed6c77172d801f84d7d",
+				"Datasheets_unit_composition.csv": "c17b923ce78ac0f2a78d04efc06ad89c3394d854de9c4d00173e91fcef8d8e8f",
+				"Datasheets_models_cost.csv": "2114a9c824060fa66abef42b66ad70e43b98afb38e2cef221a2fb550ca213b8e",
+				"Datasheets_leader.csv": "ba3d15232183fa402d4fbd6feadd491f245236abccee52dbcaca9e216c04a9b6",
+				"Datasheets_stratagems.csv": "cc9929a1a551dc1c608e84ea481285ece82296b9227815edb89404fcc2152cc7",
+				"Datasheets_enhancements.csv": "97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f",
+				"Datasheets_detachment_abilities.csv": "c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/necrons/Nekrosor-Ammentar",
+			"points": 195,
+			"points_by_models": {
+				"@int:1": 195
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000a042",
+			"base_radius_inches": "@bin:030001004d2693c96432f93f",
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 8,
+				"save_target": 3,
+				"wounds": 9,
+				"leadership_target": 6,
+				"objective_control": 3,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"NECRONS",
+				"INFANTRY",
+				"CHARACTER",
+				"EPIC HERO",
+				"DESTROYER CULT",
+				"NEKROSOR AMMENTAR"
+			],
+			"ranged": [
+				{
+					"id": "enmitic-disintegrators",
+					"profiles": {
+						"standard": {
+							"name": "Enmitic disintegrators",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 4,
+							"skill": 2,
+							"strength": 6,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true,
+								"ignores-cover": true,
+								"sustained-hits": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "unmaker-gauntlet",
+					"profiles": {
+						"standard": {
+							"name": "Unmaker Gauntlet",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 10,
+							"ap": -3,
+							"damage": 3,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "blade-tail-and-whip-coils",
+					"profiles": {
+						"standard": {
+							"name": "Blade tail and whip coils",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 6,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"extra-attacks": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Fights First",
+				"Reanimation Protocols",
+				"Protective Disciples",
+				"Infectious Murder-madness (Aura)",
+				"Prophet of Destruction",
+				"Nullstone Field Generator (Aura)"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"fights-first",
+				"reanimation-protocols",
+				"protective-disciples",
+				"infectious-murder-madness",
+				"prophet-of-destruction",
+				"nullstone-field-generator"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Necrons App v1.2",
+			"@sn:max_supported_copies": 1,
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008340",
+					"name": "Fights First",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008369",
+					"name": "Reanimation Protocols",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Protective Disciples",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Infectious Murder-madness (Aura)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Prophet of Destruction",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 7,
+					"ability_id": "",
+					"name": "Nullstone Field Generator (Aura)",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_12"
+		}
+	}
+}

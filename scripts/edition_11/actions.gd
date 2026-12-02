@@ -9,6 +9,7 @@ const AncientFury = preload("res://scripts/edition_11/medusa_ancient_fury.gd")
 const Scarabs = preload("res://scripts/edition_11/canoptek_scarab_swarms.gd")
 const MarineEnhancements = preload("res://scripts/edition_11/stormlance_enhancements.gd")
 const TemplarVows = preload("res://scripts/edition_11/templar_vows.gd")
+const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
 const SECURE := "training-secure"
 const SECURE_ASSET := "secure-asset"
 const SABOTAGE := "sabotage"
@@ -33,7 +34,7 @@ static func eligibility_error(state: Dictionary, squad: int) -> String:
 	if not state.squads.has(squad) or not on_field(state, squad): return "The unit must be on the battlefield."
 	var unit: Dictionary = state.squads[squad]
 	if keyword(state, squad, ["aircraft", "fortification"]): return "Aircraft and Fortifications cannot start actions."
-	if unit.battle_shocked and not UnitAbilities.has(state, squad, "tactical-mainstay"): return "Battle-shocked units cannot start actions."
+	if unit.battle_shocked and not UnitAbilities.has(state, squad, "tactical-mainstay") and not AdeptusCustodesRules.conservai_active(state, squad): return "Battle-shocked units cannot start actions."
 	var objective_control := int(unit.stats.objective_control) + AncientFury.objective_control_bonus(state, squad)
 	if Scarabs.cryptek_sets_unit_oc(state, squad): objective_control = maxi(objective_control, 1)
 	var lion_will: Dictionary = state.get("detachment_stratagems", {}).get("lion_will", {}).get(squad, {})
@@ -41,7 +42,7 @@ static func eligibility_error(state: Dictionary, squad: int) -> String:
 	var for_the_emperor: Dictionary = state.get("detachment_stratagems", {}).get("for_the_emperor", {}).get(squad, {})
 	if int(for_the_emperor.get("turn", -1)) == int(state.get("turn", -2)) and int(for_the_emperor.get("owner", -1)) == int(unit.get("owner", -2)): objective_control += 1
 	if objective_control <= 0: return "The unit needs positive OC to start an action."
-	if engaged(state, squad) and not UnitAbilities.has(state, squad, "tactical-mainstay") and not keyword(state, squad, ["titanic"]): return "Engaged units cannot start actions."
+	if engaged(state, squad) and not UnitAbilities.has(state, squad, "tactical-mainstay") and not AdeptusCustodesRules.conservai_active(state, squad) and not keyword(state, squad, ["titanic"]): return "Engaged units cannot start actions."
 	var action_movement_exception := UnitAbilities.has(state, squad, "flexible-asset") or MarineEnhancements.oathbound_exemplar_active(state, squad)
 	if unit.fell_back and not action_movement_exception: return "Units that Fell Back cannot start actions this turn."
 	if unit.advanced and not action_movement_exception and not TemplarVows.advance_action_allowed(state, squad): return "Units that Advanced cannot start actions this turn."
@@ -52,7 +53,7 @@ static func eligibility_error(state: Dictionary, squad: int) -> String:
 
 static func shooting_blocked(state: Dictionary, squad: int) -> bool:
 	if int(state.squads[squad].get("firing_deck_blocked_until_turn", -1)) == int(state.get("turn", -2)): return true
-	return state.squads[squad].get("started_action_turn", -1) == state.turn and not UnitAbilities.has(state, squad, "tactical-mainstay") and not keyword(state, squad, ["titanic"])
+	return state.squads[squad].get("started_action_turn", -1) == state.turn and not UnitAbilities.has(state, squad, "tactical-mainstay") and not AdeptusCustodesRules.conservai_active(state, squad) and not keyword(state, squad, ["titanic"])
 
 static func charge_blocked(state: Dictionary, squad: int) -> bool:
 	return state.squads[squad].get("started_action_turn", -1) == state.turn or state.squads[squad].get("cannot_charge_until_turn", -1) == state.turn or state.get("unit_abilities", {}).get("used", {}).get("purgation-charge-block:%d:%d" % [squad, int(state.turn)], false)

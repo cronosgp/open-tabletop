@@ -1,0 +1,4660 @@
+{
+	"reference_id": "000000053",
+	"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+	"source_snapshot_id": "20261031T053336Z",
+	"profiles": {
+		"patriarch": {
+			"name": "Patriarch",
+			"source_book_id": "000000053",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000507",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "8d1e5cbdec7db26c9822b8a341bbf0a3ee205e338d08906700bf51c427fc8b07",
+			"source_slice_catalog_sha256": "e7eb750925556dc2e383710ff0f2a30694eba8ca7373b25818120c0542144337",
+			"source_file_sha256": {
+				"Factions": "fb10ca975b528206a508fd237f09543058801d78183f17a043c68d45223895b9",
+				"Source": "9154a732b0b9b1a59486e95322f369e4ebfd824884140377a436e1b67f138f18",
+				"Datasheets": "94bbc920a6e106addd365cb2a5160e9a133b6d6d6b10b1a60bea22709d4a0b6c",
+				"Datasheets_abilities": "462ea7d99cc2f0eaa1bb3f954be9bdba0b7f4ac2dfac51b1d01b65efe19717b1",
+				"Datasheets_keywords": "e168130ac61792fa320a95bd80a408ee06227b8b4be079ecff8d3195b19d746a",
+				"Datasheets_models": "fc68e75c23ba1c25595158bb44c36b9f8b4af97b120c49c96a33829ffe9d299c",
+				"Datasheets_options": "44571df1f804d67902b27f57f0b8fa157de0bc82550de3bf88883b829dd209ba",
+				"Datasheets_wargear": "6f1a8ebeb0cdf2acb9510e8340d35dc0f6b748dd2cb58e078f498b7e65509bad",
+				"Datasheets_unit_composition": "7da62043e71f82fdd4b733d25faf135faa32e7c6c738d1613bc6f7189d08e3a3",
+				"Datasheets_models_cost": "bc0203ff696c696f3f3d9c67ac02b1d2fa9363fd176e8eb0fe2bbf8c64489d46",
+				"Datasheets_stratagems": "e547312585313604963d736a8f0b413b9f9daaaf9d6a7857f75eb27f82bcb2f2",
+				"Datasheets_enhancements": "c0c77623b453e8067eca42f01eb73b8a8ecfb1857cfbcebb232107713a0343cd",
+				"Datasheets_detachment_abilities": "6e397d4cc7a73b6effe40dd42e01728bd25bf19e6080e90c1a37ee1b2b26cfd1",
+				"Datasheets_leader": "f9884b06cf903ffbec9c78b24128d8ec51e32af6ac6abb5a6fab97b875190f20",
+				"Stratagems": "9cbb831a98a4f0870222f755aeb429a4e33da4da4822ead0b1ff84b2789c5784",
+				"Abilities": "2212580f70e26c4689b59fbddedf5eb369602beddac675416c36218b0fb4e11f",
+				"Enhancements": "d4fcfb4fcb5ade57da284e04b8a72280b56b46f9150891ce89dda70b4952f1aa",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4dd7aab0138c149cb28b17c270c5bf1a135a165c0405d0cf34c5b0f98c7fafbf",
+				"Detachments": "6318ee5b06bfcd5037766c07e64d6166be96b6a809cc31d204fb7ea0c481781d",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/genestealer-cults/Patriarch",
+			"points_by_models": {
+				"@int:1": 80
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000004842",
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7eef3f",
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 5,
+				"save_target": 4,
+				"wounds": 6,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"GENESTEALER CULTS",
+				"INFANTRY",
+				"GREAT DEVOURER",
+				"CHARACTER",
+				"PATRIARCH",
+				"PSYKER"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "patriarchs-claws",
+					"profiles": {
+						"standard": {
+							"name": "Patriarch's claws",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 2,
+							"strength": 6,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"devastating-wounds": true,
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Infiltrators",
+				"Leader",
+				"Might From Beyond",
+				"Cosmic Horror (Psychic)",
+				"Psychic Familiar",
+				"SUPREME COMMANDER"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"infiltrators",
+				"leader",
+				"might-from-beyond",
+				"cosmic-horror",
+				"psychic-familiar",
+				"supreme-commander"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Genestealer Cults App v1.1",
+			"@sn:points": 80,
+			"@sn:max_supported_copies": 1,
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008345",
+					"name": "Infiltrators",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Might From Beyond",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Cosmic Horror (Psychic)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Psychic Familiar",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 7,
+					"ability_id": "",
+					"name": "SUPREME COMMANDER",
+					"model_role": "",
+					"type": "Special",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"magus": {
+			"name": "Magus",
+			"source_book_id": "000000053",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000508",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "8d1e5cbdec7db26c9822b8a341bbf0a3ee205e338d08906700bf51c427fc8b07",
+			"source_slice_catalog_sha256": "e7eb750925556dc2e383710ff0f2a30694eba8ca7373b25818120c0542144337",
+			"source_file_sha256": {
+				"Factions": "fb10ca975b528206a508fd237f09543058801d78183f17a043c68d45223895b9",
+				"Source": "9154a732b0b9b1a59486e95322f369e4ebfd824884140377a436e1b67f138f18",
+				"Datasheets": "94bbc920a6e106addd365cb2a5160e9a133b6d6d6b10b1a60bea22709d4a0b6c",
+				"Datasheets_abilities": "462ea7d99cc2f0eaa1bb3f954be9bdba0b7f4ac2dfac51b1d01b65efe19717b1",
+				"Datasheets_keywords": "e168130ac61792fa320a95bd80a408ee06227b8b4be079ecff8d3195b19d746a",
+				"Datasheets_models": "fc68e75c23ba1c25595158bb44c36b9f8b4af97b120c49c96a33829ffe9d299c",
+				"Datasheets_options": "44571df1f804d67902b27f57f0b8fa157de0bc82550de3bf88883b829dd209ba",
+				"Datasheets_wargear": "6f1a8ebeb0cdf2acb9510e8340d35dc0f6b748dd2cb58e078f498b7e65509bad",
+				"Datasheets_unit_composition": "7da62043e71f82fdd4b733d25faf135faa32e7c6c738d1613bc6f7189d08e3a3",
+				"Datasheets_models_cost": "bc0203ff696c696f3f3d9c67ac02b1d2fa9363fd176e8eb0fe2bbf8c64489d46",
+				"Datasheets_stratagems": "e547312585313604963d736a8f0b413b9f9daaaf9d6a7857f75eb27f82bcb2f2",
+				"Datasheets_enhancements": "c0c77623b453e8067eca42f01eb73b8a8ecfb1857cfbcebb232107713a0343cd",
+				"Datasheets_detachment_abilities": "6e397d4cc7a73b6effe40dd42e01728bd25bf19e6080e90c1a37ee1b2b26cfd1",
+				"Datasheets_leader": "f9884b06cf903ffbec9c78b24128d8ec51e32af6ac6abb5a6fab97b875190f20",
+				"Stratagems": "9cbb831a98a4f0870222f755aeb429a4e33da4da4822ead0b1ff84b2789c5784",
+				"Abilities": "2212580f70e26c4689b59fbddedf5eb369602beddac675416c36218b0fb4e11f",
+				"Enhancements": "d4fcfb4fcb5ade57da284e04b8a72280b56b46f9150891ce89dda70b4952f1aa",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4dd7aab0138c149cb28b17c270c5bf1a135a165c0405d0cf34c5b0f98c7fafbf",
+				"Detachments": "6318ee5b06bfcd5037766c07e64d6166be96b6a809cc31d204fb7ea0c481781d",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/genestealer-cults/Magus",
+			"points_by_models": {
+				"@int:1": 50
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 3,
+				"save_target": 5,
+				"wounds": 4,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"GENESTEALER CULTS",
+				"MAGUS",
+				"GREAT DEVOURER",
+				"PSYKER",
+				"INFANTRY",
+				"CHARACTER"
+			],
+			"ranged": [
+				{
+					"id": "autopistol",
+					"profiles": {
+						"standard": {
+							"name": "Autopistol",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "magus-stave",
+					"profiles": {
+						"standard": {
+							"name": "Magus stave",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": "D3",
+							"keywords": {
+								"psychic": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Leader",
+				"Spiritual Leader",
+				"Mind Control (Psychic)",
+				"Psychic Familiar"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"leader",
+				"spiritual-leader",
+				"mind-control",
+				"psychic-familiar"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Genestealer Cults App v1.1",
+			"@sn:points": 50,
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Spiritual Leader",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Mind Control (Psychic)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Psychic Familiar",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"primus": {
+			"name": "Primus",
+			"source_book_id": "000000053",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000509",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "8d1e5cbdec7db26c9822b8a341bbf0a3ee205e338d08906700bf51c427fc8b07",
+			"source_slice_catalog_sha256": "e7eb750925556dc2e383710ff0f2a30694eba8ca7373b25818120c0542144337",
+			"source_file_sha256": {
+				"Factions": "fb10ca975b528206a508fd237f09543058801d78183f17a043c68d45223895b9",
+				"Source": "9154a732b0b9b1a59486e95322f369e4ebfd824884140377a436e1b67f138f18",
+				"Datasheets": "94bbc920a6e106addd365cb2a5160e9a133b6d6d6b10b1a60bea22709d4a0b6c",
+				"Datasheets_abilities": "462ea7d99cc2f0eaa1bb3f954be9bdba0b7f4ac2dfac51b1d01b65efe19717b1",
+				"Datasheets_keywords": "e168130ac61792fa320a95bd80a408ee06227b8b4be079ecff8d3195b19d746a",
+				"Datasheets_models": "fc68e75c23ba1c25595158bb44c36b9f8b4af97b120c49c96a33829ffe9d299c",
+				"Datasheets_options": "44571df1f804d67902b27f57f0b8fa157de0bc82550de3bf88883b829dd209ba",
+				"Datasheets_wargear": "6f1a8ebeb0cdf2acb9510e8340d35dc0f6b748dd2cb58e078f498b7e65509bad",
+				"Datasheets_unit_composition": "7da62043e71f82fdd4b733d25faf135faa32e7c6c738d1613bc6f7189d08e3a3",
+				"Datasheets_models_cost": "bc0203ff696c696f3f3d9c67ac02b1d2fa9363fd176e8eb0fe2bbf8c64489d46",
+				"Datasheets_stratagems": "e547312585313604963d736a8f0b413b9f9daaaf9d6a7857f75eb27f82bcb2f2",
+				"Datasheets_enhancements": "c0c77623b453e8067eca42f01eb73b8a8ecfb1857cfbcebb232107713a0343cd",
+				"Datasheets_detachment_abilities": "6e397d4cc7a73b6effe40dd42e01728bd25bf19e6080e90c1a37ee1b2b26cfd1",
+				"Datasheets_leader": "f9884b06cf903ffbec9c78b24128d8ec51e32af6ac6abb5a6fab97b875190f20",
+				"Stratagems": "9cbb831a98a4f0870222f755aeb429a4e33da4da4822ead0b1ff84b2789c5784",
+				"Abilities": "2212580f70e26c4689b59fbddedf5eb369602beddac675416c36218b0fb4e11f",
+				"Enhancements": "d4fcfb4fcb5ade57da284e04b8a72280b56b46f9150891ce89dda70b4952f1aa",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4dd7aab0138c149cb28b17c270c5bf1a135a165c0405d0cf34c5b0f98c7fafbf",
+				"Detachments": "6318ee5b06bfcd5037766c07e64d6166be96b6a809cc31d204fb7ea0c481781d",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/genestealer-cults/Primus",
+			"points_by_models": {
+				"@int:1": 60
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 3,
+				"save_target": 5,
+				"wounds": 4,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"GENESTEALER CULTS",
+				"INFANTRY",
+				"CHARACTER",
+				"GREAT DEVOURER",
+				"PRIMUS"
+			],
+			"ranged": [
+				{
+					"id": "scoped-needle-pistol",
+					"profiles": {
+						"standard": {
+							"name": "Scoped needle pistol",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 1,
+							"skill": 2,
+							"strength": 1,
+							"ap": 0,
+							"damage": "D3",
+							"keywords": {
+								"anti-infantry": 2,
+								"close-quarters": true,
+								"ignores-cover": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "cult-bonesword",
+					"profiles": {
+						"standard": {
+							"name": "Cult bonesword",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 2,
+							"strength": 5,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "toxin-injector-claw",
+					"profiles": {
+						"standard": {
+							"name": "Toxin injector claw",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 2,
+							"skill": 2,
+							"strength": 2,
+							"ap": 0,
+							"damage": "D3",
+							"keywords": {
+								"anti-infantry": 2,
+								"extra-attacks": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Leader",
+				"Cult Demagogue",
+				"Decoys and Misdirection"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"leader",
+				"cult-demagogue",
+				"decoys-and-misdirection"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Genestealer Cults App v1.1",
+			"@sn:points": 60,
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Cult Demagogue",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Decoys and Misdirection",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"acolyte-iconward": {
+			"name": "Acolyte Iconward",
+			"source_book_id": "000000053",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000510",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "8d1e5cbdec7db26c9822b8a341bbf0a3ee205e338d08906700bf51c427fc8b07",
+			"source_slice_catalog_sha256": "e7eb750925556dc2e383710ff0f2a30694eba8ca7373b25818120c0542144337",
+			"source_file_sha256": {
+				"Factions": "fb10ca975b528206a508fd237f09543058801d78183f17a043c68d45223895b9",
+				"Source": "9154a732b0b9b1a59486e95322f369e4ebfd824884140377a436e1b67f138f18",
+				"Datasheets": "94bbc920a6e106addd365cb2a5160e9a133b6d6d6b10b1a60bea22709d4a0b6c",
+				"Datasheets_abilities": "462ea7d99cc2f0eaa1bb3f954be9bdba0b7f4ac2dfac51b1d01b65efe19717b1",
+				"Datasheets_keywords": "e168130ac61792fa320a95bd80a408ee06227b8b4be079ecff8d3195b19d746a",
+				"Datasheets_models": "fc68e75c23ba1c25595158bb44c36b9f8b4af97b120c49c96a33829ffe9d299c",
+				"Datasheets_options": "44571df1f804d67902b27f57f0b8fa157de0bc82550de3bf88883b829dd209ba",
+				"Datasheets_wargear": "6f1a8ebeb0cdf2acb9510e8340d35dc0f6b748dd2cb58e078f498b7e65509bad",
+				"Datasheets_unit_composition": "7da62043e71f82fdd4b733d25faf135faa32e7c6c738d1613bc6f7189d08e3a3",
+				"Datasheets_models_cost": "bc0203ff696c696f3f3d9c67ac02b1d2fa9363fd176e8eb0fe2bbf8c64489d46",
+				"Datasheets_stratagems": "e547312585313604963d736a8f0b413b9f9daaaf9d6a7857f75eb27f82bcb2f2",
+				"Datasheets_enhancements": "c0c77623b453e8067eca42f01eb73b8a8ecfb1857cfbcebb232107713a0343cd",
+				"Datasheets_detachment_abilities": "6e397d4cc7a73b6effe40dd42e01728bd25bf19e6080e90c1a37ee1b2b26cfd1",
+				"Datasheets_leader": "f9884b06cf903ffbec9c78b24128d8ec51e32af6ac6abb5a6fab97b875190f20",
+				"Stratagems": "9cbb831a98a4f0870222f755aeb429a4e33da4da4822ead0b1ff84b2789c5784",
+				"Abilities": "2212580f70e26c4689b59fbddedf5eb369602beddac675416c36218b0fb4e11f",
+				"Enhancements": "d4fcfb4fcb5ade57da284e04b8a72280b56b46f9150891ce89dda70b4952f1aa",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4dd7aab0138c149cb28b17c270c5bf1a135a165c0405d0cf34c5b0f98c7fafbf",
+				"Detachments": "6318ee5b06bfcd5037766c07e64d6166be96b6a809cc31d204fb7ea0c481781d",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/genestealer-cults/Acolyte-Iconward",
+			"points_by_models": {
+				"@int:1": 50
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 4,
+				"save_target": 5,
+				"wounds": 3,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"GENESTEALER CULTS",
+				"GRENADES",
+				"CHARACTER",
+				"GREAT DEVOURER",
+				"ACOLYTE ICONWARD",
+				"INFANTRY"
+			],
+			"ranged": [
+				{
+					"id": "autopistol",
+					"profiles": {
+						"standard": {
+							"name": "Autopistol",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "cult-claws",
+					"profiles": {
+						"standard": {
+							"name": "Cult claws",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 4,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Leader",
+				"Scouts 6\"",
+				"Nexus of Devotion",
+				"Summon the Cult"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"leader",
+				"scouts-6",
+				"nexus-of-devotion",
+				"summon-the-cult"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Genestealer Cults App v1.1",
+			"@sn:points": 50,
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008344",
+					"name": "Scouts",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "6\""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Nexus of Devotion",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Summon the Cult",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"acolyte-hybrids-with-autopistols": {
+			"name": "Acolyte Hybrids With Autopistols",
+			"source_book_id": "000000053",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000511",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "8d1e5cbdec7db26c9822b8a341bbf0a3ee205e338d08906700bf51c427fc8b07",
+			"source_slice_catalog_sha256": "e7eb750925556dc2e383710ff0f2a30694eba8ca7373b25818120c0542144337",
+			"source_file_sha256": {
+				"Factions": "fb10ca975b528206a508fd237f09543058801d78183f17a043c68d45223895b9",
+				"Source": "9154a732b0b9b1a59486e95322f369e4ebfd824884140377a436e1b67f138f18",
+				"Datasheets": "94bbc920a6e106addd365cb2a5160e9a133b6d6d6b10b1a60bea22709d4a0b6c",
+				"Datasheets_abilities": "462ea7d99cc2f0eaa1bb3f954be9bdba0b7f4ac2dfac51b1d01b65efe19717b1",
+				"Datasheets_keywords": "e168130ac61792fa320a95bd80a408ee06227b8b4be079ecff8d3195b19d746a",
+				"Datasheets_models": "fc68e75c23ba1c25595158bb44c36b9f8b4af97b120c49c96a33829ffe9d299c",
+				"Datasheets_options": "44571df1f804d67902b27f57f0b8fa157de0bc82550de3bf88883b829dd209ba",
+				"Datasheets_wargear": "6f1a8ebeb0cdf2acb9510e8340d35dc0f6b748dd2cb58e078f498b7e65509bad",
+				"Datasheets_unit_composition": "7da62043e71f82fdd4b733d25faf135faa32e7c6c738d1613bc6f7189d08e3a3",
+				"Datasheets_models_cost": "bc0203ff696c696f3f3d9c67ac02b1d2fa9363fd176e8eb0fe2bbf8c64489d46",
+				"Datasheets_stratagems": "e547312585313604963d736a8f0b413b9f9daaaf9d6a7857f75eb27f82bcb2f2",
+				"Datasheets_enhancements": "c0c77623b453e8067eca42f01eb73b8a8ecfb1857cfbcebb232107713a0343cd",
+				"Datasheets_detachment_abilities": "6e397d4cc7a73b6effe40dd42e01728bd25bf19e6080e90c1a37ee1b2b26cfd1",
+				"Datasheets_leader": "f9884b06cf903ffbec9c78b24128d8ec51e32af6ac6abb5a6fab97b875190f20",
+				"Stratagems": "9cbb831a98a4f0870222f755aeb429a4e33da4da4822ead0b1ff84b2789c5784",
+				"Abilities": "2212580f70e26c4689b59fbddedf5eb369602beddac675416c36218b0fb4e11f",
+				"Enhancements": "d4fcfb4fcb5ade57da284e04b8a72280b56b46f9150891ce89dda70b4952f1aa",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4dd7aab0138c149cb28b17c270c5bf1a135a165c0405d0cf34c5b0f98c7fafbf",
+				"Detachments": "6318ee5b06bfcd5037766c07e64d6166be96b6a809cc31d204fb7ea0c481781d",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/genestealer-cults/Acolyte-Hybrids-With-Autopistols",
+			"points_by_models": {
+				"@int:5": 65,
+				"@int:10": 120
+			},
+			"construction_model_sizes": [
+				5,
+				10
+			],
+			"models": 5,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 4,
+				"save_target": 5,
+				"wounds": 1,
+				"leadership_target": 7,
+				"objective_control": 2,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"GENESTEALER CULTS",
+				"GREAT DEVOURER",
+				"INFANTRY",
+				"BATTLELINE",
+				"GRENADES",
+				"ACOLYTE HYBRIDS",
+				"ACOLYTE HYBRIDS WITH AUTOPISTOLS"
+			],
+			"ranged": [
+				{
+					"id": "autopistol",
+					"profiles": {
+						"standard": {
+							"name": "Autopistol",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 4,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "cult-claws-and-knife",
+					"profiles": {
+						"standard": {
+							"name": "Cult claws and knife",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 4,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Cult Ambush",
+				"Claimed for the Cult",
+				"Cult Icon"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"cult-ambush",
+				"claimed-for-the-cult",
+				"cult-icon"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Genestealer Cults App v1.1",
+			"@sn:points": 65,
+			"@sn:additional_weapon_profiles": {
+				"melee": {
+					"heavy-mining-tool": {
+						"id": "heavy-mining-tool",
+						"profiles": {
+							"standard": {
+								"name": "Heavy mining tool",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 2,
+								"skill": 3,
+								"strength": 5,
+								"ap": -2,
+								"damage": 3,
+								"keywords": {
+									"anti-vehicle": 4
+								}
+							}
+						}
+					},
+					"leaders-bio-weapons": {
+						"id": "leaders-bio-weapons",
+						"profiles": {
+							"standard": {
+								"name": "Leader's bio-weapons",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 5,
+								"skill": 3,
+								"strength": 5,
+								"ap": -2,
+								"damage": 1,
+								"keywords": {}
+							}
+						}
+					}
+				}
+			},
+			"@sn:model_roles": [
+				"1 Acolyte Leader",
+				"4-9 Acolyte Hybrids"
+			],
+			"@sn:source_option_descriptions": [
+				"One Acolyte Hybrid's autopistol can be replaced with 1 cult icon.",
+				"For every 5 models in this unit, up to 3 Acolyte Hybrids can each have their autopistol and cult claws and knife replaced with 1 heavy mining tool.",
+				"The Acolyte Leader's cult claws and knife can be replaced with 1 Leader's bio-weapons."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008501",
+					"name": "Cult Ambush",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Claimed for the Cult",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Cult Icon",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"neophyte-hybrids": {
+			"name": "Neophyte Hybrids",
+			"source_book_id": "000000053",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000512",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "8d1e5cbdec7db26c9822b8a341bbf0a3ee205e338d08906700bf51c427fc8b07",
+			"source_slice_catalog_sha256": "e7eb750925556dc2e383710ff0f2a30694eba8ca7373b25818120c0542144337",
+			"source_file_sha256": {
+				"Factions": "fb10ca975b528206a508fd237f09543058801d78183f17a043c68d45223895b9",
+				"Source": "9154a732b0b9b1a59486e95322f369e4ebfd824884140377a436e1b67f138f18",
+				"Datasheets": "94bbc920a6e106addd365cb2a5160e9a133b6d6d6b10b1a60bea22709d4a0b6c",
+				"Datasheets_abilities": "462ea7d99cc2f0eaa1bb3f954be9bdba0b7f4ac2dfac51b1d01b65efe19717b1",
+				"Datasheets_keywords": "e168130ac61792fa320a95bd80a408ee06227b8b4be079ecff8d3195b19d746a",
+				"Datasheets_models": "fc68e75c23ba1c25595158bb44c36b9f8b4af97b120c49c96a33829ffe9d299c",
+				"Datasheets_options": "44571df1f804d67902b27f57f0b8fa157de0bc82550de3bf88883b829dd209ba",
+				"Datasheets_wargear": "6f1a8ebeb0cdf2acb9510e8340d35dc0f6b748dd2cb58e078f498b7e65509bad",
+				"Datasheets_unit_composition": "7da62043e71f82fdd4b733d25faf135faa32e7c6c738d1613bc6f7189d08e3a3",
+				"Datasheets_models_cost": "bc0203ff696c696f3f3d9c67ac02b1d2fa9363fd176e8eb0fe2bbf8c64489d46",
+				"Datasheets_stratagems": "e547312585313604963d736a8f0b413b9f9daaaf9d6a7857f75eb27f82bcb2f2",
+				"Datasheets_enhancements": "c0c77623b453e8067eca42f01eb73b8a8ecfb1857cfbcebb232107713a0343cd",
+				"Datasheets_detachment_abilities": "6e397d4cc7a73b6effe40dd42e01728bd25bf19e6080e90c1a37ee1b2b26cfd1",
+				"Datasheets_leader": "f9884b06cf903ffbec9c78b24128d8ec51e32af6ac6abb5a6fab97b875190f20",
+				"Stratagems": "9cbb831a98a4f0870222f755aeb429a4e33da4da4822ead0b1ff84b2789c5784",
+				"Abilities": "2212580f70e26c4689b59fbddedf5eb369602beddac675416c36218b0fb4e11f",
+				"Enhancements": "d4fcfb4fcb5ade57da284e04b8a72280b56b46f9150891ce89dda70b4952f1aa",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4dd7aab0138c149cb28b17c270c5bf1a135a165c0405d0cf34c5b0f98c7fafbf",
+				"Detachments": "6318ee5b06bfcd5037766c07e64d6166be96b6a809cc31d204fb7ea0c481781d",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/genestealer-cults/Neophyte-Hybrids",
+			"points_by_models": {
+				"@int:10": 70,
+				"@int:20": 135
+			},
+			"construction_model_sizes": [
+				10,
+				20
+			],
+			"models": 10,
+			"base_size_source_mm": "@bin:030000000000c841",
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7edf3f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 3,
+				"save_target": 5,
+				"wounds": 1,
+				"leadership_target": 7,
+				"objective_control": 2,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"GENESTEALER CULTS",
+				"GRENADES",
+				"GREAT DEVOURER",
+				"NEOPHYTE HYBRIDS",
+				"INFANTRY",
+				"BATTLELINE"
+			],
+			"ranged": [
+				{
+					"id": "autopistol",
+					"profiles": {
+						"standard": {
+							"name": "Autopistol",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 4,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true
+							}
+						}
+					}
+				},
+				{
+					"id": "hybrid-firearm",
+					"profiles": {
+						"standard": {
+							"name": "Hybrid firearm",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": 1,
+							"skill": 4,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 1
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "close-combat-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Close combat weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 1,
+							"skill": 4,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Cult Ambush",
+				"A Plan Generations in the Making",
+				"Cult Icon"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"cult-ambush",
+				"a-plan-generations-in-the-making",
+				"cult-icon"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Genestealer Cults App v1.1",
+			"@sn:points": 70,
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"anointed-pistol": {
+						"id": "anointed-pistol",
+						"profiles": {
+							"standard": {
+								"name": "Anointed pistol",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": 1,
+								"skill": 4,
+								"strength": 4,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"close-quarters": true
+								}
+							}
+						}
+					},
+					"flamer": {
+						"id": "flamer",
+						"profiles": {
+							"standard": {
+								"name": "Flamer",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": "D6",
+								"skill": 0,
+								"strength": 4,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"ignores-cover": true,
+									"torrent": true
+								}
+							}
+						}
+					},
+					"grenade-launcher": {
+						"id": "grenade-launcher",
+						"profiles": {
+							"frag": {
+								"name": "Grenade launcher - frag",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": "D3",
+								"skill": 4,
+								"strength": 4,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"blast": 1
+								}
+							},
+							"krak": {
+								"name": "Grenade launcher - krak",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 1,
+								"skill": 4,
+								"strength": 9,
+								"ap": -2,
+								"damage": "D3",
+								"keywords": {}
+							}
+						}
+					},
+					"heavy-stubber": {
+						"id": "heavy-stubber",
+						"profiles": {
+							"standard": {
+								"name": "Heavy stubber",
+								"range_inches": "@bin:0300000000001042",
+								"attacks": 3,
+								"skill": 4,
+								"strength": 4,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"rapid-fire": 3
+								}
+							}
+						}
+					},
+					"mining-laser": {
+						"id": "mining-laser",
+						"profiles": {
+							"standard": {
+								"name": "Mining laser",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 1,
+								"skill": 5,
+								"strength": 10,
+								"ap": -3,
+								"damage": "D6+1",
+								"keywords": {
+									"heavy": true
+								}
+							}
+						}
+					},
+					"seismic-cannon": {
+						"id": "seismic-cannon",
+						"profiles": {
+							"standard": {
+								"name": "Seismic cannon",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 2,
+								"skill": 5,
+								"strength": 6,
+								"ap": -1,
+								"damage": "D3",
+								"keywords": {
+									"heavy": true,
+									"rapid-fire": 2
+								}
+							}
+						}
+					},
+					"webber": {
+						"id": "webber",
+						"profiles": {
+							"standard": {
+								"name": "Webber",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": "D6",
+								"skill": 0,
+								"strength": 2,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"devastating-wounds": true,
+									"torrent": true
+								}
+							}
+						}
+					}
+				},
+				"melee": {
+					"chainsword": {
+						"id": "chainsword",
+						"profiles": {
+							"standard": {
+								"name": "Chainsword",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 2,
+								"skill": 4,
+								"strength": 3,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {}
+							}
+						}
+					},
+					"power-weapon": {
+						"id": "power-weapon",
+						"profiles": {
+							"standard": {
+								"name": "Power weapon",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 1,
+								"skill": 4,
+								"strength": 4,
+								"ap": -2,
+								"damage": 1,
+								"keywords": {}
+							}
+						}
+					}
+				}
+			},
+			"@sn:model_roles": [
+				"1 Neophyte Leader",
+				"9-19 Neophyte Hybrids"
+			],
+			"@sn:base_size_source_note": "25mm (32mm if equipped with Heavy Mining Weapon)",
+			"@sn:source_option_descriptions": [
+				"One Neophyte Hybrid equipped with a Hybrid firearm can be equipped with 1 cult icon.",
+				"For every 10 models in this unit, up to 2 Neophyte Hybrids can each have their Hybrid firearm replaced with one of the following: Heavy stubber*, Mining laser*, Seismic cannon* (* To a maximum of 1 per 10 models in this unit.)",
+				"For every 10 models in this unit, up to 2 Neophyte Hybrids can each have their Hybrid firearm replaced with one of the following: Flamer*, Grenade launcher*, Webber* (* To a maximum of 1 per 10 models in this unit.)",
+				"The Neophyte Leader's Hybrid firearm and close combat weapon can be replaced with 1 of the following: 1 anointed pistol and 1 chainsword; 1 anointed pistol and 1 power weapon."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008501",
+					"name": "Cult Ambush",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "A Plan Generations in the Making",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Cult Icon",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"hybrid-metamorphs": {
+			"name": "Hybrid Metamorphs",
+			"source_book_id": "000000053",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000513",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "8d1e5cbdec7db26c9822b8a341bbf0a3ee205e338d08906700bf51c427fc8b07",
+			"source_slice_catalog_sha256": "e7eb750925556dc2e383710ff0f2a30694eba8ca7373b25818120c0542144337",
+			"source_file_sha256": {
+				"Factions": "fb10ca975b528206a508fd237f09543058801d78183f17a043c68d45223895b9",
+				"Source": "9154a732b0b9b1a59486e95322f369e4ebfd824884140377a436e1b67f138f18",
+				"Datasheets": "94bbc920a6e106addd365cb2a5160e9a133b6d6d6b10b1a60bea22709d4a0b6c",
+				"Datasheets_abilities": "462ea7d99cc2f0eaa1bb3f954be9bdba0b7f4ac2dfac51b1d01b65efe19717b1",
+				"Datasheets_keywords": "e168130ac61792fa320a95bd80a408ee06227b8b4be079ecff8d3195b19d746a",
+				"Datasheets_models": "fc68e75c23ba1c25595158bb44c36b9f8b4af97b120c49c96a33829ffe9d299c",
+				"Datasheets_options": "44571df1f804d67902b27f57f0b8fa157de0bc82550de3bf88883b829dd209ba",
+				"Datasheets_wargear": "6f1a8ebeb0cdf2acb9510e8340d35dc0f6b748dd2cb58e078f498b7e65509bad",
+				"Datasheets_unit_composition": "7da62043e71f82fdd4b733d25faf135faa32e7c6c738d1613bc6f7189d08e3a3",
+				"Datasheets_models_cost": "bc0203ff696c696f3f3d9c67ac02b1d2fa9363fd176e8eb0fe2bbf8c64489d46",
+				"Datasheets_stratagems": "e547312585313604963d736a8f0b413b9f9daaaf9d6a7857f75eb27f82bcb2f2",
+				"Datasheets_enhancements": "c0c77623b453e8067eca42f01eb73b8a8ecfb1857cfbcebb232107713a0343cd",
+				"Datasheets_detachment_abilities": "6e397d4cc7a73b6effe40dd42e01728bd25bf19e6080e90c1a37ee1b2b26cfd1",
+				"Datasheets_leader": "f9884b06cf903ffbec9c78b24128d8ec51e32af6ac6abb5a6fab97b875190f20",
+				"Stratagems": "9cbb831a98a4f0870222f755aeb429a4e33da4da4822ead0b1ff84b2789c5784",
+				"Abilities": "2212580f70e26c4689b59fbddedf5eb369602beddac675416c36218b0fb4e11f",
+				"Enhancements": "d4fcfb4fcb5ade57da284e04b8a72280b56b46f9150891ce89dda70b4952f1aa",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4dd7aab0138c149cb28b17c270c5bf1a135a165c0405d0cf34c5b0f98c7fafbf",
+				"Detachments": "6318ee5b06bfcd5037766c07e64d6166be96b6a809cc31d204fb7ea0c481781d",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/genestealer-cults/Hybrid-Metamorphs",
+			"points_by_models": {
+				"@int:5": 75,
+				"@int:10": 140
+			},
+			"construction_model_sizes": [
+				5,
+				10
+			],
+			"models": 5,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 4,
+				"save_target": 5,
+				"wounds": 1,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 0,
+				"feel_no_pain": [
+					{
+						"target": 5,
+						"against": "any"
+					}
+				]
+			},
+			"keywords": [
+				"GENESTEALER CULTS",
+				"GREAT DEVOURER",
+				"HYBRID METAMORPHS",
+				"INFANTRY",
+				"GRENADES"
+			],
+			"ranged": [
+				{
+					"id": "autopistol",
+					"profiles": {
+						"standard": {
+							"name": "Autopistol",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 4,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "metamorph-mutations",
+					"profiles": {
+						"strike": {
+							"name": "Metamorph mutations - strike",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {}
+						},
+						"sweep": {
+							"name": "Metamorph mutations - sweep",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 3,
+							"strength": 4,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Feel No Pain 5+",
+				"Scouts 6\"",
+				"Cult Ambush",
+				"Brood Surge",
+				"Cult Icon"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"feel-no-pain-5",
+				"scouts-6",
+				"cult-ambush",
+				"brood-surge",
+				"cult-icon"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Genestealer Cults App v1.1",
+			"@sn:points": 75,
+			"@sn:third_plus_points_by_models": {
+				"@int:5": 85,
+				"@int:10": 150
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"hand-flamer": {
+						"id": "hand-flamer",
+						"profiles": {
+							"standard": {
+								"name": "Hand flamer",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": "D6",
+								"skill": 0,
+								"strength": 3,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"close-quarters": true,
+									"ignores-cover": true,
+									"torrent": true
+								}
+							}
+						}
+					}
+				},
+				"melee": {
+					"leaders-bio-weapons": {
+						"id": "leaders-bio-weapons",
+						"profiles": {
+							"standard": {
+								"name": "Leader's bio-weapons",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 5,
+								"skill": 3,
+								"strength": 5,
+								"ap": -1,
+								"damage": 2,
+								"keywords": {}
+							}
+						}
+					}
+				}
+			},
+			"@sn:model_roles": [
+				"1 Metamorph Leader",
+				"4-9 Hybrid Metamorphs"
+			],
+			"@sn:source_option_descriptions": [
+				"Any number of models can each have their autopistol replaced with 1 hand flamer.",
+				"One Hybrid Metamorph's autopistol can be replaced with 1 cult icon."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008338",
+					"name": "Feel No Pain",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "5+"
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008344",
+					"name": "Scouts",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "6\""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "000008501",
+					"name": "Cult Ambush",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Brood Surge",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Cult Icon",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"aberrants": {
+			"name": "Aberrants",
+			"source_book_id": "000000053",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000514",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "8d1e5cbdec7db26c9822b8a341bbf0a3ee205e338d08906700bf51c427fc8b07",
+			"source_slice_catalog_sha256": "e7eb750925556dc2e383710ff0f2a30694eba8ca7373b25818120c0542144337",
+			"source_file_sha256": {
+				"Factions": "fb10ca975b528206a508fd237f09543058801d78183f17a043c68d45223895b9",
+				"Source": "9154a732b0b9b1a59486e95322f369e4ebfd824884140377a436e1b67f138f18",
+				"Datasheets": "94bbc920a6e106addd365cb2a5160e9a133b6d6d6b10b1a60bea22709d4a0b6c",
+				"Datasheets_abilities": "462ea7d99cc2f0eaa1bb3f954be9bdba0b7f4ac2dfac51b1d01b65efe19717b1",
+				"Datasheets_keywords": "e168130ac61792fa320a95bd80a408ee06227b8b4be079ecff8d3195b19d746a",
+				"Datasheets_models": "fc68e75c23ba1c25595158bb44c36b9f8b4af97b120c49c96a33829ffe9d299c",
+				"Datasheets_options": "44571df1f804d67902b27f57f0b8fa157de0bc82550de3bf88883b829dd209ba",
+				"Datasheets_wargear": "6f1a8ebeb0cdf2acb9510e8340d35dc0f6b748dd2cb58e078f498b7e65509bad",
+				"Datasheets_unit_composition": "7da62043e71f82fdd4b733d25faf135faa32e7c6c738d1613bc6f7189d08e3a3",
+				"Datasheets_models_cost": "bc0203ff696c696f3f3d9c67ac02b1d2fa9363fd176e8eb0fe2bbf8c64489d46",
+				"Datasheets_stratagems": "e547312585313604963d736a8f0b413b9f9daaaf9d6a7857f75eb27f82bcb2f2",
+				"Datasheets_enhancements": "c0c77623b453e8067eca42f01eb73b8a8ecfb1857cfbcebb232107713a0343cd",
+				"Datasheets_detachment_abilities": "6e397d4cc7a73b6effe40dd42e01728bd25bf19e6080e90c1a37ee1b2b26cfd1",
+				"Datasheets_leader": "f9884b06cf903ffbec9c78b24128d8ec51e32af6ac6abb5a6fab97b875190f20",
+				"Stratagems": "9cbb831a98a4f0870222f755aeb429a4e33da4da4822ead0b1ff84b2789c5784",
+				"Abilities": "2212580f70e26c4689b59fbddedf5eb369602beddac675416c36218b0fb4e11f",
+				"Enhancements": "d4fcfb4fcb5ade57da284e04b8a72280b56b46f9150891ce89dda70b4952f1aa",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4dd7aab0138c149cb28b17c270c5bf1a135a165c0405d0cf34c5b0f98c7fafbf",
+				"Detachments": "6318ee5b06bfcd5037766c07e64d6166be96b6a809cc31d204fb7ea0c481781d",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/genestealer-cults/Aberrants",
+			"points_by_models": {
+				"@int:5": 140,
+				"@int:10": 280
+			},
+			"construction_model_sizes": [
+				5,
+				10
+			],
+			"models": 5,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 6,
+				"save_target": 5,
+				"wounds": 3,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 0,
+				"feel_no_pain": [
+					{
+						"target": 5,
+						"against": "any"
+					}
+				]
+			},
+			"keywords": [
+				"GENESTEALER CULTS",
+				"INFANTRY",
+				"ABERRANTS",
+				"GREAT DEVOURER"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "aberrant-weapons",
+					"profiles": {
+						"standard": {
+							"name": "Aberrant weapons",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 7,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Feel No Pain 5+",
+				"Cult Ambush",
+				"Hulking Bodyguards"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"feel-no-pain-5",
+				"cult-ambush",
+				"hulking-bodyguards"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Genestealer Cults App v1.1",
+			"@sn:points": 140,
+			"@sn:third_plus_points_by_models": {
+				"@int:5": 150,
+				"@int:10": 290
+			},
+			"@sn:model_roles": [
+				"1 Aberrant Hypermorph",
+				"4-9 Aberrants"
+			],
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008338",
+					"name": "Feel No Pain",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "5+"
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008501",
+					"name": "Cult Ambush",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Hulking Bodyguards",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"purestrain-genestealers": {
+			"name": "Purestrain Genestealers",
+			"source_book_id": "000000053",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000515",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "8d1e5cbdec7db26c9822b8a341bbf0a3ee205e338d08906700bf51c427fc8b07",
+			"source_slice_catalog_sha256": "e7eb750925556dc2e383710ff0f2a30694eba8ca7373b25818120c0542144337",
+			"source_file_sha256": {
+				"Factions": "fb10ca975b528206a508fd237f09543058801d78183f17a043c68d45223895b9",
+				"Source": "9154a732b0b9b1a59486e95322f369e4ebfd824884140377a436e1b67f138f18",
+				"Datasheets": "94bbc920a6e106addd365cb2a5160e9a133b6d6d6b10b1a60bea22709d4a0b6c",
+				"Datasheets_abilities": "462ea7d99cc2f0eaa1bb3f954be9bdba0b7f4ac2dfac51b1d01b65efe19717b1",
+				"Datasheets_keywords": "e168130ac61792fa320a95bd80a408ee06227b8b4be079ecff8d3195b19d746a",
+				"Datasheets_models": "fc68e75c23ba1c25595158bb44c36b9f8b4af97b120c49c96a33829ffe9d299c",
+				"Datasheets_options": "44571df1f804d67902b27f57f0b8fa157de0bc82550de3bf88883b829dd209ba",
+				"Datasheets_wargear": "6f1a8ebeb0cdf2acb9510e8340d35dc0f6b748dd2cb58e078f498b7e65509bad",
+				"Datasheets_unit_composition": "7da62043e71f82fdd4b733d25faf135faa32e7c6c738d1613bc6f7189d08e3a3",
+				"Datasheets_models_cost": "bc0203ff696c696f3f3d9c67ac02b1d2fa9363fd176e8eb0fe2bbf8c64489d46",
+				"Datasheets_stratagems": "e547312585313604963d736a8f0b413b9f9daaaf9d6a7857f75eb27f82bcb2f2",
+				"Datasheets_enhancements": "c0c77623b453e8067eca42f01eb73b8a8ecfb1857cfbcebb232107713a0343cd",
+				"Datasheets_detachment_abilities": "6e397d4cc7a73b6effe40dd42e01728bd25bf19e6080e90c1a37ee1b2b26cfd1",
+				"Datasheets_leader": "f9884b06cf903ffbec9c78b24128d8ec51e32af6ac6abb5a6fab97b875190f20",
+				"Stratagems": "9cbb831a98a4f0870222f755aeb429a4e33da4da4822ead0b1ff84b2789c5784",
+				"Abilities": "2212580f70e26c4689b59fbddedf5eb369602beddac675416c36218b0fb4e11f",
+				"Enhancements": "d4fcfb4fcb5ade57da284e04b8a72280b56b46f9150891ce89dda70b4952f1aa",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4dd7aab0138c149cb28b17c270c5bf1a135a165c0405d0cf34c5b0f98c7fafbf",
+				"Detachments": "6318ee5b06bfcd5037766c07e64d6166be96b6a809cc31d204fb7ea0c481781d",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/genestealer-cults/Purestrain-Genestealers",
+			"points_by_models": {
+				"@int:5": 75,
+				"@int:10": 140
+			},
+			"construction_model_sizes": [
+				5,
+				10
+			],
+			"models": 5,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 4,
+				"save_target": 5,
+				"wounds": 2,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"GENESTEALER CULTS",
+				"PURESTRAIN GENESTEALERS",
+				"GREAT DEVOURER",
+				"INFANTRY"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "cult-claws-and-talons",
+					"profiles": {
+						"standard": {
+							"name": "Cult claws and talons",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 2,
+							"strength": 4,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Infiltrators",
+				"Cult Ambush",
+				"Swift and Deadly"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"infiltrators",
+				"cult-ambush",
+				"swift-and-deadly"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Genestealer Cults App v1.1",
+			"@sn:points": 75,
+			"@sn:third_plus_points_by_models": {
+				"@int:5": 85,
+				"@int:10": 150
+			},
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008345",
+					"name": "Infiltrators",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008501",
+					"name": "Cult Ambush",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Swift and Deadly",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"goliath-truck": {
+			"name": "Goliath Truck",
+			"source_book_id": "000000053",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000516",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "8d1e5cbdec7db26c9822b8a341bbf0a3ee205e338d08906700bf51c427fc8b07",
+			"source_slice_catalog_sha256": "e7eb750925556dc2e383710ff0f2a30694eba8ca7373b25818120c0542144337",
+			"source_file_sha256": {
+				"Factions": "fb10ca975b528206a508fd237f09543058801d78183f17a043c68d45223895b9",
+				"Source": "9154a732b0b9b1a59486e95322f369e4ebfd824884140377a436e1b67f138f18",
+				"Datasheets": "94bbc920a6e106addd365cb2a5160e9a133b6d6d6b10b1a60bea22709d4a0b6c",
+				"Datasheets_abilities": "462ea7d99cc2f0eaa1bb3f954be9bdba0b7f4ac2dfac51b1d01b65efe19717b1",
+				"Datasheets_keywords": "e168130ac61792fa320a95bd80a408ee06227b8b4be079ecff8d3195b19d746a",
+				"Datasheets_models": "fc68e75c23ba1c25595158bb44c36b9f8b4af97b120c49c96a33829ffe9d299c",
+				"Datasheets_options": "44571df1f804d67902b27f57f0b8fa157de0bc82550de3bf88883b829dd209ba",
+				"Datasheets_wargear": "6f1a8ebeb0cdf2acb9510e8340d35dc0f6b748dd2cb58e078f498b7e65509bad",
+				"Datasheets_unit_composition": "7da62043e71f82fdd4b733d25faf135faa32e7c6c738d1613bc6f7189d08e3a3",
+				"Datasheets_models_cost": "bc0203ff696c696f3f3d9c67ac02b1d2fa9363fd176e8eb0fe2bbf8c64489d46",
+				"Datasheets_stratagems": "e547312585313604963d736a8f0b413b9f9daaaf9d6a7857f75eb27f82bcb2f2",
+				"Datasheets_enhancements": "c0c77623b453e8067eca42f01eb73b8a8ecfb1857cfbcebb232107713a0343cd",
+				"Datasheets_detachment_abilities": "6e397d4cc7a73b6effe40dd42e01728bd25bf19e6080e90c1a37ee1b2b26cfd1",
+				"Datasheets_leader": "f9884b06cf903ffbec9c78b24128d8ec51e32af6ac6abb5a6fab97b875190f20",
+				"Stratagems": "9cbb831a98a4f0870222f755aeb429a4e33da4da4822ead0b1ff84b2789c5784",
+				"Abilities": "2212580f70e26c4689b59fbddedf5eb369602beddac675416c36218b0fb4e11f",
+				"Enhancements": "d4fcfb4fcb5ade57da284e04b8a72280b56b46f9150891ce89dda70b4952f1aa",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4dd7aab0138c149cb28b17c270c5bf1a135a165c0405d0cf34c5b0f98c7fafbf",
+				"Detachments": "6318ee5b06bfcd5037766c07e64d6166be96b6a809cc31d204fb7ea0c481781d",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/genestealer-cults/Goliath-Truck",
+			"points_by_models": {
+				"@int:1": 75
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000f042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe50240",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 9,
+				"save_target": 3,
+				"wounds": 10,
+				"leadership_target": 7,
+				"objective_control": 2,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"GENESTEALER CULTS",
+				"DEDICATED TRANSPORT",
+				"GOLIATH TRUCK",
+				"GREAT DEVOURER",
+				"FRAME",
+				"TRANSPORT",
+				"VEHICLE"
+			],
+			"ranged": [
+				{
+					"id": "demolition-charge-cache",
+					"profiles": {
+						"standard": {
+							"name": "Demolition charge cache",
+							"range_inches": "@bin:0300000000000041",
+							"attacks": "D6",
+							"skill": 5,
+							"strength": 9,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"assault": true,
+								"blast": 1,
+								"hazardous": true
+							}
+						}
+					}
+				},
+				{
+					"id": "heavy-stubber",
+					"profiles": {
+						"standard": {
+							"name": "Heavy stubber",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 3
+							}
+						}
+					}
+				},
+				{
+					"id": "twin-autocannon",
+					"profiles": {
+						"standard": {
+							"name": "Twin autocannon",
+							"range_inches": "@bin:0300000000004042",
+							"attacks": 2,
+							"skill": 4,
+							"strength": 9,
+							"ap": -1,
+							"damage": 3,
+							"keywords": {
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "armoured-hull",
+					"profiles": {
+						"standard": {
+							"name": "Armoured hull",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Firing Deck",
+				"Fire Support"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d3",
+				"firing-deck",
+				"fire-support"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Genestealer Cults App v1.1",
+			"@sn:points": 75,
+			"@sn:fourth_plus_points_by_models": {
+				"@int:1": 85
+			},
+			"@sn:transport": {
+				"capacity": 12,
+				"firing_deck": 6,
+				"required": [
+					"GENESTEALER CULTS",
+					"INFANTRY"
+				],
+				"abilities": [
+					{
+						"name": "Firing Deck",
+						"parameter": "6"
+					}
+				],
+				"source_text": "This model has a transport capacity of 12 Genestealer Cults Infantry models."
+			},
+			"@sn:base_size_source": "Use model",
+			"@sn:base_size_source_note": "Use model (120 mm circular proxy)",
+			"@sn:base_geometry": "circular vehicle proxy",
+			"@sn:geometry_scope": "Game proxy only; this vehicle's exact source footprint is outside the local geometry model.",
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D3"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008334",
+					"name": "Firing Deck",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "6"
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Fire Support",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"goliath-rockgrinder": {
+			"name": "Goliath Rockgrinder",
+			"source_book_id": "000000053",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000000521",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "8d1e5cbdec7db26c9822b8a341bbf0a3ee205e338d08906700bf51c427fc8b07",
+			"source_slice_catalog_sha256": "e7eb750925556dc2e383710ff0f2a30694eba8ca7373b25818120c0542144337",
+			"source_file_sha256": {
+				"Factions": "fb10ca975b528206a508fd237f09543058801d78183f17a043c68d45223895b9",
+				"Source": "9154a732b0b9b1a59486e95322f369e4ebfd824884140377a436e1b67f138f18",
+				"Datasheets": "94bbc920a6e106addd365cb2a5160e9a133b6d6d6b10b1a60bea22709d4a0b6c",
+				"Datasheets_abilities": "462ea7d99cc2f0eaa1bb3f954be9bdba0b7f4ac2dfac51b1d01b65efe19717b1",
+				"Datasheets_keywords": "e168130ac61792fa320a95bd80a408ee06227b8b4be079ecff8d3195b19d746a",
+				"Datasheets_models": "fc68e75c23ba1c25595158bb44c36b9f8b4af97b120c49c96a33829ffe9d299c",
+				"Datasheets_options": "44571df1f804d67902b27f57f0b8fa157de0bc82550de3bf88883b829dd209ba",
+				"Datasheets_wargear": "6f1a8ebeb0cdf2acb9510e8340d35dc0f6b748dd2cb58e078f498b7e65509bad",
+				"Datasheets_unit_composition": "7da62043e71f82fdd4b733d25faf135faa32e7c6c738d1613bc6f7189d08e3a3",
+				"Datasheets_models_cost": "bc0203ff696c696f3f3d9c67ac02b1d2fa9363fd176e8eb0fe2bbf8c64489d46",
+				"Datasheets_stratagems": "e547312585313604963d736a8f0b413b9f9daaaf9d6a7857f75eb27f82bcb2f2",
+				"Datasheets_enhancements": "c0c77623b453e8067eca42f01eb73b8a8ecfb1857cfbcebb232107713a0343cd",
+				"Datasheets_detachment_abilities": "6e397d4cc7a73b6effe40dd42e01728bd25bf19e6080e90c1a37ee1b2b26cfd1",
+				"Datasheets_leader": "f9884b06cf903ffbec9c78b24128d8ec51e32af6ac6abb5a6fab97b875190f20",
+				"Stratagems": "9cbb831a98a4f0870222f755aeb429a4e33da4da4822ead0b1ff84b2789c5784",
+				"Abilities": "2212580f70e26c4689b59fbddedf5eb369602beddac675416c36218b0fb4e11f",
+				"Enhancements": "d4fcfb4fcb5ade57da284e04b8a72280b56b46f9150891ce89dda70b4952f1aa",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4dd7aab0138c149cb28b17c270c5bf1a135a165c0405d0cf34c5b0f98c7fafbf",
+				"Detachments": "6318ee5b06bfcd5037766c07e64d6166be96b6a809cc31d204fb7ea0c481781d",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/genestealer-cults/Goliath-Rockgrinder",
+			"points_by_models": {
+				"@int:1": 110
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000f042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe50240",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 10,
+				"save_target": 3,
+				"wounds": 10,
+				"leadership_target": 7,
+				"objective_control": 3,
+				"invulnerable_target": 0,
+				"damaged_threshold": 3
+			},
+			"keywords": [
+				"GENESTEALER CULTS",
+				"VEHICLE",
+				"TRANSPORT",
+				"FRAME",
+				"GREAT DEVOURER",
+				"GOLIATH ROCKGRINDER"
+			],
+			"ranged": [
+				{
+					"id": "heavy-mining-laser",
+					"profiles": {
+						"standard": {
+							"name": "Heavy mining laser",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": "D3",
+							"skill": 4,
+							"strength": 12,
+							"ap": -3,
+							"damage": "D6+1",
+							"keywords": {
+								"blast": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "heavy-stubber",
+					"profiles": {
+						"standard": {
+							"name": "Heavy stubber",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 3
+							}
+						}
+					}
+				},
+				{
+					"id": "demolition-charge-cache",
+					"profiles": {
+						"standard": {
+							"name": "Demolition charge cache",
+							"range_inches": "@bin:0300000000000041",
+							"attacks": "D6",
+							"skill": 5,
+							"strength": 9,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"assault": true,
+								"blast": 1,
+								"hazardous": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "drilldozer-blade",
+					"profiles": {
+						"standard": {
+							"name": "Drilldozer blade",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 8,
+							"skill": 3,
+							"strength": 10,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Firing Deck",
+				"Grinding Line-breaker"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-d3",
+				"firing-deck",
+				"grinding-line-breaker"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Genestealer Cults App v1.1",
+			"@sn:points": 110,
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 120
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"clearance-incinerator": {
+						"id": "clearance-incinerator",
+						"profiles": {
+							"standard": {
+								"name": "Clearance incinerator",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": "2D6",
+								"skill": 0,
+								"strength": 6,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"ignores-cover": true,
+									"torrent": true
+								}
+							}
+						}
+					},
+					"heavy-seismic-cannon": {
+						"id": "heavy-seismic-cannon",
+						"profiles": {
+							"standard": {
+								"name": "Heavy seismic cannon",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 4,
+								"skill": 4,
+								"strength": 8,
+								"ap": -2,
+								"damage": "D3",
+								"keywords": {
+									"rapid-fire": 2
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:transport": {
+				"capacity": 6,
+				"firing_deck": 6,
+				"required": [
+					"GENESTEALER CULTS",
+					"INFANTRY"
+				],
+				"abilities": [
+					{
+						"name": "Firing Deck",
+						"parameter": "6"
+					}
+				],
+				"source_text": "This model has a transport capacity of 6 Genestealer Cults Infantry models."
+			},
+			"@sn:damaged_w": "1-3",
+			"@sn:base_size_source": "Use model",
+			"@sn:base_size_source_note": "Use model (120 mm circular proxy)",
+			"@sn:base_geometry": "circular vehicle proxy",
+			"@sn:geometry_scope": "Game proxy only; this vehicle's exact source footprint is outside the local geometry model.",
+			"@sn:source_option_descriptions": [
+				"This model's heavy mining laser can be replaced with one of the following: 1 clearance incinerator; 1 heavy seismic cannon."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "D3"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008334",
+					"name": "Firing Deck",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "6"
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Grinding Line-breaker",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"abominant": {
+			"name": "Abominant",
+			"source_book_id": "000000053",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000001546",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "8d1e5cbdec7db26c9822b8a341bbf0a3ee205e338d08906700bf51c427fc8b07",
+			"source_slice_catalog_sha256": "e7eb750925556dc2e383710ff0f2a30694eba8ca7373b25818120c0542144337",
+			"source_file_sha256": {
+				"Factions": "fb10ca975b528206a508fd237f09543058801d78183f17a043c68d45223895b9",
+				"Source": "9154a732b0b9b1a59486e95322f369e4ebfd824884140377a436e1b67f138f18",
+				"Datasheets": "94bbc920a6e106addd365cb2a5160e9a133b6d6d6b10b1a60bea22709d4a0b6c",
+				"Datasheets_abilities": "462ea7d99cc2f0eaa1bb3f954be9bdba0b7f4ac2dfac51b1d01b65efe19717b1",
+				"Datasheets_keywords": "e168130ac61792fa320a95bd80a408ee06227b8b4be079ecff8d3195b19d746a",
+				"Datasheets_models": "fc68e75c23ba1c25595158bb44c36b9f8b4af97b120c49c96a33829ffe9d299c",
+				"Datasheets_options": "44571df1f804d67902b27f57f0b8fa157de0bc82550de3bf88883b829dd209ba",
+				"Datasheets_wargear": "6f1a8ebeb0cdf2acb9510e8340d35dc0f6b748dd2cb58e078f498b7e65509bad",
+				"Datasheets_unit_composition": "7da62043e71f82fdd4b733d25faf135faa32e7c6c738d1613bc6f7189d08e3a3",
+				"Datasheets_models_cost": "bc0203ff696c696f3f3d9c67ac02b1d2fa9363fd176e8eb0fe2bbf8c64489d46",
+				"Datasheets_stratagems": "e547312585313604963d736a8f0b413b9f9daaaf9d6a7857f75eb27f82bcb2f2",
+				"Datasheets_enhancements": "c0c77623b453e8067eca42f01eb73b8a8ecfb1857cfbcebb232107713a0343cd",
+				"Datasheets_detachment_abilities": "6e397d4cc7a73b6effe40dd42e01728bd25bf19e6080e90c1a37ee1b2b26cfd1",
+				"Datasheets_leader": "f9884b06cf903ffbec9c78b24128d8ec51e32af6ac6abb5a6fab97b875190f20",
+				"Stratagems": "9cbb831a98a4f0870222f755aeb429a4e33da4da4822ead0b1ff84b2789c5784",
+				"Abilities": "2212580f70e26c4689b59fbddedf5eb369602beddac675416c36218b0fb4e11f",
+				"Enhancements": "d4fcfb4fcb5ade57da284e04b8a72280b56b46f9150891ce89dda70b4952f1aa",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4dd7aab0138c149cb28b17c270c5bf1a135a165c0405d0cf34c5b0f98c7fafbf",
+				"Detachments": "6318ee5b06bfcd5037766c07e64d6166be96b6a809cc31d204fb7ea0c481781d",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/genestealer-cults/Abominant",
+			"points_by_models": {
+				"@int:1": 85
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 6,
+				"save_target": 5,
+				"wounds": 5,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 0,
+				"feel_no_pain": [
+					{
+						"target": 5,
+						"against": "any"
+					}
+				]
+			},
+			"keywords": [
+				"GENESTEALER CULTS",
+				"ABOMINANT",
+				"GREAT DEVOURER",
+				"CHARACTER",
+				"INFANTRY"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "power-sledgehammer",
+					"profiles": {
+						"standard": {
+							"name": "Power sledgehammer",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 4,
+							"skill": 3,
+							"strength": 12,
+							"ap": -2,
+							"damage": "D6+1",
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Feel No Pain 5+",
+				"Leader",
+				"The Chosen One",
+				"Regenerating Gene-mass"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"feel-no-pain-5",
+				"leader",
+				"the-chosen-one",
+				"regenerating-gene-mass"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Genestealer Cults App v1.1",
+			"@sn:points": 85,
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 95
+			},
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008338",
+					"name": "Feel No Pain",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "5+"
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "The Chosen One",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Regenerating Gene-mass",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"jackal-alphus": {
+			"name": "Jackal Alphus",
+			"source_book_id": "000000053",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000001565",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "8d1e5cbdec7db26c9822b8a341bbf0a3ee205e338d08906700bf51c427fc8b07",
+			"source_slice_catalog_sha256": "e7eb750925556dc2e383710ff0f2a30694eba8ca7373b25818120c0542144337",
+			"source_file_sha256": {
+				"Factions": "fb10ca975b528206a508fd237f09543058801d78183f17a043c68d45223895b9",
+				"Source": "9154a732b0b9b1a59486e95322f369e4ebfd824884140377a436e1b67f138f18",
+				"Datasheets": "94bbc920a6e106addd365cb2a5160e9a133b6d6d6b10b1a60bea22709d4a0b6c",
+				"Datasheets_abilities": "462ea7d99cc2f0eaa1bb3f954be9bdba0b7f4ac2dfac51b1d01b65efe19717b1",
+				"Datasheets_keywords": "e168130ac61792fa320a95bd80a408ee06227b8b4be079ecff8d3195b19d746a",
+				"Datasheets_models": "fc68e75c23ba1c25595158bb44c36b9f8b4af97b120c49c96a33829ffe9d299c",
+				"Datasheets_options": "44571df1f804d67902b27f57f0b8fa157de0bc82550de3bf88883b829dd209ba",
+				"Datasheets_wargear": "6f1a8ebeb0cdf2acb9510e8340d35dc0f6b748dd2cb58e078f498b7e65509bad",
+				"Datasheets_unit_composition": "7da62043e71f82fdd4b733d25faf135faa32e7c6c738d1613bc6f7189d08e3a3",
+				"Datasheets_models_cost": "bc0203ff696c696f3f3d9c67ac02b1d2fa9363fd176e8eb0fe2bbf8c64489d46",
+				"Datasheets_stratagems": "e547312585313604963d736a8f0b413b9f9daaaf9d6a7857f75eb27f82bcb2f2",
+				"Datasheets_enhancements": "c0c77623b453e8067eca42f01eb73b8a8ecfb1857cfbcebb232107713a0343cd",
+				"Datasheets_detachment_abilities": "6e397d4cc7a73b6effe40dd42e01728bd25bf19e6080e90c1a37ee1b2b26cfd1",
+				"Datasheets_leader": "f9884b06cf903ffbec9c78b24128d8ec51e32af6ac6abb5a6fab97b875190f20",
+				"Stratagems": "9cbb831a98a4f0870222f755aeb429a4e33da4da4822ead0b1ff84b2789c5784",
+				"Abilities": "2212580f70e26c4689b59fbddedf5eb369602beddac675416c36218b0fb4e11f",
+				"Enhancements": "d4fcfb4fcb5ade57da284e04b8a72280b56b46f9150891ce89dda70b4952f1aa",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4dd7aab0138c149cb28b17c270c5bf1a135a165c0405d0cf34c5b0f98c7fafbf",
+				"Detachments": "6318ee5b06bfcd5037766c07e64d6166be96b6a809cc31d204fb7ea0c481781d",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/genestealer-cults/Jackal-Alphus",
+			"points_by_models": {
+				"@int:1": 55
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000007042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe5f23f",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 4,
+				"save_target": 5,
+				"wounds": 4,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"GENESTEALER CULTS",
+				"CHARACTER",
+				"MOUNTED",
+				"GRENADES",
+				"JACKAL ALPHUS",
+				"GREAT DEVOURER"
+			],
+			"ranged": [
+				{
+					"id": "autopistol",
+					"profiles": {
+						"standard": {
+							"name": "Autopistol",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true
+							}
+						}
+					}
+				},
+				{
+					"id": "cult-sniper-rifle",
+					"profiles": {
+						"standard": {
+							"name": "Cult sniper rifle",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 5,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {
+								"heavy": true,
+								"precision": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "close-combat-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Close combat weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Leader",
+				"Scouts 9\"",
+				"Stealth",
+				"Priority Target",
+				"Master Outrider"
+			],
+			"supported_rule_ids": [
+				"leader",
+				"scouts-9",
+				"stealth",
+				"priority-target",
+				"master-outrider"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Genestealer Cults App v1.1",
+			"@sn:points": 55,
+			"@sn:base_size_source_note": "60 x 35.5mm (60 mm circular proxy)",
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008344",
+					"name": "Scouts",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "9\""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008337",
+					"name": "Stealth",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Priority Target",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Master Outrider",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"clamavus": {
+			"name": "Clamavus",
+			"source_book_id": "000000053",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000001567",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "8d1e5cbdec7db26c9822b8a341bbf0a3ee205e338d08906700bf51c427fc8b07",
+			"source_slice_catalog_sha256": "e7eb750925556dc2e383710ff0f2a30694eba8ca7373b25818120c0542144337",
+			"source_file_sha256": {
+				"Factions": "fb10ca975b528206a508fd237f09543058801d78183f17a043c68d45223895b9",
+				"Source": "9154a732b0b9b1a59486e95322f369e4ebfd824884140377a436e1b67f138f18",
+				"Datasheets": "94bbc920a6e106addd365cb2a5160e9a133b6d6d6b10b1a60bea22709d4a0b6c",
+				"Datasheets_abilities": "462ea7d99cc2f0eaa1bb3f954be9bdba0b7f4ac2dfac51b1d01b65efe19717b1",
+				"Datasheets_keywords": "e168130ac61792fa320a95bd80a408ee06227b8b4be079ecff8d3195b19d746a",
+				"Datasheets_models": "fc68e75c23ba1c25595158bb44c36b9f8b4af97b120c49c96a33829ffe9d299c",
+				"Datasheets_options": "44571df1f804d67902b27f57f0b8fa157de0bc82550de3bf88883b829dd209ba",
+				"Datasheets_wargear": "6f1a8ebeb0cdf2acb9510e8340d35dc0f6b748dd2cb58e078f498b7e65509bad",
+				"Datasheets_unit_composition": "7da62043e71f82fdd4b733d25faf135faa32e7c6c738d1613bc6f7189d08e3a3",
+				"Datasheets_models_cost": "bc0203ff696c696f3f3d9c67ac02b1d2fa9363fd176e8eb0fe2bbf8c64489d46",
+				"Datasheets_stratagems": "e547312585313604963d736a8f0b413b9f9daaaf9d6a7857f75eb27f82bcb2f2",
+				"Datasheets_enhancements": "c0c77623b453e8067eca42f01eb73b8a8ecfb1857cfbcebb232107713a0343cd",
+				"Datasheets_detachment_abilities": "6e397d4cc7a73b6effe40dd42e01728bd25bf19e6080e90c1a37ee1b2b26cfd1",
+				"Datasheets_leader": "f9884b06cf903ffbec9c78b24128d8ec51e32af6ac6abb5a6fab97b875190f20",
+				"Stratagems": "9cbb831a98a4f0870222f755aeb429a4e33da4da4822ead0b1ff84b2789c5784",
+				"Abilities": "2212580f70e26c4689b59fbddedf5eb369602beddac675416c36218b0fb4e11f",
+				"Enhancements": "d4fcfb4fcb5ade57da284e04b8a72280b56b46f9150891ce89dda70b4952f1aa",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4dd7aab0138c149cb28b17c270c5bf1a135a165c0405d0cf34c5b0f98c7fafbf",
+				"Detachments": "6318ee5b06bfcd5037766c07e64d6166be96b6a809cc31d204fb7ea0c481781d",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/genestealer-cults/Clamavus",
+			"points_by_models": {
+				"@int:1": 50
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 3,
+				"save_target": 5,
+				"wounds": 3,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"GENESTEALER CULTS",
+				"CLAMAVUS",
+				"GREAT DEVOURER",
+				"CHARACTER",
+				"INFANTRY"
+			],
+			"ranged": [
+				{
+					"id": "autopistol",
+					"profiles": {
+						"standard": {
+							"name": "Autopistol",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "close-combat-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Close combat weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Support",
+				"Voice of New Truths",
+				"Scrambler Array"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"support",
+				"voice-of-new-truths",
+				"scrambler-array"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Genestealer Cults App v1.1",
+			"@sn:points": 50,
+			"@sn:source_is_support": true,
+			"@sn:source_bodyguard_datasheet_ids": [
+				"000003716",
+				"000000511",
+				"000000512",
+				"000000513"
+			],
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000010857",
+					"name": "Support",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Voice of New Truths",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Scrambler Array",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"locus": {
+			"name": "Locus",
+			"source_book_id": "000000053",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000001568",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "8d1e5cbdec7db26c9822b8a341bbf0a3ee205e338d08906700bf51c427fc8b07",
+			"source_slice_catalog_sha256": "e7eb750925556dc2e383710ff0f2a30694eba8ca7373b25818120c0542144337",
+			"source_file_sha256": {
+				"Factions": "fb10ca975b528206a508fd237f09543058801d78183f17a043c68d45223895b9",
+				"Source": "9154a732b0b9b1a59486e95322f369e4ebfd824884140377a436e1b67f138f18",
+				"Datasheets": "94bbc920a6e106addd365cb2a5160e9a133b6d6d6b10b1a60bea22709d4a0b6c",
+				"Datasheets_abilities": "462ea7d99cc2f0eaa1bb3f954be9bdba0b7f4ac2dfac51b1d01b65efe19717b1",
+				"Datasheets_keywords": "e168130ac61792fa320a95bd80a408ee06227b8b4be079ecff8d3195b19d746a",
+				"Datasheets_models": "fc68e75c23ba1c25595158bb44c36b9f8b4af97b120c49c96a33829ffe9d299c",
+				"Datasheets_options": "44571df1f804d67902b27f57f0b8fa157de0bc82550de3bf88883b829dd209ba",
+				"Datasheets_wargear": "6f1a8ebeb0cdf2acb9510e8340d35dc0f6b748dd2cb58e078f498b7e65509bad",
+				"Datasheets_unit_composition": "7da62043e71f82fdd4b733d25faf135faa32e7c6c738d1613bc6f7189d08e3a3",
+				"Datasheets_models_cost": "bc0203ff696c696f3f3d9c67ac02b1d2fa9363fd176e8eb0fe2bbf8c64489d46",
+				"Datasheets_stratagems": "e547312585313604963d736a8f0b413b9f9daaaf9d6a7857f75eb27f82bcb2f2",
+				"Datasheets_enhancements": "c0c77623b453e8067eca42f01eb73b8a8ecfb1857cfbcebb232107713a0343cd",
+				"Datasheets_detachment_abilities": "6e397d4cc7a73b6effe40dd42e01728bd25bf19e6080e90c1a37ee1b2b26cfd1",
+				"Datasheets_leader": "f9884b06cf903ffbec9c78b24128d8ec51e32af6ac6abb5a6fab97b875190f20",
+				"Stratagems": "9cbb831a98a4f0870222f755aeb429a4e33da4da4822ead0b1ff84b2789c5784",
+				"Abilities": "2212580f70e26c4689b59fbddedf5eb369602beddac675416c36218b0fb4e11f",
+				"Enhancements": "d4fcfb4fcb5ade57da284e04b8a72280b56b46f9150891ce89dda70b4952f1aa",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4dd7aab0138c149cb28b17c270c5bf1a135a165c0405d0cf34c5b0f98c7fafbf",
+				"Detachments": "6318ee5b06bfcd5037766c07e64d6166be96b6a809cc31d204fb7ea0c481781d",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/genestealer-cults/Locus",
+			"points_by_models": {
+				"@int:1": 35
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 4,
+				"save_target": 5,
+				"wounds": 3,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"GENESTEALER CULTS",
+				"GREAT DEVOURER",
+				"LOCUS",
+				"INFANTRY",
+				"CHARACTER"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "locus-blades",
+					"profiles": {
+						"standard": {
+							"name": "Locus blades",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 5,
+							"skill": 2,
+							"strength": 5,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Fights First",
+				"Support",
+				"Sudden Assault",
+				"Bodyguard"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"fights-first",
+				"support",
+				"sudden-assault",
+				"bodyguard"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Genestealer Cults App v1.1",
+			"@sn:points": 35,
+			"@sn:source_is_support": true,
+			"@sn:source_bodyguard_datasheet_ids": [
+				"000000512",
+				"000000513",
+				"000003716",
+				"000000511"
+			],
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008340",
+					"name": "Fights First",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000010857",
+					"name": "Support",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Sudden Assault",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Bodyguard",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"sanctus": {
+			"name": "Sanctus",
+			"source_book_id": "000000053",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000001569",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "8d1e5cbdec7db26c9822b8a341bbf0a3ee205e338d08906700bf51c427fc8b07",
+			"source_slice_catalog_sha256": "e7eb750925556dc2e383710ff0f2a30694eba8ca7373b25818120c0542144337",
+			"source_file_sha256": {
+				"Factions": "fb10ca975b528206a508fd237f09543058801d78183f17a043c68d45223895b9",
+				"Source": "9154a732b0b9b1a59486e95322f369e4ebfd824884140377a436e1b67f138f18",
+				"Datasheets": "94bbc920a6e106addd365cb2a5160e9a133b6d6d6b10b1a60bea22709d4a0b6c",
+				"Datasheets_abilities": "462ea7d99cc2f0eaa1bb3f954be9bdba0b7f4ac2dfac51b1d01b65efe19717b1",
+				"Datasheets_keywords": "e168130ac61792fa320a95bd80a408ee06227b8b4be079ecff8d3195b19d746a",
+				"Datasheets_models": "fc68e75c23ba1c25595158bb44c36b9f8b4af97b120c49c96a33829ffe9d299c",
+				"Datasheets_options": "44571df1f804d67902b27f57f0b8fa157de0bc82550de3bf88883b829dd209ba",
+				"Datasheets_wargear": "6f1a8ebeb0cdf2acb9510e8340d35dc0f6b748dd2cb58e078f498b7e65509bad",
+				"Datasheets_unit_composition": "7da62043e71f82fdd4b733d25faf135faa32e7c6c738d1613bc6f7189d08e3a3",
+				"Datasheets_models_cost": "bc0203ff696c696f3f3d9c67ac02b1d2fa9363fd176e8eb0fe2bbf8c64489d46",
+				"Datasheets_stratagems": "e547312585313604963d736a8f0b413b9f9daaaf9d6a7857f75eb27f82bcb2f2",
+				"Datasheets_enhancements": "c0c77623b453e8067eca42f01eb73b8a8ecfb1857cfbcebb232107713a0343cd",
+				"Datasheets_detachment_abilities": "6e397d4cc7a73b6effe40dd42e01728bd25bf19e6080e90c1a37ee1b2b26cfd1",
+				"Datasheets_leader": "f9884b06cf903ffbec9c78b24128d8ec51e32af6ac6abb5a6fab97b875190f20",
+				"Stratagems": "9cbb831a98a4f0870222f755aeb429a4e33da4da4822ead0b1ff84b2789c5784",
+				"Abilities": "2212580f70e26c4689b59fbddedf5eb369602beddac675416c36218b0fb4e11f",
+				"Enhancements": "d4fcfb4fcb5ade57da284e04b8a72280b56b46f9150891ce89dda70b4952f1aa",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4dd7aab0138c149cb28b17c270c5bf1a135a165c0405d0cf34c5b0f98c7fafbf",
+				"Detachments": "6318ee5b06bfcd5037766c07e64d6166be96b6a809cc31d204fb7ea0c481781d",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/genestealer-cults/Sanctus",
+			"points_by_models": {
+				"@int:1": 60
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 3,
+				"save_target": 5,
+				"wounds": 3,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"GENESTEALER CULTS",
+				"SANCTUS",
+				"CHARACTER",
+				"INFANTRY",
+				"GREAT DEVOURER"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "sanctus-bio-dagger",
+					"profiles": {
+						"standard": {
+							"name": "Sanctus bio-dagger",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 3,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"anti-infantry": 3,
+								"precision": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Infiltrators",
+				"Lone Operative",
+				"Stealth",
+				"Creeping Shadow",
+				"Cloaked Assassin",
+				"Psychic Spoor"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"infiltrators",
+				"lone-operative",
+				"stealth",
+				"creeping-shadow",
+				"cloaked-assassin",
+				"psychic-spoor"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Genestealer Cults App v1.1",
+			"@sn:points": 60,
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"cult-sniper-rifle": {
+						"id": "cult-sniper-rifle",
+						"profiles": {
+							"standard": {
+								"name": "Cult sniper rifle",
+								"range_inches": "@bin:0300000000001042",
+								"attacks": 1,
+								"skill": 3,
+								"strength": 7,
+								"ap": -2,
+								"damage": 3,
+								"keywords": {
+									"anti-psyker": 2,
+									"heavy": true,
+									"precision": true
+								}
+							}
+						}
+					}
+				},
+				"melee": {
+					"close-combat-weapon": {
+						"id": "close-combat-weapon",
+						"profiles": {
+							"standard": {
+								"name": "Close combat weapon",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 2,
+								"skill": 3,
+								"strength": 3,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {}
+							}
+						}
+					}
+				}
+			},
+			"@sn:source_option_descriptions": [
+				"This model's Sanctus bio-dagger can be replaced with 1 cult sniper rifle and 1 close combat weapon."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008345",
+					"name": "Infiltrators",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008336",
+					"name": "Lone Operative",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "000008337",
+					"name": "Stealth",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Creeping Shadow",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Cloaked Assassin",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 7,
+					"ability_id": "",
+					"name": "Psychic Spoor",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"kelermorph": {
+			"name": "Kelermorph",
+			"source_book_id": "000000053",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000001570",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "8d1e5cbdec7db26c9822b8a341bbf0a3ee205e338d08906700bf51c427fc8b07",
+			"source_slice_catalog_sha256": "e7eb750925556dc2e383710ff0f2a30694eba8ca7373b25818120c0542144337",
+			"source_file_sha256": {
+				"Factions": "fb10ca975b528206a508fd237f09543058801d78183f17a043c68d45223895b9",
+				"Source": "9154a732b0b9b1a59486e95322f369e4ebfd824884140377a436e1b67f138f18",
+				"Datasheets": "94bbc920a6e106addd365cb2a5160e9a133b6d6d6b10b1a60bea22709d4a0b6c",
+				"Datasheets_abilities": "462ea7d99cc2f0eaa1bb3f954be9bdba0b7f4ac2dfac51b1d01b65efe19717b1",
+				"Datasheets_keywords": "e168130ac61792fa320a95bd80a408ee06227b8b4be079ecff8d3195b19d746a",
+				"Datasheets_models": "fc68e75c23ba1c25595158bb44c36b9f8b4af97b120c49c96a33829ffe9d299c",
+				"Datasheets_options": "44571df1f804d67902b27f57f0b8fa157de0bc82550de3bf88883b829dd209ba",
+				"Datasheets_wargear": "6f1a8ebeb0cdf2acb9510e8340d35dc0f6b748dd2cb58e078f498b7e65509bad",
+				"Datasheets_unit_composition": "7da62043e71f82fdd4b733d25faf135faa32e7c6c738d1613bc6f7189d08e3a3",
+				"Datasheets_models_cost": "bc0203ff696c696f3f3d9c67ac02b1d2fa9363fd176e8eb0fe2bbf8c64489d46",
+				"Datasheets_stratagems": "e547312585313604963d736a8f0b413b9f9daaaf9d6a7857f75eb27f82bcb2f2",
+				"Datasheets_enhancements": "c0c77623b453e8067eca42f01eb73b8a8ecfb1857cfbcebb232107713a0343cd",
+				"Datasheets_detachment_abilities": "6e397d4cc7a73b6effe40dd42e01728bd25bf19e6080e90c1a37ee1b2b26cfd1",
+				"Datasheets_leader": "f9884b06cf903ffbec9c78b24128d8ec51e32af6ac6abb5a6fab97b875190f20",
+				"Stratagems": "9cbb831a98a4f0870222f755aeb429a4e33da4da4822ead0b1ff84b2789c5784",
+				"Abilities": "2212580f70e26c4689b59fbddedf5eb369602beddac675416c36218b0fb4e11f",
+				"Enhancements": "d4fcfb4fcb5ade57da284e04b8a72280b56b46f9150891ce89dda70b4952f1aa",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4dd7aab0138c149cb28b17c270c5bf1a135a165c0405d0cf34c5b0f98c7fafbf",
+				"Detachments": "6318ee5b06bfcd5037766c07e64d6166be96b6a809cc31d204fb7ea0c481781d",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/genestealer-cults/Kelermorph",
+			"points_by_models": {
+				"@int:1": 60
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 3,
+				"save_target": 5,
+				"wounds": 3,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"GENESTEALER CULTS",
+				"KELERMORPH",
+				"GREAT DEVOURER",
+				"CHARACTER",
+				"INFANTRY"
+			],
+			"ranged": [
+				{
+					"id": "liberator-autostubs",
+					"profiles": {
+						"standard": {
+							"name": "Liberator autostubs",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 6,
+							"skill": 2,
+							"strength": 6,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true,
+								"devastating-wounds": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "close-combat-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Close combat weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Lone Operative",
+				"Heroic Fusillade",
+				"Hypersensory Abilities"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"lone-operative",
+				"heroic-fusillade",
+				"hypersensory-abilities"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Genestealer Cults App v1.1",
+			"@sn:points": 60,
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008336",
+					"name": "Lone Operative",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Heroic Fusillade",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Hypersensory Abilities",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"nexos": {
+			"name": "Nexos",
+			"source_book_id": "000000053",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000001571",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "8d1e5cbdec7db26c9822b8a341bbf0a3ee205e338d08906700bf51c427fc8b07",
+			"source_slice_catalog_sha256": "e7eb750925556dc2e383710ff0f2a30694eba8ca7373b25818120c0542144337",
+			"source_file_sha256": {
+				"Factions": "fb10ca975b528206a508fd237f09543058801d78183f17a043c68d45223895b9",
+				"Source": "9154a732b0b9b1a59486e95322f369e4ebfd824884140377a436e1b67f138f18",
+				"Datasheets": "94bbc920a6e106addd365cb2a5160e9a133b6d6d6b10b1a60bea22709d4a0b6c",
+				"Datasheets_abilities": "462ea7d99cc2f0eaa1bb3f954be9bdba0b7f4ac2dfac51b1d01b65efe19717b1",
+				"Datasheets_keywords": "e168130ac61792fa320a95bd80a408ee06227b8b4be079ecff8d3195b19d746a",
+				"Datasheets_models": "fc68e75c23ba1c25595158bb44c36b9f8b4af97b120c49c96a33829ffe9d299c",
+				"Datasheets_options": "44571df1f804d67902b27f57f0b8fa157de0bc82550de3bf88883b829dd209ba",
+				"Datasheets_wargear": "6f1a8ebeb0cdf2acb9510e8340d35dc0f6b748dd2cb58e078f498b7e65509bad",
+				"Datasheets_unit_composition": "7da62043e71f82fdd4b733d25faf135faa32e7c6c738d1613bc6f7189d08e3a3",
+				"Datasheets_models_cost": "bc0203ff696c696f3f3d9c67ac02b1d2fa9363fd176e8eb0fe2bbf8c64489d46",
+				"Datasheets_stratagems": "e547312585313604963d736a8f0b413b9f9daaaf9d6a7857f75eb27f82bcb2f2",
+				"Datasheets_enhancements": "c0c77623b453e8067eca42f01eb73b8a8ecfb1857cfbcebb232107713a0343cd",
+				"Datasheets_detachment_abilities": "6e397d4cc7a73b6effe40dd42e01728bd25bf19e6080e90c1a37ee1b2b26cfd1",
+				"Datasheets_leader": "f9884b06cf903ffbec9c78b24128d8ec51e32af6ac6abb5a6fab97b875190f20",
+				"Stratagems": "9cbb831a98a4f0870222f755aeb429a4e33da4da4822ead0b1ff84b2789c5784",
+				"Abilities": "2212580f70e26c4689b59fbddedf5eb369602beddac675416c36218b0fb4e11f",
+				"Enhancements": "d4fcfb4fcb5ade57da284e04b8a72280b56b46f9150891ce89dda70b4952f1aa",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4dd7aab0138c149cb28b17c270c5bf1a135a165c0405d0cf34c5b0f98c7fafbf",
+				"Detachments": "6318ee5b06bfcd5037766c07e64d6166be96b6a809cc31d204fb7ea0c481781d",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/genestealer-cults/Nexos",
+			"points_by_models": {
+				"@int:1": 50
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000002042",
+			"base_radius_inches": "@bin:030001004d2693c96432e93f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 3,
+				"save_target": 5,
+				"wounds": 3,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"GENESTEALER CULTS",
+				"NEXOS",
+				"GREAT DEVOURER",
+				"CHARACTER",
+				"INFANTRY"
+			],
+			"ranged": [
+				{
+					"id": "autopistol",
+					"profiles": {
+						"standard": {
+							"name": "Autopistol",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "close-combat-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Close combat weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Support",
+				"Battlefield Analysis",
+				"Cult Infiltration"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"support",
+				"battlefield-analysis",
+				"cult-infiltration"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Genestealer Cults App v1.1",
+			"@sn:points": 50,
+			"@sn:source_is_support": true,
+			"@sn:source_bodyguard_datasheet_ids": [
+				"000000513",
+				"000000512",
+				"000000511",
+				"000003716"
+			],
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000010857",
+					"name": "Support",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Battlefield Analysis",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Cult Infiltration",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"biophagus": {
+			"name": "Biophagus",
+			"source_book_id": "000000053",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000001572",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "8d1e5cbdec7db26c9822b8a341bbf0a3ee205e338d08906700bf51c427fc8b07",
+			"source_slice_catalog_sha256": "e7eb750925556dc2e383710ff0f2a30694eba8ca7373b25818120c0542144337",
+			"source_file_sha256": {
+				"Factions": "fb10ca975b528206a508fd237f09543058801d78183f17a043c68d45223895b9",
+				"Source": "9154a732b0b9b1a59486e95322f369e4ebfd824884140377a436e1b67f138f18",
+				"Datasheets": "94bbc920a6e106addd365cb2a5160e9a133b6d6d6b10b1a60bea22709d4a0b6c",
+				"Datasheets_abilities": "462ea7d99cc2f0eaa1bb3f954be9bdba0b7f4ac2dfac51b1d01b65efe19717b1",
+				"Datasheets_keywords": "e168130ac61792fa320a95bd80a408ee06227b8b4be079ecff8d3195b19d746a",
+				"Datasheets_models": "fc68e75c23ba1c25595158bb44c36b9f8b4af97b120c49c96a33829ffe9d299c",
+				"Datasheets_options": "44571df1f804d67902b27f57f0b8fa157de0bc82550de3bf88883b829dd209ba",
+				"Datasheets_wargear": "6f1a8ebeb0cdf2acb9510e8340d35dc0f6b748dd2cb58e078f498b7e65509bad",
+				"Datasheets_unit_composition": "7da62043e71f82fdd4b733d25faf135faa32e7c6c738d1613bc6f7189d08e3a3",
+				"Datasheets_models_cost": "bc0203ff696c696f3f3d9c67ac02b1d2fa9363fd176e8eb0fe2bbf8c64489d46",
+				"Datasheets_stratagems": "e547312585313604963d736a8f0b413b9f9daaaf9d6a7857f75eb27f82bcb2f2",
+				"Datasheets_enhancements": "c0c77623b453e8067eca42f01eb73b8a8ecfb1857cfbcebb232107713a0343cd",
+				"Datasheets_detachment_abilities": "6e397d4cc7a73b6effe40dd42e01728bd25bf19e6080e90c1a37ee1b2b26cfd1",
+				"Datasheets_leader": "f9884b06cf903ffbec9c78b24128d8ec51e32af6ac6abb5a6fab97b875190f20",
+				"Stratagems": "9cbb831a98a4f0870222f755aeb429a4e33da4da4822ead0b1ff84b2789c5784",
+				"Abilities": "2212580f70e26c4689b59fbddedf5eb369602beddac675416c36218b0fb4e11f",
+				"Enhancements": "d4fcfb4fcb5ade57da284e04b8a72280b56b46f9150891ce89dda70b4952f1aa",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4dd7aab0138c149cb28b17c270c5bf1a135a165c0405d0cf34c5b0f98c7fafbf",
+				"Detachments": "6318ee5b06bfcd5037766c07e64d6166be96b6a809cc31d204fb7ea0c481781d",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/genestealer-cults/Biophagus",
+			"points_by_models": {
+				"@int:1": 50
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000c841",
+			"base_radius_inches": "@bin:03000100e0eff7fbfd7edf3f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 3,
+				"save_target": 5,
+				"wounds": 3,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"GENESTEALER CULTS",
+				"INFANTRY",
+				"BIOPHAGUS",
+				"GREAT DEVOURER",
+				"CHARACTER"
+			],
+			"ranged": [
+				{
+					"id": "autopistol",
+					"profiles": {
+						"standard": {
+							"name": "Autopistol",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true
+							}
+						}
+					}
+				},
+				{
+					"id": "chemical-vials",
+					"profiles": {
+						"standard": {
+							"name": "Chemical vials",
+							"range_inches": "@bin:030000000000c040",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 1,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"anti-infantry": 2
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "injector-goad",
+					"profiles": {
+						"standard": {
+							"name": "Injector goad",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 2,
+							"ap": 0,
+							"damage": "D3",
+							"keywords": {
+								"anti-infantry": 2
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Support",
+				"Twisted Science",
+				"Biological Warfare",
+				"Alchemicus Familiar"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"support",
+				"twisted-science",
+				"biological-warfare",
+				"alchemicus-familiar"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Genestealer Cults App v1.1",
+			"@sn:points": 50,
+			"@sn:source_is_support": true,
+			"@sn:source_bodyguard_datasheet_ids": [
+				"000003716",
+				"000000511",
+				"000000512",
+				"000000513",
+				"000000514"
+			],
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000010857",
+					"name": "Support",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Twisted Science",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Biological Warfare",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Alchemicus Familiar",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"achilles-ridgerunners": {
+			"name": "Achilles Ridgerunners",
+			"source_book_id": "000000053",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000001573",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "8d1e5cbdec7db26c9822b8a341bbf0a3ee205e338d08906700bf51c427fc8b07",
+			"source_slice_catalog_sha256": "e7eb750925556dc2e383710ff0f2a30694eba8ca7373b25818120c0542144337",
+			"source_file_sha256": {
+				"Factions": "fb10ca975b528206a508fd237f09543058801d78183f17a043c68d45223895b9",
+				"Source": "9154a732b0b9b1a59486e95322f369e4ebfd824884140377a436e1b67f138f18",
+				"Datasheets": "94bbc920a6e106addd365cb2a5160e9a133b6d6d6b10b1a60bea22709d4a0b6c",
+				"Datasheets_abilities": "462ea7d99cc2f0eaa1bb3f954be9bdba0b7f4ac2dfac51b1d01b65efe19717b1",
+				"Datasheets_keywords": "e168130ac61792fa320a95bd80a408ee06227b8b4be079ecff8d3195b19d746a",
+				"Datasheets_models": "fc68e75c23ba1c25595158bb44c36b9f8b4af97b120c49c96a33829ffe9d299c",
+				"Datasheets_options": "44571df1f804d67902b27f57f0b8fa157de0bc82550de3bf88883b829dd209ba",
+				"Datasheets_wargear": "6f1a8ebeb0cdf2acb9510e8340d35dc0f6b748dd2cb58e078f498b7e65509bad",
+				"Datasheets_unit_composition": "7da62043e71f82fdd4b733d25faf135faa32e7c6c738d1613bc6f7189d08e3a3",
+				"Datasheets_models_cost": "bc0203ff696c696f3f3d9c67ac02b1d2fa9363fd176e8eb0fe2bbf8c64489d46",
+				"Datasheets_stratagems": "e547312585313604963d736a8f0b413b9f9daaaf9d6a7857f75eb27f82bcb2f2",
+				"Datasheets_enhancements": "c0c77623b453e8067eca42f01eb73b8a8ecfb1857cfbcebb232107713a0343cd",
+				"Datasheets_detachment_abilities": "6e397d4cc7a73b6effe40dd42e01728bd25bf19e6080e90c1a37ee1b2b26cfd1",
+				"Datasheets_leader": "f9884b06cf903ffbec9c78b24128d8ec51e32af6ac6abb5a6fab97b875190f20",
+				"Stratagems": "9cbb831a98a4f0870222f755aeb429a4e33da4da4822ead0b1ff84b2789c5784",
+				"Abilities": "2212580f70e26c4689b59fbddedf5eb369602beddac675416c36218b0fb4e11f",
+				"Enhancements": "d4fcfb4fcb5ade57da284e04b8a72280b56b46f9150891ce89dda70b4952f1aa",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4dd7aab0138c149cb28b17c270c5bf1a135a165c0405d0cf34c5b0f98c7fafbf",
+				"Detachments": "6318ee5b06bfcd5037766c07e64d6166be96b6a809cc31d204fb7ea0c481781d",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/genestealer-cults/Achilles-Ridgerunners",
+			"points_by_models": {
+				"@int:1": 95,
+				"@int:2": 160
+			},
+			"construction_model_sizes": [
+				1,
+				2
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:030000000000f042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe50240",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 7,
+				"save_target": 3,
+				"wounds": 8,
+				"leadership_target": 7,
+				"objective_control": 3,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"GENESTEALER CULTS",
+				"ACHILLES RIDGERUNNERS",
+				"GREAT DEVOURER",
+				"VEHICLE"
+			],
+			"ranged": [
+				{
+					"id": "heavy-mining-laser",
+					"profiles": {
+						"standard": {
+							"name": "Heavy mining laser",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": "D3",
+							"skill": 4,
+							"strength": 12,
+							"ap": -3,
+							"damage": "D6+1",
+							"keywords": {
+								"blast": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "twin-heavy-stubber",
+					"profiles": {
+						"standard": {
+							"name": "Twin heavy stubber",
+							"range_inches": "@bin:0300000000001042",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 3,
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "armoured-hull",
+					"profiles": {
+						"standard": {
+							"name": "Armoured hull",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 4,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deadly Demise",
+				"Scouts 9\"",
+				"Crossfire",
+				"Flare Launcher",
+				"Spotter",
+				"Survey Augur"
+			],
+			"supported_rule_ids": [
+				"deadly-demise-1",
+				"scouts-9",
+				"crossfire",
+				"flare-launcher",
+				"spotter",
+				"survey-augur"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Genestealer Cults App v1.1",
+			"@sn:points": 95,
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 105,
+				"@int:2": 170
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"achilles-missile-launcher": {
+						"id": "achilles-missile-launcher",
+						"profiles": {
+							"standard": {
+								"name": "Achilles missile launcher",
+								"range_inches": "@bin:0300000000001042",
+								"attacks": 3,
+								"skill": 4,
+								"strength": 9,
+								"ap": -2,
+								"damage": 3,
+								"keywords": {}
+							}
+						}
+					},
+					"heavy-mortar": {
+						"id": "heavy-mortar",
+						"profiles": {
+							"standard": {
+								"name": "Heavy mortar",
+								"range_inches": "@bin:0300000000004042",
+								"attacks": "D6+3",
+								"skill": 4,
+								"strength": 6,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"blast": 1,
+									"indirect-fire": true
+								}
+							}
+						}
+					}
+				}
+			},
+			"@sn:wargear_costs": {
+				"heavy-mining-laser": 10
+			},
+			"@sn:base_size_source_note": "120 x 92mm (120 mm circular proxy)",
+			"@sn:source_option_descriptions": [
+				"Any number of models can each have their heavy mining laser replaced with one of the following: 1 achilles missile launcher; 1 heavy mortar.",
+				"Any number of models can each have their flare launcher replaced with one of the following: 1 spotter; 1 survey augur."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008339",
+					"name": "Deadly Demise",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "1"
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008344",
+					"name": "Scouts",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "9\""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Crossfire",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Flare Launcher",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Spotter",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Survey Augur",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"atalan-jackals": {
+			"name": "Atalan Jackals",
+			"source_book_id": "000000053",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000001574",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "8d1e5cbdec7db26c9822b8a341bbf0a3ee205e338d08906700bf51c427fc8b07",
+			"source_slice_catalog_sha256": "e7eb750925556dc2e383710ff0f2a30694eba8ca7373b25818120c0542144337",
+			"source_file_sha256": {
+				"Factions": "fb10ca975b528206a508fd237f09543058801d78183f17a043c68d45223895b9",
+				"Source": "9154a732b0b9b1a59486e95322f369e4ebfd824884140377a436e1b67f138f18",
+				"Datasheets": "94bbc920a6e106addd365cb2a5160e9a133b6d6d6b10b1a60bea22709d4a0b6c",
+				"Datasheets_abilities": "462ea7d99cc2f0eaa1bb3f954be9bdba0b7f4ac2dfac51b1d01b65efe19717b1",
+				"Datasheets_keywords": "e168130ac61792fa320a95bd80a408ee06227b8b4be079ecff8d3195b19d746a",
+				"Datasheets_models": "fc68e75c23ba1c25595158bb44c36b9f8b4af97b120c49c96a33829ffe9d299c",
+				"Datasheets_options": "44571df1f804d67902b27f57f0b8fa157de0bc82550de3bf88883b829dd209ba",
+				"Datasheets_wargear": "6f1a8ebeb0cdf2acb9510e8340d35dc0f6b748dd2cb58e078f498b7e65509bad",
+				"Datasheets_unit_composition": "7da62043e71f82fdd4b733d25faf135faa32e7c6c738d1613bc6f7189d08e3a3",
+				"Datasheets_models_cost": "bc0203ff696c696f3f3d9c67ac02b1d2fa9363fd176e8eb0fe2bbf8c64489d46",
+				"Datasheets_stratagems": "e547312585313604963d736a8f0b413b9f9daaaf9d6a7857f75eb27f82bcb2f2",
+				"Datasheets_enhancements": "c0c77623b453e8067eca42f01eb73b8a8ecfb1857cfbcebb232107713a0343cd",
+				"Datasheets_detachment_abilities": "6e397d4cc7a73b6effe40dd42e01728bd25bf19e6080e90c1a37ee1b2b26cfd1",
+				"Datasheets_leader": "f9884b06cf903ffbec9c78b24128d8ec51e32af6ac6abb5a6fab97b875190f20",
+				"Stratagems": "9cbb831a98a4f0870222f755aeb429a4e33da4da4822ead0b1ff84b2789c5784",
+				"Abilities": "2212580f70e26c4689b59fbddedf5eb369602beddac675416c36218b0fb4e11f",
+				"Enhancements": "d4fcfb4fcb5ade57da284e04b8a72280b56b46f9150891ce89dda70b4952f1aa",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4dd7aab0138c149cb28b17c270c5bf1a135a165c0405d0cf34c5b0f98c7fafbf",
+				"Detachments": "6318ee5b06bfcd5037766c07e64d6166be96b6a809cc31d204fb7ea0c481781d",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/genestealer-cults/Atalan-Jackals",
+			"points_by_models": {
+				"@int:5": 85,
+				"@int:9": 150,
+				"@int:10": 150
+			},
+			"construction_model_sizes": [
+				5,
+				9,
+				10
+			],
+			"models": 5,
+			"base_size_source_mm": "@bin:0300000000007042",
+			"base_radius_inches": "@bin:03000100ba5c2e97cbe5f23f",
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 4,
+				"save_target": 5,
+				"wounds": 2,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"GENESTEALER CULTS",
+				"ATALAN JACKALS",
+				"GREAT DEVOURER",
+				"GRENADES",
+				"MOUNTED"
+			],
+			"ranged": [
+				{
+					"id": "atalan-small-arms",
+					"profiles": {
+						"standard": {
+							"name": "Atalan small arms",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 2,
+							"skill": 4,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "close-combat-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Close combat weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 2,
+							"skill": 4,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Scouts 9\"",
+				"Stealth",
+				"Cult Ambush",
+				"Outrider Gangs",
+				"Demolition Run"
+			],
+			"supported_rule_ids": [
+				"scouts-9",
+				"stealth",
+				"cult-ambush",
+				"outrider-gangs",
+				"demolition-run"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Genestealer Cults App v1.1",
+			"@sn:points": 85,
+			"@sn:third_plus_points_by_models": {
+				"@int:5": 95,
+				"@int:9": 160,
+				"@int:10": 160
+			},
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"atalan-incinerator": {
+						"id": "atalan-incinerator",
+						"profiles": {
+							"standard": {
+								"name": "Atalan incinerator",
+								"range_inches": "@bin:0300000000004041",
+								"attacks": "D6",
+								"skill": 0,
+								"strength": 5,
+								"ap": -1,
+								"damage": 1,
+								"keywords": {
+									"ignores-cover": true,
+									"torrent": true
+								}
+							}
+						}
+					},
+					"grenade-launcher": {
+						"id": "grenade-launcher",
+						"profiles": {
+							"frag": {
+								"name": "Grenade launcher - frag",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": "D3",
+								"skill": 4,
+								"strength": 4,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"blast": 1
+								}
+							},
+							"krak": {
+								"name": "Grenade launcher - krak",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 1,
+								"skill": 4,
+								"strength": 9,
+								"ap": -2,
+								"damage": "D3",
+								"keywords": {}
+							}
+						}
+					},
+					"heavy-stubber": {
+						"id": "heavy-stubber",
+						"profiles": {
+							"standard": {
+								"name": "Heavy stubber",
+								"range_inches": "@bin:0300000000001042",
+								"attacks": 3,
+								"skill": 4,
+								"strength": 4,
+								"ap": 0,
+								"damage": 1,
+								"keywords": {
+									"assault": true,
+									"rapid-fire": 3
+								}
+							}
+						}
+					},
+					"mining-laser": {
+						"id": "mining-laser",
+						"profiles": {
+							"standard": {
+								"name": "Mining laser",
+								"range_inches": "@bin:030000000000c041",
+								"attacks": 1,
+								"skill": 4,
+								"strength": 12,
+								"ap": -3,
+								"damage": "D6+1",
+								"keywords": {}
+							}
+						}
+					}
+				},
+				"melee": {
+					"atalan-power-weapon": {
+						"id": "atalan-power-weapon",
+						"profiles": {
+							"standard": {
+								"name": "Atalan power weapon",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 2,
+								"skill": 4,
+								"strength": 4,
+								"ap": -2,
+								"damage": 1,
+								"keywords": {}
+							}
+						}
+					}
+				}
+			},
+			"@sn:model_roles": [
+				"4-8 Atalan Jackals",
+				"1-2 Atalan Wolfquads"
+			],
+			"@sn:model_loadouts": [
+				{
+					"role": "atalan-jackal",
+					"source_model_name": "ATALAN JACKAL",
+					"base_size_mm": "@bin:0300000000007042",
+					"base_radius_inches": "@bin:03000100ba5c2e97cbe5f23f",
+					"stats": {
+						"movement_inches": 12,
+						"toughness": 4,
+						"save_target": 5,
+						"wounds": 2,
+						"leadership_target": 7,
+						"objective_control": 1,
+						"invulnerable_target": 0
+					},
+					"keywords": [
+						"GENESTEALER CULTS",
+						"ATALAN JACKALS",
+						"GREAT DEVOURER",
+						"GRENADES",
+						"MOUNTED"
+					],
+					"min": 4,
+					"max": 8
+				},
+				{
+					"role": "atalan-wolfquad",
+					"source_model_name": "ATALAN WOLFQUAD",
+					"base_size_mm": "@bin:0300000000007042",
+					"base_radius_inches": "@bin:03000100ba5c2e97cbe5f23f",
+					"stats": {
+						"movement_inches": 12,
+						"toughness": 4,
+						"save_target": 5,
+						"wounds": 4,
+						"leadership_target": 7,
+						"objective_control": 1,
+						"invulnerable_target": 0
+					},
+					"keywords": [
+						"GENESTEALER CULTS",
+						"ATALAN JACKALS",
+						"GREAT DEVOURER",
+						"GRENADES",
+						"MOUNTED"
+					],
+					"min": 1,
+					"max": 2
+				}
+			],
+			"@sn:base_size_source_note": "Atalan Jackals 60 x 35.5mm (60 mm circular proxy); Atalan Wolfquads 60mm; 2 Wolfquads only with 8 Jackals",
+			"@sn:source_option_descriptions": [
+				"For every 4 Atalan Jackals in this unit, up to 2 Atalan Jackals' close combat weapons can each be replaced with 1 Atalan power weapon.",
+				"For every 4 Atalan Jackals in this unit, 1 Atalan Jackal's Atalan small arms can be replaced with 1 grenade launcher.",
+				"Any number of Atalan Wolfquads can each have their heavy stubber replaced with one of the following: 1 Atalan incinerator; 1 mining laser."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008344",
+					"name": "Scouts",
+					"model_role": "",
+					"type": "Core",
+					"parameter": "9\""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008337",
+					"name": "Stealth",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008501",
+					"name": "Cult Ambush",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Outrider Gangs",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Demolition Run",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"reductus-saboteur": {
+			"name": "Reductus Saboteur",
+			"source_book_id": "000000053",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000002525",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "8d1e5cbdec7db26c9822b8a341bbf0a3ee205e338d08906700bf51c427fc8b07",
+			"source_slice_catalog_sha256": "e7eb750925556dc2e383710ff0f2a30694eba8ca7373b25818120c0542144337",
+			"source_file_sha256": {
+				"Factions": "fb10ca975b528206a508fd237f09543058801d78183f17a043c68d45223895b9",
+				"Source": "9154a732b0b9b1a59486e95322f369e4ebfd824884140377a436e1b67f138f18",
+				"Datasheets": "94bbc920a6e106addd365cb2a5160e9a133b6d6d6b10b1a60bea22709d4a0b6c",
+				"Datasheets_abilities": "462ea7d99cc2f0eaa1bb3f954be9bdba0b7f4ac2dfac51b1d01b65efe19717b1",
+				"Datasheets_keywords": "e168130ac61792fa320a95bd80a408ee06227b8b4be079ecff8d3195b19d746a",
+				"Datasheets_models": "fc68e75c23ba1c25595158bb44c36b9f8b4af97b120c49c96a33829ffe9d299c",
+				"Datasheets_options": "44571df1f804d67902b27f57f0b8fa157de0bc82550de3bf88883b829dd209ba",
+				"Datasheets_wargear": "6f1a8ebeb0cdf2acb9510e8340d35dc0f6b748dd2cb58e078f498b7e65509bad",
+				"Datasheets_unit_composition": "7da62043e71f82fdd4b733d25faf135faa32e7c6c738d1613bc6f7189d08e3a3",
+				"Datasheets_models_cost": "bc0203ff696c696f3f3d9c67ac02b1d2fa9363fd176e8eb0fe2bbf8c64489d46",
+				"Datasheets_stratagems": "e547312585313604963d736a8f0b413b9f9daaaf9d6a7857f75eb27f82bcb2f2",
+				"Datasheets_enhancements": "c0c77623b453e8067eca42f01eb73b8a8ecfb1857cfbcebb232107713a0343cd",
+				"Datasheets_detachment_abilities": "6e397d4cc7a73b6effe40dd42e01728bd25bf19e6080e90c1a37ee1b2b26cfd1",
+				"Datasheets_leader": "f9884b06cf903ffbec9c78b24128d8ec51e32af6ac6abb5a6fab97b875190f20",
+				"Stratagems": "9cbb831a98a4f0870222f755aeb429a4e33da4da4822ead0b1ff84b2789c5784",
+				"Abilities": "2212580f70e26c4689b59fbddedf5eb369602beddac675416c36218b0fb4e11f",
+				"Enhancements": "d4fcfb4fcb5ade57da284e04b8a72280b56b46f9150891ce89dda70b4952f1aa",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4dd7aab0138c149cb28b17c270c5bf1a135a165c0405d0cf34c5b0f98c7fafbf",
+				"Detachments": "6318ee5b06bfcd5037766c07e64d6166be96b6a809cc31d204fb7ea0c481781d",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/genestealer-cults/Reductus-Saboteur",
+			"points_by_models": {
+				"@int:1": 70
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 3,
+				"save_target": 5,
+				"wounds": 3,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"GENESTEALER CULTS",
+				"REDUCTUS SABOTEUR",
+				"CHARACTER",
+				"GREAT DEVOURER",
+				"GRENADES",
+				"INFANTRY"
+			],
+			"ranged": [
+				{
+					"id": "autopistol",
+					"profiles": {
+						"standard": {
+							"name": "Autopistol",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true
+							}
+						}
+					}
+				},
+				{
+					"id": "demolition-charges",
+					"profiles": {
+						"standard": {
+							"name": "Demolition charges",
+							"range_inches": "@bin:0300000000000041",
+							"attacks": "D6",
+							"skill": 3,
+							"strength": 9,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"assault": true,
+								"blast": 1,
+								"one-shot": true
+							}
+						}
+					}
+				},
+				{
+					"id": "remote-explosives",
+					"profiles": {
+						"standard": {
+							"name": "Remote explosives",
+							"range_inches": "@bin:030000000000c041",
+							"attacks": "D6+3",
+							"skill": 3,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"blast": 1,
+								"indirect-fire": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "close-combat-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Close combat weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Infiltrators",
+				"Lone Operative",
+				"Stealth",
+				"Primed and Ready",
+				"Planted Explosives",
+				"One Shot"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"infiltrators",
+				"lone-operative",
+				"stealth",
+				"primed-and-ready",
+				"planted-explosives",
+				"one-shot"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Genestealer Cults App v1.1",
+			"@sn:points": 70,
+			"@sn:third_plus_points_by_models": {
+				"@int:1": 80
+			},
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008345",
+					"name": "Infiltrators",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "000008336",
+					"name": "Lone Operative",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "000008337",
+					"name": "Stealth",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Primed and Ready",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Planted Explosives",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 7,
+					"ability_id": "",
+					"name": "One Shot",
+					"model_role": "",
+					"type": "Wargear profile",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"benefictus": {
+			"name": "Benefictus",
+			"source_book_id": "000000053",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000003715",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "8d1e5cbdec7db26c9822b8a341bbf0a3ee205e338d08906700bf51c427fc8b07",
+			"source_slice_catalog_sha256": "e7eb750925556dc2e383710ff0f2a30694eba8ca7373b25818120c0542144337",
+			"source_file_sha256": {
+				"Factions": "fb10ca975b528206a508fd237f09543058801d78183f17a043c68d45223895b9",
+				"Source": "9154a732b0b9b1a59486e95322f369e4ebfd824884140377a436e1b67f138f18",
+				"Datasheets": "94bbc920a6e106addd365cb2a5160e9a133b6d6d6b10b1a60bea22709d4a0b6c",
+				"Datasheets_abilities": "462ea7d99cc2f0eaa1bb3f954be9bdba0b7f4ac2dfac51b1d01b65efe19717b1",
+				"Datasheets_keywords": "e168130ac61792fa320a95bd80a408ee06227b8b4be079ecff8d3195b19d746a",
+				"Datasheets_models": "fc68e75c23ba1c25595158bb44c36b9f8b4af97b120c49c96a33829ffe9d299c",
+				"Datasheets_options": "44571df1f804d67902b27f57f0b8fa157de0bc82550de3bf88883b829dd209ba",
+				"Datasheets_wargear": "6f1a8ebeb0cdf2acb9510e8340d35dc0f6b748dd2cb58e078f498b7e65509bad",
+				"Datasheets_unit_composition": "7da62043e71f82fdd4b733d25faf135faa32e7c6c738d1613bc6f7189d08e3a3",
+				"Datasheets_models_cost": "bc0203ff696c696f3f3d9c67ac02b1d2fa9363fd176e8eb0fe2bbf8c64489d46",
+				"Datasheets_stratagems": "e547312585313604963d736a8f0b413b9f9daaaf9d6a7857f75eb27f82bcb2f2",
+				"Datasheets_enhancements": "c0c77623b453e8067eca42f01eb73b8a8ecfb1857cfbcebb232107713a0343cd",
+				"Datasheets_detachment_abilities": "6e397d4cc7a73b6effe40dd42e01728bd25bf19e6080e90c1a37ee1b2b26cfd1",
+				"Datasheets_leader": "f9884b06cf903ffbec9c78b24128d8ec51e32af6ac6abb5a6fab97b875190f20",
+				"Stratagems": "9cbb831a98a4f0870222f755aeb429a4e33da4da4822ead0b1ff84b2789c5784",
+				"Abilities": "2212580f70e26c4689b59fbddedf5eb369602beddac675416c36218b0fb4e11f",
+				"Enhancements": "d4fcfb4fcb5ade57da284e04b8a72280b56b46f9150891ce89dda70b4952f1aa",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4dd7aab0138c149cb28b17c270c5bf1a135a165c0405d0cf34c5b0f98c7fafbf",
+				"Detachments": "6318ee5b06bfcd5037766c07e64d6166be96b6a809cc31d204fb7ea0c481781d",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/genestealer-cults/Benefictus",
+			"points_by_models": {
+				"@int:1": 75
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 3,
+				"save_target": 5,
+				"wounds": 3,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"GENESTEALER CULTS",
+				"PSYKER",
+				"CHARACTER",
+				"INFANTRY",
+				"GREAT DEVOURER",
+				"BENEFICTUS"
+			],
+			"ranged": [
+				{
+					"id": "psionic-cascade",
+					"profiles": {
+						"witchfire": {
+							"name": "Psionic Cascade - witchfire",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 1,
+							"skill": 3,
+							"strength": 12,
+							"ap": -3,
+							"damage": "D6+1",
+							"keywords": {
+								"ignores-cover": true,
+								"psychic": true
+							}
+						},
+						"focused-witchfire": {
+							"name": "Psionic Cascade - focused witchfire",
+							"range_inches": "@bin:0300000000009041",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 12,
+							"ap": -3,
+							"damage": "D6+1",
+							"keywords": {
+								"hazardous": true,
+								"ignores-cover": true,
+								"psychic": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "close-combat-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Close combat weapon",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 2,
+							"skill": 3,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Leader",
+				"Bio-horror Disruption (Psychic)",
+				"Psionic Shield (Psychic)"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"leader",
+				"bio-horror-disruption",
+				"psionic-shield"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Genestealer Cults App v1.1",
+			"@sn:points": 75,
+			"@sn:source_option_descriptions": [],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008346",
+					"name": "Leader",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Bio-horror Disruption (Psychic)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Psionic Shield (Psychic)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		},
+		"acolyte-hybrids-with-hand-flamers": {
+			"name": "Acolyte Hybrids With Hand Flamers",
+			"source_book_id": "000000053",
+			"source_book_version": "1.1",
+			"source_datasheet_id": "000003716",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "8d1e5cbdec7db26c9822b8a341bbf0a3ee205e338d08906700bf51c427fc8b07",
+			"source_slice_catalog_sha256": "e7eb750925556dc2e383710ff0f2a30694eba8ca7373b25818120c0542144337",
+			"source_file_sha256": {
+				"Factions": "fb10ca975b528206a508fd237f09543058801d78183f17a043c68d45223895b9",
+				"Source": "9154a732b0b9b1a59486e95322f369e4ebfd824884140377a436e1b67f138f18",
+				"Datasheets": "94bbc920a6e106addd365cb2a5160e9a133b6d6d6b10b1a60bea22709d4a0b6c",
+				"Datasheets_abilities": "462ea7d99cc2f0eaa1bb3f954be9bdba0b7f4ac2dfac51b1d01b65efe19717b1",
+				"Datasheets_keywords": "e168130ac61792fa320a95bd80a408ee06227b8b4be079ecff8d3195b19d746a",
+				"Datasheets_models": "fc68e75c23ba1c25595158bb44c36b9f8b4af97b120c49c96a33829ffe9d299c",
+				"Datasheets_options": "44571df1f804d67902b27f57f0b8fa157de0bc82550de3bf88883b829dd209ba",
+				"Datasheets_wargear": "6f1a8ebeb0cdf2acb9510e8340d35dc0f6b748dd2cb58e078f498b7e65509bad",
+				"Datasheets_unit_composition": "7da62043e71f82fdd4b733d25faf135faa32e7c6c738d1613bc6f7189d08e3a3",
+				"Datasheets_models_cost": "bc0203ff696c696f3f3d9c67ac02b1d2fa9363fd176e8eb0fe2bbf8c64489d46",
+				"Datasheets_stratagems": "e547312585313604963d736a8f0b413b9f9daaaf9d6a7857f75eb27f82bcb2f2",
+				"Datasheets_enhancements": "c0c77623b453e8067eca42f01eb73b8a8ecfb1857cfbcebb232107713a0343cd",
+				"Datasheets_detachment_abilities": "6e397d4cc7a73b6effe40dd42e01728bd25bf19e6080e90c1a37ee1b2b26cfd1",
+				"Datasheets_leader": "f9884b06cf903ffbec9c78b24128d8ec51e32af6ac6abb5a6fab97b875190f20",
+				"Stratagems": "9cbb831a98a4f0870222f755aeb429a4e33da4da4822ead0b1ff84b2789c5784",
+				"Abilities": "2212580f70e26c4689b59fbddedf5eb369602beddac675416c36218b0fb4e11f",
+				"Enhancements": "d4fcfb4fcb5ade57da284e04b8a72280b56b46f9150891ce89dda70b4952f1aa",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4dd7aab0138c149cb28b17c270c5bf1a135a165c0405d0cf34c5b0f98c7fafbf",
+				"Detachments": "6318ee5b06bfcd5037766c07e64d6166be96b6a809cc31d204fb7ea0c481781d",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/genestealer-cults/Acolyte-Hybrids-With-Hand-Flamers",
+			"points_by_models": {
+				"@int:5": 75,
+				"@int:10": 140
+			},
+			"construction_model_sizes": [
+				5,
+				10
+			],
+			"models": 5,
+			"base_size_source_mm": "@bin:0300000000000042",
+			"base_radius_inches": "@bin:030001000a8542a15028e43f",
+			"stats": {
+				"movement_inches": 6,
+				"toughness": 4,
+				"save_target": 5,
+				"wounds": 1,
+				"leadership_target": 7,
+				"objective_control": 2,
+				"invulnerable_target": 0
+			},
+			"keywords": [
+				"GENESTEALER CULTS",
+				"ACOLYTE HYBRIDS",
+				"ACOLYTE HYBRIDS WITH HAND FLAMERS",
+				"INFANTRY",
+				"GREAT DEVOURER",
+				"BATTLELINE",
+				"GRENADES"
+			],
+			"ranged": [
+				{
+					"id": "hand-flamer",
+					"profiles": {
+						"standard": {
+							"name": "Hand flamer",
+							"range_inches": "@bin:0300000000004041",
+							"attacks": "D6",
+							"skill": 0,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"close-quarters": true,
+								"ignores-cover": true,
+								"torrent": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "cult-claws-and-knife",
+					"profiles": {
+						"standard": {
+							"name": "Cult claws and knife",
+							"range_inches": "@bin:0300000000000000",
+							"attacks": 3,
+							"skill": 3,
+							"strength": 4,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Deep Strike",
+				"Cult Ambush",
+				"Industrialised Destruction",
+				"Cult Icon",
+				"One Shot"
+			],
+			"supported_rule_ids": [
+				"deep-strike",
+				"cult-ambush",
+				"industrialised-destruction",
+				"cult-icon",
+				"one-shot"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "Genestealer Cults App v1.1",
+			"@sn:points": 75,
+			"@sn:additional_weapon_profiles": {
+				"ranged": {
+					"demolition-charges": {
+						"id": "demolition-charges",
+						"profiles": {
+							"standard": {
+								"name": "Demolition charges",
+								"range_inches": "@bin:0300000000000041",
+								"attacks": "D6",
+								"skill": 5,
+								"strength": 9,
+								"ap": -2,
+								"damage": 2,
+								"keywords": {
+									"assault": true,
+									"blast": 1,
+									"hazardous": true,
+									"one-shot": true
+								}
+							}
+						}
+					}
+				},
+				"melee": {
+					"leaders-bio-weapons": {
+						"id": "leaders-bio-weapons",
+						"profiles": {
+							"standard": {
+								"name": "Leader's bio-weapons",
+								"range_inches": "@bin:0300000000000000",
+								"attacks": 5,
+								"skill": 3,
+								"strength": 5,
+								"ap": -2,
+								"damage": 1,
+								"keywords": {}
+							}
+						}
+					}
+				}
+			},
+			"@sn:model_roles": [
+				"1 Acolyte Leader",
+				"4-9 Acolyte Hybrids"
+			],
+			"@sn:source_option_descriptions": [
+				"One Acolyte Hybrid's hand flamer can be replaced with 1 cult icon.",
+				"For every 5 models in this unit, up to 2 Acolyte Hybrids can each have their hand flamer replaced with 1 demolition charges.",
+				"The Acolyte Leader's cult claws and knife can be replaced with 1 Leader's bio-weapons."
+			],
+			"@sn:source_ability_bindings": [
+				{
+					"source_line": 1,
+					"ability_id": "000008343",
+					"name": "Deep Strike",
+					"model_role": "",
+					"type": "Core",
+					"parameter": ""
+				},
+				{
+					"source_line": 2,
+					"ability_id": "000008501",
+					"name": "Cult Ambush",
+					"model_role": "",
+					"type": "Faction",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Industrialised Destruction",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Cult Icon",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "One Shot",
+					"model_role": "",
+					"type": "Wargear profile",
+					"parameter": ""
+				}
+			],
+			"@sn:pending_source_checks": [],
+			"@sn:source_profile_readiness": "source_bounded_local_scope_passed_2026_11_30"
+		}
+	}
+}

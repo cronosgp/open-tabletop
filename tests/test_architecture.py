@@ -117,12 +117,14 @@ class ArchitectureDependencyTests(unittest.TestCase):
         graph = edition_11_graph()
         service_source = (ROOT / "scripts/edition_11/match_command_service.gd").read_text(encoding="utf-8")
         main_source = (ROOT / "scripts/main.gd").read_text(encoding="utf-8")
+        command_source = (ROOT / "scripts/ui/main_command_actions.gd").read_text(encoding="utf-8")
         self.assertIn("match_command_service", graph)
-        self.assertIn("MatchCommandService.execute(", main_source)
+        self.assertIn('MatchCommandService = preload("res://scripts/edition_11/match_command_service.gd")', main_source)
+        self.assertIn("MatchCommandService.execute(", command_source)
         self.assertIn("func _unit_choice_payload(choice: Dictionary)", main_source)
         self.assertIn("MatchCommandService.UNIT_CHOICE_ENVELOPE", main_source)
         self.assertIn("decision_id: String, option_id: String", function_block(main_source, "request_combat_doctrine"))
-        self.assertIn('"decision_id": decision_id, "option_id": option_id', function_block(main_source, "_apply_combat_doctrine"))
+        self.assertIn('"decision_id": decision_id, "option_id": option_id', function_block(command_source, "apply_combat_doctrine"))
         registry_source = (ROOT / "scripts/edition_11/pending_decision_registry.gd").read_text(encoding="utf-8")
         for source in ["Doctrines", "DamageAllocation", "Reanimation", "Stratagems", "UnitActions"]:
             self.assertIn(f"{source}.pending_decision(state)", registry_source)
@@ -159,9 +161,15 @@ class ArchitectureDependencyTests(unittest.TestCase):
         }
         for adapter, rules_call in expected_delegations.items():
             block = function_block(main_source, adapter)
-            self.assertIn("MatchCommandService.execute(" if not rules_call.startswith("MatchCommandService.") else rules_call, block, adapter)
+            self.assertIn(f"MainCommandActions.{adapter[1:]}(self", block, adapter)
+            command_block = function_block(command_source, adapter[1:])
+            self.assertIn(
+                "MatchCommandService.execute(" if not rules_call.startswith("MatchCommandService.") else rules_call,
+                command_block,
+                adapter,
+            )
             if not rules_call.startswith("MatchCommandService."):
-                self.assertNotIn(rules_call, block, adapter)
+                self.assertNotIn(rules_call, command_block, adapter)
 
     def test_projected_decision_envelope_validation_is_shared_by_command_handlers(self):
         source = (ROOT / "scripts/edition_11/match_command_service.gd").read_text(encoding="utf-8")

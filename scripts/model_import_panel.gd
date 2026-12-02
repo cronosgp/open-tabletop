@@ -315,7 +315,7 @@ func load_catalog_file(path: String) -> String:
 func load_catalog_file_async(path: String, request: Callable = Callable()) -> String:
 	var candidate := path.strip_edges()
 	if candidate.is_empty(): return "Choose a ForceOrg JSON file."
-	var scanned := await _background_preview_read(Callable(Assets, "scan").bind(candidate), request)
+	var scanned := await _background_preview_read(self, Callable(Assets, "scan").bind(candidate), request)
 	if scanned.is_empty(): return "Catalog selection changed; the previous scan was not applied."
 	return _install_scanned_catalog(candidate, scanned)
 
@@ -408,6 +408,7 @@ func _organize_imports() -> void:
 		if control is Button and control.text == "Prepare local GLB": control.reparent(pages["Local files"])
 
 func _process(_delta: float) -> void:
+	if not is_visible_in_tree(): return
 	_update_unavailable_variants_button()
 	if cached_preview_button != null: cached_preview_button.disabled = catalog.is_empty() or inventory.selected < 0 or downloader.busy or automatic_running or variant_download_active
 	for text_label: Label in [notice, selected_description, download_status, lookup_status, inventory_status]: text_label.tooltip_text = text_label.text
@@ -491,7 +492,7 @@ func _downloaded_asset_async(result: Dictionary, request: Callable) -> Dictionar
 	var mapping := {"path": str(result.get("mesh", "")), "texture": str(result.get("texture", ""))}
 	if result.get("parts") is Array: mapping.parts = result.parts
 	if not needs_background_preview(mapping): return _downloaded_asset(result)
-	var asset := await _background_preview_read(Callable(Assets, "load_mapping_asset_for_worker").bind(mapping.duplicate(true)), request)
+	var asset := await _background_preview_read(self, Callable(Assets, "load_mapping_asset_for_worker").bind(mapping.duplicate(true)), request)
 	return Assets.finalize_pending_textures(asset) if not asset.is_empty() else {}
 
 func _definition() -> String:
@@ -849,7 +850,7 @@ func prepare_preview_glb_async(settings: Dictionary, request: Callable = Callabl
 	var entry := _selected_entry()
 	var provenance := {"catalog_sha256": catalog.get("fingerprint", ""), "object": entry.get("path", ""),
 		"guid": entry.get("guid", ""), "root_transform": entry.get("root_transform", {})}
-	return await _background_preview_read(Callable(Assets, "prepare_glb").bind(preview_asset.duplicate(true), settings.duplicate(true), provenance), request)
+	return await _background_preview_read(self, Callable(Assets, "prepare_glb").bind(preview_asset.duplicate(true), settings.duplicate(true), provenance), request)
 
 func _preview_view(preset: String) -> void:
 	if preview_asset.is_empty(): return
@@ -1174,28 +1175,38 @@ func visual_for(definition: String, base_radius_inches: float = 0.0) -> Node3D:
 func _preview_request_current(request: Callable) -> bool:
 	return request.is_null() or (request.is_valid() and bool(request.call()))
 
-func _background_preview_read(operation: Callable, request: Callable) -> Dictionary:
-	while visual_preparation_busy:
-		await get_tree().process_frame
-		if not _preview_request_current(request): return {}
-	if not _preview_request_current(request): return {}
+static func _background_preview_read(panel, operation: Callable, request: Callable) -> Dictionary:
+	# Runs as a static coroutine so a pending preview cannot resume on a freed panel.
+	# The loop keeps the SceneTree it started with and re-checks the panel each frame.
+	var tree: SceneTree = panel.get_tree()
+	if tree == null: return {}
+	while panel.visual_preparation_busy:
+		await tree.process_frame
+		if not is_instance_valid(panel): return {}
+		if not panel._preview_request_current(request): return {}
+	if not panel._preview_request_current(request): return {}
 	var worker := Thread.new()
-	visual_preparation_busy = true
-	preview_worker = worker
+	panel.visual_preparation_busy = true
+	panel.preview_worker = worker
 	if worker.start(operation) != OK:
-		preview_worker = null
-		visual_preparation_busy = false
+		panel.preview_worker = null
+		panel.visual_preparation_busy = false
 		return {"error": "Background local-file preparation could not start."}
-	await get_tree().process_frame
-	while worker.is_alive(): await get_tree().process_frame
+	await tree.process_frame
+	if not is_instance_valid(panel): return {}
+	while worker.is_alive():
+		await tree.process_frame
+		if not is_instance_valid(panel): return {}
 	# Reparenting/shutdown may already have joined this thread in _exit_tree.
 	if not worker.is_started(): return {}
 	var result: Variant = worker.wait_to_finish()
-	if preview_worker == worker:
-		preview_worker = null
-		visual_preparation_busy = false
-	if not _preview_request_current(request): return {}
-	return result if result is Dictionary else {"error": "Local-file preparation returned an invalid result."}
+	if is_instance_valid(panel) and panel.preview_worker == worker:
+		panel.preview_worker = null
+		panel.visual_preparation_busy = false
+	if not is_instance_valid(panel): return {}
+	if not panel._preview_request_current(request): return {}
+	return result if result is Dictionary else {"error": "Local-file preview preparation returned an invalid result."}
+
 
 func _exit_tree() -> void:
 	if preview_worker != null and preview_worker.is_started(): preview_worker.wait_to_finish()
@@ -1215,7 +1226,7 @@ static func needs_background_preview(mapping: Dictionary) -> bool:
 
 func _read_preview_mapping(mapping: Dictionary, request: Callable) -> Dictionary:
 	if _mapping_has_unresolved_bundle_dependencies(mapping): return {"error": "Unity material dependency missing"}
-	var result := await _background_preview_read(Callable(Assets, "load_mapping_asset_for_worker").bind(mapping.duplicate(true)), request)
+	var result := await _background_preview_read(self, Callable(Assets, "load_mapping_asset_for_worker").bind(mapping.duplicate(true)), request)
 	if result.is_empty(): return {}
 	if str(result.get("error", "")).is_empty(): result = Assets.finalize_pending_textures(result)
 	if not str(result.get("error", "")).is_empty(): return result
@@ -1249,7 +1260,7 @@ func preview_variant_for_async(identity: String, request: Callable) -> Node3D:
 func variants_for_async(definition: String, request: Callable) -> Array[Dictionary]:
 	var path := source_path.text.strip_edges()
 	if catalog.is_empty() and not path.is_empty() and path != last_variant_catalog_path:
-		var scanned := await _background_preview_read(Callable(Assets, "scan").bind(path), request)
+		var scanned := await _background_preview_read(self, Callable(Assets, "scan").bind(path), request)
 		if scanned.is_empty() or not _preview_request_current(request) or path != source_path.text.strip_edges(): return []
 		last_variant_catalog_path = path
 		if str(scanned.get("error", "")).is_empty(): catalog = scanned
@@ -1257,7 +1268,7 @@ func variants_for_async(definition: String, request: Callable) -> Array[Dictiona
 	if not _preview_request_current(request): return []
 	var entries: Array = catalog.get("entries", [])
 	if entries.size() <= 512: return variants_for(definition)
-	var matched := await _background_preview_read(_match_preview_variants.bind(definition, entries), request)
+	var matched := await _background_preview_read(self, _match_preview_variants.bind(definition, entries), request)
 	if matched.is_empty() or not _preview_request_current(request): return []
 	var options: Array[Dictionary] = []
 	options.assign(matched.get("options", []))
@@ -1942,7 +1953,7 @@ func _build_automatic_cache_index(download_folder: String, external_folder: Stri
 func _prepare_automatic_plan(path: String, missing: Array[String], variant_requests: Dictionary, ticket: int, background: bool) -> void:
 	var operation := _build_automatic_plan.bind(path, missing, variant_requests)
 	var current := func() -> bool: return is_inside_tree() and automatic_running and ticket == automatic_generation
-	var plan: Dictionary = await _background_preview_read(operation, current) if background else operation.call()
+	var plan: Dictionary = await _background_preview_read(self, operation, current) if background else operation.call()
 	if not current.call(): return
 	if plan.is_empty() or path != source_path.text.strip_edges():
 		automatic_messages.append("The local model source changed during preparation; retry with the current source.")
@@ -2015,7 +2026,7 @@ func _prepare_automatic_plan(path: String, missing: Array[String], variant_reque
 		automatic_messages.append("Skipped %d unavailable appearance variant(s); available fallbacks will be used. See Models / Import to retry recorded download failures." % automatic_appearance_skipped)
 	if not automatic_queue.is_empty():
 		var index_operation := Callable(self, "_build_automatic_cache_index").bind(download_path.text.strip_edges(), cache_path.text.strip_edges())
-		var indexed: Dictionary = await _background_preview_read(index_operation, current)
+		var indexed: Dictionary = await _background_preview_read(self, index_operation, current)
 		if not current.call(): return
 		if indexed.is_empty():
 			automatic_messages.append("Local model-cache scan was cancelled; queued downloads will use the selected ForceOrg source.")

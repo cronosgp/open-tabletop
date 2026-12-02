@@ -5,6 +5,7 @@ const Roster = preload("res://scripts/army_roster.gd")
 const Capabilities = preload("res://scripts/edition_11/army_capabilities.gd")
 const Current = preload("res://scripts/edition_11/current_reference_marine_profiles.gd") # Existing Marine-only audit callers.
 const StormlanceEnhancements = preload("res://scripts/edition_11/stormlance_enhancements.gd")
+const EXCLUDED := ["40kdc:11e:imperial-knights:sir-hekhtur"]
 var cache_directory := "" # Compatibility only; no cache is loaded or written.
 var edition := "11e"
 var catalog: Dictionary = {}
@@ -28,10 +29,13 @@ func select_edition(value: String) -> String:
 			excluded[identity] = "Local validation pending."
 			continue
 		var profile := Capabilities.current_reference_profile(str(spec.faction), identity)
+		var id := "40kdc:11e:%s:%s" % [spec.folder, identity]
+		if id in EXCLUDED:
+			excluded[identity] = "Runtime companion unit only; cannot be added to muster lists."
+			continue
 		if profile.is_empty() or profile.get("points_by_models", {}).is_empty():
 			excluded[identity] = "Current profile or supported composition missing."
 			continue
-		var id := "40kdc:11e:%s:%s" % [spec.folder, identity]
 		var resolved := Capabilities.resolve(spec.faction, id)
 		if not resolved.get("error", "").is_empty():
 			excluded[identity] = resolved.error

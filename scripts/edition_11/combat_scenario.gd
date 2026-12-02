@@ -15,6 +15,8 @@ const GhostArk = preload("res://scripts/edition_11/ghost_ark.gd")
 const SilentKing = preload("res://scripts/edition_11/silent_king.gd")
 const AncientFury = preload("res://scripts/edition_11/medusa_ancient_fury.gd")
 const AdeptOfTheOmnissiah = preload("res://scripts/edition_11/adept_of_the_omnissiah.gd")
+const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_rules.gd")
+const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_children_rules.gd")
 ## Restricted integration exercise, not a complete official 11e match.
 ## Individual movement, optional varied training equipment and defender allocation.
 
@@ -266,7 +268,8 @@ static func advance_phase(state: Dictionary, player: int, revision: int, roller:
 	if state.phase == "fight" and state.fight_step != "complete": return _advance_fight(state, player, false, selected_squad)
 	var hooks := {
 		"event": func(current: Dictionary, message: String) -> void: _event(current, message),
-		"begin_fights": func(current: Dictionary) -> void: _begin_fight(current)
+		"begin_fights": func(current: Dictionary) -> void: _begin_fight(current),
+		"can_declare_charge": func(current: Dictionary, actor_player: int, model: int) -> bool: return charge_declaration_error(current, actor_player, model, int(current.get("revision", 0))).is_empty()
 	}
 	return PhaseResolution.advance_after_admission(state, roller, hooks)
 
@@ -559,6 +562,7 @@ static func movement_choice_error_after_command(state: Dictionary, player: int, 
 	if standard_move_type in ["ordered_retreat", "desperate_escape"] and UnitAbilities.black_rage_restricted(state, squad): return "Black Rage prevents this unit from Falling Back unless it is within 6 inches of a Blood Angels Character and within 12 inches of a Chaplain."
 	if standard_move_type == "ordered_retreat" and UnitAbilities.sammael_forces_desperate_escape(state, squad): return "Cut Off Their Escape forces this unit to use Desperate Escape while engaged with Sammael."
 	if standard_move_type == "ordered_retreat" and UnitAbilities.savage_frenzy_forces_desperate_escape(state, squad): return "Savage Frenzy forces this unit to use Desperate Escape while engaged with Wulfen."
+	if standard_move_type == "ordered_retreat" and UnitAbilities.forces_desperate_escape(state, squad): return "Corner the Quarry forces this unit to use Desperate Escape while engaged with a Knight-Centura."
 	if standard_move_type == "ordered_retreat" and state.squads[squad].battle_shocked and not NecronConvergence.battle_shocked_ordered_retreat_allowed(state, squad): return "Battle-shocked squads must use Desperate Escape to Fall Back."
 	return ""
 
@@ -1181,6 +1185,8 @@ static func finish_movement_result(state: Dictionary, player: int, revision: int
 	Actions.interrupt(state, squad, "unit made a move")
 	state.squads[squad].move_type = move_type
 	state.squads[squad].advanced = move_type == "advance"
+	if move_type == "advance":
+		ImperialKnightsRules.record_advance(state, squad)
 	state.squads[squad].fell_back = move_type in ["ordered_retreat", "desperate_escape"]
 	if move_type == "normal":
 		state.squads[squad].normal_moved_this_turn = true
@@ -1409,6 +1415,7 @@ static func charge_target_error(state: Dictionary, player: int, target: int, rev
 	var squad: int = state.pending_charge.squad
 	var enemy: int = state.units[target].squad
 	if not AircraftRules.may_charge_target(state, squad, enemy): return "Only FLYING units can select an AIRCRAFT unit as a Charge target."
+	if EmperorsChildrenRules.thrill_seekers_target_blocked(state, squad, enemy, "charge"): return "Thrill Seekers cannot target a unit engaged at turn start or already targeted this phase."
 	var nearest := INF
 	for id: int in living(state, squad): nearest = minf(nearest, Contact.distance_to_target(state, state.units[id], enemy))
 	if nearest > minf(12.0, state.pending_charge.maximum): return "Target must be within 12 inches and the full rolled distance."
@@ -1425,7 +1432,9 @@ static func select_charge_target(state: Dictionary, player: int, target: int, re
 	if not working.pending_charge.has("targets"): working.pending_charge.targets = []
 	var was_selected: bool = enemy in working.pending_charge.targets
 	if was_selected: working.pending_charge.targets.erase(enemy)
-	else: working.pending_charge.targets.append(enemy)
+	else:
+		working.pending_charge.targets.append(enemy)
+		EmperorsChildrenRules.record_phase_target(working, "charge", charging_squad, enemy)
 	var names: Array[String] = []
 	for target_squad: int in working.pending_charge.targets: names.append(working.squads[target_squad].name)
 	var message := "Charge targets: %s. Begin placement when ready." % (", ".join(names) if not names.is_empty() else "none")
@@ -2369,6 +2378,9 @@ static func _continue_attack_declaration(state: Dictionary, declaration: Diction
 
 static func _execute_attack_plan(state: Dictionary, player: int, attacker: int, entries: Array, melee: bool, roller: Callable, prepared: Dictionary) -> Dictionary:
 	var squad: int = state.units[attacker].squad
+	if not melee:
+		for target_sq: Variant in prepared.get("targets", []):
+			EmperorsChildrenRules.record_phase_target(state, str(state.get("phase", "shooting")), squad, int(target_sq))
 	var arcing_setup := AnnihilationBarge.prepare(state, squad, prepared, roller)
 	if not str(arcing_setup.get("error", "")).is_empty(): return arcing_setup
 	if not arcing_setup.get("effects", []).is_empty(): prepared.malevolent_arcing = arcing_setup.effects.duplicate(true)
