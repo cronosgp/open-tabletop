@@ -597,6 +597,17 @@ static func begin_local_visual_preparation(host, selections: Dictionary, tactica
 		host.status.text = "Another model preparation is already running. Wait for it to finish, then start the match again."
 		return
 	var preparation: Variant = host._visual_preparation_for_selections(selections)
+	if preparation.definitions.is_empty() and preparation.requests.is_empty():
+		# No local miniatures to prepare (clean demo / no imported models): mark the
+		# preflight as satisfied and let the launcher start with built-in miniatures
+		# instead of suspending on a preparation round trip that never starts.
+		host.local_visual_preflight_pending = false
+		host.local_visual_preflight_succeeded = false
+		host.local_visuals_ready_for_launch = true
+		host.local_visual_preflight_digest = host._selected_army_visual_digest()
+		host._refresh_local_match_preparation_progress(false)
+		host._start_saved_match(true, tactical_training, quick_match)
+		return
 	host.local_visual_preflight_pending = true
 	host.local_visuals_ready_for_launch = false
 	host.local_visual_preflight_digest = host._selected_army_visual_digest()

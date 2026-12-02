@@ -18,7 +18,7 @@ python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.
 - `20261202T134313920020Z`: **13 processes; PASS** — the Tier-1 catalog and 11-faction smoke gate.
 - `godot --headless --check-only` on `votann_rules.gd` and `model_download.gd`: clean parse.
 
-The packaged-demo smoke in `tools/build_demo.py` now waits up to 600 frames for the guided session to materialise, because guided start can prepare miniatures asynchronously; it previously assumed a synchronous state and failed on `state.revision`. This is tooling only, not a rules change.
+The packaged-demo smoke in `tools/build_demo.py` now waits up to 600 frames for the guided session to materialise, because guided start can prepare miniatures asynchronously; on a clean runner with no local models it then completes the empty preparation round trip and waits for the deferred launcher retry. It previously assumed a synchronous state and failed on `state.revision`. `_begin_local_visual_preparation` also marks the preflight satisfied when there is nothing to prepare instead of suspending. `tools/build_demo.py --godot <engine> --timeout 300` now passes import, tactical-smoke, export, exported-startup and tactical-pack-smoke on a clean profile.
 
 ### M1-C Space Marine enhancement records moved to JSON — 2 December 2026
 

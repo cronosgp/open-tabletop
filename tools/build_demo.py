@@ -93,6 +93,13 @@ func run() -> void:
 \tfor _wait in range(600):
 \t\tif game.guided_first_session or game.combat_enabled: break
 \t\tawait process_frame
+\t# A clean runner has no local models: finish the empty preparation round trip so the
+\t# deferred launcher retry can start the match with built-in miniatures.
+\tif not game.combat_enabled and game.local_visual_preflight_pending:
+\t\tgame.model_imports.automatic_finished.emit(0, 0, \"Demo build: no local models to prepare.\")
+\t\tfor _wait in range(240):
+\t\t\tif game.combat_enabled: break
+\t\t\tawait process_frame
 \tvar points: Dictionary = game.state.get(\"training_points\", {})
 \tgame._refresh_first_session_guide()
 \tgame._refresh_decision()
