@@ -151,6 +151,7 @@ static func is_votann_player(state: Dictionary, player: int) -> bool:
 			return true
 	return false
 
+
 static func enable(state: Dictionary, detachment_by_owner: Dictionary = {}) -> void:
 	ensure_state(state)
 	var votann: Dictionary = state.votann
@@ -815,16 +816,22 @@ static func overwatch_hit_threshold(state: Dictionary, squad: int) -> int:
 	return 4 if is_fortify_takeover(state, owner) else 5
 
 static func stratagem_cp_discount(state: Dictionary, player: int, squad: int, stratagem_id: String = "") -> int:
-	ensure_state(state)
+	# Read-only cost query: it must not initialise the Votann block, because it runs while
+	# rendering menus and while saving. Mutating here changed state behind saves and
+	# broke exact resume (see tests/test_tactical_training.gd).
+	var votann: Variant = state.get("votann", {})
+	var effects: Dictionary = votann.get("active_effects", {}) if votann is Dictionary else {}
+	var used: Dictionary = votann.get("used", {}) if votann is Dictionary else {}
 	var round_num := int(state.get("round", 1))
 	if stratagem_id == "command-reroll":
-		var ac: Variant = state.votann.active_effects.ancestral_crest_discount.get(squad, {})
+		var ancestral: Dictionary = effects.get("ancestral_crest_discount", {}) if effects.get("ancestral_crest_discount", {}) is Dictionary else {}
+		var ac: Variant = ancestral.get(squad, {})
 		if ac is Dictionary and not ac.is_empty() and str(ac.get("phase_key", "")) == _phase_key(state):
 			return int(ac.get("cp_discount", 1))
 	if stratagem_id in ["fire-overwatch", "heroic-intervention"] and _squad_has_slug(state, squad, "memnyr-strategist"):
 		for m: int in _living_squad_models(state, squad):
 			if _slug(state.units[m]) == "memnyr-strategist":
-				if not state.votann.used.has("predictive-guidance:%d:%d" % [m, round_num]):
+				if not used.has("predictive-guidance:%d:%d" % [m, round_num]):
 					return 1
 	if stratagem_id == "heroic-intervention" and _squad_has_slug(state, squad, "berehk-stornbrow"):
 		return 1
@@ -832,7 +839,7 @@ static func stratagem_cp_discount(state: Dictionary, player: int, squad: int, st
 		var u: Dictionary = state.units[m]
 		if int(u.get("owner", -1)) != player or int(u.get("wounds", 0)) <= 0 or _slug(u) != "uthar-the-destined":
 			continue
-		if state.votann.used.has("grim-efficiency:%d:%d" % [m, round_num]):
+		if used.has("grim-efficiency:%d:%d" % [m, round_num]):
 			continue
 		for target_m: int in _living_squad_models(state, squad):
 			if Geometry.edge(u, state.units[target_m]) <= 12.0 + Geometry.EPSILON:

@@ -89,6 +89,10 @@ func run() -> void:
 \tvar game = load(\"res://scenes/main.tscn\").instantiate()
 \troot.add_child(game)
 \tgame._start_guided_first_session()
+\t# Guided start can prepare miniatures asynchronously; wait for the match to materialise.
+\tfor _wait in range(600):
+\t\tif game.guided_first_session or game.combat_enabled: break
+\t\tawait process_frame
 \tvar points: Dictionary = game.state.get(\"training_points\", {})
 \tgame._refresh_first_session_guide()
 \tgame._refresh_decision()

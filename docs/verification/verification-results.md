@@ -1,3 +1,25 @@
+### PR gate fixes: non-mutating Votann cost query and portable session recovery — 2 December 2026
+
+Opening the M1 PR surfaced two failures in the `Offline verification` workflow. Both are fixed here; neither changes rules content.
+
+- **`test_tactical_training` (both platforms).** The suite failed on exact save/resume ("Resume preserves exact tactical state and RNG"). A diagnostic diff showed the stored payload carried `state.votann` while the pre-save state did not. Trace: `_save_snapshot` → `match_actor.player` → `core_reactions.cost_of` → `VotannRules.stratagem_cp_discount`, whose `ensure_state(state)` lazily created the Votann block in a non-Votann match during a read-only cost query. `stratagem_cp_discount` now reads `state.get("votann", {})` plus its `active_effects`/`used` dictionaries without initialising anything; the mutating paths (`consume_stratagem_cp_discount`, `enable`) still call `ensure_state`. After the fix the stored payload equals the pre-save state (`stored equal=true`, 52 keys) and the suite passes.
+- **`test_model_download` (Ubuntu only).** `recover_interrupted_sessions` called `OS.is_process_running(pid)` for a pid recorded by a previous process; on Unix Godot logs `The process N does not exist or is not a child of the calling process`, failing the demo job. The new `_owner_process_running` helper probes `/proc/<pid>` on Linux, keeps the engine probe on Windows and treats other platforms as "not running" (recovering a stale session is the safe default).
+
+This supersedes the earlier recorded pre-existing failure for `test_tactical_training`; the remaining recorded pre-existing failures are unchanged.
+
+```powershell
+python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile focused --only test_tactical_training --only test_tactical_combat_flow --timeout 300
+python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile demo --network --timeout 300
+python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile focused --only test_implemented_catalog --only test_necron_crypteks --only test_orks_batch1 --only test_chaos_knights --only test_imperial_knights --only test_leagues_of_votann --only test_drukhari --only test_emperors_children --only test_genestealer_cults --only test_grey_knights --only test_adeptus_custodes --timeout 300
+```
+
+- `20261202T133222590546Z`: **4 processes; PASS** — `test_tactical_training` and `test_tactical_combat_flow` both pass.
+- `20261202T133536436637Z`: **12 processes; PASS** — the demo profile including `--network`, startup, model cache/download and the network host/client.
+- `20261202T134313920020Z`: **13 processes; PASS** — the Tier-1 catalog and 11-faction smoke gate.
+- `godot --headless --check-only` on `votann_rules.gd` and `model_download.gd`: clean parse.
+
+The packaged-demo smoke in `tools/build_demo.py` now waits up to 600 frames for the guided session to materialise, because guided start can prepare miniatures asynchronously; it previously assumed a synchronous state and failed on `state.revision`. This is tooling only, not a rules change.
+
 ### M1-C Space Marine enhancement records moved to JSON — 2 December 2026
 
 `scripts/edition_11/stormlance_enhancements.gd` `RECORDS` (58 enhancement records, 171 lines) now loads from `data/edition_11/stormlance_enhancement_records.json` behind a `reference_id` check. Because `faction_registry.gd` embeds that table inside its `MODULES` registry, `MODULES` changed from `const` to `static var`; its entries also hold preloaded script references, so it stays GDScript wiring rather than JSON.
