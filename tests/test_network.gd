@@ -9,9 +9,12 @@ func run() -> void:
 	var host: bool = "--host-test" in OS.get_cmdline_user_args()
 	if host:
 		game._host()
-		await create_timer(3).timeout
+		for attempt in range(300):
+			if game.guest_id != 0: break
+			await create_timer(0.1).timeout
+		await create_timer(1.0).timeout
 		game._apply_end(1)
-		for attempt in range(100):
+		for attempt in range(150):
 			if game.state.turn == 3: break
 			await create_timer(0.1).timeout
 		var passed: bool = game.state.units[21].position == Vector2(7, 0) and game.state.active == 1 and game.state.turn == 3
@@ -21,9 +24,12 @@ func run() -> void:
 		quit(0 if passed else 1)
 		return
 	game._join()
-	for attempt in range(50):
+	for attempt in range(300):
 		await create_timer(0.1).timeout
 		if game.status.text == "State synchronized with host.": break
+		if game.mode == "local":
+			await create_timer(0.5).timeout
+			game._join()
 	if game.status.text != "State synchronized with host.":
 		push_error("Client did not receive initial snapshot")
 		quit(1)

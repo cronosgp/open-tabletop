@@ -59,6 +59,12 @@ func _unbind() -> void:
 	if api.server_disconnected.is_connected(_on_server_disconnected): api.server_disconnected.disconnect(_on_server_disconnected)
 
 func _on_peer_connected(peer_id: int) -> void:
+	var peer := current_peer()
+	if peer is ENetMultiplayerPeer:
+		var packet_peer := (peer as ENetMultiplayerPeer).get_peer(peer_id)
+		if packet_peer != null:
+			# Prevent spurious ENet drops on low-RTT localhost/LAN during heavy 40-model snapshot/UI frames.
+			packet_peer.set_timeout(32, 15000, 30000)
 	peer_connected.emit(peer_id)
 
 func _on_peer_disconnected(peer_id: int) -> void:

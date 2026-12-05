@@ -72,3 +72,17 @@ func peer_disconnected(peer_id: int) -> Dictionary:
 	var was_guest := peer_id == guest_id and guest_id != 0
 	if was_guest: guest_id = 0
 	return {"pending": was_pending, "guest": was_guest}
+
+## Clears the current Seat 2 token while paused so another guest profile can join.
+func release_reserved_seat(persist: Callable, phase: String) -> String:
+	if guest_id != 0: return "Wait for Player 2 to disconnect before releasing the reserved seat."
+	if not SessionSeat.valid_session(host_session): return "No active host session."
+	var previous := host_session.duplicate(true)
+	host_session = SessionSeat.create()
+	pending_seats.clear()
+	if phase != "army_selection":
+		var error := str(persist.call())
+		if not error.is_empty():
+			host_session = previous
+			return error
+	return ""

@@ -20,6 +20,10 @@ When transferring a save or its `.bak` recovery copy, include the referenced jou
 
 The authenticated guest receives public history pages from the host. They do not include credentials, the random-number-generator state or full internal patches. The guest does not write the host's journal. Reopen the tab or use **Latest** to refresh the view.
 
-Journal files are limited to 64 MiB and individual records to 2 MiB. If compaction or a write fails, the error appears in the interface and the last confirmed save remains intact. A match with no active save slot can continue recording a local journal, but that journal alone cannot resume the match; save a snapshot to a slot first. Retired IDs are checked in the five managed slot directories and the unslotted journal directory after a successful save. There is no board replay or undo.
+Journal files are limited to 64 MiB and individual records to 2 MiB. If compaction or a write fails, the error appears in the interface and the last confirmed save remains intact. A match with no active save slot can continue recording a local journal, but that journal alone cannot resume the match; save a snapshot to a slot first. Retired IDs are checked in the five managed slot directories and the unslotted journal directory after a successful save. There is no undo/rewind of live authoritative match state.
 
-The existing verification evidence covers Windows and loopback only. Cross-machine and cross-platform checks remain part of distribution validation; focused compaction and slot-cleanup checks are pending.
+## Deterministic `.otreplay` export & read-only playback
+
+The match-result dialog, saved-results browser and **Log** overlay allow the local player or LAN host to export a committed journal as an integrity-checked `.otreplay` file under `user://matches/replays/` (using a human-readable Line-1 JSON summary followed by a binary ZSTD header/keyframe/entry payload with SHA-256 tamper verification). Reopening a `.otreplay` bundle drives a read-only 3D board playback controller (`MatchReplayController` and bottom `ReplayControlsBar` with First / Previous / Play / Next / Last / Speed `0.5x`–`4x` and **Exit Replay**) without altering live match saves, network transport, or RNG state.
+
+The existing verification evidence covers Windows and loopback only (`test_journal_compaction_slots` and `test_match_replay`). Cross-machine and cross-platform LAN checks remain open for final separate-machine integration.

@@ -1,5 +1,7 @@
 extends VBoxContainer
 signal page_requested(start: int)
+signal export_replay_requested
+signal watch_replay_requested
 var first := 0
 var total := 0
 var items: Array = []
@@ -8,6 +10,9 @@ var list: ItemList
 var detail: TextEdit
 var previous: Button
 var next: Button
+var export_replay_button: Button
+var watch_replay_button: Button
+var replay_status: Label
 var technical := CheckButton.new()
 var event_scroll := ScrollContainer.new()
 var event_cards := VBoxContainer.new()
@@ -35,6 +40,23 @@ func _ready() -> void:
 	refresh.text = "Latest"
 	refresh.pressed.connect(func(): page_requested.emit(-1))
 	row.add_child(refresh)
+	export_replay_button = Button.new()
+	export_replay_button.text = "Export replay"
+	export_replay_button.tooltip_text = "Save a verified, read-only .otreplay bundle of this match's journal."
+	export_replay_button.pressed.connect(func(): export_replay_requested.emit())
+	row.add_child(export_replay_button)
+	watch_replay_button = Button.new()
+	watch_replay_button.text = "Watch replay"
+	watch_replay_button.tooltip_text = "Open read-only 3D board playback for this match."
+	watch_replay_button.pressed.connect(func(): watch_replay_requested.emit())
+	row.add_child(watch_replay_button)
+	replay_status = Label.new()
+	replay_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	replay_status.max_lines_visible = -1
+	replay_status.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	replay_status.add_theme_color_override("font_color", Color("9cc8a8"))
+	replay_status.visible = false
+	add_child(replay_status)
 	summary = Label.new()
 	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	summary.max_lines_visible = -1
@@ -91,6 +113,10 @@ func show_page(page: Dictionary) -> void:
 	if not page.get("notice", "").is_empty(): summary.text += "\n" + page.notice
 	previous.disabled = first <= 0
 	next.disabled = first + items.size() >= total
+	if export_replay_button != null:
+		export_replay_button.disabled = total <= 0
+	if watch_replay_button != null:
+		watch_replay_button.disabled = total <= 0
 	list.clear()
 	for entry: Dictionary in items:
 		var phase_name := str(entry.get("phase", "Match")).replace("_", " ").capitalize()
@@ -297,6 +323,19 @@ func _prevention_summary(prevention: Dictionary) -> String:
 	if missing_outcomes == 1: note += " · 1 per-die outcome unavailable"
 	elif missing_outcomes > 1: note += " · %d per-die outcomes unavailable" % missing_outcomes
 	return note
+
+func show_replay_status(message: String, is_error: bool = false) -> void:
+	if replay_status == null:
+		return
+	replay_status.text = message
+	replay_status.visible = not message.is_empty()
+	replay_status.add_theme_color_override("font_color", Color("e5a394") if is_error else Color("9cc8a8"))
+
+func set_replay_actions_enabled(can_export: bool, can_watch: bool) -> void:
+	if export_replay_button != null:
+		export_replay_button.visible = can_export
+	if watch_replay_button != null:
+		watch_replay_button.visible = can_watch
 
 func _squad_name(squads: Dictionary, squad_id: int) -> String:
 	var squad: Dictionary = squads.get(squad_id, squads.get(str(squad_id), {}))
