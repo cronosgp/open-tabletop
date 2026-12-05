@@ -80,3 +80,42 @@ static func add_batched_boxes(host: Node3D, boxes: Array[Dictionary], color: Col
 	mesh_instance.material_override = material(color)
 	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mesh_instance)
+
+## Unscaled elliptical prism centered vertically at y=0 (major axis +X, minor axis +Z)
+## so child HealthStatus labels and imported visuals never suffer non-uniform scaling.
+static func oval_base_mesh(half_length: float, half_width: float, height: float, segments: int = 40) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var hy := height * 0.5
+	var top_center := Vector3(0.0, hy, 0.0)
+	var bot_center := Vector3(0.0, -hy, 0.0)
+	for i in range(segments):
+		var a0 := float(i) * TAU / float(segments)
+		var a1 := float(i + 1) * TAU / float(segments)
+		var p0 := Vector2(cos(a0) * half_length, sin(a0) * half_width)
+		var p1 := Vector2(cos(a1) * half_length, sin(a1) * half_width)
+		# Top cap (+Y)
+		st.set_normal(Vector3.UP)
+		st.add_vertex(top_center)
+		st.add_vertex(Vector3(p0.x, hy, p0.y))
+		st.add_vertex(Vector3(p1.x, hy, p1.y))
+		# Bottom cap (-Y)
+		st.set_normal(Vector3.DOWN)
+		st.add_vertex(bot_center)
+		st.add_vertex(Vector3(p1.x, -hy, p1.y))
+		st.add_vertex(Vector3(p0.x, -hy, p0.y))
+		# Side quad
+		var t := Vector2(p1.x - p0.x, p1.y - p0.y)
+		var n2 := Vector2(t.y, -t.x).normalized()
+		if n2.length_squared() <= 1e-8:
+			n2 = Vector2(cos(a0), sin(a0))
+		var side_n := Vector3(n2.x, 0.0, n2.y)
+		st.set_normal(side_n)
+		st.add_vertex(Vector3(p0.x, hy, p0.y))
+		st.add_vertex(Vector3(p0.x, -hy, p0.y))
+		st.add_vertex(Vector3(p1.x, -hy, p1.y))
+		st.set_normal(side_n)
+		st.add_vertex(Vector3(p0.x, hy, p0.y))
+		st.add_vertex(Vector3(p1.x, -hy, p1.y))
+		st.add_vertex(Vector3(p1.x, hy, p1.y))
+	return st.commit()

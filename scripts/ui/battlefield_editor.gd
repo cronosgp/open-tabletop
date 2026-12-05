@@ -1,0 +1,675 @@
+extends Node3D
+## Standalone 3D Battlefield Editor workspace.
+## Uses the shared TerrainRenderer and authoritative BattlefieldValidator so editor previews
+## match live gameplay geometry 1:1 without coupling to main.gd's match state.
+
+signal close_requested
+signal maps_changed
+
+const TableCameraMotion = preload("res://scripts/ui/table_camera_motion.gd")
+const BoardPrimitives = preload("res://scripts/ui/board_primitives.gd")
+const TerrainRenderer = preload("res://scripts/ui/terrain_renderer.gd")
+const EditorPanel = preload("res://scripts/ui/battlefield_editor_panel.gd")
+const Catalog = preload("res://scripts/edition_11/map_object_catalog.gd")
+const BattlefieldMap = preload("res://scripts/edition_11/battlefield_map.gd")
+const BattlefieldValidator = preload("res://scripts/edition_11/battlefield_validator.gd")
+const BattlefieldLibrary = preload("res://scripts/battlefield_library.gd")
+const ChapterApproved = preload("res://scripts/edition_11/chapter_approved.gd")
+
+const MAX_UNDO := 50
+const EDITOR_LAYER := 4
+
+var motion_enabled := true
+var library_directory := BattlefieldLibrary.DEFAULT_DIR
+
+var map_data: Dictionary = {}
+var validation: Dictionary = {}
+var selected_uid := ""
+var placing_catalog_id := ""
+var placing_rotation := 0
+var snap_step := 0.5
+var show_geometry_overlay := false
+var show_decorations := true
+
+var _undo_stack: Array[Dictionary] = []
+var _redo_stack: Array[Dictionary] = []
+var _dragging := false
+var _drag_start_map: Dictionary = {}
+var _drag_changed := false
+var _hover_world := Vector2.ZERO
+var _hover_valid := false
+var _uid_counter := 1
+
+var angle := 0.0
+var zoom := 48.0
+var pitch := atan(0.95)
+var zoom_goal := 48.0
+var pivot_goal := Vector3.ZERO
+var zoom_anchor: Variant = null
+var camera_target := Vector3.ZERO
+var orbiting := false
+
+var camera: Camera3D
+var board_root: Node3D
+var terrain_root: Node3D
+var ghost_root: Node3D
+var panel: EditorPanel
+var _active_dialog: FileDialog
+
+func _ready() -> void:
+	_build_environment()
+	panel = EditorPanel.new()
+	add_child(panel)
+	panel.build(self)
+	if map_data.is_empty():
+		map_data = BattlefieldMap.from_builtin_preset("ca-2026-27-take-and-hold-mirror-a-v1", "Custom Take and Hold A")
+	_sync_uid_counter()
+	_refresh_saved_maps()
+	_revalidate_and_render("Ready. Place, drag, or inspect terrain pieces.")
+	_update_camera(true)
+
+func _build_environment() -> void:
+	var light := DirectionalLight3D.new()
+	light.rotation_degrees = Vector3(-55, -30, 0)
+	light.light_energy = 1.3
+	light.light_cull_mask = EDITOR_LAYER
+	add_child(light)
+
+	var environment := WorldEnvironment.new()
+	environment.environment = Environment.new()
+	environment.environment.background_mode = Environment.BG_COLOR
+	environment.environment.background_color = Color("141c22")
+	environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.environment.ambient_light_color = Color("b3c5da")
+	environment.environment.ambient_light_energy = 0.65
+	add_child(environment)
+
+	board_root = Node3D.new()
+	board_root.name = "EditorBoardRoot"
+	add_child(board_root)
+
+	terrain_root = Node3D.new()
+	terrain_root.name = "EditorTerrainRoot"
+	add_child(terrain_root)
+
+	ghost_root = Node3D.new()
+	ghost_root.name = "EditorGhostRoot"
+	add_child(ghost_root)
+
+	camera = Camera3D.new()
+	camera.cull_mask = EDITOR_LAYER
+	camera.current = true
+	add_child(camera)
+
+func _process(delta: float) -> void:
+	var pan := Vector2.ZERO
+	if not _text_input_focused():
+		if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP): pan.y -= 1.0
+		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): pan.y += 1.0
+		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): pan.x -= 1.0
+		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): pan.x += 1.0
+	if pan != Vector2.ZERO:
+		var forward := Vector3(-sin(angle), 0.0, -cos(angle))
+		var right := Vector3(cos(angle), 0.0, -sin(angle))
+		var step := (right * pan.x - forward * pan.y).normalized() * delta * maxf(18.0, zoom * 0.72)
+		pivot_goal += step
+		var half := _board_size() * 0.5 + Vector2(6.0, 6.0)
+		pivot_goal.x = clampf(pivot_goal.x, -half.x, half.x)
+		pivot_goal.z = clampf(pivot_goal.z, -half.y, half.y)
+	_update_camera(false, delta)
+
+func _update_camera(immediate: bool = false, delta: float = 0.016) -> void:
+	if camera == null: return
+	if immediate or not motion_enabled:
+		zoom = zoom_goal
+		camera_target = pivot_goal
+	else:
+		zoom = lerpf(zoom, zoom_goal, TableCameraMotion.zoom_weight(delta, true))
+		camera_target = camera_target.lerp(pivot_goal, TableCameraMotion.pan_weight(delta, true))
+	var offset := TableCameraMotion.offset(angle, pitch, zoom)
+	camera.position = camera_target + offset
+	camera.look_at(camera_target, Vector3.UP)
+
+func _text_input_focused() -> bool:
+	var focus := get_viewport().gui_get_focus_owner() if get_viewport() != null else null
+	return focus is LineEdit or focus is TextEdit
+
+func handle_input(event: InputEvent) -> void:
+	if _active_dialog != null and is_instance_valid(_active_dialog):
+		return
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
+			zoom_goal = clampf(zoom_goal - 3.0, 14.0, 95.0)
+			return
+		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
+			zoom_goal = clampf(zoom_goal + 3.0, 14.0, 95.0)
+			return
+		if event.button_index == MOUSE_BUTTON_MIDDLE:
+			orbiting = event.pressed
+			return
+		if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+			if not placing_catalog_id.is_empty():
+				cancel_placement()
+			return
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				var hit: Variant = _raycast_board(event.position)
+				if hit is Vector2:
+					var pt := _snap_vec(hit)
+					if not placing_catalog_id.is_empty():
+						place_object_at(placing_catalog_id, pt, placing_rotation)
+					else:
+						var hit_uid := _pick_object_at(hit)
+						if not hit_uid.is_empty():
+							select_object(hit_uid)
+							_dragging = true
+							_drag_changed = false
+							_drag_start_map = map_data.duplicate(true)
+						else:
+							select_object("")
+			else:
+				if _dragging:
+					_dragging = false
+					if _drag_changed:
+						_push_undo(_drag_start_map)
+						_drag_changed = false
+	elif event is InputEventMouseMotion:
+		if orbiting:
+			angle -= event.relative.x * 0.006
+			pitch = clampf(pitch + event.relative.y * 0.005, 0.35, 1.38)
+			return
+		var hit: Variant = _raycast_board(event.position)
+		if hit is Vector2:
+			_hover_world = _snap_vec(hit)
+			_hover_valid = true
+			if _dragging and not selected_uid.is_empty():
+				_move_selected_live(_hover_world)
+			elif not placing_catalog_id.is_empty():
+				_render_ghost()
+		else:
+			_hover_valid = false
+			_clear_ghost()
+	elif event is InputEventKey and event.pressed and not event.echo and not _text_input_focused():
+		if event.ctrl_pressed and event.keycode == KEY_Z:
+			if event.shift_pressed: redo()
+			else: undo()
+		elif event.ctrl_pressed and event.keycode == KEY_Y:
+			redo()
+		elif event.keycode == KEY_Q:
+			rotate_active(-90)
+		elif event.keycode == KEY_E or event.keycode == KEY_R:
+			rotate_active(90)
+		elif event.keycode == KEY_DELETE or event.keycode == KEY_BACKSPACE:
+			delete_selected()
+
+func _raycast_board(screen_pos: Vector2) -> Variant:
+	if camera == null: return null
+	var hit: Variant = TableCameraMotion.ground_anchor(camera, screen_pos, 0.0)
+	if not hit is Vector3: return null
+	var v: Vector3 = hit
+	var half := _board_size() * 0.5
+	if absf(v.x) > half.x + 2.0 or absf(v.z) > half.y + 2.0:
+		return null
+	return Vector2(v.x, v.z)
+
+func _snap_vec(pt: Vector2) -> Vector2:
+	return Vector2(snappedf(pt.x, snap_step), snappedf(pt.y, snap_step))
+
+func _board_size() -> Vector2:
+	var arr: Array = map_data.get("board_size", [60.0, 44.0])
+	return Vector2(float(arr[0]), float(arr[1]))
+
+func _pick_object_at(point: Vector2) -> String:
+	var compiled: Dictionary = validation.get("compiled", {})
+	var areas: Array = compiled.get("areas", [])
+	# Search in reverse draw order so top-most/newest overlaps win.
+	for i in range(areas.size() - 1, -1, -1):
+		var area: Dictionary = areas[i]
+		if area.bounds.has_point(point):
+			return str(area.get("uid", ""))
+	return ""
+
+func _sync_uid_counter() -> void:
+	var max_num := 0
+	for obj: Dictionary in map_data.get("objects", []):
+		var uid := str(obj.get("uid", ""))
+		if uid.begins_with("obj-"):
+			var tail := uid.substr(4)
+			if tail.is_valid_int():
+				max_num = maxi(max_num, tail.to_int())
+	_uid_counter = max_num + 1
+
+func _next_uid() -> String:
+	var uid := "obj-%03d" % _uid_counter
+	_uid_counter += 1
+	return uid
+
+func _push_undo(snapshot: Dictionary) -> void:
+	_undo_stack.append(snapshot.duplicate(true))
+	if _undo_stack.size() > MAX_UNDO:
+		_undo_stack.remove_at(0)
+	_redo_stack.clear()
+
+func undo() -> void:
+	if _undo_stack.is_empty(): return
+	_redo_stack.append(map_data.duplicate(true))
+	map_data = _undo_stack.pop_back()
+	if _find_object_index(selected_uid) < 0:
+		selected_uid = ""
+	_revalidate_and_render("Undid last change.")
+
+func redo() -> void:
+	if _redo_stack.is_empty(): return
+	_undo_stack.append(map_data.duplicate(true))
+	map_data = _redo_stack.pop_back()
+	if _find_object_index(selected_uid) < 0:
+		selected_uid = ""
+	_revalidate_and_render("Redid change.")
+
+func begin_place_object(catalog_id: String) -> void:
+	if not Catalog.has_entry(catalog_id): return
+	placing_catalog_id = catalog_id
+	_render_ghost()
+	_sync_panel("Click on the board to place '%s'." % str(Catalog.entry(catalog_id).name))
+
+func cancel_placement() -> void:
+	placing_catalog_id = ""
+	_clear_ghost()
+	_sync_panel("Placement cancelled.")
+
+func place_object_at(catalog_id: String, pos: Vector2, rot: int = 0) -> String:
+	if not Catalog.has_entry(catalog_id): return ""
+	if map_data.get("objects", []).size() >= BattlefieldMap.MAX_OBJECTS:
+		_sync_panel("Object limit (%d) reached." % BattlefieldMap.MAX_OBJECTS)
+		return ""
+	_push_undo(map_data)
+	var spec := Catalog.entry(catalog_id)
+	var snapped := _snap_vec(pos)
+	var normalized_rot := Catalog.normalize_rotation(rot)
+	var uid := _next_uid()
+	var objects: Array = map_data.objects
+	objects.append({
+		"uid": uid,
+		"catalog_id": catalog_id,
+		"position": [snapped.x, snapped.y],
+		"rotation_deg": normalized_rot,
+		"label": str(spec.get("name", catalog_id)),
+		"visual_style": "imperial_stone",
+	})
+	var sym := str(map_data.get("symmetry_mode", "none"))
+	if sym != "none" and snapped.length() > 0.15 and objects.size() < BattlefieldMap.MAX_OBJECTS:
+		var partner := BattlefieldMap.symmetry_partner(snapped, normalized_rot, sym)
+		if not partner.is_empty():
+			objects.append({
+				"uid": _next_uid(),
+				"catalog_id": catalog_id,
+				"position": [partner.position.x, partner.position.y],
+				"rotation_deg": int(partner.rotation_deg),
+				"label": "%s (Mirror)" % str(spec.get("name", catalog_id)),
+				"visual_style": "imperial_stone",
+			})
+	selected_uid = uid
+	_revalidate_and_render("Placed %s." % str(spec.get("name", catalog_id)))
+	return uid
+
+func select_object(uid: String) -> void:
+	selected_uid = uid
+	_revalidate_and_render()
+
+func _find_object_index(uid: String) -> int:
+	if uid.is_empty(): return -1
+	var objects: Array = map_data.get("objects", [])
+	for i in range(objects.size()):
+		if str(objects[i].get("uid", "")) == uid:
+			return i
+	return -1
+
+func _selected_object() -> Dictionary:
+	var idx := _find_object_index(selected_uid)
+	return map_data.objects[idx] if idx >= 0 else {}
+
+func _move_selected_live(pos: Vector2) -> void:
+	var idx := _find_object_index(selected_uid)
+	if idx < 0: return
+	var cur: Array = map_data.objects[idx].position
+	if absf(float(cur[0]) - pos.x) < 0.01 and absf(float(cur[1]) - pos.y) < 0.01:
+		return
+	map_data.objects[idx].position = [pos.x, pos.y]
+	_drag_changed = true
+	_revalidate_and_render()
+
+func update_selected_position(pos: Vector2) -> void:
+	var idx := _find_object_index(selected_uid)
+	if idx < 0: return
+	_push_undo(map_data)
+	map_data.objects[idx].position = [snappedf(pos.x, 0.05), snappedf(pos.y, 0.05)]
+	_revalidate_and_render()
+
+func rotate_active(delta_deg: int) -> void:
+	if not placing_catalog_id.is_empty():
+		placing_rotation = Catalog.normalize_rotation(placing_rotation + delta_deg)
+		_render_ghost()
+		_sync_panel("Placement rotation: %d°." % placing_rotation)
+		return
+	var idx := _find_object_index(selected_uid)
+	if idx < 0: return
+	_push_undo(map_data)
+	var next_rot := Catalog.normalize_rotation(int(map_data.objects[idx].rotation_deg) + delta_deg)
+	map_data.objects[idx].rotation_deg = next_rot
+	_revalidate_and_render("Rotated to %d°." % next_rot)
+
+func set_selected_rotation(rot_deg: int) -> void:
+	var idx := _find_object_index(selected_uid)
+	if idx < 0: return
+	_push_undo(map_data)
+	map_data.objects[idx].rotation_deg = Catalog.normalize_rotation(rot_deg)
+	_revalidate_and_render()
+
+func update_selected_label(new_label: String) -> void:
+	var idx := _find_object_index(selected_uid)
+	if idx < 0: return
+	var clean := new_label.strip_edges().left(64)
+	if clean.is_empty() or clean == str(map_data.objects[idx].get("label", "")): return
+	_push_undo(map_data)
+	map_data.objects[idx].label = clean
+	_revalidate_and_render()
+
+func update_selected_visual_style(style: String) -> void:
+	var idx := _find_object_index(selected_uid)
+	if idx < 0 or style == str(map_data.objects[idx].get("visual_style", "")): return
+	_push_undo(map_data)
+	map_data.objects[idx].visual_style = style
+	_revalidate_and_render("Updated cosmetic style (rules hash unchanged).")
+
+func duplicate_selected() -> void:
+	var obj := _selected_object()
+	if obj.is_empty(): return
+	var pos := Vector2(float(obj.position[0]), float(obj.position[1])) + Vector2(2.0, 2.0)
+	place_object_at(str(obj.catalog_id), pos, int(obj.rotation_deg))
+
+func delete_selected() -> void:
+	var idx := _find_object_index(selected_uid)
+	if idx < 0: return
+	_push_undo(map_data)
+	map_data.objects.remove_at(idx)
+	selected_uid = ""
+	_revalidate_and_render("Removed selected object.")
+
+func set_map_name(new_name: String) -> void:
+	var clean := new_name.strip_edges().left(64)
+	if clean.is_empty() or clean == str(map_data.get("name", "")): return
+	_push_undo(map_data)
+	map_data.name = clean
+	map_data.id = BattlefieldMap.slugify(clean)
+	_revalidate_and_render()
+
+func set_deployment_map(dep_id: String) -> void:
+	if dep_id == str(map_data.get("deployment_map_id", "")): return
+	_push_undo(map_data)
+	var spec := BattlefieldMap.deployment_spec(dep_id)
+	var sz: Vector2 = spec.board_size
+	map_data.deployment_map_id = dep_id
+	map_data.board_size = [sz.x, sz.y]
+	_revalidate_and_render("Switched board to %s." % str(spec.name))
+
+func set_symmetry_mode(mode_id: String) -> void:
+	if mode_id == str(map_data.get("symmetry_mode", "")): return
+	_push_undo(map_data)
+	map_data.symmetry_mode = mode_id
+	_revalidate_and_render("Symmetry: %s." % mode_id)
+
+func set_snap_step(step: float) -> void:
+	snap_step = maxf(0.25, step)
+
+func set_geometry_overlay(active: bool) -> void:
+	show_geometry_overlay = active
+	_render_board_and_terrain()
+
+func set_show_decorations(active: bool) -> void:
+	show_decorations = active
+	_render_board_and_terrain()
+
+func create_blank_map() -> void:
+	_push_undo(map_data)
+	map_data = BattlefieldMap.new_blank("Untitled Battlefield", str(map_data.get("deployment_map_id", "hammer-and-anvil")))
+	selected_uid = ""
+	placing_catalog_id = ""
+	_sync_uid_counter()
+	_revalidate_and_render("Started a new blank battlefield.")
+
+func clone_builtin_preset(preset_id: String) -> void:
+	_push_undo(map_data)
+	map_data = BattlefieldMap.from_builtin_preset(preset_id)
+	selected_uid = ""
+	placing_catalog_id = ""
+	_sync_uid_counter()
+	_revalidate_and_render("Cloned built-in preset into editable custom map.")
+
+func save_current_map() -> Dictionary:
+	var result := BattlefieldLibrary.save_map(map_data, library_directory)
+	if not str(result.get("error", "")).is_empty():
+		_sync_panel("Save failed: " + str(result.error))
+		return result
+	map_data = result.map
+	_refresh_saved_maps()
+	maps_changed.emit()
+	var msg := "Saved '%s' (%s)." % [str(map_data.name), "playable" if bool(result.validation.valid) else "fix errors before play"]
+	_revalidate_and_render(msg)
+	return result
+
+func load_saved_map(path_or_slug: String) -> Dictionary:
+	var result := BattlefieldLibrary.load_map(path_or_slug, library_directory)
+	if not str(result.get("error", "")).is_empty():
+		_sync_panel("Load failed: " + str(result.error))
+		return result
+	_push_undo(map_data)
+	map_data = result.map
+	selected_uid = ""
+	placing_catalog_id = ""
+	_sync_uid_counter()
+	_revalidate_and_render("Loaded '%s'." % str(map_data.name))
+	return result
+
+func delete_saved_map(slug: String) -> Dictionary:
+	var result := BattlefieldLibrary.delete_map(slug, library_directory)
+	if not str(result.get("error", "")).is_empty():
+		_sync_panel(str(result.error))
+		return result
+	_refresh_saved_maps()
+	maps_changed.emit()
+	_sync_panel("Deleted saved map '%s'." % slug)
+	return result
+
+func prompt_export_otmap() -> void:
+	if not bool(validation.get("valid", false)):
+		_sync_panel("Fix all validation errors before exporting a playable .otmap.")
+		return
+	_open_file_dialog(FileDialog.FILE_MODE_SAVE_FILE, "Export .otmap", func(path: String):
+		var out_path := path if path.ends_with(".otmap") else path + ".otmap"
+		var res := BattlefieldLibrary.export_otmap(map_data, out_path)
+		_sync_panel("Exported .otmap to %s." % out_path if str(res.get("error", "")).is_empty() else str(res.error))
+	)
+
+func prompt_import_otmap() -> void:
+	_open_file_dialog(FileDialog.FILE_MODE_OPEN_FILE, "Import .otmap", func(path: String):
+		var res := BattlefieldLibrary.import_otmap(path, library_directory)
+		if not str(res.get("error", "")).is_empty():
+			_sync_panel("Import failed: " + str(res.error))
+			return
+		_push_undo(map_data)
+		map_data = res.map
+		selected_uid = ""
+		_sync_uid_counter()
+		_refresh_saved_maps()
+		maps_changed.emit()
+		_revalidate_and_render("Imported '%s'." % str(map_data.name))
+	)
+
+func _open_file_dialog(mode: FileDialog.FileMode, title_text: String, on_selected: Callable) -> void:
+	if _active_dialog != null and is_instance_valid(_active_dialog):
+		_active_dialog.queue_free()
+	var dialog := FileDialog.new()
+	_active_dialog = dialog
+	dialog.title = title_text
+	dialog.access = FileDialog.ACCESS_FILESYSTEM
+	dialog.file_mode = mode
+	dialog.filters = PackedStringArray(["*.otmap ; Open Tabletop Battlefield Map"])
+	dialog.current_file = str(map_data.get("id", "battlefield")) + ".otmap"
+	dialog.file_selected.connect(func(path: String):
+		dialog.queue_free()
+		_active_dialog = null
+		on_selected.call(path)
+	)
+	dialog.canceled.connect(func():
+		dialog.queue_free()
+		_active_dialog = null
+	)
+	add_child(dialog)
+	dialog.popup_centered_ratio(0.6)
+
+func focus_issue(issue: Dictionary) -> void:
+	var uids: Array = issue.get("uids", [])
+	if uids.is_empty(): return
+	var target_uid := str(uids[0])
+	var idx := _find_object_index(target_uid)
+	if idx < 0: return
+	selected_uid = target_uid
+	var pos: Array = map_data.objects[idx].position
+	pivot_goal = Vector3(float(pos[0]), 0.0, float(pos[1]))
+	_revalidate_and_render(str(issue.get("message", "")))
+
+func request_close() -> void:
+	close_requested.emit()
+
+func _refresh_saved_maps() -> void:
+	if panel != null:
+		panel.sync_saved_maps(BattlefieldLibrary.list_maps(library_directory))
+
+func _revalidate_and_render(status_text: String = "") -> void:
+	validation = BattlefieldValidator.validate(map_data)
+	_render_board_and_terrain()
+	_render_ghost()
+	_sync_panel(status_text)
+
+func _sync_panel(status_text: String = "") -> void:
+	if panel != null:
+		panel.sync_state(map_data, validation, _selected_object(), placing_catalog_id, not _undo_stack.is_empty(), not _redo_stack.is_empty(), status_text)
+
+func _render_board_and_terrain() -> void:
+	if board_root != null:
+		for child in board_root.get_children():
+			board_root.remove_child(child)
+			child.queue_free()
+		var size := _board_size()
+		BoardPrimitives.box(board_root, Vector3(size.x, 0.25, size.y), Vector3(0.0, -0.125, 0.0), Color("28343d"), board_root)
+		BoardPrimitives.box(board_root, Vector3(size.x + 1.0, 0.24, size.y + 1.0), Vector3(0.0, -0.18, 0.0), Color("192228"), board_root)
+		_build_grid(board_root, size)
+		for child: Node in board_root.get_children():
+			if child is VisualInstance3D:
+				(child as VisualInstance3D).layers = EDITOR_LAYER
+
+	var dep_id := str(map_data.get("deployment_map_id", "hammer-and-anvil"))
+	var dep_spec := BattlefieldMap.deployment_spec(dep_id)
+	var zones := {1: dep_spec.attacker_zone, 2: dep_spec.defender_zone}
+	var objectives: Array = []
+	if ChapterApproved.DEPLOYMENT_MAPS.has(dep_id):
+		var ca_spec: Dictionary = ChapterApproved.DEPLOYMENT_MAPS[dep_id]
+		for item: Dictionary in ca_spec.get("fixed_objectives", []):
+			objectives.append({"bounds": Rect2(item.point - Vector2(3, 2), Vector2(6, 4)), "controller": 0})
+		for pt: Vector2 in ca_spec.get("central_single", []):
+			objectives.append({"bounds": Rect2(pt - Vector2(3, 2), Vector2(6, 4)), "controller": 0})
+
+	var compiled: Dictionary = validation.get("compiled", {})
+	var areas: Array = compiled.get("areas", [])
+	var surfaces: Array = []
+	for a_idx in range(areas.size()):
+		var area: Dictionary = areas[a_idx]
+		for s: Dictionary in area.get("surfaces", []):
+			surfaces.append(s)
+
+	var error_uids: Array = []
+	for err: Dictionary in validation.get("errors", []):
+		for uid: String in err.get("uids", []):
+			if uid not in error_uids:
+				error_uids.append(uid)
+
+	TerrainRenderer.sync(terrain_root, {
+		"areas": areas,
+		"surfaces": surfaces,
+		"objectives": objectives,
+		"deployment_zones": zones,
+		"show_deployment_zones": true,
+		"label_deployment_zones": true,
+		"visual_props": compiled.get("visual_props", []),
+		"show_decorations": show_decorations,
+		"show_geometry_overlay": show_geometry_overlay,
+		"highlighted_uids": [selected_uid] if not selected_uid.is_empty() else [],
+		"error_uids": error_uids,
+		"render_layer": EDITOR_LAYER,
+	})
+
+func _build_grid(parent: Node3D, size: Vector2) -> void:
+	var half_x := int(floor(size.x * 0.5))
+	var half_z := int(floor(size.y * 0.5))
+	for major in [false, true]:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_LINES)
+		for xi in range(-half_x, half_x + 1):
+			if major != (xi % 6 == 0): continue
+			st.add_vertex(Vector3(float(xi), 0.015, -size.y * 0.5))
+			st.add_vertex(Vector3(float(xi), 0.015, size.y * 0.5))
+		for zi in range(-half_z, half_z + 1):
+			if major != (zi % 6 == 0): continue
+			st.add_vertex(Vector3(-size.x * 0.5, 0.015, float(zi)))
+			st.add_vertex(Vector3(size.x * 0.5, 0.015, float(zi)))
+		var mesh_inst := MeshInstance3D.new()
+		mesh_inst.mesh = st.commit()
+		mesh_inst.material_override = BoardPrimitives.material(Color("3b4d59") if major else Color("2c3942"))
+		parent.add_child(mesh_inst)
+
+func _clear_ghost() -> void:
+	if ghost_root == null: return
+	for child in ghost_root.get_children():
+		ghost_root.remove_child(child)
+		child.queue_free()
+
+func _render_ghost() -> void:
+	_clear_ghost()
+	if placing_catalog_id.is_empty() or not _hover_valid: return
+	_render_ghost_instance(placing_catalog_id, _hover_world, placing_rotation, Color("57c6e0"))
+	var sym := str(map_data.get("symmetry_mode", "none"))
+	if sym != "none" and _hover_world.length() > 0.15:
+		var partner := BattlefieldMap.symmetry_partner(_hover_world, placing_rotation, sym)
+		if not partner.is_empty():
+			_render_ghost_instance(placing_catalog_id, partner.position, int(partner.rotation_deg), Color("e68d5c"))
+
+func _render_ghost_instance(catalog_id: String, pos: Vector2, rot: int, tint: Color) -> void:
+	var compiled := Catalog.compile_placement({"uid": "ghost", "catalog_id": catalog_id, "position": [pos.x, pos.y], "rotation_deg": rot})
+	if not str(compiled.get("error", "")).is_empty(): return
+	var area: Dictionary = compiled.area
+	var b: Rect2 = area.bounds
+	var c := b.get_center()
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(tint.r, tint.g, tint.b, 0.42)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.roughness = 0.8
+	var pad := MeshInstance3D.new()
+	var pad_box := BoxMesh.new()
+	pad_box.size = Vector3(b.size.x, 0.06, b.size.y)
+	pad.mesh = pad_box
+	pad.position = Vector3(c.x, 0.05, c.y)
+	pad.material_override = mat
+	pad.layers = EDITOR_LAYER
+	ghost_root.add_child(pad)
+	for f: Dictionary in area.get("features", []):
+		var fb: Rect2 = f.bounds
+		var fc := fb.get_center()
+		var h := float(f.get("height", 1.0))
+		var wall := MeshInstance3D.new()
+		var wbox := BoxMesh.new()
+		wbox.size = Vector3(fb.size.x, h, fb.size.y)
+		wall.mesh = wbox
+		wall.position = Vector3(fc.x, h * 0.5, fc.y)
+		wall.material_override = mat
+		wall.layers = EDITOR_LAYER
+		ghost_root.add_child(wall)

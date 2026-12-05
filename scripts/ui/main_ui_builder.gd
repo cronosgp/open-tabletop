@@ -69,6 +69,7 @@ static func build(host) -> void:
 	host.match_result_panel.rematch_requested.connect(func(): host._rematch_local())
 	host.match_result_panel.copy_requested.connect(host._copy_final_result)
 	host.match_result_panel.save_requested.connect(func(): host._save_final_result())
+	host.match_result_panel.export_replay_requested.connect(func(): host._export_match_replay())
 	host.match_result_panel.menu_requested.connect(host._open_home)
 	host.match_result_panel.folder_requested.connect(host._open_result_folder)
 	host.gameplay_scroll = column.get_parent() as ScrollContainer
@@ -159,6 +160,8 @@ static func build(host) -> void:
 	host.history_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	history.add_child(host.history_panel)
 	host.history_panel.page_requested.connect(host._history_page)
+	host.history_panel.export_replay_requested.connect(func(): host._export_match_replay())
+	host.history_panel.watch_replay_requested.connect(func(): host._watch_latest_replay())
 	host.history_panel.visibility_changed.connect(func():
 		if host.history_panel.is_visible_in_tree() and host.tactical_overlay != null and host.tactical_overlay.visible: host._history_page(-1))
 	host.army_builder.library_changed.connect(host._refresh_army_choices)
@@ -204,6 +207,14 @@ static func build(host) -> void:
 		owner_row.add_child(picker)
 		host.saved_army_pickers[owner] = picker
 		picker.item_selected.connect(func(_index: int): host._review_saved_armies())
+		var det_picker := OptionButton.new()
+		det_picker.fit_to_longest_item = false
+		det_picker.visible = false
+		det_picker.custom_minimum_size.x = 185
+		det_picker.tooltip_text = "Select the implemented detachment for this saved list's faction."
+		owner_row.add_child(det_picker)
+		host.faction_detachment_pickers[owner] = det_picker
+		det_picker.item_selected.connect(func(_index: int): host._review_saved_armies())
 		var model_status := Label.new()
 		model_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		model_status.add_theme_font_size_override("font_size", 13)
@@ -256,19 +267,14 @@ static func build(host) -> void:
 	local_match.add_child(host.local_match_preparation_progress)
 	var launch: Variant = host._make_setup_foldout(setup, "More ways to play", "Local training modes with different levels of setup and rules scope.")
 	var network: Variant = host._make_setup_foldout(setup, "Play over LAN", "Use the lists selected above, accept the training scope, then Host or Join.")
-	var row := HBoxContainer.new()
-	network.add_child(row)
-	host.address = LineEdit.new()
-	host.address.text = "127.0.0.1"
-	host.address.placeholder_text = "Host IP address"
-	host.address.custom_minimum_size.x = 180
-	row.add_child(host.address)
-	host.host_button = host._button(row, "Host LAN", host._host, "host")
-	host.join_button = host._button(row, "Join", host._join, "join")
-	var recovery_help := Label.new()
-	recovery_help.text = "Joining reserves your seat on this computer. To return after the host restarts, choose the same exercise or army list, then select Join."
-	recovery_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	network.add_child(recovery_help)
+	var lan_panel: Control = preload("res://scripts/ui/lan_connection_panel.gd").new()
+	network.add_child(lan_panel)
+	host.lan_panel = lan_panel
+	host.address = lan_panel.address_input
+	host.host_button = lan_panel.host_button
+	host.join_button = lan_panel.join_button
+	lan_panel.host_requested.connect(host._host)
+	lan_panel.join_requested.connect(host._join)
 	var recovery: Variant = host._make_setup_foldout(setup, "Resume a match", "Save or continue a match on this computer.")
 	host._button(recovery, "Save match now", host._save_match, "save")
 	host._button(recovery, "Resume last match locally", host._load_match, "load")
@@ -422,15 +428,15 @@ static func build(host) -> void:
 	host.official_layout_heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	advanced.add_child(host.official_layout_heading)
 	host.official_layout_choice = OptionButton.new()
-	for option: Dictionary in host.Combat.Terrain.event_layout_options():
-		host.official_layout_choice.add_item(str(option.label))
-		host.official_layout_choice.set_item_metadata(host.official_layout_choice.item_count - 1, str(option.id))
 	host.official_layout_choice.item_selected.connect(func(_index: int):
-		host.terrain_layout = host._selected_official_terrain_layout()
+		host.official_terrain_layout = host._selected_official_terrain_layout()
 		host._refresh_official_layout_preview()
 		host._review_saved_armies()
 	)
 	advanced.add_child(host.official_layout_choice)
+	host._refresh_official_terrain_choices()
+	var open_editor_btn: Button = host._button(advanced, "Open Battlefield Editor…", host._open_battlefield_editor, "tools")
+	open_editor_btn.tooltip_text = "Author, validate, save, and export custom 11e battlefields (.otmap)."
 	host.official_layout_preview = TextureRect.new()
 	host.official_layout_preview.custom_minimum_size = Vector2(300, 205)
 	host.official_layout_preview.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -784,6 +790,27 @@ static func build(host) -> void:
 	host.selection_stats = GridContainer.new()
 	host.selection_stats.visible = false
 	selected_content.add_child(host.selection_stats)
+	host.facing_controls = VBoxContainer.new()
+	host.facing_controls.visible = false
+	host.facing_controls.add_theme_constant_override("separation", 4)
+	selected_content.add_child(host.facing_controls)
+	host.facing_label = Label.new()
+	host.facing_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	host.facing_label.max_lines_visible = -1
+	host.facing_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	host.facing_label.add_theme_color_override("font_color", Color("d7e2e7"))
+	host.facing_controls.add_child(host.facing_label)
+	var facing_row := HBoxContainer.new()
+	facing_row.add_theme_constant_override("separation", 6)
+	host.facing_controls.add_child(facing_row)
+	host.rotate_left_button = host._button(facing_row, "Rotate -15° (Q)", func(): host._rotate_preview_facing(-15.0))
+	host.rotate_left_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	host.rotate_left_button.tooltip_text = "Rotate placement preview counter-clockwise by 15° (Q, or Shift+Q for 5°). Right-click the board to place or pivot in place."
+	host.rotate_right_button = host._button(facing_row, "Rotate +15° (E)", func(): host._rotate_preview_facing(15.0))
+	host.rotate_right_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	host.rotate_right_button.tooltip_text = "Rotate placement preview clockwise by 15° (E, or Shift+E for 5°). Non-circular bases pay their 11e Pivot Value once per move."
+	host.reset_facing_button = host._button(facing_row, "Reset", host._reset_preview_facing)
+	host.reset_facing_button.tooltip_text = "Reset preview facing to the model's current orientation."
 	host.datasheet_button = Button.new()
 	host.datasheet_button.text = "Datasheet"
 	host.datasheet_button.tooltip_text = "Inspect the selected match profile."
@@ -1580,6 +1607,7 @@ static func build(host) -> void:
 	host.main_menu.saved_results_requested.connect(host._open_saved_results)
 	host.main_menu.history_requested.connect(host._open_history_screen)
 	host.main_menu.save_requested.connect(host._save_from_match_menu)
+	host.main_menu.battlefield_editor_requested.connect(host._open_battlefield_editor)
 	host._build_tactical_overlay()
 	host.saved_matches_browser.load_requested.connect(host._load_saved_match_slot)
 	host.saved_matches_browser.save_requested.connect(host._save_current_match_to_slot)

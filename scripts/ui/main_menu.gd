@@ -15,8 +15,10 @@ signal history_requested
 signal save_requested
 signal recovery_browse_requested
 signal recovery_dismiss_requested
+signal battlefield_editor_requested
 
 const MenuTheme = preload("res://scripts/ui/menu_theme.gd")
+const UiText = preload("res://scripts/ui/ui_text.gd")
 const ICON_DIR := "res://assets/ui/icons/dataslate/"
 
 var resume_button: Button
@@ -67,6 +69,19 @@ var match_title: Label
 var nav_heading: Label
 var footer_label: Label
 var exit_application_button: Button
+var history_button: Button
+var settings_button: Button
+var save_button: Button
+var exit_match_button: Button
+var recovery_dismiss_button: Button
+var toolbar_section_buttons: Dictionary = {}
+var results_button: Button
+var guide_button: Button
+var battlefields_button: Button
+var _in_match_mode := false
+var _last_resume_live := false
+var _last_save_count := 1
+var _last_resume_explanation := ""
 var first_run_model_setup: Control
 var bottom_bar: PanelContainer
 var right_actions: VBoxContainer
@@ -130,7 +145,7 @@ func _build_left_panel(parent: HBoxContainer) -> void:
 	left_margin.add_child(left_vbox)
 	edition_label = Label.new()
 	edition_label.name = "EditionLabel"
-	edition_label.text = "COMMAND BRIEFING  /  11TH EDITION"
+	edition_label.text = UiText.t("UI_MENU_EDITION", "COMMAND BRIEFING  /  11TH EDITION")
 	edition_label.add_theme_font_size_override("font_size", 15)
 	edition_label.add_theme_color_override("font_color", MenuTheme.GOLD)
 	left_vbox.add_child(edition_label)
@@ -148,14 +163,14 @@ func _build_left_panel(parent: HBoxContainer) -> void:
 	left_vbox.add_child(divider)
 	subtitle_label = Label.new()
 	subtitle_label.name = "TaglineLabel"
-	subtitle_label.text = "A GRIM DARK IMPERIAL TABLETOP EXPERIENCE"
+	subtitle_label.text = UiText.t("UI_MENU_TAGLINE", "A GRIM DARK IMPERIAL TABLETOP EXPERIENCE")
 	subtitle_label.add_theme_font_size_override("font_size", 14)
 	subtitle_label.add_theme_color_override("font_color", MenuTheme.TEXT)
 	subtitle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	left_vbox.add_child(subtitle_label)
 	hint_label = Label.new()
 	hint_label.name = "FlavorLabel"
-	hint_label.text = "Command armies across a living battlefield.\nBuild your forces, then decide every action.\nOnly victory endures."
+	hint_label.text = UiText.t("UI_MENU_FLAVOR", "Command armies across a living battlefield.\nBuild your forces, then decide every action.\nOnly victory endures.")
 	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint_label.add_theme_font_size_override("font_size", 17)
 	hint_label.add_theme_color_override("font_color", MenuTheme.TEXT_SECONDARY)
@@ -180,7 +195,7 @@ func _build_left_panel(parent: HBoxContainer) -> void:
 	preparation_progress_bar.add_theme_stylebox_override("fill", _progress_style(MenuTheme.GOLD))
 	preparation_progress_bar.visible = false
 	left_vbox.add_child(preparation_progress_bar)
-	preparation_continue_button = _action_button(left_vbox, "Start with available models", "Continue with the available unit defaults.", false, false, _guided_icon_gold)
+	preparation_continue_button = _action_button(left_vbox, UiText.t("UI_MENU_START_AVAILABLE", "Start with available models"), "Continue with the available unit defaults.", false, false, _guided_icon_gold)
 	preparation_continue_button.name = "PreparationContinueButton"
 	preparation_continue_button.visible = false
 	preparation_continue_button.pressed.connect(func(): start_guided_requested.emit())
@@ -189,16 +204,16 @@ func _build_left_panel(parent: HBoxContainer) -> void:
 	compact_actions.add_theme_constant_override("separation", 8)
 	compact_actions.visible = false
 	left_vbox.add_child(compact_actions)
-	compact_resume_button = _action_button(compact_actions, "Saved matches", "Resume or inspect a local saved match.", false, true, _resume_icon_gold)
+	compact_resume_button = _action_button(compact_actions, UiText.t("UI_MENU_SAVED_MATCHES", "Saved matches"), "Resume or inspect a local saved match.", false, true, _resume_icon_gold)
 	compact_resume_button.name = "CompactSavedMatchesButton"
 	compact_resume_button.pressed.connect(func(): resume_requested.emit())
-	compact_guided_button = _action_button(compact_actions, "Start tactical training", "Fire and Manoeuvre vs Close Assault. Select this to continue with available model visuals.", false, true, _guided_icon_gold)
+	compact_guided_button = _action_button(compact_actions, UiText.t("UI_MENU_START_TRAINING", "Start tactical training"), "Fire and Manoeuvre vs Close Assault. Select this to continue with available model visuals.", false, true, _guided_icon_gold)
 	compact_guided_button.name = "CompactStartTrainingButton"
 	compact_guided_button.pressed.connect(func(): start_guided_requested.emit())
-	compact_new_match_button = _action_button(compact_actions, "New match", "Choose a local exercise, saved armies or LAN setup.", false, true, _load_icon("new_match.svg"))
+	compact_new_match_button = _action_button(compact_actions, UiText.t("UI_MENU_NEW_MATCH", "New match"), "Choose a local exercise, saved armies or LAN setup.", false, true, _load_icon("new_match.svg"))
 	compact_new_match_button.name = "CompactNewMatchButton"
 	compact_new_match_button.pressed.connect(func(): new_match_requested.emit())
-	compact_settings_button = _action_button(compact_actions, "Settings", "Adjust local display and presentation options before starting.", false, true, _load_icon("settings.svg"))
+	compact_settings_button = _action_button(compact_actions, UiText.t("UI_MENU_SETTINGS", "Settings"), "Adjust local display and presentation options before starting.", false, true, _load_icon("settings.svg"))
 	compact_settings_button.name = "CompactSettingsButton"
 	compact_settings_button.pressed.connect(func(): settings_requested.emit())
 	match_status = Label.new()
@@ -230,7 +245,7 @@ func _build_right_actions(parent: HBoxContainer) -> void:
 	right_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
 	right_margin.add_child(right_vbox)
 	actions_heading = Label.new()
-	actions_heading.text = "ENTER THE BATTLEFIELD"
+	actions_heading.text = UiText.t("UI_MENU_ENTER_BATTLEFIELD", "ENTER THE BATTLEFIELD")
 	actions_heading.add_theme_font_size_override("font_size", 18)
 	actions_heading.add_theme_color_override("font_color", MenuTheme.GOLD_HIGHLIGHT)
 	actions_heading.add_theme_constant_override("letter_spacing", 2)
@@ -240,11 +255,11 @@ func _build_right_actions(parent: HBoxContainer) -> void:
 	heading_rule.custom_minimum_size = Vector2(0, 1)
 	heading_rule.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right_vbox.add_child(heading_rule)
-	resume_button = _action_button(right_vbox, "Saved matches (0)", "Resume or inspect a local saved match.", true, false, _resume_icon_on_gold)
+	resume_button = _action_button(right_vbox, UiText.t("UI_MENU_SAVED_MATCHES_COUNT", "Saved matches (%d)", [0]), "Resume or inspect a local saved match.", true, false, _resume_icon_on_gold)
 	resume_button.name = "SavedMatchesButton"
 	resume_button.pressed.connect(func(): resume_requested.emit())
 	resume_note = Label.new()
-	resume_note.text = "No compatible saved match found."
+	resume_note.text = UiText.t("UI_MENU_NO_SAVED_MATCH", "No compatible saved match found.")
 	resume_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	resume_note.add_theme_color_override("font_color", MenuTheme.TEXT_SECONDARY)
 	right_vbox.add_child(resume_note)
@@ -256,11 +271,11 @@ func _build_right_actions(parent: HBoxContainer) -> void:
 	recovery_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	recovery_note.add_theme_color_override("font_color", MenuTheme.GOLD)
 	recovery_actions.add_child(recovery_note)
-	recovery_browse = _action_button(recovery_actions, "Browse saved matches", "Open the saved-match slots.", false, true)
+	recovery_browse = _action_button(recovery_actions, UiText.t("UI_MENU_BROWSE_SAVED", "Browse saved matches"), "Open the saved-match slots.", false, true)
 	recovery_browse.pressed.connect(func(): recovery_browse_requested.emit())
-	var dismiss := _action_button(recovery_actions, "Dismiss recovery notice", "Keep the checkpoint in its saved-match slot.", false, true)
-	dismiss.pressed.connect(func(): recovery_dismiss_requested.emit())
-	guided_button = _action_button(right_vbox, "Start tactical training", "Fire and Manoeuvre vs Close Assault. Gladius abilities and stratagems; free play with tips.", false, false, _guided_icon_gold)
+	recovery_dismiss_button = _action_button(recovery_actions, UiText.t("UI_MENU_DISMISS_RECOVERY", "Dismiss recovery notice"), "Keep the checkpoint in its saved-match slot.", false, true)
+	recovery_dismiss_button.pressed.connect(func(): recovery_dismiss_requested.emit())
+	guided_button = _action_button(right_vbox, UiText.t("UI_MENU_START_TRAINING", "Start tactical training"), "Fire and Manoeuvre vs Close Assault. Gladius abilities and stratagems; free play with tips.", false, false, _guided_icon_gold)
 	guided_button.name = "StartTrainingButton"
 	guided_button.pressed.connect(func(): start_guided_requested.emit())
 	# Training details button and teaser omitted; keep only the side-swap under Start training.
@@ -284,7 +299,7 @@ func _build_right_actions(parent: HBoxContainer) -> void:
 	training_summary.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	training_column.add_child(training_summary)
 	training_swap_choice = CheckBox.new()
-	training_swap_choice.text = "Swap training sides"
+	training_swap_choice.text = UiText.t("UI_MENU_SWAP_SIDES", "Swap training sides")
 	training_swap_choice.tooltip_text = "Player 1 commands Close Assault instead of Fire and Manoeuvre."
 	training_swap_choice.focus_mode = Control.FOCUS_ALL
 	training_swap_choice.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -293,12 +308,12 @@ func _build_right_actions(parent: HBoxContainer) -> void:
 	MenuTheme.apply_subtle_check(training_swap_choice)
 	training_column.add_child(training_swap_choice)
 	training_swap_choice.toggled.connect(func(swapped: bool): training_sides_changed.emit(swapped))
-	new_match_button = _action_button(right_vbox, "New match", "Choose a local exercise, saved armies or LAN setup.", false, false, _load_icon("new_match.svg"))
+	new_match_button = _action_button(right_vbox, UiText.t("UI_MENU_NEW_MATCH", "New match"), "Choose a local exercise, saved armies or LAN setup.", false, false, _load_icon("new_match.svg"))
 	new_match_button.name = "NewMatchButton"
 	new_match_button.pressed.connect(func(): new_match_requested.emit())
 	# Army Builder stays on the bottom Armies / Miniatures toolbar, not in the primary stack.
 	army_builder_button = null
-	title_settings_button = _action_button(right_vbox, "Settings", "Adjust local display and presentation options before starting.", false, false, _load_icon("settings.svg"))
+	title_settings_button = _action_button(right_vbox, UiText.t("UI_MENU_SETTINGS", "Settings"), "Adjust local display and presentation options before starting.", false, false, _load_icon("settings.svg"))
 	title_settings_button.name = "SettingsButton"
 	title_settings_button.pressed.connect(func(): settings_requested.emit())
 	match_section = VBoxContainer.new()
@@ -306,17 +321,17 @@ func _build_right_actions(parent: HBoxContainer) -> void:
 	match_section.visible = false
 	right_vbox.add_child(match_section)
 	match_title = Label.new()
-	match_title.text = "MATCH MENU"
+	match_title.text = UiText.t("UI_MENU_MATCH_TITLE", "MATCH MENU")
 	match_title.add_theme_font_size_override("font_size", 14)
 	match_title.add_theme_color_override("font_color", MenuTheme.GOLD)
 	match_section.add_child(match_title)
-	var history_button := _action_button(match_section, "Battle log", "Review match events and recorded D6 rolls.", false, false, _load_icon("history.svg"))
+	history_button = _action_button(match_section, UiText.t("UI_MENU_BATTLE_LOG", "Battle log"), "Review match events and recorded D6 rolls.", false, false, _load_icon("history.svg"))
 	history_button.pressed.connect(func(): history_requested.emit())
-	var settings_button := _action_button(match_section, "Settings", "Adjust local display and presentation options.", false, false, _load_icon("settings.svg"))
+	settings_button = _action_button(match_section, UiText.t("UI_MENU_SETTINGS", "Settings"), "Adjust local display and presentation options.", false, false, _load_icon("settings.svg"))
 	settings_button.pressed.connect(func(): settings_requested.emit())
-	var save_button := _action_button(match_section, "Save match to slot", "Choose one of five local slots for this match.", false, false, _load_icon("save.svg"))
+	save_button = _action_button(match_section, UiText.t("UI_MENU_SAVE_TO_SLOT", "Save match to slot"), "Choose one of five local slots for this match.", false, false, _load_icon("save.svg"))
 	save_button.pressed.connect(func(): save_requested.emit())
-	var exit_match_button := _action_button(match_section, "Exit match to title screen", "End this match session and return to the title screen.", false, false, _load_icon("exit.svg"))
+	exit_match_button = _action_button(match_section, UiText.t("UI_MENU_EXIT_MATCH", "Exit match to title screen"), "End this match session and return to the title screen.", false, false, _load_icon("exit.svg"))
 	exit_match_button.pressed.connect(func(): exit_match_requested.emit())
 
 func _build_bottom_bar() -> void:
@@ -341,21 +356,25 @@ func _build_bottom_bar() -> void:
 	bottom_hbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bottom_margin.add_child(bottom_hbox)
 	for entry: Dictionary in [
-		{"label": "Armies", "tab": 3, "icon": "armies.svg"},
-		{"label": "Miniatures", "tab": 2, "icon": "miniatures.svg"},
-		{"label": "Training Tools", "tab": 5, "icon": "training_tools.svg"}
+		{"key": "UI_MENU_ARMIES", "label": "Armies", "tab": 3, "icon": "armies.svg"},
+		{"key": "UI_MENU_MINIATURES", "label": "Miniatures", "tab": 2, "icon": "miniatures.svg"},
+		{"key": "UI_MENU_TRAINING_TOOLS", "label": "Training Tools", "tab": 5, "icon": "training_tools.svg"}
 	]:
-		var button := _toolbar_button(bottom_hbox, str(entry.label), "Open " + str(entry.label) + ".", false, _load_icon(str(entry.icon)))
+		var button := _toolbar_button(bottom_hbox, UiText.t(str(entry.key), str(entry.label)), "Open " + str(entry.label) + ".", false, _load_icon(str(entry.icon)))
 		var tab_index := int(entry.tab)
 		button.pressed.connect(func(): section_requested.emit(tab_index))
-	var results_button := _toolbar_button(bottom_hbox, "Results", "Review match-result summaries saved on this computer.", false, _load_icon("results.svg"))
+		toolbar_section_buttons[str(entry.key)] = {"button": button, "fallback": str(entry.label)}
+	results_button = _toolbar_button(bottom_hbox, UiText.t("UI_MENU_RESULTS", "Results"), "Review match-result summaries saved on this computer.", false, _load_icon("results.svg"))
 	results_button.pressed.connect(func(): saved_results_requested.emit())
-	var guide_button := _toolbar_button(bottom_hbox, "Guide", "Read controls and match flow before starting.", false, _load_icon("guide.svg"))
+	battlefields_button = _toolbar_button(bottom_hbox, UiText.t("UI_MENU_BATTLEFIELDS", "Battlefields"), "Author, validate, and export custom 11e battlefields (.otmap).", false, _load_icon("tools.svg"))
+	battlefields_button.name = "BattlefieldsButton"
+	battlefields_button.pressed.connect(func(): battlefield_editor_requested.emit())
+	guide_button = _toolbar_button(bottom_hbox, UiText.t("UI_MENU_GUIDE", "Guide"), "Read controls and match flow before starting.", false, _load_icon("guide.svg"))
 	guide_button.pressed.connect(func(): help_requested.emit())
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bottom_hbox.add_child(spacer)
-	exit_application_button = _toolbar_button(bottom_hbox, "Exit", "Close Open Tabletop.", true, _load_icon("exit.svg"))
+	exit_application_button = _toolbar_button(bottom_hbox, UiText.t("UI_MENU_EXIT", "Exit"), "Close Open Tabletop.", true, _load_icon("exit.svg"))
 	exit_application_button.name = "ExitButton"
 	exit_application_button.pressed.connect(func(): exit_application_requested.emit())
 
@@ -367,20 +386,23 @@ func refresh_training_presentation() -> void:
 		training_swap_choice.tooltip_text = "Player 1 commands Close Assault instead of Fire and Manoeuvre.\n\n%s" % full
 
 func set_resume_state(available: bool, explanation: String = "", live_match: bool = false, save_count: int = 1) -> void:
+	_last_resume_live = live_match
+	_last_save_count = save_count
+	_last_resume_explanation = explanation
 	resume_action_available = available
 	resume_button.visible = available
 	var backup_recovery := available and explanation.contains("previous backup")
 	resume_note.visible = not available or backup_recovery
 	resume_note.add_theme_color_override("font_color", Color("e5a394") if backup_recovery else MenuTheme.TEXT_SECONDARY)
 	if live_match:
-		resume_button.text = "Return to current match"
+		resume_button.text = UiText.t("UI_MENU_RETURN_MATCH", "Return to current match")
 	elif save_count > 1:
-		resume_button.text = "Saved matches (%d)" % save_count
+		resume_button.text = UiText.t("UI_MENU_SAVED_MATCHES_COUNT", "Saved matches (%d)", [save_count])
 	else:
-		resume_button.text = "Continue saved match"
+		resume_button.text = UiText.t("UI_MENU_CONTINUE_SAVED", "Continue saved match")
 	resume_button.tooltip_text = explanation if not explanation.is_empty() else "Resume or inspect a local saved match."
 	resume_note.text = _resume_note_text(explanation)
-	resume_note.tooltip_text = explanation if not explanation.is_empty() else "No compatible saved match found."
+	resume_note.tooltip_text = explanation if not explanation.is_empty() else UiText.t("UI_MENU_NO_SAVED_MATCH", "No compatible saved match found.")
 	_sync_compact_actions()
 	_apply_responsive_layout()
 	focus_primary_action()
@@ -425,7 +447,7 @@ func _resume_note_text(explanation: String) -> String:
 		return "Previous save unavailable for this rules/data pack. Start a new match or tactical training."
 	if explanation.contains("previous backup"):
 		return "Primary save unreadable. Continue will use its previous backup."
-	return explanation if not explanation.is_empty() else "No compatible saved match found."
+	return explanation if not explanation.is_empty() else UiText.t("UI_MENU_NO_SAVED_MATCH", "No compatible saved match found.")
 
 func show_status(message: String) -> void:
 	clear_preparation_progress()
@@ -528,6 +550,7 @@ func hide_first_run_model_setup() -> void:
 	first_run_model_setup = null
 
 func set_in_match_mode(active: bool) -> void:
+	_in_match_mode = active
 	match_section.visible = active
 	match_status.visible = active
 	status_label.visible = not active and not status_label.text.is_empty()
@@ -559,16 +582,16 @@ func set_in_match_mode(active: bool) -> void:
 		title_label.text = "MATCH\nMENU" if active else "OPEN\nTABLETOP"
 		title_label.add_theme_font_size_override("font_size", 48 if active else 68)
 	if subtitle_label != null:
-		subtitle_label.text = "YOUR BATTLE STAYS IN PLAY" if active else "A GRIM DARK IMPERIAL TABLETOP EXPERIENCE"
+		subtitle_label.text = "YOUR BATTLE STAYS IN PLAY" if active else UiText.t("UI_MENU_TAGLINE", "A GRIM DARK IMPERIAL TABLETOP EXPERIENCE")
 	if hint_label != null:
-		hint_label.text = "Return when ready. Review the battle log, save, or adjust local settings." if active else "Command armies across a living battlefield.\nBuild your forces, then decide every action.\nOnly victory endures."
+		hint_label.text = "Return when ready. Review the battle log, save, or adjust local settings." if active else UiText.t("UI_MENU_FLAVOR", "Command armies across a living battlefield.\nBuild your forces, then decide every action.\nOnly victory endures.")
 	if match_title != null:
-		match_title.text = "LOCAL OPTIONS" if active else "MATCH MENU"
+		match_title.text = "LOCAL OPTIONS" if active else UiText.t("UI_MENU_MATCH_TITLE", "MATCH MENU")
 	recovery_actions.visible = not active and not recovery_note.text.is_empty()
 	if active:
-		resume_button.text = "Return to current match"
+		resume_button.text = UiText.t("UI_MENU_RETURN_MATCH", "Return to current match")
 	elif recovery_actions.visible:
-		resume_button.text = "Resume recovered match"
+		resume_button.text = UiText.t("UI_MENU_RESUME_RECOVERED", "Resume recovered match")
 	resume_button.visible = active or resume_button.visible
 	resume_note.visible = not active and not recovery_actions.visible and (not resume_button.visible or resume_note.tooltip_text.contains("previous backup"))
 	if active:
@@ -577,6 +600,68 @@ func set_in_match_mode(active: bool) -> void:
 		_set_emphasis(resume_button, true)
 	_apply_responsive_layout()
 	focus_primary_action()
+
+func apply_localization() -> void:
+	if edition_label != null:
+		edition_label.text = UiText.t("UI_MENU_EDITION", "COMMAND BRIEFING  /  11TH EDITION")
+	if subtitle_label != null and not _in_match_mode:
+		subtitle_label.text = UiText.t("UI_MENU_TAGLINE", "A GRIM DARK IMPERIAL TABLETOP EXPERIENCE")
+	if hint_label != null and not _in_match_mode:
+		hint_label.text = UiText.t("UI_MENU_FLAVOR", "Command armies across a living battlefield.\nBuild your forces, then decide every action.\nOnly victory endures.")
+	if actions_heading != null:
+		actions_heading.text = UiText.t("UI_MENU_ENTER_BATTLEFIELD", "ENTER THE BATTLEFIELD")
+	if preparation_continue_button != null:
+		preparation_continue_button.text = UiText.t("UI_MENU_START_AVAILABLE", "Start with available models")
+	if compact_resume_button != null:
+		compact_resume_button.text = UiText.t("UI_MENU_SAVED_MATCHES", "Saved matches")
+	if compact_guided_button != null:
+		compact_guided_button.text = UiText.t("UI_MENU_START_TRAINING", "Start tactical training")
+	if compact_new_match_button != null:
+		compact_new_match_button.text = UiText.t("UI_MENU_NEW_MATCH", "New match")
+	if compact_settings_button != null:
+		compact_settings_button.text = UiText.t("UI_MENU_SETTINGS", "Settings")
+	if recovery_browse != null:
+		recovery_browse.text = UiText.t("UI_MENU_BROWSE_SAVED", "Browse saved matches")
+	if recovery_dismiss_button != null:
+		recovery_dismiss_button.text = UiText.t("UI_MENU_DISMISS_RECOVERY", "Dismiss recovery notice")
+	if guided_button != null:
+		guided_button.text = UiText.t("UI_MENU_START_TRAINING", "Start tactical training")
+	if training_swap_choice != null:
+		training_swap_choice.text = UiText.t("UI_MENU_SWAP_SIDES", "Swap training sides")
+	if new_match_button != null:
+		new_match_button.text = UiText.t("UI_MENU_NEW_MATCH", "New match")
+	if title_settings_button != null:
+		title_settings_button.text = UiText.t("UI_MENU_SETTINGS", "Settings")
+	if history_button != null:
+		history_button.text = UiText.t("UI_MENU_BATTLE_LOG", "Battle log")
+	if settings_button != null:
+		settings_button.text = UiText.t("UI_MENU_SETTINGS", "Settings")
+	if save_button != null:
+		save_button.text = UiText.t("UI_MENU_SAVE_TO_SLOT", "Save match to slot")
+	if exit_match_button != null:
+		exit_match_button.text = UiText.t("UI_MENU_EXIT_MATCH", "Exit match to title screen")
+	for key: String in toolbar_section_buttons:
+		var entry: Dictionary = toolbar_section_buttons[key]
+		(entry.button as Button).text = UiText.t(key, str(entry.fallback))
+	if results_button != null:
+		results_button.text = UiText.t("UI_MENU_RESULTS", "Results")
+	if battlefields_button != null:
+		battlefields_button.text = UiText.t("UI_MENU_BATTLEFIELDS", "Battlefields")
+	if guide_button != null:
+		guide_button.text = UiText.t("UI_MENU_GUIDE", "Guide")
+	if exit_application_button != null:
+		exit_application_button.text = UiText.t("UI_MENU_EXIT", "Exit")
+	if resume_button != null:
+		if _in_match_mode or _last_resume_live:
+			resume_button.text = UiText.t("UI_MENU_RETURN_MATCH", "Return to current match")
+		elif recovery_actions != null and recovery_actions.visible:
+			resume_button.text = UiText.t("UI_MENU_RESUME_RECOVERED", "Resume recovered match")
+		elif _last_save_count > 1:
+			resume_button.text = UiText.t("UI_MENU_SAVED_MATCHES_COUNT", "Saved matches (%d)", [_last_save_count])
+		else:
+			resume_button.text = UiText.t("UI_MENU_CONTINUE_SAVED", "Continue saved match")
+	if resume_note != null:
+		resume_note.text = _resume_note_text(_last_resume_explanation)
 
 func _apply_responsive_layout() -> void:
 	if main_content == null or left_panel == null or right_margin == null: return

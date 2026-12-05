@@ -78,7 +78,9 @@ static func load(host, as_host: bool = false, validate_only: bool = false, saved
 		config.official_terrain_layout = str(saved.state.get("mission", {}).get("terrain_layout", host.Combat.Mission.DEFAULT_TERRAIN_LAYOUT))
 	var saved_terrain_id: Variant = str(saved.state.get("terrain", {}).get("id", host.Combat.Terrain.DEFAULT_LAYOUT))
 	if config.official_mission:
-		if not host.Combat.Terrain.is_event_layout(str(config.official_terrain_layout)) or str(config.official_terrain_layout) != str(saved.state.get("mission", {}).get("terrain_layout", host.Combat.Mission.DEFAULT_TERRAIN_LAYOUT)) or str(config.official_terrain_layout) != saved_terrain_id:
+		var layout_id := str(config.official_terrain_layout)
+		var layout_supported: bool = host.Combat.Terrain.is_event_layout(layout_id) or host.Combat.Terrain.is_custom_layout_id(layout_id)
+		if not layout_supported or layout_id != str(saved.state.get("mission", {}).get("terrain_layout", host.Combat.Mission.DEFAULT_TERRAIN_LAYOUT)) or layout_id != saved_terrain_id:
 			host.status.text = "The selected 11th-edition terrain layout does not match the save."
 			return
 	if config.official_mission != host.Combat.Mission.enabled(saved.state):
@@ -261,7 +263,7 @@ static func load(host, as_host: bool = false, validate_only: bool = false, saved
 		host._report_structural_match_load_failure(saved, saved_override, as_host, validate_only, presentation_error)
 		return
 	if as_host:
-		var transport_error: String = host.session_transport.start_host(host.PORT, 1)
+		var transport_error: String = host.session_transport.start_host(host._selected_lan_port(), 1)
 		if not transport_error.is_empty():
 			host.status.text = transport_error
 			return
