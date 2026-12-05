@@ -2,10 +2,12 @@ extends Node3D
 
 const TableCameraMotion = preload("res://scripts/ui/table_camera_motion.gd")
 const WorkspaceTheme = preload("res://scripts/ui/workspace_theme.gd")
+const UiText = preload("res://scripts/ui/ui_text.gd")
 ## Read-only visual catalog table. This screen does not create a match or rules state.
 signal close_requested
 
 const MarineProfiles = preload("res://scripts/edition_11/current_reference_marine_profiles.gd")
+const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
 const Assets = preload("res://scripts/local_models.gd")
 const DEFINITION_PREFIX := "40kdc:11e:adeptus-astartes:"
 const PAGE_SIZE := 24
@@ -52,7 +54,9 @@ var page_label: Label
 var status_label: Label
 var selected_label: Label
 var profile_picker: OptionButton
+var faction_picker: OptionButton
 var side_picker: OptionButton
+var faction_filter := "Space Marines (standard 161)"
 var previous_button: Button
 var next_button: Button
 var page_progress: ProgressBar
@@ -77,26 +81,36 @@ var proxy_materials: Dictionary = {}
 var repair_attempted: Dictionary = {}
 var repair_in_progress := false
 
-static func standard_profiles() -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	var allowed_books := ["000000139", "000000021", "000000023", "000000035", "000000036", "000000162"]
-	for identity: String in MarineProfiles.catalog():
-		var profile: Dictionary = MarineProfiles.profile(identity)
-		if str(profile.get("source_book_id", "")) not in allowed_books: continue
-		result.append({
-			"identity": identity,
-			"datasheet_id": str(profile.get("source_datasheet_id", profile.get("datasheet_id", ""))),
-			"definition": DEFINITION_PREFIX + identity,
-			"name": str(profile.get("name", identity)),
-			"base_summary": str(_base_spec(profile).summary),
-			"base_radius_inches": float(profile.get("base_radius_inches", 0.0)),
-			"base_size_source_mm": profile.get("base_size_source_mm", null),
-			"base_geometry": str(profile.get("base_geometry", "")),
-			"geometry_scope": str(profile.get("geometry_scope", "")),
-		})
+static func admitted_factions() -> Array[String]:
+	var names: Array[String] = []
+	for key: Variant in FactionRegistry.MODULES:
+		names.append(str(key))
+	names.sort_custom(func(a: String, b: String) -> bool: return a.nocasecmp_to(b) < 0)
+	return names
+
+static func _profile_row(identity: String, definition: String, faction: String, profile: Dictionary) -> Dictionary:
+	return {
+		"identity": identity,
+		"faction": faction,
+		"datasheet_id": str(profile.get("source_datasheet_id", profile.get("datasheet_id", ""))),
+		"definition": definition,
+		"name": str(profile.get("name", identity)),
+		"base_summary": str(_base_spec(profile).summary),
+		"base_radius_inches": float(profile.get("base_radius_inches", 0.0)),
+		"base_size_source_mm": profile.get("base_size_source_mm", null),
+		"base_geometry": str(profile.get("base_geometry", "")),
+		"geometry_scope": str(profile.get("geometry_scope", "")),
+	}
+
+static func _finalize_profile_rows(result: Array[Dictionary], include_faction_in_disambiguation: bool = false) -> Array[Dictionary]:
 	result.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var name_order := str(a.name).nocasecmp_to(str(b.name))
-		return str(a.identity) < str(b.identity) if name_order == 0 else name_order < 0
+		if name_order != 0:
+			return name_order < 0
+		var faction_order := str(a.get("faction", "")).nocasecmp_to(str(b.get("faction", "")))
+		if faction_order != 0:
+			return faction_order < 0
+		return str(a.identity) < str(b.identity)
 	)
 	var name_counts: Dictionary = {}
 	for profile: Dictionary in result:
@@ -107,10 +121,43 @@ static func standard_profiles() -> Array[Dictionary]:
 		if int(name_counts.get(profile.name, 0)) > 1:
 			var exact_id := str(profile.get("datasheet_id", ""))
 			if exact_id.is_empty(): exact_id = str(profile.identity)
-			display_name += " • DS " + exact_id
+			if include_faction_in_disambiguation and not str(profile.get("faction", "")).is_empty():
+				display_name += " • %s • DS %s" % [str(profile.faction), exact_id]
+			else:
+				display_name += " • DS " + exact_id
 		profile.display_name = display_name
 		result[index] = profile
 	return result
+
+static func admitted_profiles(selected_faction: String = "") -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var factions: Array[String] = []
+	if selected_faction.is_empty():
+		factions = admitted_factions()
+	else:
+		factions.append(selected_faction)
+	for faction: String in factions:
+		if not FactionRegistry.MODULES.has(faction):
+			continue
+		var module: Dictionary = FactionRegistry.module_for(faction)
+		var prefix := str(module.get("prefix", ""))
+		var loader: Variant = module.get("profile_loader", null)
+		if prefix.is_empty() or loader == null:
+			continue
+		var catalog: Dictionary = loader.catalog()
+		for identity: String in catalog:
+			var profile: Dictionary = catalog[identity]
+			result.append(_profile_row(identity, prefix + identity, faction, profile))
+	return _finalize_profile_rows(result, selected_faction.is_empty())
+
+static func standard_profiles() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var allowed_books := ["000000139", "000000021", "000000023", "000000035", "000000036", "000000162"]
+	for identity: String in MarineProfiles.catalog():
+		var profile: Dictionary = MarineProfiles.profile(identity)
+		if str(profile.get("source_book_id", "")) not in allowed_books: continue
+		result.append(_profile_row(identity, DEFINITION_PREFIX + identity, "Space Marines", profile))
+	return _finalize_profile_rows(result, false)
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -326,7 +373,7 @@ func _build_ui() -> void:
 	row.add_theme_constant_override("separation", 8)
 	controls.add_child(row)
 	var title := Label.new()
-	title.text = "TRAINING TOOLS  /  MODEL TABLE"
+	title.text = UiText.t("UI_SHOWCASE_TITLE", "TRAINING TOOLS  /  MODEL TABLE")
 	title.add_theme_color_override("font_color", WorkspaceTheme.GOLD_HIGHLIGHT)
 	title.add_theme_font_size_override("font_size", 19)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -334,21 +381,37 @@ func _build_ui() -> void:
 	page_label = Label.new()
 	page_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(page_label)
-	previous_button = _button(row, "Previous", func(): _show_page(page_index - 1), "previous")
-	next_button = _button(row, "Next", func(): _show_page(page_index + 1), "next")
+	previous_button = _button(row, UiText.t("UI_COMMON_PREVIOUS", "Previous"), func(): _show_page(page_index - 1), "previous")
+	next_button = _button(row, UiText.t("UI_COMMON_NEXT", "Next"), func(): _show_page(page_index + 1), "next")
 	side_picker = OptionButton.new()
-	side_picker.add_item("Both sides", 0)
-	side_picker.add_item("Player 1", 1)
-	side_picker.add_item("Player 2", 2)
+	side_picker.add_item(UiText.t("UI_SHOWCASE_BOTH_SIDES", "Both sides"), 0)
+	side_picker.add_item(UiText.t("UI_SHOWCASE_PLAYER", "Player %d", [1]), 1)
+	side_picker.add_item(UiText.t("UI_SHOWCASE_PLAYER", "Player %d", [2]), 2)
 	side_picker.item_selected.connect(_side_selected)
 	row.add_child(side_picker)
-	var close := _button(row, "Back", func(): close_requested.emit(), "close")
+	var close := _button(row, UiText.t("UI_COMMON_BACK", "Back"), func(): close_requested.emit(), "close")
 	close.tooltip_text = "Close the model table and return to Training Tools. Escape also returns."
 	var profile_row := HBoxContainer.new()
 	profile_row.add_theme_constant_override("separation", 8)
 	controls.add_child(profile_row)
+	var faction_heading := Label.new()
+	faction_heading.text = UiText.t("UI_SHOWCASE_FACTION", "FACTION")
+	faction_heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	faction_heading.add_theme_color_override("font_color", WorkspaceTheme.GOLD)
+	profile_row.add_child(faction_heading)
+	faction_picker = OptionButton.new()
+	faction_picker.add_item("Space Marines (standard 161)")
+	faction_picker.set_item_metadata(0, "__standard__")
+	faction_picker.add_item("All admitted factions (23)")
+	faction_picker.set_item_metadata(1, "")
+	for faction: String in admitted_factions():
+		faction_picker.add_item(faction)
+		faction_picker.set_item_metadata(faction_picker.item_count - 1, faction)
+	faction_picker.select(0)
+	faction_picker.item_selected.connect(_faction_selected)
+	profile_row.add_child(faction_picker)
 	var profile_heading := Label.new()
-	profile_heading.text = "DATASHEET"
+	profile_heading.text = UiText.t("UI_SHOWCASE_DATASHEET", "DATASHEET")
 	profile_heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	profile_heading.add_theme_color_override("font_color", WorkspaceTheme.GOLD)
 	profile_row.add_child(profile_heading)
@@ -356,7 +419,7 @@ func _build_ui() -> void:
 	profile_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	profile_picker.item_selected.connect(_profile_selected)
 	profile_row.add_child(profile_picker)
-	var focus_button := _button(profile_row, "Focus", _focus_selected, "focus")
+	var focus_button := _button(profile_row, UiText.t("UI_COMMON_FOCUS", "Focus"), _focus_selected, "focus")
 	focus_button.tooltip_text = "Zoom in on the selected miniature."
 	var bottom := PanelContainer.new()
 	bottom.anchor_left = 0.0
@@ -730,6 +793,14 @@ func _select_profile(slot: int, side: int) -> void:
 func _side_selected(index: int) -> void:
 	side_mode = clampi(index, 0, 2)
 	_show_page(page_index, true, true)
+
+func _faction_selected(index: int) -> void:
+	if faction_picker == null:
+		return
+	var selected_meta := str(faction_picker.get_item_metadata(index))
+	faction_filter = faction_picker.get_item_text(index)
+	profiles = standard_profiles() if selected_meta == "__standard__" else admitted_profiles(selected_meta)
+	_show_page(0, true, false)
 
 func _focus_selected() -> void:
 	if page_total <= 0: return

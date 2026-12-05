@@ -3,6 +3,7 @@ extends RefCounted
 ## Authoritative decision ownership and legality remain in scripts/edition_11/.
 
 const MatchDecisionView = preload("res://scripts/ui/match_decision_view.gd")
+const UiText = preload("res://scripts/ui/ui_text.gd")
 
 static func build_decision(state: Dictionary, actor: int, mode: String, local_player: int, selected: int, combat: Variant, projection: Dictionary, selected_shooting_complete: bool) -> Dictionary:
 	var active_player := int(state.get("active", actor))
@@ -11,10 +12,10 @@ static func build_decision(state: Dictionary, actor: int, mode: String, local_pl
 	var phase_name := phase.capitalize()
 	if phase_name == "Fight" and not fight_step.is_empty():
 		phase_name += " · " + fight_step.capitalize()
-	var owner_text := "Round %d · %s · Player %d's turn · Player %d decides" % [int(state.get("round", 0)), phase_name, active_player, actor]
+	var owner_text := UiText.t("UI_DECISION_OWNER_LINE", "Round %d · %s · Player %d's turn · Player %d decides", [int(state.get("round", 0)), phase_name, active_player, actor])
 	var instruction := ""
 	if mode != "local" and actor != local_player:
-		owner_text = "Waiting · " + owner_text
+		owner_text = UiText.t("UI_DECISION_WAITING_PREFIX", "Waiting · ") + owner_text
 		instruction = _waiting_instruction(state, combat, phase)
 	else:
 		instruction = _active_instruction(state, actor, selected, combat, projection, selected_shooting_complete)
@@ -32,7 +33,7 @@ static func _waiting_instruction(state: Dictionary, combat: Variant, phase: Stri
 	elif not state.get("pending_contact", {}).is_empty(): subject = "contact placement"
 	elif not state.pending_charge.is_empty(): subject = "charge targets"
 	elif not state.pending_move.is_empty(): subject = "movement placement"
-	return "Resolving %s." % subject
+	return UiText.t("UI_DECISION_RESOLVING", "Resolving %s.", [subject])
 
 static func _active_instruction(state: Dictionary, actor: int, selected: int, combat: Variant, projection: Dictionary, selected_shooting_complete: bool) -> String:
 	var phase := str(state.get("phase", ""))
@@ -46,7 +47,7 @@ static func _active_instruction(state: Dictionary, actor: int, selected: int, co
 	if combat.UnitActions.actor(state) > 0 and combat.Reanimation.pending(state).is_empty():
 		return _unit_action_instruction(state, actor, combat, projection, phase)
 	if phase == "deployment":
-		return "Place the current unit in its deployment zone."
+		return UiText.t("UI_DECISION_PLACE_DEPLOY", "Place the current unit in its deployment zone.")
 	if not combat.Reanimation.pending(state).is_empty():
 		return "Required: resolve Reanimation for each unit before leaving Command. Positions are previews until confirmed."
 	if combat.OathOfMoment.needs_choice(state):
@@ -87,12 +88,12 @@ static func _active_instruction(state: Dictionary, actor: int, selected: int, co
 	if phase == "fight":
 		return {"pile_in": "Choose a unit for pile-in, or decline.", "attacks": "Choose a unit, then Plan attacks.", "consolidation_reaction": "Choose a unit for the reaction attacks.", "consolidate": "Choose a unit to consolidate, or decline.", "complete": "Fight complete. Continue to the next step."}.get(fight_step, "Follow the current Fight options.")
 	if phase in ["start_turn", "command"]:
-		return "Advance the phase."
-	return "Use the options below."
+		return UiText.t("UI_DECISION_ADVANCE_PHASE", "Advance the phase.")
+	return UiText.t("UI_DECISION_USE_OPTIONS", "Use the options below.")
 
 static func _unit_action_instruction(state: Dictionary, actor: int, combat: Variant, projection: Dictionary, phase: String) -> String:
 	if combat.UnitActions.setup_actor(state) > 0:
-		return "Choose Warlord/Support and finish army preparations."
+		return UiText.t("UI_DECISION_SETUP_PREP", "Choose Warlord/Support and finish army preparations.")
 	if combat.UnitActions.battle_actor(state) > 0:
 		return "Optional: place or skip Terminator Homers, then finish setup."
 	var pending: Dictionary = combat.UnitActions.pending(state)

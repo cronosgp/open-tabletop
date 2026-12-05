@@ -65,7 +65,9 @@ static func refresh(host) -> void:
 		var on_battlefield := bool(unit.get("on_battlefield", true))
 		var alive := wounds > 0 and on_battlefield
 		var visible: Variant = alive or previews.has(id) or host.casualty_tweens.has(id)
-		var base_offset: Variant = 0.04 if host.pieces[id].get_meta("imported_visual", false) else 0.65
+		var shape_kind := str(host.pieces[id].get_meta("placeholder_shape", "circle"))
+		var default_offset := clampf(float(host.pieces[id].get_meta("placeholder_height", 1.3)) * 0.5, 0.52, 1.15) if shape_kind in ["oval", "hull"] else 0.65
+		var base_offset: Variant = 0.04 if host.pieces[id].get_meta("imported_visual", false) else default_offset
 		var target_position := Vector3(display_position.x, elevation + base_offset, display_position.y)
 		if host.allocation_markers.has(id):
 			var marker: MeshInstance3D = host.allocation_markers[id]
@@ -86,16 +88,24 @@ static func refresh(host) -> void:
 			impact_cue = true
 		var feedback_enabled: Variant = host._board_motion_enabled()
 		var position_changed: bool = not previous.is_empty() and (previous.get("position", display_position) != display_position or absf(float(previous.get("elevation", elevation)) - elevation) > 0.001)
+		var target_facing := float(unit.get("facing", 0.0))
+		var target_rot_y := -target_facing if unit.has("facing") else 0.0
+		var facing_changed: bool = not previous.is_empty() and unit.has("facing") and absf(angle_difference(float(previous.get("facing", target_facing)), target_facing)) > 0.001
 		if host.combat_enabled and feedback_enabled and not previous.is_empty():
 			var previous_wounds := int(previous.get("wounds", wounds))
 			var previous_position: Vector2 = previous.get("position", display_position)
 			var previous_elevation := float(previous.get("elevation", elevation))
 			position_changed = previous_position != display_position or absf(previous_elevation - elevation) > 0.001
-			if visible and position_changed:
+			if visible and (position_changed or facing_changed):
 				host.pieces[id].position = Vector3(previous_position.x, previous_elevation + base_offset, previous_position.y)
 				var move_tween: Variant = host.create_tween()
-				move_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-				move_tween.tween_property(host.pieces[id], "position", target_position, 0.24)
+				move_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT).set_parallel(true)
+				if position_changed:
+					move_tween.tween_property(host.pieces[id], "position", target_position, 0.24)
+				if facing_changed:
+					var start_rot := float(host.pieces[id].rotation.y)
+					var end_rot := start_rot + wrapf(target_rot_y - start_rot, -PI, PI)
+					move_tween.tween_property(host.pieces[id], "rotation:y", end_rot, 0.20)
 			if previous_wounds > wounds and wounds > 0:
 				host._show_board_feedback(id, "%d → %d" % [previous_wounds, wounds], Color("f17969"))
 			elif previous_wounds < wounds and wounds > 0:
@@ -124,7 +134,9 @@ static func refresh(host) -> void:
 			host.pieces[id].position = target_position
 		elif previous.is_empty() or (not visible and host.pieces[id].position != target_position):
 			host.pieces[id].position = target_position
-		host.board_presentation_state[id] = {"position": display_position, "elevation": elevation, "wounds": wounds, "on_battlefield": on_battlefield}
+		if (not previous.is_empty() and facing_changed and (not feedback_enabled or not host.combat_enabled)) or previous.is_empty() or not visible:
+			host.pieces[id].rotation.y = target_rot_y
+		host.board_presentation_state[id] = {"position": display_position, "elevation": elevation, "facing": target_facing, "wounds": wounds, "on_battlefield": on_battlefield}
 		var color := Color("52b9d1") if unit.owner == 1 else Color("e68d5c")
 		if unit.moved: color = color.darkened(0.4)
 		if host.combat_enabled and host.state.units.has(host.selected) and unit.squad == host.state.units[host.selected].squad: color = color.lightened(0.12)
@@ -574,6 +586,8 @@ static func refresh(host) -> void:
 	host._refresh_contact_elevation_options()
 	host._refresh_contact_flow()
 	host._refresh_defense_presentation(allocating, hazard_pending)
+	host._sync_preview_facing_selection()
+	host._refresh_facing_controls()
 	host._refresh_choice_ownership()
 	host._refresh_blockers_help()
 	if host.combat_enabled and not host.end_button.disabled and host.end_button.text == "Advance phase":
@@ -594,5 +608,6 @@ static func refresh(host) -> void:
 	host._promote_primary_actions()
 	host.board_label_allocating = allocating
 	host._refresh_health_tags()
+	host.LayoutController.sync_lan_banner(host)
 	host.call_deferred("_refresh_decision_camera")
 	host._ui_refresh_depth -= 1

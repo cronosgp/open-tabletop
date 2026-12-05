@@ -17,6 +17,7 @@ signal layout_changed
 
 const WorkspaceTheme = preload("res://scripts/ui/workspace_theme.gd")
 const DataslateIcons = preload("res://scripts/ui/dataslate_icons.gd")
+const UiText = preload("res://scripts/ui/ui_text.gd")
 const ASSET_TOAST_WIDTH := 310.0
 enum Tool {
 	CONNECTION, OVERVIEW, FOCUS, ACTIVE_ACTION, PLAYER_1_SIDE, PLAYER_2_SIDE,
@@ -159,21 +160,23 @@ func _build() -> void:
 	objective_label.add_theme_color_override("font_color", WorkspaceTheme.TEXT)
 	utility.add_child(objective_label)
 	command_panel_button = Button.new()
-	command_panel_button.text = "Actions"
+	command_panel_button.text = UiText.t("UI_HUD_ACTIONS", "Actions")
+	command_panel_button.focus_mode = Control.FOCUS_ALL
 	command_panel_button.custom_minimum_size = Vector2(88, 40)
 	command_panel_button.tooltip_text = "Show or hide the contextual command panel."
 	command_panel_button.pressed.connect(func(): command_panel_requested.emit())
 	WorkspaceTheme.decorate_button(command_panel_button, "actions")
 	utility.add_child(command_panel_button)
 	menu_button = Button.new()
-	menu_button.text = "Menu"
+	menu_button.text = UiText.t("UI_HUD_MENU", "Menu")
+	menu_button.focus_mode = Control.FOCUS_ALL
 	menu_button.custom_minimum_size = Vector2(80, 40)
 	menu_button.tooltip_text = "Open the local menu (Escape). A LAN match continues for the other player."
 	menu_button.pressed.connect(func(): menu_requested.emit())
 	WorkspaceTheme.decorate_button(menu_button, "menu")
 	utility.add_child(menu_button)
 	tools_button = MenuButton.new()
-	tools_button.text = "Tools"
+	tools_button.text = UiText.t("UI_HUD_TOOLS", "Tools")
 	tools_button.focus_mode = Control.FOCUS_ALL
 	tools_button.flat = false
 	tools_button.custom_minimum_size = Vector2(84, 40)
@@ -186,6 +189,10 @@ func _build() -> void:
 	tools_button.add_theme_stylebox_override("disabled", WorkspaceTheme.button_box(WorkspaceTheme.BASE, WorkspaceTheme.BORDER))
 	utility.add_child(tools_button)
 	utility.move_child(tools_button, menu_button.get_index())
+	command_panel_button.focus_neighbor_right = command_panel_button.get_path_to(tools_button)
+	tools_button.focus_neighbor_left = tools_button.get_path_to(command_panel_button)
+	tools_button.focus_neighbor_right = tools_button.get_path_to(menu_button)
+	menu_button.focus_neighbor_left = menu_button.get_path_to(tools_button)
 	asset_badge = Label.new()
 	asset_badge.text = "!"
 	asset_badge.custom_minimum_size = Vector2(18, 16)
@@ -212,6 +219,10 @@ func _build() -> void:
 	popup.add_theme_constant_override("item_end_padding", 10)
 	popup.add_theme_constant_override("h_separation", 8)
 	popup.id_pressed.connect(_activate_tool)
+	popup.popup_hide.connect(func():
+		if tools_button != null and tools_button.is_visible_in_tree() and get_viewport().gui_get_focus_owner() == null:
+			tools_button.call_deferred("grab_focus")
+	)
 	var utility_divider := ColorRect.new()
 	utility_divider.color = WorkspaceTheme.BORDER
 	utility_divider.custom_minimum_size.y = 1
@@ -330,13 +341,13 @@ func _format_step_captions(compact: bool) -> void:
 
 func _show_turn_owner(round_number: int, active_player: int, decision_player: int, setup: bool) -> void:
 	var other_decides := decision_player > 0 and active_player > 0 and decision_player != active_player
-	var caption := "Setup · P%d turn" % active_player if setup else "R%d · P%d turn" % [round_number, active_player]
-	owner_caption = "PLAYER %d DECIDES" % decision_player if decision_player in [1, 2] else "WAITING"
+	var caption := UiText.t("UI_HUD_SETUP_TURN", "Setup · P%d turn", [active_player]) if setup else UiText.t("UI_HUD_ROUND_TURN", "R%d · P%d turn", [round_number, active_player])
+	owner_caption = UiText.t("UI_HUD_PLAYER_DECIDES", "PLAYER %d DECIDES", [decision_player]) if decision_player in [1, 2] else UiText.t("UI_HUD_WAITING", "WAITING")
 	set_decision_kind("")
 	owner_label.tooltip_text = "Turn ownership and the current decision owner are separate."
 	owner_label.add_theme_color_override("font_color", WorkspaceTheme.GOLD if other_decides else WorkspaceTheme.TEXT)
 	round_label.text = caption
-	round_label.tooltip_text = "Round %d · Player %d's turn · Player %d decides" % [round_number, active_player, decision_player]
+	round_label.tooltip_text = UiText.t("UI_DECISION_OWNER_LINE", "Round %d · Player %d's turn · Player %d decides", [round_number, "", active_player, decision_player]) if false else "Round %d · Player %d's turn · Player %d decides" % [round_number, active_player, decision_player]
 	_fit_round_label()
 	round_label.add_theme_color_override("font_color", WorkspaceTheme.GOLD_HIGHLIGHT if other_decides else WorkspaceTheme.TEXT)
 
@@ -349,8 +360,8 @@ func set_connection(summary: String, details: String) -> void:
 
 func set_complete(round_number: int) -> void:
 	result_recorded = true
-	owner_label.text = "RECORDED RESULT"
-	round_label.text = "Result"
+	owner_label.text = UiText.t("UI_HUD_RECORDED_RESULT", "RECORDED RESULT")
+	round_label.text = UiText.t("UI_HUD_RESULT", "Result")
 	round_label.tooltip_text = "Recorded result · round %d" % round_number
 	_fit_round_label()
 	for step: String in STEP_ORDER:
@@ -372,8 +383,19 @@ func set_mission_available(available: bool) -> void:
 	mission_available = available
 
 func set_command_panel_open(open: bool) -> void:
-	command_panel_button.text = "Hide" if open else "Actions"
+	command_panel_button.set_meta("panel_open", open)
+	command_panel_button.text = UiText.t("UI_HUD_HIDE", "Hide") if open else UiText.t("UI_HUD_ACTIONS", "Actions")
 	command_panel_button.tooltip_text = "Hide the command panel." if open else "Show the command panel."
+
+func apply_localization() -> void:
+	if menu_button != null:
+		menu_button.text = UiText.t("UI_HUD_MENU", "Menu")
+	if tools_button != null:
+		tools_button.text = UiText.t("UI_HUD_TOOLS", "Tools")
+	if command_panel_button != null:
+		var panel_open := bool(command_panel_button.get_meta("panel_open", false))
+		command_panel_button.text = UiText.t("UI_HUD_HIDE", "Hide") if panel_open else UiText.t("UI_HUD_ACTIONS", "Actions")
+	_fit_hud()
 
 func set_guide_progress(active: bool, step: int = 0, total: int = 10) -> void:
 	guide_progress = "GUIDE %d/%d" % [step, total] if active else ""
@@ -391,21 +413,21 @@ func _refresh_tools_menu() -> void:
 	tools_button.get_popup().clear()
 	if not connection_summary.is_empty():
 		_add_tool(Tool.CONNECTION, connection_summary, false, connection_details)
-	_add_tool(Tool.OVERVIEW, "Board overview")
+	_add_tool(Tool.OVERVIEW, UiText.t("UI_HUD_BOARD_OVERVIEW", "Board overview"))
 	var focus_hint := "Center the camera on the selected unit."
 	if not focus_binding.is_empty(): focus_hint += " Shortcut: %s." % focus_binding
-	_add_tool(Tool.FOCUS, "Selected unit", focus_available, focus_hint)
-	_add_tool(Tool.ACTIVE_ACTION, "Active action", active_action_available)
-	_add_tool(Tool.PLAYER_1_SIDE, "Player 1 side")
-	_add_tool(Tool.PLAYER_2_SIDE, "Player 2 side")
-	_add_tool(Tool.DATASHEET, "Selected datasheet", focus_available)
+	_add_tool(Tool.FOCUS, UiText.t("UI_HUD_SELECTED_UNIT", "Selected unit"), focus_available, focus_hint)
+	_add_tool(Tool.ACTIVE_ACTION, UiText.t("UI_HUD_ACTIVE_ACTION", "Active action"), active_action_available)
+	_add_tool(Tool.PLAYER_1_SIDE, UiText.t("UI_HUD_PLAYER_SIDE", "Player %d side", [1]))
+	_add_tool(Tool.PLAYER_2_SIDE, UiText.t("UI_HUD_PLAYER_SIDE", "Player %d side", [2]))
+	_add_tool(Tool.DATASHEET, UiText.t("UI_HUD_SELECTED_DATASHEET", "Selected datasheet"), focus_available)
 	if not army_open:
-		_add_tool(Tool.ARMY, "Army", true, "Show the army list and the selected model card.")
+		_add_tool(Tool.ARMY, UiText.t("UI_HUD_ARMY", "Army"), true, "Show the army list and the selected model card.")
 	if mission_available:
-		_add_tool(Tool.MISSION, "Mission", true, "Read the mission score, objectives and latest resolved control values.")
-	_add_tool(Tool.GUIDE, "Guide", true, "Open the field guide and full explanations.")
-	_add_tool(Tool.HISTORY, "Log", true, "Open the battle log.")
-	_add_tool(Tool.DIAGNOSTICS, "Diagnostics · Model warning" if asset_badge.visible else "Diagnostics")
+		_add_tool(Tool.MISSION, UiText.t("UI_HUD_MISSION", "Mission"), true, "Read the mission score, objectives and latest resolved control values.")
+	_add_tool(Tool.GUIDE, UiText.t("UI_HUD_GUIDE", "Guide"), true, "Open the field guide and full explanations.")
+	_add_tool(Tool.HISTORY, UiText.t("UI_HUD_LOG", "Log"), true, "Open the battle log.")
+	_add_tool(Tool.DIAGNOSTICS, UiText.t("UI_HUD_DIAGNOSTICS_WARNING", "Diagnostics · Model warning") if asset_badge.visible else UiText.t("UI_HUD_DIAGNOSTICS", "Diagnostics"))
 	if not guide_progress.is_empty():
 		_add_tool(Tool.GUIDE_PROGRESS, guide_progress, false, "Guided sample progress. The decision banner shows the current action.")
 

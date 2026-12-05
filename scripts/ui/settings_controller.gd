@@ -1,6 +1,8 @@
 extends RefCounted
 ## `_build_settings_panel` extracted from main.gd; the host owns controls and state.
 
+const UiText = preload("res://scripts/ui/ui_text.gd")
+
 static func build_settings_panel(host) -> void:
 	var WorkspaceTheme := preload("res://scripts/ui/workspace_theme.gd")
 	host.settings_panel = VBoxContainer.new()
@@ -21,20 +23,20 @@ static func build_settings_panel(host) -> void:
 	host.settings_scroll.add_child(host.settings_content)
 	host.control_draft = host._read_control_bindings_from_input_map()
 	var intro := Label.new()
-	intro.text = "Local preferences. Changing these settings does not alter match rules or state. An open LAN match continues."
+	intro.text = UiText.t("UI_SETTINGS_INTRO", "Local preferences. Changing these settings does not alter match rules or state. An open LAN match continues.")
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	host.settings_content.add_child(intro)
 	var display_heading := Label.new()
-	display_heading.text = "DISPLAY"
+	display_heading.text = UiText.t("UI_SETTINGS_DISPLAY", "DISPLAY")
 	display_heading.add_theme_color_override("font_color", WorkspaceTheme.GOLD)
 	host.settings_content.add_child(display_heading)
 	var display_row := HBoxContainer.new()
 	display_row.add_theme_constant_override("separation", 12)
 	host.settings_content.add_child(display_row)
 	host.display_mode_picker = OptionButton.new()
-	host.display_mode_picker.add_item("Windowed", Window.MODE_WINDOWED)
-	host.display_mode_picker.add_item("Borderless fullscreen", Window.MODE_FULLSCREEN)
-	host.display_mode_picker.add_item("Exclusive fullscreen", Window.MODE_EXCLUSIVE_FULLSCREEN)
+	host.display_mode_picker.add_item(UiText.t("UI_SETTINGS_WINDOWED", "Windowed"), Window.MODE_WINDOWED)
+	host.display_mode_picker.add_item(UiText.t("UI_SETTINGS_BORDERLESS", "Borderless fullscreen"), Window.MODE_FULLSCREEN)
+	host.display_mode_picker.add_item(UiText.t("UI_SETTINGS_FULLSCREEN", "Exclusive fullscreen"), Window.MODE_EXCLUSIVE_FULLSCREEN)
 	host.display_mode_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	display_row.add_child(host.display_mode_picker)
 	host.resolution_picker = OptionButton.new()
@@ -46,7 +48,7 @@ static func build_settings_panel(host) -> void:
 	scale_row.add_theme_constant_override("separation", 12)
 	host.settings_content.add_child(scale_row)
 	var scale_label := Label.new()
-	scale_label.text = "Interface size"
+	scale_label.text = UiText.t("UI_SETTINGS_UI_SCALE", "Interface size")
 	scale_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scale_row.add_child(scale_label)
 	host.ui_scale_picker = OptionButton.new()
@@ -55,16 +57,31 @@ static func build_settings_panel(host) -> void:
 		host.ui_scale_picker.add_item("%d%%" % percentage, percentage)
 	host.ui_scale_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scale_row.add_child(host.ui_scale_picker)
+	var language_row := HBoxContainer.new()
+	language_row.add_theme_constant_override("separation", 12)
+	host.settings_content.add_child(language_row)
+	var language_label := Label.new()
+	language_label.text = UiText.t("UI_SETTINGS_LANGUAGE", "Language")
+	language_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	language_row.add_child(language_label)
+	host.language_picker = OptionButton.new()
+	host.language_picker.tooltip_text = UiText.t("UI_SETTINGS_LANGUAGE_HINT", "Changes UI labels and navigation; Warhammer 40k game rules terms stay in English.")
+	for index in range(UiText.SUPPORTED_LOCALES.size()):
+		var loc: Dictionary = UiText.SUPPORTED_LOCALES[index]
+		host.language_picker.add_item(str(loc.label), index)
+		host.language_picker.set_item_metadata(index, str(loc.id))
+	host.language_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	language_row.add_child(host.language_picker)
 	var controls_header := HBoxContainer.new()
 	controls_header.add_theme_constant_override("separation", 8)
 	host.settings_content.add_child(controls_header)
 	var controls_heading := Label.new()
-	controls_heading.text = "KEYBOARD CONTROLS"
+	controls_heading.text = UiText.t("UI_SETTINGS_CONTROLS", "KEYBOARD CONTROLS")
 	controls_heading.add_theme_color_override("font_color", WorkspaceTheme.GOLD)
 	controls_heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	controls_header.add_child(controls_heading)
 	var reset_controls := Button.new()
-	reset_controls.text = "Reset controls"
+	reset_controls.text = UiText.t("UI_SETTINGS_RESET_CONTROLS", "Reset controls")
 	reset_controls.tooltip_text = "Stage the default keyboard bindings. Apply to save them."
 	reset_controls.pressed.connect(host._reset_control_bindings)
 	WorkspaceTheme.decorate_button(reset_controls, "reload")
@@ -90,7 +107,7 @@ static func build_settings_panel(host) -> void:
 		host.settings_binding_buttons[action] = binding_button
 	host._update_control_binding_buttons()
 	var options_heading := Label.new()
-	options_heading.text = "BOARD + DICE PRESENTATION"
+	options_heading.text = UiText.t("UI_SETTINGS_PRESENTATION", "BOARD + DICE PRESENTATION")
 	options_heading.add_theme_color_override("font_color", WorkspaceTheme.GOLD)
 	host.settings_content.add_child(options_heading)
 	for entry: Dictionary in [
@@ -120,13 +137,13 @@ static func build_settings_panel(host) -> void:
 	var actions := HBoxContainer.new()
 	host.settings_panel.add_child(actions)
 	var apply := Button.new()
-	apply.text = "Apply"
+	apply.text = UiText.t("UI_COMMON_APPLY", "Apply")
 	apply.custom_minimum_size = Vector2(120, 40)
 	apply.pressed.connect(host._apply_ui_preferences)
 	WorkspaceTheme.decorate_button(apply, "confirm", true)
 	actions.add_child(apply)
 	var revert := Button.new()
-	revert.text = "Revert"
+	revert.text = UiText.t("UI_COMMON_REVERT", "Revert")
 	revert.custom_minimum_size = Vector2(120, 40)
 	revert.pressed.connect(host._revert_ui_preferences)
 	WorkspaceTheme.decorate_button(revert, "reload")
@@ -134,6 +151,17 @@ static func build_settings_panel(host) -> void:
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	actions.add_child(spacer)
+	host.settings_panel.set_meta("i18n_refs", {
+		"intro": intro,
+		"display_heading": display_heading,
+		"scale_label": scale_label,
+		"language_label": language_label,
+		"controls_heading": controls_heading,
+		"reset_controls": reset_controls,
+		"options_heading": options_heading,
+		"apply": apply,
+		"revert": revert,
+	})
 	host._categorize_settings()
 	host._capture_applied_display()
 	host._refresh_control_hints()
@@ -144,6 +172,7 @@ static func capture_applied_display(host) -> void:
 		"mode": window.mode,
 		"size": window.size,
 		"ui_scale_percent": int(round(window.content_scale_factor * 100.0)),
+		"locale": UiText.current_locale(),
 		"presentation": {},
 		"controls": host._read_control_bindings_from_input_map(),
 	}
@@ -160,11 +189,50 @@ static func sync_settings_from_applied(host) -> void:
 	host.resolution_picker.select(maxi(0, host.resolution_picker.get_item_index(size.x)))
 	var scale_percent: Variant = host._supported_ui_scale_percent(host.applied_display_settings.get("ui_scale_percent", 100))
 	host.ui_scale_picker.select(maxi(0, host.ui_scale_picker.get_item_index(scale_percent)))
+	if host.language_picker != null:
+		var applied_locale := str(host.applied_display_settings.get("locale", UiText.DEFAULT_LOCALE))
+		for index in range(host.language_picker.item_count):
+			if str(host.language_picker.get_item_metadata(index)) == applied_locale:
+				host.language_picker.select(index)
+				break
 	for key: String in host.settings_toggles:
 		host.settings_toggles[key].set_pressed_no_signal(bool(host.applied_display_settings.get("presentation", {}).get(key, true)))
 	host.control_draft = host.applied_display_settings.get("controls", host.DEFAULT_CONTROL_BINDINGS).duplicate(true)
 	host._update_control_binding_buttons()
 	host.settings_notice.text = host.control_settings_warning
+
+static func _refresh_localized_surfaces(host) -> void:
+	if host.settings_panel != null and host.settings_panel.has_meta("i18n_refs"):
+		var refs: Dictionary = host.settings_panel.get_meta("i18n_refs")
+		refs.intro.text = UiText.t("UI_SETTINGS_INTRO", "Local preferences. Changing these settings does not alter match rules or state. An open LAN match continues.")
+		refs.display_heading.text = UiText.t("UI_SETTINGS_DISPLAY", "DISPLAY")
+		refs.scale_label.text = UiText.t("UI_SETTINGS_UI_SCALE", "Interface size")
+		refs.language_label.text = UiText.t("UI_SETTINGS_LANGUAGE", "Language")
+		refs.controls_heading.text = UiText.t("UI_SETTINGS_CONTROLS", "KEYBOARD CONTROLS")
+		refs.reset_controls.text = UiText.t("UI_SETTINGS_RESET_CONTROLS", "Reset controls")
+		refs.options_heading.text = UiText.t("UI_SETTINGS_PRESENTATION", "BOARD + DICE PRESENTATION")
+		refs.apply.text = UiText.t("UI_COMMON_APPLY", "Apply")
+		refs.revert.text = UiText.t("UI_COMMON_REVERT", "Revert")
+		if host.display_mode_picker != null and host.display_mode_picker.item_count >= 3:
+			host.display_mode_picker.set_item_text(0, UiText.t("UI_SETTINGS_WINDOWED", "Windowed"))
+			host.display_mode_picker.set_item_text(1, UiText.t("UI_SETTINGS_BORDERLESS", "Borderless fullscreen"))
+			host.display_mode_picker.set_item_text(2, UiText.t("UI_SETTINGS_FULLSCREEN", "Exclusive fullscreen"))
+	if host.main_menu != null and host.main_menu.has_method("apply_localization"):
+		host.main_menu.apply_localization()
+	if host.combat_hud != null and host.combat_hud.has_method("apply_localization"):
+		host.combat_hud.apply_localization()
+	if host.combat_tray != null and host.combat_tray.has_method("apply_localization"):
+		host.combat_tray.apply_localization()
+	if host.mission_overview_view != null and host.mission_overview_view.has_method("apply_localization"):
+		host.mission_overview_view.apply_localization()
+	if host.round_receipt_panel != null and host.round_receipt_panel.has_method("apply_localization"):
+		host.round_receipt_panel.apply_localization()
+	if host.match_result_panel != null and host.match_result_panel.has_method("apply_localization"):
+		host.match_result_panel.apply_localization()
+	if host.tactical_overlay_close_button != null:
+		host.tactical_overlay_close_button.text = UiText.t("UI_COMMON_CLOSE", "Close")
+	if host.combat_enabled:
+		host._refresh()
 
 static func apply_ui_preferences(host) -> void:
 	if not host.pending_binding_action.is_empty():
@@ -177,6 +245,8 @@ static func apply_ui_preferences(host) -> void:
 	var selected_mode: Variant = host.display_mode_picker.get_selected_id()
 	var resolution_width: Variant = host.resolution_picker.get_selected_id()
 	var scale_percent: Variant = host._supported_ui_scale_percent(host.ui_scale_picker.get_selected_id())
+	if host.language_picker != null and host.language_picker.selected >= 0:
+		UiText.set_locale(str(host.language_picker.get_item_metadata(host.language_picker.selected)))
 	var resolutions := {}
 	for resolution: Vector2i in host._display_resolution_choices(): resolutions[resolution.x] = resolution
 	var window: Window = host.get_window()
@@ -191,7 +261,8 @@ static func apply_ui_preferences(host) -> void:
 	host._capture_applied_display()
 	var save_error: Variant = host._save_ui_preferences()
 	if save_error == OK: host.control_settings_warning = ""
-	host.settings_notice.text = "Applied and saved on this computer." if save_error == OK else "Applied, but local preferences could not be saved (%s)." % error_string(save_error)
+	_refresh_localized_surfaces(host)
+	host.settings_notice.text = UiText.t("UI_SETTINGS_APPLIED_SAVED", "Applied and saved on this computer.") if save_error == OK else "Applied, but local preferences could not be saved (%s)." % error_string(save_error)
 	host._layout_ui()
 	host._layout_tactical_overlay()
 
@@ -202,6 +273,7 @@ static func revert_ui_preferences(host) -> void:
 	window.mode = int(host.applied_display_settings.mode)
 	window.size = host.applied_display_settings.size
 	window.content_scale_factor = float(host._supported_ui_scale_percent(host.applied_display_settings.get("ui_scale_percent", 100))) / 100.0
+	UiText.set_locale(str(host.applied_display_settings.get("locale", UiText.DEFAULT_LOCALE)))
 	for key: String in host.settings_toggles:
 		var toggle: CheckButton = host.settings_toggles[key]
 		var source: Variant = host._source_presentation_toggle(str(toggle.get_meta("source_key")))
@@ -210,7 +282,8 @@ static func revert_ui_preferences(host) -> void:
 		if source != null: source.button_pressed = pressed
 	host._apply_control_bindings(host.applied_display_settings.get("controls", host.DEFAULT_CONTROL_BINDINGS))
 	host._sync_settings_from_applied()
-	host.settings_notice.text = "Reverted to the last applied preferences."
+	_refresh_localized_surfaces(host)
+	host.settings_notice.text = UiText.t("UI_SETTINGS_REVERTED", "Reverted to the last applied preferences.")
 	if not host.control_settings_warning.is_empty():
 		host.settings_notice.text += " " + host.control_settings_warning
 	host._layout_ui()
@@ -222,6 +295,7 @@ static func save_ui_preferences(host) -> Error:
 	host.screen_settings.set_value("display", "height", host.get_window().size.y)
 	var ui_scale_percent: Variant = host._supported_ui_scale_percent(int(round(host.get_window().content_scale_factor * 100.0)))
 	host.screen_settings.set_value("display", "ui_scale_percent", ui_scale_percent)
+	host.screen_settings.set_value("display", "locale", UiText.current_locale())
 	var presentation: Dictionary = {}
 	for key: String in host.settings_toggles: presentation[key] = bool(host.settings_toggles[key].button_pressed)
 	host.screen_settings.set_value("presentation", "options", presentation)
@@ -230,7 +304,11 @@ static func save_ui_preferences(host) -> Error:
 	return host.screen_settings.save(host.ui_preferences_path)
 
 static func load_ui_preferences(host) -> void:
-	if host.screen_settings.load(host.ui_preferences_path) != OK: return
+	if host.screen_settings.load(host.ui_preferences_path) != OK:
+		UiText.set_locale(UiText.DEFAULT_LOCALE)
+		return
+	var saved_locale: Variant = host.screen_settings.get_value("display", "locale", UiText.DEFAULT_LOCALE)
+	UiText.set_locale(str(saved_locale) if saved_locale is String else UiText.DEFAULT_LOCALE)
 	var saved_speed: Variant = host.screen_settings.get_value("presentation", "combat_speed", 0)
 	var speed_index := int(saved_speed) if typeof(saved_speed) == TYPE_INT else 0
 	host.combat_tray.speed.select(clampi(speed_index, 0, 2))
@@ -250,6 +328,11 @@ static func load_ui_preferences(host) -> void:
 	if window.mode == Window.MODE_WINDOWED: window.size = saved_size
 	if host.ui_scale_picker != null:
 		host.ui_scale_picker.select(maxi(0, host.ui_scale_picker.get_item_index(scale_percent)))
+	if host.language_picker != null:
+		for index in range(host.language_picker.item_count):
+			if str(host.language_picker.get_item_metadata(index)) == UiText.current_locale():
+				host.language_picker.select(index)
+				break
 	var saved_presentation: Variant = host.screen_settings.get_value("presentation", "options", {})
 	var presentation: Dictionary = saved_presentation if typeof(saved_presentation) == TYPE_DICTIONARY else {}
 	for key: String in host.settings_toggles:
@@ -266,3 +349,4 @@ static func load_ui_preferences(host) -> void:
 		host.control_settings_warning = "Saved keyboard bindings were invalid or conflicting; defaults were loaded. Apply to save them."
 	host._apply_control_bindings(loaded_bindings if not loaded_bindings.is_empty() else host.DEFAULT_CONTROL_BINDINGS)
 	host._capture_applied_display()
+	_refresh_localized_surfaces(host)

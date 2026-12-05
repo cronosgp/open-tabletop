@@ -1,10 +1,12 @@
 extends PanelContainer
 const MatchResult = preload("res://scripts/match_result.gd")
 const WorkspaceTheme = preload("res://scripts/ui/workspace_theme.gd")
+const UiText = preload("res://scripts/ui/ui_text.gd")
 
 signal rematch_requested
 signal copy_requested
 signal save_requested
+signal export_replay_requested
 signal armies_requested
 signal menu_requested
 signal folder_requested(path: String)
@@ -18,6 +20,12 @@ var details: Label
 var notice: Label
 var folder_button: Button
 var armies_button: Button
+var export_replay_button: Button
+var copy_button: Button
+var save_button: Button
+var menu_button: Button
+var details_toggle: CheckButton
+var _last_record: Dictionary = {}
 var result_path := ""
 
 func _ready() -> void:
@@ -30,7 +38,7 @@ func _ready() -> void:
 	title.add_theme_color_override("font_color", WorkspaceTheme.GOLD_HIGHLIGHT)
 	scores = _label(column, 22)
 	scenario = _label(column, 14)
-	rematch_button = _button(column, "Rematch · same armies", func(): rematch_requested.emit(), "rematch", true)
+	rematch_button = _button(column, UiText.t("UI_RESULT_REMATCH", "Rematch · same armies"), func(): rematch_requested.emit(), "rematch", true)
 	rematch_button.custom_minimum_size.y = 44
 	rematch_button.tooltip_text = "Uses the admitted starting armies and match options. Mission setup, army declarations and deployment start again; in-match choices are not copied."
 	rematch_note = _label(column, 14)
@@ -39,20 +47,21 @@ func _ready() -> void:
 	actions.add_theme_constant_override("h_separation", 6)
 	actions.add_theme_constant_override("v_separation", 6)
 	column.add_child(actions)
-	_button(actions, "Copy result", func(): copy_requested.emit(), "copy")
-	_button(actions, "Save result", func(): save_requested.emit(), "save")
-	armies_button = _button(actions, "Review armies", func(): armies_requested.emit(), "armies")
+	copy_button = _button(actions, UiText.t("UI_RESULT_COPY", "Copy result"), func(): copy_requested.emit(), "copy")
+	save_button = _button(actions, UiText.t("UI_RESULT_SAVE", "Save result"), func(): save_requested.emit(), "save")
+	export_replay_button = _button(actions, UiText.t("UI_RESULT_EXPORT_REPLAY", "Export replay"), func(): export_replay_requested.emit(), "history")
+	armies_button = _button(actions, UiText.t("UI_RESULT_REVIEW_ARMIES", "Review armies"), func(): armies_requested.emit(), "armies")
 	armies_button.visible = false
-	_button(actions, "Main menu", func(): menu_requested.emit(), "menu")
-	var toggle := CheckButton.new()
-	toggle.text = "Result details"
-	column.add_child(toggle)
+	menu_button = _button(actions, UiText.t("UI_RESULT_MAIN_MENU", "Main menu"), func(): menu_requested.emit(), "menu")
+	details_toggle = CheckButton.new()
+	details_toggle.text = UiText.t("UI_RESULT_DETAILS", "Result details")
+	column.add_child(details_toggle)
 	details = _label(column, 13)
 	details.visible = false
-	toggle.toggled.connect(func(expanded: bool): details.visible = expanded)
+	details_toggle.toggled.connect(func(expanded: bool): details.visible = expanded)
 	notice = _label(column, 14)
 	notice.visible = false
-	folder_button = _button(column, "Open result folder", func(): folder_requested.emit(result_path), "folder")
+	folder_button = _button(column, UiText.t("UI_RESULT_OPEN_FOLDER", "Open result folder"), func(): folder_requested.emit(result_path), "folder")
 	folder_button.visible = false
 
 func _label(parent: Node, font_size: int) -> Label:
@@ -79,15 +88,30 @@ func _button(parent: Node, text: String, callback: Callable, icon_key: String = 
 	return button
 
 func show_result(record: Dictionary, can_rematch: bool, reason: String) -> void:
-	title.text = "DRAW" if record.winner == -1 else "PLAYER %d WINS" % record.winner
+	_last_record = record.duplicate(true)
+	title.text = UiText.t("UI_RESULT_DRAW", "DRAW") if record.winner == -1 else UiText.t("UI_RESULT_PLAYER_WINS", "PLAYER %d WINS", [record.winner])
 	scores.visible = not record.scores.is_empty()
 	if scores.visible: scores.text = "P1  %d VP   ·   P2  %d VP" % [record.scores.P1, record.scores.P2]
 	scenario.text = "%s · Round %d" % [record.scenario, record.round]
 	rematch_button.disabled = not can_rematch
-	rematch_button.text = "Restart this lab" if record.scenario == "Synthetic rules lab" else "Rematch · same armies"
+	rematch_button.text = UiText.t("UI_RESULT_RESTART_LAB", "Restart this lab") if record.scenario == "Synthetic rules lab" else UiText.t("UI_RESULT_REMATCH", "Rematch · same armies")
 	rematch_note.text = reason
 	rematch_note.visible = not reason.is_empty()
 	details.text = MatchResult.details_text(record)
+
+func apply_localization() -> void:
+	if copy_button != null: copy_button.text = UiText.t("UI_RESULT_COPY", "Copy result")
+	if save_button != null: save_button.text = UiText.t("UI_RESULT_SAVE", "Save result")
+	if export_replay_button != null: export_replay_button.text = UiText.t("UI_RESULT_EXPORT_REPLAY", "Export replay")
+	if armies_button != null: armies_button.text = UiText.t("UI_RESULT_REVIEW_ARMIES", "Review armies")
+	if menu_button != null: menu_button.text = UiText.t("UI_RESULT_MAIN_MENU", "Main menu")
+	if details_toggle != null: details_toggle.text = UiText.t("UI_RESULT_DETAILS", "Result details")
+	if folder_button != null: folder_button.text = UiText.t("UI_RESULT_OPEN_FOLDER", "Open result folder")
+	if not _last_record.is_empty():
+		title.text = UiText.t("UI_RESULT_DRAW", "DRAW") if _last_record.winner == -1 else UiText.t("UI_RESULT_PLAYER_WINS", "PLAYER %d WINS", [_last_record.winner])
+		rematch_button.text = UiText.t("UI_RESULT_RESTART_LAB", "Restart this lab") if _last_record.scenario == "Synthetic rules lab" else UiText.t("UI_RESULT_REMATCH", "Rematch · same armies")
+	elif rematch_button != null:
+		rematch_button.text = UiText.t("UI_RESULT_REMATCH", "Rematch · same armies")
 
 func show_notice(message: String) -> void:
 	notice.text = message
@@ -100,3 +124,6 @@ func show_saved(path: String) -> void:
 
 func set_workshop_available(available: bool) -> void:
 	if armies_button != null: armies_button.visible = available
+
+func set_replay_export_available(available: bool) -> void:
+	if export_replay_button != null: export_replay_button.visible = available

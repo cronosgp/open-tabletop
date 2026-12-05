@@ -1,0 +1,145 @@
+keys,en,pt_BR
+UI_COMMON_CONFIRM,Confirm,Confirmar
+UI_COMMON_CANCEL,Cancel,Cancelar
+UI_COMMON_CLOSE,Close,Fechar
+UI_COMMON_APPLY,Apply,Aplicar
+UI_COMMON_REVERT,Revert,Reverter
+UI_COMMON_CONTINUE,Continue,Continuar
+UI_COMMON_DECLINE,Decline,Recusar
+UI_COMMON_BACK,Back,Voltar
+UI_COMMON_PREVIOUS,Previous,Anterior
+UI_COMMON_NEXT,Next,Próximo
+UI_COMMON_FOCUS,Focus,Focar
+UI_COMMON_DISMISS,Dismiss,Dispensar
+UI_MENU_EDITION,COMMAND BRIEFING  /  11TH EDITION,RESUMO DE COMANDO  /  11ª EDIÇÃO
+UI_MENU_TAGLINE,A GRIM DARK IMPERIAL TABLETOP EXPERIENCE,UMA EXPERIÊNCIA SOMBRIA DE TABULEIRO IMPERIAL
+UI_MENU_FLAVOR,"Command armies across a living battlefield.\nBuild your forces, then decide every action.\nOnly victory endures.","Comande exércitos em um campo de batalha vivo.\nMonte suas forças e decida cada ação.\nSomente a vitória permanece."
+UI_MENU_ENTER_BATTLEFIELD,ENTER THE BATTLEFIELD,ENTRAR NO CAMPO DE BATALHA
+UI_MENU_SAVED_MATCHES,Saved matches,Partidas salvas
+UI_MENU_SAVED_MATCHES_COUNT,Saved matches (%d),Partidas salvas (%d)
+UI_MENU_CONTINUE_SAVED,Continue saved match,Continuar partida salva
+UI_MENU_RETURN_MATCH,Return to current match,Voltar à partida atual
+UI_MENU_RESUME_RECOVERED,Resume recovered match,Retomar partida recuperada
+UI_MENU_NO_SAVED_MATCH,No compatible saved match found.,Nenhuma partida salva compatível encontrada.
+UI_MENU_BROWSE_SAVED,Browse saved matches,Explorar partidas salvas
+UI_MENU_DISMISS_RECOVERY,Dismiss recovery notice,Dispensar aviso de recuperação
+UI_MENU_START_TRAINING,Start tactical training,Iniciar treinamento tático
+UI_MENU_START_AVAILABLE,Start with available models,Iniciar com modelos disponíveis
+UI_MENU_SWAP_SIDES,Swap training sides,Trocar lados do treinamento
+UI_MENU_NEW_MATCH,New match,Nova partida
+UI_MENU_SETTINGS,Settings,Configurações
+UI_MENU_MATCH_TITLE,MATCH MENU,MENU DA PARTIDA
+UI_MENU_BATTLE_LOG,Battle log,Registro da batalha
+UI_MENU_SAVE_TO_SLOT,Save match to slot,Salvar partida em espaço
+UI_MENU_EXIT_MATCH,Exit match to title screen,Sair da partida para a tela inicial
+UI_MENU_ARMIES,Armies,Exércitos
+UI_MENU_MINIATURES,Miniatures,Miniaturas
+UI_MENU_TRAINING_TOOLS,Training Tools,Ferramentas de Treino
+UI_MENU_RESULTS,Results,Resultados
+UI_MENU_GUIDE,Guide,Guia
+UI_MENU_EXIT,Exit,Sair
+UI_HUD_ACTIONS,Actions,Ações
+UI_HUD_HIDE,Hide,Ocultar
+UI_HUD_MENU,Menu,Menu
+UI_HUD_TOOLS,Tools,Ferramentas
+UI_HUD_BOARD_OVERVIEW,Board overview,Visão geral do tabuleiro
+UI_HUD_SELECTED_UNIT,Selected unit,Unidade selecionada
+UI_HUD_ACTIVE_ACTION,Active action,Ação ativa
+UI_HUD_PLAYER_SIDE,Player %d side,Lado do Jogador %d
+UI_HUD_SELECTED_DATASHEET,Selected datasheet,Datasheet selecionado
+UI_HUD_ARMY,Army,Exército
+UI_HUD_MISSION,Mission,Missão
+UI_HUD_GUIDE,Guide,Guia
+UI_HUD_LOG,Log,Registro
+UI_HUD_DIAGNOSTICS,Diagnostics,Diagnósticos
+UI_HUD_DIAGNOSTICS_WARNING,Diagnostics · Model warning,Diagnósticos · Aviso de modelo
+UI_HUD_RECORDED_RESULT,RECORDED RESULT,RESULTADO REGISTRADO
+UI_HUD_RESULT,Result,Resultado
+UI_HUD_WAITING,WAITING,AGUARDANDO
+UI_HUD_PLAYER_DECIDES,PLAYER %d DECIDES,JOGADOR %d DECIDE
+UI_HUD_SETUP_TURN,Setup · P%d turn,Preparação · Turno J%d
+UI_HUD_ROUND_TURN,R%d · P%d turn,R%d · Turno J%d
+UI_DECISION_OWNER_LINE,Round %d · %s · Player %d's turn · Player %d decides,Rodada %d · %s · Turno do Jogador %d · Jogador %d decide
+UI_DECISION_WAITING_PREFIX,Waiting · ,Aguardando · 
+UI_DECISION_RESOLVING,Resolving %s.,Resolvendo %s.
+UI_DECISION_PLACE_DEPLOY,Place the current unit in its deployment zone.,Posicione a unidade atual na sua zona de Deployment.
+UI_DECISION_ADVANCE_PHASE,Advance the phase.,Avançar a fase.
+UI_DECISION_USE_OPTIONS,Use the options below.,Use as opções abaixo.
+UI_DECISION_SETUP_PREP,Choose Warlord/Support and finish army preparations.,Escolha o Warlord/Support e conclua a preparação do exército.
+UI_MISSION_OBJECTIVES,OBJECTIVES,OBJETIVOS
+UI_MISSION_RECENT_EVENTS,RECENT SCORING EVENTS,EVENTOS DE PONTUAÇÃO RECENTES
+UI_MISSION_NO_EVENTS,No scoring event recorded yet.,Nenhum evento de pontuação registrado ainda.
+UI_MISSION_EMPTY_OBJECTIVES,This exercise does not use objective scoring.,Este exercício não usa pontuação por objetivos.
+UI_MISSION_TIMING_NOTE,Control and OC show the latest resolved phase result. Movement previews do not update these values; the next relevant phase boundary does.,Controle e OC exibem o último resultado de fase resolvido. Prévias de Movement não alteram esses valores; apenas o próximo limite de fase relevante.
+UI_MISSION_FOCUS_BOARD,Focus on board,Focar no tabuleiro
+UI_MISSION_DETAILS,Mission details,Detalhes da missão
+UI_GLOSSARY_SHOW,Show weapon ability glossary,Mostrar glossário de habilidades de armas
+UI_GLOSSARY_HIDE,Hide weapon ability glossary,Ocultar glossário de habilidades de armas
+UI_GLOSSARY_TOOLTIP,Browse Core Rules summaries for recognized weapon traits. Match support still determines which effects are resolved.,Consulte resumos das Core Rules para características de armas reconhecidas. O suporte da partida define quais efeitos são resolvidos.
+UI_SETTINGS_INTRO,Local preferences. Changing these settings does not alter match rules or state. An open LAN match continues.,Preferências locais. Alterar estas opções não muda regras nem estado da partida. Uma partida LAN aberta continua normalmente.
+UI_SETTINGS_DISPLAY,DISPLAY,EXIBIÇÃO
+UI_SETTINGS_WINDOWED,Windowed,Janela
+UI_SETTINGS_BORDERLESS,Borderless fullscreen,Tela cheia sem bordas
+UI_SETTINGS_FULLSCREEN,Exclusive fullscreen,Tela cheia exclusiva
+UI_SETTINGS_UI_SCALE,Interface size,Tamanho da interface
+UI_SETTINGS_LANGUAGE,Language,Idioma
+UI_SETTINGS_LANGUAGE_HINT,Changes UI labels and navigation; Warhammer 40k game rules terms stay in English.,Altera rótulos e navegação da interface; termos de regras de Warhammer 40k permanecem em inglês.
+UI_SETTINGS_CONTROLS,KEYBOARD CONTROLS,CONTROLES DE TECLADO
+UI_SETTINGS_RESET_CONTROLS,Reset controls,Redefinir controles
+UI_SETTINGS_PRESENTATION,BOARD + DICE PRESENTATION,APRESENTAÇÃO DE TABULEIRO + DADOS
+UI_SETTINGS_APPLIED_SAVED,Applied and saved on this computer.,Aplicado e salvo neste computador.
+UI_SETTINGS_REVERTED,Reverted to the last applied preferences.,Revertido para as últimas preferências aplicadas.
+UI_TRAY_SHOW_DICE,Show dice,Mostrar dados
+UI_TRAY_HIDE_DICE,Hide dice,Ocultar dados
+UI_TRAY_SKIP,Skip animation,Pular animação
+UI_TRAY_REPLAY,Replay dice,Rever dados
+UI_TRAY_RECORDED_RESULT,Recorded result,Resultado registrado
+UI_TRAY_SPEED_NORMAL,Normal,Normal
+UI_TRAY_SPEED_FAST,Fast,Rápido
+UI_TRAY_SPEED_REDUCED,Reduced motion,Movimento reduzido
+UI_DOCTRINE_NONE_BTN,Continue without a doctrine,Continuar sem Combat Doctrine
+UI_DOCTRINE_ACTIVATE_BTN,Activate %s Doctrine · 0 CP,Ativar %s Doctrine · 0 CP
+UI_RESULT_DRAW,DRAW,EMPATE
+UI_RESULT_PLAYER_WINS,PLAYER %d WINS,JOGADOR %d VENCE
+UI_RESULT_REMATCH,Rematch · same armies,Revanche · mesmos exércitos
+UI_RESULT_RESTART_LAB,Restart this lab,Reiniciar este laboratório
+UI_RESULT_COPY,Copy result,Copiar resultado
+UI_RESULT_SAVE,Save result,Salvar resultado
+UI_RESULT_EXPORT_REPLAY,Export replay,Exportar replay
+UI_RESULT_REVIEW_ARMIES,Review armies,Revisar exércitos
+UI_RESULT_MAIN_MENU,Main menu,Menu principal
+UI_RESULT_DETAILS,Result details,Detalhes do resultado
+UI_RESULT_OPEN_FOLDER,Open result folder,Abrir pasta do resultado
+UI_SHOWCASE_TITLE,TRAINING TOOLS  /  MODEL TABLE,FERRAMENTAS DE TREINO  /  MESA DE MODELOS
+UI_SHOWCASE_FACTION,FACTION,FACÇÃO
+UI_SHOWCASE_DATASHEET,DATASHEET,DATASHEET
+UI_SHOWCASE_BOTH_SIDES,Both sides,Ambos os lados
+UI_SHOWCASE_PLAYER,Player %d,Jogador %d
+UI_MENU_BATTLEFIELDS,Battlefields,Campos de batalha
+UI_EDITOR_TITLE,BATTLEFIELD EDITOR,EDITOR DE CAMPO DE BATALHA
+UI_EDITOR_NAME_PLACEHOLDER,Battlefield name,Nome do campo de batalha
+UI_EDITOR_SAVE,Save,Salvar
+UI_EDITOR_EXPORT,Export .otmap,Exportar .otmap
+UI_EDITOR_IMPORT,Import .otmap,Importar .otmap
+UI_EDITOR_SYMMETRY,Symmetry:,Simetria:
+UI_EDITOR_SNAP,Snap:,Grade:
+UI_EDITOR_UNDO,Undo,Desfazer
+UI_EDITOR_REDO,Redo,Refazer
+UI_EDITOR_RULES_OVERLAY,Rules Overlay,Sobreposição de regras
+UI_EDITOR_DECORATIONS,Decorations,Decorações
+UI_EDITOR_TAB_OBJECTS,Objects,Objetos
+UI_EDITOR_TAB_MAPS,My Maps,Meus mapas
+UI_EDITOR_PLACE_HINT,Select an object above then click the board to place. Q/E rotates 90°.,Selecione um objeto acima e clique no tabuleiro para posicionar. Q/E gira 90°.
+UI_EDITOR_CANCEL_PLACE,Cancel Placement,Cancelar posicionamento
+UI_EDITOR_NEW_BLANK,New Blank Battlefield,Novo campo em branco
+UI_EDITOR_CLONE_PRESET_LABEL,Clone built-in preset:,Clonar predefinição integrada:
+UI_EDITOR_CLONE_PRESET,Clone Selected Preset,Clonar predefinição selecionada
+UI_EDITOR_SAVED_MAPS,Saved .otmap Library:,Biblioteca .otmap salva:
+UI_EDITOR_LOAD,Load,Carregar
+UI_EDITOR_DELETE,Delete,Excluir
+UI_EDITOR_INSPECTOR,OBJECT INSPECTOR,INSPETOR DE OBJETO
+UI_EDITOR_NO_SELECTION,Click an object on the 3D board to edit its position rotation or cosmetic style. Drag to reposition; Q/E rotates 90°; Delete removes.,Clique em um objeto no tabuleiro 3D para editar posição rotação ou estilo cosmético. Arraste para mover; Q/E gira 90°; Delete remove.
+UI_EDITOR_VISUAL_STYLE,Visual style (cosmetic only — no rules effect):,Estilo visual (apenas cosmético — sem efeito nas regras):
+UI_EDITOR_DUPLICATE,Duplicate,Duplicar
+UI_EDITOR_REMOVE,Remove,Remover
+UI_EDITOR_VALIDATION,RULES VALIDATION,VALIDAÇÃO DE REGRAS

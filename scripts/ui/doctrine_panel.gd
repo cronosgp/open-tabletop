@@ -2,6 +2,8 @@ extends RefCounted
 ## Presentation helper for the Command-phase Combat Doctrine selector.
 ## Authoritative doctrine legality and CP remain in scripts/edition_11/combat_doctrines.gd.
 
+const UiText = preload("res://scripts/ui/ui_text.gd")
+
 const DESCRIPTIONS := {
 	"none": "Save all remaining doctrines for a later battle round.",
 	"devastator": "Units can shoot after Advancing until your next Command phase.",
@@ -26,10 +28,10 @@ static func present(state: Dictionary, doctrines_api: Variant, doctrine_choice: 
 	doctrine_confirm.disabled = waiting
 	doctrine_skip.disabled = waiting
 	if selected_doctrine == "none":
-		doctrine_confirm.text = "Continue without a doctrine"
+		doctrine_confirm.text = UiText.t("UI_DOCTRINE_NONE_BTN", "Continue without a doctrine")
 		doctrine_skip.visible = false
 	else:
-		doctrine_confirm.text = "Activate %s Doctrine · 0 CP" % selected_doctrine.capitalize()
+		doctrine_confirm.text = UiText.t("UI_DOCTRINE_ACTIVATE_BTN", "Activate %s Doctrine · 0 CP", [selected_doctrine.capitalize()])
 		doctrine_skip.visible = true
 	doctrine_help.text = "Player %d · %s" % [state.active, DESCRIPTIONS.get(selected_doctrine, "Choose a doctrine or continue without one.")]
 	var extra_status := "spent" if state.combat_doctrines.extra_used.get(state.active, false) else "available"
