@@ -129,11 +129,11 @@ For exact per-faction coverage and runtime boundaries, see [support-matrix.md](s
 - **Exit criteria:** Every standard faction has `≥ 2` playable detachments with CI smoke coverage; `detachment_stratagems.gd` `< 1,500 LOC`; `army_builder_panel.gd` `< 2,000 LOC`; preload graph remains acyclic.
 
 ### M10 — Tabletop Aids, Audio & Game Feel
-- **Status:** Planned
+- **Status:** **Implemented & Locally Validated (5 Dec 2026)**; human feel/hardware validation remains open.
 - **Scope:**
-  - **M10-A (Audio System & SFX Pack):** Add Godot audio buses (`Master`, `SFX`, `UI`, `Ambience`), Settings volume/mute controls (`ui_settings.cfg`), and original/CC0 sound effects for dice, combat, phase transitions, stratagem alerts, and UI interactions.
-  - **M10-B (Tabletop Measurement & Tactical Overlays):** Add a free-form 3D measuring tape (point-to-point & base-edge), toggleable `9"` Deep Strike screening & aura rings, movement/charge threat previews, and an interactive 3D true-LOS sightline checker.
-  - **M10-C (Combat & Board Visual Feedback):** Add ranged tracers, melee clash & Deadly Demise cues, floating damage/save callouts, 3D unit status/Battle-shock badges, subtle decision camera framing, and reduced-motion accessibility toggles.
+  - **M10-A (Audio System & SFX Pack):** Added `AudioManager` (`scripts/audio/audio_manager.gd`) establishing `Master`, `SFX`, `UI`, and `Ambience` buses routed cleanly via `AudioServer`, procedural 16-bit PCM `AudioStreamWAV` SFX/ambience cues (`dice_roll`, `ranged_fire`, `melee_clash`, `impact_hit`, `casualty`, `deadly_demise`, `phase_advance`, `stratagem_alert`, `ui_click`, `ui_confirm`, `ambience_hum`), and Settings mixer sliders + Mute checkboxes (`SettingsController` -> `user://ui_settings.cfg`).
+  - **M10-B (Tabletop Measurement & Tactical Overlays):** Added `TabletopAids` (`scripts/ui/tabletop_aids.gd`) providing free-form 3D measuring tape (point-to-point & base-edge via `BaseGeometry`), toggleable `9"` Deep Strike screening rings, aura/movement/advance/charge threat rings, and a 3D true-LOS checker backed 1:1 by `Terrain.pair`, wired into `CombatHud` Tools and `BoardViewController`.
+  - **M10-C (Combat & Board Visual Feedback):** Added `CombatVfx` (`scripts/ui/combat_vfx.gd`) for ranged tracers, melee clashes, Deadly Demise shockwave rings, floating damage/save callouts, and 3D squad status badges (`SHOCKED`/`CHARGED`/`ADV`/`FB`), trauma-based decaying camera shake (`TableCameraMotion`), and a persisted **Reduced motion** toggle suppressing shake, flashes, and tracer motion.
 - **Exit criteria:** Audio bus routing + Settings sliders verified; measuring tape, screening rings, and 3D LOS preview match `terrain.gd` / `base_geometry.gd` 1:1; reduced-motion toggle cleanly disables shake/flashes.
 
 ### M11 — Competitive LAN Social Tools, RPC Hardening & Solo Practice AI

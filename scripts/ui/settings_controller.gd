@@ -115,14 +115,60 @@ static func build_settings_panel(host) -> void:
 		{"key": "board", "label": "Animate board and camera", "source": "board_feedback_toggle"},
 		{"key": "camera", "label": "Auto-frame decisions", "source": "auto_frame_toggle"},
 		{"key": "dice", "label": "Animate new dice results", "source": "dice_animation_toggle"},
-		{"key": "audio", "label": "Combat sound cues", "source": "combat_audio_toggle"}
+		{"key": "audio", "label": "Combat sound cues", "source": "combat_audio_toggle"},
+		{"key": "reduced_motion", "label": UiText.t("UI_SETTINGS_REDUCED_MOTION", "Reduced motion (disable shake and impact flashes)"), "source": ""}
 	]:
 		var toggle := CheckButton.new()
 		toggle.text = str(entry.label)
-		toggle.button_pressed = host._source_presentation_toggle(str(entry.source)).button_pressed
-		toggle.set_meta("source_key", str(entry.source))
+		var src_key := str(entry.source)
+		if src_key.is_empty():
+			toggle.button_pressed = bool(host.get("reduced_motion_enabled"))
+		else:
+			toggle.button_pressed = host._source_presentation_toggle(src_key).button_pressed
+		toggle.set_meta("source_key", src_key)
 		host.settings_content.add_child(toggle)
 		host.settings_toggles[str(entry.key)] = toggle
+	var audio_heading := Label.new()
+	audio_heading.text = UiText.t("UI_SETTINGS_AUDIO", "AUDIO MIXER")
+	audio_heading.add_theme_color_override("font_color", WorkspaceTheme.GOLD)
+	host.settings_content.add_child(audio_heading)
+	for bus_name: String in ["Master", "SFX", "UI", "Ambience"]:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		host.settings_content.add_child(row)
+		var lbl := Label.new()
+		lbl.text = bus_name
+		lbl.custom_minimum_size = Vector2(92, 0)
+		row.add_child(lbl)
+		var slider := HSlider.new()
+		slider.min_value = 0.0
+		slider.max_value = 100.0
+		slider.step = 5.0
+		var audio_mgr: Variant = host.get("audio_manager")
+		slider.value = roundf((audio_mgr.get_bus_volume(bus_name) if audio_mgr != null else 0.8) * 100.0)
+		slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(slider)
+		var pct := Label.new()
+		pct.text = "%d%%" % int(slider.value)
+		pct.custom_minimum_size = Vector2(46, 0)
+		pct.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		row.add_child(pct)
+		var mute := CheckBox.new()
+		mute.text = UiText.t("UI_SETTINGS_MUTE", "Mute")
+		mute.button_pressed = audio_mgr.is_bus_muted(bus_name) if audio_mgr != null else false
+		row.add_child(mute)
+		slider.value_changed.connect(func(val: float):
+			pct.text = "%d%%" % int(val)
+			var mgr: Variant = host.get("audio_manager")
+			if mgr != null: mgr.set_bus_volume(bus_name, val / 100.0)
+		)
+		mute.toggled.connect(func(is_muted: bool):
+			var mgr: Variant = host.get("audio_manager")
+			if mgr != null: mgr.set_bus_muted(bus_name, is_muted)
+		)
+		host.settings_audio_sliders[bus_name] = slider
+		host.settings_audio_pct_labels[bus_name] = pct
+		host.settings_audio_mutes[bus_name] = mute
 	var audio_note := Label.new()
 	audio_note.text = "Combat cues are optional. The confirm tick and the destruction or Hazardous tone use this toggle, and both stay silent when reduced motion is on. Dice and outcomes remain visible when muted."
 	audio_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -178,8 +224,15 @@ static func capture_applied_display(host) -> void:
 	}
 	for key: String in host.settings_toggles:
 		var toggle: CheckButton = host.settings_toggles[key]
-		var source: Variant = host._source_presentation_toggle(str(toggle.get_meta("source_key")))
-		host.applied_display_settings.presentation[key] = source.button_pressed if source != null else false
+		var src_key := str(toggle.get_meta("source_key", ""))
+		if src_key.is_empty():
+			host.applied_display_settings.presentation[key] = bool(host.get("reduced_motion_enabled"))
+		else:
+			var source: Variant = host._source_presentation_toggle(src_key)
+			host.applied_display_settings.presentation[key] = source.button_pressed if source != null else false
+	var audio_mgr: Variant = host.get("audio_manager")
+	if audio_mgr != null:
+		host.applied_display_settings["audio"] = audio_mgr.export_settings()
 
 static func sync_settings_from_applied(host) -> void:
 	if host.settings_toggles.is_empty(): return
@@ -196,7 +249,18 @@ static func sync_settings_from_applied(host) -> void:
 				host.language_picker.select(index)
 				break
 	for key: String in host.settings_toggles:
-		host.settings_toggles[key].set_pressed_no_signal(bool(host.applied_display_settings.get("presentation", {}).get(key, true)))
+		host.settings_toggles[key].set_pressed_no_signal(bool(host.applied_display_settings.get("presentation", {}).get(key, key != "reduced_motion")))
+	if host.applied_display_settings.has("audio") and host.get("audio_manager") != null:
+		var audio_cfg: Dictionary = host.applied_display_settings.audio
+		var vols: Dictionary = audio_cfg.get("volumes", {})
+		var mutes: Dictionary = audio_cfg.get("mutes", {})
+		for bus_name: String in host.settings_audio_sliders:
+			var pct_val := roundf(float(vols.get(bus_name, 0.8)) * 100.0)
+			host.settings_audio_sliders[bus_name].set_value_no_signal(pct_val)
+			if host.settings_audio_pct_labels.has(bus_name):
+				host.settings_audio_pct_labels[bus_name].text = "%d%%" % int(pct_val)
+		for bus_name: String in host.settings_audio_mutes:
+			host.settings_audio_mutes[bus_name].set_pressed_no_signal(bool(mutes.get(bus_name, false)))
 	host.control_draft = host.applied_display_settings.get("controls", host.DEFAULT_CONTROL_BINDINGS).duplicate(true)
 	host._update_control_binding_buttons()
 	host.settings_notice.text = host.control_settings_warning
@@ -255,8 +319,24 @@ static func apply_ui_preferences(host) -> void:
 	window.content_scale_factor = float(scale_percent) / 100.0
 	for key: String in host.settings_toggles:
 		var toggle: CheckButton = host.settings_toggles[key]
-		var source: Variant = host._source_presentation_toggle(str(toggle.get_meta("source_key")))
-		if source != null: source.button_pressed = toggle.button_pressed
+		var src_key := str(toggle.get_meta("source_key", ""))
+		if key == "reduced_motion":
+			host.reduced_motion_enabled = toggle.button_pressed
+			if host.attack_feedback != null:
+				host.attack_feedback.reduced_motion = toggle.button_pressed
+			if host.combat_vfx != null:
+				host.combat_vfx.reduced_motion = toggle.button_pressed
+		elif not src_key.is_empty():
+			var source: Variant = host._source_presentation_toggle(src_key)
+			if source != null: source.button_pressed = toggle.button_pressed
+	var audio_mgr: Variant = host.get("audio_manager")
+	if audio_mgr != null:
+		for bus_name: String in host.settings_audio_sliders:
+			audio_mgr.set_bus_volume(bus_name, float(host.settings_audio_sliders[bus_name].value) / 100.0)
+		for bus_name: String in host.settings_audio_mutes:
+			audio_mgr.set_bus_muted(bus_name, bool(host.settings_audio_mutes[bus_name].button_pressed))
+		if host.combat_audio_toggle != null:
+			audio_mgr.combat_cues_enabled = host.combat_audio_toggle.button_pressed
 	host._apply_control_bindings(validated_bindings)
 	host._capture_applied_display()
 	var save_error: Variant = host._save_ui_preferences()
@@ -276,10 +356,18 @@ static func revert_ui_preferences(host) -> void:
 	UiText.set_locale(str(host.applied_display_settings.get("locale", UiText.DEFAULT_LOCALE)))
 	for key: String in host.settings_toggles:
 		var toggle: CheckButton = host.settings_toggles[key]
-		var source: Variant = host._source_presentation_toggle(str(toggle.get_meta("source_key")))
-		var pressed: Variant = bool(host.applied_display_settings.presentation.get(key, true))
+		var src_key := str(toggle.get_meta("source_key", ""))
+		var pressed: Variant = bool(host.applied_display_settings.presentation.get(key, key != "reduced_motion"))
 		toggle.set_pressed_no_signal(pressed)
-		if source != null: source.button_pressed = pressed
+		if key == "reduced_motion":
+			host.reduced_motion_enabled = pressed
+			if host.attack_feedback != null: host.attack_feedback.reduced_motion = pressed
+			if host.combat_vfx != null: host.combat_vfx.reduced_motion = pressed
+		elif not src_key.is_empty():
+			var source: Variant = host._source_presentation_toggle(src_key)
+			if source != null: source.button_pressed = pressed
+	if host.applied_display_settings.has("audio") and host.get("audio_manager") != null:
+		host.audio_manager.apply_settings(host.applied_display_settings.audio)
 	host._apply_control_bindings(host.applied_display_settings.get("controls", host.DEFAULT_CONTROL_BINDINGS))
 	host._sync_settings_from_applied()
 	_refresh_localized_surfaces(host)
@@ -300,6 +388,12 @@ static func save_ui_preferences(host) -> Error:
 	for key: String in host.settings_toggles: presentation[key] = bool(host.settings_toggles[key].button_pressed)
 	host.screen_settings.set_value("presentation", "options", presentation)
 	host.screen_settings.set_value("presentation", "combat_speed", host.combat_tray.speed.selected)
+	host.screen_settings.set_value("presentation", "reduced_motion", bool(host.get("reduced_motion_enabled")))
+	var audio_mgr: Variant = host.get("audio_manager")
+	if audio_mgr != null:
+		var audio_cfg: Dictionary = audio_mgr.export_settings()
+		host.screen_settings.set_value("audio", "volumes", audio_cfg.get("volumes", {}))
+		host.screen_settings.set_value("audio", "mutes", audio_cfg.get("mutes", {}))
 	host.screen_settings.set_value("controls", "bindings", host._read_control_bindings_from_input_map())
 	return host.screen_settings.save(host.ui_preferences_path)
 
@@ -333,14 +427,34 @@ static func load_ui_preferences(host) -> void:
 			if str(host.language_picker.get_item_metadata(index)) == UiText.current_locale():
 				host.language_picker.select(index)
 				break
+	var saved_reduced: Variant = host.screen_settings.get_value("presentation", "reduced_motion", false)
+	host.reduced_motion_enabled = bool(saved_reduced) if typeof(saved_reduced) == TYPE_BOOL else false
+	if host.attack_feedback != null: host.attack_feedback.reduced_motion = host.reduced_motion_enabled
+	if host.combat_vfx != null: host.combat_vfx.reduced_motion = host.reduced_motion_enabled
 	var saved_presentation: Variant = host.screen_settings.get_value("presentation", "options", {})
 	var presentation: Dictionary = saved_presentation if typeof(saved_presentation) == TYPE_DICTIONARY else {}
 	for key: String in host.settings_toggles:
-		var saved_value: Variant = presentation.get(key, host.settings_toggles[key].button_pressed)
-		var pressed: bool = bool(saved_value) if typeof(saved_value) == TYPE_BOOL else host.settings_toggles[key].button_pressed
+		var default_val: bool = false if key == "reduced_motion" else host.settings_toggles[key].button_pressed
+		var saved_value: Variant = presentation.get(key, host.reduced_motion_enabled if key == "reduced_motion" else default_val)
+		var pressed: bool = bool(saved_value) if typeof(saved_value) == TYPE_BOOL else default_val
 		host.settings_toggles[key].set_pressed_no_signal(pressed)
-		var source: Variant = host._source_presentation_toggle(str(host.settings_toggles[key].get_meta("source_key")))
-		if source != null: source.button_pressed = pressed
+		var src_key := str(host.settings_toggles[key].get_meta("source_key", ""))
+		if key == "reduced_motion":
+			host.reduced_motion_enabled = pressed
+		elif not src_key.is_empty():
+			var source: Variant = host._source_presentation_toggle(src_key)
+			if source != null: source.button_pressed = pressed
+	var audio_mgr: Variant = host.get("audio_manager")
+	if audio_mgr != null:
+		var vols: Variant = host.screen_settings.get_value("audio", "volumes", {})
+		var mutes: Variant = host.screen_settings.get_value("audio", "mutes", {})
+		if vols is Dictionary or mutes is Dictionary:
+			audio_mgr.apply_settings({
+				"volumes": vols if vols is Dictionary else {},
+				"mutes": mutes if mutes is Dictionary else {},
+			})
+		if host.combat_audio_toggle != null:
+			audio_mgr.combat_cues_enabled = host.combat_audio_toggle.button_pressed
 	var has_saved_bindings: Variant = host.screen_settings.has_section_key("controls", "bindings")
 	var saved_bindings: Variant = host.screen_settings.get_value("controls", "bindings", host.DEFAULT_CONTROL_BINDINGS)
 	var loaded_bindings: Variant = host._validated_control_bindings(saved_bindings)

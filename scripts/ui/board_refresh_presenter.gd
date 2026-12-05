@@ -699,6 +699,11 @@ static func refresh_result_summary(host) -> void:
 		host.combat_tray.sync(host.state, host.Combat.Stratagems.pending(host.state) if host.combat_enabled else {}, host.dice_animation_toggle.button_pressed, host.combat_enabled and not host.main_menu.visible and host.tactical_overlay_content == null)
 		host._layout_combat_tray()
 	host.attack_feedback.sync(host.state, host.combat_enabled and host._board_motion_enabled(), not host.main_menu.visible and host.tactical_overlay_content == null)
+	if host.combat_vfx != null:
+		host.combat_vfx.reduced_motion = host.reduced_motion_enabled
+		host.combat_vfx.sync_status_badges(host.state, host.combat_enabled and not host.main_menu.visible and host.tactical_overlay_content == null)
+	if host.tabletop_aids != null:
+		host.tabletop_aids.sync_rings(host.state, host.selected)
 	host.result_summary.visible = host.combat_enabled and host.state.has("last_attack")
 	host.health_overlay_toggle.visible = host.combat_enabled
 	host.dice_toggle.visible = host.result_summary.visible

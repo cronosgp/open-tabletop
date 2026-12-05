@@ -149,3 +149,10 @@ UI_MISSION_TACTICAL,Tactical Missions,Tactical Missions
 UI_MISSION_TWIST,Mission Twist,Twist da Missão
 UI_MISSION_UNDERDOG,Underdog catch-up (+1 CP in Rounds 3-5 when trailing by 6+ VP),Bônus Underdog (+1 CP nos Rounds 3-5 ao perder por 6+ VP)
 UI_MISSION_SEALED_SIMULTANEOUS,Simultaneous sealed Force Disposition lock,Bloqueio simultâneo secreto de Force Disposition
+UI_SETTINGS_REDUCED_MOTION,Reduced motion (disable shake and impact flashes),Movimento reduzido (desativa tremor de câmera e flashes)
+UI_SETTINGS_AUDIO,AUDIO MIXER,MIXER DE ÁUDIO
+UI_SETTINGS_MUTE,Mute,Silenciar
+UI_HUD_TAPE_MEASURE,Measuring tape,Fita métrica
+UI_HUD_SCREENING_RINGS,9" screening rings,Anéis de cobertura 9"
+UI_HUD_THREAT_RINGS,Move & charge rings,Anéis de movimento e carga
+UI_HUD_LOS_CHECKER,3D LOS checker,Verificador de LOS 3D

@@ -155,7 +155,10 @@ static func refresh(host) -> void:
 			if not hazard_key.is_empty(): impact_cue = true
 	elif host.presented_hazard_key != "":
 		host.presented_hazard_key = ""
-	if impact_cue: host.combat_tray.play_impact()
+	if impact_cue:
+		host.combat_tray.play_impact()
+		if not host.reduced_motion_enabled and host._board_motion_enabled():
+			host.camera_trauma = clampf(host.camera_trauma + 0.35, 0.0, 1.0)
 	host._refresh_decision()
 	host._refresh_local_handoff()
 	if host.combat_enabled:

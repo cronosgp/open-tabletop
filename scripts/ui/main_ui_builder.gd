@@ -46,6 +46,22 @@ static func build(host) -> void:
 	host.combat_hud.history_requested.connect(host._open_history_screen)
 	host.combat_hud.mission_requested.connect(host._open_mission_overview)
 	host.combat_hud.command_panel_requested.connect(host._toggle_command_panel)
+	host.combat_hud.tape_toggled.connect(func():
+		host.tabletop_aids.tape_active = host.combat_hud.tape_active
+		if not host.tabletop_aids.tape_active: host.tabletop_aids.clear_tape()
+	)
+	host.combat_hud.screening_rings_toggled.connect(func():
+		host.tabletop_aids.show_screening_rings = host.combat_hud.screening_rings_active
+		host.tabletop_aids.sync_rings(host.state, host.selected)
+	)
+	host.combat_hud.threat_rings_toggled.connect(func():
+		host.tabletop_aids.show_threat_rings = host.combat_hud.threat_rings_active
+		host.tabletop_aids.sync_rings(host.state, host.selected)
+	)
+	host.combat_hud.los_checker_toggled.connect(func():
+		host.tabletop_aids.los_checker_active = host.combat_hud.los_checker_active
+		if not host.tabletop_aids.los_checker_active: host.tabletop_aids.clear_los()
+	)
 	host.match_tabs = TabContainer.new()
 	host.match_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	header.add_child(host.match_tabs)

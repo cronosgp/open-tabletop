@@ -14,6 +14,10 @@ signal tools_opening
 signal army_requested
 signal mission_requested
 signal layout_changed
+signal tape_toggled
+signal screening_rings_toggled
+signal threat_rings_toggled
+signal los_checker_toggled
 
 const WorkspaceTheme = preload("res://scripts/ui/workspace_theme.gd")
 const DataslateIcons = preload("res://scripts/ui/dataslate_icons.gd")
@@ -21,7 +25,8 @@ const UiText = preload("res://scripts/ui/ui_text.gd")
 const ASSET_TOAST_WIDTH := 310.0
 enum Tool {
 	CONNECTION, OVERVIEW, FOCUS, ACTIVE_ACTION, PLAYER_1_SIDE, PLAYER_2_SIDE,
-	DATASHEET, ARMY, MISSION, GUIDE, HISTORY, DIAGNOSTICS, GUIDE_PROGRESS,
+	DATASHEET, ARMY, MISSION, TAPE_MEASURE, SCREENING_RINGS, THREAT_RINGS, LOS_CHECKER,
+	GUIDE, HISTORY, DIAGNOSTICS, GUIDE_PROGRESS,
 }
 const TOOL_ICONS := {
 	Tool.CONNECTION: "connection",
@@ -65,6 +70,10 @@ var focus_available := false
 var active_action_available := false
 var army_open := true
 var mission_available := false
+var tape_active := false
+var screening_rings_active := false
+var threat_rings_active := false
+var los_checker_active := false
 var focus_binding := ""
 var round_label: Label
 var decision_label: Label
@@ -425,6 +434,10 @@ func _refresh_tools_menu() -> void:
 		_add_tool(Tool.ARMY, UiText.t("UI_HUD_ARMY", "Army"), true, "Show the army list and the selected model card.")
 	if mission_available:
 		_add_tool(Tool.MISSION, UiText.t("UI_HUD_MISSION", "Mission"), true, "Read the mission score, objectives and latest resolved control values.")
+	_add_tool(Tool.TAPE_MEASURE, ("✓ " if tape_active else "") + UiText.t("UI_HUD_TAPE_MEASURE", "Measuring tape"), true, "Toggle 3D tabletop measuring tape between points or model bases.")
+	_add_tool(Tool.SCREENING_RINGS, ("✓ " if screening_rings_active else "") + UiText.t("UI_HUD_SCREENING_RINGS", "9\" screening rings"), true, "Toggle 9\" Deep Strike / Reserves exclusion rings around enemy models.")
+	_add_tool(Tool.THREAT_RINGS, ("✓ " if threat_rings_active else "") + UiText.t("UI_HUD_THREAT_RINGS", "Move & charge rings"), true, "Toggle Movement, Advance, and Charge reach rings around the selected unit.")
+	_add_tool(Tool.LOS_CHECKER, ("✓ " if los_checker_active else "") + UiText.t("UI_HUD_LOS_CHECKER", "3D LOS checker"), true, "Preview exact 3D line of sight from the selected model to hovered units.")
 	_add_tool(Tool.GUIDE, UiText.t("UI_HUD_GUIDE", "Guide"), true, "Open the field guide and full explanations.")
 	_add_tool(Tool.HISTORY, UiText.t("UI_HUD_LOG", "Log"), true, "Open the battle log.")
 	_add_tool(Tool.DIAGNOSTICS, UiText.t("UI_HUD_DIAGNOSTICS_WARNING", "Diagnostics · Model warning") if asset_badge.visible else UiText.t("UI_HUD_DIAGNOSTICS", "Diagnostics"))
@@ -458,6 +471,18 @@ func _activate_tool(id: int) -> void:
 			if not army_open: army_requested.emit()
 		Tool.MISSION:
 			if mission_available: mission_requested.emit()
+		Tool.TAPE_MEASURE:
+			tape_active = not tape_active
+			tape_toggled.emit()
+		Tool.SCREENING_RINGS:
+			screening_rings_active = not screening_rings_active
+			screening_rings_toggled.emit()
+		Tool.THREAT_RINGS:
+			threat_rings_active = not threat_rings_active
+			threat_rings_toggled.emit()
+		Tool.LOS_CHECKER:
+			los_checker_active = not los_checker_active
+			los_checker_toggled.emit()
 		Tool.GUIDE: help_requested.emit()
 		Tool.HISTORY: history_requested.emit()
 		Tool.DIAGNOSTICS: diagnostics_requested.emit()

@@ -103,6 +103,20 @@ static func process(host, delta: float) -> void:
 		host.pivot.position.x = clampf(host.pivot.position.x, -limit.x, limit.x)
 		host.pivot.position.z = clampf(host.pivot.position.z, -limit.y, limit.y)
 		host.camera_annotations_dirty = true
+	if host.camera != null:
+		if host.reduced_motion_enabled or not host._board_motion_enabled():
+			host.camera_trauma = 0.0
+		if host.camera_shake_applied != Vector2.ZERO:
+			host.camera.h_offset -= host.camera_shake_applied.x
+			host.camera.v_offset -= host.camera_shake_applied.y
+			host.camera_shake_applied = Vector2.ZERO
+		if host.camera_trauma > 0.0:
+			host.camera_shake_time += dt
+			host.camera_trauma = TableCameraMotion.next_trauma(host.camera_trauma, dt)
+			var offset := TableCameraMotion.shake_offset(host.camera_trauma, host.camera_shake_time, Vector2(0.32, 0.22), host.reduced_motion_enabled)
+			host.camera_shake_applied = Vector2(offset.x, offset.y)
+			host.camera.h_offset += host.camera_shake_applied.x
+			host.camera.v_offset += host.camera_shake_applied.y
 	if host.camera_annotations_dirty:
 		host.camera_annotation_cooldown -= delta
 		if not camera_moving or host.camera_annotation_cooldown <= 0.0:
@@ -210,6 +224,39 @@ static func update_board_annotation_hover(host) -> void:
 	if hovered != host.board_label_hover:
 		host.board_label_hover = hovered
 		refresh_health_tags(host)
+	update_tabletop_aids_hover(host)
+
+static func update_tabletop_aids_hover(host) -> void:
+	if host.tabletop_aids == null:
+		return
+	if host.combat_enabled and host.tabletop_aids.los_checker_active and host.state.units.has(host.selected) and host.state.units.has(host.board_label_hover) and host.board_label_hover != host.selected:
+		host.tabletop_aids.set_los_preview(host.state, host.selected, host.board_label_hover)
+	elif not host.tabletop_aids.los_checker_active:
+		host.tabletop_aids.clear_los()
+	if host.tabletop_aids.tape_active and host.get_viewport().gui_get_hovered_control() == null:
+		var anchor: Variant = TableCameraMotion.ground_anchor(host.camera, host.get_viewport().get_mouse_position(), 0.0)
+		if anchor is Vector3:
+			var end_pt: Vector3 = anchor
+			var label := ""
+			if host.tabletop_aids.has_tape_anchor():
+				var start_pt: Vector3 = host.tabletop_aids.get_tape_anchor()
+				var m: Dictionary = host.tabletop_aids.measure_points(Vector2(start_pt.x, start_pt.z), Vector2(end_pt.x, end_pt.z))
+				label = "%.1f\"" % float(m.total)
+				host.tabletop_aids.set_tape_points(start_pt, end_pt, label)
+			elif host.state.units.has(host.selected):
+				var sel: Dictionary = host.state.units[host.selected]
+				var start_pt := Vector3(sel.position.x, float(sel.get("elevation", 0.0)), sel.position.y)
+				if host.state.units.has(host.board_label_hover) and host.board_label_hover != host.selected:
+					var tgt: Dictionary = host.state.units[host.board_label_hover]
+					end_pt = Vector3(tgt.position.x, float(tgt.get("elevation", 0.0)), tgt.position.y)
+					var mm: Dictionary = host.tabletop_aids.measure_models(host.state, host.selected, host.board_label_hover)
+					label = "%.1f\" base" % float(mm.get("edge", 0.0))
+				else:
+					var mp: Dictionary = host.tabletop_aids.measure_model_to_point(host.state, host.selected, Vector2(end_pt.x, end_pt.z))
+					label = "%.1f\" edge" % float(mp.get("edge", 0.0))
+				host.tabletop_aids.set_tape_points(start_pt, end_pt, label)
+	elif not host.tabletop_aids.tape_active:
+		host.tabletop_aids.clear_tape()
 
 static func refresh_health_tags(host) -> void:
 	host.board_label_candidates.clear()

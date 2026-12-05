@@ -44,6 +44,7 @@ var sound := AudioStreamPlayer.new()
 var confirm_sound := AudioStreamPlayer.new()
 var impact_sound := AudioStreamPlayer.new()
 var sound_enabled := true
+var audio_manager: Node = null
 
 func _ready() -> void:
 	var sfx_bus := _sfx_bus()
@@ -464,12 +465,28 @@ func _finish_sequence() -> void:
 	play_confirm()
 
 func play_confirm() -> void:
-	if not _cues_allowed() or confirm_sound.stream == null: return
+	if not _cues_allowed(): return
+	if audio_manager != null and audio_manager.has_method("play_cue"):
+		audio_manager.play_cue("ui_confirm")
+		return
+	if confirm_sound.stream == null: return
 	confirm_sound.play()
 
 func play_impact() -> void:
-	if not _cues_allowed() or impact_sound.stream == null: return
+	if not _cues_allowed(): return
+	if audio_manager != null and audio_manager.has_method("play_cue"):
+		audio_manager.play_cue("impact_hit")
+		return
+	if impact_sound.stream == null: return
 	impact_sound.play()
+
+func play_dice_cue() -> void:
+	if not _cues_allowed(): return
+	if audio_manager != null and audio_manager.has_method("play_cue"):
+		audio_manager.play_cue("dice_roll")
+		return
+	if sound.stream != null:
+		sound.play()
 
 func _cues_allowed() -> bool:
 	return sound_enabled and speed.selected != 2

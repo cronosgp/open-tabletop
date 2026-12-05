@@ -38,6 +38,9 @@ const MatchRestart = preload("res://scripts/match_restart.gd")
 const DecisionCamera = preload("res://scripts/ui/decision_camera.gd")
 const PendingDecisions = preload("res://scripts/edition_11/pending_decision_registry.gd")
 var attack_feedback = preload("res://scripts/ui/attack_feedback.gd").new()
+var tabletop_aids = preload("res://scripts/ui/tabletop_aids.gd").new()
+var combat_vfx = preload("res://scripts/ui/combat_vfx.gd").new()
+var audio_manager = preload("res://scripts/audio/audio_manager.gd").new()
 var shooting_complete: Label
 var blockers_button: Button
 var blockers_reference: Label
@@ -416,6 +419,13 @@ var resolution_picker: OptionButton
 var ui_scale_picker: OptionButton
 var language_picker: OptionButton
 var settings_toggles: Dictionary = {}
+var settings_audio_sliders: Dictionary = {}
+var settings_audio_mutes: Dictionary = {}
+var settings_audio_pct_labels: Dictionary = {}
+var reduced_motion_enabled := false
+var camera_trauma := 0.0
+var camera_shake_time := 0.0
+var camera_shake_applied := Vector2.ZERO
 var settings_binding_buttons: Dictionary = {}
 var control_draft: Dictionary = {}
 var pending_binding_action := ""
@@ -614,6 +624,13 @@ func _ready() -> void:
 	_ensure_tactical_input_actions()
 	preload("res://scripts/ui/configuration_input.gd").ensure_actions()
 	add_child(attack_feedback)
+	add_child(tabletop_aids)
+	add_child(combat_vfx)
+	add_child(audio_manager)
+	attack_feedback.combat_vfx = combat_vfx
+	attack_feedback.audio_manager = audio_manager
+	attack_feedback.trauma_callback = func(amount: float): camera_trauma = clampf(camera_trauma + amount, 0.0, 1.0)
+	combat_tray.audio_manager = audio_manager
 	rng.randomize()
 	_reset_history()
 	if state.is_empty():
@@ -788,7 +805,7 @@ func _clear_board_feedback() -> void:
 	board_feedback_effects.clear()
 
 func _board_motion_enabled() -> bool:
-	return board_feedback_toggle != null and board_feedback_toggle.button_pressed and combat_tray.speed.selected != 2
+	return not reduced_motion_enabled and board_feedback_toggle != null and board_feedback_toggle.button_pressed and combat_tray.speed.selected != 2
 
 func _finish_casualty_feedback() -> void:
 	for model: int in casualty_tweens:
