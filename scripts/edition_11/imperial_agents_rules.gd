@@ -52,7 +52,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["priority-assets"],
 		"ability_id": "000009133",
 		"ability_name": "Destroy the Daemonic",
-		"supported": false,
+		"supported": true,
 	},
 	"veiled-blade-elimination-force": {
 		"id": "veiled-blade-elimination-force",
@@ -71,6 +71,10 @@ const ENHANCEMENTS := {
 	"combat-landers": {"id": "000009138003", "name": "Combat Landers", "cost": 10, "detachment": DETACHMENT_ID},
 	"digital-weapons": {"id": "000009138004", "name": "Digital Weapons", "cost": 10, "detachment": DETACHMENT_ID},
 	"fleetmaster": {"id": "000009138005", "name": "Fleetmaster", "cost": 20, "detachment": DETACHMENT_ID},
+	"daemon-slayer": {"id": "000009134002", "name": "Daemon Slayer", "cost": 10, "detachment": "ordo-malleus-daemon-hunters"},
+	"formidable-resolve": {"id": "000009134003", "name": "Formidable Resolve", "cost": 5, "detachment": "ordo-malleus-daemon-hunters"},
+	"gift-of-the-prescient": {"id": "000009134004", "name": "Gift of the Prescient", "cost": 20, "detachment": "ordo-malleus-daemon-hunters"},
+	"grimoire-of-true-names": {"id": "000009134005", "name": "Grimoire of True Names (Aura)", "cost": 10, "detachment": "ordo-malleus-daemon-hunters"},
 }
 
 const ENHANCEMENT_ELIGIBLE_SLUGS := [
@@ -135,6 +139,54 @@ const STRATAGEMS := {
 		"phase": ["shooting", "fight"],
 		"detachment": DETACHMENT_ID,
 	},
+	"ritual-of-warding": {
+		"id": "000009135002",
+		"name": "Ritual of Warding",
+		"cost": 1,
+		"turn": "either",
+		"phase": ["command"],
+		"detachment": "ordo-malleus-daemon-hunters",
+	},
+	"rites-of-exorcism": {
+		"id": "000009135003",
+		"name": "Rites of Exorcism",
+		"cost": 1,
+		"turn": "either",
+		"phase": ["shooting", "fight"],
+		"detachment": "ordo-malleus-daemon-hunters",
+	},
+	"steel-heart": {
+		"id": "000009135004",
+		"name": "Steel Heart",
+		"cost": 1,
+		"turn": "own",
+		"phase": ["movement"],
+		"detachment": "ordo-malleus-daemon-hunters",
+	},
+	"truesilver-armour": {
+		"id": "000009135005",
+		"name": "Truesilver Armour",
+		"cost": 1,
+		"turn": "opponent",
+		"phase": ["shooting", "fight"],
+		"detachment": "ordo-malleus-daemon-hunters",
+	},
+	"hexagrammic-wards": {
+		"id": "000009135006",
+		"name": "Hexagrammic Wards",
+		"cost": 1,
+		"turn": "opponent",
+		"phase": ["shooting", "fight"],
+		"detachment": "ordo-malleus-daemon-hunters",
+	},
+	"psybolt-ammunition": {
+		"id": "000009135007",
+		"name": "Psybolt Ammunition",
+		"cost": 1,
+		"turn": "own",
+		"phase": ["shooting"],
+		"detachment": "ordo-malleus-daemon-hunters",
+	},
 }
 
 static func _upper_keywords(keywords: Array) -> Array[String]:
@@ -155,6 +207,8 @@ static func enhancement_allowed_for_unit(enhancement_id: String, identity: Strin
 	var slug := _slug_of(identity)
 	if slug not in ENHANCEMENT_ELIGIBLE_SLUGS:
 		return false
+	if str(ENHANCEMENTS[enhancement_id].get("detachment", "")) == "ordo-malleus-daemon-hunters":
+		return "INQUISITOR" in upper_kw or slug == "inquisitor"
 	if enhancement_id in ["combat-landers", "fleetmaster"] and "VOIDFARERS" not in upper_kw and slug not in VOIDFARER_CHARACTER_SLUGS:
 		return false
 	return true
@@ -212,6 +266,8 @@ static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 
 	}
 	Capabilities.admit(state, "assigned-agents", ID)
 	Capabilities.admit(state, "imperialis-fleet", ID)
+	if "ordo-malleus-daemon-hunters" in det_map.values():
+		Capabilities.admit(state, "ordo-malleus-daemon-hunters", ID)
 	for sq_var: Variant in state.get("squads", {}):
 		var sq := int(sq_var)
 		if _squad_is_agents(state, sq):
@@ -319,17 +375,54 @@ static func invulnerable_save_override(state: Dictionary, unit: Dictionary, _mel
 		return 5
 	return 0
 
+static func _unit_is_destroy_daemonic_eligible(unit: Dictionary) -> bool:
+	var upper_kw := _upper_keywords(unit.get("keywords", []))
+	if "INQUISITOR" in upper_kw or "INQUISITORIAL AGENTS" in upper_kw or "ORDO MALLEUS" in upper_kw:
+		return true
+	var slug := _slug_of(str(unit.get("definition_id", "")))
+	return "inquisitor" in slug or "ordo-malleus" in slug
+
+static func _squad_has_keyword(state: Dictionary, squad: int, kw: String) -> bool:
+	var target_kw := kw.strip_edges().to_upper()
+	for u: Dictionary in _squad_units(state, squad, false):
+		if target_kw in _upper_keywords(u.get("keywords", [])):
+			return true
+	return false
+
+static func hit_reroll(state: Dictionary, squad: int, model_id: int, _target_squad: int, _melee: bool, _weapon_keywords: Dictionary = {}) -> String:
+	if not enabled(state) or not _squad_is_agents(state, squad):
+		return "none"
+	var owner := _squad_owner(state, squad)
+	if detachment_for(state, owner) == "ordo-malleus-daemon-hunters":
+		var u: Dictionary = state.get("units", {}).get(model_id, {})
+		if _unit_is_destroy_daemonic_eligible(u):
+			return "ones"
+	return "none"
+
+static func wound_reroll(state: Dictionary, squad: int, model_id: int, target_squad: int, _melee: bool) -> String:
+	if not enabled(state) or not _squad_is_agents(state, squad):
+		return "none"
+	var owner := _squad_owner(state, squad)
+	if detachment_for(state, owner) == "ordo-malleus-daemon-hunters":
+		var u: Dictionary = state.get("units", {}).get(model_id, {})
+		if _unit_is_destroy_daemonic_eligible(u) and _squad_has_keyword(state, target_squad, "DAEMON"):
+			return "ones"
+	return "none"
+
 static func can_use_stratagem(state: Dictionary, owner: int, squad: int, stratagem_id: String) -> bool:
-	if not enabled(state) or detachment_for(state, owner) != DETACHMENT_ID:
+	if not enabled(state) or not STRATAGEMS.has(stratagem_id):
 		return false
 	if _squad_owner(state, squad) != owner or not _squad_is_agents(state, squad):
+		return false
+	var det := detachment_for(state, owner)
+	if str(STRATAGEMS[stratagem_id].get("detachment", "")) != det:
 		return false
 	if stratagem_id in ["close-quarters-barrage", "masters-of-the-void"]:
 		for u: Dictionary in _squad_units(state, squad, true):
 			if _unit_is_voidfarer(u):
 				return true
 		return false
-	return STRATAGEMS.has(stratagem_id)
+	return true
 
 static func apply_stratagem(state: Dictionary, owner: int, squad: int, stratagem_id: String) -> Dictionary:
 	if not can_use_stratagem(state, owner, squad, stratagem_id):
@@ -346,10 +439,17 @@ static func apply_weapon_bonuses(state: Dictionary, squad: int, model_id: int, t
 	if not enabled(state) or not _squad_is_agents(state, squad):
 		return
 	var model: Dictionary = state.get("units", {}).get(model_id, {})
+	var kws: Dictionary = profile.get("keywords", {})
+	if melee and str(model.get("enhancement_id", "")) == "daemon-slayer" and _squad_has_keyword(state, target_squad, "DAEMON"):
+		kws["anti-daemon"] = 3
+		profile["keywords"] = kws
 	var strats: Dictionary = state.imperial_agents.get("active_stratagems", {}).get(squad, {})
 	if strats.is_empty():
 		return
-	var kws: Dictionary = profile.get("keywords", {})
+	if not melee and strats.has("psybolt-ammunition"):
+		kws["lethal-hits"] = true
+		kws["psychic"] = true
+		profile["keywords"] = kws
 	if strats.has("violent-acquisition") and _squad_within_any_objective(state, target_squad):
 		kws["sustained-hits"] = maxi(int(kws.get("sustained-hits", 0)), 1)
 		kws["lance"] = true

@@ -13,7 +13,7 @@ const DOCTRINA_ABILITY_ID := "000008382"
 
 const DETACHMENTS := {
 	"rad-zone-corps": {"id": "rad-zone-corps", "source_id": "000000762", "name": "Rad-Zone Corps", "dp": 2, "force_dispositions": ["take-and-hold"], "ability_id": "000008384", "ability_name": "Rad-bombardment", "supported": true},
-	"skitarii-hunter-cohort": {"id": "skitarii-hunter-cohort", "source_id": "000000820", "name": "Skitarii Hunter Cohort", "dp": 2, "force_dispositions": ["reconnaissance"], "ability_id": "000008559", "ability_name": "Stealth Optimisation", "supported": false},
+	"skitarii-hunter-cohort": {"id": "skitarii-hunter-cohort", "source_id": "000000820", "name": "Skitarii Hunter Cohort", "dp": 2, "force_dispositions": ["reconnaissance"], "ability_id": "000008559", "ability_name": "Stealth Optimisation", "supported": true},
 	"data-psalm-conclave": {"id": "data-psalm-conclave", "source_id": "000000821", "name": "Data-Psalm Conclave", "dp": 2, "force_dispositions": ["disruption"], "ability_id": "000008563", "ability_name": "Benedictions Of The Omnissiah", "supported": false},
 	"explorator-maniple": {"id": "explorator-maniple", "source_id": "000000822", "name": "Explorator Maniple", "dp": 2, "force_dispositions": ["priority-assets"], "ability_id": "000008567", "ability_name": "Acquisition At Any Cost", "supported": false},
 	"cohort-cybernetica": {"id": "cohort-cybernetica", "source_id": "000000823", "name": "Cohort Cybernetica", "dp": 1, "force_dispositions": ["take-and-hold"], "ability_id": "000008571", "ability_name": "Cyber-Psalm Programming", "supported": false},
@@ -29,6 +29,10 @@ const ENHANCEMENTS := {
 	"malphonic-susurrus": {"id": "000008385003", "name": "Malphonic Susurrus", "cost": 20, "detachment": DETACHMENT_ID},
 	"peerless-eradicator": {"id": "000008385004", "name": "Peerless Eradicator", "cost": 20, "detachment": DETACHMENT_ID},
 	"autoclavic-denunciation": {"id": "000008385005", "name": "Autoclavic Denunciation", "cost": 15, "detachment": DETACHMENT_ID},
+	"cantic-thrallnet": {"id": "000008560002", "name": "Cantic Thrallnet", "cost": 25, "detachment": "skitarii-hunter-cohort", "skitarii_marshal_only": true},
+	"clandestine-infiltrator": {"id": "000008560003", "name": "Clandestine Infiltrator", "cost": 15, "detachment": "skitarii-hunter-cohort", "skitarii_only": true},
+	"veiled-hunter": {"id": "000008560004", "name": "Veiled Hunter", "cost": 10, "detachment": "skitarii-hunter-cohort", "skitarii_marshal_only": true},
+	"battle-sphere-uplink": {"id": "000008560005", "name": "Battle-sphere Uplink", "cost": 25, "detachment": "skitarii-hunter-cohort", "skitarii_only": true},
 }
 
 const ENHANCEMENT_ELIGIBLE_SLUGS: Array[String] = []
@@ -40,7 +44,27 @@ const STRATAGEMS := {
 	"pre-calibrated-purge-solution": {"id": "000008386005", "name": "Pre-calibrated Purge Solution", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": DETACHMENT_ID},
 	"lethal-dosage": {"id": "000008386006", "name": "Lethal Dosage", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": DETACHMENT_ID},
 	"bulwark-imperative": {"id": "000008386007", "name": "Bulwark Imperative", "cost": 2, "turn": "opponent", "phase": ["shooting"], "detachment": DETACHMENT_ID},
+	"bionic-endurance": {"id": "000008561002", "name": "Bionic Endurance", "cost": 1, "turn": "either", "phase": ["shooting", "fight"], "detachment": "skitarii-hunter-cohort"},
+	"binharic-offence": {"id": "000008561003", "name": "Binharic Offence", "cost": 2, "turn": "either", "phase": ["shooting", "fight"], "detachment": "skitarii-hunter-cohort"},
+	"expedited-purge-protocol": {"id": "000008561004", "name": "Expedited Purge Protocol", "cost": 1, "turn": "own", "phase": ["charge"], "detachment": "skitarii-hunter-cohort"},
+	"isolate-and-destroy": {"id": "000008561005", "name": "Isolate and Destroy", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": "skitarii-hunter-cohort"},
+	"shroud-protocols": {"id": "000008561006", "name": "Shroud Protocols", "cost": 1, "turn": "opponent", "phase": ["shooting"], "detachment": "skitarii-hunter-cohort"},
+	"programmed-withdrawal": {"id": "000008561007", "name": "Programmed Withdrawal", "cost": 1, "turn": "opponent", "phase": ["fight"], "detachment": "skitarii-hunter-cohort"},
 }
+
+static func enhancement_allowed_for_unit(enhancement_id: String, identity: String, keywords: Array) -> bool:
+	if not ENHANCEMENTS.has(enhancement_id):
+		return false
+	var upper_kw := _upper_keywords(keywords)
+	if "ADEPTUS MECHANICUS" not in upper_kw or "CHARACTER" not in upper_kw or "EPIC HERO" in upper_kw:
+		return false
+	var rec: Dictionary = ENHANCEMENTS[enhancement_id]
+	var slug := identity.get_slice(":", 3) if identity.count(":") >= 3 else identity
+	if bool(rec.get("skitarii_marshal_only", false)):
+		return "SKITARII MARSHAL" in upper_kw or slug == "skitarii-marshal"
+	if bool(rec.get("skitarii_only", false)):
+		return "SKITARII" in upper_kw
+	return true
 
 static func _upper_keywords(keywords: Array) -> Array[String]:
 	var out: Array[String] = []
@@ -89,6 +113,8 @@ static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 
 	}
 	Capabilities.admit(state, "doctrina-imperatives", ID)
 	Capabilities.admit(state, "rad-zone-corps", ID)
+	if "skitarii-hunter-cohort" in det_map.values():
+		Capabilities.admit(state, "skitarii-hunter-cohort", ID)
 	for sq_var: Variant in state.get("squads", {}):
 		var sq := int(sq_var)
 		if _squad_is_admech(state, sq):
@@ -96,6 +122,9 @@ static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 
 
 static func enabled(state: Dictionary) -> bool:
 	return state.get("adeptus_mechanicus", {}).get("enabled", false)
+
+static func detachment_for(state: Dictionary, owner: int) -> String:
+	return str(state.get("adeptus_mechanicus", {}).get("detachments", {}).get(owner, DETACHMENT_ID))
 
 static func select_imperative(state: Dictionary, owner: int, imperative: String) -> Dictionary:
 	if not enabled(state) or imperative not in ["protector", "conqueror"]:
@@ -142,9 +171,16 @@ static func defender_hit_modifier(state: Dictionary, target_squad: int, melee: b
 static func unit_has_stealth(state: Dictionary, target_squad: int) -> bool:
 	if not enabled(state):
 		return false
+	var owner := _squad_owner(state, target_squad)
+	var is_shc := detachment_for(state, owner) == "skitarii-hunter-cohort"
 	for u: Dictionary in _squad_units(state, target_squad, true):
 		if str(u.get("enhancement_id", "")) == "malphonic-susurrus":
 			return true
+		if is_shc:
+			var kw := _upper_keywords(u.get("keywords", []))
+			var slug := str(u.get("definition_id", "")).get_slice(":", 3)
+			if ("SKITARII" in kw and ("INFANTRY" in kw or "MOUNTED" in kw)) or "IRONSTRIDER BALLISTARII" in kw or slug == "ironstrider-ballistarii":
+				return true
 	return false
 
 static func apply_weapon_bonuses(state: Dictionary, squad: int, model_id: int, _target_squad: int, melee: bool, profile: Dictionary) -> void:

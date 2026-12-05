@@ -145,6 +145,8 @@ CURRENT_CATALOG_MATCH_SUITES = {
     "test_aeldari",
     "test_astra_militarum",
     "test_allies_legality",
+    "test_m9_trigger_registry_and_vanguard",
+    "test_m9_all_factions_secondary_detachments",
     "test_indomitor_kill_team",
     "test_terminator_squad_current",
     "test_terminator_assault_squad",

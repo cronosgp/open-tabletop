@@ -29,7 +29,7 @@ func run() -> void:
 
 	var dets := DetachmentCatalog.all_for_faction("Chaos Daemons")
 	var sup_dets := DetachmentCatalog.supported_for_faction("Chaos Daemons")
-	check(dets.size() == 9 and sup_dets.size() == 1 and str(sup_dets[0].id) == "daemonic-incursion", "All 9 non-BA Chaos Daemons detachments registered and Daemonic Incursion supported")
+	check(dets.size() == 9 and sup_dets.size() == 2, "All 9 non-BA Chaos Daemons detachments registered and 2 supported")
 
 	# All 12 option-bearing datasheets validate defaults and prepare without missing weapons
 	for def_id: String in Equipment.ALL_SUPPORTED:

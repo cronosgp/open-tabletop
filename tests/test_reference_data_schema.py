@@ -162,7 +162,7 @@ class ReferenceDataSchemaTests(unittest.TestCase):
         self.assertEqual(str(data.get("source_scope", "")), "capability-registry")
         capabilities = data.get("capabilities")
         self.assertIsInstance(capabilities, dict)
-        self.assertEqual(len(capabilities), 672, "the registry tracks 672 capabilities")
+        self.assertEqual(len(capabilities), 690, "the registry tracks 690 capabilities")
         categories = {
             "unit_ability", "faction_rule", "detachment", "stratagem",
             "enhancement", "mission", "roster", "geometry", "movement_rule",

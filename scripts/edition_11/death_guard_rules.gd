@@ -15,7 +15,7 @@ const PLAGUES := ["skullsquirm-blight", "rattlejoint-ague", "scabrous-soulrot"]
 
 const DETACHMENTS := {
 	"virulent-vectorium": {"id": "virulent-vectorium", "source_id": "000001049", "name": "Virulent Vectorium", "dp": 3, "force_dispositions": ["purge-the-foe", "take-and-hold"], "ability_id": "000010122", "ability_name": "Worldblight", "supported": true},
-	"flyblown-host": {"id": "flyblown-host", "source_id": "000000980", "name": "Flyblown Host", "dp": 1, "force_dispositions": ["reconnaissance"], "ability_id": "000009728", "ability_name": "Verminous Haze", "supported": false},
+	"flyblown-host": {"id": "flyblown-host", "source_id": "000000980", "name": "Flyblown Host", "dp": 1, "force_dispositions": ["reconnaissance"], "ability_id": "000009728", "ability_name": "Verminous Haze", "tag": "FLYBLOWN", "supported": true},
 	"mortarions-hammer": {"id": "mortarions-hammer", "source_id": "000001050", "name": "Mortarion's Hammer", "dp": 2, "force_dispositions": ["purge-the-foe"], "ability_id": "000010126", "ability_name": "Miasmic Bombardment", "supported": false},
 	"champions-of-contagion": {"id": "champions-of-contagion", "source_id": "000001051", "name": "Champions of Contagion", "dp": 2, "force_dispositions": ["take-and-hold"], "ability_id": "000010130", "ability_name": "Manifold Maladies", "supported": false},
 	"tallyband-summoners": {"id": "tallyband-summoners", "source_id": "000001052", "name": "Tallyband Summoners", "dp": 2, "force_dispositions": ["disruption"], "ability_id": "000010134", "ability_name": "Reverberant Rancidity", "supported": false},
@@ -30,6 +30,8 @@ const ENHANCEMENTS := {
 	"furnace-of-plagues": {"id": "000010123003", "name": "Furnace of Plagues", "cost": 25, "detachment": DETACHMENT_ID},
 	"arch-contaminator": {"id": "000010123004", "name": "Arch Contaminator", "cost": 25, "detachment": DETACHMENT_ID},
 	"revolting-regeneration": {"id": "000010123005", "name": "Revolting Regeneration", "cost": 30, "detachment": DETACHMENT_ID},
+	"insectile-murmuration": {"id": "000009729002", "name": "Insectile Murmuration", "cost": 15, "detachment": "flyblown-host", "plague_marines_only": true},
+	"plagueveil": {"id": "000009729003", "name": "Plagueveil", "cost": 15, "detachment": "flyblown-host", "plague_marines_only": true},
 }
 
 const ENHANCEMENT_ELIGIBLE_SLUGS: Array[String] = []
@@ -41,6 +43,9 @@ const STRATAGEMS := {
 	"leechspore-eruption": {"id": "000010124005", "name": "Leechspore Eruption", "cost": 1, "turn": "own", "phase": ["command"], "detachment": DETACHMENT_ID},
 	"overwhelming-generosity": {"id": "000010124006", "name": "Overwhelming Generosity", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": DETACHMENT_ID},
 	"creeping-blight": {"id": "000010124007", "name": "Creeping Blight", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": DETACHMENT_ID},
+	"nauseating-paroxysms": {"id": "000009730002", "name": "Nauseating Paroxysms", "cost": 1, "turn": "either", "phase": ["fight"], "detachment": "flyblown-host"},
+	"droning-horror": {"id": "000009730003", "name": "Droning Horror", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": "flyblown-host"},
+	"eye-of-the-swarm": {"id": "000009730004", "name": "Eye of the Swarm", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": "flyblown-host"},
 }
 
 static func _upper_keywords(keywords: Array) -> Array[String]:
@@ -88,10 +93,13 @@ static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 
 		"detachments": det_map,
 		"plagues": {1: "rattlejoint-ague", 2: "rattlejoint-ague"},
 		"secured_objectives": {},
+		"verminous_haze_squads": [],
 		"active_stratagems": {},
 	}
 	Capabilities.admit(state, "nurgles-gift", ID)
 	Capabilities.admit(state, "virulent-vectorium", ID)
+	if "flyblown-host" in det_map.values():
+		Capabilities.admit(state, "flyblown-host", ID)
 	for sq_var: Variant in state.get("squads", {}):
 		var sq := int(sq_var)
 		if _squad_is_death_guard(state, sq):
@@ -199,6 +207,43 @@ static func apply_weapon_bonuses(state: Dictionary, _squad: int, model_id: int, 
 		var kws: Dictionary = profile.get("keywords", {})
 		kws["devastating-wounds"] = true
 		profile["keywords"] = kws
+
+static func _squad_is_plague_marines(state: Dictionary, squad: int) -> bool:
+	for u: Dictionary in _squad_units(state, squad, false):
+		var def_id := str(u.get("definition_id", ""))
+		if def_id.ends_with(":plague-marines") or "PLAGUE MARINES" in _upper_keywords(u.get("keywords", [])):
+			return true
+	return false
+
+static func select_verminous_haze_units(state: Dictionary, owner: int, squads: Array) -> Dictionary:
+	if not enabled(state) or detachment_for(state, owner) != "flyblown-host":
+		return {"error": "Verminous Haze requires the Flyblown Host detachment."}
+	if squads.size() > 2:
+		return {"error": "Verminous Haze can select at most 2 Plague Marines units."}
+	var chosen: Array = state.death_guard.get("verminous_haze_squads", []).duplicate()
+	for sq_var: Variant in squads:
+		var sq := int(sq_var)
+		if _squad_owner(state, sq) != owner or not _squad_is_plague_marines(state, sq):
+			return {"error": "Verminous Haze can only select friendly Plague Marines units."}
+		if sq not in chosen:
+			chosen.append(sq)
+	state.death_guard["verminous_haze_squads"] = chosen
+	return {"ok": true, "squads": chosen.duplicate()}
+
+static func has_infiltrators_override(state: Dictionary, squad: int) -> bool:
+	if not enabled(state):
+		return false
+	if detachment_for(state, _squad_owner(state, squad)) != "flyblown-host":
+		return false
+	return squad in state.death_guard.get("verminous_haze_squads", [])
+
+static func wound_reroll(state: Dictionary, squad: int, _model_id: int, target_squad: int, _melee: bool) -> String:
+	if not enabled(state):
+		return "none"
+	for u: Dictionary in _squad_units(state, squad, true):
+		if str(u.get("enhancement_id", "")) == "insectile-murmuration" and squad_is_afflicted(state, target_squad):
+			return "ones"
+	return "none"
 
 static func damage_reduction(state: Dictionary, model_id: int, _damage_kind: String) -> int:
 	if not enabled(state):

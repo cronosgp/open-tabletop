@@ -61,7 +61,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["take-and-hold"],
 		"ability_id": "000009074",
 		"ability_name": "Hypermorphic Fury",
-		"supported": false,
+		"supported": true,
 	},
 	"outlander-claw": {
 		"id": "outlander-claw",
@@ -154,6 +154,34 @@ const ENHANCEMENTS := {
 		"detachment": "host-of-ascension",
 		"cost": 15,
 	},
+	"predatory-instincts": {
+		"id": "predatory-instincts",
+		"source_id": "000009075002",
+		"name": "Predatory Instincts",
+		"detachment": "biosanctic-broodsurge",
+		"cost": 20,
+	},
+	"biomorph-adaptation": {
+		"id": "biomorph-adaptation",
+		"source_id": "000009075003",
+		"name": "Biomorph Adaptation",
+		"detachment": "biosanctic-broodsurge",
+		"cost": 25,
+	},
+	"mutagenic-regeneration": {
+		"id": "mutagenic-regeneration",
+		"source_id": "000009075004",
+		"name": "Mutagenic Regeneration",
+		"detachment": "biosanctic-broodsurge",
+		"cost": 10,
+	},
+	"alien-majesty": {
+		"id": "alien-majesty",
+		"source_id": "000009075005",
+		"name": "Alien Majesty",
+		"detachment": "biosanctic-broodsurge",
+		"cost": 15,
+	},
 }
 
 const ENHANCEMENT_ELIGIBLE_SLUGS := [
@@ -232,6 +260,66 @@ const STRATAGEMS := {
 		"cp": 1,
 		"turn": "opponent",
 		"phase": "charge",
+		"type": "Strategic Ploy",
+	},
+	"stimulated-bio-surge": {
+		"id": "stimulated-bio-surge",
+		"source_id": "000009076006",
+		"name": "STIMULATED BIO-SURGE",
+		"detachment": "biosanctic-broodsurge",
+		"cp": 1,
+		"turn": "own",
+		"phase": "charge",
+		"type": "Battle Tactic",
+	},
+	"hyper-metabolic-vigour": {
+		"id": "hyper-metabolic-vigour",
+		"source_id": "000009076005",
+		"name": "HYPER-METABOLIC VIGOUR",
+		"detachment": "biosanctic-broodsurge",
+		"cp": 1,
+		"turn": "either",
+		"phase": "fight",
+		"type": "Strategic Ploy",
+	},
+	"gene-twisted-muscle": {
+		"id": "gene-twisted-muscle",
+		"source_id": "000009076004",
+		"name": "GENE-TWISTED MUSCLE",
+		"detachment": "biosanctic-broodsurge",
+		"cp": 1,
+		"turn": "either",
+		"phase": "fight",
+		"type": "Battle Tactic",
+	},
+	"saintly-paroxysm": {
+		"id": "saintly-paroxysm",
+		"source_id": "000009076003",
+		"name": "SAINTLY PAROXYSM",
+		"detachment": "biosanctic-broodsurge",
+		"cp": 1,
+		"turn": "either",
+		"phase": "fight",
+		"type": "Epic Deed",
+	},
+	"bio-horror-revelation": {
+		"id": "bio-horror-revelation",
+		"source_id": "000009076007",
+		"name": "BIO-HORROR REVELATION",
+		"detachment": "biosanctic-broodsurge",
+		"cp": 1,
+		"turn": "opponent",
+		"phase": "shooting",
+		"type": "Strategic Ploy",
+	},
+	"evasive-vanguard": {
+		"id": "evasive-vanguard",
+		"source_id": "000009076002",
+		"name": "EVASIVE VANGUARD",
+		"detachment": "biosanctic-broodsurge",
+		"cp": 1,
+		"turn": "either",
+		"phase": "any",
 		"type": "Strategic Ploy",
 	},
 }
@@ -383,6 +471,8 @@ static func enable(state: Dictionary, detachment: Variant = DETACHMENT_ID) -> vo
 	Capabilities.admit(state, "cult-ambush", ID)
 	if DETACHMENT_ID in selected_values:
 		Capabilities.admit(state, "host-of-ascension", ID)
+	if "biosanctic-broodsurge" in selected_values:
+		Capabilities.admit(state, "biosanctic-broodsurge", "000000886")
 
 static func _squad_units(state: Dictionary, squad: int, only_living: bool = true) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -954,13 +1044,22 @@ static func invulnerable_save_override(state: Dictionary, unit: Dictionary, _mel
 static func charge_after_advance(state: Dictionary, squad: int) -> bool:
 	return enabled(state) and _squad_has_slug(state, squad, "purestrain-genestealers")
 
+static func _is_biosanctic_unit(state: Dictionary, squad: int) -> bool:
+	return _squad_has_slug(state, squad, "aberrants") or _squad_has_slug(state, squad, "biophagus") or _squad_has_slug(state, squad, "purestrain-genestealers") or _squad_has_keyword(state, squad, "ABERRANTS") or _squad_has_keyword(state, squad, "BIOPHAGUS") or _squad_has_keyword(state, squad, "PURESTRAIN GENESTEALERS")
+
 static func charge_bonus(state: Dictionary, squad: int) -> int:
 	if not enabled(state):
 		return 0
+	var bonus := 0
 	var active: Variant = state.genestealer_cults.get("our_time_is_nigh_active", {}).get(squad, {})
 	if active is Dictionary and int(active.get("turn", -1)) == int(state.get("turn", -2)):
-		return 2
-	return 0
+		bonus += 2
+	if detachment_for(state, _squad_owner(state, squad)) == "biosanctic-broodsurge" and _is_biosanctic_unit(state, squad):
+		bonus += 1
+	return bonus
+
+static func charge_modifier(state: Dictionary, squad: int) -> int:
+	return charge_bonus(state, squad)
 
 static func fights_first(state: Dictionary, squad: int) -> bool:
 	return enabled(state) and _squad_has_slug(state, squad, "locus")
@@ -1078,12 +1177,17 @@ static func unit_has_cover(state: Dictionary, target_squad: int) -> bool:
 static func melee_attack_bonus(state: Dictionary, model: int, weapon: Variant) -> int:
 	if not enabled(state):
 		return 0
+	var bonus := 0
+	if state.get("units", {}).has(model):
+		var squad := int(state.units[model].get("squad", -1))
+		if squad >= 0 and bool(state.get("squads", {}).get(squad, {}).get("charged", false)) and detachment_for(state, _squad_owner(state, squad)) == "biosanctic-broodsurge" and _is_biosanctic_unit(state, squad):
+			bonus += 1
 	var weapon_name := str(weapon.get("name", "")) if weapon is Dictionary else str(weapon)
 	if weapon_name != "Injector goad" and weapon_name != "injector-goad":
-		return 0
+		return bonus
 	if int(state.genestealer_cults.get("biological_warfare_active", {}).get(model, -1)) == int(state.get("turn", -2)):
-		return 3
-	return 0
+		bonus += 3
+	return bonus
 
 static func apply_weapon_bonuses(state: Dictionary, squad: int, model: int, target_squad: int, melee: bool, profile: Dictionary) -> void:
 	if not enabled(state):
@@ -1092,6 +1196,8 @@ static func apply_weapon_bonuses(state: Dictionary, squad: int, model: int, targ
 	if not profile.has("keywords"):
 		profile.keywords = kw
 	var owner := _squad_owner(state, squad)
+	if melee and bool(state.get("squads", {}).get(squad, {}).get("charged", false)) and detachment_for(state, owner) == "biosanctic-broodsurge" and _is_biosanctic_unit(state, squad):
+		profile.attacks = RandomStat.add_bonus(profile.attacks, 1)
 	if detachment_for(state, owner) == DETACHMENT_ID and reinforcements_buff_active(state, squad):
 		kw["sustained-hits"] = maxi(1, int(kw.get("sustained-hits", 0)))
 		kw["ignores-cover"] = true

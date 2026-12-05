@@ -71,7 +71,9 @@ static func vanguard_wound_reroll(state: Dictionary, squad: int, melee: bool) ->
 static func _vanguard_wound_reroll(state: Dictionary, squad: int, melee: bool) -> String:
 	if str(state.get("phase", "")) != ("fight" if melee else "shooting"): return "none"
 	var doctrines: Dictionary = state.get("combat_doctrines", {})
-	if str(doctrines.get("detachment", "")) != "phobos-shock-force": return "none"
+	var owner := int(state.get("squads", {}).get(squad, {}).get("owner", -1))
+	var det := Doctrines.detachment_for(state, owner) if owner in [1, 2] and Doctrines.enabled(state) else str(doctrines.get("detachment", ""))
+	if det != "phobos-shock-force": return "none"
 	var ambush_marks: Dictionary = doctrines.get("vanguard_ambushers", {})
 	return "ones" if int(ambush_marks.get(squad, -1)) == int(state.get("turn", -2)) else "none"
 
@@ -467,7 +469,7 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 			context.wound_reroll = _combine_wound_rerolls(str(context.get("wound_reroll", "none")), ik_wound_reroll)
 		if CanoptekCourt.hyperphasic_fulcrum_wound_reroll_ones(state, squad):
 			context.wound_reroll = _combine_wound_rerolls(str(context.get("wound_reroll", "none")), "ones")
-		var lov_wound_reroll := VotannRules.wound_reroll(state, squad, str(row.get("weapon", "")), melee)
+		var lov_wound_reroll := VotannRules.wound_reroll(state, squad, str(row.get("weapon", "")), melee, model, row.target)
 		if lov_wound_reroll != "none":
 			context.wound_reroll = _combine_wound_rerolls(str(context.get("wound_reroll", "none")), lov_wound_reroll)
 		var dru_wound_reroll := DrukhariRules.wound_reroll(state, squad, model, row.target, melee)

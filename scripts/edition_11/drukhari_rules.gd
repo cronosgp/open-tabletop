@@ -2,6 +2,7 @@ extends RefCounted
 ## Drukhari 11e faction rules (Power from Pain 000008507), Skysplinter Assault
 ## (000000831) Rain of Cruelty / 4 Enhancements / 6 Stratagems, and datasheet helpers.
 
+const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
 const CurrentDrukhari = preload("res://scripts/edition_11/current_reference_drukhari_profiles.gd")
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
 const Objectives = preload("res://scripts/edition_11/objectives.gd")
@@ -41,7 +42,7 @@ const DETACHMENTS := {
 		"dp": 2,
 		"force_dispositions": ["priority-assets"],
 		"rule_name": "Alliance of Agony",
-		"supported": false,
+		"supported": true,
 	},
 	"spectacle-of-spite": {
 		"id": "spectacle-of-spite",
@@ -134,6 +135,38 @@ const ENHANCEMENTS := {
 		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS,
 		"description": "DRUKHARI model only. When the bearer's unit disembarks from a Transport, until end of turn enemy units cannot use Fire Overwatch against it.",
 	},
+	"dark-vitality": {
+		"id": "000010574002",
+		"name": "Dark Vitality",
+		"cost": 20,
+		"detachment": "realspace-raiders",
+		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS,
+		"description": "DRUKHARI model only. Bearer's unit is always Empowered without spending Pain tokens.",
+	},
+	"labyrinthine-cunning": {
+		"id": "000010574003",
+		"name": "Labyrinthine Cunning",
+		"cost": 25,
+		"detachment": "realspace-raiders",
+		"allowed_slugs": ["archon"],
+		"description": "Archon only. Start of your Command phase: spend 1 Pain token for 1CP, or roll D6 (4+: gain 1CP).",
+	},
+	"eye-of-spite": {
+		"id": "000010574004",
+		"name": "Eye of Spite",
+		"cost": 15,
+		"detachment": "realspace-raiders",
+		"allowed_slugs": ["succubus"],
+		"description": "Succubus only. +1 Attacks and AP to bearer's melee weapons (+2 instead if spending 1 Pain token when fighting).",
+	},
+	"crucible-of-malediction": {
+		"id": "000010574005",
+		"name": "Crucible of Malediction",
+		"cost": 15,
+		"detachment": "realspace-raiders",
+		"allowed_slugs": ["haemonculus"],
+		"description": "Haemonculus only. Once per battle in Shooting, force Battle-shock within 12\" (-1 if spending 1 Pain token; 3 MW on failed PSYKER).",
+	},
 }
 
 const STRATAGEMS := {
@@ -184,6 +217,54 @@ const STRATAGEMS := {
 		"type": "Wargear",
 		"phase": "shooting",
 		"detachment": DETACHMENT_ID,
+	},
+	"insensible-to-pain": {
+		"id": "000010575002",
+		"name": "INSENSIBLE TO PAIN",
+		"cost": 2,
+		"type": "Battle Tactic",
+		"phase": "shooting_or_fight",
+		"detachment": "realspace-raiders",
+	},
+	"instinctive-spite": {
+		"id": "000010575004",
+		"name": "INSTINCTIVE SPITE",
+		"cost": 1,
+		"type": "Battle Tactic",
+		"phase": "shooting_or_fight",
+		"detachment": "realspace-raiders",
+	},
+	"eager-for-the-kill": {
+		"id": "000010575006",
+		"name": "EAGER FOR THE KILL",
+		"cost": 1,
+		"type": "Strategic Ploy",
+		"phase": "movement",
+		"detachment": "realspace-raiders",
+	},
+	"fighting-shadows": {
+		"id": "000010575003",
+		"name": "FIGHTING SHADOWS",
+		"cost": 1,
+		"type": "Strategic Ploy",
+		"phase": "shooting_or_fight",
+		"detachment": "realspace-raiders",
+	},
+	"dark-harvest": {
+		"id": "000010575005",
+		"name": "DARK HARVEST",
+		"cost": 1,
+		"type": "Battle Tactic",
+		"phase": "fight",
+		"detachment": "realspace-raiders",
+	},
+	"raid-and-fade": {
+		"id": "000010575007",
+		"name": "RAID AND FADE",
+		"cost": 2,
+		"type": "Strategic Ploy",
+		"phase": "shooting",
+		"detachment": "realspace-raiders",
 	},
 }
 
@@ -306,7 +387,7 @@ static func _ensure_state(state: Dictionary) -> Dictionary:
 		"murderous_crossfire", "thrilling_spectacle", "soul_trap_empowered",
 		"shadowfield_broken", "devious_mastermind_used_round", "overlord_used",
 		"mind_like_steel_trap_used_turn", "experimental_enhancements",
-		"command_awarded_turn", "pain_adept_rolled_turn",
+		"command_awarded_turn", "pain_adept_rolled_turn", "alliance_of_agony_awarded",
 	]:
 		_ensure_subdict(dr, key)
 	if not (dr.get("owners") is Array):
@@ -336,9 +417,38 @@ static func enable(state: Dictionary, detachments_by_owner: Dictionary = {}) -> 
 			dr.detachments[player] = chosen
 			if not dr.pain_tokens.has(player):
 				dr.pain_tokens[player] = 0
+			if chosen == "realspace-raiders":
+				Capabilities.admit(state, "realspace-raiders", "000000804")
+				if not bool(dr.alliance_of_agony_awarded.get(player, false)):
+					dr.alliance_of_agony_awarded[player] = true
+					var bonus_pain := _alliance_of_agony_bonus(state, player)
+					if bonus_pain > 0:
+						dr.pain_tokens[player] = maxi(0, int(dr.pain_tokens.get(player, 0)) + bonus_pain)
 	owners.sort()
 	dr["owners"] = owners
 	return state
+
+static func _player_has_unit_match(state: Dictionary, player: int, slug: String, keyword: String) -> bool:
+	for model: int in state.get("units", {}):
+		var u: Dictionary = state.units[model]
+		if int(u.get("owner", -1)) != player or int(u.get("wounds", 0)) <= 0:
+			continue
+		if _model_slug(u) == slug or _model_has_keyword(u, keyword):
+			return true
+	return false
+
+static func _alliance_of_agony_bonus(state: Dictionary, player: int) -> int:
+	var tokens := 0
+	if _player_has_unit_match(state, player, "archon", "ARCHON") and _player_has_unit_match(state, player, "kabalite-warriors", "KABALITE WARRIORS"):
+		tokens += 2
+	if _player_has_unit_match(state, player, "succubus", "SUCCUBUS") and _player_has_unit_match(state, player, "wyches", "WYCHES"):
+		tokens += 2
+	if _player_has_unit_match(state, player, "haemonculus", "HAEMONCULUS") and _player_has_unit_match(state, player, "wracks", "WRACKS"):
+		tokens += 2
+	return tokens
+
+static func realspace_raiders_active(state: Dictionary, player: int) -> bool:
+	return player_enabled(state, player) and detachment_for(state, player) == "realspace-raiders"
 
 static func enabled(state: Dictionary) -> bool:
 	var dr: Variant = state.get("drukhari_rules")

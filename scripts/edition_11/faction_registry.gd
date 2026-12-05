@@ -8,6 +8,7 @@ extends RefCounted
 ## carries identity, detachment defaults, enhancement ownership and equipment-adapter metadata.
 
 const StormlanceEnhancements = preload("res://scripts/edition_11/stormlance_enhancements.gd")
+const RuleTriggerRegistry = preload("res://scripts/edition_11/rule_trigger_registry.gd")
 const CurrentMarines = preload("res://scripts/edition_11/current_reference_marine_profiles.gd")
 const CurrentNecrons = preload("res://scripts/edition_11/current_reference_necron_profiles.gd")
 const CurrentOrks = preload("res://scripts/edition_11/current_reference_orks_profiles.gd")
@@ -817,15 +818,23 @@ static func _call_void_hook(state: Dictionary, method_name: String) -> void:
 
 static func hook_start_battle_round(state: Dictionary) -> void:
 	_call_void_hook(state, "start_battle_round")
+	RuleTriggerRegistry.emit_phase_event("start_battle_round", state)
 
 static func hook_start_command(state: Dictionary) -> void:
 	_call_void_hook(state, "start_command")
+	RuleTriggerRegistry.emit_phase_event("start_command", state)
 
 static func hook_end_command(state: Dictionary) -> void:
 	_call_void_hook(state, "end_command")
+	RuleTriggerRegistry.emit_phase_event("end_command", state)
+
+static func hook_end_movement(state: Dictionary) -> void:
+	_call_void_hook(state, "end_movement")
+	RuleTriggerRegistry.emit_phase_event("end_movement", state)
 
 static func hook_end_turn(state: Dictionary) -> void:
 	_call_void_hook(state, "end_turn")
+	RuleTriggerRegistry.emit_phase_event("end_turn", state)
 
 static func hook_feels_no_pain_for_unit(state: Dictionary, unit: Dictionary) -> Array:
 	var result: Array = []
@@ -982,14 +991,14 @@ static func hook_hit_reroll(state: Dictionary, squad: int, model: int, target_sq
 	for mod: Script in _active_rules_modules(state):
 		if _has_hook(mod, "hit_reroll"):
 			mode = _combine_reroll_mode(mode, str(mod.call("hit_reroll", state, squad, model, target_squad, melee, weapon_keywords)))
-	return mode
+	return RuleTriggerRegistry.combine_reroll("hit_reroll", mode, [state, squad, model, target_squad, melee, weapon_keywords])
 
 static func hook_wound_reroll(state: Dictionary, squad: int, model: int, target_squad: int, melee: bool) -> String:
 	var mode := "none"
 	for mod: Script in _active_rules_modules(state):
 		if _has_hook(mod, "wound_reroll"):
 			mode = _combine_reroll_mode(mode, str(mod.call("wound_reroll", state, squad, model, target_squad, melee)))
-	return mode
+	return RuleTriggerRegistry.combine_reroll("wound_reroll", mode, [state, squad, model, target_squad, melee])
 
 static func hook_free_damage_reroll(state: Dictionary, model: int, target_squad: int, melee: bool) -> bool:
 	for mod: Script in _active_rules_modules(state):
@@ -1002,14 +1011,14 @@ static func hook_defender_wound_modifier(state: Dictionary, target_squad: int, s
 	for mod: Script in _active_rules_modules(state):
 		if _has_hook(mod, "defender_wound_modifier"):
 			total += int(mod.call("defender_wound_modifier", state, target_squad, strength, toughness, melee))
-	return total
+	return total + RuleTriggerRegistry.collect_int_modifier("defender_wound_modifier", [state, target_squad, strength, toughness, melee])
 
 static func hook_attacker_wound_modifier(state: Dictionary, squad: int, model: int, target_squad: int, melee: bool) -> int:
 	var total := 0
 	for mod: Script in _active_rules_modules(state):
 		if _has_hook(mod, "attacker_wound_modifier"):
 			total += int(mod.call("attacker_wound_modifier", state, squad, model, target_squad, melee))
-	return total
+	return total + RuleTriggerRegistry.collect_int_modifier("attacker_wound_modifier", [state, squad, model, target_squad, melee])
 
 static func hook_ignores_hit_wound_modifiers(state: Dictionary, squad: int, melee: bool) -> bool:
 	for mod: Script in _active_rules_modules(state):
@@ -1027,13 +1036,14 @@ static func hook_apply_weapon_bonuses(state: Dictionary, squad: int, model: int,
 	for mod: Script in _active_rules_modules(state):
 		if _has_hook(mod, "apply_weapon_bonuses"):
 			mod.call("apply_weapon_bonuses", state, squad, model, target_squad, melee, profile_dict)
+	RuleTriggerRegistry.apply_weapon_bonuses(state, squad, model, target_squad, melee, profile_dict)
 
 static func hook_defender_ap_adjustment(state: Dictionary, target_squad: int, ap: int) -> int:
 	var adjusted := ap
 	for mod: Script in _active_rules_modules(state):
 		if _has_hook(mod, "defender_ap_adjustment"):
 			adjusted = int(mod.call("defender_ap_adjustment", state, target_squad, adjusted))
-	return adjusted
+	return adjusted + RuleTriggerRegistry.collect_int_modifier("defender_ap_adjustment", [state, target_squad, adjusted])
 
 static func hook_target_blocked(state: Dictionary, squad: int, target_squad: int, melee: bool, phase: String) -> bool:
 	for mod: Script in _active_rules_modules(state):

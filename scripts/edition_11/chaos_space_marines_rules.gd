@@ -3,6 +3,7 @@ extends RefCounted
 ## Veterans of the Long War (000000867: Focus of Hatred 000008959), Enhancements, Stratagems.
 
 const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
+const Objectives = preload("res://scripts/edition_11/objectives.gd")
 
 const ID := "chaos-space-marines-11e-veterans-v1"
 const DETACHMENT_ID := "veterans-of-the-long-war"
@@ -15,7 +16,7 @@ const DETACHMENTS := {
 	"veterans-of-the-long-war": {"id": "veterans-of-the-long-war", "source_id": "000000867", "name": "Veterans of the Long War", "dp": 2, "force_dispositions": ["take-and-hold"], "ability_id": "000008959", "ability_name": "Focus of Hatred", "supported": true},
 	"pactbound-zealots": {"id": "pactbound-zealots", "source_id": "000000751", "name": "Pactbound Zealots", "dp": 3, "force_dispositions": ["disruption", "priority-assets"], "ability_id": "000008362", "ability_name": "Marks of Chaos", "supported": false},
 	"deceptors": {"id": "deceptors", "source_id": "000000868", "name": "Deceptors", "dp": 2, "force_dispositions": ["disruption"], "ability_id": "000008963", "ability_name": "Masters of Misdirection", "supported": false},
-	"renegade-raiders": {"id": "renegade-raiders", "source_id": "000000869", "name": "Renegade Raiders", "dp": 3, "force_dispositions": ["priority-assets", "reconnaissance"], "ability_id": "000008967", "ability_name": "Raiders and Reavers", "supported": false},
+	"renegade-raiders": {"id": "renegade-raiders", "source_id": "000000869", "name": "Renegade Raiders", "dp": 3, "force_dispositions": ["priority-assets", "reconnaissance"], "ability_id": "000008967", "ability_name": "Raiders and Reavers", "supported": true},
 	"dread-talons": {"id": "dread-talons", "source_id": "000000870", "name": "Dread Talons", "dp": 2, "force_dispositions": ["disruption"], "ability_id": "000008971", "ability_name": "Terror Descends (Aura)", "supported": false},
 	"fellhammer-siege-host": {"id": "fellhammer-siege-host", "source_id": "000000871", "name": "Fellhammer Siege-host", "dp": 2, "force_dispositions": ["take-and-hold"], "ability_id": "000008975", "ability_name": "Iron Fortitude", "supported": false},
 	"chaos-cult": {"id": "chaos-cult", "source_id": "000000872", "name": "Chaos Cult", "dp": 2, "force_dispositions": ["priority-assets"], "ability_id": "000008979", "ability_name": "Desperate Devotion", "supported": false},
@@ -36,6 +37,10 @@ const ENHANCEMENTS := {
 	"eye-of-abaddon": {"id": "000008960003", "name": "Eye of Abaddon", "cost": 15, "detachment": DETACHMENT_ID},
 	"mark-of-legend": {"id": "000008960004", "name": "Mark of Legend", "cost": 10, "detachment": DETACHMENT_ID},
 	"warmasters-gift": {"id": "000008960005", "name": "Warmaster's Gift", "cost": 15, "detachment": DETACHMENT_ID},
+	"despots-claim": {"id": "000008968002", "name": "Despot's Claim", "cost": 15, "detachment": "renegade-raiders"},
+	"dread-reaver": {"id": "000008968003", "name": "Dread Reaver", "cost": 15, "detachment": "renegade-raiders"},
+	"mark-of-the-hound": {"id": "000008968004", "name": "Mark of the Hound", "cost": 25, "detachment": "renegade-raiders"},
+	"tyrants-lash": {"id": "000008968005", "name": "Tyrant's Lash", "cost": 20, "detachment": "renegade-raiders"},
 }
 
 const ENHANCEMENT_ELIGIBLE_SLUGS: Array[String] = []
@@ -47,6 +52,12 @@ const STRATAGEMS := {
 	"black-crusade": {"id": "000008961005", "name": "Black Crusade", "cost": 1, "turn": "own", "phase": ["movement"], "detachment": DETACHMENT_ID},
 	"let-the-galaxy-burn": {"id": "000008961006", "name": "Let the Galaxy Burn", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": DETACHMENT_ID},
 	"millennia-of-experience": {"id": "000008961007", "name": "Millennia of Experience", "cost": 1, "turn": "opponent", "phase": ["movement"], "detachment": DETACHMENT_ID},
+	"unfailingly-obdurate": {"id": "000008969002", "name": "Unfailingly Obdurate", "cost": 1, "turn": "either", "phase": ["shooting", "fight"], "detachment": "renegade-raiders"},
+	"scour-and-seize": {"id": "000008969003", "name": "Scour and Seize", "cost": 1, "turn": "either", "phase": ["fight"], "detachment": "renegade-raiders"},
+	"opportunistic-raiders": {"id": "000008969004", "name": "Opportunistic Raiders", "cost": 1, "turn": "either", "phase": ["fight"], "detachment": "renegade-raiders"},
+	"warpcharged-engines": {"id": "000008969005", "name": "Warpcharged Engines", "cost": 1, "turn": "own", "phase": ["movement"], "detachment": "renegade-raiders"},
+	"ruinous-raid": {"id": "000008969006", "name": "Ruinous Raid", "cost": 1, "turn": "own", "phase": ["shooting", "fight"], "detachment": "renegade-raiders"},
+	"reavers-haste": {"id": "000008969007", "name": "Reavers' Haste", "cost": 1, "turn": "own", "phase": ["charge"], "detachment": "renegade-raiders"},
 }
 
 static func _upper_keywords(keywords: Array) -> Array[String]:
@@ -93,6 +104,8 @@ static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 
 	}
 	Capabilities.admit(state, "dark-pacts", ID)
 	Capabilities.admit(state, "veterans-of-the-long-war", ID)
+	if "renegade-raiders" in det_map.values():
+		Capabilities.admit(state, "renegade-raiders", ID)
 	for sq_var: Variant in state.get("squads", {}):
 		var sq := int(sq_var)
 		if _squad_is_csm(state, sq):
@@ -149,12 +162,24 @@ static func hit_reroll(state: Dictionary, squad: int, _model_id: int, target_squ
 		return "all"
 	return ""
 
-static func apply_weapon_bonuses(state: Dictionary, squad: int, model_id: int, _target_squad: int, _melee: bool, profile: Dictionary) -> void:
+static func _squad_within_any_objective(state: Dictionary, squad: int) -> bool:
+	for obj: Dictionary in state.get("mission", {}).get("objectives", []):
+		for u: Dictionary in _squad_units(state, squad, true):
+			if Objectives.in_range(u, obj):
+				return true
+	return false
+
+static func apply_weapon_bonuses(state: Dictionary, squad: int, model_id: int, target_squad: int, melee: bool, profile: Dictionary) -> void:
 	if not enabled(state) or not _squad_is_csm(state, squad):
 		return
 	var owner := _squad_owner(state, squad)
 	var pact := str(state.chaos_space_marines.get("dark_pacts", {}).get(owner, {}).get(squad, ""))
 	var kws: Dictionary = profile.get("keywords", {})
+	if detachment_for(state, owner) == "renegade-raiders":
+		if not melee:
+			kws["assault"] = true
+		if _squad_within_any_objective(state, target_squad):
+			profile["ap"] = int(profile.get("ap", 0)) - 1
 	if pact == "lethal-hits":
 		kws["lethal-hits"] = true
 	elif pact == "sustained-hits":

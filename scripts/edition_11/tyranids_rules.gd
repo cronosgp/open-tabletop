@@ -14,7 +14,7 @@ const SHADOW_ABILITY_ID := "000008355"
 
 const DETACHMENTS := {
 	"invasion-fleet": {"id": "invasion-fleet", "source_id": "000000748", "name": "Invasion Fleet", "dp": 3, "force_dispositions": ["priority-assets", "take-and-hold"], "ability_id": "000008356", "ability_name": "Hyper-adaptations", "supported": true},
-	"crusher-stampede": {"id": "crusher-stampede", "source_id": "000000769", "name": "Crusher Stampede", "dp": 2, "force_dispositions": ["purge-the-foe"], "ability_id": "000008403", "ability_name": "Enraged Behemoths", "supported": false},
+	"crusher-stampede": {"id": "crusher-stampede", "source_id": "000000769", "name": "Crusher Stampede", "dp": 2, "force_dispositions": ["purge-the-foe"], "ability_id": "000008403", "ability_name": "Enraged Behemoths", "supported": true},
 	"unending-swarm": {"id": "unending-swarm", "source_id": "000000770", "name": "Unending Swarm", "dp": 2, "force_dispositions": ["take-and-hold"], "ability_id": "000008407", "ability_name": "Insurmountable Odds", "supported": false},
 	"assimilation-swarm": {"id": "assimilation-swarm", "source_id": "000000771", "name": "Assimilation Swarm", "dp": 2, "force_dispositions": ["priority-assets"], "ability_id": "000008411", "ability_name": "Feed the Swarm", "supported": false},
 	"vanguard-onslaught": {"id": "vanguard-onslaught", "source_id": "000000772", "name": "Vanguard Onslaught", "dp": 2, "force_dispositions": ["reconnaissance"], "ability_id": "000008415", "ability_name": "Questing Tendrils", "supported": false},
@@ -30,6 +30,10 @@ const ENHANCEMENTS := {
 	"perfectly-adapted": {"id": "000008348003", "name": "Perfectly Adapted", "cost": 15, "detachment": DETACHMENT_ID},
 	"synaptic-linchpin": {"id": "000008348004", "name": "Synaptic Linchpin", "cost": 20, "detachment": DETACHMENT_ID},
 	"adaptive-biology": {"id": "000008348005", "name": "Adaptive Biology", "cost": 25, "detachment": DETACHMENT_ID},
+	"ominous-presence": {"id": "000008404002", "name": "Ominous Presence", "cost": 15, "detachment": "crusher-stampede", "monster_only": true},
+	"enraged-reserves": {"id": "000008404003", "name": "Enraged Reserves", "cost": 20, "detachment": "crusher-stampede", "monster_only": true},
+	"null-nodules": {"id": "000008404004", "name": "Null Nodules", "cost": 10, "detachment": "crusher-stampede", "monster_only": true},
+	"monstrous-nemesis": {"id": "000008404005", "name": "Monstrous Nemesis", "cost": 25, "detachment": "crusher-stampede", "monster_only": true},
 }
 
 const ENHANCEMENT_ELIGIBLE_SLUGS: Array[String] = []
@@ -41,7 +45,23 @@ const STRATAGEMS := {
 	"overrun": {"id": "000008349005", "name": "Overrun", "cost": 1, "turn": "either", "phase": ["fight"], "detachment": DETACHMENT_ID},
 	"predatory-imperative": {"id": "000008349006", "name": "Predatory Imperative", "cost": 1, "turn": "own", "phase": ["command"], "detachment": DETACHMENT_ID},
 	"endless-swarm": {"id": "000008349007", "name": "Endless Swarm", "cost": 1, "turn": "own", "phase": ["command"], "detachment": DETACHMENT_ID},
+	"corrosive-viscera": {"id": "000008422002", "name": "Corrosive Viscera", "cost": 1, "turn": "either", "phase": ["shooting", "fight"], "detachment": "crusher-stampede"},
+	"rampaging-monstrosities": {"id": "000008422003", "name": "Rampaging Monstrosities", "cost": 1, "turn": "either", "phase": ["fight"], "detachment": "crusher-stampede"},
+	"savage-roar": {"id": "000008422004", "name": "Savage Roar", "cost": 1, "turn": "either", "phase": ["fight"], "detachment": "crusher-stampede"},
+	"untrammelled-ferocity": {"id": "000008422005", "name": "Untrammelled Ferocity", "cost": 1, "turn": "own", "phase": ["movement"], "detachment": "crusher-stampede"},
+	"swarm-guided-salvoes": {"id": "000008422006", "name": "Swarm-guided Salvoes", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": "crusher-stampede"},
+	"massive-impact": {"id": "000008422007", "name": "Massive Impact", "cost": 1, "turn": "own", "phase": ["charge"], "detachment": "crusher-stampede"},
 }
+
+static func enhancement_allowed_for_unit(enhancement_id: String, _identity: String, keywords: Array) -> bool:
+	if not ENHANCEMENTS.has(enhancement_id):
+		return false
+	var upper_kw := _upper_keywords(keywords)
+	if "TYRANIDS" not in upper_kw or "CHARACTER" not in upper_kw or "EPIC HERO" in upper_kw:
+		return false
+	if bool(ENHANCEMENTS[enhancement_id].get("monster_only", false)):
+		return "MONSTER" in upper_kw
+	return true
 
 static func _upper_keywords(keywords: Array) -> Array[String]:
 	var out: Array[String] = []
@@ -87,6 +107,8 @@ static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 
 	}
 	Capabilities.admit(state, "synapse", ID)
 	Capabilities.admit(state, "invasion-fleet", ID)
+	if "crusher-stampede" in det_map.values():
+		Capabilities.admit(state, "crusher-stampede", ID)
 	for sq_var: Variant in state.get("squads", {}):
 		var sq := int(sq_var)
 		if _squad_is_tyranids(state, sq):
@@ -143,6 +165,63 @@ static func _target_has_any_keyword(state: Dictionary, target_squad: int, wanted
 		for w: String in wanted:
 			if w in kws: return true
 	return false
+
+static func _unit_is_tyranid_monster(u: Dictionary) -> bool:
+	return _unit_is_tyranids(u) and "MONSTER" in _upper_keywords(u.get("keywords", []))
+
+static func _squad_strength_ratio(state: Dictionary, squad: int) -> Dictionary:
+	var alive := _squad_units(state, squad, true)
+	var all := _squad_units(state, squad, false)
+	var start_n := int(state.get("squads", {}).get(squad, {}).get("starting_strength", maxi(1, all.size())))
+	var below_start := false
+	var below_half := false
+	if start_n <= 1:
+		if alive.size() == 1:
+			var w := int(alive[0].get("wounds", 1))
+			var mw := int(alive[0].get("max_wounds", 1))
+			below_start = w < mw
+			below_half = w * 2 < mw
+	else:
+		below_start = alive.size() < start_n
+		below_half = alive.size() * 2 < start_n
+	return {"below_starting": below_start, "below_half": below_half}
+
+static func hit_bonus(state: Dictionary, squad: int, model_id: int, _target_squad: int, _melee: bool) -> int:
+	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "crusher-stampede":
+		return 0
+	var u: Dictionary = state.get("units", {}).get(model_id, {})
+	if not _unit_is_tyranid_monster(u):
+		return 0
+	var status := _squad_strength_ratio(state, squad)
+	return 1 if bool(status.below_starting) else 0
+
+static func attacker_wound_modifier(state: Dictionary, squad: int, model_id: int, target_squad: int, melee: bool) -> int:
+	if not enabled(state):
+		return 0
+	var u: Dictionary = state.get("units", {}).get(model_id, {})
+	var bonus := 0
+	if detachment_for(state, _squad_owner(state, squad)) == "crusher-stampede" and _unit_is_tyranid_monster(u):
+		var status := _squad_strength_ratio(state, squad)
+		if bool(status.below_half):
+			bonus += 1
+	if melee and str(u.get("enhancement_id", "")) == "monstrous-nemesis" and _target_has_any_keyword(state, target_squad, ["MONSTER", "VEHICLE"]):
+		bonus += 1
+	return bonus
+
+static func oc_bonus(state: Dictionary, model_id: int) -> int:
+	if not enabled(state) or not state.get("units", {}).has(model_id):
+		return 0
+	var u: Dictionary = state.units[model_id]
+	var bonus := 0
+	if str(u.get("enhancement_id", "")) == "ominous-presence":
+		bonus += 3
+	var sq := int(u.get("squad", -1))
+	if detachment_for(state, _squad_owner(state, sq)) == "crusher-stampede" and _unit_is_tyranid_monster(u):
+		var status := _squad_strength_ratio(state, sq)
+		var shocked := bool(state.get("squads", {}).get(sq, {}).get("battle_shocked", false))
+		if not bool(status.below_starting) and not shocked:
+			bonus += 2
+	return bonus
 
 static func apply_weapon_bonuses(state: Dictionary, squad: int, _model_id: int, target_squad: int, melee: bool, profile: Dictionary) -> void:
 	if not enabled(state) or not _squad_is_tyranids(state, squad):

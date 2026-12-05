@@ -12,7 +12,7 @@ const FACTION_NAME := "Aeldari"
 const DETACHMENTS := {
 	"warhost": {"id": "warhost", "source_id": "000001017", "name": "Warhost", "dp": 2, "force_dispositions": ["reconnaissance"], "ability_id": "000009898", "ability_name": "Martial Grace", "supported": true},
 	"armoured-warhost": {"id": "armoured-warhost", "source_id": "000000990", "name": "Armoured Warhost", "dp": 1, "force_dispositions": ["reconnaissance"], "ability_id": "000009768", "ability_name": "Skilled Crews", "supported": false},
-	"windrider-host": {"id": "windrider-host", "source_id": "000001018", "name": "Windrider Host", "dp": 2, "force_dispositions": ["disruption"], "ability_id": "000009902", "ability_name": "Ride the Wind", "supported": false},
+	"windrider-host": {"id": "windrider-host", "source_id": "000001018", "name": "Windrider Host", "dp": 2, "force_dispositions": ["disruption"], "ability_id": "000009902", "ability_name": "Ride the Wind", "supported": true},
 	"spirit-conclave": {"id": "spirit-conclave", "source_id": "000001019", "name": "Spirit Conclave", "dp": 2, "force_dispositions": ["take-and-hold"], "ability_id": "000009906", "ability_name": "Shepherds of the Dead", "supported": false},
 	"guardian-battlehost": {"id": "guardian-battlehost", "source_id": "000001020", "name": "Guardian Battlehost", "dp": 2, "force_dispositions": ["take-and-hold"], "ability_id": "000009910", "ability_name": "Defend at All Costs", "supported": false},
 	"ghosts-of-the-webway": {"id": "ghosts-of-the-webway", "source_id": "000001021", "name": "Ghosts of the Webway", "dp": 2, "force_dispositions": ["disruption"], "ability_id": "000009914", "ability_name": "Acrobatic Onslaught", "supported": false},
@@ -32,6 +32,10 @@ const ENHANCEMENTS := {
 	"timeless-strategist": {"id": "000009899003", "name": "Timeless Strategist", "cost": 15, "detachment": DETACHMENT_ID},
 	"gift-of-foresight": {"id": "000009899004", "name": "Gift of Foresight", "cost": 15, "detachment": DETACHMENT_ID},
 	"psychic-destroyer": {"id": "000009899005", "name": "Psychic Destroyer", "cost": 30, "detachment": DETACHMENT_ID},
+	"firstdrawn-blade": {"id": "000009903002", "name": "Firstdrawn Blade", "cost": 10, "detachment": "windrider-host", "requires_mounted": true},
+	"mirage-field": {"id": "000009903003", "name": "Mirage Field", "cost": 25, "detachment": "windrider-host", "requires_mounted": true},
+	"seersight-strike": {"id": "000009903004", "name": "Seersight Strike", "cost": 15, "detachment": "windrider-host", "requires_mounted": true, "requires_psyker": true},
+	"echoes-of-ulthanesh": {"id": "000009903005", "name": "Echoes of Ulthanesh", "cost": 20, "detachment": "windrider-host", "requires_mounted": true},
 }
 
 const ENHANCEMENT_ELIGIBLE_SLUGS: Array[String] = []
@@ -43,7 +47,26 @@ const STRATAGEMS := {
 	"blitzing-firepower": {"id": "000009900005", "name": "Blitzing Firepower", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": DETACHMENT_ID},
 	"fire-and-fade": {"id": "000009900006", "name": "Fire and Fade", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": DETACHMENT_ID},
 	"webway-tunnel": {"id": "000009900007", "name": "Webway Tunnel", "cost": 1, "turn": "opponent", "phase": ["fight"], "detachment": DETACHMENT_ID},
+	"death-from-on-high": {"id": "000009904002", "name": "Death From on High", "cost": 1, "turn": "either", "phase": ["shooting", "fight"], "detachment": "windrider-host"},
+	"overflight": {"id": "000009904003", "name": "Overflight", "cost": 1, "turn": "either", "phase": ["shooting", "fight"], "detachment": "windrider-host"},
+	"wind-of-blades": {"id": "000009904004", "name": "Wind of Blades", "cost": 1, "turn": "own", "phase": ["movement"], "detachment": "windrider-host"},
+	"daring-riders": {"id": "000009904005", "name": "Daring Riders", "cost": 1, "turn": "own", "phase": ["movement"], "detachment": "windrider-host"},
+	"focused-firepower": {"id": "000009904006", "name": "Focused Firepower", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": "windrider-host"},
+	"spiralling-evasion": {"id": "000009904007", "name": "Spiralling Evasion", "cost": 1, "turn": "opponent", "phase": ["shooting"], "detachment": "windrider-host"},
 }
+
+static func enhancement_allowed_for_unit(enhancement_id: String, _identity: String, keywords: Array) -> bool:
+	if not ENHANCEMENTS.has(enhancement_id):
+		return false
+	var upper_kw := _upper_keywords(keywords)
+	if ("ASURYANI" not in upper_kw and "AELDARI" not in upper_kw) or "CHARACTER" not in upper_kw or "EPIC HERO" in upper_kw:
+		return false
+	var rec: Dictionary = ENHANCEMENTS[enhancement_id]
+	if bool(rec.get("requires_mounted", false)) and "MOUNTED" not in upper_kw:
+		return false
+	if bool(rec.get("requires_psyker", false)) and "PSYKER" not in upper_kw:
+		return false
+	return true
 
 static func _upper_keywords(keywords: Array) -> Array[String]:
 	var out: Array[String] = []
@@ -107,6 +130,8 @@ static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 
 	_refresh_tokens(state)
 	Capabilities.admit(state, "battle-focus", ID)
 	Capabilities.admit(state, "warhost", ID)
+	if "windrider-host" in det_map.values():
+		Capabilities.admit(state, "windrider-host", ID)
 	for sq_var: Variant in state.get("squads", {}):
 		var sq := int(sq_var)
 		if _squad_is_aeldari(state, sq):
@@ -133,8 +158,46 @@ static func spend_manoeuvre(state: Dictionary, owner: int, squad: int, manoeuvre
 	state.aeldari.manoeuvres[squad] = manoeuvre
 	return {"ok": true, "tokens_remaining": tokens - 1, "manoeuvre": manoeuvre}
 
+static func _unit_is_windrider_host_mounted(u: Dictionary) -> bool:
+	var kws := _upper_keywords(u.get("keywords", []))
+	var slug := str(u.get("definition_id", "")).get_slice(":", 3)
+	return ("MOUNTED" in kws and ("ASURYANI" in kws or "AELDARI" in kws)) or "VYPER" in kws or "vypers" in slug or "vyper" in slug
+
+static func reserves_round_bonus(state: Dictionary, squad: int) -> int:
+	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "windrider-host":
+		return 0
+	for u: Dictionary in _squad_units(state, squad, false):
+		if _unit_is_windrider_host_mounted(u):
+			return 1
+	return 0
+
+static func is_battleline_override(state: Dictionary, unit: Dictionary) -> bool:
+	if not enabled(state):
+		return false
+	var owner := int(unit.get("owner", -1))
+	if owner < 0 and state.get("squads", {}).has(int(unit.get("squad", -1))):
+		owner = _squad_owner(state, int(unit.get("squad", -1)))
+	if detachment_for(state, owner) != "windrider-host":
+		return false
+	var slug := str(unit.get("definition_id", "")).get_slice(":", 3)
+	return "windrider" in slug or "WINDRIDERS" in _upper_keywords(unit.get("keywords", []))
+
+static func defender_hit_modifier(state: Dictionary, target_squad: int, _melee: bool) -> int:
+	if not enabled(state):
+		return 0
+	for u: Dictionary in _squad_units(state, target_squad, true):
+		if str(u.get("enhancement_id", "")) == "mirage-field":
+			return -1
+	return 0
+
 static func apply_weapon_bonuses(state: Dictionary, _squad: int, model_id: int, _target_squad: int, melee: bool, profile: Dictionary) -> void:
 	if not enabled(state): return
 	var u: Dictionary = state.get("units", {}).get(model_id, {})
-	if not melee and str(u.get("enhancement_id", "")) == "psychic-destroyer" and bool(profile.get("keywords", {}).get("psychic", false)):
+	var kws: Dictionary = profile.get("keywords", {})
+	var is_psychic := bool(kws.get("psychic", false))
+	if not melee and str(u.get("enhancement_id", "")) == "psychic-destroyer" and is_psychic:
 		profile["damage"] = int(profile.get("damage", 1)) + 1
+	if str(u.get("enhancement_id", "")) == "seersight-strike" and is_psychic:
+		kws["anti-monster"] = 2
+		kws["anti-vehicle"] = 2
+		profile["keywords"] = kws

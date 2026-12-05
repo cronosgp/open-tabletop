@@ -74,7 +74,7 @@ const IMPERIAL_KNIGHTS_DETACHMENTS := {
 }
 
 const VOTANN_DETACHMENTS := {
-	"hearthband": {"id": "hearthband", "source_id": "000001001", "name": "Hearthband", "dp": 3, "force_dispositions": ["reconnaissance", "priority-assets"]},
+	"hearthband": {"id": "hearthband", "source_id": "000001001", "name": "Hearthband", "dp": 3, "force_dispositions": ["reconnaissance", "priority-assets"], "supported": true},
 	"needgaard-oathband": {"id": "needgaard-oathband", "source_id": "000001096", "name": "Needgaârd Oathband", "dp": 2, "force_dispositions": ["purge-the-foe"], "supported": true},
 	"persecution-prospect": {"id": "persecution-prospect", "source_id": "000001097", "name": "Persecution Prospect", "dp": 2, "force_dispositions": ["disruption"]},
 	"delve-assault-shift": {"id": "delve-assault-shift", "source_id": "000001098", "name": "Dêlve Assault Shift", "dp": 2, "force_dispositions": ["purge-the-foe"]},

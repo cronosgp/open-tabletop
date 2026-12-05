@@ -29,7 +29,7 @@ func run() -> void:
 
 	var dets := DetachmentCatalog.all_for_faction("Imperial Agents")
 	var sup_dets := DetachmentCatalog.supported_for_faction("Imperial Agents")
-	check(dets.size() == 5 and sup_dets.size() == 1 and str(sup_dets[0].id) == "imperialis-fleet", "All 5 non-BA Imperial Agents detachments registered and Imperialis Fleet supported")
+	check(dets.size() == 5 and sup_dets.size() == 2, "All 5 non-BA Imperial Agents detachments registered and 2 supported")
 
 	# All 16 option-bearing datasheets validate defaults and prepare without missing weapons
 	for def_id: String in Equipment.ALL_SUPPORTED:

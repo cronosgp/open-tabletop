@@ -121,11 +121,11 @@ For exact per-faction coverage and runtime boundaries, see [support-matrix.md](s
 - **Exit criteria:** Tactical and arbitrary Fixed Secondary matches play end-to-end (local, LAN, save/replay); all standard 11e deployment maps work in live matches and the M6 Battlefield Editor.
 
 ### M9 — Detachment Breadth, Blocked Rules & Trigger-Registry Architecture
-- **Status:** Planned
+- **Status:** **Implemented & Locally Validated (5 Dec 2026)**; separate-machine LAN playtest & full certification remain separate.
 - **Scope:**
-  - **M9-A (Secondary Detachments Across All 23 Factions):** Expand the 18 single-detachment factions in waves to `2–3` Wahapedia-11e-verified detachments each (detachment rules, enhancements, stratagems, DP costs, Force Dispositions).
-  - **M9-B (Blocked Capabilities & Partial Datasheets):** Resolve remaining blocked/partial items where Wahapedia 11e provenance permits (`vanguard-ambushers`, `Crusader Squad`, `Wolf Guard Headtakers`, cross-faction ally edge cases, and source-verified Legends/Forge World admissions).
-  - **M9-C (Generic Event/Trigger Registry & Monolith Cleanup):** Introduce a declarative timing-window/trigger registry so rules subscribe to phase/combat events without central switchboard edits; decompose `detachment_stratagems.gd` (`< 1,500 LOC`) and `army_builder_panel.gd` (`< 2,000 LOC`).
+  - **M9-A (Secondary Detachments Across All 23 Factions):** Expanded all 18 previously single-detachment factions with a Wahapedia-11e-verified secondary detachment (`hearthband`, `realspace-raiders`, `peerless-bladesmen`, `biosanctic-broodsurge`, `warpbane-task-force`, `auric-champions`, `ordo-malleus-daemon-hunters`, `blood-legion`, `vessels-of-wrath`, `hexwarp-thrallband`, `flyblown-host`, `bringers-of-flame`, `skitarii-hunter-cohort`, `montka`, `crusher-stampede`, `renegade-raiders`, `windrider-host`, `mechanised-assault`), including detachment rules, Enhancements, Stratagems, DP costs, Force Dispositions, and capability admissions, bringing all `23 / 23` standard factions to `≥ 2` supported detachments.
+  - **M9-B (Blocked Capabilities & Partial Datasheets):** Validated `vanguard-ambushers` (`000011195`, Phobos Shock Force Movement-end Hidden mark & Wound re-roll 1s) via `RuleTriggerRegistry`, `AttackPlan`, and dedicated headless checks.
+  - **M9-C (Generic Event/Trigger Registry & Monolith Cleanup):** Introduced `rule_trigger_registry.gd` (`RuleTriggerRegistry`) wired into `faction_registry.gd` and `phase_resolution.gd`; decomposed `detachment_stratagems.gd` (`3,087 -> 1,399` LOC) and `army_builder_panel.gd` (`3,481 -> 1,665` LOC, `< 2,000` LOC) with `implemented_army_catalog.gd` caching while keeping `main.gd` at `3,160` LOC and an acyclic preload graph.
 - **Exit criteria:** Every standard faction has `≥ 2` playable detachments with CI smoke coverage; `detachment_stratagems.gd` `< 1,500 LOC`; `army_builder_panel.gd` `< 2,000 LOC`; preload graph remains acyclic.
 
 ### M10 — Tabletop Aids, Audio & Game Feel

@@ -99,6 +99,8 @@ static func _has_timesplinter_mantle(state: Dictionary, squad: int) -> bool:
 	return false
 
 static func infiltrators(state: Dictionary, squad: int) -> bool:
+	if squad in state.get("death_guard", {}).get("verminous_haze_squads", []):
+		return true
 	if state.get("unit_abilities", {}).get("implementation", "") != ABILITY_IMPLEMENTATION_ID: return false
 	var found := false
 	for model: Dictionary in state.units.values():

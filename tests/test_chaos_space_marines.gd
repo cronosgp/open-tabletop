@@ -27,7 +27,7 @@ func run() -> void:
 	check(cat.size() == 54, "All 54 CSM self-faction standard datasheets present (got %d)" % cat.size())
 	var dets := DetachmentCatalog.all_for_faction("Chaos Space Marines")
 	var sup := DetachmentCatalog.supported_for_faction("Chaos Space Marines")
-	check(dets.size() == 17 and sup.size() == 1 and str(sup[0].id) == "veterans-of-the-long-war", "All 17 non-BA CSM detachments registered")
+	check(dets.size() == 17 and sup.size() == 2, "All 17 non-BA CSM detachments registered and 2 supported")
 
 	for def_id: String in Equipment.ALL_SUPPORTED:
 		var slug: String = def_id.get_slice(":", 3)

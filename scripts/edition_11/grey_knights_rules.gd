@@ -39,7 +39,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["take-and-hold", "purge-the-foe"],
 		"ability_id": "000009776",
 		"ability_name": "Hallowed Ground",
-		"supported": false,
+		"supported": true,
 	},
 	"hallowed-conclave": {
 		"id": "hallowed-conclave",
@@ -142,6 +142,34 @@ const ENHANCEMENTS := {
 		"detachment": "brotherhood-strike",
 		"cost": 25,
 	},
+	"mandulian-reliquary": {
+		"id": "mandulian-reliquary",
+		"source_id": "000009777002",
+		"name": "Mandulian Reliquary",
+		"detachment": "warpbane-task-force",
+		"cost": 20,
+	},
+	"radiant-champion": {
+		"id": "radiant-champion",
+		"source_id": "000009777003",
+		"name": "Radiant Champion",
+		"detachment": "warpbane-task-force",
+		"cost": 15,
+	},
+	"phial-of-the-abyss": {
+		"id": "phial-of-the-abyss",
+		"source_id": "000009777004",
+		"name": "Phial of the Abyss",
+		"detachment": "warpbane-task-force",
+		"cost": 15,
+	},
+	"paragon-of-sanctity": {
+		"id": "paragon-of-sanctity",
+		"source_id": "000009777005",
+		"name": "Paragon of Sanctity",
+		"detachment": "warpbane-task-force",
+		"cost": 10,
+	},
 }
 
 const ENHANCEMENT_ELIGIBLE_SLUGS := [
@@ -212,6 +240,66 @@ const STRATAGEMS := {
 		"name": "TRUESILVER CHANNELLING",
 		"detachment": "brotherhood-strike",
 		"cp": 2,
+		"turn": "either",
+		"phase": "fight",
+		"type": "Strategic Ploy",
+	},
+	"aegis-eternal": {
+		"id": "aegis-eternal",
+		"source_id": "000009778006",
+		"name": "AEGIS ETERNAL",
+		"detachment": "warpbane-task-force",
+		"cp": 1,
+		"turn": "opponent",
+		"phase": "shooting",
+		"type": "Battle Tactic",
+	},
+	"fires-of-covenant": {
+		"id": "fires-of-covenant",
+		"source_id": "000009778005",
+		"name": "FIRES OF COVENANT",
+		"detachment": "warpbane-task-force",
+		"cp": 1,
+		"turn": "opponent",
+		"phase": "movement",
+		"type": "Strategic Ploy",
+	},
+	"hallowed-beacon": {
+		"id": "hallowed-beacon",
+		"source_id": "000009778004",
+		"name": "HALLOWED BEACON",
+		"detachment": "warpbane-task-force",
+		"cp": 1,
+		"turn": "own",
+		"phase": "movement",
+		"type": "Strategic Ploy",
+	},
+	"sanctified-kill-zone": {
+		"id": "sanctified-kill-zone",
+		"source_id": "000009778002",
+		"name": "SANCTIFIED KILL ZONE",
+		"detachment": "warpbane-task-force",
+		"cp": 1,
+		"turn": "either",
+		"phase": "shooting_or_fight",
+		"type": "Battle Tactic",
+	},
+	"repelling-sphere": {
+		"id": "repelling-sphere",
+		"source_id": "000009778007",
+		"name": "REPELLING SPHERE",
+		"detachment": "warpbane-task-force",
+		"cp": 1,
+		"turn": "opponent",
+		"phase": "charge",
+		"type": "Strategic Ploy",
+	},
+	"flames-of-sanctity": {
+		"id": "flames-of-sanctity",
+		"source_id": "000009778003",
+		"name": "FLAMES OF SANCTITY",
+		"detachment": "warpbane-task-force",
+		"cp": 1,
 		"turn": "either",
 		"phase": "fight",
 		"type": "Strategic Ploy",
@@ -318,10 +406,13 @@ static func enable(state: Dictionary, detachment: Variant = DETACHMENT_ID) -> vo
 		"litanies_of_sanctity_used": {},
 		"narthecium_used_turn": {},
 		"sticky_objectives": {},
+		"hallowed_ground_override": {},
 	}
 	Capabilities.admit(state, "gate-of-infinity", ID)
 	if DETACHMENT_ID in selected_values:
 		Capabilities.admit(state, "brotherhood-strike", ID)
+	if "warpbane-task-force" in selected_values:
+		Capabilities.admit(state, "warpbane-task-force", "000009776")
 
 static func _squad_units(state: Dictionary, squad: int, only_living: bool = true) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -967,6 +1058,43 @@ static func hit_bonus(state: Dictionary, squad: int, model: int, target_squad: i
 			bonus += 1
 	return mini(1, bonus)
 
+static func in_hallowed_ground(state: Dictionary, squad: int) -> bool:
+	if not enabled(state):
+		return false
+	if bool(state.grey_knights.get("hallowed_ground_override", {}).get(squad, false)):
+		return true
+	var owner := _squad_owner(state, squad)
+	if detachment_for(state, owner) != "warpbane-task-force":
+		return false
+	var units := _squad_units(state, squad, true)
+	if units.is_empty():
+		return false
+	# Within 6" of any friendly Purifier Squad unit (or Purifier Squad itself).
+	if _squad_has_slug(state, squad, "purifier-squad") or _squad_has_keyword(state, squad, "PURIFIER SQUAD"):
+		return true
+	for uid: Variant in state.get("units", {}):
+		var pur: Dictionary = state.units[uid]
+		if int(pur.get("owner", -2)) != owner or int(pur.get("wounds", 0)) <= 0 or not bool(pur.get("on_battlefield", true)):
+			continue
+		if _unit_slug(pur) == "purifier-squad" or "PURIFIER SQUAD" in _normalized_keywords(pur):
+			for ally: Dictionary in units:
+				if Geometry.edge(pur, ally) <= 6.0 + Geometry.EPSILON:
+					return true
+	# Controlled No Man's Land objective >= half or owner's deployment zone objectives.
+	var nml_total := 0
+	var nml_owned := 0
+	for obj: Variant in state.get("mission", {}).get("objectives", []):
+		if not obj is Dictionary:
+			continue
+		var zone := str(obj.get("zone", "no_mans_land"))
+		if zone == "no_mans_land":
+			nml_total += 1
+			if int(obj.get("controller", 0)) == owner:
+				nml_owned += 1
+	if nml_total > 0 and nml_owned * 2 >= nml_total:
+		return true
+	return false
+
 static func hit_reroll(state: Dictionary, squad: int, model: int, target_squad: int, melee: bool, _weapon_keywords: Dictionary = {}) -> String:
 	if not enabled(state):
 		return "none"
@@ -976,6 +1104,9 @@ static func hit_reroll(state: Dictionary, squad: int, model: int, target_squad: 
 			return "all"
 		if melee and mslug == "grand-master-in-nemesis-dreadknight" and (_squad_has_keyword(state, target_squad, "MONSTER") or _squad_has_keyword(state, target_squad, "VEHICLE")):
 			return "all"
+	var owner := _squad_owner(state, squad)
+	if detachment_for(state, owner) == "warpbane-task-force" and _squad_has_keyword(state, squad, "GREY KNIGHTS"):
+		return "all" if (_squad_has_slug(state, squad, "purifier-squad") or in_hallowed_ground(state, squad)) else "ones"
 	if fury_of_titan_active(state, squad):
 		return "ones"
 	return "none"

@@ -26,6 +26,7 @@ const Asmodai = preload("res://scripts/edition_11/asmodai.gd")
 const CommanderDante = preload("res://scripts/edition_11/commander_dante.gd")
 const ResolutionFrames = preload("res://scripts/edition_11/resolution_frame.gd")
 const Stratagems = preload("res://scripts/edition_11/stratagems.gd")
+const Terrain = preload("res://scripts/edition_11/terrain.gd")
 const UnitAbilities = preload("res://scripts/edition_11/unit_abilities.gd")
 const UnitActions = preload("res://scripts/edition_11/unit_actions.gd")
 const AircraftRules = preload("res://scripts/edition_11/aircraft_rules.gd")
@@ -113,7 +114,10 @@ static func _advance_once(state: Dictionary, roller: Callable, hooks: Dictionary
 	# Command morale resolves before end-of-phase control. Draft placements never capture.
 	if not UnitAbilities.enabled(state) and state.phase in ["command", "movement", "shooting", "charge", "fight"]:
 		Objectives.resolve_control(state, Callable(Morale, "objective_control"))
-	if state.phase == "movement": StasisBomb.end_movement_phase(state)
+	if state.phase == "movement":
+		StasisBomb.end_movement_phase(state)
+		Doctrines.end_movement_vanguard_ambushers(state, Callable(Terrain, "hidden"))
+		FactionRegistry.hook_end_movement(state)
 	if state.phase == "end_turn":
 		var returned_aircraft := AircraftRules.return_at_end_of_opponent_turn(state)
 		if not returned_aircraft.is_empty():

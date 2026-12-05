@@ -49,7 +49,7 @@ static func enable(state: Dictionary, detachment: Variant = "gladius") -> void:
 	for selected: Variant in detachments.values():
 		if str(selected) not in selected_values: selected_values.append(str(selected))
 	var common_detachment := str(selected_values[0]) if selected_values.size() == 1 else ""
-	state.combat_doctrines = {"implementation": ID, "owners": owners, "detachment": common_detachment, "detachments": detachments, "gladius": "gladius" in selected_values, "stormlance": "stormlance" in selected_values, "ironclad_champions": "ironclad-champions" in selected_values, "gauntlet_task_force": "gauntlet-task-force" in selected_values, "ironstorm_spearhead": "ironstorm-spearhead" in selected_values, "extra_used": {}, "active": {}, "used": {}, "selected_turn": {}, "cp_pending_turn": -1, "templar_vows": {}, "templar_vow_passed": {}}
+	state.combat_doctrines = {"implementation": ID, "owners": owners, "detachment": common_detachment, "detachments": detachments, "gladius": "gladius" in selected_values, "stormlance": "stormlance" in selected_values, "ironclad_champions": "ironclad-champions" in selected_values, "gauntlet_task_force": "gauntlet-task-force" in selected_values, "ironstorm_spearhead": "ironstorm-spearhead" in selected_values, "extra_used": {}, "active": {}, "used": {}, "selected_turn": {}, "cp_pending_turn": -1, "templar_vows": {}, "templar_vow_passed": {}, "vanguard_ambushers": {}}
 	state.marine_enhancements = {"standard_used": {}, "standard_active": {}, "master_machine_war_targets": {}, "master_machine_war_used": {}}
 	Capabilities.admit(state, "combat-doctrines", ID)
 	for selected_detachment: String in selected_values:
@@ -473,3 +473,36 @@ static func ironstorm_auto_targeters(state: Dictionary, model: int) -> bool:
 	var normalized: Array[String] = []
 	for keyword: Variant in keywords: normalized.append(str(keyword).replace("_", " ").replace("-", " ").to_upper())
 	return "ADEPTUS ASTARTES" in normalized and "VEHICLE" in normalized and "WALKER" not in normalized
+
+## Phobos Shock Force — Vanguard Ambushers (000011195):
+## At the end of your Movement phase, if a friendly PHOBOS unit is hidden, it re-rolls Wound rolls of 1 until end of turn.
+static func end_movement_vanguard_ambushers(state: Dictionary, is_hidden_fn: Callable) -> void:
+	if not enabled(state) or not Capabilities.supported("vanguard-ambushers") or not is_hidden_fn.is_valid():
+		return
+	var active_player := int(state.get("active", -1))
+	if active_player not in [1, 2] or detachment_for(state, active_player) != "phobos-shock-force":
+		return
+	if not state.combat_doctrines.get("vanguard_ambushers", null) is Dictionary:
+		state.combat_doctrines.vanguard_ambushers = {}
+	var marks: Dictionary = state.combat_doctrines.vanguard_ambushers
+	for raw_squad: Variant in state.get("squads", {}):
+		var squad := int(raw_squad)
+		var sq: Dictionary = state.squads[raw_squad]
+		if int(sq.get("owner", -1)) != active_player:
+			continue
+		var has_living := false
+		var has_phobos := false
+		var all_hidden := true
+		for raw_model: Variant in state.get("units", {}):
+			var u: Dictionary = state.units[raw_model]
+			if int(u.get("squad", -1)) != squad or int(u.get("wounds", 0)) <= 0 or not bool(u.get("on_battlefield", true)):
+				continue
+			has_living = true
+			for kw: Variant in u.get("keywords", []):
+				if str(kw).replace("_", " ").replace("-", " ").to_upper() == "PHOBOS":
+					has_phobos = true
+			if not bool(is_hidden_fn.call(state, int(raw_model))):
+				all_hidden = false
+				break
+		if has_living and has_phobos and all_hidden:
+			marks[squad] = int(state.get("turn", 0))

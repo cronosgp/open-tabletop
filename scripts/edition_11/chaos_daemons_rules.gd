@@ -65,7 +65,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["purge-the-foe"],
 		"ability_id": "000009814",
 		"ability_name": "Blood Tainted",
-		"supported": false,
+		"supported": true,
 	},
 	"plague-legion": {
 		"id": "plague-legion",
@@ -124,6 +124,10 @@ const ENHANCEMENTS := {
 	"soulstealer": {"id": "000008438003", "name": "Soulstealer", "cost": 15, "detachment": DETACHMENT_ID, "god": "SLAANESH"},
 	"the-endless-gift": {"id": "000008438004", "name": "The Endless Gift", "cost": 30, "detachment": DETACHMENT_ID, "god": "NURGLE"},
 	"the-everstave": {"id": "000008438005", "name": "The Everstave", "cost": 25, "detachment": DETACHMENT_ID, "god": "TZEENTCH"},
+	"slaughterthirst": {"id": "000009815002", "name": "Slaughterthirst (Aura)", "cost": 25, "detachment": "blood-legion", "god": "KHORNE"},
+	"furys-cage": {"id": "000009815003", "name": "Fury's Cage", "cost": 20, "detachment": "blood-legion", "god": "KHORNE", "requires_monster": true},
+	"brazenmaw": {"id": "000009815004", "name": "Brazenmaw", "cost": 15, "detachment": "blood-legion", "god": "KHORNE"},
+	"gateway-unto-damnation": {"id": "000009815005", "name": "Gateway Unto Damnation", "cost": 10, "detachment": "blood-legion", "god": "KHORNE", "requires_monster": true},
 }
 
 const ENHANCEMENT_ELIGIBLE_SLUGS: Array[String] = []
@@ -135,6 +139,12 @@ const STRATAGEMS := {
 	"denizens-of-the-warp": {"id": "000008437005", "name": "Denizens of the Warp", "cost": 1, "turn": "own", "phase": ["movement"], "detachment": DETACHMENT_ID},
 	"the-realm-of-chaos": {"id": "000008437006", "name": "The Realm of Chaos", "cost": 1, "turn": "opponent", "phase": ["any"], "detachment": DETACHMENT_ID},
 	"daemonic-invulnerability": {"id": "000008437007", "name": "Daemonic Invulnerability", "cost": 1, "turn": "opponent", "phase": ["shooting"], "detachment": DETACHMENT_ID},
+	"wrath-undeniable": {"id": "000009816002", "name": "Wrath Undeniable", "cost": 1, "turn": "either", "phase": ["fight"], "detachment": "blood-legion"},
+	"gore-hungry-onslaught": {"id": "000009816003", "name": "Gore-Hungry Onslaught", "cost": 1, "turn": "own", "phase": ["movement", "charge"], "detachment": "blood-legion"},
+	"skulls-beget-blood": {"id": "000009816004", "name": "Skulls Beget Blood", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": "blood-legion"},
+	"blood-begets-skulls": {"id": "000009816005", "name": "Blood Begets Skulls", "cost": 1, "turn": "own", "phase": ["charge"], "detachment": "blood-legion"},
+	"fools-flight": {"id": "000009816006", "name": "Fools' Flight", "cost": 2, "turn": "opponent", "phase": ["movement"], "detachment": "blood-legion"},
+	"sheathed-in-brass": {"id": "000009816007", "name": "Sheathed in Brass", "cost": 1, "turn": "opponent", "phase": ["shooting"], "detachment": "blood-legion"},
 }
 
 static func _upper_keywords(keywords: Array) -> Array[String]:
@@ -151,6 +161,8 @@ static func enhancement_allowed_for_unit(enhancement_id: String, _identity: Stri
 		return false
 	var upper_kw := _upper_keywords(keywords)
 	if "LEGIONES DAEMONICA" not in upper_kw or "CHARACTER" not in upper_kw or "EPIC HERO" in upper_kw:
+		return false
+	if bool(ENHANCEMENTS[enhancement_id].get("requires_monster", false)) and "MONSTER" not in upper_kw:
 		return false
 	var req_god := str(ENHANCEMENTS[enhancement_id].get("god", ""))
 	return req_god.is_empty() or req_god in upper_kw
@@ -199,10 +211,13 @@ static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 
 		"enabled": true,
 		"detachments": det_map,
 		"corrupted_objectives": {},
+		"blood_tainted_objectives": {},
 		"active_stratagems": {},
 	}
 	Capabilities.admit(state, "the-shadow-of-chaos", ID)
 	Capabilities.admit(state, "daemonic-incursion", ID)
+	if "blood-legion" in det_map.values():
+		Capabilities.admit(state, "blood-legion", ID)
 	for sq_var: Variant in state.get("squads", {}):
 		var sq := int(sq_var)
 		if _squad_is_daemon(state, sq):
@@ -325,13 +340,72 @@ static func wound_reroll(state: Dictionary, squad: int, _model_id: int, target_s
 			return "all"
 	return "none"
 
+static func _squad_is_khorne_daemon(state: Dictionary, squad: int) -> bool:
+	for u: Dictionary in _squad_units(state, squad, true):
+		var kw := _upper_keywords(u.get("keywords", []))
+		if _unit_is_daemon(u) and "KHORNE" in kw:
+			return true
+	return false
+
+static func charge_modifier(state: Dictionary, squad: int) -> int:
+	if not enabled(state):
+		return 0
+	for u: Dictionary in _squad_units(state, squad, true):
+		if str(u.get("enhancement_id", "")) == "brazenmaw":
+			return 2
+	return 0
+
 static func charge_after_advance(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and state.chaos_daemons.get("active_stratagems", {}).get(squad, {}).has("warp-surge")
+	if not enabled(state):
+		return false
+	var strats: Dictionary = state.chaos_daemons.get("active_stratagems", {}).get(squad, {})
+	return strats.has("warp-surge") or strats.has("blood-begets-skulls")
+
+static func murdercall_eligible_squads(state: Dictionary, enemy_squad: int) -> Array[int]:
+	var eligible: Array[int] = []
+	if not enabled(state):
+		return eligible
+	var enemy_owner := _squad_owner(state, enemy_squad)
+	var owner := 2 if enemy_owner == 1 else 1
+	if detachment_for(state, owner) != "blood-legion":
+		return eligible
+	var enemies := _squad_units(state, enemy_squad, true)
+	if enemies.is_empty():
+		return eligible
+	for sq_var: Variant in state.get("squads", {}):
+		var sq := int(sq_var)
+		if _squad_owner(state, sq) != owner or not _squad_is_khorne_daemon(state, sq):
+			continue
+		for u: Dictionary in _squad_units(state, sq, true):
+			var close := false
+			for tgt: Dictionary in enemies:
+				if "AIRCRAFT" in _upper_keywords(tgt.get("keywords", [])):
+					continue
+				if u.position.distance_to(tgt.position) <= 8.0 + float(u.get("base_radius_inches", 0.5)) + float(tgt.get("base_radius_inches", 0.5)):
+					close = true
+					break
+			if close:
+				eligible.append(sq)
+				break
+	return eligible
+
+static func record_blood_tainted_objective(state: Dictionary, owner: int, objective_id: String) -> Dictionary:
+	if not enabled(state) or detachment_for(state, owner) != "blood-legion" or objective_id.is_empty():
+		return {"error": "Blood Tainted requires Blood Legion detachment and a valid objective ID."}
+	if not state.chaos_daemons.has("blood_tainted_objectives"):
+		state.chaos_daemons["blood_tainted_objectives"] = {}
+	state.chaos_daemons.blood_tainted_objectives[objective_id] = owner
+	for obj: Dictionary in state.get("mission", {}).get("objectives", []):
+		if str(obj.get("id", obj.get("name", ""))) == objective_id:
+			obj["secured"] = owner
+	return {"ok": true, "objective_id": objective_id, "owner": owner}
 
 static func apply_stratagem(state: Dictionary, owner: int, squad: int, stratagem_id: String, objective_id: String = "") -> Dictionary:
-	if not enabled(state) or detachment_for(state, owner) != DETACHMENT_ID:
-		return {"error": "Daemonic Incursion rules are not enabled."}
-	if _squad_owner(state, squad) != owner or not _squad_is_daemon(state, squad) or not STRATAGEMS.has(stratagem_id):
+	if not enabled(state) or not STRATAGEMS.has(stratagem_id):
+		return {"error": "Unknown Chaos Daemons stratagem: %s" % stratagem_id}
+	if str(STRATAGEMS[stratagem_id].get("detachment", "")) != detachment_for(state, owner):
+		return {"error": "Stratagem %s is not active for this detachment." % stratagem_id}
+	if _squad_owner(state, squad) != owner or not _squad_is_daemon(state, squad):
 		return {"error": "Stratagem %s is not eligible for this Chaos Daemons squad." % stratagem_id}
 	if stratagem_id == "corrupt-realspace" and not objective_id.is_empty():
 		state.chaos_daemons.corrupted_objectives[objective_id] = owner

@@ -14,7 +14,7 @@ const ACTS_OF_FAITH_ABILITY_ID := "000008466"
 const DETACHMENTS := {
 	"hallowed-martyrs": {"id": "hallowed-martyrs", "source_id": "000000791", "name": "Hallowed Martyrs", "dp": 3, "force_dispositions": ["take-and-hold", "priority-assets"], "ability_id": "000008468", "ability_name": "The Blood of Martyrs", "supported": true},
 	"penitent-host": {"id": "penitent-host", "source_id": "000000878", "name": "Penitent Host", "dp": 2, "force_dispositions": ["purge-the-foe"], "ability_id": "000009028", "ability_name": "Desperate for Redemption", "supported": false},
-	"bringers-of-flame": {"id": "bringers-of-flame", "source_id": "000000879", "name": "Bringers of Flame", "dp": 2, "force_dispositions": ["priority-assets"], "ability_id": "000009032", "ability_name": "Fervent Purgation", "supported": false},
+	"bringers-of-flame": {"id": "bringers-of-flame", "source_id": "000000879", "name": "Bringers of Flame", "dp": 2, "force_dispositions": ["priority-assets"], "ability_id": "000009032", "ability_name": "Fervent Purgation", "supported": true},
 	"army-of-faith": {"id": "army-of-faith", "source_id": "000000880", "name": "Army of Faith", "dp": 2, "force_dispositions": ["take-and-hold"], "ability_id": "000009036", "ability_name": "Sacred Rites", "supported": false},
 	"champions-of-faith": {"id": "champions-of-faith", "source_id": "000001003", "name": "Champions of Faith", "dp": 2, "force_dispositions": ["disruption"], "ability_id": "000009830", "ability_name": "Righteous Purpose", "supported": false},
 	"chorus-of-condemnation": {"id": "chorus-of-condemnation", "source_id": "000001155", "name": "Chorus of Condemnation", "dp": 1, "force_dispositions": ["reconnaissance"], "ability_id": "000010859", "ability_name": "Angelic Judgement", "supported": false},
@@ -27,6 +27,10 @@ const ENHANCEMENTS := {
 	"through-suffering-strength": {"id": "000008470003", "name": "Through Suffering, Strength", "cost": 25, "detachment": DETACHMENT_ID},
 	"chaplet-of-sacrifice": {"id": "000008470004", "name": "Chaplet of Sacrifice", "cost": 25, "detachment": DETACHMENT_ID},
 	"mantle-of-ophelia": {"id": "000008470005", "name": "Mantle of Ophelia", "cost": 20, "detachment": DETACHMENT_ID},
+	"righteous-rage": {"id": "000009033002", "name": "Righteous Rage", "cost": 15, "detachment": "bringers-of-flame"},
+	"manual-of-saint-griselda": {"id": "000009033003", "name": "Manual of Saint Griselda", "cost": 20, "detachment": "bringers-of-flame"},
+	"fire-and-fury": {"id": "000009033004", "name": "Fire and Fury", "cost": 30, "detachment": "bringers-of-flame"},
+	"iron-surplice-of-saint-istalela": {"id": "000009033005", "name": "Iron Surplice of Saint Istalela", "cost": 10, "detachment": "bringers-of-flame"},
 }
 
 const ENHANCEMENT_ELIGIBLE_SLUGS: Array[String] = []
@@ -38,6 +42,12 @@ const STRATAGEMS := {
 	"sanctified-immolation": {"id": "000008469005", "name": "Sanctified Immolation", "cost": 1, "turn": "either", "phase": ["any"], "detachment": DETACHMENT_ID},
 	"spirit-of-the-martyr": {"id": "000008469006", "name": "Spirit of the Martyr", "cost": 2, "turn": "either", "phase": ["fight"], "detachment": DETACHMENT_ID},
 	"praise-the-fallen": {"id": "000008469007", "name": "Praise the Fallen", "cost": 1, "turn": "opponent", "phase": ["shooting"], "detachment": DETACHMENT_ID},
+	"shield-of-aversion": {"id": "000009034002", "name": "Shield of Aversion", "cost": 1, "turn": "opponent", "phase": ["shooting", "fight"], "detachment": "bringers-of-flame"},
+	"righteous-blows": {"id": "000009034003", "name": "Righteous Blows", "cost": 1, "turn": "either", "phase": ["fight"], "detachment": "bringers-of-flame"},
+	"carry-forth-the-faithful": {"id": "000009034004", "name": "Carry Forth the Faithful", "cost": 1, "turn": "own", "phase": ["movement"], "detachment": "bringers-of-flame"},
+	"cleansing-flames": {"id": "000009034005", "name": "Cleansing Flames", "cost": 2, "turn": "own", "phase": ["shooting"], "detachment": "bringers-of-flame"},
+	"rites-of-fire": {"id": "000009034006", "name": "Rites of Fire", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": "bringers-of-flame"},
+	"blazing-ire": {"id": "000009034007", "name": "Blazing Ire", "cost": 2, "turn": "opponent", "phase": ["shooting"], "detachment": "bringers-of-flame"},
 }
 
 static func _upper_keywords(keywords: Array) -> Array[String]:
@@ -57,6 +67,8 @@ static func enhancement_allowed_for_unit(enhancement_id: String, identity: Strin
 		return false
 	if enhancement_id == "mantle-of-ophelia":
 		return _slug_of(identity) in ["canoness", "canoness-with-jump-pack", "palatine"]
+	if enhancement_id == "iron-surplice-of-saint-istalela":
+		return _slug_of(identity) in ["canoness", "palatine"] or "CANONESS" in upper_kw or "PALATINE" in upper_kw
 	return true
 
 static func _unit_is_sororitas(unit: Dictionary) -> bool:
@@ -101,6 +113,8 @@ static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 
 	}
 	Capabilities.admit(state, "acts-of-faith", ID)
 	Capabilities.admit(state, "hallowed-martyrs", ID)
+	if "bringers-of-flame" in det_map.values():
+		Capabilities.admit(state, "bringers-of-flame", ID)
 	for sq_var: Variant in state.get("squads", {}):
 		var sq := int(sq_var)
 		if _squad_is_sororitas(state, sq):
@@ -173,6 +187,23 @@ static func melee_attack_bonus(state: Dictionary, model_id: int, _weapon: Varian
 	if str(u.get("enhancement_id", "")) == "through-suffering-strength":
 		return 2 if int(u.get("wounds", 1)) < int(u.get("max_wounds", 1)) else 1
 	return 0
+
+static func apply_weapon_bonuses(state: Dictionary, squad: int, model_id: int, target_squad: int, melee: bool, profile: Dictionary) -> void:
+	if not enabled(state) or melee or not _squad_is_sororitas(state, squad):
+		return
+	var owner := _squad_owner(state, squad)
+	if detachment_for(state, owner) != "bringers-of-flame":
+		return
+	var kws: Dictionary = profile.get("keywords", {})
+	kws["assault"] = true
+	var model: Dictionary = state.get("units", {}).get(model_id, {})
+	if not model.is_empty():
+		for tgt: Dictionary in _squad_units(state, target_squad, true):
+			if model.position.distance_to(tgt.position) <= 6.0 + float(model.get("base_radius_inches", 0.5)) + float(tgt.get("base_radius_inches", 0.5)):
+				if profile.get("strength") is int:
+					profile["strength"] = int(profile.get("strength", 0)) + 1
+				break
+	profile["keywords"] = kws
 
 static func damage_reduction(state: Dictionary, model_id: int, _damage_kind: String) -> int:
 	if not enabled(state):
