@@ -1305,6 +1305,9 @@ static func rapid_ingress_squads(state: Dictionary, player: int) -> Array[int]:
 static func saved_army_intercessor_loadout_locked(state: Dictionary, unit: Dictionary) -> bool:
 	return UnitActionDispatch.saved_army_intercessor_loadout_locked(state, unit)
 
+static func saved_army_outrider_loadout_locked(state: Dictionary, unit: Dictionary) -> bool:
+	return UnitActionDispatch.saved_army_outrider_loadout_locked(state, unit)
+
 static func setup_actor(state: Dictionary) -> int:
 	return UnitActionDispatch.setup_actor(state)
 

@@ -99,37 +99,37 @@ func distance_to(destination: Vector2, destination_elevation: float = -1.0) -> f
 		if not _built: _build_waypoint_nodes()
 		return _distance_to_waypoint_graph(destination, blockers, target_elevation)
 	if not _built: _build_graph()
-	if _nodes.is_empty(): return INF
 	var best := INF
-	for index in range(_nodes.size()):
-		var travelled := _distances[index]
-		if is_inf(travelled) or travelled >= best: continue
-		var remaining := _maximum - travelled
-		if remaining < -EPSILON: continue
-		var point: Vector2 = _nodes[index]
-		var edge_length := point.distance_to(destination)
-		if edge_length > remaining + EPSILON: continue
-		_set_origin(point)
-		if not Geometry.clear_path(_scratch, _model_id, destination, edge_length + EPSILON, false, false, -1.0, _move_type): continue
-		best = travelled + edge_length
-	# Add analytic tangent approaches to each clearance-expanded blocker circle.
-	# The reusable graph already contains fixed boundary waypoints; query
-	# tangents avoid making the last leg depend on their angular sample phase.
-	for obstacle: Dictionary in blockers:
-		for tangent: Vector2 in _circle_tangent_points(destination, obstacle.center, obstacle.radius):
-			var final_leg := tangent.distance_to(destination)
-			_set_origin(tangent)
-			if not Geometry.clear_path(_scratch, _model_id, destination, final_leg + EPSILON, false, false, -1.0, _move_type): continue
-			for index in range(_nodes.size()):
-				var travelled := _distances[index]
-				if is_inf(travelled) or travelled >= best: continue
-				var point: Vector2 = _nodes[index]
-				var first_leg := point.distance_to(tangent)
-				var proposed := travelled + first_leg + final_leg
-				if proposed > _maximum + EPSILON or proposed >= best: continue
-				_set_origin(point)
-				if not Geometry.clear_path(_scratch, _model_id, tangent, first_leg + EPSILON, false, false, -1.0, _move_type): continue
-				best = proposed
+	if not _nodes.is_empty():
+		for index in range(_nodes.size()):
+			var travelled := _distances[index]
+			if is_inf(travelled) or travelled >= best: continue
+			var remaining := _maximum - travelled
+			if remaining < -EPSILON: continue
+			var point: Vector2 = _nodes[index]
+			var edge_length := point.distance_to(destination)
+			if edge_length > remaining + EPSILON: continue
+			_set_origin(point)
+			if not Geometry.clear_path(_scratch, _model_id, destination, edge_length + EPSILON, false, false, -1.0, _move_type): continue
+			best = travelled + edge_length
+		# Add analytic tangent approaches to each clearance-expanded blocker circle.
+		# The reusable graph already contains fixed boundary waypoints; query
+		# tangents avoid making the last leg depend on their angular sample phase.
+		for obstacle: Dictionary in blockers:
+			for tangent: Vector2 in _circle_tangent_points(destination, obstacle.center, obstacle.radius):
+				var final_leg := tangent.distance_to(destination)
+				_set_origin(tangent)
+				if not Geometry.clear_path(_scratch, _model_id, destination, final_leg + EPSILON, false, false, -1.0, _move_type): continue
+				for index in range(_nodes.size()):
+					var travelled := _distances[index]
+					if is_inf(travelled) or travelled >= best: continue
+					var point: Vector2 = _nodes[index]
+					var first_leg := point.distance_to(tangent)
+					var proposed := travelled + first_leg + final_leg
+					if proposed > _maximum + EPSILON or proposed >= best: continue
+					_set_origin(point)
+					if not Geometry.clear_path(_scratch, _model_id, tangent, first_leg + EPSILON, false, false, -1.0, _move_type): continue
+					best = proposed
 	if same_upper_surface and _allow_intermediate_surface_search:
 		best = _distance_via_intermediate_surfaces(destination, target_elevation, best)
 	return best

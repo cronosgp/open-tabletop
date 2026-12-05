@@ -1,5 +1,6 @@
 extends RefCounted
 const SavedEquipment = preload("res://scripts/edition_11/saved_equipment_profiles.gd")
+const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
 ## Local list planning, independent of the implemented match rules.
 const MarineEnhancements = preload("res://scripts/edition_11/stormlance_enhancements.gd")
 const WarHorde = preload("res://scripts/edition_11/war_horde.gd")
@@ -11,6 +12,10 @@ const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_childre
 const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
 const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd")
 const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
+const CanoptekCourt = preload("res://scripts/edition_11/canoptek_court.gd")
+const GreenTide = preload("res://scripts/edition_11/green_tide.gd")
+const SpearheadAtArms = preload("res://scripts/edition_11/spearhead_at_arms.gd")
+const LordsOfDread = preload("res://scripts/edition_11/lords_of_dread.gd")
 const CanoptekMacrocytes = preload("res://scripts/edition_11/canoptek_macrocytes.gd")
 const CanoptekSpyders = preload("res://scripts/edition_11/canoptek_spyders.gd")
 const CanoptekTombCrawlers = preload("res://scripts/edition_11/canoptek_tomb_crawlers.gd")
@@ -176,7 +181,15 @@ static func enhancement_cost(enhancement_id: String) -> int:
 		return int(GreyKnightsRules.ENHANCEMENTS[enhancement_id].get("cost", 0))
 	if AdeptusCustodesRules.ENHANCEMENTS.has(enhancement_id):
 		return int(AdeptusCustodesRules.ENHANCEMENTS[enhancement_id].get("cost", 0))
-	return 0
+	if CanoptekCourt.ENHANCEMENTS.has(enhancement_id):
+		return int(CanoptekCourt.ENHANCEMENTS[enhancement_id].get("cost", 0))
+	if GreenTide.ENHANCEMENTS.has(enhancement_id):
+		return int(GreenTide.ENHANCEMENTS[enhancement_id].get("cost", 0))
+	if SpearheadAtArms.ENHANCEMENTS.has(enhancement_id):
+		return int(SpearheadAtArms.ENHANCEMENTS[enhancement_id].get("cost", 0))
+	if LordsOfDread.ENHANCEMENTS.has(enhancement_id):
+		return int(LordsOfDread.ENHANCEMENTS[enhancement_id].get("cost", 0))
+	return FactionRegistry.enhancement_cost(enhancement_id)
 
 static func summary(list: Dictionary) -> Dictionary:
 	var points := 0

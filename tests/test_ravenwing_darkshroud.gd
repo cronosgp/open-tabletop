@@ -154,9 +154,10 @@ func run() -> void:
 	check("RAVENWING" in state.units[model].keywords and "DARK ANGELS" in state.units[model].keywords, "Dark Angels Chapter context retains the source Ravenwing keywords")
 
 	place(state, squad, Vector2.ZERO)
-	place(state, marines[0], Vector2(7.4, 0.0))
-	place(state, marines[1], Vector2(8.1, 0.0))
-	place(state, enemy_marines[0], Vector2(7.4, 0.0))
+	var hull_x := float(C.Terrain.BaseGeometry.footprint(state.units[model]).half_length_inches) + float(state.units[C.living(state, marines[0])[0]].radius)
+	place(state, marines[0], Vector2(hull_x + 5.9, 0.0))
+	place(state, marines[1], Vector2(hull_x + 6.1, 0.0))
+	place(state, enemy_marines[0], Vector2(hull_x + 5.9, 0.0))
 	check(Detection.stealth(state, marines[0]) and not Detection.stealth(state, marines[1]), "Icon of Old Caliban grants Stealth inside 6 inches and ends outside the boundary")
 	check(not Detection.stealth(state, enemy_marines[0]), "The Darkshroud aura does not grant Stealth to the opposing army")
 	var saved_chapter: String = str(state.marine_chapters.get(1, ""))
@@ -167,10 +168,10 @@ func run() -> void:
 	state.phase = "shooting"
 	state.active = 2
 	var attacker: int = C.living(state, enemy_marines[0])[0]
-	place(state, enemy_marines[0], Vector2(14.9, 0.0))
+	place(state, enemy_marines[0], Vector2(hull_x + 14.9, 0.0))
 	var legal_between_12_and_15 := AttackPlan.legal_targets(state, attacker, false, "bolt-rifle", "focused_fire")
 	check(squad in legal_between_12_and_15, "A ranged attacker between 12 and 15 inches can target the standalone Darkshroud")
-	place(state, enemy_marines[0], Vector2(16.9, 0.0))
+	place(state, enemy_marines[0], Vector2(hull_x + 15.1, 0.0))
 	var beyond_15 := AttackPlan.legal_targets(state, attacker, false, "bolt-rifle", "focused_fire")
 	check(squad not in beyond_15, "The Darkshroud cannot be targeted beyond its 15-inch Lone Operative boundary")
 	state.active = 1

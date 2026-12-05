@@ -362,9 +362,14 @@ static func refresh_official_layout_controls(host) -> void:
 	host.official_secondary_choice.visible = active
 	host.official_secondary_help.visible = active
 	host.official_secondary_choice.disabled = not active or host.mode != "local"
+	var selected_layout: String = host._selected_official_terrain_layout()
 	var mirrored_primary: Variant = host._selected_official_primary_mission(1) == "battlefield-dominance" and host._selected_official_primary_mission(2) == "battlefield-dominance"
-	host.official_layout_heading.text = "11e Event Companion terrain · Take and Hold mirror" if mirrored_primary else "11e Event Companion terrain · bounded training proxy"
-	host.official_layout_heading.tooltip_text = "Terrain-only presets A/B/C. The supported primary cards are selected per player, while the Take and Hold mirror terrain proxies remain in use. Exact recommended layouts for every primary-mission pairing are not implemented."
+	if host.Combat.Terrain.is_custom_layout_id(selected_layout):
+		host.official_layout_heading.text = "Custom battlefield · validated local gameplay terrain"
+		host.official_layout_heading.tooltip_text = "Authoritative geometry compiled from the project-owned Map-Object Library; cosmetic props never alter rules."
+	else:
+		host.official_layout_heading.text = "11e Event Companion terrain · Take and Hold mirror" if mirrored_primary else "11e Event Companion terrain · bounded training proxy"
+		host.official_layout_heading.tooltip_text = "Terrain-only presets A/B/C. The supported primary cards are selected per player, while the Take and Hold mirror terrain proxies remain in use. Exact recommended layouts for every primary-mission pairing are not implemented."
 	host.official_layout_heading.visible = active
 	host.official_layout_choice.visible = active
 	host.official_layout_preview.visible = active
@@ -373,14 +378,27 @@ static func refresh_official_layout_controls(host) -> void:
 
 static func refresh_official_layout_preview(host) -> void:
 	if host.official_layout_choice == null or host.official_layout_preview == null or host.official_layout_preview_status == null: return
-	var cache_path: Variant = ProjectSettings.globalize_path("res://" + host.Combat.Terrain.event_layout_image_path(host._selected_official_terrain_layout()))
+	var layout_id: String = host._selected_official_terrain_layout()
+	var rel_image: String = host.Combat.Terrain.event_layout_image_path(layout_id)
 	host.official_layout_preview.texture = null
-	if FileAccess.file_exists(cache_path):
-		var image := Image.new()
-		if image.load(cache_path) == OK:
-			host.official_layout_preview.texture = ImageTexture.create_from_image(image)
-			host.official_layout_preview_status.text = "Terrain preview only. Mission, objectives, deployment and scoring stay unchanged. Runtime terrain uses bounded wall and first-floor proxies."
-			return
+	if host.Combat.Terrain.is_custom_layout_id(layout_id):
+		var custom: Dictionary = host.official_custom_maps.get(layout_id, {})
+		var map_name := str(custom.get("name", layout_id))
+		var obj_count: int = custom.get("objects", []).size()
+		var dep := str(custom.get("deployment_map_id", "hammer-and-anvil"))
+		host.official_layout_preview_status.text = "Custom battlefield '%s' (%s, %d object(s)). Authoritative terrain geometry is embedded in the match manifest and shared with LAN guests." % [map_name, dep, obj_count]
+		return
+	if not rel_image.is_empty():
+		var cache_path: Variant = ProjectSettings.globalize_path("res://" + rel_image)
+		if FileAccess.file_exists(cache_path):
+			var image := Image.new()
+			if image.load(cache_path) == OK:
+				host.official_layout_preview.texture = ImageTexture.create_from_image(image)
+				host.official_layout_preview_status.text = "Terrain preview only. Mission, objectives, deployment and scoring stay unchanged. Runtime terrain uses bounded wall and first-floor proxies."
+				return
+	if layout_id == "ca-2026-27-dawn-of-war-a-v1":
+		host.official_layout_preview_status.text = "Dawn of War (12\" long-edge zones): project-authored bounded terrain and 5 objectives across a 60 x 44 board."
+		return
 	host.official_layout_preview_status.text = "The 11th-edition source diagram is not cached on this computer. The preset remains playable with bounded wall and first-floor proxies."
 
 static func refresh_army_choices(host) -> void:
@@ -599,8 +617,10 @@ static func refresh_waiting_inspection(host) -> void:
 	host.waiting_unit_picker.disabled = host.waiting_unit_picker.item_count <= 1
 
 static func refresh_match_result(host) -> void:
-	host.match_result_panel.visible = host.combat_enabled and int(host.state.get("test_winner", 0)) in [-1, 1, 2]
+	var replay_active: bool = host.replay_controller != null and host.replay_controller.active
+	host.match_result_panel.visible = not replay_active and host.combat_enabled and int(host.state.get("test_winner", 0)) in [-1, 1, 2]
 	host.match_result_panel.set_workshop_available(not host.combat_enabled)
+	host.match_result_panel.set_replay_export_available(host.mode != "client" and not replay_active)
 	if not host.match_result_panel.visible: return
 	var record: Variant = host.MatchResult.build(host.state, host.journal.checkpoint())
 	if host.displayed_result_id != record.id:

@@ -114,10 +114,10 @@ func run() -> void:
 	var original_keywords: Array = state.units[target_model].keywords.duplicate()
 	state.units[target_model].keywords.append("LONE OPERATIVE")
 	check(not StasisBomb.can_target(state, model, target_squad), "Stasis Bomb excludes Lone Operative units")
-	state.units[target_model].keywords = original_keywords
+	state.units[target_model].keywords = original_keywords.duplicate()
 	state.units[target_model].keywords.append("AIRCRAFT")
 	check(not StasisBomb.can_target(state, model, target_squad), "Stasis Bomb excludes AIRCRAFT units")
-	state.units[target_model].keywords = original_keywords
+	state.units[target_model].keywords = original_keywords.duplicate()
 	for other: int in target_models: state.units[other].position = Vector2(30.0, 8.0)
 	check(not StasisBomb.can_target(state, model, target_squad), "Stasis Bomb cannot select a unit beyond 24 inches")
 	for other: int in target_models: state.units[other].position = Vector2(10.0, 8.0)

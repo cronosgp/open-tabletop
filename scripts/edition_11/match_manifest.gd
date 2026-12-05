@@ -35,6 +35,10 @@ static func seal(state: Dictionary, options: Dictionary, reports: Dictionary, ef
 		"manual_allocation": effective.manual_allocation, "varied_equipment": effective.varied_equipment, "first_player": 1, "rosters": rosters}
 	var terrain_layout := str(effective.get("terrain_layout", ""))
 	if not terrain_layout.is_empty(): state.match_manifest.terrain_layout = terrain_layout
+	var terrain_hash := str(state.get("terrain", {}).get("rules_hash", ""))
+	if not terrain_hash.is_empty():
+		state.match_manifest.battlefield_rules_hash = terrain_hash
+		state.match_manifest.custom_battlefield_id = str(state.get("terrain", {}).get("id", ""))
 	if effective.core_stratagems: state.match_manifest.core_stratagems = Stratagems.ID
 	if effective.movement_rerolls: state.match_manifest.movement_rerolls = Stratagems.REROLL_ID
 	if effective.attack_rerolls: state.match_manifest.attack_rerolls = Stratagems.ATTACK_REROLL_ID
@@ -63,6 +67,7 @@ static func seal(state: Dictionary, options: Dictionary, reports: Dictionary, ef
 		state.match_manifest.marine_chapters = state.marine_chapters.duplicate(true)
 		state.match_manifest.marine_chapter_selections = state.get("marine_chapter_selections", {1: "", 2: ""}).duplicate(true)
 	if options.get("awakened_dynasty", false): state.match_manifest.awakened_dynasty = Awakened.ID
+	if not state.get("detachments", {}).is_empty(): state.match_manifest.faction_detachments = state.detachments.duplicate(true)
 	if options.get("unit_abilities", false): state.match_manifest.unit_abilities = UnitAbilities.ID
 	if DetachmentStratagems.enabled(state): state.match_manifest.detachment_stratagems = DetachmentStratagems.ID
 	if not reports.is_empty():
@@ -91,7 +96,8 @@ static func seal(state: Dictionary, options: Dictionary, reports: Dictionary, ef
 		if not force_dispositions.is_empty():
 			state.match_manifest.force_dispositions = force_dispositions
 		state.match_manifest.secondary_pair = str(options.get("secondary_pair", Mission.DEFAULT_SECONDARY_PAIR))
-		state.match_manifest.terrain_layout = str(options.get("terrain_layout", Mission.DEFAULT_TERRAIN_LAYOUT))
+		state.match_manifest.deployment_map_id = str(state.mission.get("deployment_map_id", Mission.DEFAULT_DEPLOYMENT_MAP))
+		state.match_manifest.terrain_layout = str(state.mission.get("terrain_layout", options.get("terrain_layout", Mission.DEFAULT_TERRAIN_LAYOUT)))
 		state.match_manifest.first_player = "post-deployment-roll-off"
 	if options.get("checked_rosters", false):
 		state.roster_validation.full_match_certified = false

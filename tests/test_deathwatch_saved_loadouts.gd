@@ -216,8 +216,8 @@ func check_builder_controls(army: Dictionary) -> void:
 	if veteran_rows.get_child_count() == 5:
 		var sergeant_fields := veteran_rows.get_child(0).get_child(1) as GridContainer
 		var veteran_fields := veteran_rows.get_child(1).get_child(1) as GridContainer
-		var sergeant_ranged := (sergeant_fields.get_child(0) as VBoxContainer).get_child(1) as OptionButton
-		var veteran_loadout := (veteran_fields.get_child(0) as VBoxContainer).get_child(1) as OptionButton
+		var sergeant_ranged := (sergeant_fields.get_child(0) as VBoxContainer).get_child(sergeant_fields.get_child(0).get_child_count() - 1) as OptionButton
+		var veteran_loadout := (veteran_fields.get_child(0) as VBoxContainer).get_child(veteran_fields.get_child(0).get_child_count() - 1) as OptionButton
 		check(sergeant_fields.get_child_count() == 2 and veteran_fields.get_child_count() == 1 and sergeant_ranged.item_count == 2 and veteran_loadout.item_count == 9, "Workshop renders distinct Sergeant and Veteran equipment pickers")
 	panel._select_entry(1)
 	var terminator_rows: Control = panel.per_model_equipment_controls

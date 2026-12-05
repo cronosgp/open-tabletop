@@ -138,6 +138,10 @@ func picker_index(picker: OptionButton, wanted: String) -> int:
 		if str(picker.get_item_metadata(index)) == wanted: return index
 	return -1
 
+func _card_picker(card: Control) -> OptionButton:
+	var stack := card.get_child(1).get_child(0)
+	return stack.get_child(stack.get_child_count() - 1) as OptionButton
+
 func verify_builder(catalog: Node) -> void:
 	var panel := Builder.new()
 	panel.storage_path = ProjectSettings.globalize_path("user://crusader-builder-%d.json" % OS.get_process_id())
@@ -151,17 +155,17 @@ func verify_builder(catalog: Node) -> void:
 	var rows: Control = panel.per_model_equipment_controls
 	var first_card: Control = rows.get_child(0)
 	var first_heading := first_card.get_child(0) as Label
-	var first_picker := first_card.get_child(1).get_child(0).get_child(1) as OptionButton
+	var first_picker := _card_picker(first_card)
 	check(rows.get_child_count() == 20 and first_heading.text == "Sword Brother" and first_picker.item_count == 2, "Workshop renders all 20 role cards with the Sword Brother replacement")
 	var selected := picker_index(first_picker, "hand-flamer")
 	first_picker.select(selected)
 	first_picker.item_selected.emit(selected)
 	check(selected >= 0 and panel.dirty and str(R.model_equipment(panel.draft.entries[0], 0, 0)[LOADOUT]) == "hand-flamer", "Live Workshop selector saves the Sword Brother's Hand Flamer")
 	var neophyte_card: Control = rows.get_child(1)
-	var neophyte_picker := neophyte_card.get_child(1).get_child(0).get_child(1) as OptionButton
+	var neophyte_picker := _card_picker(neophyte_card)
 	check((neophyte_card.get_child(0) as Label).text == "Neophyte 1" and neophyte_picker.get_item_text(1) == "Shotgun + Combat Knife", "Neophyte card displays its exact replacement package")
 	var initiate_card: Control = rows.get_child(9)
-	var initiate_picker := initiate_card.get_child(1).get_child(0).get_child(1) as OptionButton
+	var initiate_picker := _card_picker(initiate_card)
 	check((initiate_card.get_child(0) as Label).text == "Initiate 1" and initiate_picker.item_count == 4 and initiate_picker.get_item_text(2) == "Heavy Bolt Pistol + Power Fist", "Initiate card displays all source choices")
 	panel.free()
 	var path := ProjectSettings.globalize_path("user://crusader-builder-%d.json" % OS.get_process_id())

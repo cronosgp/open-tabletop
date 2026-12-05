@@ -15,6 +15,9 @@ const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
 const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_children_rules.gd")
 const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
 const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
+const GreenTide = preload("res://scripts/edition_11/green_tide.gd")
+const LordsOfDread = preload("res://scripts/edition_11/lords_of_dread.gd")
+const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
 
 static func character(model: Dictionary) -> bool:
 	for keyword: Variant in model.get("keywords", []):
@@ -36,6 +39,10 @@ static func profile(state: Dictionary, model: int, melee: bool = false) -> Dicti
 	if toughness_bonus > 0 and (result.toughness is int or result.toughness is float): result.toughness += toughness_bonus
 	if MarineEnhancements.flesh_is_weak_bearer(state, model) and (result.toughness is int or result.toughness is float): result.toughness += 1
 	if MarineEnhancements.artificer_armour_bearer(state, model) or MarineEnhancements.armour_of_antoninus_bearer(state, model): result.save_target = mini(2, int(result.save_target))
+	var gt_save := GreenTide.ardboyz_save_override(state, model)
+	if gt_save > 0: result.save_target = mini(gt_save, int(result.save_target))
+	var lod_save := LordsOfDread.save_override(unit)
+	if lod_save > 0: result.save_target = mini(lod_save, int(result.save_target))
 	if MarineEnhancements.redoubtable_machine_spirit_active(state, int(unit.squad)):
 		result.invulnerable_target = 5 if int(result.invulnerable_target) == 0 else mini(5, int(result.invulnerable_target))
 	if MarineEnhancements.consecrating_aura_active(state, int(unit.squad)):
@@ -80,6 +87,9 @@ static func profile(state: Dictionary, model: int, melee: bool = false) -> Dicti
 		var ac_invuln := AdeptusCustodesRules.invulnerable_save_override(state, unit, melee)
 		if ac_invuln > 0:
 			result.invulnerable_target = ac_invuln if int(result.invulnerable_target) == 0 else mini(ac_invuln, int(result.invulnerable_target))
+	var reg_invuln := FactionRegistry.hook_invulnerable_save_override(state, unit, melee)
+	if reg_invuln > 0:
+		result.invulnerable_target = reg_invuln if int(result.invulnerable_target) == 0 else mini(reg_invuln, int(result.invulnerable_target))
 	if result.invulnerable_target == null: result.invulnerable_target = 0
 	for key in ["wounds_per_model", "toughness", "save_target", "invulnerable_target", "melee_invulnerable_target"]:
 		var value: Variant = result[key]

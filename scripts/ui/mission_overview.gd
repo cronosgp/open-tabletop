@@ -4,6 +4,7 @@ extends VBoxContainer
 signal focus_requested(objective_index: int)
 
 const WorkspaceTheme = preload("res://scripts/ui/workspace_theme.gd")
+const UiText = preload("res://scripts/ui/ui_text.gd")
 const CARD_BORDER := Color("47545d")
 const CARD_HOVER := Color("73828a")
 
@@ -46,22 +47,22 @@ func _ready() -> void:
 	details_list.add_theme_constant_override("separation", 4)
 	details_panel.add_child(details_list)
 	add_child(details_panel)
-	objectives_heading = WorkspaceTheme.heading(self, "OBJECTIVES")
+	objectives_heading = WorkspaceTheme.heading(self, UiText.t("UI_MISSION_OBJECTIVES", "OBJECTIVES"))
 	objectives_heading.add_theme_font_size_override("font_size", 14)
 	objective_list.add_theme_constant_override("separation", 8)
 	add_child(objective_list)
-	empty_objectives.text = "This exercise does not use objective scoring."
+	empty_objectives.text = UiText.t("UI_MISSION_EMPTY_OBJECTIVES", "This exercise does not use objective scoring.")
 	empty_objectives.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	empty_objectives.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	empty_objectives.add_theme_color_override("font_color", WorkspaceTheme.MUTED)
 	add_child(empty_objectives)
-	timing_note.text = "Control and OC show the latest resolved phase result. Movement previews do not update these values; the next relevant phase boundary does."
+	timing_note.text = UiText.t("UI_MISSION_TIMING_NOTE", "Control and OC show the latest resolved phase result. Movement previews do not update these values; the next relevant phase boundary does.")
 	timing_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	timing_note.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	timing_note.add_theme_color_override("font_color", WorkspaceTheme.MUTED)
 	timing_note.add_theme_font_size_override("font_size", 14)
 	add_child(timing_note)
-	history_heading = WorkspaceTheme.heading(self, "RECENT SCORING EVENTS")
+	history_heading = WorkspaceTheme.heading(self, UiText.t("UI_MISSION_RECENT_EVENTS", "RECENT SCORING EVENTS"))
 	history_heading.add_theme_font_size_override("font_size", 14)
 	history_list.add_theme_constant_override("separation", 4)
 	add_child(history_list)
@@ -94,7 +95,18 @@ func present(view_model: Dictionary) -> void:
 	var history: Array = view_model.get("history", [])
 	_sync_text_rows(history_list, history, 14)
 	if history.is_empty():
-		_sync_text_rows(history_list, ["No scoring event recorded yet."], 14)
+		_sync_text_rows(history_list, [UiText.t("UI_MISSION_NO_EVENTS", "No scoring event recorded yet.")], 14)
+
+func apply_localization() -> void:
+	objectives_heading.text = UiText.t("UI_MISSION_OBJECTIVES", "OBJECTIVES")
+	empty_objectives.text = UiText.t("UI_MISSION_EMPTY_OBJECTIVES", "This exercise does not use objective scoring.")
+	timing_note.text = UiText.t("UI_MISSION_TIMING_NOTE", "Control and OC show the latest resolved phase result. Movement previews do not update these values; the next relevant phase boundary does.")
+	history_heading.text = UiText.t("UI_MISSION_RECENT_EVENTS", "RECENT SCORING EVENTS")
+	for card: Dictionary in objective_cards:
+		var button: Button = card.get("focus_button")
+		if button != null:
+			button.text = UiText.t("UI_MISSION_FOCUS_BOARD", "Focus on board")
+	_shown_signature = ""
 
 func _make_score_card(player: int) -> Dictionary:
 	var panel := PanelContainer.new()
@@ -146,6 +158,28 @@ func _sync_objective_cards(objectives: Array) -> void:
 		card.p2_label.text = "P2 OC  %d" % int(data.get("p2_oc", 0))
 		card.focus_button.visible = bool(data.get("focus_available", false))
 		card.focus_button.disabled = not card.focus_button.visible
+	_wire_objective_focus_neighbors()
+
+func _wire_objective_focus_neighbors() -> void:
+	var focusable: Array[Button] = []
+	for card: Dictionary in objective_cards:
+		var button: Button = card.get("focus_button")
+		if button != null and button.visible and not button.disabled:
+			focusable.append(button)
+	for index in range(focusable.size()):
+		var button := focusable[index]
+		var prev := focusable[index - 1] if index > 0 else null
+		var next := focusable[index + 1] if index + 1 < focusable.size() else null
+		button.focus_neighbor_top = button.get_path_to(prev) if prev != null else NodePath("")
+		button.focus_neighbor_bottom = button.get_path_to(next) if next != null else NodePath("")
+
+func focus_initial_control() -> Control:
+	for card: Dictionary in objective_cards:
+		var button: Button = card.get("focus_button")
+		if button != null and button.is_visible_in_tree() and not button.disabled:
+			button.grab_focus()
+			return button
+	return null
 
 func _make_objective_card(index: int) -> Dictionary:
 	var panel := PanelContainer.new()
@@ -163,7 +197,7 @@ func _make_objective_card(index: int) -> Dictionary:
 	name_label.add_theme_font_size_override("font_size", 16)
 	top.add_child(name_label)
 	var focus_button := Button.new()
-	focus_button.text = "Focus on board"
+	focus_button.text = UiText.t("UI_MISSION_FOCUS_BOARD", "Focus on board")
 	focus_button.tooltip_text = "Close this screen and center the camera on this objective. Camera only."
 	focus_button.focus_mode = Control.FOCUS_ALL
 	WorkspaceTheme.decorate_button(focus_button, "focus")

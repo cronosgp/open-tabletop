@@ -98,7 +98,7 @@ func run() -> void:
 	var legends_profile_count := 0
 	for identity: String in Army.SPECS:
 		var spec: Dictionary = Army.SPECS[identity]
-		if not spec.get("current_reference", false): continue
+		if not spec.get("current_reference", false) or str(spec.get("faction", "")) != "Space Marines": continue
 		var profile: Dictionary = CurrentMarines.profile(identity)
 		check(not profile.is_empty(), "%s has a source-backed current profile for copy-limit evaluation" % identity)
 		if profile.is_empty(): continue
@@ -116,7 +116,7 @@ func run() -> void:
 		"The category audit covers all 185 runtime profiles (85 shared-book, 76 Chapter-book, 24 Legends; got %d/%d/%d/%d)" % [current_profile_count, common_profile_count, chapter_profile_count, legends_profile_count])
 	var actual_strike_force_limit_profiles := 0
 	for identity: String in Army.SPECS:
-		if not Army.SPECS[identity].get("current_reference", false): continue
+		if not Army.SPECS[identity].get("current_reference", false) or str(Army.SPECS[identity].get("faction", "")) != "Space Marines": continue
 		var profile := CurrentMarines.profile(identity)
 		var keywords := CurrentMarines.roster_keywords(identity, profile)
 		var expected_limit := Army.standard_unit_copy_limit("strike_force", keywords)
@@ -137,7 +137,7 @@ func run() -> void:
 		"Actual Strike Force admission checks cover all 185 current runtime profiles (got %d)" % actual_strike_force_limit_profiles)
 	var actual_incursion_limit_profiles := 0
 	for identity: String in Army.SPECS:
-		if not Army.SPECS[identity].get("current_reference", false): continue
+		if not Army.SPECS[identity].get("current_reference", false) or str(Army.SPECS[identity].get("faction", "")) != "Space Marines": continue
 		var profile := CurrentMarines.profile(identity)
 		var keywords := CurrentMarines.roster_keywords(identity, profile)
 		var expected_limit := Army.standard_unit_copy_limit("incursion", keywords)
@@ -160,7 +160,7 @@ func run() -> void:
 		"Actual Incursion admission checks cover all 185 current runtime profiles (got %d)" % actual_incursion_limit_profiles)
 	var split_configuration_profiles := 0
 	for identity: String in Army.SPECS:
-		if not Army.SPECS[identity].get("current_reference", false): continue
+		if not Army.SPECS[identity].get("current_reference", false) or str(Army.SPECS[identity].get("faction", "")) != "Space Marines": continue
 		var profile := CurrentMarines.profile(identity)
 		var keywords := CurrentMarines.roster_keywords(identity, profile)
 		var expected_limit := Army.standard_unit_copy_limit("strike_force", keywords)
@@ -315,7 +315,7 @@ func run() -> void:
 	var chapter_book_tagged_profile_count := 0
 	var profiles_by_chapter: Dictionary = {}
 	for identity: String in Army.SPECS:
-		if not Army.SPECS[identity].get("current_reference", false): continue
+		if not Army.SPECS[identity].get("current_reference", false) or str(Army.SPECS[identity].get("faction", "")) != "Space Marines": continue
 		var profile := CurrentMarines.profile(identity)
 		var chapters := CurrentMarines.chapter_keywords(identity)
 		check(chapters.size() <= 1, "%s carries at most one Chapter faction keyword" % identity)

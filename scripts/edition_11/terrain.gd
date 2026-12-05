@@ -1,5 +1,7 @@
 extends RefCounted
 ## Terrain movement proxies and bounded cylindrical visibility proxies.
+const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
+const BattlefieldMap = preload("res://scripts/edition_11/battlefield_map.gd")
 const Board = preload("res://scripts/rules.gd")
 const Smoke = preload("res://scripts/edition_11/smokescreen.gd")
 const Detection = preload("res://scripts/edition_11/detection_rules.gd")
@@ -13,17 +15,45 @@ const TAKE_AND_HOLD_LAYOUTS := {
 	"ca-2026-27-take-and-hold-mirror-b-v1": {"label": "Layout B", "image": "44_Take_and_Hold_vs_Take_and_Hold_Layout_B.png"},
 	"ca-2026-27-take-and-hold-mirror-c-v1": {"label": "Layout C", "image": "45_Take_and_Hold_vs_Take_and_Hold_Layout_C.png"}
 }
+const DAWN_OF_WAR_LAYOUTS := {
+	"ca-2026-27-dawn-of-war-a-v1": {"label": "Dawn of War Layout A", "image": "", "deployment_map_id": "dawn-of-war"}
+}
 
 static func event_layout_options() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for id: String in TAKE_AND_HOLD_LAYOUTS:
 		var item: Dictionary = TAKE_AND_HOLD_LAYOUTS[id].duplicate(true)
 		item.id = id
+		item.deployment_map_id = "hammer-and-anvil"
+		result.append(item)
+	return result
+
+static func all_event_layout_options() -> Array[Dictionary]:
+	var result := event_layout_options()
+	for id: String in DAWN_OF_WAR_LAYOUTS:
+		var item: Dictionary = DAWN_OF_WAR_LAYOUTS[id].duplicate(true)
+		item.id = id
 		result.append(item)
 	return result
 
 static func is_event_layout(id: String) -> bool:
-	return TAKE_AND_HOLD_LAYOUTS.has(id)
+	return TAKE_AND_HOLD_LAYOUTS.has(id) or DAWN_OF_WAR_LAYOUTS.has(id)
+
+static func is_custom_layout_id(id: String) -> bool:
+	return BattlefieldMap.is_custom_layout_id(id)
+
+static func custom_layout(map_data: Dictionary) -> Dictionary:
+	return BattlefieldMap.compile_terrain(map_data)
+
+static func deployment_map_for_layout(id: String, custom_battlefield: Dictionary = {}) -> String:
+	if is_custom_layout_id(id) and not custom_battlefield.is_empty():
+		var dep := str(custom_battlefield.get("deployment_map_id", "hammer-and-anvil"))
+		if dep in ["hammer-and-anvil", "dawn-of-war"]:
+			return dep
+		return "hammer-and-anvil"
+	if DAWN_OF_WAR_LAYOUTS.has(id):
+		return str(DAWN_OF_WAR_LAYOUTS[id].get("deployment_map_id", "dawn-of-war"))
+	return "hammer-and-anvil"
 
 static func event_layout_image_path(id: String) -> String:
 	if not TAKE_AND_HOLD_LAYOUTS.has(id): return ""
@@ -103,6 +133,14 @@ static func _event_companion_layout(id: String) -> Dictionary:
 				_proxy_area("Southeast ruin", "dense", Rect2(22, -21, 7, 5), [Rect2(22, -20, 0.35, 4), Rect2(24, -16.35, 5, 0.35)]),
 				_proxy_area("Northwest barricade", "light", Rect2(-29, -3, 6, 2), [Rect2(-29, -2.1, 6, 0.2)]),
 				_proxy_area("Northeast barricade", "light", Rect2(23, -3, 6, 2), [Rect2(23, -2.1, 6, 0.2)])]
+		"ca-2026-27-dawn-of-war-a-v1":
+			areas = [
+				_proxy_area("Northwest flank ruin", "dense", Rect2(-24, 5, 6, 4), [Rect2(-24, 5, 4.5, 0.35), Rect2(-24, 5, 0.35, 3.5)]),
+				_proxy_area("Northeast flank ruin", "dense", Rect2(18, 5, 6, 4), [Rect2(19.5, 5, 4.5, 0.35), Rect2(23.65, 5, 0.35, 3.5)]),
+				_proxy_area("Southwest flank ruin", "dense", Rect2(-24, -9, 6, 4), [Rect2(-24, -5.35, 4.5, 0.35), Rect2(-24, -8.5, 0.35, 3.5)]),
+				_proxy_area("Southeast flank ruin", "dense", Rect2(18, -9, 6, 4), [Rect2(19.5, -5.35, 4.5, 0.35), Rect2(23.65, -8.5, 0.35, 3.5)]),
+				_proxy_area("West corridor barricade", "light", Rect2(-12, -8, 4, 2), [Rect2(-12, -7.1, 4, 0.2)]),
+				_proxy_area("East corridor barricade", "light", Rect2(8, 6, 4, 2), [Rect2(8, 6.9, 4, 0.2)])]
 	return {"id": id, "areas": areas}
 
 static func _proxy_area(area_name: String, category: String, bounds: Rect2, walls: Array[Rect2]) -> Dictionary:
@@ -157,18 +195,14 @@ static func can_end_on_surface(model: Dictionary, surface: Dictionary) -> bool:
 		if has_keyword(model, [str(keyword)]): return true
 	return false
 
-static func surface_contains(model: Dictionary, surface: Dictionary, position: Vector2) -> bool:
+static func surface_contains(model: Dictionary, surface: Dictionary, position: Vector2, facing_override: float = NAN) -> bool:
 	var bounds: Rect2 = surface.get("bounds", Rect2())
-	var radius := maxf(0.0, float(model.get("radius", 0.0)))
-	var inner := Rect2(bounds.position + Vector2.ONE * radius, bounds.size - Vector2.ONE * radius * 2.0)
-	return inner.size.x >= 0.0 and inner.size.y >= 0.0 \
-		and position.x >= inner.position.x - EPSILON and position.x <= inner.end.x + EPSILON \
-		and position.y >= inner.position.y - EPSILON and position.y <= inner.end.y + EPSILON
+	return BaseGeometry.fits_inside_rect(model, bounds, EPSILON, position, facing_override)
 
-static func surface_at(state: Dictionary, model: Dictionary, position: Vector2, elevation: float) -> Dictionary:
+static func surface_at(state: Dictionary, model: Dictionary, position: Vector2, elevation: float, facing_override: float = NAN) -> Dictionary:
 	if absf(elevation) <= EPSILON: return {"id": "ground", "name": "Ground level", "elevation": 0.0}
 	for surface: Dictionary in surfaces(state):
-		if absf(float(surface.get("elevation", 0.0)) - elevation) <= EPSILON and can_end_on_surface(model, surface) and surface_contains(model, surface, position): return surface
+		if absf(float(surface.get("elevation", 0.0)) - elevation) <= EPSILON and can_end_on_surface(model, surface) and surface_contains(model, surface, position, facing_override): return surface
 	return {}
 
 static func movement_surface_options(state: Dictionary, model: Dictionary) -> Array[Dictionary]:
@@ -291,7 +325,7 @@ static func mobile_unit(state: Dictionary, model: int) -> bool:
 	return false
 
 static func within(model: Dictionary, bounds: Rect2) -> bool:
-	return model.position.distance_to(model.position.clamp(bounds.position, bounds.end)) <= float(model.radius) + EPSILON
+	return BaseGeometry.within_rect(model, bounds, EPSILON)
 
 static func model_areas(state: Dictionary, model: int) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
@@ -318,29 +352,28 @@ static func movement_obstacles(state: Dictionary, model: int) -> Array[Rect2]:
 			if area.category == "legacy" or (area.category == "dense" and not passes_dense and float(feature.height) > 2.0): blocked.append(feature.bounds)
 	return blocked
 
-static func _vertical_access_error(state: Dictionary, model: Dictionary, surface: Dictionary, destination: Vector2) -> String:
+static func _vertical_access_error(state: Dictionary, model: Dictionary, surface: Dictionary, destination: Vector2, destination_facing: float = NAN) -> String:
 	var area_index := int(surface.get("area_index", -1))
 	var terrain_areas := areas(state)
 	if area_index < 0 or area_index >= terrain_areas.size(): return "This floor has no supported vertical access path."
 	var area: Dictionary = terrain_areas[area_index]
 	var access_features: Array = surface.get("access_features", [])
-	var radius := maxf(0.0, float(model.get("radius", 0.0)))
 	for feature_index: Variant in access_features:
 		var index := int(feature_index)
 		if index < 0 or index >= area.get("features", []).size(): continue
 		var feature: Dictionary = area.features[index]
 		if float(feature.get("height", 0.0)) <= 0.0: continue
-		if segment_hits(model.position, destination, feature.bounds.grow(radius + 0.5 + EPSILON)): return ""
+		if BaseGeometry.swept_overlaps_rect(model, destination, destination_facing, feature.bounds.grow(0.5), -EPSILON): return ""
 	return "A vertical move must stay within 1/2 inch horizontally of the ruin wall."
 
-static func path_error(state: Dictionary, model: int, destination: Vector2, destination_elevation: float = -1.0) -> String:
+static func path_error(state: Dictionary, model: int, destination: Vector2, destination_elevation: float = -1.0, destination_facing: float = NAN) -> String:
 	var unit: Dictionary = state.units[model]
 	var current_elevation := float(unit.get("elevation", 0.0))
 	var target_elevation := current_elevation if destination_elevation < 0.0 else destination_elevation
 	if target_elevation < 0.0: return "Choose a supported battlefield elevation."
 	var origin_surface := surface_at(state, unit, unit.position, current_elevation)
 	if origin_surface.is_empty(): return "The model is not on a supported ground or terrain surface."
-	var destination_surface := surface_at(state, unit, destination, target_elevation)
+	var destination_surface := surface_at(state, unit, destination, target_elevation, destination_facing)
 	if destination_surface.is_empty(): return "The base must finish wholly on ground level or an eligible terrain surface."
 	if absf(target_elevation - current_elevation) <= EPSILON and current_elevation > EPSILON:
 		if not same_surface(origin_surface, destination_surface):
@@ -348,7 +381,7 @@ static func path_error(state: Dictionary, model: int, destination: Vector2, dest
 	var vertical_access_features: Array[Rect2] = []
 	if absf(target_elevation - current_elevation) > EPSILON and not take_to_skies_active(state, model):
 		var access_surface: Dictionary = destination_surface if target_elevation > EPSILON else origin_surface
-		var access_error := _vertical_access_error(state, unit, access_surface, destination)
+		var access_error := _vertical_access_error(state, unit, access_surface, destination, destination_facing)
 		if not access_error.is_empty(): return access_error
 		var access_area_index := int(access_surface.get("area_index", -1))
 		var terrain_areas := areas(state)
@@ -360,15 +393,18 @@ static func path_error(state: Dictionary, model: int, destination: Vector2, dest
 					var access_feature: Dictionary = access_area.features[index]
 					var access_bounds: Rect2 = access_feature.get("bounds", Rect2())
 					if float(access_feature.get("height", 0.0)) > 0.0: vertical_access_features.append(access_bounds)
-	var radius := maxf(0.0, float(unit.radius) - EPSILON)
 	for obstacle: Rect2 in movement_obstacles(state, model):
 		if obstacle in vertical_access_features: continue
-		if segment_hits(unit.position, destination, obstacle.grow(radius)):
+		if BaseGeometry.swept_overlaps_rect(unit, destination, destination_facing, obstacle, EPSILON):
 			if current_elevation > EPSILON: return "This model cannot move through an obstructing terrain feature on its current floor."
 			return "This model cannot pass through that terrain feature at ground level."
+	var dest_unit := unit.duplicate(false)
+	dest_unit.position = destination
+	if not is_nan(destination_facing):
+		dest_unit.facing = destination_facing
 	for area: Dictionary in areas(state):
 		for feature: Dictionary in area.features:
-			if feature.blocks_end and destination.distance_to(destination.clamp(feature.bounds.position, feature.bounds.end)) < radius:
+			if feature.blocks_end and BaseGeometry.overlaps_rect(dest_unit, feature.bounds, EPSILON):
 				return "The base cannot finish inside a terrain wall or barricade."
 	return ""
 
@@ -401,21 +437,7 @@ static func _point_in_triangle(point: Vector2, triangle: Array[Vector2]) -> bool
 	return Geometry2D.is_point_in_polygon(point, PackedVector2Array(triangle))
 
 static func _hull_hits(observer: Vector2, target: Dictionary, rect: Rect2) -> bool:
-	# Convex hull of observing centre and target disk = tangent triangle + disk.
-	# This certifies full visibility from that centre without sampling gaps.
-	var radius: float = target.radius
-	if target.position.distance_to(target.position.clamp(rect.position, rect.end)) <= radius: return true
-	var delta: Vector2 = observer - target.position
-	var square := delta.length_squared()
-	if square <= radius * radius: return false
-	var foot: Vector2 = target.position + delta * radius * radius / square
-	var offset: Vector2 = delta.orthogonal() * radius * sqrt(square - radius * radius) / square
-	var triangle: Array[Vector2] = [observer, foot + offset, foot - offset]
-	for corner in [rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)]:
-		if _point_in_triangle(corner, triangle): return true
-	for index in range(3):
-		if segment_hits(triangle[index], triangle[(index + 1) % 3], rect): return true
-	return false
+	return BaseGeometry.hull_hits_rect(observer, target, rect)
 
 static func _clip_segment_axis(start: float, delta: float, low: float, high: float, interval: Vector2) -> Vector2:
 	if absf(delta) <= EPSILON:
@@ -448,7 +470,7 @@ static func _feature_blocks_sightline(first: Vector2, last: Vector2, first_heigh
 
 static func _elevated_sightline_clear(state: Dictionary, first: Dictionary, last: Dictionary, start: Vector2, end: Vector2, start_height: float, end_height: float) -> bool:
 	for area: Dictionary in areas(state):
-		if area.get("category", "") in ["light", "dense"] and not within(first, area.bounds) and not within(last, area.bounds) and segment_hits(start, end, area.bounds.grow(SIGHT_RADIUS)):
+		if area.get("category", "") == "dense" and not within(first, area.bounds) and not within(last, area.bounds) and segment_hits(start, end, area.bounds.grow(SIGHT_RADIUS)):
 			return false
 		for feature: Dictionary in area.get("features", []):
 			if _feature_blocks_sightline(start, end, start_height, end_height, feature): return false
@@ -480,19 +502,19 @@ static func _elevated_pair(state: Dictionary, observer: int, target: int) -> Dic
 	var is_hidden := hidden(state, target)
 	var grounded := is_hidden and dense_blocked
 	var detection := Detection.detection_range(state, target, grounded)
-	var distance: float = maxf(0.0, first.position.distance_to(last.position) - float(first.radius) - float(last.radius))
+	var distance: float = BaseGeometry.edge_distance(first, last)
 	if is_hidden and distance > detection + EPSILON:
 		return {"visible": false, "fully_visible": false, "hidden": true, "detection": detection, "gone_to_ground": grounded}
 	var side: Vector2 = (last.position - first.position).normalized().orthogonal()
 	if side == Vector2.ZERO: side = Vector2.UP
 	var first_heights: Array[float] = [first_elevation, first_elevation + maxf(0.0, float(first.get("sight_height", 1.3)))]
 	var last_heights: Array[float] = [last_elevation, last_elevation + maxf(0.0, float(last.get("sight_height", 1.3)))]
+	var first_points := BaseGeometry.visibility_sample_points(first, side)
+	var last_points := BaseGeometry.visibility_sample_points(last, side)
 	var visible := false
 	# A clear sampled 3D ray is a visibility witness; no witness stays conservative.
-	for first_offset in [0.0, -1.0, 1.0]:
-		var start: Vector2 = first.position + side * float(first.radius) * first_offset
-		for last_offset in [0.0, -1.0, 1.0]:
-			var end: Vector2 = last.position + side * float(last.radius) * last_offset
+	for start: Vector2 in first_points:
+		for end: Vector2 in last_points:
 			for start_height: float in first_heights:
 				for end_height: float in last_heights:
 					if _elevated_sightline_clear(state, first, last, start, end, start_height, end_height): visible = true
@@ -523,19 +545,19 @@ static func pair(state: Dictionary, observer: int, target: int) -> Dictionary:
 	var is_hidden := hidden(state, target)
 	var grounded := is_hidden and dense_blocked
 	var detection := Detection.detection_range(state, target, grounded)
-	var distance: float = maxf(0.0, first.position.distance_to(last.position) - float(first.radius) - float(last.radius))
+	var distance: float = BaseGeometry.edge_distance(first, last)
 	if is_hidden and distance > detection + EPSILON:
 		return {"visible": false, "fully_visible": false, "hidden": true, "detection": detection, "gone_to_ground": grounded}
 	var side: Vector2 = (last.position - first.position).normalized().orthogonal()
 	if side == Vector2.ZERO: side = Vector2.UP
 	var visible := false
-	# A clear ray is a valid witness in the cylindrical proxy. No witness is
+	# A clear ray is a valid witness in the proxy. No witness is
 	# conservative, rather than claiming exact imported-mesh visibility.
 	var ray_height := minf(float(first.get("sight_height", 1.3)), float(last.get("sight_height", 1.3)))
-	for first_offset in [0.0, -1.0, 1.0]:
-		for last_offset in [0.0, -1.0, 1.0]:
-			var start: Vector2 = first.position + side * float(first.radius) * first_offset
-			var end: Vector2 = last.position + side * float(last.radius) * last_offset
+	var first_points := BaseGeometry.visibility_sample_points(first, side)
+	var last_points := BaseGeometry.visibility_sample_points(last, side)
+	for start: Vector2 in first_points:
+		for end: Vector2 in last_points:
 			var clear := true
 			for area: Dictionary in areas(state):
 				if area.category in ["light", "dense"] and not within(first, area.bounds) and not within(last, area.bounds) and segment_hits(start, end, area.bounds.grow(SIGHT_RADIUS)): clear = false
@@ -562,9 +584,23 @@ static func targeting(state: Dictionary, observer: int, squad: int) -> Dictionar
 		var sight := pair(state, observer, id)
 		visible = visible or sight.visible
 		unsupported_geometry = unsupported_geometry or bool(sight.get("unsupported_geometry", false))
-		distance = minf(distance, maxf(0.0, state.units[observer].position.distance_to(state.units[id].position) - float(state.units[observer].radius) - float(state.units[id].radius)))
+		distance = minf(distance, BaseGeometry.edge_distance(state.units[observer], state.units[id]))
 	if unsupported_geometry: visible = false
 	return {"visible": visible, "distance": distance, "cover": benefit_of_cover(state, observer, squad), "unsupported_geometry": unsupported_geometry}
+
+static func is_visible_within(state: Dictionary, observer: int, squad: int, max_inches: float) -> bool:
+	var alive := _alive(state, squad)
+	if alive.is_empty(): return false
+	var distance := INF
+	for id: int in alive:
+		distance = minf(distance, BaseGeometry.edge_distance(state.units[observer], state.units[id]))
+	if distance > max_inches + 0.001: return false
+	var visible := false
+	for id: int in alive:
+		var sight := pair(state, observer, id)
+		if bool(sight.get("unsupported_geometry", false)): return false
+		if sight.visible: visible = true
+	return visible
 
 static func _record_has_keyword(record: Dictionary, keyword: String) -> bool:
 	for value: Variant in record.get("keywords", []):

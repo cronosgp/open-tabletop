@@ -2,6 +2,7 @@ extends Node3D
 ## Local-only distance guides. Host validation remains authoritative.
 
 const Combat = preload("res://scripts/edition_11/combat_scenario.gd")
+const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Contact = preload("res://scripts/edition_11/contact_movement.gd")
 const GREEN := Color(0.2, 0.95, 0.65, 0.9)
@@ -106,6 +107,115 @@ func _range(center: Vector2, distance: float, color: Color) -> void:
 	_disk(static_mesh, center, distance, fill)
 	_ring(static_mesh, center, distance, color)
 
+func _footprint_points(fp: Dictionary, growth: float = 0.0) -> PackedVector2Array:
+	var pos: Vector2 = fp.position
+	var shape := str(fp.shape)
+	if shape == "circle":
+		var r := maxf(0.0, float(fp.radius_inches) + growth)
+		var pts := PackedVector2Array()
+		for idx in range(RING_SEGMENTS):
+			pts.append(pos + Vector2.from_angle(idx * TAU / float(RING_SEGMENTS)) * r)
+		return pts
+	var theta := float(fp.facing)
+	var hl := maxf(0.0, float(fp.half_length_inches) + growth)
+	var hw := maxf(0.0, float(fp.half_width_inches) + growth)
+	if shape == "oval":
+		var segs := 48
+		var pts := PackedVector2Array()
+		for idx in range(segs):
+			var ang := idx * TAU / float(segs)
+			pts.append(pos + Vector2(hl * cos(ang), hw * sin(ang)).rotated(theta))
+		return pts
+	if growth <= 0.001:
+		var base_hl := maxf(0.0, float(fp.half_length_inches) + growth)
+		var base_hw := maxf(0.0, float(fp.half_width_inches) + growth)
+		return PackedVector2Array([
+			pos + Vector2(base_hl, base_hw).rotated(theta),
+			pos + Vector2(-base_hl, base_hw).rotated(theta),
+			pos + Vector2(-base_hl, -base_hw).rotated(theta),
+			pos + Vector2(base_hl, -base_hw).rotated(theta),
+		])
+	var core_hl := float(fp.half_length_inches)
+	var core_hw := float(fp.half_width_inches)
+	var corner_centers: Array[Vector2] = [Vector2(core_hl, core_hw), Vector2(-core_hl, core_hw), Vector2(-core_hl, -core_hw), Vector2(core_hl, -core_hw)]
+	var corner_starts: Array[float] = [0.0, PI * 0.5, PI, PI * 1.5]
+	var arc_steps := 6
+	var pts := PackedVector2Array()
+	for c_idx in range(4):
+		var c: Vector2 = corner_centers[c_idx]
+		var a0: float = corner_starts[c_idx]
+		for s in range(arc_steps + 1):
+			var ang := a0 + (PI * 0.5) * float(s) / float(arc_steps)
+			pts.append(pos + (c + Vector2.from_angle(ang) * growth).rotated(theta))
+	return pts
+
+func _footprint_disk(mesh: ImmediateMesh, model: Dictionary, color: Color, height: float = 0.045, growth: float = 0.0) -> void:
+	var fp := BaseGeometry.footprint(model)
+	if fp.shape == "circle":
+		_disk(mesh, fp.position, maxf(0.0, float(fp.radius_inches) + growth), color, height)
+		return
+	var pts := _footprint_points(fp, growth)
+	if pts.size() < 3: return
+	var all_inside := true
+	for pt: Vector2 in pts:
+		if not _inside_board(pt):
+			all_inside = false
+			break
+	if all_inside:
+		var c: Vector2 = fp.position
+		for i in range(pts.size()):
+			_emit_tri(mesh, c, pts[i], pts[(i + 1) % pts.size()], color, height)
+	else:
+		_polygon(mesh, pts, color, height)
+
+func _footprint_ring(mesh: ImmediateMesh, model: Dictionary, color: Color, width: float = 0.06, height: float = 0.06, growth: float = 0.0) -> void:
+	var fp := BaseGeometry.footprint(model)
+	if fp.shape == "circle":
+		_ring(mesh, fp.position, maxf(0.0, float(fp.radius_inches) + growth), color, width, height)
+		return
+	var outer := _footprint_points(fp, growth)
+	var inner := _footprint_points(fp, growth - width)
+	var n := outer.size()
+	if n < 3 or inner.size() != n: return
+	for i in range(n):
+		var next := (i + 1) % n
+		var p0 := outer[i]
+		var p1 := outer[next]
+		var p2 := inner[next]
+		var p3 := inner[i]
+		if _inside_board(p0) and _inside_board(p1) and _inside_board(p2) and _inside_board(p3):
+			_emit_tri(mesh, p0, p1, p2, color, height)
+			_emit_tri(mesh, p0, p2, p3, color, height)
+			continue
+		if (p0.x < -_board_half.x and p1.x < -_board_half.x and p2.x < -_board_half.x and p3.x < -_board_half.x) or (p0.x > _board_half.x and p1.x > _board_half.x and p2.x > _board_half.x and p3.x > _board_half.x) or (p0.y < -_board_half.y and p1.y < -_board_half.y and p2.y < -_board_half.y and p3.y < -_board_half.y) or (p0.y > _board_half.y and p1.y > _board_half.y and p2.y > _board_half.y and p3.y > _board_half.y):
+			continue
+		_polygon(mesh, PackedVector2Array([p0, p1, p2, p3]), color, height)
+
+func _facing_chevron(mesh: ImmediateMesh, model: Dictionary, color: Color, height: float = 0.075) -> void:
+	var fp := BaseGeometry.footprint(model)
+	if fp.shape == "circle": return
+	var pos: Vector2 = fp.position
+	var dir := Vector2.RIGHT.rotated(float(fp.facing))
+	var perp := dir.orthogonal()
+	var hl := float(fp.half_length_inches)
+	var hw := float(fp.half_width_inches)
+	var tip := pos + dir * (hl + 0.24)
+	var base := pos + dir * maxf(0.0, hl - 0.05)
+	var wing := clampf(hw * 0.4, 0.14, 0.28)
+	var a := base + perp * wing
+	var b := base - perp * wing
+	if _inside_board(tip) and _inside_board(a) and _inside_board(b):
+		_emit_tri(mesh, tip, a, b, color, height)
+
+func _range_for_model(model: Dictionary, distance: float, color: Color) -> void:
+	if BaseGeometry.is_circular(model):
+		_range(model.position, distance + float(model.radius), color)
+		return
+	var fill := color
+	fill.a = 0.14
+	_footprint_disk(static_mesh, model, fill, 0.045, distance)
+	_footprint_ring(static_mesh, model, color, 0.06, 0.06, distance)
+
 func _set_board(state: Dictionary) -> void:
 	var half := Rules.half_board(state)
 	_board_half = half
@@ -151,7 +261,8 @@ func rebuild(state: Dictionary, selected: int, combat: bool, player: int) -> voi
 		caption = "This unit is in strategic reserves. Use an ingress choice in Play to enter the battlefield."
 		return
 	static_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, material)
-	_ring(static_mesh, unit.position, float(unit.radius) + 0.16, WHITE, 0.10)
+	_footprint_ring(static_mesh, unit, WHITE, 0.10, 0.06, 0.16)
+	_facing_chevron(static_mesh, unit, WHITE, 0.075)
 	if not combat:
 		current_range = 0.0 if unit.moved else float(unit.movement)
 		_range(unit.position, current_range, GREEN)
@@ -160,14 +271,14 @@ func rebuild(state: Dictionary, selected: int, combat: bool, player: int) -> voi
 		caption = "Deployment • player %d\nPlace the selected unit inside its outlined zone; bases must fit and cannot overlap. Confirm each coherent unit before the next one deploys." % Combat.actor(state)
 	elif not state.get("pending_hazard", {}).is_empty():
 		caption = "Hazardous mortal wounds\nSelect an eligible model in your unit, then allocate one wound. The weapon bearer is not required."
-		for id: int in Combat.Hazard.eligible(state): _ring(static_mesh, state.units[id].position, float(state.units[id].radius) + 0.18, GREEN, 0.09)
+		for id: int in Combat.Hazard.eligible(state): _footprint_ring(static_mesh, state.units[id], GREEN, 0.09, 0.06, 0.18)
 	elif not state.get("pending_attack", {}).is_empty():
 		caption = "Defender damage allocation\nSelect an eligible model, then use the allocation button. Wounded models must receive damage first."
 		var current: Dictionary = state.pending_attack.current
 		if current.phase == "precision": caption = "Precision\nAttacker: select a visible character, or decline Precision."
 		elif current.phase == "order": caption = "Defender allocation order\nSelect one model from the group you want next. Wounded non-character groups go first; characters go last."
 		elif current.steps[current.cursor].kind == "devastating": caption = "Devastating Wounds • no save\nChoose one eligible model for this critical wound. Excess mortal wounds from this attack are discarded."
-		for id: int in Combat.Allocation.eligible(state): _ring(static_mesh, state.units[id].position, float(state.units[id].radius) + 0.18, GREEN, 0.09)
+		for id: int in Combat.Allocation.eligible(state): _footprint_ring(static_mesh, state.units[id], GREEN, 0.09, 0.06, 0.18)
 	elif not state.pending_contact.is_empty():
 		current_range = Combat.ContactActions.remaining(state, selected)
 		_range(unit.position, current_range, ORANGE)
@@ -204,14 +315,19 @@ func rebuild(state: Dictionary, selected: int, combat: bool, player: int) -> voi
 				if nearest >= 0: _line(static_mesh, state.units[id].position, state.units[nearest].position, GREEN if closest <= 2.001 else RED)
 				if id != selected and Contact.edge(unit, state.units[id]) > 9.001: _line(static_mesh, unit.position, state.units[id].position, RED)
 			if not state.pending_move.is_empty() and state.pending_move.origins.has(selected):
-				_ring(static_mesh, state.pending_move.origins[selected], float(unit.radius), Color(1, 1, 1, 0.5))
+				var origin_ghost := unit.duplicate(false)
+				origin_ghost.position = state.pending_move.origins[selected]
+				var origin_facings: Dictionary = state.pending_move.get("origin_facings", {})
+				if origin_facings.has(selected):
+					origin_ghost.facing = float(origin_facings[selected])
+				_footprint_ring(static_mesh, origin_ghost, Color(1, 1, 1, 0.5))
 		elif phase in ["shooting", "charge", "fight"]:
 			var color := BLUE if phase == "shooting" else ORANGE
 			var equipped := Combat.AttackPlan.Equipment.select(state, selected, false)
 			current_range = float(equipped.stats.range_inches) if phase == "shooting" and not equipped.has("error") else 12.0 if phase == "charge" else 2.0
 			if phase == "charge" and not state.pending_charge.is_empty() and state.pending_charge.squad == unit.squad:
 				current_range = minf(12.0, state.pending_charge.maximum)
-			_range(unit.position, current_range + float(unit.radius), color)
+			_range_for_model(unit, current_range, color)
 			caption = "Model %d • %s range %.2f inches from base\n" % [selected, phase, current_range]
 			if phase == "shooting" and state.get("varied_equipment", false): caption += "Default equipped profile. Use the planner to select another weapon/profile.\n"
 			if phase == "shooting" and Combat.Actions.shooting_blocked(state, unit.squad): caption += "Action started: shooting unavailable until turn end.\n"
@@ -232,13 +348,13 @@ func rebuild(state: Dictionary, selected: int, combat: bool, player: int) -> voi
 				var tint := GREEN if in_range and clear else RED
 				if phase == "charge" and in_range: tint = ORANGE
 				if (phase == "shooting" and Combat.Actions.shooting_blocked(state, unit.squad)) or (phase == "charge" and Combat.Actions.charge_blocked(state, unit.squad)): tint = RED
-				_ring(static_mesh, target.position, float(target.radius) + 0.12, tint, 0.08)
+				_footprint_ring(static_mesh, target, tint, 0.08, 0.06, 0.12)
 		else:
 			caption = "Model %d selected. Range guides appear in Movement, Shooting, Charge and Fight." % selected
 		if unit.owner != player: caption += "\nInspecting the opponent's miniature."
 	static_mesh.surface_end()
 
-func preview(state: Dictionary, selected: int, combat: bool, player: int, destination: Variant, destination_elevation: float = -1.0) -> void:
+func preview(state: Dictionary, selected: int, combat: bool, player: int, destination: Variant, destination_elevation: float = -1.0, destination_facing: float = NAN) -> void:
 	_set_board(state)
 	hover_mesh.clear_surfaces()
 	hover_valid = false
@@ -255,9 +371,15 @@ func preview(state: Dictionary, selected: int, combat: bool, player: int, destin
 	if destination == null or not destination is Vector2 or not state.units.has(selected): return
 	var unit: Dictionary = state.units[selected]
 	if unit.get("wounds", 1) <= 0 or not unit.get("on_battlefield", true): return
+	var current_facing := float(unit.get("facing", 0.0))
+	var target_facing := current_facing if is_nan(destination_facing) else wrapf(destination_facing, -PI, PI)
+	var facing_changed := absf(angle_difference(current_facing, target_facing)) > 0.001
+	var preview_model := unit.duplicate(false)
+	preview_model.position = destination
+	preview_model.facing = target_facing
 	if combat and state.phase == "deployment":
 		var error := Combat.Deployment.command_error(state, player, state.revision)
-		if error.is_empty(): error = Combat.Deployment.position_error(state, selected, destination)
+		if error.is_empty(): error = Combat.Deployment.position_error(state, selected, destination, target_facing)
 		hover_valid = error.is_empty()
 		hover_error = error
 		hover_error_code = "valid" if hover_valid else "deployment_blocked"
@@ -265,9 +387,12 @@ func preview(state: Dictionary, selected: int, combat: bool, player: int, destin
 		if not hover_valid and hover_error.is_empty(): hover_error = "Deployment validation did not complete."
 		hover_caption = "Valid deployment position" if hover_valid else error
 		var half := Rules.half_board(state)
-		if not destination.is_finite() or absf(destination.x) >= half.x + float(unit.radius) - 0.001 or absf(destination.y) >= half.y + float(unit.radius) - 0.001: return
+		var extents := BaseGeometry.aabb_half_extents(preview_model)
+		if not destination.is_finite() or absf(destination.x) >= half.x + extents.x - 0.001 or absf(destination.y) >= half.y + extents.y - 0.001: return
 		hover_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, material)
-		_ring(hover_mesh, destination, float(unit.radius), GREEN if hover_valid else RED)
+		var deploy_tint := GREEN if hover_valid else RED
+		_footprint_ring(hover_mesh, preview_model, deploy_tint)
+		_facing_chevron(hover_mesh, preview_model, deploy_tint, 0.075)
 		hover_mesh.surface_end()
 		return
 	if combat and (not state.get("pending_attack", {}).is_empty() or not state.get("pending_hazard", {}).is_empty()):
@@ -280,7 +405,7 @@ func preview(state: Dictionary, selected: int, combat: bool, player: int, destin
 		if not error.is_empty():
 			contact_validation = {"valid": false, "code": "command_blocked", "reason": error, "recovery": "Resolve the current decision before placing a model."}
 		else:
-			contact_validation = Combat.ContactActions.validate_segment_result(state, selected, destination, destination_elevation)
+			contact_validation = Combat.ContactActions.validate_segment_result(state, selected, destination, destination_elevation, target_facing)
 		hover_valid = bool(contact_validation.get("valid", false))
 		hover_error = str(contact_validation.get("reason", "Contact validation failed."))
 		hover_error_code = str(contact_validation.get("code", "contact_blocked"))
@@ -289,12 +414,15 @@ func preview(state: Dictionary, selected: int, combat: bool, player: int, destin
 		var contact_current_elevation := float(unit.get("elevation", 0.0))
 		var contact_target_elevation := contact_current_elevation if destination_elevation < 0.0 else destination_elevation
 		var contact_ignores_vertical := Combat.Terrain.ignores_vertical_movement(state, selected)
-		var contact_distance := Combat.Terrain.movement_distance(unit.position, contact_current_elevation, destination, contact_target_elevation, contact_ignores_vertical)
-		hover_caption = "%.2f inches required: %s" % [contact_distance, "valid contact segment; confirm the squad to check final conditions" if hover_valid else hover_error]
+		var contact_pivot := BaseGeometry.pivot_cost(unit, current_facing, target_facing) if (facing_changed and not bool(state.pending_contact.get("pivoted", {}).get(selected, false))) else 0.0
+		var contact_distance := Combat.Terrain.movement_distance(unit.position, contact_current_elevation, destination, contact_target_elevation, contact_ignores_vertical) + contact_pivot
+		var contact_pivot_note := " (incl. %.0f\" pivot)" % contact_pivot if contact_pivot > 0.0 else ""
+		hover_caption = "%.2f inches required%s: %s" % [contact_distance, contact_pivot_note, "valid contact segment; confirm the squad to check final conditions" if hover_valid else hover_error]
 		var tint := ORANGE if hover_valid else RED
 		hover_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, material)
 		_line(hover_mesh, unit.position, destination, tint, 0.055, (contact_current_elevation + contact_target_elevation) * 0.5 + 0.07)
-		_ring(hover_mesh, destination, float(unit.radius), tint, 0.06, contact_target_elevation + 0.06)
+		_footprint_ring(hover_mesh, preview_model, tint, 0.06, contact_target_elevation + 0.06)
+		_facing_chevron(hover_mesh, preview_model, tint, contact_target_elevation + 0.075)
 		hover_mesh.surface_end()
 		return
 	if combat and state.phase != "movement":
@@ -317,13 +445,13 @@ func preview(state: Dictionary, selected: int, combat: bool, player: int, destin
 		if info.get("hidden", false): hover_caption += "\nHidden • detection %.0f inches." % info.detection
 		hover_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, material)
 		_line(hover_mesh, unit.position, state.units[target_id].position, tint, 0.08)
-		_ring(hover_mesh, state.units[target_id].position, float(state.units[target_id].radius) + 0.18, tint, 0.10)
+		_footprint_ring(hover_mesh, state.units[target_id], tint, 0.10, 0.06, 0.18)
 		hover_mesh.surface_end()
 		return
 	if unit.owner != player: return
 	var movement_current_elevation := float(unit.get("elevation", 0.0))
 	var movement_target_elevation := movement_current_elevation if destination_elevation < 0.0 else destination_elevation
-	var movement_validation: Dictionary = Combat.validate_move_result(state, player, selected, destination, state.revision, movement_target_elevation) if combat else Rules.validate_move_result(state, player, selected, destination)
+	var movement_validation: Dictionary = Combat.validate_move_result(state, player, selected, destination, state.revision, movement_target_elevation, target_facing) if combat else Rules.validate_move_result(state, player, selected, destination)
 	hover_valid = bool(movement_validation.get("valid", false))
 	hover_error = str(movement_validation.get("reason", "Movement validation failed."))
 	hover_error_code = str(movement_validation.get("code", "movement_blocked"))
@@ -331,16 +459,20 @@ func preview(state: Dictionary, selected: int, combat: bool, player: int, destin
 	if not hover_valid and hover_error.is_empty(): hover_error = "Movement validation did not complete."
 	var tint := GREEN if hover_valid else RED
 	var movement_distance: float = unit.position.distance_to(destination)
+	var move_pivot := 0.0
 	if combat:
 		var movement_ignores_vertical := Combat.Terrain.ignores_vertical_movement(state, selected)
-		movement_distance = Combat.Terrain.movement_distance(unit.position, movement_current_elevation, destination, movement_target_elevation, movement_ignores_vertical)
-	hover_caption = "%.2f inches required: %s" % [movement_distance, "valid movement segment" if hover_valid else hover_error]
+		move_pivot = BaseGeometry.pivot_cost(unit, current_facing, target_facing) if (facing_changed and not bool(state.pending_move.get("pivoted", {}).get(selected, false))) else 0.0
+		movement_distance = Combat.Terrain.movement_distance(unit.position, movement_current_elevation, destination, movement_target_elevation, movement_ignores_vertical) + move_pivot
+	var move_pivot_note := " (incl. %.0f\" pivot)" % move_pivot if move_pivot > 0.0 else ""
+	hover_caption = "%.2f inches required%s: %s" % [movement_distance, move_pivot_note, "valid movement segment" if hover_valid else hover_error]
 	if combat and hover_valid:
 		var projected := state.duplicate(false)
 		var projected_units: Dictionary = state.units.duplicate(false)
 		var projected_unit: Dictionary = unit.duplicate(false)
 		projected_unit["position"] = destination
 		projected_unit["elevation"] = movement_target_elevation
+		projected_unit["facing"] = target_facing
 		projected_units[selected] = projected_unit
 		projected["units"] = projected_units
 		if not Contact.coherent(projected, unit.squad):
@@ -355,6 +487,7 @@ func preview(state: Dictionary, selected: int, combat: bool, player: int, destin
 	_line(hover_mesh, unit.position, destination, tint, 0.07, line_height)
 	var fill := tint
 	fill.a = 0.28
-	_disk(hover_mesh, destination, float(unit.radius), fill, ring_height - 0.015)
-	_ring(hover_mesh, destination, float(unit.radius), tint, 0.08, ring_height)
+	_footprint_disk(hover_mesh, preview_model, fill, ring_height - 0.015)
+	_footprint_ring(hover_mesh, preview_model, tint, 0.08, ring_height)
+	_facing_chevron(hover_mesh, preview_model, tint, ring_height + 0.015)
 	hover_mesh.surface_end()

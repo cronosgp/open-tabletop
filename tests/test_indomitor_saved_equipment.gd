@@ -158,6 +158,10 @@ func picker_index(picker: OptionButton, wanted: bool) -> int:
 		if picker.get_item_metadata(index) == wanted: return index
 	return -1
 
+func _card_picker(card: Control) -> OptionButton:
+	var stack := card.get_child(1).get_child(0)
+	return stack.get_child(stack.get_child_count() - 1) as OptionButton
+
 func verify_builder(catalog: Node) -> void:
 	var panel := Builder.new()
 	panel.storage_path = ProjectSettings.globalize_path("user://indomitor-builder-%d.json" % OS.get_process_id())
@@ -171,18 +175,17 @@ func verify_builder(catalog: Node) -> void:
 	var rows: Control = panel.per_model_equipment_controls
 	var first_card: Control = rows.get_child(0)
 	var first_heading := first_card.get_child(0) as Label
-	var first_fields: Control = first_card.get_child(1)
-	var first_picker := first_fields.get_child(0).get_child(1) as OptionButton
+	var first_picker := _card_picker(first_card)
 	check(rows.get_child_count() == 10 and first_heading.text == "Aggressor 1" and first_picker.item_count == 2, "Workshop renders ten source-role cards with one eligible replacement per role")
 	var selected := picker_index(first_picker, true)
 	first_picker.select(selected)
 	first_picker.item_selected.emit(selected)
 	check(selected >= 0 and panel.dirty and bool(R.model_equipment(panel.draft.entries[0], 0, 0).get(AUTO, false)), "Live Workshop selector saves the Auto Boltstorm choice to model 1")
 	var melta_card: Control = rows.get_child(3)
-	var melta_picker := melta_card.get_child(1).get_child(0).get_child(1) as OptionButton
+	var melta_picker := _card_picker(melta_card)
 	check((melta_card.get_child(0) as Label).text == "Eradicator 1" and melta_picker.get_item_text(1) == "Multi-melta", "Eradicator card shows only its Multi-melta replacement")
 	var heavy_card: Control = rows.get_child(9)
-	var heavy_picker := heavy_card.get_child(1).get_child(0).get_child(1) as OptionButton
+	var heavy_picker := _card_picker(heavy_card)
 	check((heavy_card.get_child(0) as Label).text == "Heavy Intercessor 4" and heavy_picker.get_item_text(1) == "Deathwatch Heavy Bolter", "Final Heavy Intercessor card retains its source-role label and exact option text")
 	panel.free()
 	var path := ProjectSettings.globalize_path("user://indomitor-builder-%d.json" % OS.get_process_id())

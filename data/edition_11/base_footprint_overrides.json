@@ -1,0 +1,2108 @@
+{
+	"reference_id": "base-footprint-overrides-11e-m2a",
+	"source_scope": "wahapedia-11e-exact-ovals-and-curated-hull-proxies",
+	"notes": "Exact oval dimensions come from local Wahapedia 11e Datasheets_models.csv; Use-model vehicles/fortifications use explicitly labelled approximate hull proxies.",
+	"overrides": {
+		"achilles-ridgerunners": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"aegis-defence-line": {
+			"shape": "hull",
+			"length_mm": 180.0,
+			"width_mm": 50.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"anathema-psykana-rhino": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 75.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"annihilation-barge": {
+			"shape": "circle",
+			"diameter_mm": 60.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "60mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"archaeopter-fusilave": {
+			"shape": "oval",
+			"length_mm": 170.0,
+			"width_mm": 109.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "170 x 109mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"archaeopter-stratoraptor": {
+			"shape": "oval",
+			"length_mm": 170.0,
+			"width_mm": 109.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "170 x 109mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"archaeopter-transvector": {
+			"shape": "oval",
+			"length_mm": 170.0,
+			"width_mm": 109.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "170 x 109mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"atalan-jackals": {
+			"shape": "oval",
+			"length_mm": 60.0,
+			"width_mm": 35.5,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "60 x 35.5mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"attilan-rough-riders": {
+			"shape": "oval",
+			"length_mm": 60.0,
+			"width_mm": 35.5,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "60 x 35.5mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"baal-predator": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 88.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"baneblade": {
+			"shape": "hull",
+			"length_mm": 210.0,
+			"width_mm": 135.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"banehammer": {
+			"shape": "hull",
+			"length_mm": 210.0,
+			"width_mm": 135.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"banesword": {
+			"shape": "hull",
+			"length_mm": 210.0,
+			"width_mm": 135.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"basilisk": {
+			"shape": "hull",
+			"length_mm": 120.0,
+			"width_mm": 85.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"battlewagon": {
+			"shape": "hull",
+			"length_mm": 165.0,
+			"width_mm": 95.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"belisarius-cawl": {
+			"shape": "oval",
+			"length_mm": 105.0,
+			"width_mm": 70.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "105 x 70mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"biged-bossbunka": {
+			"shape": "hull",
+			"length_mm": 130.0,
+			"width_mm": 130.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"blitza-bommer": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"bloodcrushers": {
+			"shape": "oval",
+			"length_mm": 90.0,
+			"width_mm": 52.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "90 x 52mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"bloodthirster": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"broodlord": {
+			"shape": "oval",
+			"length_mm": 75.0,
+			"width_mm": 42.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "75 x 42mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"burna-bommer": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"burning-chariot": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"caladius-annihilator-grav-tank": {
+			"shape": "oval",
+			"length_mm": 150.0,
+			"width_mm": 95.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "150 x 95mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"caladius-grav-tank": {
+			"shape": "oval",
+			"length_mm": 150.0,
+			"width_mm": 95.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "150 x 95mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"canis-rex": {
+			"shape": "oval",
+			"length_mm": 170.0,
+			"width_mm": 109.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "170 x 109mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"canoptek-spyders": {
+			"shape": "circle",
+			"diameter_mm": 60.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "60mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"captain-on-bike": {
+			"shape": "oval",
+			"length_mm": 90.0,
+			"width_mm": 52.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "90 x 52mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"carnifexes": {
+			"shape": "oval",
+			"length_mm": 105.0,
+			"width_mm": 70.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "105 x 70mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"castigator": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 88.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"catacomb-command-barge": {
+			"shape": "circle",
+			"diameter_mm": 60.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "60mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"centaur-rsv": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 75.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"cerberus": {
+			"shape": "hull",
+			"length_mm": 190.0,
+			"width_mm": 145.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"chaos-bikers": {
+			"shape": "oval",
+			"length_mm": 75.0,
+			"width_mm": 42.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "75 x 42mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"chaos-daemons-fiends": {
+			"shape": "oval",
+			"length_mm": 75.0,
+			"width_mm": 42.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "75 x 42mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"chaos-daemons-seekers": {
+			"shape": "oval",
+			"length_mm": 60.0,
+			"width_mm": 35.5,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "60 x 35.5mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"chaos-land-raider": {
+			"shape": "hull",
+			"length_mm": 170.0,
+			"width_mm": 140.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"chaos-predator-annihilator": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 88.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"chaos-predator-destructor": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 88.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"chaos-rhino": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 75.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"chaos-space-marines-chaos-land-raider": {
+			"shape": "hull",
+			"length_mm": 170.0,
+			"width_mm": 110.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"chaos-space-marines-chaos-predator-annihilator": {
+			"shape": "hull",
+			"length_mm": 125.0,
+			"width_mm": 85.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"chaos-space-marines-chaos-predator-destructor": {
+			"shape": "hull",
+			"length_mm": 125.0,
+			"width_mm": 85.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"chaos-space-marines-chaos-rhino": {
+			"shape": "hull",
+			"length_mm": 120.0,
+			"width_mm": 80.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"chaos-space-marines-chaos-vindicator": {
+			"shape": "hull",
+			"length_mm": 120.0,
+			"width_mm": 85.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"chaos-space-marines-forgefiend": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"chaos-space-marines-heldrake": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"chaos-space-marines-khorne-lord-of-skulls": {
+			"shape": "hull",
+			"length_mm": 170.0,
+			"width_mm": 120.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"chaos-space-marines-maulerfiend": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"chaos-vindicator": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 88.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"chaplain-on-bike": {
+			"shape": "oval",
+			"length_mm": 90.0,
+			"width_mm": 52.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "90 x 52mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"chimera": {
+			"shape": "hull",
+			"length_mm": 120.0,
+			"width_mm": 85.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"clanblade": {
+			"shape": "oval",
+			"length_mm": 75.0,
+			"width_mm": 42.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "75 x 42mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"commissar-graves": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 75.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"contorted-epitome": {
+			"shape": "oval",
+			"length_mm": 75.0,
+			"width_mm": 42.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "75 x 42mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"convergence-of-dominion": {
+			"shape": "hull",
+			"length_mm": 75.0,
+			"width_mm": 75.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"coronus-grav-carrier": {
+			"shape": "oval",
+			"length_mm": 150.0,
+			"width_mm": 95.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "150 x 95mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"corvus-blackstar": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"crimson-hunter": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"dakkajet": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"death-guard-chaos-land-raider": {
+			"shape": "hull",
+			"length_mm": 170.0,
+			"width_mm": 140.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"death-guard-chaos-predator-annihilator": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 88.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"death-guard-chaos-predator-destructor": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 88.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"death-guard-chaos-rhino": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 75.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"death-riders": {
+			"shape": "oval",
+			"length_mm": 60.0,
+			"width_mm": 35.5,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "60 x 35.5mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"deathstrike": {
+			"shape": "hull",
+			"length_mm": 120.0,
+			"width_mm": 85.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"deffkilla-wartrike": {
+			"shape": "oval",
+			"length_mm": 150.0,
+			"width_mm": 95.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "150 x 95mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"deffkoptas": {
+			"shape": "oval",
+			"length_mm": 75.0,
+			"width_mm": 42.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "75 x 42mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"doom-scythe": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"doomhammer": {
+			"shape": "hull",
+			"length_mm": 210.0,
+			"width_mm": 135.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"doomsday-ark": {
+			"shape": "circle",
+			"diameter_mm": 60.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "60mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"dragon-knights": {
+			"shape": "oval",
+			"length_mm": 75.0,
+			"width_mm": 42.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "75 x 42mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"exalted-flamer": {
+			"shape": "oval",
+			"length_mm": 75.0,
+			"width_mm": 42.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "75 x 42mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"exocrine": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"exorcist": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 88.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"falchion": {
+			"shape": "hull",
+			"length_mm": 230.0,
+			"width_mm": 150.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"fateskimmer": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"feculent-gnarlmaw": {
+			"shape": "hull",
+			"length_mm": 100.0,
+			"width_mm": 80.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"fiends": {
+			"shape": "oval",
+			"length_mm": 75.0,
+			"width_mm": 42.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "75 x 42mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"flesh-hounds": {
+			"shape": "oval",
+			"length_mm": 60.0,
+			"width_mm": 35.5,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "60 x 35.5mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"forgefiend": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"ghost-ark": {
+			"shape": "circle",
+			"diameter_mm": 60.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "60mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"ghostkeel-battlesuit": {
+			"shape": "oval",
+			"length_mm": 105.0,
+			"width_mm": 70.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "105 x 70mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"goliath-rockgrinder": {
+			"shape": "hull",
+			"length_mm": 125.0,
+			"width_mm": 75.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"goliath-truck": {
+			"shape": "hull",
+			"length_mm": 125.0,
+			"width_mm": 75.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"gorkanaut": {
+			"shape": "oval",
+			"length_mm": 170.0,
+			"width_mm": 109.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "170 x 109mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"grand-master-in-nemesis-dreadknight": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"grey-knights-land-raider": {
+			"shape": "hull",
+			"length_mm": 170.0,
+			"width_mm": 140.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"grey-knights-land-raider-crusader": {
+			"shape": "hull",
+			"length_mm": 170.0,
+			"width_mm": 140.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"grey-knights-land-raider-redeemer": {
+			"shape": "hull",
+			"length_mm": 170.0,
+			"width_mm": 140.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"grey-knights-razorback": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 75.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"grey-knights-rhino": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 75.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"grey-knights-stormhawk-interceptor": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"grey-knights-stormtalon-gunship": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"gunwagon": {
+			"shape": "hull",
+			"length_mm": 165.0,
+			"width_mm": 95.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"gyrfalcon-jetbike-sodality": {
+			"shape": "oval",
+			"length_mm": 75.0,
+			"width_mm": 42.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "75 x 42mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"hammerfall-bunker": {
+			"shape": "hull",
+			"length_mm": 135.0,
+			"width_mm": 135.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"harpy": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"haruspex": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"hekaton-land-fortress": {
+			"shape": "hull",
+			"length_mm": 165.0,
+			"width_mm": 105.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"heldrake": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"hellflayers": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"hellhammer": {
+			"shape": "hull",
+			"length_mm": 210.0,
+			"width_mm": 135.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"hellhound": {
+			"shape": "hull",
+			"length_mm": 120.0,
+			"width_mm": 85.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"hemlock-wraithfighter": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"hernkyn-pioneers": {
+			"shape": "oval",
+			"length_mm": 90.0,
+			"width_mm": 52.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "90 x 52mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"hippogriff-afv": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 75.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"hive-crone": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"horticulous-slimux": {
+			"shape": "oval",
+			"length_mm": 105.0,
+			"width_mm": 70.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "105 x 70mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"hunta-rig": {
+			"shape": "oval",
+			"length_mm": 170.0,
+			"width_mm": 109.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "170 x 109mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"hydra": {
+			"shape": "hull",
+			"length_mm": 120.0,
+			"width_mm": 85.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"immolator": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 75.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"imperial-agents-corvus-blackstar": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"imperial-rhino": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 75.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"infernal-enrapturess": {
+			"shape": "oval",
+			"length_mm": 60.0,
+			"width_mm": 35.5,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "60 x 35.5mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"inquisitorial-chimera": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 90.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"invader-atvs": {
+			"shape": "hull",
+			"length_mm": 95.0,
+			"width_mm": 80.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"ironstrider-ballistarii": {
+			"shape": "oval",
+			"length_mm": 105.0,
+			"width_mm": 70.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "105 x 70mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"jackal-alphus": {
+			"shape": "oval",
+			"length_mm": 60.0,
+			"width_mm": 35.5,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "60 x 35.5mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"kapricus-carrier": {
+			"shape": "oval",
+			"length_mm": 105.0,
+			"width_mm": 70.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "105 x 70mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"kapricus-defenders": {
+			"shape": "oval",
+			"length_mm": 105.0,
+			"width_mm": 70.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "105 x 70mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"karanak": {
+			"shape": "oval",
+			"length_mm": 75.0,
+			"width_mm": 42.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "75 x 42mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"khorne-lord-of-skulls": {
+			"shape": "hull",
+			"length_mm": 180.0,
+			"width_mm": 120.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"kill-rig": {
+			"shape": "oval",
+			"length_mm": 170.0,
+			"width_mm": 109.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "170 x 109mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"knight-abominant": {
+			"shape": "oval",
+			"length_mm": 170.0,
+			"width_mm": 109.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "170 x 109mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"knight-castellan": {
+			"shape": "oval",
+			"length_mm": 170.0,
+			"width_mm": 109.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "170 x 109mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"knight-crusader": {
+			"shape": "oval",
+			"length_mm": 170.0,
+			"width_mm": 109.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "170 x 109mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"knight-defender": {
+			"shape": "oval",
+			"length_mm": 170.0,
+			"width_mm": 109.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "170 x 109mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"knight-desecrator": {
+			"shape": "oval",
+			"length_mm": 170.0,
+			"width_mm": 109.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "170 x 109mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"knight-despoiler": {
+			"shape": "oval",
+			"length_mm": 170.0,
+			"width_mm": 109.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "170 x 109mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"knight-errant": {
+			"shape": "oval",
+			"length_mm": 170.0,
+			"width_mm": 109.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "170 x 109mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"knight-gallant": {
+			"shape": "oval",
+			"length_mm": 170.0,
+			"width_mm": 109.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "170 x 109mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"knight-paladin": {
+			"shape": "oval",
+			"length_mm": 170.0,
+			"width_mm": 109.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "170 x 109mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"knight-preceptor": {
+			"shape": "oval",
+			"length_mm": 170.0,
+			"width_mm": 109.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "170 x 109mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"knight-rampager": {
+			"shape": "oval",
+			"length_mm": 170.0,
+			"width_mm": 109.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "170 x 109mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"knight-ruinator": {
+			"shape": "oval",
+			"length_mm": 170.0,
+			"width_mm": 109.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "170 x 109mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"knight-tyrant": {
+			"shape": "oval",
+			"length_mm": 170.0,
+			"width_mm": 109.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "170 x 109mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"knight-valiant": {
+			"shape": "oval",
+			"length_mm": 170.0,
+			"width_mm": 109.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "170 x 109mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"knight-warden": {
+			"shape": "oval",
+			"length_mm": 170.0,
+			"width_mm": 109.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "170 x 109mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"kroot-lone-spear": {
+			"shape": "oval",
+			"length_mm": 90.0,
+			"width_mm": 52.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "90 x 52mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"land-raider": {
+			"shape": "hull",
+			"length_mm": 170.0,
+			"width_mm": 140.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"land-raider-crusader": {
+			"shape": "hull",
+			"length_mm": 170.0,
+			"width_mm": 140.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"land-raider-excelsior": {
+			"shape": "hull",
+			"length_mm": 170.0,
+			"width_mm": 140.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"land-raider-redeemer": {
+			"shape": "hull",
+			"length_mm": 170.0,
+			"width_mm": 140.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"land-speeder": {
+			"shape": "oval",
+			"length_mm": 105.0,
+			"width_mm": 70.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "105 x 70mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"land-speeder-vengeance": {
+			"shape": "circle",
+			"diameter_mm": 60.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "60mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"leman-russ-battle-tank": {
+			"shape": "hull",
+			"length_mm": 120.0,
+			"width_mm": 95.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"leman-russ-commander": {
+			"shape": "hull",
+			"length_mm": 120.0,
+			"width_mm": 95.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"leman-russ-demolisher": {
+			"shape": "hull",
+			"length_mm": 120.0,
+			"width_mm": 95.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"leman-russ-eradicator": {
+			"shape": "hull",
+			"length_mm": 120.0,
+			"width_mm": 95.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"leman-russ-executioner": {
+			"shape": "hull",
+			"length_mm": 120.0,
+			"width_mm": 95.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"leman-russ-exterminator": {
+			"shape": "hull",
+			"length_mm": 120.0,
+			"width_mm": 95.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"leman-russ-punisher": {
+			"shape": "hull",
+			"length_mm": 120.0,
+			"width_mm": 95.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"leman-russ-vanquisher": {
+			"shape": "hull",
+			"length_mm": 120.0,
+			"width_mm": 95.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"leystalker": {
+			"shape": "oval",
+			"length_mm": 75.0,
+			"width_mm": 42.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "75 x 42mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"lord-discordant-on-helstalker": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"lord-invocatus": {
+			"shape": "oval",
+			"length_mm": 90.0,
+			"width_mm": 52.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "90 x 52mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"lord-marshal-dreir": {
+			"shape": "oval",
+			"length_mm": 75.0,
+			"width_mm": 42.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "75 x 42mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"lord-on-juggernaut": {
+			"shape": "oval",
+			"length_mm": 90.0,
+			"width_mm": 52.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "90 x 52mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"maleceptor": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"manticore": {
+			"shape": "hull",
+			"length_mm": 120.0,
+			"width_mm": 85.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"mastodon": {
+			"shape": "hull",
+			"length_mm": 235.0,
+			"width_mm": 155.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"maulerfiend": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"mawloc": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"mek-gunz": {
+			"shape": "hull",
+			"length_mm": 95.0,
+			"width_mm": 65.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"miasmic-malignifier": {
+			"shape": "hull",
+			"length_mm": 110.0,
+			"width_mm": 90.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"morkanaut": {
+			"shape": "oval",
+			"length_mm": 170.0,
+			"width_mm": 109.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "170 x 109mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"mutalith-vortex-beast": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"nemesis-dreadknight": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"nephilim-jetfighter": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"night-scythe": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"noctilith-crown": {
+			"shape": "hull",
+			"length_mm": 140.0,
+			"width_mm": 140.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"obelisk": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"old-one-eye": {
+			"shape": "oval",
+			"length_mm": 105.0,
+			"width_mm": 70.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "105 x 70mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"outrider-squad": {
+			"shape": "oval",
+			"length_mm": 90.0,
+			"width_mm": 52.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "90 x 52mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"pallas-grav-attack": {
+			"shape": "oval",
+			"length_mm": 105.0,
+			"width_mm": 70.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "105 x 70mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"plagueburst-crawler": {
+			"shape": "hull",
+			"length_mm": 130.0,
+			"width_mm": 105.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"predator-annihilator": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 88.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"predator-destructor": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 88.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"psychophage": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"raider": {
+			"shape": "circle",
+			"diameter_mm": 60.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "60mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"rapier-carrier": {
+			"shape": "hull",
+			"length_mm": 70.0,
+			"width_mm": 50.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"ravager": {
+			"shape": "circle",
+			"diameter_mm": 60.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "60mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"ravenwing-black-knights": {
+			"shape": "oval",
+			"length_mm": 75.0,
+			"width_mm": 42.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "75 x 42mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"ravenwing-command-squad": {
+			"shape": "oval",
+			"length_mm": 75.0,
+			"width_mm": 42.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "75 x 42mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"ravenwing-dark-talon": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"ravenwing-darkshroud": {
+			"shape": "hull",
+			"length_mm": 120.0,
+			"width_mm": 75.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"razorback": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 75.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"razorshark-strike-fighter": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"razorwing-jetfighter": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"relic-razorback": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 75.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"rendmaster-on-blood-throne": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"rhino": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 75.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"rhino-primaris": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 75.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"riptide-battlesuit": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"rogal-dorn-battle-tank": {
+			"shape": "hull",
+			"length_mm": 155.0,
+			"width_mm": 105.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"rogal-dorn-commander": {
+			"shape": "hull",
+			"length_mm": 155.0,
+			"width_mm": 105.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"rukkatrukk-squigbuggies": {
+			"shape": "oval",
+			"length_mm": 150.0,
+			"width_mm": 95.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "150 x 95mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"sagitaur": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 80.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"scout-bike-squad": {
+			"shape": "oval",
+			"length_mm": 75.0,
+			"width_mm": 25.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "75 x 25mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"seekers": {
+			"shape": "oval",
+			"length_mm": 60.0,
+			"width_mm": 35.5,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "60 x 35.5mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"serberys-raiders": {
+			"shape": "oval",
+			"length_mm": 60.0,
+			"width_mm": 35.5,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "60 x 35.5mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"serberys-sulphurhounds": {
+			"shape": "oval",
+			"length_mm": 60.0,
+			"width_mm": 35.5,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "60 x 35.5mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"shadowsword": {
+			"shape": "hull",
+			"length_mm": 210.0,
+			"width_mm": 135.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"shield-captain-on-dawneagle-jetbike": {
+			"shape": "oval",
+			"length_mm": 75.0,
+			"width_mm": 42.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "75 x 42mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"sisters-of-battle-immolator": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 75.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"skorpius-disintegrator": {
+			"shape": "hull",
+			"length_mm": 120.0,
+			"width_mm": 75.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"skorpius-dunerider": {
+			"shape": "hull",
+			"length_mm": 120.0,
+			"width_mm": 75.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"skull-altar": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 85.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"skull-cannon": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"skullmaster": {
+			"shape": "oval",
+			"length_mm": 90.0,
+			"width_mm": 52.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "90 x 52mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"sororitas-rhino": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 75.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"sporocyst": {
+			"shape": "hull",
+			"length_mm": 100.0,
+			"width_mm": 100.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"squighog-boyz": {
+			"shape": "oval",
+			"length_mm": 75.0,
+			"width_mm": 42.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "75 x 42mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"starfangs": {
+			"shape": "oval",
+			"length_mm": 105.0,
+			"width_mm": 70.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "105 x 70mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"stompa": {
+			"shape": "hull",
+			"length_mm": 210.0,
+			"width_mm": 165.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"stonesinger": {
+			"shape": "oval",
+			"length_mm": 75.0,
+			"width_mm": 42.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "75 x 42mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"stormhawk-interceptor": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"stormlord": {
+			"shape": "hull",
+			"length_mm": 210.0,
+			"width_mm": 135.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"stormraven-gunship": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"stormsurge": {
+			"shape": "oval",
+			"length_mm": 170.0,
+			"width_mm": 109.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "170 x 109mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"stormsword": {
+			"shape": "hull",
+			"length_mm": 210.0,
+			"width_mm": 135.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"stormtalon-gunship": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"suboden-khan": {
+			"shape": "oval",
+			"length_mm": 90.0,
+			"width_mm": 52.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "90 x 52mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"sun-shark-bomber": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"sydonian-dragoons-with-radium-jezzails": {
+			"shape": "oval",
+			"length_mm": 105.0,
+			"width_mm": 70.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "105 x 70mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"sydonian-dragoons-with-taser-lances": {
+			"shape": "oval",
+			"length_mm": 105.0,
+			"width_mm": 70.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "105 x 70mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"tarantula-air-defence-battery": {
+			"shape": "hull",
+			"length_mm": 65.0,
+			"width_mm": 65.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"tarantula-sentry-battery": {
+			"shape": "hull",
+			"length_mm": 65.0,
+			"width_mm": 65.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"taurox": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 75.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"taurox-prime": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 75.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"tervigon": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"tesseract-vault": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"thousand-sons-chaos-land-raider": {
+			"shape": "hull",
+			"length_mm": 170.0,
+			"width_mm": 140.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"thousand-sons-chaos-predator-annihilator": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 88.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"thousand-sons-chaos-predator-destructor": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 88.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"thousand-sons-chaos-rhino": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 75.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"thousand-sons-forgefiend": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"thousand-sons-heldrake": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"thousand-sons-maulerfiend": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"tidewall-droneport": {
+			"shape": "hull",
+			"length_mm": 140.0,
+			"width_mm": 60.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"tidewall-gunrig": {
+			"shape": "hull",
+			"length_mm": 140.0,
+			"width_mm": 60.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"tidewall-shieldline": {
+			"shape": "hull",
+			"length_mm": 150.0,
+			"width_mm": 60.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"tormentbringer": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"toxicrene": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"triarch-stalker": {
+			"shape": "hull",
+			"length_mm": 145.0,
+			"width_mm": 115.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"triumph-of-saint-katherine": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"trukk": {
+			"shape": "hull",
+			"length_mm": 135.0,
+			"width_mm": 70.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"trygon": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"typhon": {
+			"shape": "hull",
+			"length_mm": 190.0,
+			"width_mm": 145.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"tyrannofex": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"valkyrie": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"venom": {
+			"shape": "circle",
+			"diameter_mm": 60.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "60mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"vertus-praetors": {
+			"shape": "oval",
+			"length_mm": 75.0,
+			"width_mm": 42.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "75 x 42mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"vindicator": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 88.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"voidraven-bomber": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"vypers": {
+			"shape": "oval",
+			"length_mm": 105.0,
+			"width_mm": 70.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "105 x 70mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"warbikers": {
+			"shape": "oval",
+			"length_mm": 75.0,
+			"width_mm": 42.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "75 x 42mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"warbuggies": {
+			"shape": "oval",
+			"length_mm": 150.0,
+			"width_mm": 95.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "150 x 95mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"warpsmith": {
+			"shape": "oval",
+			"length_mm": 60.0,
+			"width_mm": 35.5,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "60 x 35.5mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"wartrakks": {
+			"shape": "oval",
+			"length_mm": 105.0,
+			"width_mm": 70.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "105 x 70mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"wazbom-blastajet": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"wazdakka-gutsmek": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"whirlwind": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 75.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"world-eaters-bloodcrushers": {
+			"shape": "oval",
+			"length_mm": 90.0,
+			"width_mm": 52.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "90 x 52mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"world-eaters-bloodthirster": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"world-eaters-chaos-land-raider": {
+			"shape": "hull",
+			"length_mm": 170.0,
+			"width_mm": 140.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"world-eaters-chaos-rhino": {
+			"shape": "hull",
+			"length_mm": 115.0,
+			"width_mm": 75.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"world-eaters-flesh-hounds": {
+			"shape": "oval",
+			"length_mm": 60.0,
+			"width_mm": 35.5,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "60 x 35.5mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"world-eaters-heldrake": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm flying base",
+			"flying_stem_or_hover_stand": true
+		},
+		"world-eaters-maulerfiend": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"wraithknight": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"wraithknight-with-ghostglaive": {
+			"shape": "oval",
+			"length_mm": 120.0,
+			"width_mm": 92.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "120 x 92mm",
+			"flying_stem_or_hover_stand": false
+		},
+		"wyvern": {
+			"shape": "hull",
+			"length_mm": 120.0,
+			"width_mm": 85.0,
+			"dimensions_source": "curated_hull_proxy",
+			"wahapedia_base_size": "Use model"
+		},
+		"yvraine": {
+			"shape": "oval",
+			"length_mm": 75.0,
+			"width_mm": 42.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "75 x 42mm",
+			"flying_stem_or_hover_stand": false
+		}
+	},
+	"role_overrides": {
+		"atalan-jackals:atalan-wolfquad": {
+			"shape": "circle",
+			"diameter_mm": 60.0,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "60mm"
+		},
+		"wolf-guard-headtakers:hunting-wolf": {
+			"shape": "oval",
+			"length_mm": 60.0,
+			"width_mm": 35.5,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "60 x 35.5mm"
+		},
+		"wolf-scouts:hunting-wolf": {
+			"shape": "oval",
+			"length_mm": 60.0,
+			"width_mm": 35.5,
+			"dimensions_source": "wahapedia_11e_exact",
+			"wahapedia_base_size": "60 x 35.5mm"
+		}
+	}
+}

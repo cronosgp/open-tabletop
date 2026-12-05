@@ -199,6 +199,7 @@ func submit_unit_choice(owner: int, action: String) -> bool:
 		if game.mode == "client": game.request_unit_action.rpc_id(1, payload, Vector2.ZERO, revision)
 		else: game._apply_unit_action(owner, payload, Vector2.ZERO, revision)
 		return await wait_for(func(): return game.state.revision > revision, "%s choice from P%d" % [action, owner])
+	push_error("No matching unit choice for P%d action=%s phase=%s choices=%s" % [owner, action, str(game.state.get("phase", "")), str(UnitActions.choices(game.state, owner))])
 	return false
 
 func complete_deployment(owner: int) -> bool:
@@ -276,9 +277,6 @@ func advance_one_player_step(owner: int) -> bool:
 	var decision_owner: int = UnitActions.battle_actor(game.state)
 	var action := "battle-done"
 	if decision_owner <= 0:
-		decision_owner = UnitActions.actor(game.state)
-		action = "pass"
-	if decision_owner <= 0:
 		var doctrine: Dictionary = game.Combat.Doctrines.pending_decision(game.state)
 		if not doctrine.is_empty():
 			var doctrine_owner := int(doctrine.priority_player_id)
@@ -288,6 +286,9 @@ func advance_one_player_step(owner: int) -> bool:
 				if game.mode == "client": game.request_combat_doctrine.rpc_id(1, str(option.value), str(doctrine.decision_id), str(option.id), doctrine_revision)
 				else: game._apply_combat_doctrine(owner, str(option.value), str(doctrine.decision_id), str(option.id), doctrine_revision)
 			return await wait_for(func(): return game.state.revision > doctrine_revision, "doctrine choice")
+		decision_owner = UnitActions.actor(game.state)
+		action = "pass"
+	if decision_owner <= 0:
 		var reaction: Dictionary = game.Combat.Stratagems.pending_decision(game.state)
 		if not reaction.is_empty():
 			var reaction_revision: int = game.state.revision

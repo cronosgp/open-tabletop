@@ -2,6 +2,7 @@ extends RefCounted
 ## Base geometry with bounded elevation, plus sampled straight-line charge suggestions.
 ## Player-controlled contact paths are validated by contact_actions.gd across supported first-floor surfaces.
 
+const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
 const Movement = preload("res://scripts/rules.gd")
 const Terrain = preload("res://scripts/edition_11/terrain.gd")
 const AircraftRules = preload("res://scripts/edition_11/aircraft_rules.gd")
@@ -15,7 +16,7 @@ static func alive(state: Dictionary, squad: int) -> Array[int]:
 	return ids
 
 static func edge(first: Dictionary, second: Dictionary) -> float:
-	return maxf(0.0, first.position.distance_to(second.position) - float(first.radius) - float(second.radius))
+	return BaseGeometry.edge_distance(first, second)
 
 static func within_engagement(first: Dictionary, second: Dictionary) -> bool:
 	return edge(first, second) <= 2.0 + EPSILON and absf(float(first.get("elevation", 0.0)) - float(second.get("elevation", 0.0))) <= MAX_ENGAGEMENT_VERTICAL_DISTANCE + EPSILON
@@ -55,7 +56,7 @@ static func coherent(state: Dictionary, squad: int) -> bool:
 				frontier.append(other)
 	return reached.size() == ids.size()
 
-static func clear_path(state: Dictionary, model_id: int, destination: Vector2, maximum: float, through_enemies: bool = false, through_models: bool = false, destination_elevation: float = -1.0, move_type: String = "") -> bool:
+static func clear_path(state: Dictionary, model_id: int, destination: Vector2, maximum: float, through_enemies: bool = false, through_models: bool = false, destination_elevation: float = -1.0, move_type: String = "", destination_facing: float = NAN) -> bool:
 	var model: Dictionary = state.units[model_id]
 	if state.get("squads", {}).get(int(model.get("squad", -1)), {}).get("reiver_grapnel_launchers", false): through_models = true
 	if Terrain.take_to_skies_active(state, model_id): through_models = true
@@ -66,10 +67,10 @@ static func clear_path(state: Dictionary, model_id: int, destination: Vector2, m
 	var target_elevation := float(model.get("elevation", 0.0)) if destination_elevation < 0.0 else destination_elevation
 	var ignores_vertical := Terrain.ignores_vertical_movement(state, model_id)
 	if not destination.is_finite() or Terrain.movement_distance(model.position, float(model.get("elevation", 0.0)), destination, target_elevation, ignores_vertical) > maximum + EPSILON: return false
-	var radius: float = model.radius
 	var half_board := Movement.half_board(state)
-	if absf(destination.x) > half_board.x - radius + EPSILON or absf(destination.y) > half_board.y - radius + EPSILON: return false
-	if not Terrain.path_error(state, model_id, destination, target_elevation).is_empty(): return false
+	var board_rect := Rect2(-half_board, half_board * 2.0)
+	if not BaseGeometry.fits_inside_rect(model, board_rect, EPSILON, destination, destination_facing): return false
+	if not Terrain.path_error(state, model_id, destination, target_elevation, destination_facing).is_empty(): return false
 	if not through_enemies and not through_models:
 		for id: int in state.units:
 			if id == model_id: continue
@@ -81,8 +82,7 @@ static func clear_path(state: Dictionary, model_id: int, destination: Vector2, m
 			if is_enemy and monster_vehicle_can_pass_enemy_model(model, other, move_type, state, model_id): continue
 			var other_elevation := float(other.get("elevation", 0.0))
 			if absf(other_elevation - float(model.get("elevation", 0.0))) > EPSILON and absf(other_elevation - target_elevation) > EPSILON: continue
-			var closest := Geometry2D.get_closest_point_to_segment(other.position, model.position, destination)
-			if closest.distance_to(other.position) < radius + float(other.radius) - EPSILON: return false
+			if BaseGeometry.swept_overlaps_model(model, destination, destination_facing, other, EPSILON): return false
 	return true
 
 static func monster_vehicle_move_blocks_large_model(model: Dictionary, other: Dictionary, move_type: String, state: Dictionary = {}, model_id: int = -1) -> bool:
@@ -100,9 +100,13 @@ static func monster_vehicle_can_pass_enemy_model(model: Dictionary, other: Dicti
 
 static func _open_destination(state: Dictionary, model_id: int, destination: Vector2, placed: Dictionary) -> bool:
 	var model: Dictionary = state.units[model_id]
+	var dest_model := model.duplicate(false)
+	dest_model.position = destination
 	for id: int in placed:
 		if absf(float(model.get("elevation", 0.0)) - float(state.units[id].get("elevation", 0.0))) > EPSILON: continue
-		if destination.distance_to(placed[id]) < float(model.radius) + float(state.units[id].radius) - EPSILON: return false
+		var other_placed: Dictionary = state.units[id].duplicate(false)
+		other_placed.position = placed[id]
+		if BaseGeometry.overlaps(dest_model, other_placed, EPSILON): return false
 	return true
 
 static func _candidates(state: Dictionary, model_id: int, target: int, maximum: float, placed: Dictionary) -> Array[Dictionary]:

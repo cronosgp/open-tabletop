@@ -102,6 +102,8 @@ static func render_saved_warlord_control(host) -> void:
 	for item: Dictionary in host.draft.get("entries", []):
 		var role_name := str(item.get("role", "")).to_lower()
 		if "character" not in role_name and "personagem" not in role_name: continue
+		var item_faction: String = host.AllyRules.faction_for_definition(str(item.get("unit_id", "")), str(item.get("faction", host.draft.get("faction", ""))))
+		if str(host.draft.get("edition", "")) == "11e" and host.AllyRules.prohibits_warlord(item_faction, str(host.draft.get("faction", ""))): continue
 		var copy_ids: Variant = host.Roster.normalize_copy_instance_ids(item)
 		for copy_index in range(int(item.get("copies", 0))):
 			for model_index in range(int(item.get("models", 0))):

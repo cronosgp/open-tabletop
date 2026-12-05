@@ -503,6 +503,7 @@ static func prepare(unit: Dictionary, definition: String, equipment: Dictionary,
 		if is_launcher:
 			unit.ranged_weapons = [_weapon(source, "ranged", "mole-grenade-launcher")]
 			unit.radius = 50.0 / 50.8
+			unit.base = {"shape": "circle", "radius_inches": unit.radius}
 		else:
 			unit.ranged_weapons = []
 		var m_id := "twin-concussion-gauntlet" if is_gauntlet else str(equipment[BESERKS_BASE_MELEE_FIELD])

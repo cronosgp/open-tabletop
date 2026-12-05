@@ -14,6 +14,11 @@ const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
 const UnitAbilities = preload("res://scripts/edition_11/unit_abilities.gd")
 const UnitAbilityCatalog = preload("res://scripts/edition_11/unit_ability_catalog.gd")
 const SavedEquipment = preload("res://scripts/edition_11/saved_equipment_profiles.gd")
+const AllyRules = preload("res://scripts/edition_11/ally_rules.gd")
+const CanoptekCourt = preload("res://scripts/edition_11/canoptek_court.gd")
+const GreenTide = preload("res://scripts/edition_11/green_tide.gd")
+const SpearheadAtArms = preload("res://scripts/edition_11/spearhead_at_arms.gd")
+const LordsOfDread = preload("res://scripts/edition_11/lords_of_dread.gd")
 
 const ID := "army-legality-11e-v1"
 const MAX_ENHANCEMENTS_PER_ARMY := 3
@@ -33,7 +38,7 @@ static func evaluate_selection(selection_or_report: Dictionary, context: Diction
 
 	var report: Dictionary = selection_or_report
 	if not report.has("definitions") or not report.has("selection"):
-		var roster_ctx := {"marine_detachment": marine_detachment}
+		var roster_ctx := {"marine_detachment": marine_detachment, "detachment_id": marine_detachment}
 		report = A.admit(selection_or_report, A.MATCH_UNIT_CAP, roster_ctx)
 	if not str(report.get("error", "")).is_empty():
 		errors.append(str(report.error))
@@ -71,20 +76,23 @@ static func evaluate_selection(selection_or_report: Dictionary, context: Diction
 	var dedicated_transport_copies := 0
 	var embarkable_infantry_copies := 0
 	var legends_units: Array[String] = []
+	var ally_eval_entries: Array[Dictionary] = []
 
 	for entry: Dictionary in entries:
 		var definition_id := str(entry.get("definition_id", ""))
+		var entry_faction := AllyRules.faction_for_definition(definition_id, faction)
+		var is_allied := entry_faction != faction
 		var slug := definition_id.get_slice(":", 3)
 		if slug == "sir-hekhtur":
 			errors.append("Sir Hekhtur cannot be selected independently; include Canis Rex instead.")
 		var copies := int(entry.get("copies", 1))
 		var resolved: Dictionary = report.get("definitions", {}).get(definition_id, {})
-		var profile := current_profile_for_entry(faction, slug)
+		var profile := current_profile_for_entry(entry_faction, slug)
 		var keywords: Array = profile.get("keywords", resolved.get("unit", {}).get("keywords", []))
 		var upper_keywords := str(keywords).to_upper()
 
 		if "CHARACTER" in upper_keywords:
-			if slug not in LEGACY_CANNOT_BE_WARLORD_SLUGS:
+			if slug not in LEGACY_CANNOT_BE_WARLORD_SLUGS and not is_allied:
 				warlord_eligible_count += copies
 		if slug in SUPREME_COMMANDER_SLUGS or "SUPREME COMMANDER" in upper_keywords:
 			if slug not in supreme_commanders:
@@ -93,6 +101,8 @@ static func evaluate_selection(selection_or_report: Dictionary, context: Diction
 		var enhancement_id := str(entry.get("enhancement_id", ""))
 		if not enhancement_id.is_empty():
 			enhancement_count += copies
+			if is_allied:
+				errors.append("Allied units (%s) cannot be given Enhancements." % str(resolved.get("unit", {}).get("name", slug)))
 			if "EPIC HERO" in upper_keywords:
 				errors.append("Epic Hero %s cannot be given an Enhancement." % slug)
 			if seen_enhancements.has(enhancement_id):
@@ -103,16 +113,32 @@ static func evaluate_selection(selection_or_report: Dictionary, context: Diction
 			if not enh_owner.is_empty():
 				if faction != enh_owner:
 					errors.append(FactionRegistry.enhancement_ownership_error(enh_owner, enhancement_id))
+				elif CanoptekCourt.ENHANCEMENTS.has(enhancement_id):
+					if not CanoptekCourt.enhancement_allowed_for_unit(enhancement_id, slug, keywords):
+						errors.append(FactionRegistry.enhancement_eligibility_error(faction, enhancement_id))
+				elif GreenTide.ENHANCEMENTS.has(enhancement_id):
+					if not GreenTide.enhancement_allowed_for_unit(enhancement_id, slug, keywords):
+						errors.append(FactionRegistry.enhancement_eligibility_error(faction, enhancement_id))
+				elif SpearheadAtArms.ENHANCEMENTS.has(enhancement_id):
+					if not SpearheadAtArms.enhancement_allowed_for_unit(enhancement_id, slug, keywords):
+						errors.append(FactionRegistry.enhancement_eligibility_error(faction, enhancement_id))
+				elif LordsOfDread.ENHANCEMENTS.has(enhancement_id):
+					if not LordsOfDread.enhancement_allowed_for_unit(enhancement_id, slug, keywords):
+						errors.append(FactionRegistry.enhancement_eligibility_error(faction, enhancement_id))
 				else:
-					var enhancement_rule: Dictionary = FactionRegistry.module_for(faction)
+					var reg_enh := FactionRegistry.enhancement_check(faction, enhancement_id, slug, keywords)
 					var ineligible := false
-					if bool(enhancement_rule.get("enhancement_requires_character", false)) and "CHARACTER" not in upper_keywords:
-						ineligible = true
-					if bool(enhancement_rule.get("enhancement_excludes_epic_hero", false)) and "EPIC HERO" in upper_keywords:
-						ineligible = true
-					var eligible_slugs: Array = enhancement_rule.get("enhancement_eligible_slugs", [])
-					if not eligible_slugs.is_empty() and slug not in eligible_slugs:
-						ineligible = true
+					if bool(reg_enh.get("known", false)):
+						ineligible = not bool(reg_enh.get("eligible", false))
+					else:
+						var enhancement_rule: Dictionary = FactionRegistry.module_for(faction)
+						if bool(enhancement_rule.get("enhancement_requires_character", false)) and "CHARACTER" not in upper_keywords:
+							ineligible = true
+						if bool(enhancement_rule.get("enhancement_excludes_epic_hero", false)) and "EPIC HERO" in upper_keywords:
+							ineligible = true
+						var eligible_slugs: Array = enhancement_rule.get("enhancement_eligible_slugs", [])
+						if not eligible_slugs.is_empty() and slug not in eligible_slugs:
+							ineligible = true
 					if ineligible:
 						errors.append(FactionRegistry.enhancement_eligibility_error(faction, enhancement_id))
 					elif faction == "Leagues of Votann" and enhancement_id == "iron-ambassador" and slug not in ["kahl", "einhyr-champion"]:
@@ -125,10 +151,22 @@ static func evaluate_selection(selection_or_report: Dictionary, context: Diction
 				if enh_detachment not in allowed_ids:
 					errors.append("Enhancement %s requires the %s detachment." % [enhancement_id, enh_detachment])
 
-		if faction == "Space Marines":
+		if entry_faction == "Space Marines":
 			for ch: String in CurrentMarines.chapter_keywords(slug):
 				if ch not in seen_chapters:
 					seen_chapters.append(ch)
+
+		var entry_points := int(profile.get("assigned_agent_points_by_models", {}).get(int(entry.get("models", 1)), int(resolved.get("cost", 0)))) * copies if is_allied and profile.has("assigned_agent_points_by_models") else int(resolved.get("cost", 0)) * copies
+		ally_eval_entries.append({
+			"definition_id": definition_id,
+			"entry_faction": entry_faction,
+			"unit_name": str(resolved.get("unit", {}).get("name", slug)),
+			"keywords": keywords,
+			"models": int(entry.get("models", 1)),
+			"copies": copies,
+			"enhancement_id": enhancement_id,
+			"points": entry_points,
+		})
 
 		if str(A.SPECS.get(slug, {}).get("source_scope", "")) == "Warhammer Legends":
 			legends_units.append(str(resolved.get("unit", {}).get("name", slug)))
@@ -187,6 +225,18 @@ static func evaluate_selection(selection_or_report: Dictionary, context: Diction
 			warnings.append("Warhammer Legends units included (Casual/Legends mode): %s." % ", ".join(legends_units))
 	checks.append({"id": "LEGENDS_MODE_GATE", "label": "Legends game-mode gate", "ok": legends_ok})
 
+	# 7. Allied units contract gate
+	var allow_allies := bool(selection.get("allow_allies", false))
+	var ally_result := AllyRules.evaluate_allies(faction, category, points_limit, allow_allies, ally_eval_entries, total)
+	if bool(ally_result.get("has_allies", false)) or allow_allies:
+		for ally_err: String in ally_result.get("errors", []):
+			if ally_err not in errors:
+				errors.append(ally_err)
+		for ally_warn: String in ally_result.get("warnings", []):
+			if ally_warn not in warnings:
+				warnings.append(ally_warn)
+		checks.append({"id": "ALLIES_CONTRACT", "label": "Allies (%s)" % str(ally_result.get("summary", "none")), "ok": bool(ally_result.get("valid", false))})
+
 	return _result(errors.is_empty(), errors, warnings, checks, report)
 
 static func evaluate_draft(list: Variant, context: Dictionary = {}) -> Dictionary:
@@ -195,16 +245,16 @@ static func evaluate_draft(list: Variant, context: Dictionary = {}) -> Dictionar
 		return _result(false, [schema_err], [], [], {})
 	if str(list.get("edition", "")) != "11e":
 		return _result(false, ["Full 11e legality requires an 11th-edition list."], [], [], {})
-	if bool(list.get("allow_allies", false)):
-		return _result(false, ["Allies are not supported in current 11e army legality."], [], [], {})
 	var faction := str(list.get("faction", ""))
+	var allow_allies := bool(list.get("allow_allies", false))
 	if not FactionRegistry.has_faction(faction):
 		return _result(false, ["Army legality currently supports %s only." % FactionRegistry.supported_factions_phrase()], [], [], {})
 	var entries: Array[Dictionary] = []
 	for item: Dictionary in list.get("entries", []):
-		if str(item.get("faction", "")) != faction:
-			return _result(false, ["Mixed factions are not supported."], [], [], {})
-		var selected := {"definition_id": A.canonical_id(faction, str(item.get("unit_id", ""))), "models": int(item.get("models", 0)), "copies": int(item.get("copies", 1))}
+		var item_faction := AllyRules.faction_for_definition(str(item.get("unit_id", "")), str(item.get("faction", faction)))
+		if item_faction != faction and not allow_allies:
+			return _result(false, ["Mixed factions require allow_allies to be enabled on the list."], [], [], {})
+		var selected := {"definition_id": A.canonical_id(item_faction, str(item.get("unit_id", ""))), "models": int(item.get("models", 0)), "copies": int(item.get("copies", 1))}
 		if str(item.get("enhancement_id", "")) != "":
 			selected.enhancement_id = str(item.enhancement_id)
 		if item.has("composition_choice_id"):
@@ -216,6 +266,8 @@ static func evaluate_draft(list: Variant, context: Dictionary = {}) -> Dictionar
 			selected.saved_model_loadouts = saved_loadouts
 		entries.append(selected)
 	var selection := {"schema_version": 2, "faction": faction, "category": str(list.get("category", "incursion")), "points_limit": int(list.get("points_limit", 1000)), "entries": entries}
+	if allow_allies:
+		selection.allow_allies = true
 	return evaluate_selection(selection, context)
 
 static func seal_formations(state: Dictionary, player: int, options: Dictionary = {}) -> Dictionary:

@@ -258,12 +258,13 @@ static func _place_model(state: Dictionary, player: int, command: Dictionary) ->
 	var destination: Vector2 = command.get("destination", Vector2.ZERO)
 	var revision := int(command.get("revision", -1))
 	var destination_elevation := float(command.get("destination_elevation", -1.0))
+	var destination_facing := float(command.get("facing", NAN))
 	if state.phase == "deployment":
-		return _apply_string_action(Deployment.place(state, player, model, destination, revision), "Deployment position accepted.")
-	return _apply_validation_action(Combat.move_result(state, player, model, destination, revision, destination_elevation), "Miniature repositioned. Confirm the squad's movement when ready.")
+		return _apply_string_action(Deployment.place(state, player, model, destination, revision, destination_facing), "Deployment position accepted.")
+	return _apply_validation_action(Combat.move_result(state, player, model, destination, revision, destination_elevation, destination_facing), "Miniature repositioned. Confirm the squad's movement when ready.")
 
 static func _stage_contact(state: Dictionary, player: int, command: Dictionary) -> Dictionary:
-	var result := Combat.stage_contact_move_result(state, player, int(command.get("model", -1)), command.get("destination", Vector2.ZERO), int(command.get("revision", -1)), float(command.get("destination_elevation", -1.0)))
+	var result := Combat.stage_contact_move_result(state, player, int(command.get("model", -1)), command.get("destination", Vector2.ZERO), int(command.get("revision", -1)), float(command.get("destination_elevation", -1.0)), float(command.get("facing", NAN)))
 	return _apply_validation_action(result, "Contact placement staged.")
 
 static func _deployment_preset(state: Dictionary, player: int, command: Dictionary) -> Dictionary:

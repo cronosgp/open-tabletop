@@ -1,5 +1,7 @@
 extends RefCounted
 ## A2 selected mission, CA 2026-27. No army/points certification.
+const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
+const BattlefieldValidator = preload("res://scripts/edition_11/battlefield_validator.gd")
 const T = preload("res://scripts/edition_11/terrain.gd")
 const G = preload("res://scripts/edition_11/contact_movement.gd")
 const Groups = preload("res://scripts/edition_11/defender_groups.gd")
@@ -8,8 +10,47 @@ const ScoutMoves = preload("res://scripts/edition_11/scout_moves.gd")
 const Objectives = preload("res://scripts/edition_11/objectives.gd")
 const PendingDecision = preload("res://scripts/edition_11/pending_decision.gd")
 const ID := "ca-2026-27-dominance-hammer-fixed-v1"
+const DEFAULT_DEPLOYMENT_MAP := "hammer-and-anvil"
 const DEFAULT_TERRAIN_LAYOUT := "ca-2026-27-take-and-hold-mirror-a-v1"
 const DEFAULT_SECONDARY_PAIR := "engage-assassination"
+const DEPLOYMENT_MAPS := {
+	"hammer-and-anvil": {
+		"id": "hammer-and-anvil",
+		"name": "Hammer and Anvil",
+		"axis": "x",
+		"attacker_label": "left zone",
+		"defender_label": "right zone",
+		"attacker_zone": Rect2(-30, -22, 18, 44),
+		"defender_zone": Rect2(12, -22, 18, 44),
+		"default_terrain_layout": "ca-2026-27-take-and-hold-mirror-a-v1",
+		"fixed_objectives": [
+			{"name": "Attacker home", "point": Vector2(-16, -12), "role": "attacker"},
+			{"name": "Defender home", "point": Vector2(16, 12), "role": "defender"},
+			{"name": "North expansion", "point": Vector2(-6, 14), "role": "expansion"},
+			{"name": "South expansion", "point": Vector2(6, -14), "role": "expansion"},
+		],
+		"central_single": [Vector2(0, 0)],
+		"central_two": [Vector2(0, -6), Vector2(0, 6)],
+	},
+	"dawn-of-war": {
+		"id": "dawn-of-war",
+		"name": "Dawn of War",
+		"axis": "y",
+		"attacker_label": "south zone",
+		"defender_label": "north zone",
+		"attacker_zone": Rect2(-30, -22, 60, 12),
+		"defender_zone": Rect2(-30, 10, 60, 12),
+		"default_terrain_layout": "ca-2026-27-dawn-of-war-a-v1",
+		"fixed_objectives": [
+			{"name": "Attacker home", "point": Vector2(0, -16), "role": "attacker"},
+			{"name": "Defender home", "point": Vector2(0, 16), "role": "defender"},
+			{"name": "West expansion", "point": Vector2(-20, 0), "role": "expansion"},
+			{"name": "East expansion", "point": Vector2(20, 0), "role": "expansion"},
+		],
+		"central_single": [Vector2(0, 0)],
+		"central_two": [Vector2(-6, 0), Vector2(6, 0)],
+	},
+}
 const FORCE_DISPOSITIONS := {"take-and-hold": "Take and Hold", "priority-assets": "Priority Assets", "purge-the-foe": "Purge the Foe"}
 const FORCE_DISPOSITION_PRIMARY_DEFAULTS := {
 	"take-and-hold": {"take-and-hold": "battlefield-dominance", "priority-assets": "inescapable-dominion"},
@@ -83,8 +124,26 @@ static func available_force_dispositions(s: Dictionary, player: int) -> Array:
 			if FORCE_DISPOSITIONS.has(str(disposition)) and str(disposition) not in available: available.append(str(disposition))
 	return available
 
-static func enable(s: Dictionary, terrain_layout: String = DEFAULT_TERRAIN_LAYOUT, primary_id: String = "battlefield-dominance", secondary_pair_id: String = DEFAULT_SECONDARY_PAIR, primary_ids: Dictionary = {}, force_disposition_ids: Dictionary = {}, primary_overrides: Dictionary = {}, sealed_force_disposition_reveal: bool = false) -> void:
-	if not T.is_event_layout(terrain_layout): terrain_layout = DEFAULT_TERRAIN_LAYOUT
+static func deployment_map_id(s: Dictionary) -> String:
+	var raw := str(s.get("mission", {}).get("deployment_map_id", ""))
+	if DEPLOYMENT_MAPS.has(raw): return raw
+	var custom_map: Variant = s.get("terrain", {}).get("battlefield_map", {})
+	return T.deployment_map_for_layout(str(s.get("mission", {}).get("terrain_layout", DEFAULT_TERRAIN_LAYOUT)), custom_map if custom_map is Dictionary else {})
+
+static func deployment_map_spec(map_id: String) -> Dictionary:
+	return DEPLOYMENT_MAPS.get(map_id, DEPLOYMENT_MAPS[DEFAULT_DEPLOYMENT_MAP])
+
+static func enable(s: Dictionary, terrain_layout: String = DEFAULT_TERRAIN_LAYOUT, primary_id: String = "battlefield-dominance", secondary_pair_id: String = DEFAULT_SECONDARY_PAIR, primary_ids: Dictionary = {}, force_disposition_ids: Dictionary = {}, primary_overrides: Dictionary = {}, sealed_force_disposition_reveal: bool = false, deployment_map_id_param: String = "", custom_battlefield: Dictionary = {}) -> void:
+	var is_custom := T.is_custom_layout_id(terrain_layout) and not custom_battlefield.is_empty()
+	var resolved_map_id := deployment_map_id_param.strip_edges().to_lower()
+	if resolved_map_id.is_empty() or not DEPLOYMENT_MAPS.has(resolved_map_id):
+		resolved_map_id = T.deployment_map_for_layout(terrain_layout, custom_battlefield)
+	var map_spec: Dictionary = deployment_map_spec(resolved_map_id)
+	if not is_custom:
+		if not T.is_event_layout(terrain_layout):
+			terrain_layout = str(map_spec.get("default_terrain_layout", DEFAULT_TERRAIN_LAYOUT))
+		elif resolved_map_id == "dawn-of-war" and T.deployment_map_for_layout(terrain_layout) != "dawn-of-war":
+			terrain_layout = str(map_spec.get("default_terrain_layout", "ca-2026-27-dawn-of-war-a-v1"))
 	if not PRIMARY_MISSIONS.has(primary_id): primary_id = "battlefield-dominance"
 	if not SECONDARY_PAIRS.has(secondary_pair_id): secondary_pair_id = DEFAULT_SECONDARY_PAIR
 	var selected_primaries := {1: primary_id, 2: primary_id}
@@ -137,10 +196,10 @@ static func enable(s: Dictionary, terrain_layout: String = DEFAULT_TERRAIN_LAYOU
 	s.first_player = 1
 	var default_mode_count := int(selection_modes[1] == "force-disposition-default") + int(selection_modes[2] == "force-disposition-default")
 	var primary_selection_mode := "sealed-force-disposition-default-pending" if reveal_pending else "force-disposition-default" if default_mode_count == 2 else "direct-selection-override" if default_mode_count == 0 and not selected_force_dispositions.is_empty() else "mixed-force-disposition-default-and-override" if not selected_force_dispositions.is_empty() else "direct-selection"
-	s.mission = {"id": ID, "primary_id": primary_id, "primary_ids": selected_primaries, "primary_names": {1: p1.name, 2: p2.name}, "primary_overrides": effective_primary_overrides, "primary_selection_modes": selection_modes, "secondary_pair_id": secondary_pair_id, "name": "P1: %s / P2: %s" % [p1.name, p2.name] if selected_primaries[1] != selected_primaries[2] else str(p1.name), "deployment": "Hammer and Anvil", "force_dispositions": selected_force_dispositions, "force_disposition_names": selected_force_disposition_names, "primary_selection_mode": primary_selection_mode, "sealed_force_disposition_reveal": reveal_pending, "sealed_force_disposition_choices": {}, "terrain_layout": terrain_layout, "secondary_mode": "fixed", "secondary_cards": secondary_cards, "rounds": 5, "stage": "force-disposition-p1" if reveal_pending else "terrain", "roll_winner": 0, "attacker": 0, "defender": 0, "battle_ready": {}, "objectives": [], "tempting_targets": {}, "actions": actions, "actions_by_player": player_actions, "scores": {1: 0, 2: 0}, "primary": {1: 0, 2: 0}, "secondary": {1: 0, 2: 0}, "cards": {1: {secondary_cards[0]: 0, secondary_cards[1]: 0}, 2: {secondary_cards[0]: 0, secondary_cards[1]: 0}}, "round_points": {}, "scored": [], "dead_characters": [], "log": [], "turn_start_alive": {1: [], 2: []}, "turn_start_objective_units": {1: [], 2: []}, "turn_start_central": {1: [], 2: []}, "turn_start_models": {1: [], 2: []}, "last_turn_losses": {1: 0, 2: 0}, "asset_secured_turn": {1: -1, 2: -1}, "sabotage_started_objectives": {1: {"turn": -1, "objectives": []}, 2: {"turn": -1, "objectives": []}}, "sabotage_committed_units": {1: [], 2: []}}
+	s.mission = {"id": ID, "primary_id": primary_id, "primary_ids": selected_primaries, "primary_names": {1: p1.name, 2: p2.name}, "primary_overrides": effective_primary_overrides, "primary_selection_modes": selection_modes, "secondary_pair_id": secondary_pair_id, "name": "P1: %s / P2: %s" % [p1.name, p2.name] if selected_primaries[1] != selected_primaries[2] else str(p1.name), "deployment_map_id": resolved_map_id, "deployment": str(map_spec.name), "deployment_zones": {"attacker": map_spec.attacker_zone, "defender": map_spec.defender_zone}, "force_dispositions": selected_force_dispositions, "force_disposition_names": selected_force_disposition_names, "primary_selection_mode": primary_selection_mode, "sealed_force_disposition_reveal": reveal_pending, "sealed_force_disposition_choices": {}, "terrain_layout": terrain_layout, "secondary_mode": "fixed", "secondary_cards": secondary_cards, "rounds": 5, "stage": "force-disposition-p1" if reveal_pending else "terrain", "roll_winner": 0, "attacker": 0, "defender": 0, "battle_ready": {}, "objectives": [], "tempting_targets": {}, "actions": actions, "actions_by_player": player_actions, "scores": {1: 0, 2: 0}, "primary": {1: 0, 2: 0}, "secondary": {1: 0, 2: 0}, "cards": {1: {secondary_cards[0]: 0, secondary_cards[1]: 0}, 2: {secondary_cards[0]: 0, secondary_cards[1]: 0}}, "round_points": {}, "scored": [], "dead_characters": [], "log": [], "turn_start_alive": {1: [], 2: []}, "turn_start_objective_units": {1: [], 2: []}, "turn_start_central": {1: [], 2: []}, "turn_start_models": {1: [], 2: []}, "last_turn_losses": {1: 0, 2: 0}, "asset_secured_turn": {1: -1, 2: -1}, "sabotage_started_objectives": {1: {"turn": -1, "objectives": []}, 2: {"turn": -1, "objectives": []}}, "sabotage_committed_units": {1: [], 2: []}}
 	s.mission.battle_start_strength = {}
 	s.mission.battle_strength_recorded = false
-	terrain(s, false, terrain_layout)
+	terrain(s, false, terrain_layout, custom_battlefield)
 	Registry.admit(s, "ca-dominance-hammer-fixed", ID)
 
 static func secondary_pair_id(s: Dictionary) -> String:
@@ -169,16 +228,46 @@ static func has_grievous_blow_roster_target(s: Dictionary, player: int) -> bool:
 		if int(unit.get("owner", 0)) == enemy and int(unit.get("starting_strength", 0)) >= 13 and not G.alive(s, squad).is_empty(): return true
 	return false
 
-static func terrain(s: Dictionary, two: bool, terrain_layout: String = DEFAULT_TERRAIN_LAYOUT) -> void:
+static func terrain(s: Dictionary, two: bool, terrain_layout: String = DEFAULT_TERRAIN_LAYOUT, custom_battlefield: Dictionary = {}) -> void:
 	var areas: Array = []
 	var objectives: Array = []
-	var points := [{"name": "Attacker home", "point": Vector2(-16, -12), "role": "attacker"}, {"name": "Defender home", "point": Vector2(16, 12), "role": "defender"}, {"name": "North expansion", "point": Vector2(-6, 14), "role": "expansion"}, {"name": "South expansion", "point": Vector2(6, -14), "role": "expansion"}]
-	for y in [-6, 6] if two else [0]: points.append({"name": "Central %d" % (y + 6), "point": Vector2(0, y), "role": "central"})
+	var resolved_custom := custom_battlefield
+	if resolved_custom.is_empty():
+		var stored_map: Variant = s.get("terrain", {}).get("battlefield_map", {})
+		if stored_map is Dictionary and not stored_map.is_empty():
+			resolved_custom = stored_map
+	var map_id := deployment_map_id(s)
+	if s.get("mission", {}).get("deployment_map_id", "") == "":
+		map_id = T.deployment_map_for_layout(terrain_layout, resolved_custom)
+	var map_spec: Dictionary = deployment_map_spec(map_id)
+	var points: Array = []
+	for item: Dictionary in map_spec.get("fixed_objectives", []):
+		points.append(item.duplicate(true))
+	var centrals: Array = map_spec.get("central_two" if two else "central_single", [Vector2.ZERO])
+	for idx in range(centrals.size()):
+		var pt: Vector2 = centrals[idx]
+		var suffix := 0 if centrals.size() == 1 else (idx * 12)
+		points.append({"name": "Central %d" % (suffix if not two else (0 if idx == 0 else 12)), "point": pt, "role": "central"})
 	for point: Dictionary in points:
 		var bounds := Rect2(point.point - Vector2(3, 2), Vector2(6, 4))
 		# Agreed custom ground-level terrain covering each official objective point.
 		areas.append({"name": point.name, "category": "light", "bounds": bounds, "features": [{"bounds": Rect2(bounds.position + Vector2(0, 0.8), Vector2(6, 0.2)), "height": 1.0, "blocks_end": true}]})
 		objectives.append({"name": point.name, "kind": "terrain", "bounds": bounds, "role": point.role, "controller": 0, "secured": 0, "levels": {1: 0, 2: 0}})
+	if T.is_custom_layout_id(terrain_layout) and not resolved_custom.is_empty():
+		var compiled := T.custom_layout(resolved_custom)
+		if not compiled.has("error"):
+			for area: Dictionary in compiled.get("areas", []):
+				areas.append(area)
+			s.terrain = {
+				"id": str(compiled.id),
+				"source": str(compiled.source),
+				"rules_hash": str(compiled.rules_hash),
+				"areas": areas,
+				"visual_props": compiled.get("visual_props", []),
+				"battlefield_map": compiled.get("battlefield_map", {}),
+			}
+			s.mission.objectives = objectives
+			return
 	var selected_layout := T.layout(terrain_layout)
 	if not selected_layout.has("error"):
 		for area: Dictionary in selected_layout.areas: areas.append(area)
@@ -223,7 +312,9 @@ static func choices(s: Dictionary, player: int) -> Array:
 				options.append(choice("Choose %s for Player %d" % [objective_name, target_owner], "mission-tempting-target", -1, objective_name))
 			return options
 		"roles-roll": return [choice("Roll off for Attacker/Defender choice", "mission-roles")]
-		"roles-choice": return [choice("Choose Attacker (left zone)", "mission-side", player), choice("Choose Defender (right zone)", "mission-side", 3 - player)]
+		"roles-choice":
+			var map_spec := deployment_map_spec(deployment_map_id(s))
+			return [choice("Choose Attacker (%s)" % str(map_spec.get("attacker_label", "left zone")), "mission-side", player), choice("Choose Defender (%s)" % str(map_spec.get("defender_label", "right zone")), "mission-side", 3 - player)]
 		"battle-ready": return [choice("Battle Ready: no painting bonus", "mission-ready", 0), choice("Declare army Battle Ready (+10 VP at battle end)", "mission-ready", 1)]
 	return []
 
@@ -424,7 +515,11 @@ static func apply(s: Dictionary, player: int, selected: Dictionary, roller: Call
 
 static func preview(s: Dictionary) -> void:
 	var placed: Array[int] = []
+	var map_spec := deployment_map_spec(deployment_map_id(s))
+	var y_split := str(map_spec.get("axis", "x")) == "y"
+	var zones: Dictionary = s.get("mission", {}).get("deployment_zones", {"attacker": map_spec.attacker_zone, "defender": map_spec.defender_zone})
 	for player in [1, 2]:
+		var zone: Rect2 = zones.get("attacker" if player == s.mission.attacker else "defender", map_spec.attacker_zone if player == s.mission.attacker else map_spec.defender_zone)
 		var squads: Array[int] = []
 		for squad: int in s.squads:
 			if s.squads[squad].owner == player: squads.append(squad)
@@ -433,7 +528,7 @@ static func preview(s: Dictionary) -> void:
 			var ids: Array[int] = G.alive(s, squads[index])
 			ids.sort()
 			var side := -1 if player == s.mission.attacker else 1
-			var base := Vector2(side * (15 + (index % 2) * 9), -17 + floori(index / 2.0) * 13)
+			var base := Vector2(-20.0 + float(index) * 10.0, side * 16.0) if y_split else Vector2(side * (15 + (index % 2) * 9), -17 + floori(index / 2.0) * 13)
 			var found := false
 			for dy in [0, 1, -1, 2, -2, 3, -3]:
 				if found: break
@@ -444,13 +539,12 @@ static func preview(s: Dictionary) -> void:
 					for j in range(ids.size()):
 						var id: int = ids[j]
 						var u: Dictionary = projected.units[id]
-						var point := base + Vector2(side * ((j % 3) * 2.2 + dx), floori(j / 3.0) * 2.2 + dy)
-						var r: float = u.radius
-						if absf(point.x) + r > 30 or absf(point.y) + r > 22 or absf(point.x) - r < 12: valid = false; break
+						var point := (base + Vector2((j % 3) * 2.2 + dx, side * (floori(j / 3.0) * 1.8 + dy))) if y_split else (base + Vector2(side * ((j % 3) * 2.2 + dx), floori(j / 3.0) * 2.2 + dy))
 						u.position = point
+						if not BaseGeometry.fits_inside_rect(u, zone, 0.001): valid = false; break
 						if not T.path_error(projected, id, point).is_empty(): valid = false; break
 						for previous: int in placed:
-							if point.distance_to(s.units[previous].position) < r + float(s.units[previous].radius): valid = false; break
+							if BaseGeometry.overlaps(u, s.units[previous], 0.0): valid = false; break
 						if not valid: break
 						positions[id] = point
 					if valid and G.coherent(projected, squads[index]):
@@ -679,10 +773,11 @@ static func _unit_wholly_in_territory(s: Dictionary, squad: int, owner: int) -> 
 	for model: int in alive:
 		var unit: Dictionary = s.units[model]
 		if not unit.get("on_battlefield", true): return false
+		var ext := BaseGeometry.aabb_half_extents(unit)
 		var coordinate: float = unit.position.x if horizontal_split else unit.position.y
-		var radius: float = float(unit.get("radius", 0.0))
-		if owner_on_negative_side and coordinate + radius > 0.001: return false
-		if not owner_on_negative_side and coordinate - radius < -0.001: return false
+		var extent: float = ext.x if horizontal_split else ext.y
+		if owner_on_negative_side and coordinate + extent > 0.001: return false
+		if not owner_on_negative_side and coordinate - extent < -0.001: return false
 	return true
 
 static func _unit_wholly_in_deployment_zone(s: Dictionary, squad: int, zone_owner: int) -> bool:
@@ -695,9 +790,7 @@ static func _unit_wholly_in_deployment_zone(s: Dictionary, squad: int, zone_owne
 	for model: int in alive:
 		var unit: Dictionary = s.units[model]
 		if not unit.get("on_battlefield", true) or "AIRCRAFT" in unit.get("keywords", []): return false
-		var radius := float(unit.get("radius", 0.0))
-		if unit.position.x - radius < zone.position.x - 0.001 or unit.position.x + radius > zone.end.x + 0.001: return false
-		if unit.position.y - radius < zone.position.y - 0.001 or unit.position.y + radius > zone.end.y + 0.001: return false
+		if not BaseGeometry.fits_inside_rect(unit, zone, 0.001): return false
 	return true
 
 static func _enemy_unit_in_deployment_zone(s: Dictionary, zone_owner: int) -> bool:
@@ -710,9 +803,7 @@ static func _enemy_unit_in_deployment_zone(s: Dictionary, zone_owner: int) -> bo
 		for model: int in G.alive(s, squad):
 			var unit: Dictionary = s.units[model]
 			if not unit.get("on_battlefield", true): continue
-			var radius := float(unit.get("radius", 0.0))
-			var closest_point: Vector2 = unit.position.clamp(zone.position, zone.end)
-			if closest_point.distance_to(unit.position) <= radius + 0.001: return true
+			if BaseGeometry.within_rect(unit, zone, 0.001): return true
 	return false
 
 static func _outflank_unit_profile(s: Dictionary, squad: int, player: int) -> Dictionary:
@@ -732,14 +823,15 @@ static func _outflank_unit_profile(s: Dictionary, squad: int, player: int) -> Di
 	for model: int in alive:
 		var unit: Dictionary = s.units[model]
 		if not unit.get("on_battlefield", true) or "AIRCRAFT" in unit.get("keywords", []): return {}
-		var radius := float(unit.get("radius", 0.0))
+		var ext := BaseGeometry.aabb_half_extents(unit)
 		var territory_axis: float = unit.position.x if horizontal_split else unit.position.y
-		if owner_on_negative_side and territory_axis - radius <= 0.001: outside_own_territory = false
-		if not owner_on_negative_side and territory_axis + radius >= -0.001: outside_own_territory = false
-		if unit.position.x - radius + half_board.x <= 6.001 and 0 not in edges: edges.append(0)
-		if half_board.x - (unit.position.x + radius) <= 6.001 and 1 not in edges: edges.append(1)
-		if unit.position.y - radius + half_board.y <= 6.001 and 2 not in edges: edges.append(2)
-		if half_board.y - (unit.position.y + radius) <= 6.001 and 3 not in edges: edges.append(3)
+		var territory_ext: float = ext.x if horizontal_split else ext.y
+		if owner_on_negative_side and territory_axis - territory_ext <= 0.001: outside_own_territory = false
+		if not owner_on_negative_side and territory_axis + territory_ext >= -0.001: outside_own_territory = false
+		if unit.position.x - ext.x + half_board.x <= 6.001 and 0 not in edges: edges.append(0)
+		if half_board.x - (unit.position.x + ext.x) <= 6.001 and 1 not in edges: edges.append(1)
+		if unit.position.y - ext.y + half_board.y <= 6.001 and 2 not in edges: edges.append(2)
+		if half_board.y - (unit.position.y + ext.y) <= 6.001 and 3 not in edges: edges.append(3)
 	if edges.is_empty(): return {}
 	return {"edges": edges, "outside_own_territory": outside_own_territory}
 
@@ -768,7 +860,7 @@ static func _any_unit_within_centre(s: Dictionary, player: int, inches: float, e
 			var unit: Dictionary = s.units[model]
 			if not unit.get("on_battlefield", true): continue
 			if exclude_aircraft_and_shocked and "AIRCRAFT" in unit.get("keywords", []): continue
-			var horizontal_edge_distance := maxf(0.0, unit.position.length() - float(unit.get("radius", 0.0)))
+			var horizontal_edge_distance := BaseGeometry.distance_to_point(unit, Vector2.ZERO)
 			var distance_to_centre := Vector2(horizontal_edge_distance, float(unit.get("elevation", 0.0))).length()
 			if distance_to_centre <= inches + 0.001: return true
 	return false
@@ -777,16 +869,22 @@ static func _no_mans_land_unit_counts(s: Dictionary) -> Dictionary:
 	var counts := {1: 0, 2: 0}
 	var zones: Dictionary = s.get("deployment", {}).get("zones", {})
 	if not zones.has(1) or not zones.has(2) or not zones[1] is Rect2 or not zones[2] is Rect2: return counts
-	var left_zone: Rect2 = zones[1]
-	var right_zone: Rect2 = zones[2]
-	if right_zone.position.x < left_zone.position.x:
-		var swap_zone := left_zone
-		left_zone = right_zone
-		right_zone = swap_zone
-	var nml_left := left_zone.end.x
-	var nml_right := right_zone.position.x
-	if nml_left > nml_right: return counts
+	var zone_a: Rect2 = zones[1]
+	var zone_b: Rect2 = zones[2]
+	var center_a := zone_a.get_center()
+	var x_split := absf(center_a.x) >= absf(center_a.y)
 	var half_board: Vector2 = s.get("board_size", SIZE) / 2.0
+	var nml_rect := Rect2()
+	if x_split:
+		var left_zone := zone_a if zone_a.position.x <= zone_b.position.x else zone_b
+		var right_zone := zone_b if left_zone == zone_a else zone_a
+		if left_zone.end.x > right_zone.position.x: return counts
+		nml_rect = Rect2(Vector2(left_zone.end.x, -half_board.y), Vector2(right_zone.position.x - left_zone.end.x, half_board.y * 2.0))
+	else:
+		var bottom_zone := zone_a if zone_a.position.y <= zone_b.position.y else zone_b
+		var top_zone := zone_b if bottom_zone == zone_a else zone_a
+		if bottom_zone.end.y > top_zone.position.y: return counts
+		nml_rect = Rect2(Vector2(-half_board.x, bottom_zone.end.y), Vector2(half_board.x * 2.0, top_zone.position.y - bottom_zone.end.y))
 	for squad: int in s.squads:
 		var owner := int(s.squads[squad].get("owner", 0))
 		if owner not in [1, 2] or bool(s.squads[squad].get("battle_shocked", false)): continue
@@ -796,9 +894,7 @@ static func _no_mans_land_unit_counts(s: Dictionary) -> Dictionary:
 		for model: int in alive:
 			var unit: Dictionary = s.units[model]
 			if not unit.get("on_battlefield", true) or "AIRCRAFT" in unit.get("keywords", []): wholly_in_no_mans_land = false; break
-			var radius := float(unit.get("radius", 0.0))
-			if unit.position.x - radius < nml_left - 0.001 or unit.position.x + radius > nml_right + 0.001: wholly_in_no_mans_land = false; break
-			if unit.position.y - radius < -half_board.y - 0.001 or unit.position.y + radius > half_board.y + 0.001: wholly_in_no_mans_land = false; break
+			if not BaseGeometry.fits_inside_rect(unit, nml_rect, 0.001): wholly_in_no_mans_land = false; break
 		if wholly_in_no_mans_land: counts[owner] += 1
 	return counts
 
@@ -821,9 +917,10 @@ static func quarters(s: Dictionary, player: int, exclude_aircraft_and_shocked: b
 			var u: Dictionary = s.units[model]
 			if not u.get("on_battlefield", true): valid = false; break
 			if exclude_aircraft_and_shocked and "AIRCRAFT" in u.get("keywords", []): valid = false; break
-			if u.position.length() - float(u.radius) <= 6.001: valid = false; break
+			if BaseGeometry.distance_to_point(u, Vector2.ZERO) <= 6.001: valid = false; break
 			var q: int = (0 if u.position.x < 0 else 1) + (0 if u.position.y < 0 else 2)
-			if absf(u.position.x) < float(u.radius) - 0.001 or absf(u.position.y) < float(u.radius) - 0.001 or (quarter >= 0 and q != quarter): valid = false; break
+			var ext := BaseGeometry.aabb_half_extents(u)
+			if absf(u.position.x) < ext.x - 0.001 or absf(u.position.y) < ext.y - 0.001 or (quarter >= 0 and q != quarter): valid = false; break
 			quarter = q
 		if valid and quarter not in found: found.append(quarter)
 	return found.size()
@@ -955,7 +1052,7 @@ static func summary(s: Dictionary) -> String:
 	var force_disposition_summary := ""
 	if force_dispositions.size() == 2:
 		force_disposition_summary = "\nForce Dispositions: P1 %s · P2 %s" % [str(force_dispositions.get(1, force_dispositions.get("1", ""))), str(force_dispositions.get(2, force_dispositions.get("2", "")))]
-	return "CA 2026-27 - %s / Hammer and Anvil\nPrimary: P1 %s (%d VP) · P2 %s (%d VP)\nSelection: P1 %s · P2 %s\nTotal: %d / %d VP | Fixed secondaries %d / %d VP\n%s%s%s | Round %d/5\n%s" % [str(m.get("name", "Battlefield Dominance")), str(names.get(1, names.get("1", "Primary"))), m.primary[1], str(names.get(2, names.get("2", "Primary"))), m.primary[2], p1_selection, p2_selection, m.scores[1], m.scores[2], m.secondary[1], m.secondary[2], pair_label, force_disposition_summary, target_summary, s.round, m.log[-1] if not m.log.is_empty() else "Resolve mission preparation choices."]
+	return "CA 2026-27 - %s / %s\nPrimary: P1 %s (%d VP) · P2 %s (%d VP)\nSelection: P1 %s · P2 %s\nTotal: %d / %d VP | Fixed secondaries %d / %d VP\n%s%s%s | Round %d/5\n%s" % [str(m.get("name", "Battlefield Dominance")), str(m.get("deployment", "Hammer and Anvil")), str(names.get(1, names.get("1", "Primary"))), m.primary[1], str(names.get(2, names.get("2", "Primary"))), m.primary[2], p1_selection, p2_selection, m.scores[1], m.scores[2], m.secondary[1], m.secondary[2], pair_label, force_disposition_summary, target_summary, s.round, m.log[-1] if not m.log.is_empty() else "Resolve mission preparation choices."]
 
 static func secret_formations(s: Dictionary) -> bool:
 	return enabled(s) and s.phase == "deployment" and s.mission.stage == "formations" and s.unit_abilities.get("setup_players", []).size() < 2

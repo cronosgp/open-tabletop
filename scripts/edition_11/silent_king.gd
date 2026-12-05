@@ -25,6 +25,7 @@ static func prepare_model(unit: Dictionary, model_index: int, profile: Dictionar
 		unit.max_wounds = 16
 		unit.objective_control = 6
 		unit.radius = 100.0 / 50.8
+		unit.base = {"shape": "circle", "radius_inches": unit.radius}
 		unit.keywords = ["NECRONS", "THE SILENT KING", "VEHICLE", "CHARACTER", "TRIARCH", "EPIC HERO"]
 		unit.ranged_weapons = [
 			_weapon_from_source(profile, "ranged", "source-ranged-2"),
@@ -37,6 +38,7 @@ static func prepare_model(unit: Dictionary, model_index: int, profile: Dictionar
 		unit.max_wounds = 5
 		unit.objective_control = 1
 		unit.radius = 50.0 / 50.8
+		unit.base = {"shape": "circle", "radius_inches": unit.radius}
 		unit.keywords = ["NECRONS", "VEHICLE", "TRIARCH", "EPIC HERO"]
 		unit.ranged_weapons = [_weapon_from_source(profile, "ranged", "source-ranged-1")]
 		unit.melee_weapons = [_weapon_from_source(profile, "melee", "source-melee-4")]

@@ -62,7 +62,7 @@ func test_same_upper_surface_route_via_ground() -> void:
 		return
 	for model_id: int in state.units: state.units[model_id].wounds = 0
 	state.units[mover].wounds = 1
-	state.units[mover].radius = 0.25
+	MovementGeometry.BaseGeometry.apply_unit_base(state.units[mover], {"shape": "circle", "radius_inches": 0.25})
 	state.units[mover].position = Vector2(-1.0, 0.0)
 	state.units[mover].elevation = 3.0
 	var upper_floor := {"id": "detour-floor", "name": "Detour floor", "bounds": Rect2(-2.0, -3.0, 6.0, 6.0),

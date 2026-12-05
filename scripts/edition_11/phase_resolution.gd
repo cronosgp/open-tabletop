@@ -38,6 +38,7 @@ const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_childre
 const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
 const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd")
 const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
+const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
 
 ## The facade supplies journal/fight hooks to keep this coordinator below it in the dependency graph.
 static func advance_after_admission(state: Dictionary, roller: Callable, hooks: Dictionary) -> String:
@@ -63,9 +64,11 @@ static func _advance_once(state: Dictionary, roller: Callable, hooks: Dictionary
 	if state.phase == "start_turn":
 		UnitActions.start_round(state)
 		AdeptusCustodesRules.start_battle_round(state)
+		FactionRegistry.hook_start_battle_round(state)
 		Mission.start_turn(state)
 	if state.phase == "command":
 		AdeptusCustodesRules.start_command(state)
+		FactionRegistry.hook_start_command(state)
 		if UnitActions.offer_command_healing(state):
 			var healing_suspend_error := _suspend_phase_close_for_command_choice(state, "command-phase-healing")
 			if not healing_suspend_error.is_empty(): return healing_suspend_error
@@ -128,6 +131,7 @@ static func _advance_once(state: Dictionary, roller: Callable, hooks: Dictionary
 		GenestealerCultsRules.end_command(state)
 		GreyKnightsRules.end_command(state)
 		AdeptusCustodesRules.end_command(state)
+		FactionRegistry.hook_end_command(state)
 	if state.phase == "end_turn":
 		Actions.complete_end_turn(state)
 		VotannRules.end_turn(state)
@@ -136,6 +140,7 @@ static func _advance_once(state: Dictionary, roller: Callable, hooks: Dictionary
 		GenestealerCultsRules.end_turn(state)
 		GreyKnightsRules.end_turn(state)
 		AdeptusCustodesRules.end_turn(state)
+		FactionRegistry.hook_end_turn(state)
 	if state.phase == "command":
 		for healed: Dictionary in MarineEnhancements.ironstorm_command_healing(state, state.active):
 			emit_event.call(state, "Redoubtable Machine Spirit restores 1 wound to %s." % str(state.squads[healed.squad].get("name", "Vehicle")))

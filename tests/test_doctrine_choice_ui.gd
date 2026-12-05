@@ -1,4 +1,5 @@
 extends "res://tests/test_tactical_combat_flow.gd"
+const Launch = preload("res://tests/fixtures/controlled_model_preparer.gd")
 
 var game: Node
 
@@ -7,7 +8,7 @@ func prepare_command() -> void:
 	root.add_child(game)
 	game.match_save_path = "user://matches/doctrine-ui-%s.save" % Time.get_ticks_usec()
 	game.match_journal_directory = "user://matches/journals/doctrine-ui-%s" % Time.get_ticks_usec()
-	game.main_menu.guided_button.pressed.emit()
+	check(Launch.start_tactical_with_fallbacks(game), "Tactical preparation launches doctrine UI fixture")
 	state = game.state
 	for owner: int in [1, 2]:
 		var leader := model_of(owner, "captain" if owner == 1 else "chaplain")

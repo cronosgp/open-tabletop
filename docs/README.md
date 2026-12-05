@@ -10,6 +10,7 @@ Use the root [README](../README.md) for a project overview and clean-checkout st
 - [Tactical training](guides/tactical-training.md) — distinct Marine forces, optional abilities and stratagems, and configuration boundaries.
 - [3D combat exercise](guides/3d-combat.md)
 - [Army builder](guides/army-builder.md)
+- [Battlefield editor & map-object library](guides/battlefield-editor.md)
 - [Gameplay UI and player flows](guides/gameplay-ui.md)
 - [Initial test scenario](guides/initial-test-scenario.md)
 - [Prepared match](guides/prepared-match.md)
@@ -37,7 +38,7 @@ Use the root [README](../README.md) for a project overview and clean-checkout st
 ## Data and sources
 
 - [Source policy and assessment](data/source-assessment.md) — authoritative local datasheet source, verification boundary, and pipeline status.
-- [Standard faction datasheet inventory](data/standard-faction-inventory.md) — current 11e source-book counts and admission status across the eleven active factions (`457` profiles) and remaining books.
+- [Standard faction datasheet inventory](data/standard-faction-inventory.md) — current 11e source-book counts and admission status across all 23 standard factions (`992` selectable profiles).
 - [Necrons coverage ledger](data/necrons-coverage.md) — local App v1.2 snapshot identity, file hashes, per-profile scope, blockers and validation status.
 - [Orks coverage ledger](data/orks-coverage.md) — local App v1.2 snapshot identity, file hashes, per-profile scope, blockers and validation status.
 - [Chaos Knights coverage ledger](data/chaos-knights-coverage.md) — local App v1.2 snapshot identity, file hashes, per-profile scope, blockers and validation status.
@@ -48,6 +49,18 @@ Use the root [README](../README.md) for a project overview and clean-checkout st
 - [Genestealer Cults coverage ledger](data/genestealer-cults-coverage.md) — local App v1.1 snapshot identity, file hashes, per-profile scope, Support/Leader links and validation status.
 - [Grey Knights coverage ledger](data/grey-knights-coverage.md) — local App v1.1 snapshot identity, file hashes, `grey-knights-*` slug disambiguation, Legends exclusions and validation status.
 - [Adeptus Custodes coverage ledger](data/adeptus-custodes-coverage.md) — local App snapshot identity, file hashes, Support/Leader links, Legends exclusions and validation status.
+- [Imperial Agents coverage ledger](data/imperial-agents-coverage.md) — local Faction Pack v1.3 (`000000259`) snapshot identity, file hashes, `Assigned Agents` allied pricing and saved-equipment coverage.
+- [Chaos Daemons coverage ledger](data/chaos-daemons-coverage.md) — local App v1.1 (`000000025`) snapshot identity, file hashes, `Daemonic Pact` coverage and validation status.
+- [World Eaters coverage ledger](data/world-eaters-coverage.md) — local App v1.2 (`000000210`) snapshot identity, file hashes and saved-equipment coverage.
+- [Thousand Sons coverage ledger](data/thousand-sons-coverage.md) — local App v1.2 (`000000027`) snapshot identity, file hashes and saved-equipment coverage.
+- [Death Guard coverage ledger](data/death-guard-coverage.md) — local App v1.2 (`000000014`) snapshot identity, file hashes and saved-equipment coverage.
+- [Adepta Sororitas coverage ledger](data/adepta-sororitas-coverage.md) — local Faction Pack v1.4 (`000000112`) snapshot identity, file hashes and saved-equipment coverage.
+- [Adeptus Mechanicus coverage ledger](data/adeptus-mechanicus-coverage.md) — local Faction Pack v1.4 (`000000015`) snapshot identity, file hashes and saved-equipment coverage.
+- [T'au Empire coverage ledger](data/tau-empire-coverage.md) — local App v1.2 (`000000028`) snapshot identity, file hashes and saved-equipment coverage.
+- [Tyranids coverage ledger](data/tyranids-coverage.md) — local Faction Pack v1.3 (`000000020`) snapshot identity, file hashes and saved-equipment coverage.
+- [Chaos Space Marines coverage ledger](data/chaos-space-marines-coverage.md) — local App v1.2 (`000000012`) snapshot identity, file hashes, disambiguated slugs and saved-equipment coverage.
+- [Aeldari coverage ledger](data/aeldari-coverage.md) — local Faction Pack v1.4 (`000000186`) snapshot identity, file hashes and saved-equipment coverage.
+- [Astra Militarum coverage ledger](data/astra-militarum-coverage.md) — local App v1.2 (`000000016`) snapshot identity, file hashes, `Brood Brothers Auxilia` and saved-equipment coverage.
 - [Space Marine extended inventory](data/space-marine-extended-inventory.md) — all 193 indexed page entries, including 29 Legends sheets, twenty-four locally admitted Space Marines Legends profiles and two Forge World sheets awaiting separate admission.
 - [Space Marines full-faction coverage](space-marines-coverage.md) — provenance, profiles, evidence and readiness across all 161 standard-book datasheets, including the two remaining partial scopes.
 - [Space Marines datasheet audit archive](data/audits/space-marines/README.md) — all per-sheet Markdown and machine-readable source/hash audits, moved out of the `docs/` root.
@@ -80,7 +93,7 @@ Use the root [README](../README.md) for a project overview and clean-checkout st
 - [Army Builder implementation review](project/army-builder-implementation-review.md) — current scope, findings, phase gates and revised implementation order.
 - [Army configuration plan completion gates](project/army-configuration-plan-status.md) — all original phases and twelve acceptance tests, with evidence and remaining work.
 - [Battle Readiness declaration feedback](project/battle-readiness-ui.md) — required/optional declarations, primary finish action, focused checks and actual Godot captures.
-- [Canonical Roadmap](project/roadmap.md) — unified living plan (M0–M6), health scorecard, and active execution queue.
+- [Canonical Roadmap](project/roadmap.md) — unified living plan (M0–M12), health scorecard, and active execution queue.
 - [Current support matrix](project/support-matrix.md) — living truth table of supported, partial, and open scope.
 - [Archived roadmap & support-matrix history (Oct–Nov 2026)](project/archive/roadmap-history-2026-10-to-11.md) · [support-matrix archive](project/archive/support-matrix-history-2026-10-to-11.md) — historical dated checkpoints moved out of the living docs.
 - [Current assessment and tactical consolidation plan (archived, 24 Oct 2026)](project/current-assessment.md) — historical snapshot; superseded by the canonical roadmap and support matrix.
@@ -95,6 +108,9 @@ Use the root [README](../README.md) for a project overview and clean-checkout st
 ## Verification
 
 - [Tactical training playtest procedure and record](verification/tactical-training-playtest.md) — human comprehension gate; no session claimed.
+- [M5 multi-matchup playtest & release build protocol](verification/m5-playtest-protocol.md) — 3-matchup playtest launcher/validator (`tools/run_playtest.py`, `tools/validate_playtest.py`) and reproducible Windows/Linux build procedure (`tools/build_release.py`).
+- [Separate-machine LAN validation checklist](verification/lan-validation-checklist.md) — pre-flight firewall/port steps, two-PC launcher commands (`tools/run_lan_validation.py`), and reconnect/replay acceptance criteria.
+- [`v0.1.0` release sign-off & hardware checklist](verification/v0.1-release-signoff.md) — consolidated M7-C remote CI, two-PC LAN, 3-matchup playtest, physical gamepad, and tagging gates.
 - [Verification guide](verification/verification.md)
 - [Latest recorded verification results](verification/verification-results.md)
 - [Army Builder equipment provenance](verification/army-builder-equipment-provenance.md) — reconciled source bindings, local equipment continuity and reproducible checks.

@@ -1,11 +1,19 @@
 extends ScrollContainer
 ## Read-only browser for explicitly saved local match-result summaries.
 const MatchResult = preload("res://scripts/match_result.gd")
+const MatchReplay = preload("res://scripts/match_replay.gd")
 const WorkspaceTheme = preload("res://scripts/ui/workspace_theme.gd")
 
+signal training_requested
+signal replay_requested(path: String)
+
 var records: Array[Dictionary] = []
+var replay_items: Array[Dictionary] = []
 var filtered_record_indices: Array[int] = []
 var record_picker := OptionButton.new()
+var replay_picker := OptionButton.new()
+var watch_replay_button := Button.new()
+var replay_empty_label := Label.new()
 var search_field := LineEdit.new()
 var summary := Label.new()
 var details := RichTextLabel.new()
@@ -19,7 +27,6 @@ var json_file_count := 0
 var ignored_file_count := 0
 var invalid_files: Array[Dictionary] = []
 var results_location_unreadable := false
-signal training_requested
 var empty_action := Button.new()
 
 func _ready() -> void:
@@ -108,6 +115,32 @@ func _ready() -> void:
 	details.add_theme_font_size_override("normal_font_size", 15)
 	details.add_theme_color_override("default_color", Color("edf1f2"))
 	column.add_child(details)
+	var replay_heading := Label.new()
+	replay_heading.text = "SAVED REPLAYS (READ-ONLY)"
+	replay_heading.add_theme_font_size_override("font_size", 14)
+	replay_heading.add_theme_color_override("font_color", WorkspaceTheme.GOLD)
+	column.add_child(replay_heading)
+	var replay_row := HBoxContainer.new()
+	replay_row.add_theme_constant_override("separation", 8)
+	column.add_child(replay_row)
+	replay_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	replay_picker.custom_minimum_size.y = 38
+	replay_row.add_child(replay_picker)
+	watch_replay_button.text = "Watch replay"
+	watch_replay_button.tooltip_text = "Open read-only 3D board playback for the selected .otreplay bundle."
+	watch_replay_button.custom_minimum_size = Vector2(148, 38)
+	watch_replay_button.disabled = true
+	watch_replay_button.pressed.connect(func():
+		if replay_picker.selected >= 0 and replay_picker.selected < replay_items.size():
+			replay_requested.emit(str(replay_items[replay_picker.selected].get("path", "")))
+	)
+	WorkspaceTheme.decorate_button(watch_replay_button, "play")
+	replay_row.add_child(watch_replay_button)
+	replay_empty_label.text = "No exported replays yet. Export a replay from a match's Battle log or Result screen."
+	replay_empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	replay_empty_label.add_theme_font_size_override("font_size", 13)
+	replay_empty_label.add_theme_color_override("font_color", WorkspaceTheme.MUTED)
+	column.add_child(replay_empty_label)
 
 func refresh_records() -> void:
 	var selected_id := ""
@@ -135,6 +168,22 @@ func refresh_records() -> void:
 		search_field.clear()
 		search_field.set_block_signals(false)
 	_apply_search(search_field.text, selected_id)
+	_refresh_replays()
+
+func _refresh_replays() -> void:
+	replay_items = MatchReplay.list_replays()
+	replay_picker.clear()
+	for entry: Dictionary in replay_items:
+		var scenario := str(entry.get("scenario", "Replay"))
+		var count := int(entry.get("entry_count", 0))
+		var rounds := int(entry.get("rounds", 0))
+		var created := str(entry.get("created_utc", ""))
+		replay_picker.add_item("%s · %s · R%d (%d steps)" % [created, scenario, rounds, count])
+	var has_replays := not replay_items.is_empty()
+	replay_picker.visible = has_replays
+	watch_replay_button.visible = has_replays
+	watch_replay_button.disabled = not has_replays
+	replay_empty_label.visible = not has_replays
 
 func _on_search_text_changed(query: String) -> void:
 	_apply_search(query)

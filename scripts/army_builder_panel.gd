@@ -14,6 +14,7 @@ const CanoptekTombCrawlers = preload("res://scripts/edition_11/canoptek_tomb_cra
 const NecronVehicleLoadouts = preload("res://scripts/edition_11/necron_vehicle_loadouts.gd")
 const ForceOrgMatcher = preload("res://scripts/forceorg_matcher.gd")
 const ArmyLegalityPresenter = preload("res://scripts/ui/army_legality_presenter.gd")
+const AllyRules = preload("res://scripts/edition_11/ally_rules.gd")
 signal library_changed
 signal import_requested
 signal new_match_requested
@@ -373,7 +374,8 @@ func _ready() -> void:
 	editor.add_child(faction_picker)
 	faction_picker.item_selected.connect(_faction_selected)
 	allies = CheckBox.new()
-	allies.text = "Allow other factions (custom list)"
+	allies.text = "Allow 11e allies (Freeblades / Dreadblades / custom)"
+	allies.tooltip_text = "Enable verified 11e allied detachments (Imperial Knights Freeblades for IMPERIUM, Chaos Knights Dreadblades for CHAOS) or 10e custom mixing."
 	editor.add_child(allies)
 	allies.toggled.connect(func(_value: bool): _changed(); _filter_units())
 	summary_label = label("")
@@ -2359,7 +2361,9 @@ func _refresh_enhancement_picker(item: Dictionary) -> void:
 	enhancement_picker.add_item("No enhancement")
 	enhancement_picker.set_item_metadata(0, "")
 	var identity := str(item.get("unit_id", "")).get_slice(":", 3)
-	for enhancement: Dictionary in source.catalog.get("enhancements", []):
+	var item_faction := AllyRules.faction_for_definition(str(item.get("unit_id", "")), str(item.get("faction", draft.get("faction", ""))))
+	var block_allied_enhancements := str(draft.get("edition", "")) == "11e" and AllyRules.prohibits_enhancements(item_faction, str(draft.get("faction", "")))
+	for enhancement: Dictionary in ([] if block_allied_enhancements else source.catalog.get("enhancements", [])):
 		if identity not in enhancement.get("datasheets", []): continue
 		var duplicate := false
 		for index in draft.entries.size():
@@ -3183,8 +3187,8 @@ func _faction_selected(index: int) -> void:
 	if updating: return
 	var faction := faction_picker.get_item_text(index)
 	for item: Dictionary in draft.entries:
-		if not Roster.faction_allowed(faction, item.faction, draft.allow_allies):
-			notice.text = "Remove incompatible units or allow other factions before changing the army."
+		if not AllyRules.unit_allowed_in_builder(str(draft.get("edition", "11e")), faction, str(item.get("faction", "")), draft.allow_allies):
+			notice.text = "Remove incompatible units or allow compatible allies before changing the army."
 			_fill_factions()
 			return
 	draft.faction = faction
@@ -3232,7 +3236,7 @@ func _filter_units() -> void:
 	var chapter_state := _draft_chapter_state()
 	_refresh_chapter_status(chapter_state)
 	for unit: Dictionary in source.catalog.get("units", []):
-		if unit.edition != draft.edition or not Roster.faction_allowed(draft.faction, unit.faction, allies.button_pressed): continue
+		if unit.edition != draft.edition or not AllyRules.unit_allowed_in_builder(str(draft.edition), str(draft.faction), str(unit.faction), allies.button_pressed, unit.get("keywords", [])): continue
 		if draft.faction == "Space Marines":
 			var unit_chapters := CurrentMarines.chapter_keywords(str(unit.get("source_id", "")))
 			if unit_chapters.size() > 1: continue

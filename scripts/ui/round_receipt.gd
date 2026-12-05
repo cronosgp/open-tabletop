@@ -5,6 +5,7 @@ extends PanelContainer
 signal mission_requested
 
 const WorkspaceTheme = preload("res://scripts/ui/workspace_theme.gd")
+const UiText = preload("res://scripts/ui/ui_text.gd")
 
 var summary_label := Label.new()
 var totals_label := Label.new()
@@ -33,13 +34,13 @@ func _ready() -> void:
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 8)
 	column.add_child(actions)
-	details_button.text = "Mission details"
+	details_button.text = UiText.t("UI_MISSION_DETAILS", "Mission details")
 	details_button.custom_minimum_size = Vector2(0, 32)
 	details_button.focus_mode = Control.FOCUS_ALL
 	details_button.tooltip_text = "Open the Mission overview screen. Read-only."
 	details_button.pressed.connect(func(): mission_requested.emit())
 	actions.add_child(details_button)
-	dismiss_button.text = "Dismiss"
+	dismiss_button.text = UiText.t("UI_COMMON_DISMISS", "Dismiss")
 	dismiss_button.custom_minimum_size = Vector2(0, 32)
 	dismiss_button.focus_mode = Control.FOCUS_ALL
 	dismiss_button.pressed.connect(_dismiss)
@@ -75,3 +76,7 @@ func present(receipt: Dictionary) -> void:
 func _dismiss() -> void:
 	_dismissed_round = _current_round
 	visible = false
+
+func apply_localization() -> void:
+	details_button.text = UiText.t("UI_MISSION_DETAILS", "Mission details")
+	dismiss_button.text = UiText.t("UI_COMMON_DISMISS", "Dismiss")

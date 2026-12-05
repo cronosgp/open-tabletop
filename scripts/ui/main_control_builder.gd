@@ -1,5 +1,7 @@
 extends RefCounted
 ## `_build_board` extracted from main.gd; the host owns controls and state.
+const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
+const BoardPrimitives = preload("res://scripts/ui/board_primitives.gd")
 
 static func build_board(host) -> void:
 	host.board_root = Node3D.new()
@@ -45,24 +47,66 @@ static func spawn_pieces(host) -> void:
 	host.board_presentation_state.clear()
 	var appearance_indices_by_squad := {}
 	for id: int in host.state.units:
+		var unit_data: Dictionary = host.state.units[id]
+		var fp := BaseGeometry.footprint(unit_data)
 		var piece := MeshInstance3D.new()
-		var mesh := CylinderMesh.new()
-		mesh.top_radius = host.state.units[id].radius if host.combat_enabled else 0.32
-		mesh.bottom_radius = host.state.units[id].radius
-		mesh.height = clampf(float(host.state.units[id].radius) * 2.4, 1.05, 2.2)
-		piece.mesh = mesh
-		piece.set_meta("placeholder_height", mesh.height)
-		piece.set_meta("placeholder_top_radius", mesh.top_radius)
+		var shape_kind := str(fp.shape)
+		var hl := float(fp.half_length_inches)
+		var hw := float(fp.half_width_inches)
+		var height := clampf(float(unit_data.radius) * 2.4, 1.05, 2.2)
+		if shape_kind == "oval":
+			height = clampf(maxf(hl, hw) * 1.6, 1.05, 2.2)
+			piece.mesh = BoardPrimitives.oval_base_mesh(hl, hw, height)
+			piece.set_meta("placeholder_shape", "oval")
+			piece.set_meta("placeholder_height", height)
+			piece.set_meta("base_half_length", hl)
+			piece.set_meta("base_half_width", hw)
+		elif shape_kind == "hull":
+			height = clampf(maxf(hl, hw) * 0.9, 1.05, 2.2)
+			var hull_mesh := BoxMesh.new()
+			hull_mesh.size = Vector3(hl * 2.0, height, hw * 2.0)
+			piece.mesh = hull_mesh
+			piece.set_meta("placeholder_shape", "hull")
+			piece.set_meta("placeholder_height", height)
+			piece.set_meta("base_half_length", hl)
+			piece.set_meta("base_half_width", hw)
+			var prow := MeshInstance3D.new()
+			prow.name = "HullFacingCue"
+			var prow_mesh := BoxMesh.new()
+			prow_mesh.size = Vector3(clampf(hl * 0.22, 0.16, 0.36), 0.08, clampf(hw * 1.15, 0.24, hw * 1.6))
+			prow.mesh = prow_mesh
+			prow.position = Vector3(maxf(0.0, hl - prow_mesh.size.x * 0.55), height * 0.5 + 0.04, 0.0)
+			prow.material_override = BoardPrimitives.material(Color("f2df83"))
+			prow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			piece.add_child(prow)
+		else:
+			var mesh := CylinderMesh.new()
+			mesh.top_radius = unit_data.radius if host.combat_enabled else 0.32
+			mesh.bottom_radius = unit_data.radius
+			mesh.height = height
+			piece.mesh = mesh
+			piece.set_meta("placeholder_shape", "circle")
+			piece.set_meta("placeholder_height", mesh.height)
+			piece.set_meta("placeholder_top_radius", mesh.top_radius)
+		if unit_data.has("facing"):
+			piece.rotation.y = -float(unit_data.get("facing", 0.0))
 		host.add_child(piece)
 		host.pieces[id] = piece
 		host._create_health_tag(piece, id)
 		var marker := MeshInstance3D.new()
 		marker.name = "EligibleRecipientMarker"
-		var marker_mesh := CylinderMesh.new()
-		marker_mesh.top_radius = float(host.state.units[id].radius) + 0.12
-		marker_mesh.bottom_radius = float(host.state.units[id].radius) + 0.12
-		marker_mesh.height = 0.12
-		marker.mesh = marker_mesh
+		if shape_kind == "oval":
+			marker.mesh = BoardPrimitives.oval_base_mesh(hl + 0.12, hw + 0.12, 0.12)
+		elif shape_kind == "hull":
+			var hull_marker_mesh := BoxMesh.new()
+			hull_marker_mesh.size = Vector3((hl + 0.12) * 2.0, 0.12, (hw + 0.12) * 2.0)
+			marker.mesh = hull_marker_mesh
+		else:
+			var marker_mesh := CylinderMesh.new()
+			marker_mesh.top_radius = float(unit_data.radius) + 0.12
+			marker_mesh.bottom_radius = float(unit_data.radius) + 0.12
+			marker_mesh.height = 0.12
+			marker.mesh = marker_mesh
 		var marker_material := StandardMaterial3D.new()
 		marker_material.albedo_color = Color("78e1ac")
 		marker_material.roughness = 0.85
@@ -174,7 +218,7 @@ static func build_tactical_overlay(host) -> void:
 	host.tactical_overlay_title.add_theme_color_override("font_color", WorkspaceTheme.GOLD_HIGHLIGHT)
 	heading.add_child(host.tactical_overlay_title)
 	host.tactical_overlay_close_button = Button.new()
-	host.tactical_overlay_close_button.text = "Close"
+	host.tactical_overlay_close_button.text = preload("res://scripts/ui/ui_text.gd").t("UI_COMMON_CLOSE", "Close")
 	host.tactical_overlay_close_button.custom_minimum_size = Vector2(100, 34)
 	host.tactical_overlay_close_button.pressed.connect(host._close_tactical_screen)
 	WorkspaceTheme.decorate_button(host.tactical_overlay_close_button, "close")
@@ -190,6 +234,7 @@ static func build_tactical_overlay(host) -> void:
 	host.tactical_overlay_body.add_child(host.saved_matches_browser)
 	host.saved_results_browser = host.SavedResultsBrowser.new()
 	host.saved_results_browser.training_requested.connect(host._menu_start_guided)
+	host.saved_results_browser.replay_requested.connect(host._open_replay_file)
 	host.saved_results_browser.visible = false
 	host.tactical_overlay_body.add_child(host.saved_results_browser)
 	host._build_mission_overview()
@@ -293,7 +338,19 @@ static func build_command_panel(host, layer: CanvasLayer) -> void:
 	layer.add_child(host.placement_feedback)
 	layer.add_child(host.combat_tray)
 	host.combat_tray.minimum_size_changed.connect(func(): host.call_deferred("_layout_combat_tray"))
+	host.combat_tray.focus_restore_requested.connect(func(): host.call_deferred("_focus_local_decision_control"))
 	host.combat_hud.layout_changed.connect(func(): host.call_deferred("_layout_ui"))
+	host.lan_status_banner = preload("res://scripts/ui/lan_status_banner.gd").new()
+	host.lan_status_banner.reconnect_requested.connect(host._reconnect_last_lan_host)
+	host.lan_status_banner.dismiss_reconnect_requested.connect(host._dismiss_lan_reconnect)
+	host.lan_status_banner.release_seat_requested.connect(host._release_reserved_lan_seat)
+	layer.add_child(host.lan_status_banner)
+	host.replay_controls_bar = preload("res://scripts/ui/replay_controls_bar.gd").new()
+	host.replay_controls_bar.step_requested.connect(func(index: int): host.replay_controller.step_to(host, index))
+	host.replay_controls_bar.play_toggled.connect(func(playing: bool): host.replay_controller.set_playing(host, playing))
+	host.replay_controls_bar.speed_changed.connect(func(secs: float): host.replay_controller.set_speed(secs))
+	host.replay_controls_bar.exit_requested.connect(func(): host.replay_controller.exit(host))
+	layer.add_child(host.replay_controls_bar)
 	host.combat_tray.speed.item_selected.connect(func(index: int):
 		if index == 2:
 			host._stop_camera_motion()

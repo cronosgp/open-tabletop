@@ -56,11 +56,12 @@ func select_edition(value: String) -> String:
 		if sizes.size() < profile.points_by_models.size(): scope = "Partial source reconciliation: only %s-model configuration is selectable; conflicting source size is blocked." % ", ".join(sizes.map(func(size: int) -> String: return str(size)))
 		var readiness_note := Capabilities.construction_readiness_note(identity)
 		if not readiness_note.is_empty(): scope = readiness_note
-		units.append({"id": id, "source_id": identity, "name": profile.name, "edition": "11e", "faction": spec.faction, "role": Roster.role(profile.get("keywords", [])), "source_scope": str(profile.get("source_scope", spec.get("source_scope", ""))), "source_digest": Capabilities.current_reference_digest(str(spec.faction)), "options": options, "scope": scope})
+		units.append({"id": id, "source_id": identity, "name": profile.name, "edition": "11e", "faction": spec.faction, "role": Roster.role(profile.get("keywords", [])), "keywords": profile.get("keywords", []).duplicate(), "source_scope": str(profile.get("source_scope", spec.get("source_scope", ""))), "source_digest": Capabilities.current_reference_digest(str(spec.faction)), "options": options, "scope": scope})
 	units.sort_custom(func(a: Dictionary, b: Dictionary): return str(a.name).naturalnocasecmp_to(str(b.name)) < 0)
 	var eligible_identities: Array[String] = []
 	for unit: Dictionary in units: eligible_identities.append(str(unit.id))
 	var enhancements: Array[Dictionary] = StormlanceEnhancements.catalog_records(eligible_identities)
+	enhancements.append_array(Capabilities.extra_catalog_enhancements(units))
 	catalog = {"schema_version": 1, "edition": "11e", "provider": "Consolidated local runtime", "fetched_at": "local", "units": units, "enhancements": enhancements, "digest": Roster.catalog_digest(units, enhancements)}
 	changed.emit("Local e11 catalog · %d available datasheets · pending and historical profiles excluded." % units.size())
 	return ""

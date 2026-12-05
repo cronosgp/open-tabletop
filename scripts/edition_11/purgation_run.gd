@@ -1,6 +1,7 @@
 extends RefCounted
 ## Land Speeder Purgation Run, sourced from the local Wahapedia e11 extraction.
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
+const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
 const Terrain = preload("res://scripts/edition_11/terrain.gd")
 const Queue = preload("res://scripts/edition_11/fight_queue.gd")
 const RandomStat = preload("res://scripts/edition_11/random_characteristic.gd")
@@ -89,8 +90,9 @@ static func position_error(state: Dictionary, model: int, point: Vector2) -> Str
 	if window.get("kind", "") != PLACEMENT or not window.get("positions", {}).has(model): return "Select the Land Speeder in the pending Purgation Run move."
 	if not point.is_finite(): return "Choose a finite destination."
 	var unit: Dictionary = state.units[model]
-	var radius := float(unit.radius)
-	if absf(point.x) + radius > state.board_size.x / 2.0 + 0.001 or absf(point.y) + radius > state.board_size.y / 2.0 + 0.001: return "The whole base must stay on the battlefield."
+	var placed: Dictionary = unit.duplicate(true)
+	placed.position = point
+	if not BaseGeometry.fits_inside_rect(placed, Rect2(-state.board_size * 0.5, state.board_size), 0.001): return "The whole base must stay on the battlefield."
 	if Vector2(window.origins[model]).distance_to(point) > float(window.distance) + 0.001: return "The Land Speeder exceeds its Purgation Run distance."
 	var projected := state.duplicate(true)
 	projected.units[model].position = point
@@ -99,5 +101,5 @@ static func position_error(state: Dictionary, model: int, point: Vector2) -> Str
 	if not Geometry.clear_path(state, model, point, float(window.distance), false, false, -1.0, "normal"): return "The Land Speeder cannot move through blocking model bases."
 	for other: int in state.units:
 		if other == model or state.units[other].wounds <= 0 or not state.units[other].get("on_battlefield", true): continue
-		if point.distance_to(Vector2(state.units[other].position)) < radius + float(state.units[other].radius) - 0.001: return "Bases cannot overlap at the destination."
+		if BaseGeometry.overlaps(placed, state.units[other], 0.001): return "Bases cannot overlap at the destination."
 	return ""

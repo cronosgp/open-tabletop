@@ -1,6 +1,7 @@
 extends RefCounted
 ## Victrix Honour Guard abilities transcribed from the local Wahapedia e11 export.
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
+const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
 const Terrain = preload("res://scripts/edition_11/terrain.gd")
 const Queue = preload("res://scripts/edition_11/fight_queue.gd")
 const RandomStat = preload("res://scripts/edition_11/random_characteristic.gd")
@@ -94,8 +95,9 @@ static func position_error(state: Dictionary, model: int, point: Vector2) -> Str
 	if window.get("kind", "") != PLACEMENT or not window.get("positions", {}).has(model): return "Select a model in the pending Glory of Ultramar move."
 	if not point.is_finite(): return "Choose a finite destination."
 	var unit: Dictionary = state.units[model]
-	var radius := float(unit.radius)
-	if absf(point.x) + radius > state.board_size.x / 2.0 + 0.001 or absf(point.y) + radius > state.board_size.y / 2.0 + 0.001: return "The whole base must stay on the battlefield."
+	var placed: Dictionary = unit.duplicate(true)
+	placed.position = point
+	if not BaseGeometry.fits_inside_rect(placed, Rect2(-state.board_size * 0.5, state.board_size), 0.001): return "The whole base must stay on the battlefield."
 	if Vector2(window.origins[model]).distance_to(point) > float(window.distance) + 0.001: return "This model exceeds its Glory of Ultramar Surge move distance."
 	var projected := state.duplicate(true)
 	projected.units[model].position = point
@@ -105,5 +107,7 @@ static func position_error(state: Dictionary, model: int, point: Vector2) -> Str
 	for other: int in state.units:
 		if other == model or int(state.units[other].wounds) <= 0 or not state.units[other].get("on_battlefield", true): continue
 		var other_point: Vector2 = Vector2(window.positions[other]) if window.positions.has(other) else Vector2(state.units[other].position)
-		if point.distance_to(other_point) < radius + float(state.units[other].radius) - 0.001: return "Bases cannot overlap at the destination."
+		var other_placed: Dictionary = state.units[other].duplicate(true)
+		other_placed.position = other_point
+		if BaseGeometry.overlaps(placed, other_placed, 0.001): return "Bases cannot overlap at the destination."
 	return ""

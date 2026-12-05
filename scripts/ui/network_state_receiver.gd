@@ -87,6 +87,10 @@ static func receive(host, snapshot: Dictionary) -> void:
 		if snapshot.saved_army_setup.get("options", {}).get("core_stratagems", false) != host.core_stratagems:
 			host._offline("The received stratagem option differs from the selected settings. Choose the same option as the host.")
 			return
+		var remote_layout := str(snapshot.saved_army_setup.get("options", {}).get("terrain_layout", ""))
+		if host.Combat.Terrain.is_custom_layout_id(remote_layout) and snapshot.saved_army_setup.get("options", {}).get("custom_battlefield", {}).is_empty():
+			host._offline("The host sent an incomplete custom battlefield configuration.")
+			return
 		expected = host.PreparedTraining.from_setup(snapshot.saved_army_setup)
 		if expected.has("error"):
 			host._offline("The received list configuration is incompatible with the local data pack.")
@@ -114,6 +118,8 @@ static func receive(host, snapshot: Dictionary) -> void:
 		host.board_presentation_state.clear()
 		host.awaiting_initial_authoritative_snapshot = false
 	host.state = snapshot
+	if host.reconnect_coordinator != null:
+		host.reconnect_coordinator.mark_snapshot_received(host.submitted_army, host.submitted_army_declaration)
 	if replace_pieces: host._spawn_pieces()
 	host.status.text = "State synchronized with host."
 	host._refresh()

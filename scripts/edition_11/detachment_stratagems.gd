@@ -14,6 +14,7 @@ const A = preload("res://scripts/edition_11/unit_abilities.gd")
 const Doctrines = preload("res://scripts/edition_11/combat_doctrines.gd")
 const AbilityCatalog = preload("res://scripts/edition_11/unit_ability_catalog.gd")
 const G = preload("res://scripts/edition_11/contact_movement.gd")
+const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
 const Marines = preload("res://scripts/edition_11/oath_of_moment.gd")
 const Registry = preload("res://scripts/edition_11/capabilities.gd")
 const TemplarVows = preload("res://scripts/edition_11/templar_vows.gd")
@@ -2966,17 +2967,15 @@ static func tactics_position_error(s: Dictionary, model: int, point: Vector2) ->
 	if not record.has("origins") or not record.origins.has(model): return "This model cannot make the reaction move."
 	if not point.is_finite(): return "Choose a finite reaction destination."
 	if record.origins[model].distance_to(point) > float(record.inches) + 0.001: return "%s is a normal move of up to %s inches." % [movement_source, "D6 or 6" if movement_source in ["Masterful Tactics", "Transhuman Reactions"] else "D6" if movement_source == "Responsive Tactics" else "D3+3"]
-	var half: Vector2 = s.board_size / 2.0
-	var radius: float = float(s.units[model].radius)
-	if absf(point.x) + radius > half.x or absf(point.y) + radius > half.y: return "The whole base must fit on the battlefield."
+	var moved_model: Dictionary = s.units[model].duplicate(true)
+	moved_model.position = point
+	if not BaseGeometry.fits_inside_rect(moved_model, Rect2(-s.board_size * 0.5, s.board_size), 0.0): return "The whole base must fit on the battlefield."
 	for other: int in s.units:
 		if other == model or s.units[other].wounds <= 0 or not s.units[other].get("on_battlefield", true): continue
 		var position: Vector2 = window.positions.get(other, s.units[other].position)
-		if point.distance_to(position) < radius + float(s.units[other].radius) - 0.001: return "Reaction move bases cannot overlap."
-		var moved_model: Dictionary = s.units[model].duplicate(true)
-		moved_model.position = point
 		var other_model: Dictionary = s.units[other].duplicate(true)
 		other_model.position = position
+		if BaseGeometry.overlaps(moved_model, other_model, 0.001): return "Reaction move bases cannot overlap."
 		if s.units[other].owner != s.units[model].owner and G.within_engagement(moved_model, other_model): return "The reaction move must end unengaged."
 	return ""
 
@@ -3001,17 +3000,15 @@ static func eternal_position_error(s: Dictionary, model: int, point: Vector2) ->
 	if window.get("kind", "") != "eternal" or int(window.get("model", -1)) != model: return "This is not an Eternal Revenant placement."
 	if not s.units.has(model): return "Choose the destroyed Infantry Character."
 	if not point.is_finite(): return "Choose a finite set-up position."
-	var radius: float = float(s.units[model].radius)
-	var half: Vector2 = s.board_size / 2.0
-	if absf(point.x) + radius > half.x or absf(point.y) + radius > half.y: return "The whole base must fit on the battlefield."
+	var returned_model: Dictionary = s.units[model].duplicate(true)
+	returned_model.position = point
+	if not BaseGeometry.fits_inside_rect(returned_model, Rect2(-s.board_size * 0.5, s.board_size), 0.0): return "The whole base must fit on the battlefield."
 	for other: int in s.units:
 		if other == model or s.units[other].wounds <= 0 or not s.units[other].get("on_battlefield", true): continue
 		var position: Vector2 = window.positions.get(other, s.units[other].position)
-		if point.distance_to(position) < radius + float(s.units[other].radius) - 0.001: return "Returned bases cannot overlap."
-		var returned_model: Dictionary = s.units[model].duplicate(true)
-		returned_model.position = point
 		var other_model: Dictionary = s.units[other].duplicate(true)
 		other_model.position = position
+		if BaseGeometry.overlaps(returned_model, other_model, 0.001): return "Returned bases cannot overlap."
 		if s.units[other].owner != s.units[model].owner and G.within_engagement(returned_model, other_model): return "Eternal Revenant must set up unengaged."
 	return ""
 
@@ -3051,7 +3048,7 @@ static func _near_wiped(s: Dictionary, squad: int, wiped: Array, inches: float) 
 		if not record is Dictionary: continue
 		var origin: Vector2 = record.origin
 		for model: int in living(s, squad):
-			if s.units[model].position.distance_to(origin) - float(s.units[model].radius) <= inches + 0.001: return true
+			if BaseGeometry.distance_to_point(s.units[model], origin) <= inches + 0.001: return true
 	return false
 
 static func _destroyed_record(s: Dictionary, player: int, squad: int, model: int) -> Dictionary:

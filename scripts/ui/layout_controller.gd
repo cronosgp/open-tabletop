@@ -28,8 +28,10 @@ static func layout_ui(host) -> void:
 	if host.home_nav_button != null: host.home_nav_button.visible = not host.combat_enabled and not workspace_tab
 	if host.sidebar_title != null: host.sidebar_title.visible = not host.combat_enabled and not workspace_tab
 	if workspace_tab and host.action_groups.has("phase"): host.action_groups.phase.container.visible = false
+	var replay_active: bool = host.replay_controller != null and host.replay_controller.active
+	var workspace_modal_open: bool = host.model_showcase != null or host.battlefield_editor != null
 	if host.gameplay_scroll != null and host.command_panel_body != null and host.match_tabs != null:
-		if host.combat_enabled:
+		if host.combat_enabled and not replay_active and not workspace_modal_open:
 			host._fit_command_panel()
 			host.command_panel.visible = host.command_panel_open and (host.main_menu == null or not host.main_menu.visible) and host.tactical_overlay_content == null
 		else:
@@ -40,15 +42,16 @@ static func layout_ui(host) -> void:
 			host.army_panel.position = Vector2(16, host._board_top())
 			host.army_panel.size.x = army_width
 			var crowded: Variant = host.command_panel_open and viewport_size.x - army_width - host.command_panel.size.x - 48.0 < 480.0
-			host.army_panel.visible = host.army_panel_open and (not crowded or host.compact_army_override) and host.combat_enabled and (host.main_menu == null or not host.main_menu.visible) and host.tactical_overlay_content == null
+			host.army_panel.visible = not workspace_modal_open and not replay_active and host.army_panel_open and (not crowded or host.compact_army_override) and host.combat_enabled and (host.main_menu == null or not host.main_menu.visible) and host.tactical_overlay_content == null
 			if host.combat_hud != null:
 				host.combat_hud.set_army_open(host.army_panel.visible)
 		if host.command_panel != null and host.combat_hud != null: host.combat_hud.set_command_panel_open(host.command_panel_open)
 		host.call_deferred("_sync_gameplay_workspace")
-	host.sidebar_panel.visible = not host.combat_enabled and host.main_menu != null and not host.main_menu.visible
-	if host.combat_hud != null: host.combat_hud.visible = host.combat_enabled and (host.main_menu == null or not host.main_menu.visible)
+	host.sidebar_panel.visible = not workspace_modal_open and not host.combat_enabled and host.main_menu != null and not host.main_menu.visible
+	if host.combat_hud != null: host.combat_hud.visible = not workspace_modal_open and host.combat_enabled and (host.main_menu == null or not host.main_menu.visible)
+	sync_lan_banner(host)
 	if host.guide_panel != null:
-		host.guide_panel.visible = host.combat_enabled and not workspace_tab and (host.main_menu == null or not host.main_menu.visible) and viewport_size.x >= 1600.0 and not host.command_panel_open
+		host.guide_panel.visible = not workspace_modal_open and host.combat_enabled and not workspace_tab and (host.main_menu == null or not host.main_menu.visible) and viewport_size.x >= 1600.0 and not host.command_panel_open
 		var guide_x := 16.0
 		if host.army_panel != null and host.army_panel.visible:
 			guide_x = host.army_panel.position.x + host.army_panel.size.x + 12.0
@@ -72,7 +75,34 @@ static func layout_ui(host) -> void:
 		host.preparation_camera_layout_area = Rect2()
 	if host.auto_frame_toggle != null: host.call_deferred("_refresh_decision_camera")
 	host._layout_combat_tray()
+	if host.replay_controls_bar != null:
+		host.replay_controls_bar.visible = replay_active and (host.main_menu == null or not host.main_menu.visible) and host.tactical_overlay_content == null
+		if host.replay_controls_bar.visible:
+			var bar_width := minf(680.0, maxf(320.0, viewport_size.x - 32.0))
+			var bar_height: float = host.replay_controls_bar.get_combined_minimum_size().y
+			host.replay_controls_bar.size = Vector2(bar_width, bar_height)
+			host.replay_controls_bar.position = Vector2((viewport_size.x - bar_width) * 0.5, maxf(host._board_top(), viewport_size.y - bar_height - 16.0))
+	sync_lan_banner(host)
 	host._layout_board_annotations()
+
+static func sync_lan_banner(host) -> void:
+	if host.lan_status_banner == null: return
+	var viewport_size: Vector2 = host.get_viewport().get_visible_rect().size
+	var menu_open: bool = host.main_menu != null and host.main_menu.visible
+	var overlay_open: bool = host.tactical_overlay_content != null
+	host.lan_status_banner.sync_state(host.mode, host.guest_id, not host.host_session.get("token", "").is_empty(), host._selected_lan_port(), host.reconnect_coordinator.has_target(), host.reconnect_coordinator.endpoint_label(), host.combat_enabled, menu_open, overlay_open)
+	if host.lan_status_banner.visible:
+		var banner_top: float = host._board_top()
+		if host.combat_hud != null and host.combat_hud.header_panel != null and host.combat_hud.visible:
+			banner_top = maxf(banner_top, host.combat_hud.header_panel.get_global_rect().end.y + 8.0)
+		var banner_left: float = float(host.army_panel.position.x + host.army_panel.size.x + 12.0) if host.army_panel != null and host.army_panel.visible else 16.0
+		var banner_right: float = float(host.command_panel.position.x - 12.0) if host.command_panel != null and host.command_panel.visible else viewport_size.x - 16.0
+		if host.guide_panel != null and host.guide_panel.visible:
+			banner_right = minf(banner_right, float(host.guide_panel.position.x - 12.0))
+		var banner_width := maxf(320.0, banner_right - banner_left)
+		host.lan_status_banner.position = Vector2(banner_left, banner_top)
+		host.lan_status_banner.custom_minimum_size = Vector2(banner_width, 0.0)
+		host.lan_status_banner.size = Vector2(banner_width, host.lan_status_banner.get_combined_minimum_size().y)
 
 static func fit_command_panel(host) -> void:
 	if not host.combat_enabled: return

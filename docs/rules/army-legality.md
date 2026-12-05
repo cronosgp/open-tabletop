@@ -59,6 +59,12 @@ Any detachment or faction not implemented in the runtime rules engine fails clos
 
 ## Explicit Scope Boundaries
 
-- **Allies**: Unsupported and blocked at admission (`allow_allies: false`).
+- **Allies (M2-B)**: `allow_allies: true` admits `Imperial Knights` (`Freeblades`: up to 1 `TITANIC` or 3 `ARMIGER` models) alongside `IMPERIUM` armies and `Chaos Knights` (`Dreadblades`: up to 1 `TITANIC` or 3 `WAR DOG` models) alongside `CHAOS` armies (`scripts/edition_11/ally_rules.gd`). Allied units cannot be Warlord, cannot take Enhancements, and do not gain or trigger `Code Chivalric` or `Harbingers of Dread`. Factions pending M3 catalog admission (`Agents of the Imperium` `Assigned Agents` `000008452`, `Astra Militarum` `Brood Brothers Auxilia`, and `Legiones Daemonica` `Daemonic Pact` `000008434`) expose explicit contracts that fail closed (`catalog_admitted: false`). Mixed non-allied factions still fail closed.
+- **Secondary Detachments (M2-C)**: Added `Canoptek Court` (`Necrons`, `000000816`, 2 DP), `Green Tide` (`Orks`, `000000856`, 1 DP), `Spearhead-at-Arms` (`Imperial Knights`, `000001109`, 2 DP), and `Lords of Dread` (`Chaos Knights`, `000001076`, 2 DP) from the verified local Wahapedia 11e snapshot `.tools/wahapedia/11e/space-marines/20261021T130623Z/`:
+  - `Abilities.csv` SHA-256: `4922f4c86c5b3ad31d5651feb4b395255a14912ec361e2296f80364a9a731410`
+  - `Detachments.csv` SHA-256: `e8790f57ee8210513102bc736ddd72d24e4a70ddffba6f09d92244d68b12c585`
+  - `Detachment_abilities.csv` SHA-256: `92121fb215c41e5ff2c7c33a38c7ca0835f91887fb41670dc6a17694d1c3d7fe`
+  - `Enhancements.csv` SHA-256: `7df67f570117355fcf1e4f649b33806b7669456ab2fe839741db0ffc7889026f`
+  - `Stratagems.csv` SHA-256: `9e01eb024e3fc851e4717f3a4f649b33806b7669456ab2fe839741db0ffc7889026f`
 - **MFM vs. Wahapedia price variance**: Decimus Kill Team (210 vs MFM 190) and Crusader Squad (160/305 vs MFM 150/290) retain Wahapedia runtime prices and emit non-blocking advisory warnings.
 - **Historical MFM 1.6 Presets**: Preserved under `RosterValidation` for backwards compatibility with legacy checked-roster tests; not certified for current-Codex competitive play.

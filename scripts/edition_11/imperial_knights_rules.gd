@@ -6,6 +6,7 @@ const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
 const Terrain = preload("res://scripts/edition_11/terrain.gd")
 const Objectives = preload("res://scripts/edition_11/objectives.gd")
 const Profiles = preload("res://scripts/edition_11/current_reference_imperial_knights_profiles.gd")
+const SpearheadAtArms = preload("res://scripts/edition_11/spearhead_at_arms.gd")
 
 const DETACHMENT_ID := "valourstrike-lance"
 const SOURCE_DETACHMENT_ID := "000001106"
@@ -117,7 +118,23 @@ static func has_code_chivalric(unit: Dictionary) -> bool:
 	var slug := _slug(unit)
 	if slug == "sir-hekhtur":
 		return false
+	if bool(unit.get("allied_unit", false)):
+		return false
 	return slug in Profiles.SOURCE_SHEETS or _has_keyword(unit, "IMPERIAL KNIGHTS")
+
+static func _only_allied_ik(state: Dictionary, player: int) -> bool:
+	var saw_ik := false
+	for u_raw: Variant in state.get("units", {}).values():
+		if not u_raw is Dictionary:
+			continue
+		var u: Dictionary = u_raw
+		if int(u.get("owner", -1)) != player or int(u.get("wounds", 0)) <= 0:
+			continue
+		if is_imperial_knights_model(u):
+			saw_ik = true
+			if not bool(u.get("allied_unit", false)) and not bool(state.get("squads", {}).get(int(u.get("squad", -1)), {}).get("allied_unit", false)):
+				return false
+	return saw_ik
 
 static func is_valourstrike_lance(state: Dictionary, player: int) -> bool:
 	var det := str(state.get("detachments", {}).get(player, ""))
@@ -138,6 +155,8 @@ static func quality_from_roll(roll: int) -> String:
 	return ""
 
 static func select_oath(state: Dictionary, player: int, deed_id: String, quality_id: String, randomly_selected: bool = false, tyrant_target_model: int = -1) -> Dictionary:
+	if _only_allied_ik(state, player):
+		return {"error": "Code Chivalric applies only to Imperial Knights armies, not allied Freeblades."}
 	if not DEEDS.has(deed_id):
 		return {"error": "Unsupported Code Chivalric Deed: " + deed_id}
 	if not QUALITIES.has(quality_id):
@@ -341,6 +360,12 @@ static func select_bondsman(state: Dictionary, source_model: int, target_squad: 
 		"turn": int(state.get("turn", 1)),
 	}
 	return {"error": "", "ability": ability_id, "target_squad": target_squad}
+
+static func select_bondsman_many(state: Dictionary, source_model: int, target_squads: Array) -> Dictionary:
+	if not state.get("units", {}).has(source_model):
+		return {"error": "Invalid source model."}
+	var owner := int(state.units[source_model].get("owner", -1))
+	return SpearheadAtArms.select_bondsman_targets(state, source_model, target_squads, is_honoured(state, owner), BONDSMAN_BY_SLUG)
 
 static func active_bondsman(state: Dictionary, squad: int) -> Dictionary:
 	var rec: Variant = state.get("imperial_knights", {}).get("bondsman", {}).get(squad, {})

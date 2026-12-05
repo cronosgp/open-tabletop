@@ -1,5 +1,6 @@
 extends RefCounted
 ## Core control rules; scoring below belongs to an explicit custom training mission.
+const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
 const Terrain = preload("res://scripts/edition_11/terrain.gd")
 const TRAINING := "objective-training-v1"
 const MARKER_RADIUS := 20.0 / 25.4
@@ -16,12 +17,12 @@ static func setup(terrain: Dictionary, mission_id: String) -> Dictionary:
 static func in_range(model: Dictionary, objective: Dictionary) -> bool:
 	if model.wounds <= 0 or not model.get("on_battlefield", true): return false
 	if objective.kind == "terrain": return Terrain.within(model, objective.bounds)
-	return maxf(0.0, model.position.distance_to(objective.position) - float(model.radius) - MARKER_RADIUS) <= 3.0 + Terrain.EPSILON and absf(float(model.get("elevation", 0.0)) - float(objective.get("elevation", 0.0))) <= 5.0 + Terrain.EPSILON
+	return maxf(0.0, BaseGeometry.distance_to_point(model, objective.position) - MARKER_RADIUS) <= 3.0 + Terrain.EPSILON and absf(float(model.get("elevation", 0.0)) - float(objective.get("elevation", 0.0))) <= 5.0 + Terrain.EPSILON
 
 static func distance(model: Dictionary, objective: Dictionary) -> float:
 	if objective.kind == "terrain":
-		return maxf(0.0, model.position.distance_to(model.position.clamp(objective.bounds.position, objective.bounds.end)) - float(model.radius))
-	return maxf(0.0, model.position.distance_to(objective.position) - float(model.radius) - MARKER_RADIUS)
+		return BaseGeometry.distance_to_rect(model, objective.bounds)
+	return maxf(0.0, BaseGeometry.distance_to_point(model, objective.position) - MARKER_RADIUS)
 
 static func consolidation_candidates(state: Dictionary, squad: int) -> Array[int]:
 	var result: Array[int] = []

@@ -1,5 +1,6 @@
 extends RefCounted
 ## Dependency-free visibility effects, shared by terrain and unit abilities.
+const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
 const ABILITY_IMPLEMENTATION_ID := "track-a-current-datasheets-2026-10-v95-convergence-reanimation-nodes"
 const EPSILON := 0.001
 
@@ -27,7 +28,7 @@ static func detection_range(state: Dictionary, model: int, grounded: bool) -> fl
 		if terrain_mark.get("turn", -1) == state.turn and terrain_mark.get("owner", -1) != state.units[model].owner and bounds.size() == 4:
 			var rect := Rect2(Vector2(float(bounds[0]), float(bounds[1])), Vector2(float(bounds[2]), float(bounds[3])))
 			var target_unit: Dictionary = state.units[model]
-			if target_unit.position.distance_to(target_unit.position.clamp(rect.position, rect.end)) <= float(target_unit.radius) + EPSILON: result += 3.0
+			if BaseGeometry.within_rect(target_unit, rect, EPSILON): result += 3.0
 	var detachment_state: Dictionary = state.get("detachment_stratagems", {})
 	var current_detachment_state := str(detachment_state.get("implementation", "")).begins_with("gladius-awakened-stratagems-11e-v")
 	if current_detachment_state and "stormlance" in detachment_state.get("modes", []) and detachment_state.get("spotted", {}).has(int(state.units[model].squad)): result += 3.0
@@ -81,7 +82,7 @@ static func _darkshroud_stealth_aura(state: Dictionary, target_squad: int) -> bo
 		for target_model: int in state.get("units", {}):
 			var target: Dictionary = state.units[target_model]
 			if int(target.get("squad", -1)) != target_squad or int(target.get("wounds", 0)) <= 0 or not target.get("on_battlefield", true): continue
-			var edge_distance := maxf(0.0, source.get("position", Vector2.ZERO).distance_to(target.get("position", Vector2.ZERO)) - float(source.get("radius", 0.0)) - float(target.get("radius", 0.0)))
+			var edge_distance := BaseGeometry.edge_distance(source, target)
 			if edge_distance <= 6.0 + EPSILON: return true
 	return false
 

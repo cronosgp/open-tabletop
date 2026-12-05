@@ -9,6 +9,8 @@ const COMPACT_TARGET_BYTES := 32 * 1024 * 1024
 const MAX_RETAINED_ENTRIES := 1000
 const ZERO := "0000000000000000000000000000000000000000000000000000000000000000"
 var storage_directory := DIRECTORY
+var compact_trigger_bytes := COMPACT_TRIGGER_BYTES
+var compact_target_bytes := COMPACT_TARGET_BYTES
 var id := ""
 var entries: Array = []
 var retired_ids: Array[String] = []
@@ -133,7 +135,7 @@ func append(state: Dictionary, dice: Array, kind: String) -> String:
 	if not Save.safe(entry): return "Unsupported data type in match history."
 	var bytes := var_to_bytes(entry)
 	if bytes.size() > MAX_RECORD: return "A single match-history record exceeds the 2 MiB limit."
-	if offset + bytes.size() + 68 > COMPACT_TRIGGER_BYTES:
+	if offset + bytes.size() + 68 > compact_trigger_bytes:
 		var compact_error := _compact()
 		if not compact_error.is_empty(): return compact_error
 		return append(state, dice, kind)
@@ -182,7 +184,7 @@ func _compact(retain_limit: int = MAX_RETAINED_ENTRIES) -> String:
 		if not str(compacted.get("error", "")).is_empty():
 			if FileAccess.file_exists(temporary_path): DirAccess.remove_absolute(ProjectSettings.globalize_path(temporary_path))
 			return str(compacted.error)
-		if int(compacted.get("offset", MAX_BYTES + 1)) <= COMPACT_TARGET_BYTES: break
+		if int(compacted.get("offset", MAX_BYTES + 1)) <= compact_target_bytes: break
 		if retained == 0:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(temporary_path))
 			return "The current match state cannot fit in a compacted history record."
@@ -340,7 +342,7 @@ func prune_retired_files() -> void:
 			remaining.append(retired_id)
 			cleanup_failed = true
 	retired_ids = remaining
-	cleanup_pending = cleanup_failed
+	cleanup_pending = cleanup_failed or not retired_ids.is_empty()
 
 func restore(reference: Dictionary, state: Dictionary) -> String:
 	if reference.is_empty():

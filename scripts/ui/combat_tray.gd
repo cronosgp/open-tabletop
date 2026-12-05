@@ -1,9 +1,11 @@
 extends PanelContainer
 ## Read-only combat presentation. Skip/replay/speed never submit gameplay commands.
+signal focus_restore_requested
 const AttackFeedback = preload("res://scripts/ui/attack_feedback.gd")
 const DicePipFace = preload("res://scripts/ui/dice_pip_face.gd")
 const Attacks = preload("res://scripts/edition_11/attack_sequence.gd")
 const WorkspaceTheme = preload("res://scripts/ui/workspace_theme.gd")
+const UiText = preload("res://scripts/ui/ui_text.gd")
 var heading := Label.new()
 var context_label := Label.new()
 var stage_label := Label.new()
@@ -69,7 +71,7 @@ func _ready() -> void:
 	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var title_row := HFlowContainer.new()
 	title_row.add_child(heading)
-	expand_button.text = "Hide dice"
+	expand_button.text = UiText.t("UI_TRAY_HIDE_DICE", "Hide dice")
 	expand_button.pressed.connect(func(): _set_expanded(not expanded))
 	WorkspaceTheme.decorate_button(expand_button, "focus")
 	title_row.add_child(expand_button)
@@ -167,20 +169,26 @@ func _ready() -> void:
 	controls_row.add_theme_constant_override("h_separation", 8)
 	controls_row.add_theme_constant_override("v_separation", 8)
 	column.add_child(controls_row)
-	for option: String in ["Normal", "Fast", "Reduced motion"]: speed.add_item(option)
+	for entry: Array in [["UI_TRAY_SPEED_NORMAL", "Normal"], ["UI_TRAY_SPEED_FAST", "Fast"], ["UI_TRAY_SPEED_REDUCED", "Reduced motion"]]:
+		speed.add_item(UiText.t(str(entry[0]), str(entry[1])))
+	speed.focus_mode = Control.FOCUS_ALL
 	speed.tooltip_text = "Presentation speed only. Every rules decision still requires its owner's choice."
 	speed.item_selected.connect(func(_index: int): finish())
 	controls_row.add_child(speed)
-	skip.text = "Skip animation"
+	skip.text = UiText.t("UI_TRAY_SKIP", "Skip animation")
+	skip.focus_mode = Control.FOCUS_ALL
 	skip.tooltip_text = "Finish this presentation now. The recorded result and any pending decision remain unchanged."
 	skip.pressed.connect(finish)
 	WorkspaceTheme.decorate_button(skip, "close")
 	controls_row.add_child(skip)
-	replay.text = "Replay dice"
+	replay.text = UiText.t("UI_TRAY_REPLAY", "Replay dice")
+	replay.focus_mode = Control.FOCUS_ALL
 	replay.tooltip_text = "Show the already recorded dice and result again. This does not reroll or change the match."
 	replay.pressed.connect(func(): play())
 	WorkspaceTheme.decorate_button(replay, "reload")
 	controls_row.add_child(replay)
+	expand_button.focus_mode = Control.FOCUS_ALL
+	stages.focus_mode = Control.FOCUS_ALL
 	visible = false
 
 func content_height() -> float:
@@ -199,7 +207,13 @@ func content_height() -> float:
 		chrome += column.get_theme_constant("separation") * (visible_count - 1)
 	return margins + chrome + body.get_combined_minimum_size().y
 
+func _has_descendant_focus() -> bool:
+	if not is_inside_tree(): return false
+	var focused := get_viewport().gui_get_focus_owner()
+	return focused != null and (focused == self or is_ancestor_of(focused))
+
 func reset() -> void:
+	var had_focus := _has_descendant_focus()
 	if sequence != null: sequence.kill()
 	signature = ""
 	observed = false
@@ -208,6 +222,8 @@ func reset() -> void:
 	outcome_icon.visible = false
 	stages.disabled = false
 	groups.clear()
+	if had_focus:
+		focus_restore_requested.emit()
 
 func sync(state: Dictionary, window: Dictionary, enabled: bool, presenting: bool) -> void:
 	animation_enabled = enabled
@@ -218,7 +234,10 @@ func sync(state: Dictionary, window: Dictionary, enabled: bool, presenting: bool
 	if pending_roll: next_key = "roll:" + str(hash(var_to_str(window)))
 	elif not allocation.is_empty(): next_key = "allocation:" + str(hash(var_to_str(allocation)))
 	elif not last.is_empty(): next_key = "completed:" + AttackFeedback.record_key(state)
+	var was_visible := visible
 	visible = presenting and not next_key.is_empty()
+	if was_visible and not visible and _has_descendant_focus():
+		focus_restore_requested.emit()
 	if next_key.is_empty():
 		observed = true
 		signature = ""
@@ -297,7 +316,7 @@ func sync(state: Dictionary, window: Dictionary, enabled: bool, presenting: bool
 				final_text = "Save failed · damage is still pending."
 				if int(result.get("damage_applied", 0)) > 0: final_text += "\n%d damage already applied in this attack." % int(result.damage_applied)
 	else:
-		heading.text = "Recorded result"
+		heading.text = UiText.t("UI_TRAY_RECORDED_RESULT", "Recorded result")
 		var weapons: Array[String] = []
 		var damage := 0
 		var destroyed := 0
@@ -495,11 +514,20 @@ func _settle() -> void:
 	summary.text = final_text
 	summary.tooltip_text = final_text
 	_apply_outcome_mark()
+	var skip_focused := is_inside_tree() and skip.has_focus()
 	skip.visible = false
 	replay.visible = true
 	if collapse_when_settled: _set_expanded(false)
+	if skip_focused and is_visible_in_tree():
+		if replay.visible and not replay.disabled: replay.grab_focus()
+		elif expand_button.is_visible_in_tree(): expand_button.grab_focus()
 
 func _set_expanded(show_dice: bool) -> void:
+	var hiding_focused := not show_dice and is_inside_tree() and (
+		stages.has_focus() or die_detail_scroll.has_focus() or (
+			get_viewport().gui_get_focus_owner() != null and dice.is_ancestor_of(get_viewport().gui_get_focus_owner())
+		)
+	)
 	expanded = show_dice
 	stages.visible = expanded
 	stage_row.visible = expanded
@@ -507,7 +535,20 @@ func _set_expanded(show_dice: bool) -> void:
 	die_detail_scroll.visible = expanded and not die_detail.text.is_empty()
 	die_detail.visible = die_detail_scroll.visible
 	die_detail_panel.visible = die_detail_scroll.visible
-	expand_button.text = "Hide dice" if expanded else "Show dice"
+	expand_button.text = UiText.t("UI_TRAY_HIDE_DICE", "Hide dice") if expanded else UiText.t("UI_TRAY_SHOW_DICE", "Show dice")
+	if hiding_focused and expand_button.is_visible_in_tree():
+		expand_button.grab_focus()
+
+func apply_localization() -> void:
+	expand_button.text = UiText.t("UI_TRAY_HIDE_DICE", "Hide dice") if expanded else UiText.t("UI_TRAY_SHOW_DICE", "Show dice")
+	skip.text = UiText.t("UI_TRAY_SKIP", "Skip animation")
+	replay.text = UiText.t("UI_TRAY_REPLAY", "Replay dice")
+	if speed.item_count >= 3:
+		speed.set_item_text(0, UiText.t("UI_TRAY_SPEED_NORMAL", "Normal"))
+		speed.set_item_text(1, UiText.t("UI_TRAY_SPEED_FAST", "Fast"))
+		speed.set_item_text(2, UiText.t("UI_TRAY_SPEED_REDUCED", "Reduced motion"))
+	if signature.begins_with("completed:"):
+		heading.text = UiText.t("UI_TRAY_RECORDED_RESULT", "Recorded result")
 
 func _show_group(index: int, reveal: bool, animate_faces: bool = false) -> void:
 	current_group = index
