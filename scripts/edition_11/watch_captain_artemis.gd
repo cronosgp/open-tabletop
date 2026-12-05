@@ -1,6 +1,7 @@
 extends RefCounted
 ## Watch Captain Artemis's Unstoppable Champion return, bounded to its current Deathwatch datasheet.
 const A = preload("res://scripts/edition_11/unit_abilities.gd")
+const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
 const G = preload("res://scripts/edition_11/contact_movement.gd")
 const Board = preload("res://scripts/rules.gd")
 const RandomStat = preload("res://scripts/edition_11/random_characteristic.gd")
@@ -83,7 +84,7 @@ static func _clean_placement(state: Dictionary, point: Vector2, model: int) -> S
 		var obstacle: Dictionary = state.units[other]
 		if int(obstacle.get("wounds", 0)) <= 0 or not bool(obstacle.get("on_battlefield", true)): continue
 		var vertical := absf(float(projected.get("elevation", 0.0)) - float(obstacle.get("elevation", 0.0)))
-		if vertical <= 0.001 and point.distance_to(obstacle.position) < radius + float(obstacle.get("radius", 0.0)) - 0.001:
+		if vertical <= 0.001 and BaseGeometry.overlaps(projected, obstacle, 0.001):
 			return "Watch Captain Artemis's base cannot overlap another model."
 		if int(obstacle.get("owner", -1)) != int(unit.get("owner", -2)) and G.within_engagement(projected, obstacle):
 			return "Watch Captain Artemis must be set up outside Engagement Range."

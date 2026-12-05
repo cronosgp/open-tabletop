@@ -4,6 +4,7 @@ extends RefCounted
 ## Its parent is a separate base; the board already supplies the gameplay base.
 const VERIFIED_NECRON_BODY = "https://steamusercontent-a.akamaihd.net/ugc/1344838192475887657/22D8862FB1ED4E13B18FDC6F3CA44A064C13D17C/"
 const Assets = preload("res://scripts/local_models.gd")
+const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
 const CurrentMarines = preload("res://scripts/edition_11/current_reference_marine_profiles.gd")
 const CurrentNecrons = preload("res://scripts/edition_11/current_reference_necron_profiles.gd")
 const CurrentOrks = preload("res://scripts/edition_11/current_reference_orks_profiles.gd")
@@ -594,7 +595,7 @@ static func _profile_name(definition: String) -> String:
 static func _load_current_profile_names() -> void:
 	if _names_loaded: return
 	_names_loaded = true
-	for spec: Dictionary in [{"prefix": "40kdc:11e:adeptus-astartes:", "catalog": CurrentMarines.catalog()}, {"prefix": "40kdc:11e:necrons:", "catalog": CurrentNecrons.catalog()}, {"prefix": "40kdc:11e:orks:", "catalog": CurrentOrks.catalog()}, {"prefix": "40kdc:11e:chaos-knights:", "catalog": CurrentChaosKnights.catalog()}, {"prefix": "40kdc:11e:imperial-knights:", "catalog": CurrentImperialKnights.catalog()}, {"prefix": "40kdc:11e:imperial-knights:", "catalog": {"sir-hekhtur": CurrentImperialKnights.profile("sir-hekhtur")}}, {"prefix": "40kdc:11e:leagues-of-votann:", "catalog": CurrentVotann.catalog()}, {"prefix": "40kdc:11e:drukhari:", "catalog": CurrentDrukhari.catalog()}, {"prefix": "40kdc:11e:emperors-children:", "catalog": CurrentEmperorsChildren.catalog()}, {"prefix": "40kdc:11e:genestealer-cults:", "catalog": CurrentGenestealerCults.catalog()}, {"prefix": "40kdc:11e:grey-knights:", "catalog": CurrentGreyKnights.catalog()}, {"prefix": "40kdc:11e:adeptus-custodes:", "catalog": CurrentAdeptusCustodes.catalog()}]:
+	for spec: Dictionary in FactionRegistry.all_profile_catalog_specs():
 		for identity: String in spec.catalog:
 			var definition := str(spec.prefix) + identity
 			var profile: Dictionary = spec.catalog[identity]

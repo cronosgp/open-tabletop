@@ -126,8 +126,7 @@ static func reopen_heroic_choices(s: Dictionary) -> bool:
 
 static func visible_within(s: Dictionary, squad: int, target: int, inches: float) -> bool:
 	for model: int in living(s, squad):
-		var sight := Terrain.targeting(s, model, target)
-		if sight.visible and sight.distance <= inches + 0.001: return true
+		if Terrain.is_visible_within(s, model, target, inches): return true
 	return false
 
 static func overwatch_targets(s: Dictionary, squad: int) -> Array[int]:

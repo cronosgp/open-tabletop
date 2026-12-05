@@ -1,0 +1,5258 @@
+{
+	"reference_id": "000000210",
+	"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+	"source_snapshot_id": "20261031T053336Z",
+	"profiles": {
+		"angron": {
+			"name": "Angron",
+			"source_book_id": "000000210",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002621",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "df63e64b59a70fcbdcfb960ee627ec3ea3b6d1b085d26dd84a9ab27a90889eeb",
+			"source_slice_catalog_sha256": "e4bc61ba78b3a5fe06f65130681e67bdc1113162077ab9503669b0c51f95b5c0",
+			"source_file_sha256": {
+				"Factions": "46e3a49ef74f665a3506acd41c7d085fb0d4edefc0fad5fd9533bae46475bf26",
+				"Source": "00865f946bab2383adbbd3eedbd35c24ee0212b1e8501374206d527bb596eaae",
+				"Datasheets": "b3a4f352a7fbf73ef8038a304a276ffc757d405d632dcdf50181b6069dd81dee",
+				"Datasheets_abilities": "549ae3d514c6c0fd4b2a69405976f57094e3145153bf3a7824416c3f0cdc343c",
+				"Datasheets_keywords": "6da7949433dd7b000e897b0ddf457ce22de80f3908401564d8b1278fa00664ba",
+				"Datasheets_models": "08bbca8a6432697319284a33bfa4070663f6bb8688309a561066b03c570ea444",
+				"Datasheets_options": "b0d3a92d13cfef8e21d08bed9a3acb29e0f85a75af436522e48875fee7759ec6",
+				"Datasheets_wargear": "d9483d042294e607e32ee9441d48c506175b9b094dde7eaf9d44e34ade05c4c1",
+				"Datasheets_unit_composition": "f82072954eba980f9aac7ee3aaab612ec032d3f2e626b8dd6b0c2f8f549d5bb8",
+				"Datasheets_models_cost": "69796e113025500e8eebe0958db977a8269ddfa52792132095548fc7277aff36",
+				"Datasheets_stratagems": "1e5f6b8daa9c28ca3598aaa340c519762cac28af119aefcd8b7d3263d42abea8",
+				"Datasheets_enhancements": "b097f9c8689f57263bf98f65d42da5800a48f1dd86d441a67efd1997c3429ba5",
+				"Datasheets_detachment_abilities": "4a0aaa765e7bf11d12432639bf377dc2390a6f44ecdff9e7e63bef6c995da904",
+				"Datasheets_leader": "bc79f2ed66da1429933840569f72e2b351896e3e88af82785d966d59331cb969",
+				"Stratagems": "b458ca8fef1691935ed73b599b028fee1b31af98eb3de85e4f3568201b1c14b5",
+				"Abilities": "3da9169230db4ae55b422a5a8816bf11c6cc96270cc4e80d6e841edf8f7d5204",
+				"Enhancements": "7ca6ab90d710c037d6496e7fabe35bb8dda9dd032af0d3a8bc64a77dbdbff1f3",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4e8795e3eb23f26b3b5dec0e33d485547f2b873ae27ec893f805716c077e815c",
+				"Detachments": "ea0a87203afd5718866e4d7c5954b9ae2ccab3eb7dfc91b2db9947cf0f1c1858",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/world-eaters/Angron",
+			"points_by_models": {
+				"@int:1": 330
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": 100.0,
+			"base_radius_inches": 1.968503937007874,
+			"stats": {
+				"movement_inches": 14,
+				"toughness": 11,
+				"save_target": 2,
+				"wounds": 16,
+				"leadership_target": 5,
+				"objective_control": 6,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"WORLD EATERS",
+				"MONSTER",
+				"FLY",
+				"ANGRON",
+				"PRIMARCH",
+				"CHARACTER",
+				"DAEMON",
+				"KHORNE",
+				"CHAOS",
+				"EPIC HERO"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "samniarius-and-spinegrinder",
+					"profiles": {
+						"strike": {
+							"name": "Samni’arius and Spinegrinder – strike",
+							"range_inches": 0.0,
+							"attacks": 8,
+							"skill": 2,
+							"strength": 14,
+							"ap": -3,
+							"damage": "D6+2",
+							"keywords": {
+								"devastating-wounds": true
+							}
+						},
+						"sweep": {
+							"name": "Samni’arius and Spinegrinder – sweep",
+							"range_inches": 0.0,
+							"attacks": 16,
+							"skill": 2,
+							"strength": 7,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"devastating-wounds": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Reborn in Blood",
+				"Wrathful Presence",
+				"SUPREME COMMANDER",
+				"The Blood God’s Favour",
+				"Overwhelming Wrath (Aura)",
+				"Driven by Ultimate Rage (Aura)"
+			],
+			"supported_rule_ids": [
+				"reborn-in-blood",
+				"wrathful-presence",
+				"supreme-commander",
+				"the-blood-gods-favour",
+				"overwhelming-wrath",
+				"driven-by-ultimate-rage"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "World Eaters App",
+			"points": 330,
+			"source_option_descriptions": [],
+			"source_ability_bindings": [
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Reborn in Blood",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Wrathful Presence",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "SUPREME COMMANDER",
+					"model_role": "",
+					"type": "Fortification (левая колонка)",
+					"parameter": ""
+				},
+				{
+					"source_line": 7,
+					"ability_id": "",
+					"name": "The Blood God’s Favour",
+					"model_role": "",
+					"type": "Primarch",
+					"parameter": ""
+				},
+				{
+					"source_line": 8,
+					"ability_id": "",
+					"name": "Overwhelming Wrath (Aura)",
+					"model_role": "",
+					"type": "Primarch",
+					"parameter": ""
+				},
+				{
+					"source_line": 9,
+					"ability_id": "",
+					"name": "Driven by Ultimate Rage (Aura)",
+					"model_role": "",
+					"type": "Primarch",
+					"parameter": ""
+				}
+			],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_12_03",
+			"max_supported_copies": 1,
+			"model_roles": [
+				"1 Angron – EPIC HERO"
+			]
+		},
+		"kh-rn-the-betrayer": {
+			"name": "Khârn The Betrayer",
+			"source_book_id": "000000210",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002622",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "df63e64b59a70fcbdcfb960ee627ec3ea3b6d1b085d26dd84a9ab27a90889eeb",
+			"source_slice_catalog_sha256": "e4bc61ba78b3a5fe06f65130681e67bdc1113162077ab9503669b0c51f95b5c0",
+			"source_file_sha256": {
+				"Factions": "46e3a49ef74f665a3506acd41c7d085fb0d4edefc0fad5fd9533bae46475bf26",
+				"Source": "00865f946bab2383adbbd3eedbd35c24ee0212b1e8501374206d527bb596eaae",
+				"Datasheets": "b3a4f352a7fbf73ef8038a304a276ffc757d405d632dcdf50181b6069dd81dee",
+				"Datasheets_abilities": "549ae3d514c6c0fd4b2a69405976f57094e3145153bf3a7824416c3f0cdc343c",
+				"Datasheets_keywords": "6da7949433dd7b000e897b0ddf457ce22de80f3908401564d8b1278fa00664ba",
+				"Datasheets_models": "08bbca8a6432697319284a33bfa4070663f6bb8688309a561066b03c570ea444",
+				"Datasheets_options": "b0d3a92d13cfef8e21d08bed9a3acb29e0f85a75af436522e48875fee7759ec6",
+				"Datasheets_wargear": "d9483d042294e607e32ee9441d48c506175b9b094dde7eaf9d44e34ade05c4c1",
+				"Datasheets_unit_composition": "f82072954eba980f9aac7ee3aaab612ec032d3f2e626b8dd6b0c2f8f549d5bb8",
+				"Datasheets_models_cost": "69796e113025500e8eebe0958db977a8269ddfa52792132095548fc7277aff36",
+				"Datasheets_stratagems": "1e5f6b8daa9c28ca3598aaa340c519762cac28af119aefcd8b7d3263d42abea8",
+				"Datasheets_enhancements": "b097f9c8689f57263bf98f65d42da5800a48f1dd86d441a67efd1997c3429ba5",
+				"Datasheets_detachment_abilities": "4a0aaa765e7bf11d12432639bf377dc2390a6f44ecdff9e7e63bef6c995da904",
+				"Datasheets_leader": "bc79f2ed66da1429933840569f72e2b351896e3e88af82785d966d59331cb969",
+				"Stratagems": "b458ca8fef1691935ed73b599b028fee1b31af98eb3de85e4f3568201b1c14b5",
+				"Abilities": "3da9169230db4ae55b422a5a8816bf11c6cc96270cc4e80d6e841edf8f7d5204",
+				"Enhancements": "7ca6ab90d710c037d6496e7fabe35bb8dda9dd032af0d3a8bc64a77dbdbff1f3",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4e8795e3eb23f26b3b5dec0e33d485547f2b873ae27ec893f805716c077e815c",
+				"Detachments": "ea0a87203afd5718866e4d7c5954b9ae2ccab3eb7dfc91b2db9947cf0f1c1858",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/world-eaters/Kh-rn-The-Betrayer",
+			"points_by_models": {
+				"@int:1": 115
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": 40.0,
+			"base_radius_inches": 0.7874015748031497,
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 5,
+				"save_target": 3,
+				"wounds": 5,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"WORLD EATERS",
+				"CHAOS",
+				"GRENADES",
+				"EPIC HERO",
+				"CHARACTER",
+				"INFANTRY",
+				"KHÂRN THE BETRAYER",
+				"KHORNE"
+			],
+			"ranged": [
+				{
+					"id": "plasma-pistol",
+					"profiles": {
+						"standard": {
+							"name": "Plasma pistol",
+							"range_inches": 12.0,
+							"attacks": 1,
+							"skill": 3,
+							"strength": 7,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {
+								"pistol": true
+							}
+						},
+						"supercharge": {
+							"name": "Plasma pistol – supercharge",
+							"range_inches": 12.0,
+							"attacks": 1,
+							"skill": 3,
+							"strength": 8,
+							"ap": -3,
+							"damage": 2,
+							"keywords": {
+								"hazardous": true,
+								"pistol": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "gorechild",
+					"profiles": {
+						"standard": {
+							"name": "Gorechild",
+							"range_inches": 0.0,
+							"attacks": 8,
+							"skill": 2,
+							"strength": 7,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Legendary Killer",
+				"The Betrayer",
+				"Berzerker Frenzy"
+			],
+			"supported_rule_ids": [
+				"legendary-killer",
+				"the-betrayer",
+				"berzerker-frenzy"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "World Eaters App",
+			"points": 115,
+			"source_option_descriptions": [],
+			"source_ability_bindings": [
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Legendary Killer",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "The Betrayer",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Berzerker Frenzy",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_12_03",
+			"max_supported_copies": 1,
+			"model_roles": [
+				"1 Khârn the Betrayer – EPIC HERO"
+			]
+		},
+		"lord-invocatus": {
+			"name": "Lord Invocatus",
+			"source_book_id": "000000210",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002623",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "df63e64b59a70fcbdcfb960ee627ec3ea3b6d1b085d26dd84a9ab27a90889eeb",
+			"source_slice_catalog_sha256": "e4bc61ba78b3a5fe06f65130681e67bdc1113162077ab9503669b0c51f95b5c0",
+			"source_file_sha256": {
+				"Factions": "46e3a49ef74f665a3506acd41c7d085fb0d4edefc0fad5fd9533bae46475bf26",
+				"Source": "00865f946bab2383adbbd3eedbd35c24ee0212b1e8501374206d527bb596eaae",
+				"Datasheets": "b3a4f352a7fbf73ef8038a304a276ffc757d405d632dcdf50181b6069dd81dee",
+				"Datasheets_abilities": "549ae3d514c6c0fd4b2a69405976f57094e3145153bf3a7824416c3f0cdc343c",
+				"Datasheets_keywords": "6da7949433dd7b000e897b0ddf457ce22de80f3908401564d8b1278fa00664ba",
+				"Datasheets_models": "08bbca8a6432697319284a33bfa4070663f6bb8688309a561066b03c570ea444",
+				"Datasheets_options": "b0d3a92d13cfef8e21d08bed9a3acb29e0f85a75af436522e48875fee7759ec6",
+				"Datasheets_wargear": "d9483d042294e607e32ee9441d48c506175b9b094dde7eaf9d44e34ade05c4c1",
+				"Datasheets_unit_composition": "f82072954eba980f9aac7ee3aaab612ec032d3f2e626b8dd6b0c2f8f549d5bb8",
+				"Datasheets_models_cost": "69796e113025500e8eebe0958db977a8269ddfa52792132095548fc7277aff36",
+				"Datasheets_stratagems": "1e5f6b8daa9c28ca3598aaa340c519762cac28af119aefcd8b7d3263d42abea8",
+				"Datasheets_enhancements": "b097f9c8689f57263bf98f65d42da5800a48f1dd86d441a67efd1997c3429ba5",
+				"Datasheets_detachment_abilities": "4a0aaa765e7bf11d12432639bf377dc2390a6f44ecdff9e7e63bef6c995da904",
+				"Datasheets_leader": "bc79f2ed66da1429933840569f72e2b351896e3e88af82785d966d59331cb969",
+				"Stratagems": "b458ca8fef1691935ed73b599b028fee1b31af98eb3de85e4f3568201b1c14b5",
+				"Abilities": "3da9169230db4ae55b422a5a8816bf11c6cc96270cc4e80d6e841edf8f7d5204",
+				"Enhancements": "7ca6ab90d710c037d6496e7fabe35bb8dda9dd032af0d3a8bc64a77dbdbff1f3",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4e8795e3eb23f26b3b5dec0e33d485547f2b873ae27ec893f805716c077e815c",
+				"Detachments": "ea0a87203afd5718866e4d7c5954b9ae2ccab3eb7dfc91b2db9947cf0f1c1858",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/world-eaters/Lord-Invocatus",
+			"points_by_models": {
+				"@int:1": 100
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": 90.0,
+			"base_radius_inches": 1.7716535433070868,
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 6,
+				"save_target": 3,
+				"wounds": 8,
+				"leadership_target": 6,
+				"objective_control": 2,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"WORLD EATERS",
+				"LORD INVOCATUS",
+				"CHAOS",
+				"MOUNTED",
+				"KHORNE",
+				"CHARACTER",
+				"EPIC HERO"
+			],
+			"ranged": [
+				{
+					"id": "bolt-pistol",
+					"profiles": {
+						"standard": {
+							"name": "Bolt pistol",
+							"range_inches": 12.0,
+							"attacks": 1,
+							"skill": 4,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"pistol": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "cowards-bane",
+					"profiles": {
+						"standard": {
+							"name": "Coward’s Bane",
+							"range_inches": 0.0,
+							"attacks": 7,
+							"skill": 2,
+							"strength": 6,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"devastating-wounds": true
+							}
+						}
+					}
+				},
+				{
+					"id": "bladed-horn",
+					"profiles": {
+						"standard": {
+							"name": "Bladed horn",
+							"range_inches": 0.0,
+							"attacks": 4,
+							"skill": 3,
+							"strength": 6,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"extra-attacks": true,
+								"lance": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Fire Riders",
+				"Bloody Stampede"
+			],
+			"supported_rule_ids": [
+				"fire-riders",
+				"bloody-stampede"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "World Eaters App",
+			"points": 100,
+			"source_option_descriptions": [],
+			"source_ability_bindings": [
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Fire Riders",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "Bloody Stampede",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_12_03",
+			"max_supported_copies": 1,
+			"model_roles": [
+				"1 Lord Invocatus – EPIC HERO"
+			]
+		},
+		"daemon-prince-of-khorne": {
+			"name": "Daemon Prince of Khorne",
+			"source_book_id": "000000210",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002624",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "df63e64b59a70fcbdcfb960ee627ec3ea3b6d1b085d26dd84a9ab27a90889eeb",
+			"source_slice_catalog_sha256": "e4bc61ba78b3a5fe06f65130681e67bdc1113162077ab9503669b0c51f95b5c0",
+			"source_file_sha256": {
+				"Factions": "46e3a49ef74f665a3506acd41c7d085fb0d4edefc0fad5fd9533bae46475bf26",
+				"Source": "00865f946bab2383adbbd3eedbd35c24ee0212b1e8501374206d527bb596eaae",
+				"Datasheets": "b3a4f352a7fbf73ef8038a304a276ffc757d405d632dcdf50181b6069dd81dee",
+				"Datasheets_abilities": "549ae3d514c6c0fd4b2a69405976f57094e3145153bf3a7824416c3f0cdc343c",
+				"Datasheets_keywords": "6da7949433dd7b000e897b0ddf457ce22de80f3908401564d8b1278fa00664ba",
+				"Datasheets_models": "08bbca8a6432697319284a33bfa4070663f6bb8688309a561066b03c570ea444",
+				"Datasheets_options": "b0d3a92d13cfef8e21d08bed9a3acb29e0f85a75af436522e48875fee7759ec6",
+				"Datasheets_wargear": "d9483d042294e607e32ee9441d48c506175b9b094dde7eaf9d44e34ade05c4c1",
+				"Datasheets_unit_composition": "f82072954eba980f9aac7ee3aaab612ec032d3f2e626b8dd6b0c2f8f549d5bb8",
+				"Datasheets_models_cost": "69796e113025500e8eebe0958db977a8269ddfa52792132095548fc7277aff36",
+				"Datasheets_stratagems": "1e5f6b8daa9c28ca3598aaa340c519762cac28af119aefcd8b7d3263d42abea8",
+				"Datasheets_enhancements": "b097f9c8689f57263bf98f65d42da5800a48f1dd86d441a67efd1997c3429ba5",
+				"Datasheets_detachment_abilities": "4a0aaa765e7bf11d12432639bf377dc2390a6f44ecdff9e7e63bef6c995da904",
+				"Datasheets_leader": "bc79f2ed66da1429933840569f72e2b351896e3e88af82785d966d59331cb969",
+				"Stratagems": "b458ca8fef1691935ed73b599b028fee1b31af98eb3de85e4f3568201b1c14b5",
+				"Abilities": "3da9169230db4ae55b422a5a8816bf11c6cc96270cc4e80d6e841edf8f7d5204",
+				"Enhancements": "7ca6ab90d710c037d6496e7fabe35bb8dda9dd032af0d3a8bc64a77dbdbff1f3",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4e8795e3eb23f26b3b5dec0e33d485547f2b873ae27ec893f805716c077e815c",
+				"Detachments": "ea0a87203afd5718866e4d7c5954b9ae2ccab3eb7dfc91b2db9947cf0f1c1858",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/world-eaters/Daemon-Prince-of-Khorne",
+			"points_by_models": {
+				"@int:1": 200
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": 60.0,
+			"base_radius_inches": 1.1811023622047245,
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 10,
+				"save_target": 2,
+				"wounds": 10,
+				"leadership_target": 6,
+				"objective_control": 3,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"WORLD EATERS",
+				"DAEMON",
+				"KHORNE",
+				"CHAOS",
+				"CHARACTER",
+				"MONSTER",
+				"DAEMON PRINCE"
+			],
+			"ranged": [
+				{
+					"id": "infernal-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Infernal cannon",
+							"range_inches": 24.0,
+							"attacks": 3,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"rapid-fire": 1
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "hellforged-weapons",
+					"profiles": {
+						"strike": {
+							"name": "Hellforged weapons – strike",
+							"range_inches": 0.0,
+							"attacks": 8,
+							"skill": 2,
+							"strength": 8,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {}
+						},
+						"sweep": {
+							"name": "Hellforged weapons – sweep",
+							"range_inches": 0.0,
+							"attacks": 16,
+							"skill": 2,
+							"strength": 6,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Lord of Murder",
+				"Devastating Assault",
+				"Direct the Slaughter"
+			],
+			"supported_rule_ids": [
+				"lord-of-murder",
+				"devastating-assault",
+				"direct-the-slaughter"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "World Eaters App",
+			"points": 200,
+			"source_option_descriptions": [],
+			"source_ability_bindings": [
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Lord of Murder",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Devastating Assault",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Direct the Slaughter",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_12_03",
+			"model_roles": [
+				"1 Daemon Prince of Khorne"
+			]
+		},
+		"lord-on-juggernaut": {
+			"name": "Lord on Juggernaut",
+			"source_book_id": "000000210",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002625",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "df63e64b59a70fcbdcfb960ee627ec3ea3b6d1b085d26dd84a9ab27a90889eeb",
+			"source_slice_catalog_sha256": "e4bc61ba78b3a5fe06f65130681e67bdc1113162077ab9503669b0c51f95b5c0",
+			"source_file_sha256": {
+				"Factions": "46e3a49ef74f665a3506acd41c7d085fb0d4edefc0fad5fd9533bae46475bf26",
+				"Source": "00865f946bab2383adbbd3eedbd35c24ee0212b1e8501374206d527bb596eaae",
+				"Datasheets": "b3a4f352a7fbf73ef8038a304a276ffc757d405d632dcdf50181b6069dd81dee",
+				"Datasheets_abilities": "549ae3d514c6c0fd4b2a69405976f57094e3145153bf3a7824416c3f0cdc343c",
+				"Datasheets_keywords": "6da7949433dd7b000e897b0ddf457ce22de80f3908401564d8b1278fa00664ba",
+				"Datasheets_models": "08bbca8a6432697319284a33bfa4070663f6bb8688309a561066b03c570ea444",
+				"Datasheets_options": "b0d3a92d13cfef8e21d08bed9a3acb29e0f85a75af436522e48875fee7759ec6",
+				"Datasheets_wargear": "d9483d042294e607e32ee9441d48c506175b9b094dde7eaf9d44e34ade05c4c1",
+				"Datasheets_unit_composition": "f82072954eba980f9aac7ee3aaab612ec032d3f2e626b8dd6b0c2f8f549d5bb8",
+				"Datasheets_models_cost": "69796e113025500e8eebe0958db977a8269ddfa52792132095548fc7277aff36",
+				"Datasheets_stratagems": "1e5f6b8daa9c28ca3598aaa340c519762cac28af119aefcd8b7d3263d42abea8",
+				"Datasheets_enhancements": "b097f9c8689f57263bf98f65d42da5800a48f1dd86d441a67efd1997c3429ba5",
+				"Datasheets_detachment_abilities": "4a0aaa765e7bf11d12432639bf377dc2390a6f44ecdff9e7e63bef6c995da904",
+				"Datasheets_leader": "bc79f2ed66da1429933840569f72e2b351896e3e88af82785d966d59331cb969",
+				"Stratagems": "b458ca8fef1691935ed73b599b028fee1b31af98eb3de85e4f3568201b1c14b5",
+				"Abilities": "3da9169230db4ae55b422a5a8816bf11c6cc96270cc4e80d6e841edf8f7d5204",
+				"Enhancements": "7ca6ab90d710c037d6496e7fabe35bb8dda9dd032af0d3a8bc64a77dbdbff1f3",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4e8795e3eb23f26b3b5dec0e33d485547f2b873ae27ec893f805716c077e815c",
+				"Detachments": "ea0a87203afd5718866e4d7c5954b9ae2ccab3eb7dfc91b2db9947cf0f1c1858",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/world-eaters/Lord-on-Juggernaut",
+			"points_by_models": {
+				"@int:1": 95
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": 90.0,
+			"base_radius_inches": 1.7716535433070868,
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 6,
+				"save_target": 3,
+				"wounds": 7,
+				"leadership_target": 6,
+				"objective_control": 2,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"WORLD EATERS",
+				"LORD ON JUGGERNAUT",
+				"KHORNE",
+				"CHAOS",
+				"MOUNTED",
+				"CHARACTER"
+			],
+			"ranged": [
+				{
+					"id": "plasma-pistol",
+					"profiles": {
+						"standard": {
+							"name": "Plasma pistol",
+							"range_inches": 12.0,
+							"attacks": 1,
+							"skill": 3,
+							"strength": 7,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {
+								"pistol": true
+							}
+						},
+						"supercharge": {
+							"name": "Plasma pistol – supercharge",
+							"range_inches": 12.0,
+							"attacks": 1,
+							"skill": 3,
+							"strength": 8,
+							"ap": -3,
+							"damage": 2,
+							"keywords": {
+								"hazardous": true,
+								"pistol": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "exalted-chainblade",
+					"profiles": {
+						"standard": {
+							"name": "Exalted chainblade",
+							"range_inches": 0.0,
+							"attacks": 7,
+							"skill": 2,
+							"strength": 6,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "bladed-horn",
+					"profiles": {
+						"standard": {
+							"name": "Bladed horn",
+							"range_inches": 0.0,
+							"attacks": 4,
+							"skill": 3,
+							"strength": 6,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"extra-attacks": true,
+								"lance": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Aggressive Advance",
+				"Crush All Who Stand Before Us"
+			],
+			"supported_rule_ids": [
+				"aggressive-advance",
+				"crush-all-who-stand-before-us"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "World Eaters App",
+			"points": 95,
+			"source_option_descriptions": [],
+			"source_ability_bindings": [
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Aggressive Advance",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Crush All Who Stand Before Us",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_12_03",
+			"model_roles": [
+				"1 World Eaters Lord on Juggernaut"
+			]
+		},
+		"master-of-executions": {
+			"name": "Master of Executions",
+			"source_book_id": "000000210",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002626",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "df63e64b59a70fcbdcfb960ee627ec3ea3b6d1b085d26dd84a9ab27a90889eeb",
+			"source_slice_catalog_sha256": "e4bc61ba78b3a5fe06f65130681e67bdc1113162077ab9503669b0c51f95b5c0",
+			"source_file_sha256": {
+				"Factions": "46e3a49ef74f665a3506acd41c7d085fb0d4edefc0fad5fd9533bae46475bf26",
+				"Source": "00865f946bab2383adbbd3eedbd35c24ee0212b1e8501374206d527bb596eaae",
+				"Datasheets": "b3a4f352a7fbf73ef8038a304a276ffc757d405d632dcdf50181b6069dd81dee",
+				"Datasheets_abilities": "549ae3d514c6c0fd4b2a69405976f57094e3145153bf3a7824416c3f0cdc343c",
+				"Datasheets_keywords": "6da7949433dd7b000e897b0ddf457ce22de80f3908401564d8b1278fa00664ba",
+				"Datasheets_models": "08bbca8a6432697319284a33bfa4070663f6bb8688309a561066b03c570ea444",
+				"Datasheets_options": "b0d3a92d13cfef8e21d08bed9a3acb29e0f85a75af436522e48875fee7759ec6",
+				"Datasheets_wargear": "d9483d042294e607e32ee9441d48c506175b9b094dde7eaf9d44e34ade05c4c1",
+				"Datasheets_unit_composition": "f82072954eba980f9aac7ee3aaab612ec032d3f2e626b8dd6b0c2f8f549d5bb8",
+				"Datasheets_models_cost": "69796e113025500e8eebe0958db977a8269ddfa52792132095548fc7277aff36",
+				"Datasheets_stratagems": "1e5f6b8daa9c28ca3598aaa340c519762cac28af119aefcd8b7d3263d42abea8",
+				"Datasheets_enhancements": "b097f9c8689f57263bf98f65d42da5800a48f1dd86d441a67efd1997c3429ba5",
+				"Datasheets_detachment_abilities": "4a0aaa765e7bf11d12432639bf377dc2390a6f44ecdff9e7e63bef6c995da904",
+				"Datasheets_leader": "bc79f2ed66da1429933840569f72e2b351896e3e88af82785d966d59331cb969",
+				"Stratagems": "b458ca8fef1691935ed73b599b028fee1b31af98eb3de85e4f3568201b1c14b5",
+				"Abilities": "3da9169230db4ae55b422a5a8816bf11c6cc96270cc4e80d6e841edf8f7d5204",
+				"Enhancements": "7ca6ab90d710c037d6496e7fabe35bb8dda9dd032af0d3a8bc64a77dbdbff1f3",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4e8795e3eb23f26b3b5dec0e33d485547f2b873ae27ec893f805716c077e815c",
+				"Detachments": "ea0a87203afd5718866e4d7c5954b9ae2ccab3eb7dfc91b2db9947cf0f1c1858",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/world-eaters/Master-of-Executions",
+			"points_by_models": {
+				"@int:1": 60
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": 40.0,
+			"base_radius_inches": 0.7874015748031497,
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 5,
+				"save_target": 3,
+				"wounds": 4,
+				"leadership_target": 6,
+				"objective_control": 1
+			},
+			"keywords": [
+				"WORLD EATERS",
+				"MASTER OF EXECUTIONS",
+				"CHARACTER",
+				"INFANTRY",
+				"CHAOS",
+				"KHORNE"
+			],
+			"ranged": [
+				{
+					"id": "bolt-pistol",
+					"profiles": {
+						"standard": {
+							"name": "Bolt pistol",
+							"range_inches": 12.0,
+							"attacks": 1,
+							"skill": 4,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"pistol": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "axe-of-dismemberment",
+					"profiles": {
+						"standard": {
+							"name": "Axe of dismemberment",
+							"range_inches": 0.0,
+							"attacks": 5,
+							"skill": 2,
+							"strength": 7,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"devastating-wounds": true,
+								"precision": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Forwards, for Blood!",
+				"A Worthy Skull"
+			],
+			"supported_rule_ids": [
+				"forwards-for-blood",
+				"a-worthy-skull"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "World Eaters App",
+			"points": 60,
+			"source_option_descriptions": [],
+			"source_ability_bindings": [
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Forwards, for Blood!",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "A Worthy Skull",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_12_03",
+			"model_roles": [
+				"1 Master of Executions"
+			]
+		},
+		"khorne-berzerkers": {
+			"name": "Khorne Berzerkers",
+			"source_book_id": "000000210",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002627",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "df63e64b59a70fcbdcfb960ee627ec3ea3b6d1b085d26dd84a9ab27a90889eeb",
+			"source_slice_catalog_sha256": "e4bc61ba78b3a5fe06f65130681e67bdc1113162077ab9503669b0c51f95b5c0",
+			"source_file_sha256": {
+				"Factions": "46e3a49ef74f665a3506acd41c7d085fb0d4edefc0fad5fd9533bae46475bf26",
+				"Source": "00865f946bab2383adbbd3eedbd35c24ee0212b1e8501374206d527bb596eaae",
+				"Datasheets": "b3a4f352a7fbf73ef8038a304a276ffc757d405d632dcdf50181b6069dd81dee",
+				"Datasheets_abilities": "549ae3d514c6c0fd4b2a69405976f57094e3145153bf3a7824416c3f0cdc343c",
+				"Datasheets_keywords": "6da7949433dd7b000e897b0ddf457ce22de80f3908401564d8b1278fa00664ba",
+				"Datasheets_models": "08bbca8a6432697319284a33bfa4070663f6bb8688309a561066b03c570ea444",
+				"Datasheets_options": "b0d3a92d13cfef8e21d08bed9a3acb29e0f85a75af436522e48875fee7759ec6",
+				"Datasheets_wargear": "d9483d042294e607e32ee9441d48c506175b9b094dde7eaf9d44e34ade05c4c1",
+				"Datasheets_unit_composition": "f82072954eba980f9aac7ee3aaab612ec032d3f2e626b8dd6b0c2f8f549d5bb8",
+				"Datasheets_models_cost": "69796e113025500e8eebe0958db977a8269ddfa52792132095548fc7277aff36",
+				"Datasheets_stratagems": "1e5f6b8daa9c28ca3598aaa340c519762cac28af119aefcd8b7d3263d42abea8",
+				"Datasheets_enhancements": "b097f9c8689f57263bf98f65d42da5800a48f1dd86d441a67efd1997c3429ba5",
+				"Datasheets_detachment_abilities": "4a0aaa765e7bf11d12432639bf377dc2390a6f44ecdff9e7e63bef6c995da904",
+				"Datasheets_leader": "bc79f2ed66da1429933840569f72e2b351896e3e88af82785d966d59331cb969",
+				"Stratagems": "b458ca8fef1691935ed73b599b028fee1b31af98eb3de85e4f3568201b1c14b5",
+				"Abilities": "3da9169230db4ae55b422a5a8816bf11c6cc96270cc4e80d6e841edf8f7d5204",
+				"Enhancements": "7ca6ab90d710c037d6496e7fabe35bb8dda9dd032af0d3a8bc64a77dbdbff1f3",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4e8795e3eb23f26b3b5dec0e33d485547f2b873ae27ec893f805716c077e815c",
+				"Detachments": "ea0a87203afd5718866e4d7c5954b9ae2ccab3eb7dfc91b2db9947cf0f1c1858",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/world-eaters/Khorne-Berzerkers",
+			"points_by_models": {
+				"@int:10": 170,
+				"@int:20": 330
+			},
+			"construction_model_sizes": [
+				10,
+				20
+			],
+			"models": 10,
+			"base_size_source_mm": 32.0,
+			"base_radius_inches": 0.6299212598425197,
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 5,
+				"save_target": 3,
+				"wounds": 2,
+				"leadership_target": 6,
+				"objective_control": 2
+			},
+			"keywords": [
+				"WORLD EATERS",
+				"INFANTRY",
+				"BERZERKERS",
+				"KHORNE",
+				"CHAOS",
+				"GRENADES",
+				"BATTLELINE"
+			],
+			"ranged": [
+				{
+					"id": "bolt-pistol",
+					"profiles": {
+						"standard": {
+							"name": "Bolt pistol",
+							"range_inches": 12.0,
+							"attacks": 1,
+							"skill": 4,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"pistol": true
+							}
+						}
+					}
+				},
+				{
+					"id": "plasma-pistol",
+					"profiles": {
+						"standard": {
+							"name": "Plasma pistol",
+							"range_inches": 12.0,
+							"attacks": 1,
+							"skill": 4,
+							"strength": 7,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {
+								"pistol": true
+							}
+						},
+						"supercharge": {
+							"name": "Plasma pistol – supercharge",
+							"range_inches": 12.0,
+							"attacks": 1,
+							"skill": 4,
+							"strength": 8,
+							"ap": -3,
+							"damage": 2,
+							"keywords": {
+								"hazardous": true,
+								"pistol": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "chainblade",
+					"profiles": {
+						"standard": {
+							"name": "Chainblade",
+							"range_inches": 0.0,
+							"attacks": 4,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "khornate-eviscerator",
+					"profiles": {
+						"standard": {
+							"name": "Khornate eviscerator",
+							"range_inches": 0.0,
+							"attacks": 3,
+							"skill": 3,
+							"strength": 8,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Blood Surge",
+				"Murderous Charge",
+				"Icon of Khorne"
+			],
+			"supported_rule_ids": [
+				"blood-surge",
+				"murderous-charge",
+				"icon-of-khorne"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "World Eaters App",
+			"points": 170,
+			"source_option_descriptions": [
+				"The Khorne Berzerker Champion’s bolt pistol can be replaced with 1 plasma pistol.",
+				"For every 5 models in this unit, 1 Khorne Berzerker’s bolt pistol can be replaced with 1 plasma pistol.",
+				"For every 5 models in this unit, 1 Khorne Berzerker’s chainblade can be replaced with 1 Khornate eviscerator.",
+				"1 model can be equipped with 1 icon of Khorne."
+			],
+			"source_ability_bindings": [
+				{
+					"source_line": 2,
+					"ability_id": "",
+					"name": "Blood Surge",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Murderous Charge",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Icon of Khorne",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_12_03",
+			"max_supported_copies": 6,
+			"model_roles": [
+				"1 Khorne Berzerker Champion",
+				"9-19 Khorne Berzerkers"
+			]
+		},
+		"jakhals": {
+			"name": "Jakhals",
+			"source_book_id": "000000210",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002628",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "df63e64b59a70fcbdcfb960ee627ec3ea3b6d1b085d26dd84a9ab27a90889eeb",
+			"source_slice_catalog_sha256": "e4bc61ba78b3a5fe06f65130681e67bdc1113162077ab9503669b0c51f95b5c0",
+			"source_file_sha256": {
+				"Factions": "46e3a49ef74f665a3506acd41c7d085fb0d4edefc0fad5fd9533bae46475bf26",
+				"Source": "00865f946bab2383adbbd3eedbd35c24ee0212b1e8501374206d527bb596eaae",
+				"Datasheets": "b3a4f352a7fbf73ef8038a304a276ffc757d405d632dcdf50181b6069dd81dee",
+				"Datasheets_abilities": "549ae3d514c6c0fd4b2a69405976f57094e3145153bf3a7824416c3f0cdc343c",
+				"Datasheets_keywords": "6da7949433dd7b000e897b0ddf457ce22de80f3908401564d8b1278fa00664ba",
+				"Datasheets_models": "08bbca8a6432697319284a33bfa4070663f6bb8688309a561066b03c570ea444",
+				"Datasheets_options": "b0d3a92d13cfef8e21d08bed9a3acb29e0f85a75af436522e48875fee7759ec6",
+				"Datasheets_wargear": "d9483d042294e607e32ee9441d48c506175b9b094dde7eaf9d44e34ade05c4c1",
+				"Datasheets_unit_composition": "f82072954eba980f9aac7ee3aaab612ec032d3f2e626b8dd6b0c2f8f549d5bb8",
+				"Datasheets_models_cost": "69796e113025500e8eebe0958db977a8269ddfa52792132095548fc7277aff36",
+				"Datasheets_stratagems": "1e5f6b8daa9c28ca3598aaa340c519762cac28af119aefcd8b7d3263d42abea8",
+				"Datasheets_enhancements": "b097f9c8689f57263bf98f65d42da5800a48f1dd86d441a67efd1997c3429ba5",
+				"Datasheets_detachment_abilities": "4a0aaa765e7bf11d12432639bf377dc2390a6f44ecdff9e7e63bef6c995da904",
+				"Datasheets_leader": "bc79f2ed66da1429933840569f72e2b351896e3e88af82785d966d59331cb969",
+				"Stratagems": "b458ca8fef1691935ed73b599b028fee1b31af98eb3de85e4f3568201b1c14b5",
+				"Abilities": "3da9169230db4ae55b422a5a8816bf11c6cc96270cc4e80d6e841edf8f7d5204",
+				"Enhancements": "7ca6ab90d710c037d6496e7fabe35bb8dda9dd032af0d3a8bc64a77dbdbff1f3",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4e8795e3eb23f26b3b5dec0e33d485547f2b873ae27ec893f805716c077e815c",
+				"Detachments": "ea0a87203afd5718866e4d7c5954b9ae2ccab3eb7dfc91b2db9947cf0f1c1858",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/world-eaters/Jakhals",
+			"points_by_models": {
+				"@int:10": 65,
+				"@int:20": 120
+			},
+			"construction_model_sizes": [
+				10,
+				20
+			],
+			"models": 10,
+			"base_size_source_mm": 28.5,
+			"base_radius_inches": 0.5610236220472441,
+			"stats": {
+				"movement_inches": 7,
+				"toughness": 4,
+				"save_target": 6,
+				"wounds": 1,
+				"leadership_target": 7,
+				"objective_control": 1
+			},
+			"keywords": [
+				"WORLD EATERS",
+				"JAKHALS",
+				"KHORNE",
+				"CHAOS",
+				"GRENADES",
+				"INFANTRY"
+			],
+			"ranged": [
+				{
+					"id": "autopistol",
+					"profiles": {
+						"standard": {
+							"name": "Autopistol",
+							"range_inches": 12.0,
+							"attacks": 1,
+							"skill": 4,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"pistol": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "chainblades",
+					"profiles": {
+						"standard": {
+							"name": "Chainblades",
+							"range_inches": 0.0,
+							"attacks": 3,
+							"skill": 4,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "paired-manglers",
+					"profiles": {
+						"standard": {
+							"name": "Paired manglers",
+							"range_inches": 0.0,
+							"attacks": 4,
+							"skill": 4,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "mauler-chainblade",
+					"profiles": {
+						"standard": {
+							"name": "Mauler chainblade",
+							"range_inches": 0.0,
+							"attacks": 3,
+							"skill": 5,
+							"strength": 4,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "skullsmasher-and-mangler",
+					"profiles": {
+						"standard": {
+							"name": "Skullsmasher and mangler",
+							"range_inches": 0.0,
+							"attacks": 2,
+							"skill": 4,
+							"strength": 4,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Objective Ravaged",
+				"Icon of Khorne"
+			],
+			"supported_rule_ids": [
+				"objective-ravaged",
+				"icon-of-khorne"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "World Eaters App",
+			"points": 65,
+			"source_option_descriptions": [
+				"For every 10 models in this unit, 1 Jakhal’s chainblades can be replaced with 1 mauler chainblade.",
+				"Any number of Dishonoured models can each have their paired manglers replaced with 1 skullsmasher and mangler.",
+				"For every 10 models in this unit, 1 Jakhal can be equipped with 1 icon of Khorne."
+			],
+			"source_ability_bindings": [
+				{
+					"source_line": 2,
+					"ability_id": "",
+					"name": "Objective Ravaged",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Icon of Khorne",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_12_03",
+			"model_roles": [
+				"1 Jakhal Pack Leader, 1 Dishonoured and 8 Jakhals",
+				"or:",
+				"1 Jakhal Pack Leader, 2 Dishonoured and 17 Jakhals"
+			]
+		},
+		"world-eaters-chaos-terminators": {
+			"name": "Chaos Terminators",
+			"source_book_id": "000000210",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002629",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "df63e64b59a70fcbdcfb960ee627ec3ea3b6d1b085d26dd84a9ab27a90889eeb",
+			"source_slice_catalog_sha256": "e4bc61ba78b3a5fe06f65130681e67bdc1113162077ab9503669b0c51f95b5c0",
+			"source_file_sha256": {
+				"Factions": "46e3a49ef74f665a3506acd41c7d085fb0d4edefc0fad5fd9533bae46475bf26",
+				"Source": "00865f946bab2383adbbd3eedbd35c24ee0212b1e8501374206d527bb596eaae",
+				"Datasheets": "b3a4f352a7fbf73ef8038a304a276ffc757d405d632dcdf50181b6069dd81dee",
+				"Datasheets_abilities": "549ae3d514c6c0fd4b2a69405976f57094e3145153bf3a7824416c3f0cdc343c",
+				"Datasheets_keywords": "6da7949433dd7b000e897b0ddf457ce22de80f3908401564d8b1278fa00664ba",
+				"Datasheets_models": "08bbca8a6432697319284a33bfa4070663f6bb8688309a561066b03c570ea444",
+				"Datasheets_options": "b0d3a92d13cfef8e21d08bed9a3acb29e0f85a75af436522e48875fee7759ec6",
+				"Datasheets_wargear": "d9483d042294e607e32ee9441d48c506175b9b094dde7eaf9d44e34ade05c4c1",
+				"Datasheets_unit_composition": "f82072954eba980f9aac7ee3aaab612ec032d3f2e626b8dd6b0c2f8f549d5bb8",
+				"Datasheets_models_cost": "69796e113025500e8eebe0958db977a8269ddfa52792132095548fc7277aff36",
+				"Datasheets_stratagems": "1e5f6b8daa9c28ca3598aaa340c519762cac28af119aefcd8b7d3263d42abea8",
+				"Datasheets_enhancements": "b097f9c8689f57263bf98f65d42da5800a48f1dd86d441a67efd1997c3429ba5",
+				"Datasheets_detachment_abilities": "4a0aaa765e7bf11d12432639bf377dc2390a6f44ecdff9e7e63bef6c995da904",
+				"Datasheets_leader": "bc79f2ed66da1429933840569f72e2b351896e3e88af82785d966d59331cb969",
+				"Stratagems": "b458ca8fef1691935ed73b599b028fee1b31af98eb3de85e4f3568201b1c14b5",
+				"Abilities": "3da9169230db4ae55b422a5a8816bf11c6cc96270cc4e80d6e841edf8f7d5204",
+				"Enhancements": "7ca6ab90d710c037d6496e7fabe35bb8dda9dd032af0d3a8bc64a77dbdbff1f3",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4e8795e3eb23f26b3b5dec0e33d485547f2b873ae27ec893f805716c077e815c",
+				"Detachments": "ea0a87203afd5718866e4d7c5954b9ae2ccab3eb7dfc91b2db9947cf0f1c1858",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/world-eaters/Chaos-Terminators",
+			"points_by_models": {
+				"@int:5": 175,
+				"@int:10": 350
+			},
+			"construction_model_sizes": [
+				5,
+				10
+			],
+			"models": 5,
+			"base_size_source_mm": 40.0,
+			"base_radius_inches": 0.7874015748031497,
+			"stats": {
+				"movement_inches": 7,
+				"toughness": 6,
+				"save_target": 2,
+				"wounds": 3,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"WORLD EATERS",
+				"CHAOS",
+				"KHORNE",
+				"TERMINATOR",
+				"TERMINATOR SQUAD",
+				"INFANTRY"
+			],
+			"ranged": [
+				{
+					"id": "combi-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Combi-bolter",
+							"range_inches": 24.0,
+							"attacks": 2,
+							"skill": 4,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 4
+							}
+						}
+					}
+				},
+				{
+					"id": "combi-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Combi-weapon",
+							"range_inches": 24.0,
+							"attacks": 1,
+							"skill": 4,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"anti-infantry": 4,
+								"devastating-wounds": true,
+								"rapid-fire": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "heavy-flamer",
+					"profiles": {
+						"standard": {
+							"name": "Heavy flamer",
+							"range_inches": 12.0,
+							"attacks": "D6",
+							"skill": 0,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"ignores-cover": true,
+								"torrent": true
+							}
+						}
+					}
+				},
+				{
+					"id": "reaper-autocannon",
+					"profiles": {
+						"standard": {
+							"name": "Reaper autocannon",
+							"range_inches": 36.0,
+							"attacks": 4,
+							"skill": 4,
+							"strength": 7,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"devastating-wounds": true,
+								"rapid-fire": 2,
+								"sustained-hits": 1
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "accursed-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Accursed weapon",
+							"range_inches": 0.0,
+							"attacks": 4,
+							"skill": 3,
+							"strength": 5,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "chainfist",
+					"profiles": {
+						"standard": {
+							"name": "Chainfist",
+							"range_inches": 0.0,
+							"attacks": 3,
+							"skill": 4,
+							"strength": 8,
+							"ap": -3,
+							"damage": 2,
+							"keywords": {
+								"anti-vehicle": 3
+							}
+						}
+					}
+				},
+				{
+					"id": "paired-accursed-weapons",
+					"profiles": {
+						"standard": {
+							"name": "Paired accursed weapons",
+							"range_inches": 0.0,
+							"attacks": 5,
+							"skill": 3,
+							"strength": 5,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {
+								"twin-linked": true
+							}
+						}
+					}
+				},
+				{
+					"id": "power-fist",
+					"profiles": {
+						"standard": {
+							"name": "Power fist",
+							"range_inches": 0.0,
+							"attacks": 3,
+							"skill": 3,
+							"strength": 8,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Bloody Fury"
+			],
+			"supported_rule_ids": [
+				"bloody-fury"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "World Eaters App",
+			"points": 175,
+			"source_option_descriptions": [
+				"For every 5 models in this unit, 1 Chaos Terminator’s combi-bolter can be replaced with one of the following: 1 heavy flamer 1 reaper autocannon",
+				"Any number of models can each have their combi-bolter replaced with 1 combi-weapon.",
+				"For every 5 models in this unit, 1 model’s combi-bolter and accursed weapon can be replaced with 1 paired accursed weapons.",
+				"For every 5 models in this unit, up to 3 models can each have their accursed weapon replaced with 1 power fist.",
+				"For every 5 models in this unit, 1 model’s accursed weapon can be replaced with 1 chainfist."
+			],
+			"source_ability_bindings": [
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Bloody Fury",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_12_03",
+			"third_plus_points_by_models": {
+				"@int:5": 185,
+				"@int:10": 360
+			},
+			"model_roles": [
+				"1 Terminator Champion",
+				"4-9 Chaos Terminators"
+			]
+		},
+		"eightbound": {
+			"name": "Eightbound",
+			"source_book_id": "000000210",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002630",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "df63e64b59a70fcbdcfb960ee627ec3ea3b6d1b085d26dd84a9ab27a90889eeb",
+			"source_slice_catalog_sha256": "e4bc61ba78b3a5fe06f65130681e67bdc1113162077ab9503669b0c51f95b5c0",
+			"source_file_sha256": {
+				"Factions": "46e3a49ef74f665a3506acd41c7d085fb0d4edefc0fad5fd9533bae46475bf26",
+				"Source": "00865f946bab2383adbbd3eedbd35c24ee0212b1e8501374206d527bb596eaae",
+				"Datasheets": "b3a4f352a7fbf73ef8038a304a276ffc757d405d632dcdf50181b6069dd81dee",
+				"Datasheets_abilities": "549ae3d514c6c0fd4b2a69405976f57094e3145153bf3a7824416c3f0cdc343c",
+				"Datasheets_keywords": "6da7949433dd7b000e897b0ddf457ce22de80f3908401564d8b1278fa00664ba",
+				"Datasheets_models": "08bbca8a6432697319284a33bfa4070663f6bb8688309a561066b03c570ea444",
+				"Datasheets_options": "b0d3a92d13cfef8e21d08bed9a3acb29e0f85a75af436522e48875fee7759ec6",
+				"Datasheets_wargear": "d9483d042294e607e32ee9441d48c506175b9b094dde7eaf9d44e34ade05c4c1",
+				"Datasheets_unit_composition": "f82072954eba980f9aac7ee3aaab612ec032d3f2e626b8dd6b0c2f8f549d5bb8",
+				"Datasheets_models_cost": "69796e113025500e8eebe0958db977a8269ddfa52792132095548fc7277aff36",
+				"Datasheets_stratagems": "1e5f6b8daa9c28ca3598aaa340c519762cac28af119aefcd8b7d3263d42abea8",
+				"Datasheets_enhancements": "b097f9c8689f57263bf98f65d42da5800a48f1dd86d441a67efd1997c3429ba5",
+				"Datasheets_detachment_abilities": "4a0aaa765e7bf11d12432639bf377dc2390a6f44ecdff9e7e63bef6c995da904",
+				"Datasheets_leader": "bc79f2ed66da1429933840569f72e2b351896e3e88af82785d966d59331cb969",
+				"Stratagems": "b458ca8fef1691935ed73b599b028fee1b31af98eb3de85e4f3568201b1c14b5",
+				"Abilities": "3da9169230db4ae55b422a5a8816bf11c6cc96270cc4e80d6e841edf8f7d5204",
+				"Enhancements": "7ca6ab90d710c037d6496e7fabe35bb8dda9dd032af0d3a8bc64a77dbdbff1f3",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4e8795e3eb23f26b3b5dec0e33d485547f2b873ae27ec893f805716c077e815c",
+				"Detachments": "ea0a87203afd5718866e4d7c5954b9ae2ccab3eb7dfc91b2db9947cf0f1c1858",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/world-eaters/Eightbound",
+			"points_by_models": {
+				"@int:3": 125,
+				"@int:6": 250
+			},
+			"construction_model_sizes": [
+				3,
+				6
+			],
+			"models": 3,
+			"base_size_source_mm": 40.0,
+			"base_radius_inches": 0.7874015748031497,
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 6,
+				"save_target": 3,
+				"wounds": 3,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"WORLD EATERS",
+				"KHORNE",
+				"INFANTRY",
+				"CHAOS",
+				"DAEMON",
+				"POSSESSED",
+				"EIGHTBOUND"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "chainblades",
+					"profiles": {
+						"standard": {
+							"name": "Chainblades",
+							"range_inches": 0.0,
+							"attacks": 5,
+							"skill": 3,
+							"strength": 8,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Beacons of Rage (Aura)"
+			],
+			"supported_rule_ids": [
+				"beacons-of-rage"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "World Eaters App",
+			"points": 125,
+			"source_option_descriptions": [],
+			"source_ability_bindings": [
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Beacons of Rage (Aura)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_12_03",
+			"third_plus_points_by_models": {
+				"@int:3": 140,
+				"@int:6": 265
+			},
+			"model_roles": [
+				"1 Eightbound Champion",
+				"2-5 Eightbound"
+			]
+		},
+		"exalted-eightbound": {
+			"name": "Exalted Eightbound",
+			"source_book_id": "000000210",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002631",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "df63e64b59a70fcbdcfb960ee627ec3ea3b6d1b085d26dd84a9ab27a90889eeb",
+			"source_slice_catalog_sha256": "e4bc61ba78b3a5fe06f65130681e67bdc1113162077ab9503669b0c51f95b5c0",
+			"source_file_sha256": {
+				"Factions": "46e3a49ef74f665a3506acd41c7d085fb0d4edefc0fad5fd9533bae46475bf26",
+				"Source": "00865f946bab2383adbbd3eedbd35c24ee0212b1e8501374206d527bb596eaae",
+				"Datasheets": "b3a4f352a7fbf73ef8038a304a276ffc757d405d632dcdf50181b6069dd81dee",
+				"Datasheets_abilities": "549ae3d514c6c0fd4b2a69405976f57094e3145153bf3a7824416c3f0cdc343c",
+				"Datasheets_keywords": "6da7949433dd7b000e897b0ddf457ce22de80f3908401564d8b1278fa00664ba",
+				"Datasheets_models": "08bbca8a6432697319284a33bfa4070663f6bb8688309a561066b03c570ea444",
+				"Datasheets_options": "b0d3a92d13cfef8e21d08bed9a3acb29e0f85a75af436522e48875fee7759ec6",
+				"Datasheets_wargear": "d9483d042294e607e32ee9441d48c506175b9b094dde7eaf9d44e34ade05c4c1",
+				"Datasheets_unit_composition": "f82072954eba980f9aac7ee3aaab612ec032d3f2e626b8dd6b0c2f8f549d5bb8",
+				"Datasheets_models_cost": "69796e113025500e8eebe0958db977a8269ddfa52792132095548fc7277aff36",
+				"Datasheets_stratagems": "1e5f6b8daa9c28ca3598aaa340c519762cac28af119aefcd8b7d3263d42abea8",
+				"Datasheets_enhancements": "b097f9c8689f57263bf98f65d42da5800a48f1dd86d441a67efd1997c3429ba5",
+				"Datasheets_detachment_abilities": "4a0aaa765e7bf11d12432639bf377dc2390a6f44ecdff9e7e63bef6c995da904",
+				"Datasheets_leader": "bc79f2ed66da1429933840569f72e2b351896e3e88af82785d966d59331cb969",
+				"Stratagems": "b458ca8fef1691935ed73b599b028fee1b31af98eb3de85e4f3568201b1c14b5",
+				"Abilities": "3da9169230db4ae55b422a5a8816bf11c6cc96270cc4e80d6e841edf8f7d5204",
+				"Enhancements": "7ca6ab90d710c037d6496e7fabe35bb8dda9dd032af0d3a8bc64a77dbdbff1f3",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4e8795e3eb23f26b3b5dec0e33d485547f2b873ae27ec893f805716c077e815c",
+				"Detachments": "ea0a87203afd5718866e4d7c5954b9ae2ccab3eb7dfc91b2db9947cf0f1c1858",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/world-eaters/Exalted-Eightbound",
+			"points_by_models": {
+				"@int:3": 130,
+				"@int:6": 260
+			},
+			"construction_model_sizes": [
+				3,
+				6
+			],
+			"models": 3,
+			"base_size_source_mm": 40.0,
+			"base_radius_inches": 0.7874015748031497,
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 6,
+				"save_target": 3,
+				"wounds": 3,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"WORLD EATERS",
+				"EXALTED EIGHTBOUND",
+				"INFANTRY",
+				"CHAOS",
+				"KHORNE",
+				"DAEMON",
+				"POSSESSED"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "chainblades",
+					"profiles": {
+						"standard": {
+							"name": "Chainblades",
+							"range_inches": 0.0,
+							"attacks": 4,
+							"skill": 3,
+							"strength": 8,
+							"ap": -3,
+							"damage": 2,
+							"keywords": {
+								"anti-monster": 3,
+								"anti-vehicle": 3
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Rend and Tear"
+			],
+			"supported_rule_ids": [
+				"rend-and-tear"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "World Eaters App",
+			"points": 130,
+			"source_option_descriptions": [],
+			"source_ability_bindings": [
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Rend and Tear",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_12_03",
+			"third_plus_points_by_models": {
+				"@int:3": 145,
+				"@int:6": 275
+			},
+			"model_roles": [
+				"1 Exalted Eightbound Champion",
+				"2-5 Exalted Eightbound"
+			]
+		},
+		"helbrute": {
+			"name": "Helbrute",
+			"source_book_id": "000000210",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002632",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "df63e64b59a70fcbdcfb960ee627ec3ea3b6d1b085d26dd84a9ab27a90889eeb",
+			"source_slice_catalog_sha256": "e4bc61ba78b3a5fe06f65130681e67bdc1113162077ab9503669b0c51f95b5c0",
+			"source_file_sha256": {
+				"Factions": "46e3a49ef74f665a3506acd41c7d085fb0d4edefc0fad5fd9533bae46475bf26",
+				"Source": "00865f946bab2383adbbd3eedbd35c24ee0212b1e8501374206d527bb596eaae",
+				"Datasheets": "b3a4f352a7fbf73ef8038a304a276ffc757d405d632dcdf50181b6069dd81dee",
+				"Datasheets_abilities": "549ae3d514c6c0fd4b2a69405976f57094e3145153bf3a7824416c3f0cdc343c",
+				"Datasheets_keywords": "6da7949433dd7b000e897b0ddf457ce22de80f3908401564d8b1278fa00664ba",
+				"Datasheets_models": "08bbca8a6432697319284a33bfa4070663f6bb8688309a561066b03c570ea444",
+				"Datasheets_options": "b0d3a92d13cfef8e21d08bed9a3acb29e0f85a75af436522e48875fee7759ec6",
+				"Datasheets_wargear": "d9483d042294e607e32ee9441d48c506175b9b094dde7eaf9d44e34ade05c4c1",
+				"Datasheets_unit_composition": "f82072954eba980f9aac7ee3aaab612ec032d3f2e626b8dd6b0c2f8f549d5bb8",
+				"Datasheets_models_cost": "69796e113025500e8eebe0958db977a8269ddfa52792132095548fc7277aff36",
+				"Datasheets_stratagems": "1e5f6b8daa9c28ca3598aaa340c519762cac28af119aefcd8b7d3263d42abea8",
+				"Datasheets_enhancements": "b097f9c8689f57263bf98f65d42da5800a48f1dd86d441a67efd1997c3429ba5",
+				"Datasheets_detachment_abilities": "4a0aaa765e7bf11d12432639bf377dc2390a6f44ecdff9e7e63bef6c995da904",
+				"Datasheets_leader": "bc79f2ed66da1429933840569f72e2b351896e3e88af82785d966d59331cb969",
+				"Stratagems": "b458ca8fef1691935ed73b599b028fee1b31af98eb3de85e4f3568201b1c14b5",
+				"Abilities": "3da9169230db4ae55b422a5a8816bf11c6cc96270cc4e80d6e841edf8f7d5204",
+				"Enhancements": "7ca6ab90d710c037d6496e7fabe35bb8dda9dd032af0d3a8bc64a77dbdbff1f3",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4e8795e3eb23f26b3b5dec0e33d485547f2b873ae27ec893f805716c077e815c",
+				"Detachments": "ea0a87203afd5718866e4d7c5954b9ae2ccab3eb7dfc91b2db9947cf0f1c1858",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/world-eaters/Helbrute",
+			"points_by_models": {
+				"@int:1": 120
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": 60.0,
+			"base_radius_inches": 1.1811023622047245,
+			"stats": {
+				"movement_inches": 9,
+				"toughness": 9,
+				"save_target": 2,
+				"wounds": 8,
+				"leadership_target": 6,
+				"objective_control": 3
+			},
+			"keywords": [
+				"WORLD EATERS",
+				"HELBRUTE",
+				"KHORNE",
+				"CHAOS",
+				"WALKER",
+				"VEHICLE"
+			],
+			"ranged": [
+				{
+					"id": "combi-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Combi-bolter",
+							"range_inches": 24.0,
+							"attacks": 2,
+							"skill": 4,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 4
+							}
+						}
+					}
+				},
+				{
+					"id": "heavy-flamer",
+					"profiles": {
+						"standard": {
+							"name": "Heavy flamer",
+							"range_inches": 12.0,
+							"attacks": "D6",
+							"skill": 0,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"ignores-cover": true,
+								"torrent": true
+							}
+						}
+					}
+				},
+				{
+					"id": "plasma-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Plasma cannon",
+							"range_inches": 36.0,
+							"attacks": "D3",
+							"skill": 4,
+							"strength": 8,
+							"ap": -3,
+							"damage": 3,
+							"keywords": {
+								"blast": true,
+								"hazardous": true,
+								"rapid-fire": "D3"
+							}
+						}
+					}
+				},
+				{
+					"id": "missile-launcher",
+					"profiles": {
+						"frag": {
+							"name": "Missile launcher – frag",
+							"range_inches": 48.0,
+							"attacks": "D6",
+							"skill": 4,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"blast": true,
+								"rapid-fire": 3
+							}
+						},
+						"krak": {
+							"name": "Missile launcher – krak",
+							"range_inches": 48.0,
+							"attacks": 1,
+							"skill": 4,
+							"strength": 9,
+							"ap": -2,
+							"damage": "D6",
+							"keywords": {
+								"rapid-fire": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "multi-melta",
+					"profiles": {
+						"standard": {
+							"name": "Multi-melta",
+							"range_inches": 18.0,
+							"attacks": 2,
+							"skill": 4,
+							"strength": 9,
+							"ap": -4,
+							"damage": "D6",
+							"keywords": {
+								"melta": 2,
+								"rapid-fire": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "twin-autocannon",
+					"profiles": {
+						"standard": {
+							"name": "Twin autocannon",
+							"range_inches": 48.0,
+							"attacks": 2,
+							"skill": 4,
+							"strength": 9,
+							"ap": -1,
+							"damage": 3,
+							"keywords": {
+								"rapid-fire": 2,
+								"twin-linked": true
+							}
+						}
+					}
+				},
+				{
+					"id": "twin-heavy-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Twin heavy bolter",
+							"range_inches": 36.0,
+							"attacks": 3,
+							"skill": 4,
+							"strength": 5,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"rapid-fire": 2,
+								"sustained-hits": 1,
+								"twin-linked": true
+							}
+						}
+					}
+				},
+				{
+					"id": "twin-lascannon",
+					"profiles": {
+						"standard": {
+							"name": "Twin lascannon",
+							"range_inches": 48.0,
+							"attacks": 1,
+							"skill": 4,
+							"strength": 12,
+							"ap": -3,
+							"damage": "D6+1",
+							"keywords": {
+								"rapid-fire": 1,
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "close-combat-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Close combat weapon",
+							"range_inches": 0.0,
+							"attacks": 6,
+							"skill": 3,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "helbrute-fist",
+					"profiles": {
+						"standard": {
+							"name": "Helbrute fist",
+							"range_inches": 0.0,
+							"attacks": 6,
+							"skill": 3,
+							"strength": 12,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "helbrute-hammer",
+					"profiles": {
+						"standard": {
+							"name": "Helbrute hammer",
+							"range_inches": 0.0,
+							"attacks": 6,
+							"skill": 4,
+							"strength": 14,
+							"ap": -3,
+							"damage": "D6+1",
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "power-scourge",
+					"profiles": {
+						"standard": {
+							"name": "Power scourge",
+							"range_inches": 0.0,
+							"attacks": 10,
+							"skill": 3,
+							"strength": 7,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Devoted to Destruction",
+				"Frenzy"
+			],
+			"supported_rule_ids": [
+				"devoted-to-destruction",
+				"frenzy"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "World Eaters App",
+			"points": 120,
+			"source_option_descriptions": [
+				"This model’s multi-melta can be replaced with one of the following: 1 plasma cannon 1 twin autocannon 1 twin heavy bolter 1 twin lascannon 1 Helbrute fist",
+				"This model’s missile launcher can be replaced with one of the following: 1 Helbrute fist 1 Helbrute hammer 1 power scourge",
+				"For each Helbrute fist this model is equipped with, it can be equipped with one of the following: 1 combi-bolter 1 heavy flamer"
+			],
+			"source_ability_bindings": [
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Devoted to Destruction",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Frenzy",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_12_03",
+			"model_roles": [
+				"1 Helbrute"
+			]
+		},
+		"world-eaters-chaos-spawn": {
+			"name": "Chaos Spawn",
+			"source_book_id": "000000210",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002633",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "df63e64b59a70fcbdcfb960ee627ec3ea3b6d1b085d26dd84a9ab27a90889eeb",
+			"source_slice_catalog_sha256": "e4bc61ba78b3a5fe06f65130681e67bdc1113162077ab9503669b0c51f95b5c0",
+			"source_file_sha256": {
+				"Factions": "46e3a49ef74f665a3506acd41c7d085fb0d4edefc0fad5fd9533bae46475bf26",
+				"Source": "00865f946bab2383adbbd3eedbd35c24ee0212b1e8501374206d527bb596eaae",
+				"Datasheets": "b3a4f352a7fbf73ef8038a304a276ffc757d405d632dcdf50181b6069dd81dee",
+				"Datasheets_abilities": "549ae3d514c6c0fd4b2a69405976f57094e3145153bf3a7824416c3f0cdc343c",
+				"Datasheets_keywords": "6da7949433dd7b000e897b0ddf457ce22de80f3908401564d8b1278fa00664ba",
+				"Datasheets_models": "08bbca8a6432697319284a33bfa4070663f6bb8688309a561066b03c570ea444",
+				"Datasheets_options": "b0d3a92d13cfef8e21d08bed9a3acb29e0f85a75af436522e48875fee7759ec6",
+				"Datasheets_wargear": "d9483d042294e607e32ee9441d48c506175b9b094dde7eaf9d44e34ade05c4c1",
+				"Datasheets_unit_composition": "f82072954eba980f9aac7ee3aaab612ec032d3f2e626b8dd6b0c2f8f549d5bb8",
+				"Datasheets_models_cost": "69796e113025500e8eebe0958db977a8269ddfa52792132095548fc7277aff36",
+				"Datasheets_stratagems": "1e5f6b8daa9c28ca3598aaa340c519762cac28af119aefcd8b7d3263d42abea8",
+				"Datasheets_enhancements": "b097f9c8689f57263bf98f65d42da5800a48f1dd86d441a67efd1997c3429ba5",
+				"Datasheets_detachment_abilities": "4a0aaa765e7bf11d12432639bf377dc2390a6f44ecdff9e7e63bef6c995da904",
+				"Datasheets_leader": "bc79f2ed66da1429933840569f72e2b351896e3e88af82785d966d59331cb969",
+				"Stratagems": "b458ca8fef1691935ed73b599b028fee1b31af98eb3de85e4f3568201b1c14b5",
+				"Abilities": "3da9169230db4ae55b422a5a8816bf11c6cc96270cc4e80d6e841edf8f7d5204",
+				"Enhancements": "7ca6ab90d710c037d6496e7fabe35bb8dda9dd032af0d3a8bc64a77dbdbff1f3",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4e8795e3eb23f26b3b5dec0e33d485547f2b873ae27ec893f805716c077e815c",
+				"Detachments": "ea0a87203afd5718866e4d7c5954b9ae2ccab3eb7dfc91b2db9947cf0f1c1858",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/world-eaters/Chaos-Spawn",
+			"points_by_models": {
+				"@int:2": 95
+			},
+			"construction_model_sizes": [
+				2
+			],
+			"models": 2,
+			"base_size_source_mm": 50.0,
+			"base_radius_inches": 0.984251968503937,
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 5,
+				"save_target": 4,
+				"wounds": 4,
+				"leadership_target": 7,
+				"objective_control": 1
+			},
+			"keywords": [
+				"WORLD EATERS",
+				"CHAOS",
+				"KHORNE",
+				"SPAWN",
+				"BEAST"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "hideous-mutations",
+					"profiles": {
+						"standard": {
+							"name": "Hideous mutations",
+							"range_inches": 0.0,
+							"attacks": "D6+4",
+							"skill": 4,
+							"strength": 5,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"To Slake its Rage"
+			],
+			"supported_rule_ids": [
+				"to-slake-its-rage"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "World Eaters App",
+			"points": 95,
+			"source_option_descriptions": [],
+			"source_ability_bindings": [
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "To Slake its Rage",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_12_03",
+			"model_roles": [
+				"2 Chaos Spawn"
+			]
+		},
+		"world-eaters-chaos-land-raider": {
+			"name": "Chaos Land Raider",
+			"source_book_id": "000000210",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002634",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "df63e64b59a70fcbdcfb960ee627ec3ea3b6d1b085d26dd84a9ab27a90889eeb",
+			"source_slice_catalog_sha256": "e4bc61ba78b3a5fe06f65130681e67bdc1113162077ab9503669b0c51f95b5c0",
+			"source_file_sha256": {
+				"Factions": "46e3a49ef74f665a3506acd41c7d085fb0d4edefc0fad5fd9533bae46475bf26",
+				"Source": "00865f946bab2383adbbd3eedbd35c24ee0212b1e8501374206d527bb596eaae",
+				"Datasheets": "b3a4f352a7fbf73ef8038a304a276ffc757d405d632dcdf50181b6069dd81dee",
+				"Datasheets_abilities": "549ae3d514c6c0fd4b2a69405976f57094e3145153bf3a7824416c3f0cdc343c",
+				"Datasheets_keywords": "6da7949433dd7b000e897b0ddf457ce22de80f3908401564d8b1278fa00664ba",
+				"Datasheets_models": "08bbca8a6432697319284a33bfa4070663f6bb8688309a561066b03c570ea444",
+				"Datasheets_options": "b0d3a92d13cfef8e21d08bed9a3acb29e0f85a75af436522e48875fee7759ec6",
+				"Datasheets_wargear": "d9483d042294e607e32ee9441d48c506175b9b094dde7eaf9d44e34ade05c4c1",
+				"Datasheets_unit_composition": "f82072954eba980f9aac7ee3aaab612ec032d3f2e626b8dd6b0c2f8f549d5bb8",
+				"Datasheets_models_cost": "69796e113025500e8eebe0958db977a8269ddfa52792132095548fc7277aff36",
+				"Datasheets_stratagems": "1e5f6b8daa9c28ca3598aaa340c519762cac28af119aefcd8b7d3263d42abea8",
+				"Datasheets_enhancements": "b097f9c8689f57263bf98f65d42da5800a48f1dd86d441a67efd1997c3429ba5",
+				"Datasheets_detachment_abilities": "4a0aaa765e7bf11d12432639bf377dc2390a6f44ecdff9e7e63bef6c995da904",
+				"Datasheets_leader": "bc79f2ed66da1429933840569f72e2b351896e3e88af82785d966d59331cb969",
+				"Stratagems": "b458ca8fef1691935ed73b599b028fee1b31af98eb3de85e4f3568201b1c14b5",
+				"Abilities": "3da9169230db4ae55b422a5a8816bf11c6cc96270cc4e80d6e841edf8f7d5204",
+				"Enhancements": "7ca6ab90d710c037d6496e7fabe35bb8dda9dd032af0d3a8bc64a77dbdbff1f3",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4e8795e3eb23f26b3b5dec0e33d485547f2b873ae27ec893f805716c077e815c",
+				"Detachments": "ea0a87203afd5718866e4d7c5954b9ae2ccab3eb7dfc91b2db9947cf0f1c1858",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/world-eaters/Chaos-Land-Raider",
+			"points_by_models": {
+				"@int:1": 200
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": 120.0,
+			"base_radius_inches": 2.362204724409449,
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 12,
+				"save_target": 2,
+				"wounds": 16,
+				"leadership_target": 6,
+				"objective_control": 5
+			},
+			"keywords": [
+				"WORLD EATERS",
+				"TRANSPORT",
+				"VEHICLE",
+				"FRAME",
+				"CHAOS",
+				"KHORNE",
+				"LAND RAIDER",
+				"SMOKE"
+			],
+			"ranged": [
+				{
+					"id": "combi-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Combi-bolter",
+							"range_inches": 24.0,
+							"attacks": 2,
+							"skill": 4,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 4
+							}
+						}
+					}
+				},
+				{
+					"id": "combi-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Combi-weapon",
+							"range_inches": 24.0,
+							"attacks": 1,
+							"skill": 4,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"anti-infantry": 4,
+								"devastating-wounds": true,
+								"rapid-fire": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "havoc-launcher",
+					"profiles": {
+						"standard": {
+							"name": "Havoc launcher",
+							"range_inches": 48.0,
+							"attacks": "D6",
+							"skill": 4,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"blast": true
+							}
+						}
+					}
+				},
+				{
+					"id": "soulshatter-lascannon",
+					"profiles": {
+						"standard": {
+							"name": "Soulshatter lascannon",
+							"range_inches": 48.0,
+							"attacks": 2,
+							"skill": 4,
+							"strength": 12,
+							"ap": -3,
+							"damage": "D6+1",
+							"keywords": {
+								"rapid-fire": 2
+							}
+						}
+					}
+				},
+				{
+					"id": "twin-heavy-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Twin heavy bolter",
+							"range_inches": 36.0,
+							"attacks": 3,
+							"skill": 4,
+							"strength": 5,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"rapid-fire": 2,
+								"sustained-hits": 1,
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "armoured-tracks",
+					"profiles": {
+						"standard": {
+							"name": "Armoured tracks",
+							"range_inches": 0.0,
+							"attacks": 9,
+							"skill": 3,
+							"strength": 8,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Assault Ramp"
+			],
+			"supported_rule_ids": [
+				"assault-ramp"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "World Eaters App",
+			"points": 200,
+			"source_option_descriptions": [
+				"This model can be equipped with one of the following: 1 combi-bolter 1 combi-weapon",
+				"This model can be equipped with 1 havoc launcher."
+			],
+			"source_ability_bindings": [
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Assault Ramp",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_12_03",
+			"third_plus_points_by_models": {
+				"@int:1": 220
+			},
+			"model_roles": [
+				"1 Chaos Land Raider"
+			],
+			"transport": {
+				"capacity": 14
+			},
+			"geometry_scope": "hull_proxy_2d_footprint"
+		},
+		"chaos-predator-destructor": {
+			"name": "Chaos Predator Destructor",
+			"source_book_id": "000000210",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002636",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "df63e64b59a70fcbdcfb960ee627ec3ea3b6d1b085d26dd84a9ab27a90889eeb",
+			"source_slice_catalog_sha256": "e4bc61ba78b3a5fe06f65130681e67bdc1113162077ab9503669b0c51f95b5c0",
+			"source_file_sha256": {
+				"Factions": "46e3a49ef74f665a3506acd41c7d085fb0d4edefc0fad5fd9533bae46475bf26",
+				"Source": "00865f946bab2383adbbd3eedbd35c24ee0212b1e8501374206d527bb596eaae",
+				"Datasheets": "b3a4f352a7fbf73ef8038a304a276ffc757d405d632dcdf50181b6069dd81dee",
+				"Datasheets_abilities": "549ae3d514c6c0fd4b2a69405976f57094e3145153bf3a7824416c3f0cdc343c",
+				"Datasheets_keywords": "6da7949433dd7b000e897b0ddf457ce22de80f3908401564d8b1278fa00664ba",
+				"Datasheets_models": "08bbca8a6432697319284a33bfa4070663f6bb8688309a561066b03c570ea444",
+				"Datasheets_options": "b0d3a92d13cfef8e21d08bed9a3acb29e0f85a75af436522e48875fee7759ec6",
+				"Datasheets_wargear": "d9483d042294e607e32ee9441d48c506175b9b094dde7eaf9d44e34ade05c4c1",
+				"Datasheets_unit_composition": "f82072954eba980f9aac7ee3aaab612ec032d3f2e626b8dd6b0c2f8f549d5bb8",
+				"Datasheets_models_cost": "69796e113025500e8eebe0958db977a8269ddfa52792132095548fc7277aff36",
+				"Datasheets_stratagems": "1e5f6b8daa9c28ca3598aaa340c519762cac28af119aefcd8b7d3263d42abea8",
+				"Datasheets_enhancements": "b097f9c8689f57263bf98f65d42da5800a48f1dd86d441a67efd1997c3429ba5",
+				"Datasheets_detachment_abilities": "4a0aaa765e7bf11d12432639bf377dc2390a6f44ecdff9e7e63bef6c995da904",
+				"Datasheets_leader": "bc79f2ed66da1429933840569f72e2b351896e3e88af82785d966d59331cb969",
+				"Stratagems": "b458ca8fef1691935ed73b599b028fee1b31af98eb3de85e4f3568201b1c14b5",
+				"Abilities": "3da9169230db4ae55b422a5a8816bf11c6cc96270cc4e80d6e841edf8f7d5204",
+				"Enhancements": "7ca6ab90d710c037d6496e7fabe35bb8dda9dd032af0d3a8bc64a77dbdbff1f3",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4e8795e3eb23f26b3b5dec0e33d485547f2b873ae27ec893f805716c077e815c",
+				"Detachments": "ea0a87203afd5718866e4d7c5954b9ae2ccab3eb7dfc91b2db9947cf0f1c1858",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/world-eaters/Chaos-Predator-Destructor",
+			"points_by_models": {
+				"@int:1": 130
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": 120.0,
+			"base_radius_inches": 2.362204724409449,
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 10,
+				"save_target": 3,
+				"wounds": 11,
+				"leadership_target": 6,
+				"objective_control": 3
+			},
+			"keywords": [
+				"WORLD EATERS",
+				"VEHICLE",
+				"KHORNE",
+				"PREDATOR DESTRUCTOR",
+				"CHAOS",
+				"SMOKE",
+				"FRAME"
+			],
+			"ranged": [
+				{
+					"id": "combi-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Combi-bolter",
+							"range_inches": 24.0,
+							"attacks": 2,
+							"skill": 4,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 4
+							}
+						}
+					}
+				},
+				{
+					"id": "combi-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Combi-weapon",
+							"range_inches": 24.0,
+							"attacks": 1,
+							"skill": 4,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"anti-infantry": 4,
+								"devastating-wounds": true,
+								"rapid-fire": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "havoc-launcher",
+					"profiles": {
+						"standard": {
+							"name": "Havoc launcher",
+							"range_inches": 48.0,
+							"attacks": "D6",
+							"skill": 4,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"blast": true
+							}
+						}
+					}
+				},
+				{
+					"id": "heavy-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Heavy bolter",
+							"range_inches": 36.0,
+							"attacks": 3,
+							"skill": 4,
+							"strength": 5,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"rapid-fire": 2,
+								"sustained-hits": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "lascannon",
+					"profiles": {
+						"standard": {
+							"name": "Lascannon",
+							"range_inches": 48.0,
+							"attacks": 1,
+							"skill": 4,
+							"strength": 12,
+							"ap": -3,
+							"damage": "D6+1",
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "predator-autocannon",
+					"profiles": {
+						"standard": {
+							"name": "Predator autocannon",
+							"range_inches": 48.0,
+							"attacks": 4,
+							"skill": 4,
+							"strength": 9,
+							"ap": -1,
+							"damage": 3,
+							"keywords": {
+								"rapid-fire": 6
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "armoured-tracks",
+					"profiles": {
+						"standard": {
+							"name": "Armoured tracks",
+							"range_inches": 0.0,
+							"attacks": 6,
+							"skill": 3,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Punishing Suppression"
+			],
+			"supported_rule_ids": [
+				"punishing-suppression"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "World Eaters App",
+			"points": 130,
+			"source_option_descriptions": [
+				"This model can be equipped with one of the following: 2 heavy bolters 2 lascannons",
+				"This model can be equipped with 1 havoc launcher.",
+				"This model can be equipped with one of the following: 1 combi-bolter 1 combi-weapon"
+			],
+			"source_ability_bindings": [
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Punishing Suppression",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_12_03",
+			"third_plus_points_by_models": {
+				"@int:1": 140
+			},
+			"model_roles": [
+				"1 Chaos Predator Destructor"
+			],
+			"geometry_scope": "hull_proxy_2d_footprint"
+		},
+		"chaos-predator-annihilator": {
+			"name": "Chaos Predator Annihilator",
+			"source_book_id": "000000210",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002637",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "df63e64b59a70fcbdcfb960ee627ec3ea3b6d1b085d26dd84a9ab27a90889eeb",
+			"source_slice_catalog_sha256": "e4bc61ba78b3a5fe06f65130681e67bdc1113162077ab9503669b0c51f95b5c0",
+			"source_file_sha256": {
+				"Factions": "46e3a49ef74f665a3506acd41c7d085fb0d4edefc0fad5fd9533bae46475bf26",
+				"Source": "00865f946bab2383adbbd3eedbd35c24ee0212b1e8501374206d527bb596eaae",
+				"Datasheets": "b3a4f352a7fbf73ef8038a304a276ffc757d405d632dcdf50181b6069dd81dee",
+				"Datasheets_abilities": "549ae3d514c6c0fd4b2a69405976f57094e3145153bf3a7824416c3f0cdc343c",
+				"Datasheets_keywords": "6da7949433dd7b000e897b0ddf457ce22de80f3908401564d8b1278fa00664ba",
+				"Datasheets_models": "08bbca8a6432697319284a33bfa4070663f6bb8688309a561066b03c570ea444",
+				"Datasheets_options": "b0d3a92d13cfef8e21d08bed9a3acb29e0f85a75af436522e48875fee7759ec6",
+				"Datasheets_wargear": "d9483d042294e607e32ee9441d48c506175b9b094dde7eaf9d44e34ade05c4c1",
+				"Datasheets_unit_composition": "f82072954eba980f9aac7ee3aaab612ec032d3f2e626b8dd6b0c2f8f549d5bb8",
+				"Datasheets_models_cost": "69796e113025500e8eebe0958db977a8269ddfa52792132095548fc7277aff36",
+				"Datasheets_stratagems": "1e5f6b8daa9c28ca3598aaa340c519762cac28af119aefcd8b7d3263d42abea8",
+				"Datasheets_enhancements": "b097f9c8689f57263bf98f65d42da5800a48f1dd86d441a67efd1997c3429ba5",
+				"Datasheets_detachment_abilities": "4a0aaa765e7bf11d12432639bf377dc2390a6f44ecdff9e7e63bef6c995da904",
+				"Datasheets_leader": "bc79f2ed66da1429933840569f72e2b351896e3e88af82785d966d59331cb969",
+				"Stratagems": "b458ca8fef1691935ed73b599b028fee1b31af98eb3de85e4f3568201b1c14b5",
+				"Abilities": "3da9169230db4ae55b422a5a8816bf11c6cc96270cc4e80d6e841edf8f7d5204",
+				"Enhancements": "7ca6ab90d710c037d6496e7fabe35bb8dda9dd032af0d3a8bc64a77dbdbff1f3",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4e8795e3eb23f26b3b5dec0e33d485547f2b873ae27ec893f805716c077e815c",
+				"Detachments": "ea0a87203afd5718866e4d7c5954b9ae2ccab3eb7dfc91b2db9947cf0f1c1858",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/world-eaters/Chaos-Predator-Annihilator",
+			"points_by_models": {
+				"@int:1": 130
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": 120.0,
+			"base_radius_inches": 2.362204724409449,
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 10,
+				"save_target": 3,
+				"wounds": 11,
+				"leadership_target": 6,
+				"objective_control": 3
+			},
+			"keywords": [
+				"WORLD EATERS",
+				"FRAME",
+				"CHAOS",
+				"SMOKE",
+				"VEHICLE",
+				"PREDATOR ANNIHILATOR",
+				"KHORNE"
+			],
+			"ranged": [
+				{
+					"id": "combi-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Combi-bolter",
+							"range_inches": 24.0,
+							"attacks": 2,
+							"skill": 4,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 4
+							}
+						}
+					}
+				},
+				{
+					"id": "combi-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Combi-weapon",
+							"range_inches": 24.0,
+							"attacks": 1,
+							"skill": 4,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"anti-infantry": 4,
+								"devastating-wounds": true,
+								"rapid-fire": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "havoc-launcher",
+					"profiles": {
+						"standard": {
+							"name": "Havoc launcher",
+							"range_inches": 48.0,
+							"attacks": "D6",
+							"skill": 4,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"blast": true
+							}
+						}
+					}
+				},
+				{
+					"id": "heavy-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Heavy bolter",
+							"range_inches": 36.0,
+							"attacks": 3,
+							"skill": 4,
+							"strength": 5,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"rapid-fire": 2,
+								"sustained-hits": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "lascannon",
+					"profiles": {
+						"standard": {
+							"name": "Lascannon",
+							"range_inches": 48.0,
+							"attacks": 1,
+							"skill": 4,
+							"strength": 12,
+							"ap": -3,
+							"damage": "D6+1",
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "predator-twin-lascannon",
+					"profiles": {
+						"standard": {
+							"name": "Predator twin lascannon",
+							"range_inches": 48.0,
+							"attacks": 1,
+							"skill": 4,
+							"strength": 14,
+							"ap": -3,
+							"damage": "D6+1",
+							"keywords": {
+								"rapid-fire": 2,
+								"twin-linked": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "armoured-tracks",
+					"profiles": {
+						"standard": {
+							"name": "Armoured tracks",
+							"range_inches": 0.0,
+							"attacks": 6,
+							"skill": 3,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Blood-hungry Annihilator"
+			],
+			"supported_rule_ids": [
+				"blood-hungry-annihilator"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "World Eaters App",
+			"points": 130,
+			"source_option_descriptions": [
+				"This model can be equipped with one of the following: 2 heavy bolters 2 lascannons",
+				"This model can be equipped with 1 havoc launcher.",
+				"This model can be equipped with one of the following: 1 combi-bolter 1 combi-weapon"
+			],
+			"source_ability_bindings": [
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Blood-hungry Annihilator",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_12_03",
+			"third_plus_points_by_models": {
+				"@int:1": 140
+			},
+			"model_roles": [
+				"1 Chaos Predator Annihilator"
+			],
+			"geometry_scope": "hull_proxy_2d_footprint"
+		},
+		"forgefiend": {
+			"name": "Forgefiend",
+			"source_book_id": "000000210",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002638",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "df63e64b59a70fcbdcfb960ee627ec3ea3b6d1b085d26dd84a9ab27a90889eeb",
+			"source_slice_catalog_sha256": "e4bc61ba78b3a5fe06f65130681e67bdc1113162077ab9503669b0c51f95b5c0",
+			"source_file_sha256": {
+				"Factions": "46e3a49ef74f665a3506acd41c7d085fb0d4edefc0fad5fd9533bae46475bf26",
+				"Source": "00865f946bab2383adbbd3eedbd35c24ee0212b1e8501374206d527bb596eaae",
+				"Datasheets": "b3a4f352a7fbf73ef8038a304a276ffc757d405d632dcdf50181b6069dd81dee",
+				"Datasheets_abilities": "549ae3d514c6c0fd4b2a69405976f57094e3145153bf3a7824416c3f0cdc343c",
+				"Datasheets_keywords": "6da7949433dd7b000e897b0ddf457ce22de80f3908401564d8b1278fa00664ba",
+				"Datasheets_models": "08bbca8a6432697319284a33bfa4070663f6bb8688309a561066b03c570ea444",
+				"Datasheets_options": "b0d3a92d13cfef8e21d08bed9a3acb29e0f85a75af436522e48875fee7759ec6",
+				"Datasheets_wargear": "d9483d042294e607e32ee9441d48c506175b9b094dde7eaf9d44e34ade05c4c1",
+				"Datasheets_unit_composition": "f82072954eba980f9aac7ee3aaab612ec032d3f2e626b8dd6b0c2f8f549d5bb8",
+				"Datasheets_models_cost": "69796e113025500e8eebe0958db977a8269ddfa52792132095548fc7277aff36",
+				"Datasheets_stratagems": "1e5f6b8daa9c28ca3598aaa340c519762cac28af119aefcd8b7d3263d42abea8",
+				"Datasheets_enhancements": "b097f9c8689f57263bf98f65d42da5800a48f1dd86d441a67efd1997c3429ba5",
+				"Datasheets_detachment_abilities": "4a0aaa765e7bf11d12432639bf377dc2390a6f44ecdff9e7e63bef6c995da904",
+				"Datasheets_leader": "bc79f2ed66da1429933840569f72e2b351896e3e88af82785d966d59331cb969",
+				"Stratagems": "b458ca8fef1691935ed73b599b028fee1b31af98eb3de85e4f3568201b1c14b5",
+				"Abilities": "3da9169230db4ae55b422a5a8816bf11c6cc96270cc4e80d6e841edf8f7d5204",
+				"Enhancements": "7ca6ab90d710c037d6496e7fabe35bb8dda9dd032af0d3a8bc64a77dbdbff1f3",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4e8795e3eb23f26b3b5dec0e33d485547f2b873ae27ec893f805716c077e815c",
+				"Detachments": "ea0a87203afd5718866e4d7c5954b9ae2ccab3eb7dfc91b2db9947cf0f1c1858",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/world-eaters/Forgefiend",
+			"points_by_models": {
+				"@int:1": 140
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": 120.0,
+			"base_radius_inches": 2.362204724409449,
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 10,
+				"save_target": 3,
+				"wounds": 12,
+				"leadership_target": 6,
+				"objective_control": 3,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"WORLD EATERS",
+				"DAEMON",
+				"FORGEFIEND",
+				"VEHICLE",
+				"WALKER",
+				"CHAOS",
+				"KHORNE"
+			],
+			"ranged": [
+				{
+					"id": "ectoplasma-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Ectoplasma cannon",
+							"range_inches": 36.0,
+							"attacks": "D3",
+							"skill": 4,
+							"strength": 10,
+							"ap": -3,
+							"damage": 3,
+							"keywords": {
+								"blast": true,
+								"rapid-fire": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "hades-autocannon",
+					"profiles": {
+						"standard": {
+							"name": "Hades autocannon",
+							"range_inches": 36.0,
+							"attacks": 6,
+							"skill": 4,
+							"strength": 8,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"rapid-fire": 4
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "forgefiend-claws",
+					"profiles": {
+						"standard": {
+							"name": "Forgefiend claws",
+							"range_inches": 0.0,
+							"attacks": 6,
+							"skill": 3,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "forgefiend-jaws",
+					"profiles": {
+						"standard": {
+							"name": "Forgefiend jaws",
+							"range_inches": 0.0,
+							"attacks": 8,
+							"skill": 3,
+							"strength": 7,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Furious Onslaught"
+			],
+			"supported_rule_ids": [
+				"furious-onslaught"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "World Eaters App",
+			"points": 140,
+			"source_option_descriptions": [
+				"This model’s 2 Hades autocannons can be replaced with 2 ectoplasma cannons.",
+				"This model’s Forgefiend jaws can be replaced with 1 ectoplasma cannon and 1 Forgefiend claws."
+			],
+			"source_ability_bindings": [
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Furious Onslaught",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_12_03",
+			"third_plus_points_by_models": {
+				"@int:1": 155
+			},
+			"wargear_costs": {
+				"ectoplasma-cannon": 5
+			},
+			"model_roles": [
+				"1 Forgefiend"
+			]
+		},
+		"world-eaters-maulerfiend": {
+			"name": "Maulerfiend",
+			"source_book_id": "000000210",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002639",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "df63e64b59a70fcbdcfb960ee627ec3ea3b6d1b085d26dd84a9ab27a90889eeb",
+			"source_slice_catalog_sha256": "e4bc61ba78b3a5fe06f65130681e67bdc1113162077ab9503669b0c51f95b5c0",
+			"source_file_sha256": {
+				"Factions": "46e3a49ef74f665a3506acd41c7d085fb0d4edefc0fad5fd9533bae46475bf26",
+				"Source": "00865f946bab2383adbbd3eedbd35c24ee0212b1e8501374206d527bb596eaae",
+				"Datasheets": "b3a4f352a7fbf73ef8038a304a276ffc757d405d632dcdf50181b6069dd81dee",
+				"Datasheets_abilities": "549ae3d514c6c0fd4b2a69405976f57094e3145153bf3a7824416c3f0cdc343c",
+				"Datasheets_keywords": "6da7949433dd7b000e897b0ddf457ce22de80f3908401564d8b1278fa00664ba",
+				"Datasheets_models": "08bbca8a6432697319284a33bfa4070663f6bb8688309a561066b03c570ea444",
+				"Datasheets_options": "b0d3a92d13cfef8e21d08bed9a3acb29e0f85a75af436522e48875fee7759ec6",
+				"Datasheets_wargear": "d9483d042294e607e32ee9441d48c506175b9b094dde7eaf9d44e34ade05c4c1",
+				"Datasheets_unit_composition": "f82072954eba980f9aac7ee3aaab612ec032d3f2e626b8dd6b0c2f8f549d5bb8",
+				"Datasheets_models_cost": "69796e113025500e8eebe0958db977a8269ddfa52792132095548fc7277aff36",
+				"Datasheets_stratagems": "1e5f6b8daa9c28ca3598aaa340c519762cac28af119aefcd8b7d3263d42abea8",
+				"Datasheets_enhancements": "b097f9c8689f57263bf98f65d42da5800a48f1dd86d441a67efd1997c3429ba5",
+				"Datasheets_detachment_abilities": "4a0aaa765e7bf11d12432639bf377dc2390a6f44ecdff9e7e63bef6c995da904",
+				"Datasheets_leader": "bc79f2ed66da1429933840569f72e2b351896e3e88af82785d966d59331cb969",
+				"Stratagems": "b458ca8fef1691935ed73b599b028fee1b31af98eb3de85e4f3568201b1c14b5",
+				"Abilities": "3da9169230db4ae55b422a5a8816bf11c6cc96270cc4e80d6e841edf8f7d5204",
+				"Enhancements": "7ca6ab90d710c037d6496e7fabe35bb8dda9dd032af0d3a8bc64a77dbdbff1f3",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4e8795e3eb23f26b3b5dec0e33d485547f2b873ae27ec893f805716c077e815c",
+				"Detachments": "ea0a87203afd5718866e4d7c5954b9ae2ccab3eb7dfc91b2db9947cf0f1c1858",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/world-eaters/Maulerfiend",
+			"points_by_models": {
+				"@int:1": 140
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": 120.0,
+			"base_radius_inches": 2.362204724409449,
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 10,
+				"save_target": 3,
+				"wounds": 12,
+				"leadership_target": 6,
+				"objective_control": 3,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"WORLD EATERS",
+				"VEHICLE",
+				"MAULERFIEND",
+				"CHAOS",
+				"DAEMON",
+				"WALKER",
+				"KHORNE"
+			],
+			"ranged": [
+				{
+					"id": "magma-cutter",
+					"profiles": {
+						"standard": {
+							"name": "Magma cutter",
+							"range_inches": 6.0,
+							"attacks": 2,
+							"skill": 4,
+							"strength": 9,
+							"ap": -4,
+							"damage": "D6",
+							"keywords": {
+								"melta": 2,
+								"rapid-fire": 1
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "lasher-tendrils",
+					"profiles": {
+						"standard": {
+							"name": "Lasher tendrils",
+							"range_inches": 0.0,
+							"attacks": 6,
+							"skill": 3,
+							"strength": 7,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"extra-attacks": true
+							}
+						}
+					}
+				},
+				{
+					"id": "maulerfiend-fists",
+					"profiles": {
+						"standard": {
+							"name": "Maulerfiend fists",
+							"range_inches": 0.0,
+							"attacks": 8,
+							"skill": 3,
+							"strength": 14,
+							"ap": -2,
+							"damage": "D6+1",
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"The Scent of Blood",
+				"Savage Exaltation"
+			],
+			"supported_rule_ids": [
+				"the-scent-of-blood",
+				"savage-exaltation"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "World Eaters App",
+			"points": 140,
+			"source_option_descriptions": [
+				"This model’s lasher tendrils can be replaced with 2 magma cutters."
+			],
+			"source_ability_bindings": [
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "The Scent of Blood",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Savage Exaltation",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_12_03",
+			"third_plus_points_by_models": {
+				"@int:1": 150
+			},
+			"model_roles": [
+				"1 Maulerfiend"
+			]
+		},
+		"world-eaters-chaos-rhino": {
+			"name": "Chaos Rhino",
+			"source_book_id": "000000210",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002640",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "df63e64b59a70fcbdcfb960ee627ec3ea3b6d1b085d26dd84a9ab27a90889eeb",
+			"source_slice_catalog_sha256": "e4bc61ba78b3a5fe06f65130681e67bdc1113162077ab9503669b0c51f95b5c0",
+			"source_file_sha256": {
+				"Factions": "46e3a49ef74f665a3506acd41c7d085fb0d4edefc0fad5fd9533bae46475bf26",
+				"Source": "00865f946bab2383adbbd3eedbd35c24ee0212b1e8501374206d527bb596eaae",
+				"Datasheets": "b3a4f352a7fbf73ef8038a304a276ffc757d405d632dcdf50181b6069dd81dee",
+				"Datasheets_abilities": "549ae3d514c6c0fd4b2a69405976f57094e3145153bf3a7824416c3f0cdc343c",
+				"Datasheets_keywords": "6da7949433dd7b000e897b0ddf457ce22de80f3908401564d8b1278fa00664ba",
+				"Datasheets_models": "08bbca8a6432697319284a33bfa4070663f6bb8688309a561066b03c570ea444",
+				"Datasheets_options": "b0d3a92d13cfef8e21d08bed9a3acb29e0f85a75af436522e48875fee7759ec6",
+				"Datasheets_wargear": "d9483d042294e607e32ee9441d48c506175b9b094dde7eaf9d44e34ade05c4c1",
+				"Datasheets_unit_composition": "f82072954eba980f9aac7ee3aaab612ec032d3f2e626b8dd6b0c2f8f549d5bb8",
+				"Datasheets_models_cost": "69796e113025500e8eebe0958db977a8269ddfa52792132095548fc7277aff36",
+				"Datasheets_stratagems": "1e5f6b8daa9c28ca3598aaa340c519762cac28af119aefcd8b7d3263d42abea8",
+				"Datasheets_enhancements": "b097f9c8689f57263bf98f65d42da5800a48f1dd86d441a67efd1997c3429ba5",
+				"Datasheets_detachment_abilities": "4a0aaa765e7bf11d12432639bf377dc2390a6f44ecdff9e7e63bef6c995da904",
+				"Datasheets_leader": "bc79f2ed66da1429933840569f72e2b351896e3e88af82785d966d59331cb969",
+				"Stratagems": "b458ca8fef1691935ed73b599b028fee1b31af98eb3de85e4f3568201b1c14b5",
+				"Abilities": "3da9169230db4ae55b422a5a8816bf11c6cc96270cc4e80d6e841edf8f7d5204",
+				"Enhancements": "7ca6ab90d710c037d6496e7fabe35bb8dda9dd032af0d3a8bc64a77dbdbff1f3",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4e8795e3eb23f26b3b5dec0e33d485547f2b873ae27ec893f805716c077e815c",
+				"Detachments": "ea0a87203afd5718866e4d7c5954b9ae2ccab3eb7dfc91b2db9947cf0f1c1858",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/world-eaters/Chaos-Rhino",
+			"points_by_models": {
+				"@int:1": 75
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": 120.0,
+			"base_radius_inches": 2.362204724409449,
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 9,
+				"save_target": 3,
+				"wounds": 10,
+				"leadership_target": 6,
+				"objective_control": 2
+			},
+			"keywords": [
+				"WORLD EATERS",
+				"VEHICLE",
+				"CHAOS",
+				"TRANSPORT",
+				"DEDICATED TRANSPORT",
+				"SMOKE",
+				"FRAME",
+				"RHINO",
+				"KHORNE"
+			],
+			"ranged": [
+				{
+					"id": "combi-bolter",
+					"profiles": {
+						"standard": {
+							"name": "Combi-bolter",
+							"range_inches": 24.0,
+							"attacks": 2,
+							"skill": 4,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"rapid-fire": 4
+							}
+						}
+					}
+				},
+				{
+					"id": "combi-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Combi-weapon",
+							"range_inches": 24.0,
+							"attacks": 1,
+							"skill": 4,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"anti-infantry": 4,
+								"devastating-wounds": true,
+								"rapid-fire": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "havoc-launcher",
+					"profiles": {
+						"standard": {
+							"name": "Havoc launcher",
+							"range_inches": 48.0,
+							"attacks": "D6",
+							"skill": 4,
+							"strength": 5,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"blast": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "armoured-tracks",
+					"profiles": {
+						"standard": {
+							"name": "Armoured tracks",
+							"range_inches": 0.0,
+							"attacks": 6,
+							"skill": 3,
+							"strength": 6,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Meet Any Challenge"
+			],
+			"supported_rule_ids": [
+				"meet-any-challenge"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "World Eaters App",
+			"points": 75,
+			"source_option_descriptions": [
+				"This model can be equipped with one of the following: 1 additional combi-bolter 1 combi-weapon",
+				"This model can be equipped with 1 havoc launcher or can replace 1 combi-bolter with 1 havoc launcher."
+			],
+			"source_ability_bindings": [
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Meet Any Challenge",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_12_03",
+			"fourth_plus_points_by_models": {
+				"@int:1": 85
+			},
+			"max_supported_copies": 6,
+			"model_roles": [
+				"1 Chaos Rhino"
+			],
+			"transport": {
+				"capacity": 12
+			},
+			"geometry_scope": "hull_proxy_2d_footprint"
+		},
+		"world-eaters-heldrake": {
+			"name": "Heldrake",
+			"source_book_id": "000000210",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002641",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "df63e64b59a70fcbdcfb960ee627ec3ea3b6d1b085d26dd84a9ab27a90889eeb",
+			"source_slice_catalog_sha256": "e4bc61ba78b3a5fe06f65130681e67bdc1113162077ab9503669b0c51f95b5c0",
+			"source_file_sha256": {
+				"Factions": "46e3a49ef74f665a3506acd41c7d085fb0d4edefc0fad5fd9533bae46475bf26",
+				"Source": "00865f946bab2383adbbd3eedbd35c24ee0212b1e8501374206d527bb596eaae",
+				"Datasheets": "b3a4f352a7fbf73ef8038a304a276ffc757d405d632dcdf50181b6069dd81dee",
+				"Datasheets_abilities": "549ae3d514c6c0fd4b2a69405976f57094e3145153bf3a7824416c3f0cdc343c",
+				"Datasheets_keywords": "6da7949433dd7b000e897b0ddf457ce22de80f3908401564d8b1278fa00664ba",
+				"Datasheets_models": "08bbca8a6432697319284a33bfa4070663f6bb8688309a561066b03c570ea444",
+				"Datasheets_options": "b0d3a92d13cfef8e21d08bed9a3acb29e0f85a75af436522e48875fee7759ec6",
+				"Datasheets_wargear": "d9483d042294e607e32ee9441d48c506175b9b094dde7eaf9d44e34ade05c4c1",
+				"Datasheets_unit_composition": "f82072954eba980f9aac7ee3aaab612ec032d3f2e626b8dd6b0c2f8f549d5bb8",
+				"Datasheets_models_cost": "69796e113025500e8eebe0958db977a8269ddfa52792132095548fc7277aff36",
+				"Datasheets_stratagems": "1e5f6b8daa9c28ca3598aaa340c519762cac28af119aefcd8b7d3263d42abea8",
+				"Datasheets_enhancements": "b097f9c8689f57263bf98f65d42da5800a48f1dd86d441a67efd1997c3429ba5",
+				"Datasheets_detachment_abilities": "4a0aaa765e7bf11d12432639bf377dc2390a6f44ecdff9e7e63bef6c995da904",
+				"Datasheets_leader": "bc79f2ed66da1429933840569f72e2b351896e3e88af82785d966d59331cb969",
+				"Stratagems": "b458ca8fef1691935ed73b599b028fee1b31af98eb3de85e4f3568201b1c14b5",
+				"Abilities": "3da9169230db4ae55b422a5a8816bf11c6cc96270cc4e80d6e841edf8f7d5204",
+				"Enhancements": "7ca6ab90d710c037d6496e7fabe35bb8dda9dd032af0d3a8bc64a77dbdbff1f3",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4e8795e3eb23f26b3b5dec0e33d485547f2b873ae27ec893f805716c077e815c",
+				"Detachments": "ea0a87203afd5718866e4d7c5954b9ae2ccab3eb7dfc91b2db9947cf0f1c1858",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/world-eaters/Heldrake",
+			"points_by_models": {
+				"@int:1": 175
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": 120.0,
+			"base_radius_inches": 2.362204724409449,
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 9,
+				"save_target": 3,
+				"wounds": 12,
+				"leadership_target": 6,
+				"objective_control": 0,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"WORLD EATERS",
+				"HELDRAKE",
+				"VEHICLE",
+				"FLY",
+				"CHAOS",
+				"KHORNE",
+				"DAEMON"
+			],
+			"ranged": [
+				{
+					"id": "baleflamer",
+					"profiles": {
+						"standard": {
+							"name": "Baleflamer",
+							"range_inches": 12.0,
+							"attacks": "D6+3",
+							"skill": 0,
+							"strength": 6,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"ignores-cover": true,
+								"torrent": true
+							}
+						}
+					}
+				},
+				{
+					"id": "hades-autocannon",
+					"profiles": {
+						"standard": {
+							"name": "Hades autocannon",
+							"range_inches": 36.0,
+							"attacks": 6,
+							"skill": 4,
+							"strength": 8,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"rapid-fire": 4
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "heldrake-claws",
+					"profiles": {
+						"standard": {
+							"name": "Heldrake claws",
+							"range_inches": 0.0,
+							"attacks": 6,
+							"skill": 3,
+							"strength": 7,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"anti-fly": 2,
+								"devastating-wounds": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Airborne Predator"
+			],
+			"supported_rule_ids": [
+				"airborne-predator"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "World Eaters App",
+			"points": 175,
+			"source_option_descriptions": [
+				"This model’s Hades autocannon can be replaced with 1 baleflamer."
+			],
+			"source_ability_bindings": [
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Airborne Predator",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_12_03",
+			"model_roles": [
+				"1 Chaos Heldrake"
+			]
+		},
+		"khorne-lord-of-skulls": {
+			"name": "Khorne Lord of Skulls",
+			"source_book_id": "000000210",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002642",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "df63e64b59a70fcbdcfb960ee627ec3ea3b6d1b085d26dd84a9ab27a90889eeb",
+			"source_slice_catalog_sha256": "e4bc61ba78b3a5fe06f65130681e67bdc1113162077ab9503669b0c51f95b5c0",
+			"source_file_sha256": {
+				"Factions": "46e3a49ef74f665a3506acd41c7d085fb0d4edefc0fad5fd9533bae46475bf26",
+				"Source": "00865f946bab2383adbbd3eedbd35c24ee0212b1e8501374206d527bb596eaae",
+				"Datasheets": "b3a4f352a7fbf73ef8038a304a276ffc757d405d632dcdf50181b6069dd81dee",
+				"Datasheets_abilities": "549ae3d514c6c0fd4b2a69405976f57094e3145153bf3a7824416c3f0cdc343c",
+				"Datasheets_keywords": "6da7949433dd7b000e897b0ddf457ce22de80f3908401564d8b1278fa00664ba",
+				"Datasheets_models": "08bbca8a6432697319284a33bfa4070663f6bb8688309a561066b03c570ea444",
+				"Datasheets_options": "b0d3a92d13cfef8e21d08bed9a3acb29e0f85a75af436522e48875fee7759ec6",
+				"Datasheets_wargear": "d9483d042294e607e32ee9441d48c506175b9b094dde7eaf9d44e34ade05c4c1",
+				"Datasheets_unit_composition": "f82072954eba980f9aac7ee3aaab612ec032d3f2e626b8dd6b0c2f8f549d5bb8",
+				"Datasheets_models_cost": "69796e113025500e8eebe0958db977a8269ddfa52792132095548fc7277aff36",
+				"Datasheets_stratagems": "1e5f6b8daa9c28ca3598aaa340c519762cac28af119aefcd8b7d3263d42abea8",
+				"Datasheets_enhancements": "b097f9c8689f57263bf98f65d42da5800a48f1dd86d441a67efd1997c3429ba5",
+				"Datasheets_detachment_abilities": "4a0aaa765e7bf11d12432639bf377dc2390a6f44ecdff9e7e63bef6c995da904",
+				"Datasheets_leader": "bc79f2ed66da1429933840569f72e2b351896e3e88af82785d966d59331cb969",
+				"Stratagems": "b458ca8fef1691935ed73b599b028fee1b31af98eb3de85e4f3568201b1c14b5",
+				"Abilities": "3da9169230db4ae55b422a5a8816bf11c6cc96270cc4e80d6e841edf8f7d5204",
+				"Enhancements": "7ca6ab90d710c037d6496e7fabe35bb8dda9dd032af0d3a8bc64a77dbdbff1f3",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4e8795e3eb23f26b3b5dec0e33d485547f2b873ae27ec893f805716c077e815c",
+				"Detachments": "ea0a87203afd5718866e4d7c5954b9ae2ccab3eb7dfc91b2db9947cf0f1c1858",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/world-eaters/Khorne-Lord-of-Skulls",
+			"points_by_models": {
+				"@int:1": 505
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": 120.0,
+			"base_radius_inches": 2.362204724409449,
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 13,
+				"save_target": 3,
+				"wounds": 24,
+				"leadership_target": 6,
+				"objective_control": 8,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"WORLD EATERS",
+				"KHORNE",
+				"DAEMON",
+				"LORD OF SKULLS",
+				"VEHICLE",
+				"FRAME",
+				"TITANIC",
+				"TOWERING",
+				"CHAOS"
+			],
+			"ranged": [
+				{
+					"id": "daemongore-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Daemongore cannon",
+							"range_inches": 18.0,
+							"attacks": "D6",
+							"skill": 4,
+							"strength": 14,
+							"ap": -4,
+							"damage": "D6+2",
+							"keywords": {
+								"blast": true,
+								"rapid-fire": 3
+							}
+						}
+					}
+				},
+				{
+					"id": "gorestorm-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Gorestorm cannon",
+							"range_inches": 24.0,
+							"attacks": "D6+3",
+							"skill": 4,
+							"strength": 10,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {
+								"blast": true,
+								"rapid-fire": 3
+							}
+						}
+					}
+				},
+				{
+					"id": "hades-gatling-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Hades gatling cannon",
+							"range_inches": 48.0,
+							"attacks": 12,
+							"skill": 4,
+							"strength": 8,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"rapid-fire": 6,
+								"sustained-hits": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "ichor-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Ichor cannon",
+							"range_inches": 48.0,
+							"attacks": "2D6",
+							"skill": 4,
+							"strength": 7,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"blast": true,
+								"rapid-fire": 4
+							}
+						}
+					}
+				},
+				{
+					"id": "skullhurler",
+					"profiles": {
+						"standard": {
+							"name": "Skullhurler",
+							"range_inches": 60.0,
+							"attacks": "2D6",
+							"skill": 4,
+							"strength": 14,
+							"ap": -3,
+							"damage": 3,
+							"keywords": {
+								"rapid-fire": 3
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "great-cleaver-of-khorne",
+					"profiles": {
+						"strike": {
+							"name": "Great cleaver of Khorne – strike",
+							"range_inches": 0.0,
+							"attacks": 6,
+							"skill": 3,
+							"strength": 16,
+							"ap": -4,
+							"damage": 8,
+							"keywords": {}
+						},
+						"sweep": {
+							"name": "Great cleaver of Khorne – sweep",
+							"range_inches": 0.0,
+							"attacks": 18,
+							"skill": 3,
+							"strength": 8,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Idol of Blessed Blood",
+				"Super-heavy War Engine"
+			],
+			"supported_rule_ids": [
+				"idol-of-blessed-blood",
+				"super-heavy-war-engine"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "World Eaters App",
+			"points": 505,
+			"source_option_descriptions": [
+				"This model’s gorestorm cannon can be replaced with one of the following: 1 daemongore cannon 1 ichor cannon",
+				"This model’s Hades gatling cannon can be replaced with 1 skullhurler."
+			],
+			"source_ability_bindings": [
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Idol of Blessed Blood",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Super-heavy War Engine",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_12_03",
+			"second_plus_points_by_models": {
+				"@int:1": 535
+			},
+			"model_roles": [
+				"1 Khorne Lord of Skulls"
+			],
+			"geometry_scope": "hull_proxy_2d_footprint"
+		},
+		"daemon-prince-of-khorne-with-wings": {
+			"name": "Daemon Prince of Khorne with Wings",
+			"source_book_id": "000000210",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000002757",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "df63e64b59a70fcbdcfb960ee627ec3ea3b6d1b085d26dd84a9ab27a90889eeb",
+			"source_slice_catalog_sha256": "e4bc61ba78b3a5fe06f65130681e67bdc1113162077ab9503669b0c51f95b5c0",
+			"source_file_sha256": {
+				"Factions": "46e3a49ef74f665a3506acd41c7d085fb0d4edefc0fad5fd9533bae46475bf26",
+				"Source": "00865f946bab2383adbbd3eedbd35c24ee0212b1e8501374206d527bb596eaae",
+				"Datasheets": "b3a4f352a7fbf73ef8038a304a276ffc757d405d632dcdf50181b6069dd81dee",
+				"Datasheets_abilities": "549ae3d514c6c0fd4b2a69405976f57094e3145153bf3a7824416c3f0cdc343c",
+				"Datasheets_keywords": "6da7949433dd7b000e897b0ddf457ce22de80f3908401564d8b1278fa00664ba",
+				"Datasheets_models": "08bbca8a6432697319284a33bfa4070663f6bb8688309a561066b03c570ea444",
+				"Datasheets_options": "b0d3a92d13cfef8e21d08bed9a3acb29e0f85a75af436522e48875fee7759ec6",
+				"Datasheets_wargear": "d9483d042294e607e32ee9441d48c506175b9b094dde7eaf9d44e34ade05c4c1",
+				"Datasheets_unit_composition": "f82072954eba980f9aac7ee3aaab612ec032d3f2e626b8dd6b0c2f8f549d5bb8",
+				"Datasheets_models_cost": "69796e113025500e8eebe0958db977a8269ddfa52792132095548fc7277aff36",
+				"Datasheets_stratagems": "1e5f6b8daa9c28ca3598aaa340c519762cac28af119aefcd8b7d3263d42abea8",
+				"Datasheets_enhancements": "b097f9c8689f57263bf98f65d42da5800a48f1dd86d441a67efd1997c3429ba5",
+				"Datasheets_detachment_abilities": "4a0aaa765e7bf11d12432639bf377dc2390a6f44ecdff9e7e63bef6c995da904",
+				"Datasheets_leader": "bc79f2ed66da1429933840569f72e2b351896e3e88af82785d966d59331cb969",
+				"Stratagems": "b458ca8fef1691935ed73b599b028fee1b31af98eb3de85e4f3568201b1c14b5",
+				"Abilities": "3da9169230db4ae55b422a5a8816bf11c6cc96270cc4e80d6e841edf8f7d5204",
+				"Enhancements": "7ca6ab90d710c037d6496e7fabe35bb8dda9dd032af0d3a8bc64a77dbdbff1f3",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4e8795e3eb23f26b3b5dec0e33d485547f2b873ae27ec893f805716c077e815c",
+				"Detachments": "ea0a87203afd5718866e4d7c5954b9ae2ccab3eb7dfc91b2db9947cf0f1c1858",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/world-eaters/Daemon-Prince-of-Khorne-with-Wings",
+			"points_by_models": {
+				"@int:1": 170
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": 60.0,
+			"base_radius_inches": 1.1811023622047245,
+			"stats": {
+				"movement_inches": 14,
+				"toughness": 9,
+				"save_target": 2,
+				"wounds": 10,
+				"leadership_target": 6,
+				"objective_control": 3,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"WORLD EATERS",
+				"CHARACTER",
+				"DAEMON",
+				"KHORNE",
+				"CHAOS",
+				"FLY",
+				"MONSTER",
+				"DAEMON PRINCE"
+			],
+			"ranged": [
+				{
+					"id": "infernal-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Infernal cannon",
+							"range_inches": 24.0,
+							"attacks": 3,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"rapid-fire": 1
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "hellforged-weapons",
+					"profiles": {
+						"strike": {
+							"name": "Hellforged weapons – strike",
+							"range_inches": 0.0,
+							"attacks": 8,
+							"skill": 2,
+							"strength": 8,
+							"ap": -2,
+							"damage": 3,
+							"keywords": {}
+						},
+						"sweep": {
+							"name": "Hellforged weapons – sweep",
+							"range_inches": 0.0,
+							"attacks": 16,
+							"skill": 2,
+							"strength": 6,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Bloodied Terror",
+				"Swooping Predator"
+			],
+			"supported_rule_ids": [
+				"bloodied-terror",
+				"swooping-predator"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "World Eaters App",
+			"points": 170,
+			"source_option_descriptions": [],
+			"source_ability_bindings": [
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Bloodied Terror",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Swooping Predator",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_12_03",
+			"model_roles": [
+				"1 Daemon Prince of Khorne with Wings"
+			]
+		},
+		"goremongers": {
+			"name": "Goremongers",
+			"source_book_id": "000000210",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004076",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "df63e64b59a70fcbdcfb960ee627ec3ea3b6d1b085d26dd84a9ab27a90889eeb",
+			"source_slice_catalog_sha256": "e4bc61ba78b3a5fe06f65130681e67bdc1113162077ab9503669b0c51f95b5c0",
+			"source_file_sha256": {
+				"Factions": "46e3a49ef74f665a3506acd41c7d085fb0d4edefc0fad5fd9533bae46475bf26",
+				"Source": "00865f946bab2383adbbd3eedbd35c24ee0212b1e8501374206d527bb596eaae",
+				"Datasheets": "b3a4f352a7fbf73ef8038a304a276ffc757d405d632dcdf50181b6069dd81dee",
+				"Datasheets_abilities": "549ae3d514c6c0fd4b2a69405976f57094e3145153bf3a7824416c3f0cdc343c",
+				"Datasheets_keywords": "6da7949433dd7b000e897b0ddf457ce22de80f3908401564d8b1278fa00664ba",
+				"Datasheets_models": "08bbca8a6432697319284a33bfa4070663f6bb8688309a561066b03c570ea444",
+				"Datasheets_options": "b0d3a92d13cfef8e21d08bed9a3acb29e0f85a75af436522e48875fee7759ec6",
+				"Datasheets_wargear": "d9483d042294e607e32ee9441d48c506175b9b094dde7eaf9d44e34ade05c4c1",
+				"Datasheets_unit_composition": "f82072954eba980f9aac7ee3aaab612ec032d3f2e626b8dd6b0c2f8f549d5bb8",
+				"Datasheets_models_cost": "69796e113025500e8eebe0958db977a8269ddfa52792132095548fc7277aff36",
+				"Datasheets_stratagems": "1e5f6b8daa9c28ca3598aaa340c519762cac28af119aefcd8b7d3263d42abea8",
+				"Datasheets_enhancements": "b097f9c8689f57263bf98f65d42da5800a48f1dd86d441a67efd1997c3429ba5",
+				"Datasheets_detachment_abilities": "4a0aaa765e7bf11d12432639bf377dc2390a6f44ecdff9e7e63bef6c995da904",
+				"Datasheets_leader": "bc79f2ed66da1429933840569f72e2b351896e3e88af82785d966d59331cb969",
+				"Stratagems": "b458ca8fef1691935ed73b599b028fee1b31af98eb3de85e4f3568201b1c14b5",
+				"Abilities": "3da9169230db4ae55b422a5a8816bf11c6cc96270cc4e80d6e841edf8f7d5204",
+				"Enhancements": "7ca6ab90d710c037d6496e7fabe35bb8dda9dd032af0d3a8bc64a77dbdbff1f3",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4e8795e3eb23f26b3b5dec0e33d485547f2b873ae27ec893f805716c077e815c",
+				"Detachments": "ea0a87203afd5718866e4d7c5954b9ae2ccab3eb7dfc91b2db9947cf0f1c1858",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/world-eaters/Goremongers",
+			"points_by_models": {
+				"@int:8": 70
+			},
+			"construction_model_sizes": [
+				8
+			],
+			"models": 8,
+			"base_size_source_mm": 32.0,
+			"base_radius_inches": 0.6299212598425197,
+			"stats": {
+				"movement_inches": 9,
+				"toughness": 4,
+				"save_target": 6,
+				"wounds": 1,
+				"leadership_target": 7,
+				"objective_control": 1
+			},
+			"keywords": [
+				"WORLD EATERS",
+				"GRENADES",
+				"INFANTRY",
+				"GOREMONGERS",
+				"KHORNE",
+				"CHAOS"
+			],
+			"ranged": [
+				{
+					"id": "autopistol",
+					"profiles": {
+						"standard": {
+							"name": "Autopistol",
+							"range_inches": 12.0,
+							"attacks": 1,
+							"skill": 4,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"pistol": true
+							}
+						}
+					}
+				},
+				{
+					"id": "blood-harpoon",
+					"profiles": {
+						"standard": {
+							"name": "Blood harpoon",
+							"range_inches": 18.0,
+							"attacks": 1,
+							"skill": 4,
+							"strength": 5,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"assault": true,
+								"sustained-hits": "D3"
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "chainblade",
+					"profiles": {
+						"standard": {
+							"name": "Chainblade",
+							"range_inches": 0.0,
+							"attacks": 3,
+							"skill": 4,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"lance": true
+							}
+						}
+					}
+				},
+				{
+					"id": "close-combat-weapon",
+					"profiles": {
+						"standard": {
+							"name": "Close combat weapon",
+							"range_inches": 0.0,
+							"attacks": 2,
+							"skill": 4,
+							"strength": 3,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Loping Speed"
+			],
+			"supported_rule_ids": [
+				"loping-speed"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "World Eaters App",
+			"points": 70,
+			"source_option_descriptions": [
+				"1 Goremonger’s chainblade can be replaced with 1 autopistol.",
+				"1 Goremonger’s chainblade can be replaced with 1 blood harpoon."
+			],
+			"source_ability_bindings": [
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Loping Speed",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_12_03",
+			"model_roles": [
+				"1 Blood Herald",
+				"7 Goremongers"
+			]
+		},
+		"slaughterbound": {
+			"name": "Slaughterbound",
+			"source_book_id": "000000210",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004103",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "df63e64b59a70fcbdcfb960ee627ec3ea3b6d1b085d26dd84a9ab27a90889eeb",
+			"source_slice_catalog_sha256": "e4bc61ba78b3a5fe06f65130681e67bdc1113162077ab9503669b0c51f95b5c0",
+			"source_file_sha256": {
+				"Factions": "46e3a49ef74f665a3506acd41c7d085fb0d4edefc0fad5fd9533bae46475bf26",
+				"Source": "00865f946bab2383adbbd3eedbd35c24ee0212b1e8501374206d527bb596eaae",
+				"Datasheets": "b3a4f352a7fbf73ef8038a304a276ffc757d405d632dcdf50181b6069dd81dee",
+				"Datasheets_abilities": "549ae3d514c6c0fd4b2a69405976f57094e3145153bf3a7824416c3f0cdc343c",
+				"Datasheets_keywords": "6da7949433dd7b000e897b0ddf457ce22de80f3908401564d8b1278fa00664ba",
+				"Datasheets_models": "08bbca8a6432697319284a33bfa4070663f6bb8688309a561066b03c570ea444",
+				"Datasheets_options": "b0d3a92d13cfef8e21d08bed9a3acb29e0f85a75af436522e48875fee7759ec6",
+				"Datasheets_wargear": "d9483d042294e607e32ee9441d48c506175b9b094dde7eaf9d44e34ade05c4c1",
+				"Datasheets_unit_composition": "f82072954eba980f9aac7ee3aaab612ec032d3f2e626b8dd6b0c2f8f549d5bb8",
+				"Datasheets_models_cost": "69796e113025500e8eebe0958db977a8269ddfa52792132095548fc7277aff36",
+				"Datasheets_stratagems": "1e5f6b8daa9c28ca3598aaa340c519762cac28af119aefcd8b7d3263d42abea8",
+				"Datasheets_enhancements": "b097f9c8689f57263bf98f65d42da5800a48f1dd86d441a67efd1997c3429ba5",
+				"Datasheets_detachment_abilities": "4a0aaa765e7bf11d12432639bf377dc2390a6f44ecdff9e7e63bef6c995da904",
+				"Datasheets_leader": "bc79f2ed66da1429933840569f72e2b351896e3e88af82785d966d59331cb969",
+				"Stratagems": "b458ca8fef1691935ed73b599b028fee1b31af98eb3de85e4f3568201b1c14b5",
+				"Abilities": "3da9169230db4ae55b422a5a8816bf11c6cc96270cc4e80d6e841edf8f7d5204",
+				"Enhancements": "7ca6ab90d710c037d6496e7fabe35bb8dda9dd032af0d3a8bc64a77dbdbff1f3",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4e8795e3eb23f26b3b5dec0e33d485547f2b873ae27ec893f805716c077e815c",
+				"Detachments": "ea0a87203afd5718866e4d7c5954b9ae2ccab3eb7dfc91b2db9947cf0f1c1858",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/world-eaters/Slaughterbound",
+			"points_by_models": {
+				"@int:1": 90
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": 50.0,
+			"base_radius_inches": 0.984251968503937,
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 6,
+				"save_target": 3,
+				"wounds": 6,
+				"leadership_target": 6,
+				"objective_control": 1,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"WORLD EATERS",
+				"DAEMON",
+				"POSSESSED",
+				"SLAUGHTERBOUND",
+				"INFANTRY",
+				"CHARACTER",
+				"CHAOS",
+				"KHORNE"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "lacerator-and-daemonic-claw",
+					"profiles": {
+						"standard": {
+							"name": "Lacerator and daemonic claw",
+							"range_inches": 0.0,
+							"attacks": 6,
+							"skill": 2,
+							"strength": 10,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Rage Eternal",
+				"Possessed Lord",
+				"LORD OF THE EIGHTBOUND"
+			],
+			"supported_rule_ids": [
+				"rage-eternal",
+				"possessed-lord",
+				"lord-of-the-eightbound"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "World Eaters App",
+			"points": 90,
+			"source_option_descriptions": [],
+			"source_ability_bindings": [
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Rage Eternal",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Possessed Lord",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 6,
+					"ability_id": "",
+					"name": "LORD OF THE EIGHTBOUND",
+					"model_role": "",
+					"type": "Fortification (левая колонка)",
+					"parameter": ""
+				}
+			],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_12_03",
+			"model_roles": [
+				"1 Slaughterbound"
+			]
+		},
+		"world-eaters-skarbrand": {
+			"name": "Skarbrand",
+			"source_book_id": "000000210",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004104",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "df63e64b59a70fcbdcfb960ee627ec3ea3b6d1b085d26dd84a9ab27a90889eeb",
+			"source_slice_catalog_sha256": "e4bc61ba78b3a5fe06f65130681e67bdc1113162077ab9503669b0c51f95b5c0",
+			"source_file_sha256": {
+				"Factions": "46e3a49ef74f665a3506acd41c7d085fb0d4edefc0fad5fd9533bae46475bf26",
+				"Source": "00865f946bab2383adbbd3eedbd35c24ee0212b1e8501374206d527bb596eaae",
+				"Datasheets": "b3a4f352a7fbf73ef8038a304a276ffc757d405d632dcdf50181b6069dd81dee",
+				"Datasheets_abilities": "549ae3d514c6c0fd4b2a69405976f57094e3145153bf3a7824416c3f0cdc343c",
+				"Datasheets_keywords": "6da7949433dd7b000e897b0ddf457ce22de80f3908401564d8b1278fa00664ba",
+				"Datasheets_models": "08bbca8a6432697319284a33bfa4070663f6bb8688309a561066b03c570ea444",
+				"Datasheets_options": "b0d3a92d13cfef8e21d08bed9a3acb29e0f85a75af436522e48875fee7759ec6",
+				"Datasheets_wargear": "d9483d042294e607e32ee9441d48c506175b9b094dde7eaf9d44e34ade05c4c1",
+				"Datasheets_unit_composition": "f82072954eba980f9aac7ee3aaab612ec032d3f2e626b8dd6b0c2f8f549d5bb8",
+				"Datasheets_models_cost": "69796e113025500e8eebe0958db977a8269ddfa52792132095548fc7277aff36",
+				"Datasheets_stratagems": "1e5f6b8daa9c28ca3598aaa340c519762cac28af119aefcd8b7d3263d42abea8",
+				"Datasheets_enhancements": "b097f9c8689f57263bf98f65d42da5800a48f1dd86d441a67efd1997c3429ba5",
+				"Datasheets_detachment_abilities": "4a0aaa765e7bf11d12432639bf377dc2390a6f44ecdff9e7e63bef6c995da904",
+				"Datasheets_leader": "bc79f2ed66da1429933840569f72e2b351896e3e88af82785d966d59331cb969",
+				"Stratagems": "b458ca8fef1691935ed73b599b028fee1b31af98eb3de85e4f3568201b1c14b5",
+				"Abilities": "3da9169230db4ae55b422a5a8816bf11c6cc96270cc4e80d6e841edf8f7d5204",
+				"Enhancements": "7ca6ab90d710c037d6496e7fabe35bb8dda9dd032af0d3a8bc64a77dbdbff1f3",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4e8795e3eb23f26b3b5dec0e33d485547f2b873ae27ec893f805716c077e815c",
+				"Detachments": "ea0a87203afd5718866e4d7c5954b9ae2ccab3eb7dfc91b2db9947cf0f1c1858",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/world-eaters/Skarbrand",
+			"points_by_models": {
+				"@int:1": 315
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": 100.0,
+			"base_radius_inches": 1.968503937007874,
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 11,
+				"save_target": 3,
+				"wounds": 20,
+				"leadership_target": 6,
+				"objective_control": 5,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"BLOOD LEGIONS",
+				"SKARBRAND",
+				"KHORNE",
+				"DAEMON",
+				"SUMMONED",
+				"MONSTER",
+				"CHARACTER",
+				"EPIC HERO",
+				"CHAOS"
+			],
+			"ranged": [
+				{
+					"id": "bellow-of-endless-fury",
+					"profiles": {
+						"standard": {
+							"name": "Bellow of endless fury",
+							"range_inches": 12.0,
+							"attacks": "2D6",
+							"skill": 0,
+							"strength": 8,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"ignores-cover": true,
+								"torrent": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "slaughter-and-carnage",
+					"profiles": {
+						"strike": {
+							"name": "Slaughter and Carnage – strike",
+							"range_inches": 0.0,
+							"attacks": 8,
+							"skill": 2,
+							"strength": 16,
+							"ap": -4,
+							"damage": 6,
+							"keywords": {}
+						},
+						"sweep": {
+							"name": "Slaughter and Carnage – sweep",
+							"range_inches": 0.0,
+							"attacks": 16,
+							"skill": 2,
+							"strength": 8,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Rage Embodied (Aura)",
+				"Murderlust"
+			],
+			"supported_rule_ids": [
+				"rage-embodied",
+				"murderlust"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "World Eaters App",
+			"points": 315,
+			"source_option_descriptions": [],
+			"source_ability_bindings": [
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Rage Embodied (Aura)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Murderlust",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_12_03",
+			"max_supported_copies": 1,
+			"model_roles": [
+				"1 Skarbrand – EPIC HERO"
+			]
+		},
+		"world-eaters-bloodthirster": {
+			"name": "Bloodthirster",
+			"source_book_id": "000000210",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004105",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "df63e64b59a70fcbdcfb960ee627ec3ea3b6d1b085d26dd84a9ab27a90889eeb",
+			"source_slice_catalog_sha256": "e4bc61ba78b3a5fe06f65130681e67bdc1113162077ab9503669b0c51f95b5c0",
+			"source_file_sha256": {
+				"Factions": "46e3a49ef74f665a3506acd41c7d085fb0d4edefc0fad5fd9533bae46475bf26",
+				"Source": "00865f946bab2383adbbd3eedbd35c24ee0212b1e8501374206d527bb596eaae",
+				"Datasheets": "b3a4f352a7fbf73ef8038a304a276ffc757d405d632dcdf50181b6069dd81dee",
+				"Datasheets_abilities": "549ae3d514c6c0fd4b2a69405976f57094e3145153bf3a7824416c3f0cdc343c",
+				"Datasheets_keywords": "6da7949433dd7b000e897b0ddf457ce22de80f3908401564d8b1278fa00664ba",
+				"Datasheets_models": "08bbca8a6432697319284a33bfa4070663f6bb8688309a561066b03c570ea444",
+				"Datasheets_options": "b0d3a92d13cfef8e21d08bed9a3acb29e0f85a75af436522e48875fee7759ec6",
+				"Datasheets_wargear": "d9483d042294e607e32ee9441d48c506175b9b094dde7eaf9d44e34ade05c4c1",
+				"Datasheets_unit_composition": "f82072954eba980f9aac7ee3aaab612ec032d3f2e626b8dd6b0c2f8f549d5bb8",
+				"Datasheets_models_cost": "69796e113025500e8eebe0958db977a8269ddfa52792132095548fc7277aff36",
+				"Datasheets_stratagems": "1e5f6b8daa9c28ca3598aaa340c519762cac28af119aefcd8b7d3263d42abea8",
+				"Datasheets_enhancements": "b097f9c8689f57263bf98f65d42da5800a48f1dd86d441a67efd1997c3429ba5",
+				"Datasheets_detachment_abilities": "4a0aaa765e7bf11d12432639bf377dc2390a6f44ecdff9e7e63bef6c995da904",
+				"Datasheets_leader": "bc79f2ed66da1429933840569f72e2b351896e3e88af82785d966d59331cb969",
+				"Stratagems": "b458ca8fef1691935ed73b599b028fee1b31af98eb3de85e4f3568201b1c14b5",
+				"Abilities": "3da9169230db4ae55b422a5a8816bf11c6cc96270cc4e80d6e841edf8f7d5204",
+				"Enhancements": "7ca6ab90d710c037d6496e7fabe35bb8dda9dd032af0d3a8bc64a77dbdbff1f3",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4e8795e3eb23f26b3b5dec0e33d485547f2b873ae27ec893f805716c077e815c",
+				"Detachments": "ea0a87203afd5718866e4d7c5954b9ae2ccab3eb7dfc91b2db9947cf0f1c1858",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/world-eaters/Bloodthirster",
+			"points_by_models": {
+				"@int:1": 320
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": 120.0,
+			"base_radius_inches": 2.362204724409449,
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 11,
+				"save_target": 3,
+				"wounds": 18,
+				"leadership_target": 6,
+				"objective_control": 5,
+				"invulnerable_target": 4
+			},
+			"keywords": [
+				"BLOOD LEGIONS",
+				"MONSTER",
+				"CHARACTER",
+				"FLY",
+				"CHAOS",
+				"DAEMON",
+				"KHORNE",
+				"SUMMONED",
+				"BLOODTHIRSTER"
+			],
+			"ranged": [
+				{
+					"id": "bloodflail",
+					"profiles": {
+						"standard": {
+							"name": "Bloodflail",
+							"range_inches": 12.0,
+							"attacks": 1,
+							"skill": 2,
+							"strength": 16,
+							"ap": -3,
+							"damage": "D6+1",
+							"keywords": {
+								"devastating-wounds": true
+							}
+						}
+					}
+				},
+				{
+					"id": "hellfire-breath",
+					"profiles": {
+						"standard": {
+							"name": "Hellfire breath",
+							"range_inches": 12.0,
+							"attacks": "D6",
+							"skill": 0,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"ignores-cover": true,
+								"torrent": true
+							}
+						}
+					}
+				},
+				{
+					"id": "lash-of-khorne",
+					"profiles": {
+						"standard": {
+							"name": "Lash of Khorne",
+							"range_inches": 12.0,
+							"attacks": 9,
+							"skill": 2,
+							"strength": 8,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "axe-of-khorne",
+					"profiles": {
+						"strike": {
+							"name": "Axe of Khorne – strike",
+							"range_inches": 0.0,
+							"attacks": 8,
+							"skill": 2,
+							"strength": 14,
+							"ap": -4,
+							"damage": "D3+1",
+							"keywords": {}
+						},
+						"sweep": {
+							"name": "Axe of Khorne – sweep",
+							"range_inches": 0.0,
+							"attacks": 16,
+							"skill": 2,
+							"strength": 8,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "great-axe-of-khorne",
+					"profiles": {
+						"strike": {
+							"name": "Great axe of Khorne – strike",
+							"range_inches": 0.0,
+							"attacks": 7,
+							"skill": 2,
+							"strength": 16,
+							"ap": -4,
+							"damage": "D6+2",
+							"keywords": {}
+						},
+						"sweep": {
+							"name": "Great axe of Khorne – sweep",
+							"range_inches": 0.0,
+							"attacks": 14,
+							"skill": 2,
+							"strength": 10,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Daemon Lord of Khorne (Aura)",
+				"Relentless Carnage"
+			],
+			"supported_rule_ids": [
+				"daemon-lord-of-khorne",
+				"relentless-carnage"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "World Eaters App",
+			"points": 320,
+			"source_option_descriptions": [
+				"This model’s great axe of Khorne can be replaced with 1 axe of Khorne and one of the following: 1 bloodflail 1 lash of Khorne"
+			],
+			"source_ability_bindings": [
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Daemon Lord of Khorne (Aura)",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Relentless Carnage",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_12_03",
+			"third_plus_points_by_models": {
+				"@int:1": 335
+			},
+			"model_roles": [
+				"1 Bloodthirster"
+			]
+		},
+		"world-eaters-bloodletters": {
+			"name": "Bloodletters",
+			"source_book_id": "000000210",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004106",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "df63e64b59a70fcbdcfb960ee627ec3ea3b6d1b085d26dd84a9ab27a90889eeb",
+			"source_slice_catalog_sha256": "e4bc61ba78b3a5fe06f65130681e67bdc1113162077ab9503669b0c51f95b5c0",
+			"source_file_sha256": {
+				"Factions": "46e3a49ef74f665a3506acd41c7d085fb0d4edefc0fad5fd9533bae46475bf26",
+				"Source": "00865f946bab2383adbbd3eedbd35c24ee0212b1e8501374206d527bb596eaae",
+				"Datasheets": "b3a4f352a7fbf73ef8038a304a276ffc757d405d632dcdf50181b6069dd81dee",
+				"Datasheets_abilities": "549ae3d514c6c0fd4b2a69405976f57094e3145153bf3a7824416c3f0cdc343c",
+				"Datasheets_keywords": "6da7949433dd7b000e897b0ddf457ce22de80f3908401564d8b1278fa00664ba",
+				"Datasheets_models": "08bbca8a6432697319284a33bfa4070663f6bb8688309a561066b03c570ea444",
+				"Datasheets_options": "b0d3a92d13cfef8e21d08bed9a3acb29e0f85a75af436522e48875fee7759ec6",
+				"Datasheets_wargear": "d9483d042294e607e32ee9441d48c506175b9b094dde7eaf9d44e34ade05c4c1",
+				"Datasheets_unit_composition": "f82072954eba980f9aac7ee3aaab612ec032d3f2e626b8dd6b0c2f8f549d5bb8",
+				"Datasheets_models_cost": "69796e113025500e8eebe0958db977a8269ddfa52792132095548fc7277aff36",
+				"Datasheets_stratagems": "1e5f6b8daa9c28ca3598aaa340c519762cac28af119aefcd8b7d3263d42abea8",
+				"Datasheets_enhancements": "b097f9c8689f57263bf98f65d42da5800a48f1dd86d441a67efd1997c3429ba5",
+				"Datasheets_detachment_abilities": "4a0aaa765e7bf11d12432639bf377dc2390a6f44ecdff9e7e63bef6c995da904",
+				"Datasheets_leader": "bc79f2ed66da1429933840569f72e2b351896e3e88af82785d966d59331cb969",
+				"Stratagems": "b458ca8fef1691935ed73b599b028fee1b31af98eb3de85e4f3568201b1c14b5",
+				"Abilities": "3da9169230db4ae55b422a5a8816bf11c6cc96270cc4e80d6e841edf8f7d5204",
+				"Enhancements": "7ca6ab90d710c037d6496e7fabe35bb8dda9dd032af0d3a8bc64a77dbdbff1f3",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4e8795e3eb23f26b3b5dec0e33d485547f2b873ae27ec893f805716c077e815c",
+				"Detachments": "ea0a87203afd5718866e4d7c5954b9ae2ccab3eb7dfc91b2db9947cf0f1c1858",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/world-eaters/Bloodletters",
+			"points_by_models": {
+				"@int:10": 90
+			},
+			"construction_model_sizes": [
+				10
+			],
+			"models": 10,
+			"base_size_source_mm": 32.0,
+			"base_radius_inches": 0.6299212598425197,
+			"stats": {
+				"movement_inches": 8,
+				"toughness": 4,
+				"save_target": 7,
+				"wounds": 1,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"BLOOD LEGIONS",
+				"INFANTRY",
+				"BATTLELINE",
+				"CHAOS",
+				"DAEMON",
+				"KHORNE",
+				"SUMMONED",
+				"BLOODLETTERS"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "hellblade",
+					"profiles": {
+						"standard": {
+							"name": "Hellblade",
+							"range_inches": 0.0,
+							"attacks": 2,
+							"skill": 3,
+							"strength": 5,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Bane of Cowards",
+				"Daemonic Icon",
+				"Instrument of Chaos"
+			],
+			"supported_rule_ids": [
+				"bane-of-cowards",
+				"daemonic-icon",
+				"instrument-of-chaos"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "World Eaters App",
+			"points": 90,
+			"source_option_descriptions": [
+				"1 Bloodletter that is not equipped with a daemonic icon can be equipped with 1 instrument of Chaos.",
+				"1 Bloodletter that is not equipped with an instrument of Chaos can be equipped with 1 daemonic icon."
+			],
+			"source_ability_bindings": [
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Bane of Cowards",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Daemonic Icon",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Instrument of Chaos",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_12_03",
+			"max_supported_copies": 6,
+			"model_roles": [
+				"1 Bloodreaper",
+				"9 Bloodletters"
+			]
+		},
+		"world-eaters-bloodcrushers": {
+			"name": "Bloodcrushers",
+			"source_book_id": "000000210",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004107",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "df63e64b59a70fcbdcfb960ee627ec3ea3b6d1b085d26dd84a9ab27a90889eeb",
+			"source_slice_catalog_sha256": "e4bc61ba78b3a5fe06f65130681e67bdc1113162077ab9503669b0c51f95b5c0",
+			"source_file_sha256": {
+				"Factions": "46e3a49ef74f665a3506acd41c7d085fb0d4edefc0fad5fd9533bae46475bf26",
+				"Source": "00865f946bab2383adbbd3eedbd35c24ee0212b1e8501374206d527bb596eaae",
+				"Datasheets": "b3a4f352a7fbf73ef8038a304a276ffc757d405d632dcdf50181b6069dd81dee",
+				"Datasheets_abilities": "549ae3d514c6c0fd4b2a69405976f57094e3145153bf3a7824416c3f0cdc343c",
+				"Datasheets_keywords": "6da7949433dd7b000e897b0ddf457ce22de80f3908401564d8b1278fa00664ba",
+				"Datasheets_models": "08bbca8a6432697319284a33bfa4070663f6bb8688309a561066b03c570ea444",
+				"Datasheets_options": "b0d3a92d13cfef8e21d08bed9a3acb29e0f85a75af436522e48875fee7759ec6",
+				"Datasheets_wargear": "d9483d042294e607e32ee9441d48c506175b9b094dde7eaf9d44e34ade05c4c1",
+				"Datasheets_unit_composition": "f82072954eba980f9aac7ee3aaab612ec032d3f2e626b8dd6b0c2f8f549d5bb8",
+				"Datasheets_models_cost": "69796e113025500e8eebe0958db977a8269ddfa52792132095548fc7277aff36",
+				"Datasheets_stratagems": "1e5f6b8daa9c28ca3598aaa340c519762cac28af119aefcd8b7d3263d42abea8",
+				"Datasheets_enhancements": "b097f9c8689f57263bf98f65d42da5800a48f1dd86d441a67efd1997c3429ba5",
+				"Datasheets_detachment_abilities": "4a0aaa765e7bf11d12432639bf377dc2390a6f44ecdff9e7e63bef6c995da904",
+				"Datasheets_leader": "bc79f2ed66da1429933840569f72e2b351896e3e88af82785d966d59331cb969",
+				"Stratagems": "b458ca8fef1691935ed73b599b028fee1b31af98eb3de85e4f3568201b1c14b5",
+				"Abilities": "3da9169230db4ae55b422a5a8816bf11c6cc96270cc4e80d6e841edf8f7d5204",
+				"Enhancements": "7ca6ab90d710c037d6496e7fabe35bb8dda9dd032af0d3a8bc64a77dbdbff1f3",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4e8795e3eb23f26b3b5dec0e33d485547f2b873ae27ec893f805716c077e815c",
+				"Detachments": "ea0a87203afd5718866e4d7c5954b9ae2ccab3eb7dfc91b2db9947cf0f1c1858",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/world-eaters/Bloodcrushers",
+			"points_by_models": {
+				"@int:3": 95,
+				"@int:6": 190
+			},
+			"construction_model_sizes": [
+				3,
+				6
+			],
+			"models": 3,
+			"base_size_source_mm": 90.0,
+			"base_radius_inches": 1.7716535433070868,
+			"stats": {
+				"movement_inches": 10,
+				"toughness": 7,
+				"save_target": 3,
+				"wounds": 4,
+				"leadership_target": 7,
+				"objective_control": 2,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"BLOOD LEGIONS",
+				"BLOODCRUSHERS",
+				"MOUNTED",
+				"CHAOS",
+				"DAEMON",
+				"KHORNE",
+				"SUMMONED"
+			],
+			"ranged": [],
+			"melee": [
+				{
+					"id": "hellblade",
+					"profiles": {
+						"standard": {
+							"name": "Hellblade",
+							"range_inches": 0.0,
+							"attacks": 2,
+							"skill": 3,
+							"strength": 5,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {}
+						}
+					}
+				},
+				{
+					"id": "bladed-horn",
+					"profiles": {
+						"standard": {
+							"name": "Bladed horn",
+							"range_inches": 0.0,
+							"attacks": 4,
+							"skill": 4,
+							"strength": 6,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"extra-attacks": true,
+								"lance": true
+							}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Brass Stampede",
+				"Daemonic Icon",
+				"Instrument of Chaos"
+			],
+			"supported_rule_ids": [
+				"brass-stampede",
+				"daemonic-icon",
+				"instrument-of-chaos"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "World Eaters App",
+			"points": 95,
+			"source_option_descriptions": [
+				"1 Bloodcrusher that is not equipped with a daemonic icon can be equipped with 1 instrument of Chaos.",
+				"1 Bloodcrusher that is not equipped with an instrument of Chaos can be equipped with 1 daemonic icon."
+			],
+			"source_ability_bindings": [
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Brass Stampede",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Daemonic Icon",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				},
+				{
+					"source_line": 5,
+					"ability_id": "",
+					"name": "Instrument of Chaos",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_12_03",
+			"third_plus_points_by_models": {
+				"@int:3": 115,
+				"@int:6": 210
+			},
+			"model_roles": [
+				"1 Bloodhunter",
+				"2-5 Bloodcrushers"
+			]
+		},
+		"world-eaters-flesh-hounds": {
+			"name": "Flesh Hounds",
+			"source_book_id": "000000210",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004108",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "df63e64b59a70fcbdcfb960ee627ec3ea3b6d1b085d26dd84a9ab27a90889eeb",
+			"source_slice_catalog_sha256": "e4bc61ba78b3a5fe06f65130681e67bdc1113162077ab9503669b0c51f95b5c0",
+			"source_file_sha256": {
+				"Factions": "46e3a49ef74f665a3506acd41c7d085fb0d4edefc0fad5fd9533bae46475bf26",
+				"Source": "00865f946bab2383adbbd3eedbd35c24ee0212b1e8501374206d527bb596eaae",
+				"Datasheets": "b3a4f352a7fbf73ef8038a304a276ffc757d405d632dcdf50181b6069dd81dee",
+				"Datasheets_abilities": "549ae3d514c6c0fd4b2a69405976f57094e3145153bf3a7824416c3f0cdc343c",
+				"Datasheets_keywords": "6da7949433dd7b000e897b0ddf457ce22de80f3908401564d8b1278fa00664ba",
+				"Datasheets_models": "08bbca8a6432697319284a33bfa4070663f6bb8688309a561066b03c570ea444",
+				"Datasheets_options": "b0d3a92d13cfef8e21d08bed9a3acb29e0f85a75af436522e48875fee7759ec6",
+				"Datasheets_wargear": "d9483d042294e607e32ee9441d48c506175b9b094dde7eaf9d44e34ade05c4c1",
+				"Datasheets_unit_composition": "f82072954eba980f9aac7ee3aaab612ec032d3f2e626b8dd6b0c2f8f549d5bb8",
+				"Datasheets_models_cost": "69796e113025500e8eebe0958db977a8269ddfa52792132095548fc7277aff36",
+				"Datasheets_stratagems": "1e5f6b8daa9c28ca3598aaa340c519762cac28af119aefcd8b7d3263d42abea8",
+				"Datasheets_enhancements": "b097f9c8689f57263bf98f65d42da5800a48f1dd86d441a67efd1997c3429ba5",
+				"Datasheets_detachment_abilities": "4a0aaa765e7bf11d12432639bf377dc2390a6f44ecdff9e7e63bef6c995da904",
+				"Datasheets_leader": "bc79f2ed66da1429933840569f72e2b351896e3e88af82785d966d59331cb969",
+				"Stratagems": "b458ca8fef1691935ed73b599b028fee1b31af98eb3de85e4f3568201b1c14b5",
+				"Abilities": "3da9169230db4ae55b422a5a8816bf11c6cc96270cc4e80d6e841edf8f7d5204",
+				"Enhancements": "7ca6ab90d710c037d6496e7fabe35bb8dda9dd032af0d3a8bc64a77dbdbff1f3",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4e8795e3eb23f26b3b5dec0e33d485547f2b873ae27ec893f805716c077e815c",
+				"Detachments": "ea0a87203afd5718866e4d7c5954b9ae2ccab3eb7dfc91b2db9947cf0f1c1858",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/world-eaters/Flesh-Hounds",
+			"points_by_models": {
+				"@int:5": 75,
+				"@int:10": 150
+			},
+			"construction_model_sizes": [
+				5,
+				10
+			],
+			"models": 5,
+			"base_size_source_mm": 60.0,
+			"base_radius_inches": 1.1811023622047245,
+			"stats": {
+				"movement_inches": 12,
+				"toughness": 4,
+				"save_target": 7,
+				"wounds": 2,
+				"leadership_target": 7,
+				"objective_control": 1,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"BLOOD LEGIONS",
+				"CHAOS",
+				"BEAST",
+				"FLESH HOUNDS",
+				"SUMMONED",
+				"KHORNE",
+				"DAEMON"
+			],
+			"ranged": [
+				{
+					"id": "burning-roar",
+					"profiles": {
+						"standard": {
+							"name": "Burning roar",
+							"range_inches": 12.0,
+							"attacks": "D6",
+							"skill": 0,
+							"strength": 4,
+							"ap": 0,
+							"damage": 1,
+							"keywords": {
+								"ignores-cover": true,
+								"torrent": true
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "gore-drenched-fangs",
+					"profiles": {
+						"standard": {
+							"name": "Gore-drenched fangs",
+							"range_inches": 0.0,
+							"attacks": 3,
+							"skill": 3,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Hunters from the Warp",
+				"Collar of Khorne"
+			],
+			"supported_rule_ids": [
+				"hunters-from-the-warp",
+				"collar-of-khorne"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "World Eaters App",
+			"points": 75,
+			"source_option_descriptions": [],
+			"source_ability_bindings": [
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Hunters from the Warp",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Collar of Khorne",
+					"model_role": "",
+					"type": "Wargear",
+					"parameter": ""
+				}
+			],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_12_03",
+			"model_roles": [
+				"1 Gore Hound",
+				"4-9 Flesh Hounds"
+			]
+		},
+		"world-eaters-defiler": {
+			"name": "Defiler",
+			"source_book_id": "000000210",
+			"source_book_version": "1.2",
+			"source_datasheet_id": "000004207",
+			"source_snapshot_id": "20261031T053336Z",
+			"source_export_updated_at": "2026-10-30T22:19:16+03:00",
+			"source_manifest_sha256": "e292e43a4dc90ed529c60ac988d7f3351ae287a6bdfa8b85e9c818806b9020ef",
+			"source_slice_manifest_sha256": "df63e64b59a70fcbdcfb960ee627ec3ea3b6d1b085d26dd84a9ab27a90889eeb",
+			"source_slice_catalog_sha256": "e4bc61ba78b3a5fe06f65130681e67bdc1113162077ab9503669b0c51f95b5c0",
+			"source_file_sha256": {
+				"Factions": "46e3a49ef74f665a3506acd41c7d085fb0d4edefc0fad5fd9533bae46475bf26",
+				"Source": "00865f946bab2383adbbd3eedbd35c24ee0212b1e8501374206d527bb596eaae",
+				"Datasheets": "b3a4f352a7fbf73ef8038a304a276ffc757d405d632dcdf50181b6069dd81dee",
+				"Datasheets_abilities": "549ae3d514c6c0fd4b2a69405976f57094e3145153bf3a7824416c3f0cdc343c",
+				"Datasheets_keywords": "6da7949433dd7b000e897b0ddf457ce22de80f3908401564d8b1278fa00664ba",
+				"Datasheets_models": "08bbca8a6432697319284a33bfa4070663f6bb8688309a561066b03c570ea444",
+				"Datasheets_options": "b0d3a92d13cfef8e21d08bed9a3acb29e0f85a75af436522e48875fee7759ec6",
+				"Datasheets_wargear": "d9483d042294e607e32ee9441d48c506175b9b094dde7eaf9d44e34ade05c4c1",
+				"Datasheets_unit_composition": "f82072954eba980f9aac7ee3aaab612ec032d3f2e626b8dd6b0c2f8f549d5bb8",
+				"Datasheets_models_cost": "69796e113025500e8eebe0958db977a8269ddfa52792132095548fc7277aff36",
+				"Datasheets_stratagems": "1e5f6b8daa9c28ca3598aaa340c519762cac28af119aefcd8b7d3263d42abea8",
+				"Datasheets_enhancements": "b097f9c8689f57263bf98f65d42da5800a48f1dd86d441a67efd1997c3429ba5",
+				"Datasheets_detachment_abilities": "4a0aaa765e7bf11d12432639bf377dc2390a6f44ecdff9e7e63bef6c995da904",
+				"Datasheets_leader": "bc79f2ed66da1429933840569f72e2b351896e3e88af82785d966d59331cb969",
+				"Stratagems": "b458ca8fef1691935ed73b599b028fee1b31af98eb3de85e4f3568201b1c14b5",
+				"Abilities": "3da9169230db4ae55b422a5a8816bf11c6cc96270cc4e80d6e841edf8f7d5204",
+				"Enhancements": "7ca6ab90d710c037d6496e7fabe35bb8dda9dd032af0d3a8bc64a77dbdbff1f3",
+				"Enhancements_wargear": "3465cfebb46f621f7800fb35fdb107fd81ac24e8ab6f251558fdd6d697ae6e1a",
+				"Detachment_abilities": "4e8795e3eb23f26b3b5dec0e33d485547f2b873ae27ec893f805716c077e815c",
+				"Detachments": "ea0a87203afd5718866e4d7c5954b9ae2ccab3eb7dfc91b2db9947cf0f1c1858",
+				"Detachments_chapter_dp": "714f5f72254c42bbcd5a45e0c9aecec1a7eb69bca018f1efb7d0d2e2c0de0e07",
+				"Last_update": "a5aade6952965f3d43829353ed61936fd159dfb4058b329b171e439d081c33b0"
+			},
+			"source_url": "https://wahapedia.ru/wh40k11ed/factions/world-eaters/Defiler",
+			"points_by_models": {
+				"@int:1": 270
+			},
+			"construction_model_sizes": [
+				1
+			],
+			"models": 1,
+			"base_size_source_mm": 160.0,
+			"base_radius_inches": 3.1496062992125986,
+			"stats": {
+				"movement_inches": 14,
+				"toughness": 11,
+				"save_target": 3,
+				"wounds": 18,
+				"leadership_target": 6,
+				"objective_control": 5,
+				"invulnerable_target": 5
+			},
+			"keywords": [
+				"WORLD EATERS",
+				"DEFILER",
+				"DAEMON",
+				"CHAOS",
+				"KHORNE",
+				"VEHICLE",
+				"WALKER"
+			],
+			"ranged": [
+				{
+					"id": "ectoplasma-destructor",
+					"profiles": {
+						"standard": {
+							"name": "Ectoplasma destructor",
+							"range_inches": 36.0,
+							"attacks": "D6",
+							"skill": 4,
+							"strength": 12,
+							"ap": -3,
+							"damage": 3,
+							"keywords": {
+								"blast": true,
+								"rapid-fire": 2
+							}
+						}
+					}
+				},
+				{
+					"id": "excruciator-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Excruciator cannon",
+							"range_inches": 36.0,
+							"attacks": 6,
+							"skill": 4,
+							"strength": 6,
+							"ap": -1,
+							"damage": 2,
+							"keywords": {
+								"rapid-fire": 3
+							}
+						}
+					}
+				},
+				{
+					"id": "heavy-baleflamer",
+					"profiles": {
+						"standard": {
+							"name": "Heavy baleflamer",
+							"range_inches": 12.0,
+							"attacks": "D6+3",
+							"skill": 0,
+							"strength": 7,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"ignores-cover": true,
+								"torrent": true
+							}
+						}
+					}
+				},
+				{
+					"id": "hades-battle-cannon",
+					"profiles": {
+						"standard": {
+							"name": "Hades battle cannon",
+							"range_inches": 48.0,
+							"attacks": "D6+3",
+							"skill": 4,
+							"strength": 10,
+							"ap": -1,
+							"damage": 3,
+							"keywords": {
+								"blast": true,
+								"rapid-fire": 3
+							}
+						}
+					}
+				},
+				{
+					"id": "hades-lascannon",
+					"profiles": {
+						"standard": {
+							"name": "Hades lascannon",
+							"range_inches": 48.0,
+							"attacks": 2,
+							"skill": 4,
+							"strength": 12,
+							"ap": -3,
+							"damage": "D6+1",
+							"keywords": {
+								"rapid-fire": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "heavy-missile-launcher",
+					"profiles": {
+						"krak": {
+							"name": "Heavy missile launcher – krak",
+							"range_inches": 48.0,
+							"attacks": 2,
+							"skill": 4,
+							"strength": 10,
+							"ap": -2,
+							"damage": "D6+1",
+							"keywords": {
+								"rapid-fire": 1
+							}
+						},
+						"frag": {
+							"name": "Heavy missile launcher – frag",
+							"range_inches": 48.0,
+							"attacks": "2D6",
+							"skill": 4,
+							"strength": 5,
+							"ap": -1,
+							"damage": 1,
+							"keywords": {
+								"blast": true,
+								"rapid-fire": 3
+							}
+						}
+					}
+				},
+				{
+					"id": "heavy-reaper-autocannon",
+					"profiles": {
+						"standard": {
+							"name": "Heavy reaper autocannon",
+							"range_inches": 48.0,
+							"attacks": 4,
+							"skill": 4,
+							"strength": 9,
+							"ap": -1,
+							"damage": 3,
+							"keywords": {
+								"devastating-wounds": true,
+								"rapid-fire": 2,
+								"sustained-hits": 1
+							}
+						}
+					}
+				},
+				{
+					"id": "magma-cutters",
+					"profiles": {
+						"standard": {
+							"name": "Magma cutters",
+							"range_inches": 12.0,
+							"attacks": 2,
+							"skill": 4,
+							"strength": 9,
+							"ap": -4,
+							"damage": "D6",
+							"keywords": {
+								"melta": 2,
+								"rapid-fire": 1
+							}
+						}
+					}
+				}
+			],
+			"melee": [
+				{
+					"id": "electroscourge",
+					"profiles": {
+						"standard": {
+							"name": "Electroscourge",
+							"range_inches": 0.0,
+							"attacks": 7,
+							"skill": 3,
+							"strength": 12,
+							"ap": -2,
+							"damage": 2,
+							"keywords": {
+								"extra-attacks": true,
+								"sustained-hits": 2
+							}
+						}
+					}
+				},
+				{
+					"id": "shearing-claws",
+					"profiles": {
+						"strike": {
+							"name": "Shearing claws – strike",
+							"range_inches": 0.0,
+							"attacks": 6,
+							"skill": 3,
+							"strength": 16,
+							"ap": -3,
+							"damage": "D6+1",
+							"keywords": {}
+						},
+						"sweep": {
+							"name": "Shearing claws – sweep",
+							"range_inches": 0.0,
+							"attacks": 12,
+							"skill": 3,
+							"strength": 6,
+							"ap": -2,
+							"damage": 1,
+							"keywords": {}
+						}
+					}
+				}
+			],
+			"source_ability_names": [
+				"Scuttling Walker",
+				"Unleash Wrath"
+			],
+			"supported_rule_ids": [
+				"scuttling-walker",
+				"unleash-wrath"
+			],
+			"unsupported_abilities": [],
+			"source_scope": "World Eaters App",
+			"points": 270,
+			"source_option_descriptions": [
+				"This model’s Hades battle cannon can be replaced with 1 ectoplasma destructor.",
+				"This model’s excruciator cannons can be replaced with 2 magma cutters.",
+				"This model’s heavy baleflamer can be replaced with one of the following: 1 Hades lascannon 1 heavy reaper autocannon 1 electroscourge (a model cannot be equipped with more than one electroscourge)",
+				"This model’s heavy missile launcher can be replaced with one of the following: 1 Hades lascannon 1 heavy reaper autocannon 1 electroscourge (a model cannot be equipped with more than one electroscourge)"
+			],
+			"source_ability_bindings": [
+				{
+					"source_line": 3,
+					"ability_id": "",
+					"name": "Scuttling Walker",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				},
+				{
+					"source_line": 4,
+					"ability_id": "",
+					"name": "Unleash Wrath",
+					"model_role": "",
+					"type": "Datasheet",
+					"parameter": ""
+				}
+			],
+			"pending_source_checks": [],
+			"source_profile_readiness": "source_bounded_local_scope_passed_2026_12_03",
+			"second_plus_points_by_models": {
+				"@int:1": 310
+			},
+			"wargear_costs": {
+				"hades-lascannon": 15,
+				"heavy-reaper-autocannon": 15
+			},
+			"model_roles": [
+				"1 Defiler"
+			]
+		}
+	}
+}

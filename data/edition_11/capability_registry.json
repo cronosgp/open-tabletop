@@ -532,7 +532,7 @@
 		},
 		"angel-s-wrath": {
 			"category": "unit_ability",
-			"name": "Angel’s Wrath",
+			"name": "Angel\u2019s Wrath",
 			"supported": true,
 			"source_status": "wahapedia_e11_checked_2026_10_18",
 			"validation_status": "tests_passed_local_targeted",
@@ -768,7 +768,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_space_marines_page_observed_2026_10_28_plus_local_export_20261021T130623Z",
 			"validation_status": "source_bounded_local_scope_passed_2026_10_28",
-			"scope": "High Marshal Helbrecht; at the start of the Fight phase, choose one enemy unit engaged with his unit, roll D6 and resolve 0, D3, 3 or D3+3 mortal wounds on results 1, 2–3, 4–5 or 6. Wounds use the shared allocation and prevention window. Network validation and full army legality remain uncertified."
+			"scope": "High Marshal Helbrecht; at the start of the Fight phase, choose one enemy unit engaged with his unit, roll D6 and resolve 0, D3, 3 or D3+3 mortal wounds on results 1, 2\u20133, 4\u20135 or 6. Wounds use the shared allocation and prevention window. Network validation and full army legality remain uncertified."
 		},
 		"crusade-of-wrath": {
 			"category": "unit_ability",
@@ -1048,7 +1048,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_local_exports_per_linked_profile_including_20261021T130623Z_blood_angels_app_20261029T003124Z_space_wolves_app_plus_necrons_app_000000029_datasheets_000000541_000000542_000000555_000002357_local_2026_10_31",
 			"validation_status": "implemented_local_checks_pending",
-			"scope": "Captain Titus, Lieutenant with Combi-weapon, Iron Father Feirros, Caanok Var, Chief Librarian Mephiston, Bjorn the Fell-handed, Deceiver, Nightbringer, Void Dragon and Transcendent C’tan; Chaplain Grimaldus's living unit. Each bearer or granted unit rolls once against each allocated normal or mortal wound and ignores it on 5+ through the shared wound-prevention resolver. Focused Necron C’tan prevention checks passed locally on 31 October 2026; other listed bearer scopes retain their existing validation state."
+			"scope": "Captain Titus, Lieutenant with Combi-weapon, Iron Father Feirros, Caanok Var, Chief Librarian Mephiston, Bjorn the Fell-handed, Deceiver, Nightbringer, Void Dragon and Transcendent C\u2019tan; Chaplain Grimaldus's living unit. Each bearer or granted unit rolls once against each allocated normal or mortal wound and ignores it on 5+ through the shared wound-prevention resolver. Focused Necron C\u2019tan prevention checks passed locally on 31 October 2026; other listed bearer scopes retain their existing validation state."
 		},
 		"feel-no-pain-6": {
 			"category": "unit_ability",
@@ -1056,7 +1056,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_local_exports_2026_10_16_and_2026_10_21_plus_deathwatch_app_20260817b_and_20261029T003124Z_space_wolves_app",
 			"validation_status": "implemented_local_checks_pending",
-			"scope": "Vulkan He’stan, Death Company Dreadnought, Death Company Marines, Death Company Marines With Jump Packs, both Death Company Captain datasheets, Lemartes, Watch Captain Artemis, Murderfang and Wulfen Dreadnought; one model-only 6+ Feel No Pain roll per normal or mortal wound through the shared wound-prevention resolver. Vulkan's Seeker of the Unfound improves it to 4+ while within his selected objective's range. Focused checks for the Space Wolves additions remain pending."
+			"scope": "Vulkan He\u2019stan, Death Company Dreadnought, Death Company Marines, Death Company Marines With Jump Packs, both Death Company Captain datasheets, Lemartes, Watch Captain Artemis, Murderfang and Wulfen Dreadnought; one model-only 6+ Feel No Pain roll per normal or mortal wound through the shared wound-prevention resolver. Vulkan's Seeker of the Unfound improves it to 4+ while within his selected objective's range. Focused checks for the Space Wolves additions remain pending."
 		},
 		"tactical-instinct": {
 			"category": "unit_ability",
@@ -1278,7 +1278,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_local_export_2026_10_21_plus_necrons_app_v1_2_local_export_20261031T053336Z",
 			"validation_status": "implemented_local_checks_pending",
-			"scope": "Admitted Terminator sheets, Inceptor Squad, Phobos Librarian/Captain, Jump Pack Captain, Death Company Captain with Jump Pack, Astorath, Lemartes, Kayvaan Shrike, Assault Intercessors With Jump Packs, Vanguard Veterans With Jump Packs, Land Speeder, Land Speeder Vengeance, Aethon Shaan, Marneus Calgar and his Thunderhawk Insertion target, Deathmarks, Triarch Praetorians, Monolith, Hexmark Destroyer, Ophydian Destroyers, the Deceiver, Nightbringer, Void Dragon, Night Scythe, Obelisk and Transcendent C’tan, and Reiver Squad only when equipped with Grav-chutes; the all-model check includes attached units and is snapshotted when a reserve unit is declared. Deep Strike arrivals can use any battlefield location more than 8 inches from enemy models, including the opponent deployment zone before battle round 3; units without Deep Strike retain Strategic Reserves edge and deployment-zone limits. Focused deployment checks for all listed Necron identities remain pending."
+			"scope": "Admitted Terminator sheets, Inceptor Squad, Phobos Librarian/Captain, Jump Pack Captain, Death Company Captain with Jump Pack, Astorath, Lemartes, Kayvaan Shrike, Assault Intercessors With Jump Packs, Vanguard Veterans With Jump Packs, Land Speeder, Land Speeder Vengeance, Aethon Shaan, Marneus Calgar and his Thunderhawk Insertion target, Deathmarks, Triarch Praetorians, Monolith, Hexmark Destroyer, Ophydian Destroyers, the Deceiver, Nightbringer, Void Dragon, Night Scythe, Obelisk and Transcendent C\u2019tan, and Reiver Squad only when equipped with Grav-chutes; the all-model check includes attached units and is snapshotted when a reserve unit is declared. Deep Strike arrivals can use any battlefield location more than 8 inches from enemy models, including the opponent deployment zone before battle round 3; units without Deep Strike retain Strategic Reserves edge and deployment-zone limits. Focused deployment checks for all listed Necron identities remain pending."
 		},
 		"eternity-gate": {
 			"category": "unit_ability",
@@ -1836,7 +1836,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_local_export_2026_10_16",
 			"validation_status": "tests_passed_local_targeted",
-			"scope": "Librarian; one-D6 psychic roll in its Movement phase before it moves; on 1 the unit becomes Battle-shocked; the unit can change its Advance roll to 6. The core Advance reroll window is resolved before the replacement; Angel’s Wrath applies after it."
+			"scope": "Librarian; one-D6 psychic roll in its Movement phase before it moves; on 1 the unit becomes Battle-shocked; the unit can change its Advance roll to 6. The core Advance reroll window is resolved before the replacement; Angel\u2019s Wrath applies after it."
 		},
 		"force-dome": {
 			"category": "unit_ability",
@@ -2053,7 +2053,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_local_export_2026_10_16",
 			"validation_status": "tests_passed_local_targeted",
-			"scope": "Datasheet ability that grants 1 CP at the start of a battle round when its bearer is your Warlord; locally checked on admitted Captains, Marneus Calgar, Adrax Agatone, Guilliman, Aethon Shaan, Vulkan He’stan, Sammael, Marshal, High Marshal Helbrecht, Ulrik the Slayer, Iron Priest and Wolf Guard Battle Leader"
+			"scope": "Datasheet ability that grants 1 CP at the start of a battle round when its bearer is your Warlord; locally checked on admitted Captains, Marneus Calgar, Adrax Agatone, Guilliman, Aethon Shaan, Vulkan He\u2019stan, Sammael, Marshal, High Marshal Helbrecht, Ulrik the Slayer, Iron Priest and Wolf Guard Battle Leader"
 		},
 		"tactical-fluidity": {
 			"category": "unit_ability",
@@ -2147,7 +2147,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_local_export_2026_10_16_plus_dark_angels_app_20261021T130623Z",
 			"validation_status": "source_bounded_local_scope_passed_2026_10_28",
-			"scope": "Roboute Guilliman or Lion El’jonson; when either is present, that model must be selected as Warlord. If both are present, roster preparation rejects the conflict. Guilliman and Lion’s source-bounded local checks passed; this does not certify broader roster legality."
+			"scope": "Roboute Guilliman or Lion El\u2019jonson; when either is present, that model must be selected as Warlord. If both are present, roster preparation rejects the conflict. Guilliman and Lion\u2019s source-bounded local checks passed; this does not certify broader roster legality."
 		},
 		"dark-angels-bodyguard": {
 			"category": "unit_ability",
@@ -2155,11 +2155,11 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_dark_angels_app_20260817b_datasheet_000002682",
 			"validation_status": "source_bounded_local_scope_passed_2026_10_28",
-			"scope": "Lion El’jonson gains Lone Operative while within 3 inches of a friendly Dark Angels Infantry unit, using the selected Chapter context or explicit keyword. Source-bounded local checks passed; network validation and full army legality remain uncertified."
+			"scope": "Lion El\u2019jonson gains Lone Operative while within 3 inches of a friendly Dark Angels Infantry unit, using the selected Chapter context or explicit keyword. Source-bounded local checks passed; network validation and full army legality remain uncertified."
 		},
 		"emperors-shield": {
 			"category": "unit_ability",
-			"name": "The Emperor’s Shield",
+			"name": "The Emperor\u2019s Shield",
 			"supported": true,
 			"source_status": "wahapedia_e11_dark_angels_app_20260817b_datasheet_000002682",
 			"validation_status": "source_bounded_local_scope_passed_2026_10_28",
@@ -2171,7 +2171,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_dark_angels_app_20260817b_datasheet_000002682",
 			"validation_status": "source_bounded_local_scope_passed_2026_10_28",
-			"scope": "At the start of the owner’s Command phase, choose up to two of Lion’s three named Primarch abilities through the start of the next owner Command phase. Choices are owner-gated and the temporary selection expires on schedule."
+			"scope": "At the start of the owner\u2019s Command phase, choose up to two of Lion\u2019s three named Primarch abilities through the start of the next owner Command phase. Choices are owner-gated and the temporary selection expires on schedule."
 		},
 		"the-watchers": {
 			"category": "unit_ability",
@@ -2187,7 +2187,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_dark_angels_app_20260817b_datasheet_000002682",
 			"validation_status": "source_bounded_local_scope_passed_2026_10_28",
-			"scope": "In the owner’s Command phase, select one available Combat Doctrine for Lion’s unit through the start of the next owner Command phase, in addition to its other doctrine. Source-bounded local checks passed; network validation and full army legality remain uncertified."
+			"scope": "In the owner\u2019s Command phase, select one available Combat Doctrine for Lion\u2019s unit through the start of the next owner Command phase, in addition to its other doctrine. Source-bounded local checks passed; network validation and full army legality remain uncertified."
 		},
 		"mist-wreathed-shadow-realms": {
 			"category": "unit_ability",
@@ -2195,7 +2195,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_dark_angels_app_20260817b_datasheet_000002682",
 			"validation_status": "source_bounded_local_scope_passed_2026_10_28",
-			"scope": "If selected at the owner’s Command phase while unengaged, place Lion’s unit in Strategic Reserves; it can make an ingress move in the ensuing own Movement phase, including battle round 1. Reserve admission enforces the half-army points limit. Source-bounded local checks passed; network validation and full army legality remain uncertified."
+			"scope": "If selected at the owner\u2019s Command phase while unengaged, place Lion\u2019s unit in Strategic Reserves; it can make an ingress move in the ensuing own Movement phase, including battle round 1. Reserve admission enforces the half-army points limit. Source-bounded local checks passed; network validation and full army legality remain uncertified."
 		},
 		"martial-exemplar": {
 			"category": "unit_ability",
@@ -2219,7 +2219,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_black_templars_app_20260817b_datasheet_000002795",
 			"validation_status": "source_bounded_local_scope_passed_2026_10_28",
-			"scope": "Emperor’s Champion only; reduce Damage by 1, to a minimum of 1, for attacks allocated to this model. Mortal wounds and attached bodyguards are unaffected. Focused local checks passed; network validation and full army legality remain uncertified."
+			"scope": "Emperor\u2019s Champion only; reduce Damage by 1, to a minimum of 1, for attacks allocated to this model. Mortal wounds and attached bodyguards are unaffected. Focused local checks passed; network validation and full army legality remain uncertified."
 		},
 		"chosen-of-the-emperor": {
 			"category": "unit_ability",
@@ -2227,15 +2227,15 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_black_templars_app_20260817b_datasheet_000002795",
 			"validation_status": "source_bounded_local_scope_passed_2026_10_28",
-			"scope": "The current construction catalog admits at most one Emperor’s Champion; duplicate selection is rejected. Focused local checks passed; network validation and full army legality remain uncertified."
+			"scope": "The current construction catalog admits at most one Emperor\u2019s Champion; duplicate selection is rejected. Focused local checks passed; network validation and full army legality remain uncertified."
 		},
 		"sigismunds-heir": {
 			"category": "unit_ability",
-			"name": "Sigismund’s Heir",
+			"name": "Sigismund\u2019s Heir",
 			"supported": true,
 			"source_status": "wahapedia_e11_black_templars_app_20260817b_datasheet_000002795",
 			"validation_status": "source_bounded_local_scope_passed_2026_10_28",
-			"scope": "The Emperor’s Champion’s unit adds 1 to Charge rolls while the Champion is a living member or Leader. The bonus flows through the shared charge modifier resolver."
+			"scope": "The Emperor\u2019s Champion\u2019s unit adds 1 to Charge rolls while the Champion is a living member or Leader. The bonus flows through the shared charge modifier resolver."
 		},
 		"author-of-the-codex": {
 			"category": "unit_ability",
@@ -2275,7 +2275,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_necrons_app_v1_2_datasheets_000000541_000000542_000000555_000002357_local_export_2026_10_31",
 			"validation_status": "tests_passed_local_targeted",
-			"scope": "C’tan Shard of the Deceiver, Nightbringer, Void Dragon and Transcendent C’tan; subtract 1 from the Damage characteristic of each attack allocated to that model, to a minimum of 1. Mortal wounds that are not an allocated attack's Damage characteristic remain unchanged; current-profile admission remains separately gated."
+			"scope": "C\u2019tan Shard of the Deceiver, Nightbringer, Void Dragon and Transcendent C\u2019tan; subtract 1 from the Damage characteristic of each attack allocated to that model, to a minimum of 1. Mortal wounds that are not an allocated attack's Damage characteristic remain unchanged; current-profile admission remains separately gated."
 		},
 		"enslaved-star-god": {
 			"category": "roster",
@@ -2283,15 +2283,15 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_necrons_app_v1_2_datasheets_000000541_000000542_000000555_000002357_local_export_2026_10_31",
 			"validation_status": "tests_passed_local_targeted",
-			"scope": "C’tan Shard of the Deceiver, Nightbringer, Void Dragon and Transcendent C’tan cannot be selected as Warlord; the choice is filtered, forged selection is rejected and checked-roster sealing enforces the local App text."
+			"scope": "C\u2019tan Shard of the Deceiver, Nightbringer, Void Dragon and Transcendent C\u2019tan cannot be selected as Warlord; the choice is filtered, forged selection is rejected and checked-roster sealing enforces the local App text."
 		},
 		"ctan-shard": {
 			"category": "roster",
-			"name": "C’TAN SHARD",
+			"name": "C\u2019TAN SHARD",
 			"supported": true,
 			"source_status": "wahapedia_e11_necrons_app_v1_2_datasheet_000000555_local_export_2026_10_31",
 			"validation_status": "source_bounded_local_scope_passed_2026_11_12",
-			"scope": "Transcendent C’tan only; the local App v1.2 text forbids giving this model Enhancements. Mixed army admission rejects a forged enhancement assignment before profile admission. The datasheet is admitted at 340/360 first/second-plus points with its other local C’tan rules. Full roster legality remains separate."
+			"scope": "Transcendent C\u2019tan only; the local App v1.2 text forbids giving this model Enhancements. Mixed army admission rejects a forged enhancement assignment before profile admission. The datasheet is admitted at 340/360 first/second-plus points with its other local C\u2019tan rules. Full roster legality remains separate."
 		},
 		"transdimensional-displacement": {
 			"category": "movement_rule",
@@ -2299,7 +2299,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_necrons_app_v1_2_datasheet_000000555_local_export_2026_10_31_plus_core_rules_09_06_21_03_checked_2026_10_31",
 			"validation_status": "source_bounded_local_scope_passed_2026_11_12",
-			"scope": "Transcendent C’tan only. When selected for an Advance, roll the normal Advance D6, then move without a distance cap and pass through all model bases. Terrain path checks remain unless the FLYING unit also declares Take to the Skies; that permits terrain transit without restoring a distance cap. Board edges, destination spacing and coherency still apply. At confirmation, the model must be more than 8 inches horizontally from every enemy unit. Focused local checks cover the special Advance, distance override, model transit, optional terrain transit, endpoint restriction and 340/360 construction admission."
+			"scope": "Transcendent C\u2019tan only. When selected for an Advance, roll the normal Advance D6, then move without a distance cap and pass through all model bases. Terrain path checks remain unless the FLYING unit also declares Take to the Skies; that permits terrain transit without restoring a distance cap. Board edges, destination spacing and coherency still apply. At confirmation, the model must be more than 8 inches horizontally from every enemy unit. Focused local checks cover the special Advance, distance override, model transit, optional terrain transit, endpoint restriction and 340/360 construction admission."
 		},
 		"resurrection-orb": {
 			"category": "unit_ability",
@@ -2540,7 +2540,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_necrons_app_v1_2_datasheet_000004178_local_export_2026_10_31",
 			"validation_status": "source_bounded_local_scope_passed_2026_11_12",
-			"scope": "Geomancer (000004178); while attached to a Canoptek Macrocytes unit, this model has Scouts 8 inches (source export type label 'Fortification (левая колонка)' is a garbled export label)."
+			"scope": "Geomancer (000004178); while attached to a Canoptek Macrocytes unit, this model has Scouts 8 inches (source export type label 'Fortification (\u043b\u0435\u0432\u0430\u044f \u043a\u043e\u043b\u043e\u043d\u043a\u0430)' is a garbled export label)."
 		},
 		"protective-disciples": {
 			"category": "unit_ability",
@@ -2718,14 +2718,14 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_necrons_app_v1_2_datasheet_000002112_local_export_2026_10_31_plus_core_rules_22_01_checked_2026_10_31",
 			"validation_status": "tests_passed_local_targeted",
-			"scope": "Canoptek Reanimator: while a friendly Necrons unit is within 3 inches of a living battlefield Reanimator, each activation of that unit’s Reanimation Protocols adds one D3 wounds to its normal healing budget. The source unit is within its own Aura while on the battlefield. The same Aura applies only once to a unit even when multiple Reanimators are in range, under Core Rules 22.01."
+			"scope": "Canoptek Reanimator: while a friendly Necrons unit is within 3 inches of a living battlefield Reanimator, each activation of that unit\u2019s Reanimation Protocols adds one D3 wounds to its normal healing budget. The source unit is within its own Aura while on the battlefield. The same Aura applies only once to a unit even when multiple Reanimators are in range, under Core Rules 22.01."
 		},
 		"reanimation-protocols": {
 			"category": "faction_rule",
 			"name": "Reanimation Protocols",
 			"supported": true,
 			"validation_status": "implemented_local_checks_pending",
-			"scope": "Standalone 27 source-sized single-profile units: Warriors, Immortals, Deathmarks, Flayed Ones, Skorpekh Destroyers, Scarab Swarms, Canoptek Wraiths, Lokhust Destroyers, Lokhust Heavy Destroyers, Ghost Arks, Canoptek Doomstalkers, Doomsday Arks, Monoliths, Triarch Stalkers, Ophydian Destroyers, Annihilation Barges, Canoptek Macrocytes, Canoptek Reanimators, Canoptek Spyders, Canoptek Tomb Crawlers, Doom Scythes, Convergence of Dominion, Cryptothralls, Night Scythes, Obelisks, Tesseract Vaults and Tomb Blades; living single-model Catacomb Command Barges, Hexmark Destroyers, Overlords/Royal Wardens, Crypteks, C’tan Shards and Transcendent C’tan, Geomancers, Nekrosor Ammentar and Overlords with translocation shrouds; admitted one-wound Warrior/Immortal bodyguard attachments; Cryptek-led bodyguards with an optional two-model Canoptek Tomb Crawlers retinue. Exact local model counts are enforced. At most one wounded survivor per unit because healing allocation is not selectable. Multi-wound healing-before-return and model return use the shared D3 budget. Canoptek Reanimator adds one D3 when the unit is in its 3-inch Nanoscarab Aura; the same Aura applies only once. Character revival remains unsupported. The Silent King's mixed Szarekh/Menhir unit, reserve/passenger states and other unadmitted mixed compositions remain blocked.",
+			"scope": "Standalone 27 source-sized single-profile units: Warriors, Immortals, Deathmarks, Flayed Ones, Skorpekh Destroyers, Scarab Swarms, Canoptek Wraiths, Lokhust Destroyers, Lokhust Heavy Destroyers, Ghost Arks, Canoptek Doomstalkers, Doomsday Arks, Monoliths, Triarch Stalkers, Ophydian Destroyers, Annihilation Barges, Canoptek Macrocytes, Canoptek Reanimators, Canoptek Spyders, Canoptek Tomb Crawlers, Doom Scythes, Convergence of Dominion, Cryptothralls, Night Scythes, Obelisks, Tesseract Vaults and Tomb Blades; living single-model Catacomb Command Barges, Hexmark Destroyers, Overlords/Royal Wardens, Crypteks, C\u2019tan Shards and Transcendent C\u2019tan, Geomancers, Nekrosor Ammentar and Overlords with translocation shrouds; admitted one-wound Warrior/Immortal bodyguard attachments; Cryptek-led bodyguards with an optional two-model Canoptek Tomb Crawlers retinue. Exact local model counts are enforced. At most one wounded survivor per unit because healing allocation is not selectable. Multi-wound healing-before-return and model return use the shared D3 budget. Canoptek Reanimator adds one D3 when the unit is in its 3-inch Nanoscarab Aura; the same Aura applies only once. Character revival remains unsupported. The Silent King's mixed Szarekh/Menhir unit, reserve/passenger states and other unadmitted mixed compositions remain blocked.",
 			"source_status": "wahapedia_e11_necrons_app_v1_2_local_export_2026_10_31_plus_core_rules_22_01_checked_2026_10_31",
 			"network_validation_status": "targeted_loopback"
 		},
@@ -2735,7 +2735,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_local_export_2026_10_16",
 			"validation_status": "implemented_local_checks_pending",
-			"scope": "Selected Marine doctrine applies to units carrying the exported Combat Doctrines ability, including Captain With Jump Pack, Death Company Captain, Death Company Captain with Jump Pack, Astorath, Lemartes, Lieutenant with Combi-weapon, Phobos Lieutenant, Calgar, Vulkan He’stan and Baal Predator; locally checked across command selection, fallback eligibility and charge/advance effects. New Blood Angels combinations await focused checks."
+			"scope": "Selected Marine doctrine applies to units carrying the exported Combat Doctrines ability, including Captain With Jump Pack, Death Company Captain, Death Company Captain with Jump Pack, Astorath, Lemartes, Lieutenant with Combi-weapon, Phobos Lieutenant, Calgar, Vulkan He\u2019stan and Baal Predator; locally checked across command selection, fallback eligibility and charge/advance effects. New Blood Angels combinations await focused checks."
 		},
 		"exploit-their-cowardice": {
 			"category": "faction_rule",
@@ -2751,7 +2751,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_local_export_2026_10_16",
 			"validation_status": "source_bounded_local_scope_passed_2026_10_27",
-			"scope": "Vulkan He’stan selects one battlefield objective after deployment; while he is within range of it, his OC is 10, Leadership is 5+, and he has Feel No Pain 4+"
+			"scope": "Vulkan He\u2019stan selects one battlefield objective after deployment; while he is within range of it, his OC is 10, Leadership is 5+, and he has Feel No Pain 4+"
 		},
 		"forgefather": {
 			"category": "faction_rule",
@@ -2759,7 +2759,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_local_export_2026_10_16",
 			"validation_status": "source_bounded_local_scope_passed_2026_10_27",
-			"scope": "Once in Vulkan He’stan’s Shooting phase, select one visible enemy unit within 24 inches; friendly Adeptus Astartes Melta and Torrent attacks against it gain +2 Strength for that phase"
+			"scope": "Once in Vulkan He\u2019stan\u2019s Shooting phase, select one visible enemy unit within 24 inches; friendly Adeptus Astartes Melta and Torrent attacks against it gain +2 Strength for that phase"
 		},
 		"codex-discipline": {
 			"category": "detachment",
@@ -3031,7 +3031,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_space_marines_page_v2_8_1_observed_2026_10_26_plus_local_export_20261021T130623Z",
 			"validation_status": "implemented_local_checks_pending",
-			"scope": "15 points; the verified export relation maps this enhancement to 11 current-catalog Tacticus bearers. After both armies deploy, the bearer’s owner can redeploy up to three deployed Adeptus Astartes Infantry units within the normal deployment restrictions or place them in Strategic Reserves regardless of the normal limit. This resolves before Scout moves. Embarked units are not selectable, and reserve placement requires a locally admitted points cost. Focused checks and human playtesting remain pending; network validation and full army legality are uncertified."
+			"scope": "15 points; the verified export relation maps this enhancement to 11 current-catalog Tacticus bearers. After both armies deploy, the bearer\u2019s owner can redeploy up to three deployed Adeptus Astartes Infantry units within the normal deployment restrictions or place them in Strategic Reserves regardless of the normal limit. This resolves before Scout moves. Embarked units are not selectable, and reserve placement requires a locally admitted points cost. Focused checks and human playtesting remain pending; network validation and full army legality are uncertified."
 		},
 		"tacticus-firestorm-tempered-in-battle": {
 			"category": "enhancement",
@@ -3427,19 +3427,19 @@
 		},
 		"medusa-target-augury-web": {
 			"category": "enhancement",
-			"name": "Target Augury Web (Medusa’s Wrath)",
+			"name": "Target Augury Web (Medusa\u2019s Wrath)",
 			"supported": true,
 			"source_status": "wahapedia_e11_local_export_2026_10_21_plus_space_marines_app_2_8_1_observed_2026_10_26",
 			"validation_status": "implemented_local_checks_pending",
-			"scope": "30 points; export relation rows 000000140 and 000000306 resolve to Techmarine and Iron Priest; Iron Priest is now catalogued but remains explicitly blocked in the picker because its bearer-specific action route is not implemented; the local effect remains Techmarine-only. At the start or end of the bearer unit’s Movement-phase move, select one friendly Adeptus Astartes Vehicle model within 3 inches of any model in the bearer unit; that model’s ranged and melee attacks gain Lethal Hits until the start of the owner’s next Command phase. Requires Medusa’s Wrath and Iron Hands Chapter context. Focused checks, network validation and full army legality remain pending."
+			"scope": "30 points; export relation rows 000000140 and 000000306 resolve to Techmarine and Iron Priest; Iron Priest is now catalogued but remains explicitly blocked in the picker because its bearer-specific action route is not implemented; the local effect remains Techmarine-only. At the start or end of the bearer unit\u2019s Movement-phase move, select one friendly Adeptus Astartes Vehicle model within 3 inches of any model in the bearer unit; that model\u2019s ranged and melee attacks gain Lethal Hits until the start of the owner\u2019s next Command phase. Requires Medusa\u2019s Wrath and Iron Hands Chapter context. Focused checks, network validation and full army legality remain pending."
 		},
 		"medusa-master-of-machine-war": {
 			"category": "enhancement",
-			"name": "Master of the Machine War (Medusa’s Wrath)",
+			"name": "Master of the Machine War (Medusa\u2019s Wrath)",
 			"supported": true,
 			"source_status": "wahapedia_e11_local_export_2026_10_21_plus_space_marines_app_2_8_1_observed_2026_10_26",
 			"validation_status": "implemented_local_checks_pending",
-			"scope": "25 points; enhancement row 000011180004 has relation entries for 37 datasheets, 23 of which resolve to current consolidated Marine profiles. In the owner's Movement phase, a living bearer selects one visible friendly Adeptus Astartes Vehicle unit within 6 inches and chooses Devastator or Tactical Doctrine. That doctrine is added to the Vehicle unit until the start of the owner's next Command phase; the choice is recorded by the shared once-per-battle doctrine ledger. Requires Medusa’s Wrath and Iron Hands Chapter context. Focused checks, network validation and full army legality remain pending."
+			"scope": "25 points; enhancement row 000011180004 has relation entries for 37 datasheets, 23 of which resolve to current consolidated Marine profiles. In the owner's Movement phase, a living bearer selects one visible friendly Adeptus Astartes Vehicle unit within 6 inches and chooses Devastator or Tactical Doctrine. That doctrine is added to the Vehicle unit until the start of the owner's next Command phase; the choice is recorded by the shared once-per-battle doctrine ledger. Requires Medusa\u2019s Wrath and Iron Hands Chapter context. Focused checks, network validation and full army legality remain pending."
 		},
 		"medusa-adept-of-the-omnissiah": {
 			"category": "enhancement",
@@ -3895,7 +3895,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_local_export_2026_10_16",
 			"validation_status": "tests_passed_local_targeted",
-			"scope": "15 points; exact local export eligibility; the assigned bearer’s unit may re-roll its Advance D6 once in the post-roll decision without CP."
+			"scope": "15 points; exact local export eligibility; the assigned bearer\u2019s unit may re-roll its Advance D6 once in the post-roll decision without CP."
 		},
 		"spearpoint-chogorian-huntmaster": {
 			"category": "enhancement",
@@ -3907,11 +3907,11 @@
 		},
 		"spearpoint-hunters-eye": {
 			"category": "enhancement",
-			"name": "Hunter’s Eye (Spearpoint)",
+			"name": "Hunter\u2019s Eye (Spearpoint)",
 			"supported": true,
 			"source_status": "wahapedia_e11_local_export_2026_10_16",
 			"validation_status": "tests_passed_local_targeted",
-			"scope": "25 points; exact local export eligibility; ranged attacks by the bearer’s unit gain Ignores Cover and Sustained Hits 1."
+			"scope": "25 points; exact local export eligibility; ranged attacks by the bearer\u2019s unit gain Ignores Cover and Sustained Hits 1."
 		},
 		"spearpoint-paragon": {
 			"category": "enhancement",
@@ -3919,7 +3919,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_local_export_2026_10_16",
 			"validation_status": "tests_passed_local_targeted",
-			"scope": "25 points; exact local export eligibility; only the assigned bearer’s melee attacks gain +1 Strength and AP, or +2 after its unit made a Charge move this turn."
+			"scope": "25 points; exact local export eligibility; only the assigned bearer\u2019s melee attacks gain +1 Strength and AP, or +2 after its unit made a Charge move this turn."
 		},
 		"standard-of-the-emperor-ascendant": {
 			"category": "detachment",
@@ -4002,7 +4002,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_core_rules_current_2026_10_26",
 			"validation_status": "implemented_local_checks_pending",
-			"scope": "Core Rules §15.06. Immediately after a friendly MONSTER/VEHICLE unit ends a Charge move, choose one enemy unit engaged with your unit and one of your models engaged with that enemy. Roll D6 equal to the selected model's Toughness. Each 1 inflicts 1 mortal wound on your own unit; each 5+ inflicts 1 on the enemy, to a maximum of 6 against that unit. Resolve the charging unit's mortal wounds first, then the target's, with each unit's owner using shared allocation/prevention and Deadly Demise continuations. Brutalis Charge grants its documented free additional per-unit use. Focused local checks and playtesting are pending."
+			"scope": "Core Rules \u00a715.06. Immediately after a friendly MONSTER/VEHICLE unit ends a Charge move, choose one enemy unit engaged with your unit and one of your models engaged with that enemy. Roll D6 equal to the selected model's Toughness. Each 1 inflicts 1 mortal wound on your own unit; each 5+ inflicts 1 on the enemy, to a maximum of 6 against that unit. Resolve the charging unit's mortal wounds first, then the target's, with each unit's owner using shared allocation/prevention and Deadly Demise continuations. Brutalis Charge grants its documented free additional per-unit use. Focused local checks and playtesting are pending."
 		},
 		"brutalis-charge": {
 			"category": "unit_ability",
@@ -4290,7 +4290,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_local_exports_2026_10_16_and_2026_10_21_plus_legends_book_000000356_datasheet_000001188_and_necrons_app_000000029_datasheets_000002115_000000545_local_2026_10_31",
 			"validation_status": "implemented_local_checks_pending",
-			"scope": "Existing admitted Marine walkers and vehicles plus Canoptek Doomstalker and Doom Scythe (Necrons App v1.2): while the model has 1–4 wounds remaining, each attack subtracts 1 from its Hit roll. The two Necron profiles' exact threshold behavior is locally checked; other bearer checks remain pending."
+			"scope": "Existing admitted Marine walkers and vehicles plus Canoptek Doomstalker and Doom Scythe (Necrons App v1.2): while the model has 1\u20134 wounds remaining, each attack subtracts 1 from its Hit roll. The two Necron profiles' exact threshold behavior is locally checked; other bearer checks remain pending."
 		},
 		"damaged-6": {
 			"category": "unit_ability",
@@ -4298,7 +4298,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_legends_book_000000356_datasheet_000000093",
 			"validation_status": "source_bounded_local_scope_passed_2026_10_30",
-			"scope": "Typhon only. While this model has 1–6 wounds remaining, its attacks have -1 to Hit. Exact-threshold, live Hit modifier and destroyed-model checks passed."
+			"scope": "Typhon only. While this model has 1\u20136 wounds remaining, its attacks have -1 to Hit. Exact-threshold, live Hit modifier and destroyed-model checks passed."
 		},
 		"damaged-8": {
 			"category": "unit_ability",
@@ -4306,7 +4306,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_legends_book_000000356_datasheet_000001666_plus_necrons_app_000000029_datasheet_000000557_local_2026_10_31",
 			"validation_status": "source_bounded_local_scope_passed_2026_11_12",
-			"scope": "Falchion and Obelisk. While the model has 1–8 wounds remaining, its attacks have -1 to Hit through the shared attack modifier path. The Obelisk also subtracts 4 from its Objective Control characteristic, bottoming at 0."
+			"scope": "Falchion and Obelisk. While the model has 1\u20138 wounds remaining, its attacks have -1 to Hit through the shared attack modifier path. The Obelisk also subtracts 4 from its Objective Control characteristic, bottoming at 0."
 		},
 		"damaged-10": {
 			"category": "unit_ability",
@@ -4314,7 +4314,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_legends_book_000000356_datasheet_000001189",
 			"validation_status": "source_bounded_local_scope_passed_2026_10_30",
-			"scope": "Mastodon only. While it has 1–10 wounds remaining, its attacks have -1 to Hit through the shared modifier path; threshold-boundary checks cover 11, 10, 1 and destroyed wounds."
+			"scope": "Mastodon only. While it has 1\u201310 wounds remaining, its attacks have -1 to Hit through the shared modifier path; threshold-boundary checks cover 11, 10, 1 and destroyed wounds."
 		},
 		"damaged-3": {
 			"category": "unit_ability",
@@ -4322,7 +4322,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_local_export_2026_10_21",
 			"validation_status": "source_bounded_local_scope_passed_2026_10_28",
-			"scope": "Nephilim Jetfighter and Ravenwing Dark Talon; while the model has 1–3 wounds remaining, its attacks have -1 to Hit. Focused profile and threshold checks cover both admitted aircraft."
+			"scope": "Nephilim Jetfighter and Ravenwing Dark Talon; while the model has 1\u20133 wounds remaining, its attacks have -1 to Hit. Focused profile and threshold checks cover both admitted aircraft."
 		},
 		"deadly-demise-1": {
 			"category": "unit_ability",
@@ -4402,7 +4402,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_legends_book_000000356_datasheets_000001153_000000093_000000067_and_000000097_plus_necrons_app_000000029_datasheets_000000552_000000541_000000542_000000555_000000557_000002357_local_2026_10_31",
 			"validation_status": "implemented_local_checks_pending",
-			"scope": "Cerberus, Typhon, Land Raider Excelsior, Hammerfall Bunker, Monolith, the Deceiver, Nightbringer, Void Dragon, Obelisk and Transcendent C’tan (Necrons App v1.2). On an unmodified 6 after this model is destroyed, each unit within 6 inches suffers D6 mortal wounds rolled separately. Mortal wounds use the shared allocation and prevention sequence; chained destructions resolve in order. The Monolith D6 event is locally checked; other Necron and Legends bearer event paths remain pending."
+			"scope": "Cerberus, Typhon, Land Raider Excelsior, Hammerfall Bunker, Monolith, the Deceiver, Nightbringer, Void Dragon, Obelisk and Transcendent C\u2019tan (Necrons App v1.2). On an unmodified 6 after this model is destroyed, each unit within 6 inches suffers D6 mortal wounds rolled separately. Mortal wounds use the shared allocation and prevention sequence; chained destructions resolve in order. The Monolith D6 event is locally checked; other Necron and Legends bearer event paths remain pending."
 		},
 		"deadly-demise-d6-plus-two": {
 			"category": "unit_ability",
@@ -4434,7 +4434,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_legends_book_000000356_datasheets_000000067_and_000000097_plus_necrons_app_000000029_datasheet_000000554_local_2026_10_31",
 			"validation_status": "implemented_local_checks_pending",
-			"scope": "Land Raider Excelsior, Hammerfall Bunker and Doomsday Ark (Necrons App v1.2). While the model has 1–5 wounds remaining, its attacks subtract 1 from Hit rolls through the shared attack modifier path. The Doomsday Ark 1-5 wound Hit penalty is included in that datasheet's local scope, while the other bearer checks remain pending."
+			"scope": "Land Raider Excelsior, Hammerfall Bunker and Doomsday Ark (Necrons App v1.2). While the model has 1\u20135 wounds remaining, its attacks subtract 1 from Hit rolls through the shared attack modifier path. The Doomsday Ark 1-5 wound Hit penalty is included in that datasheet's local scope, while the other bearer checks remain pending."
 		},
 		"damaged-7": {
 			"category": "unit_ability",
@@ -4442,7 +4442,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_necrons_app_000000029_v1_2_datasheet_000000552_local_export_20261031",
 			"validation_status": "source_bounded_local_scope_passed_2026_11_12",
-			"scope": "Monolith only. While it has 1–7 wounds remaining, subtract 4 from its Objective Control characteristic and subtract 1 from each Hit roll it makes. Its attack penalty uses the shared attack modifier path; Objective Control bottoms at 0. Focused exact-threshold checks passed 2026-11-12."
+			"scope": "Monolith only. While it has 1\u20137 wounds remaining, subtract 4 from its Objective Control characteristic and subtract 1 from each Hit roll it makes. Its attack penalty uses the shared attack modifier path; Objective Control bottoms at 0. Focused exact-threshold checks passed 2026-11-12."
 		},
 		"ceramite-cover": {
 			"category": "unit_ability",
@@ -4530,7 +4530,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_blood_angels_app_v1_0_checked_2026_10_28_plus_local_export_20261021T130623Z",
 			"validation_status": "implemented_local_checks_pending",
-			"scope": "Both Death Company Captain datasheets; in the Fight phase, after an enemy unit has fought and destroyed this model, optionally roll D6 and add 2 if this model was engaged with an enemy WARLORD unit. Results 1 or less inflict no mortal wounds, 2–3 inflict D3, 4–5 inflict 3, and 6+ inflict D3+3; mortal wounds resolve through the defender's allocation and prevention flow. Per-datasheet regression remains pending."
+			"scope": "Both Death Company Captain datasheets; in the Fight phase, after an enemy unit has fought and destroyed this model, optionally roll D6 and add 2 if this model was engaged with an enemy WARLORD unit. Results 1 or less inflict no mortal wounds, 2\u20133 inflict D3, 4\u20135 inflict 3, and 6+ inflict D3+3; mortal wounds resolve through the defender's allocation and prevention flow. Per-datasheet regression remains pending."
 		},
 		"forlorn-hero": {
 			"category": "unit_ability",
@@ -4626,7 +4626,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_local_export_2026_10_21",
 			"validation_status": "source_bounded_local_scope_passed_2026_10_28",
-			"scope": "Ravenwing Dark Talon; at the end of the opponent's Fight phase, select one visible enemy unit within 24 inches, excluding AIRCRAFT and Lone Operative. Until the end of that opponent's next Movement phase, when selected to move and not remaining stationary, it rolls one D6: 1–4 inflicts D3 mortal wounds and -2 inches M; 5–6 inflicts 2D3 mortal wounds and -3 inches M. The focused check exercises both result branches, the shared allocation and saved-movement continuation on the low result, stationary choice, target filters and expiry."
+			"scope": "Ravenwing Dark Talon; at the end of the opponent's Fight phase, select one visible enemy unit within 24 inches, excluding AIRCRAFT and Lone Operative. Until the end of that opponent's next Movement phase, when selected to move and not remaining stationary, it rolls one D6: 1\u20134 inflicts D3 mortal wounds and -2 inches M; 5\u20136 inflicts 2D3 mortal wounds and -3 inches M. The focused check exercises both result branches, the shared allocation and saved-movement continuation on the low result, stationary choice, target filters and expiry."
 		},
 		"aircraft-core-rules": {
 			"category": "movement_rule",
@@ -4922,7 +4922,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_core_rules_current_2026_10_26",
 			"validation_status": "implemented_local_checks_pending",
-			"scope": "Core Rules §§06.03 and 09.07. Desperate Escape makes one Hazard roll per model. Each failed 1–2 causes three mortal wounds when every living model in the unit is MONSTER or VEHICLE; otherwise it causes one. The multiplier is applied to the initial roll pool and recalculated after an optional Command Re-roll, then wounds use the existing Mortal Wounds allocation and prevention path. Other Hazard modifiers and ability/stratagem exceptions remain outside this capability. Focused local checks and playtesting are pending."
+			"scope": "Core Rules \u00a7\u00a706.03 and 09.07. Desperate Escape makes one Hazard roll per model. Each failed 1\u20132 causes three mortal wounds when every living model in the unit is MONSTER or VEHICLE; otherwise it causes one. The multiplier is applied to the initial roll pool and recalculated after an optional Command Re-roll, then wounds use the existing Mortal Wounds allocation and prevention path. Other Hazard modifiers and ability/stratagem exceptions remain outside this capability. Focused local checks and playtesting are pending."
 		},
 		"transport-disembark-hazard-rolls": {
 			"category": "transport_rule",
@@ -4930,7 +4930,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_core_rules_current_2026_10_26",
 			"validation_status": "implemented_local_checks_pending",
-			"scope": "Core Rules §§06.02–06.03, 15.02 and 18.04–18.05. Combat Disembark and Emergency Disembark make one Hazard roll per passenger model; each failed 1–2 inflicts three mortal wounds instead of one when every living passenger model is MONSTER or VEHICLE. When the configured core stratagem is eligible, the passenger's owner may accept the pool or use Command Re-roll on one die before allocating wounds. The passenger's owner allocates the resulting wounds through the shared mortal-wound prevention path before placement. Rapid, Tactical, Assault and Shock Disembark do not make these Hazard rolls. Focused local checks and playtesting are pending; broader transport abilities and Deadly Demise remain outside this capability."
+			"scope": "Core Rules \u00a7\u00a706.02\u201306.03, 15.02 and 18.04\u201318.05. Combat Disembark and Emergency Disembark make one Hazard roll per passenger model; each failed 1\u20132 inflicts three mortal wounds instead of one when every living passenger model is MONSTER or VEHICLE. When the configured core stratagem is eligible, the passenger's owner may accept the pool or use Command Re-roll on one die before allocating wounds. The passenger's owner allocates the resulting wounds through the shared mortal-wound prevention path before placement. Rapid, Tactical, Assault and Shock Disembark do not make these Hazard rolls. Focused local checks and playtesting are pending; broader transport abilities and Deadly Demise remain outside this capability."
 		},
 		"upper-floor-movement-training": {
 			"category": "geometry",
@@ -4946,7 +4946,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_core_rules_current_2026_11_13",
 			"validation_status": "tests_passed_local_targeted",
-			"scope": "Core Rules §§03.01 and 17.01 plus the §17.01 FAQ: during Normal Moves and Advances, each MONSTER or VEHICLE model may pass through friendly and enemy models except other MONSTER/VEHICLE models; other move types retain the FAQ permission to pass through friendly models, but not enemy models. The shared Movement-phase validator and supported Purgation Run Normal Move apply passage and blocking per moving model and move type. Local checks cover friendly/enemy ordinary passage, blocked large-model bases, a non-MONSTER/VEHICLE control, Charge boundaries and endpoint overlap; ordinary terrain, distance, coherency and end-of-move gates remain. Human playtesting, network validation and full army legality remain uncertified."
+			"scope": "Core Rules \u00a7\u00a703.01 and 17.01 plus the \u00a717.01 FAQ: during Normal Moves and Advances, each MONSTER or VEHICLE model may pass through friendly and enemy models except other MONSTER/VEHICLE models; other move types retain the FAQ permission to pass through friendly models, but not enemy models. The shared Movement-phase validator and supported Purgation Run Normal Move apply passage and blocking per moving model and move type. Local checks cover friendly/enemy ordinary passage, blocked large-model bases, a non-MONSTER/VEHICLE control, Charge boundaries and endpoint overlap; ordinary terrain, distance, coherency and end-of-move gates remain. Human playtesting, network validation and full army legality remain uncertified."
 		},
 		"take-to-the-skies-movement": {
 			"category": "geometry",
@@ -4954,7 +4954,7 @@
 			"supported": true,
 			"source_status": "wahapedia_e11_core_rules_page_june_2026_checked_2026_11_13",
 			"validation_status": "implemented_local_checks_pending",
-			"scope": "Core Rules §§21.03 and 24.17. When a FLYING unit is selected for a Normal Move, Advance, Fall Back or Charge, the active player may declare Take to the Skies before movement; for Advance and Charge, before rolling. Declared FLY models can move through all models and terrain while ignoring vertical distance. Reduce the unit's maximum distance by 2 inches, except when it has HOVER. The declaration persists through movement/charge stratagem and roll decisions, is included in Charge target range, and is checked by shared placement validation. Ordinary FLY moves retain normal terrain and vertical-distance rules. Bounded 3D visibility and Plunging Fire cover the default central ruin and Event Companion A/B/C Dense ruin proxies and the fixed 3-inch and 6-inch floors in the optional local objective practice layout; arbitrary surfaces and exact-mesh visibility remain unsupported. Focused offline tests cover ordinary-versus-declared model/terrain passage, the 2-inch movement and Charge caps, Advance timing, HOVER and the vertical-distance exception on the default first floor. Upper-floor Charge contact, bounded 3D visibility, Plunging Fire and playtesting remain pending."
+			"scope": "Core Rules \u00a7\u00a721.03 and 24.17. When a FLYING unit is selected for a Normal Move, Advance, Fall Back or Charge, the active player may declare Take to the Skies before movement; for Advance and Charge, before rolling. Declared FLY models can move through all models and terrain while ignoring vertical distance. Reduce the unit's maximum distance by 2 inches, except when it has HOVER. The declaration persists through movement/charge stratagem and roll decisions, is included in Charge target range, and is checked by shared placement validation. Ordinary FLY moves retain normal terrain and vertical-distance rules. Bounded 3D visibility and Plunging Fire cover the default central ruin and Event Companion A/B/C Dense ruin proxies and the fixed 3-inch and 6-inch floors in the optional local objective practice layout; arbitrary surfaces and exact-mesh visibility remain unsupported. Focused offline tests cover ordinary-versus-declared model/terrain passage, the 2-inch movement and Charge caps, Advance timing, HOVER and the vertical-distance exception on the default first floor. Upper-floor Charge contact, bounded 3D visibility, Plunging Fire and playtesting remain pending."
 		},
 		"multi-storey-training-terrain": {
 			"category": "geometry",
@@ -5066,7 +5066,7 @@
 		},
 		"needgaard-oathband": {
 			"category": "detachment",
-			"name": "Needgaârd Oathband",
+			"name": "Needga\u00e2rd Oathband",
 			"supported": true,
 			"source_status": "wahapedia_e11_leagues_of_votann_v1_2_20261031",
 			"validation_status": "implemented_local_checks_pending",
@@ -5175,6 +5175,206 @@
 			"source_status": "wahapedia_e11_adeptus_custodes_app_20261031",
 			"validation_status": "implemented_local_checks_pending",
 			"scope": "Adeptus Custodes App detachment 000001029 (1 DP, Disruption); On Gilded Wings (end-of-opponent-Fight-phase Strategic Reserves for unengaged Terminators), 2 Enhancements (Lightning Descent, Leonine Ferocity), and 3 Stratagems (Fury of the Emperor, Unleash the Lions, Vigil Unending)."
+		},
+		"assigned-agents": {
+			"category": "faction_rule",
+			"name": "Assigned Agents",
+			"supported": true,
+			"source_status": "wahapedia_e11_imperial_agents_20261031T053336Z_ability_000008452",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Imperial Agents (000000259) faction rule and IMPERIUM allied detachment limits (Incursion 1/1/1, Strike Force 2/2/1, Onslaught 3/3/2 Retinue/Character/Requisitioned + Dedicated Transports)."
+		},
+		"imperialis-fleet": {
+			"category": "detachment",
+			"name": "Imperialis Fleet (At all Costs)",
+			"supported": true,
+			"source_status": "wahapedia_e11_imperial_agents_20261031T053336Z_det_000000895",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Imperialis Fleet detachment rule (At all Costs: Eliminate +1 Hit vs target or Acquire +1 Ld/+1 OC/5++ on objective), enhancements, and stratagems."
+		},
+		"the-shadow-of-chaos": {
+			"category": "faction_rule",
+			"name": "The Shadow of Chaos",
+			"supported": true,
+			"source_status": "wahapedia_e11_chaos_daemons_20261031T053336Z_ability_000008433",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Chaos Daemons army rule tracking deployment zone, No Man's Land/opponent DZ objective majority zones, Corrupted objectives, Daemonic Manifestation, and Daemonic Terror."
+		},
+		"daemonic-pact": {
+			"category": "faction_rule",
+			"name": "Daemonic Pact",
+			"supported": true,
+			"source_status": "wahapedia_e11_chaos_daemons_20261031T053336Z_ability_000008434",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "CHAOS allied detachment contract (250/500/750 pts caps, Cult god alignment, non-Battleline <= Battleline per god)."
+		},
+		"daemonic-incursion": {
+			"category": "detachment",
+			"name": "Daemonic Incursion (Warp Rifts)",
+			"supported": true,
+			"source_status": "wahapedia_e11_chaos_daemons_20261031T053336Z_det_000000779",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Daemonic Incursion detachment (Warp Rifts 6-inch Deep Strike inside Shadow of Chaos or Greater Daemon aura), enhancements, and stratagems."
+		},
+		"blessings-of-khorne": {
+			"category": "faction_rule",
+			"name": "Blessings of Khorne",
+			"supported": true,
+			"source_status": "wahapedia_e11_world_eaters_20261031T053336Z_ability_000008428",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "World Eaters army rule (8D6 pool activating up to 2 Blessings per battle round: Unbridled Bloodlust, Rage-fuelled Invigoration, Total Carnage, Martial Excellence, Warp Blades, Decapitating Strikes)."
+		},
+		"berzerker-warband": {
+			"category": "detachment",
+			"name": "Berzerker Warband (Relentless Rage)",
+			"supported": true,
+			"source_status": "wahapedia_e11_world_eaters_20261031T053336Z_det_000000777",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Berzerker Warband detachment (+1 melee Attacks via Relentless Rage), enhancements, and stratagems."
+		},
+		"cabal-of-sorcerers": {
+			"category": "faction_rule",
+			"name": "Cabal of Sorcerers",
+			"supported": true,
+			"source_status": "wahapedia_e11_thousand_sons_20261031T053336Z_ability_000008424",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Thousand Sons army rule (Shooting phase Psychic Rituals: Destiny's Ruin, Temporal Surge, Doombolt, Twist of Fate)."
+		},
+		"grand-coven": {
+			"category": "detachment",
+			"name": "Grand Coven (Kindred Sorcery)",
+			"supported": true,
+			"source_status": "wahapedia_e11_thousand_sons_20261031T053336Z_det_000001061",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Grand Coven detachment (once-per-battle Command-phase Psychic doctrines: Imbued Manifestation, Psychic Maelstrom, Wrath of the Immaterium), enhancements, and stratagems."
+		},
+		"nurgles-gift": {
+			"category": "faction_rule",
+			"name": "Nurgle's Gift",
+			"supported": true,
+			"source_status": "wahapedia_e11_death_guard_20261031T053336Z_ability_000008396",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Death Guard Contagion Range aura (3\"/6\"/9\" by battle round) applying Afflicted (-1T plus Skullsquirm Blight, Rattlejoint Ague, or Scabrous Soulrot)."
+		},
+		"virulent-vectorium": {
+			"category": "detachment",
+			"name": "Virulent Vectorium (Worldblight)",
+			"supported": true,
+			"source_status": "wahapedia_e11_death_guard_20261031T053336Z_det_000001049",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Virulent Vectorium detachment (Worldblight objective sticky control and Afflicted aura on controlled objectives), enhancements, and stratagems."
+		},
+		"acts-of-faith": {
+			"category": "faction_rule",
+			"name": "Acts of Faith",
+			"supported": true,
+			"source_status": "wahapedia_e11_adepta_sororitas_20261031T053336Z_ability_000008466",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Adepta Sororitas Miracle dice pool gained at start of turn and unit destruction; spent once per unit per phase for single-die substitution."
+		},
+		"hallowed-martyrs": {
+			"category": "detachment",
+			"name": "Hallowed Martyrs (The Blood of Martyrs)",
+			"supported": true,
+			"source_status": "wahapedia_e11_adepta_sororitas_20261031T053336Z_det_000000791",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Hallowed Martyrs detachment (+1 Hit below Starting Strength, +1 Wound below Half-strength), enhancements, and stratagems."
+		},
+		"doctrina-imperatives": {
+			"category": "faction_rule",
+			"name": "Doctrina Imperatives",
+			"supported": true,
+			"source_status": "wahapedia_e11_adeptus_mechanicus_20261031T053336Z_ability_000008382",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Adeptus Mechanicus Protector (+1 BS, Heavy, -1 incoming melee Hit near Battleline) and Conqueror (+1 WS, Assault, +1 AP near Battleline) Imperatives."
+		},
+		"rad-zone-corps": {
+			"category": "detachment",
+			"name": "Rad-Zone Corps (Rad-bombardment)",
+			"supported": true,
+			"source_status": "wahapedia_e11_adeptus_mechanicus_20261031T053336Z_det_000000762",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Rad-Zone Corps detachment (Rad-bombardment round-1 opponent DZ mortals/Battle-shock & fallout), enhancements, and stratagems."
+		},
+		"for-the-greater-good": {
+			"category": "faction_rule",
+			"name": "For the Greater Good",
+			"supported": true,
+			"source_status": "wahapedia_e11_tau_empire_20261031T053336Z_ability_000008439",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "T'au Empire Observer/Spotted pairing granting Guided units +1 BS and Markerlight Ignores Cover."
+		},
+		"kauyon": {
+			"category": "detachment",
+			"name": "Kauyon (Patient Hunter)",
+			"supported": true,
+			"source_status": "wahapedia_e11_tau_empire_20261031T053336Z_det_000000781",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Kauyon detachment (Patient Hunter Sustained Hits 1 in rounds 3-5, Sustained Hits 2 while Guided), enhancements, and stratagems."
+		},
+		"synapse": {
+			"category": "faction_rule",
+			"name": "Synapse",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_book_000000020",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Tyranids army rule: friendly Tyranids units within 6\" of a friendly Synapse model take Battle-shock tests on 3D6 and add +1 Strength to melee attacks."
+		},
+		"invasion-fleet": {
+			"category": "detachment",
+			"name": "Invasion Fleet (Hyper-adaptations)",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_detachment_000000748",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Tyranids Invasion Fleet detachment: selects Swarming Instincts, Hyper-aggression, or Hive Predators with 4 Enhancements and 6 Stratagems; other 9 non-BA detachments remain catalog-registered unsupported."
+		},
+		"dark-pacts": {
+			"category": "faction_rule",
+			"name": "Dark Pacts",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_book_000000012",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Chaos Space Marines army rule: when selected to shoot or fight, a unit can declare a Dark Pact for Lethal Hits or Sustained Hits 1, taking a Leadership test and suffering D3 mortal wounds on failure."
+		},
+		"veterans-of-the-long-war": {
+			"category": "detachment",
+			"name": "Veterans of the Long War (Focus of Hatred)",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_detachment_000000867",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Chaos Space Marines Veterans of the Long War detachment: selects a Focus of Hatred enemy target for full Hit rerolls with 4 Enhancements and 6 Stratagems; other 16 non-BA detachments remain catalog-registered unsupported."
+		},
+		"battle-focus": {
+			"category": "faction_rule",
+			"name": "Battle Focus",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_book_000000186",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Aeldari army rule: grants Battle Focus tokens each battle round to spend on Agile Manoeuvres (Swift as the Wind, Flitting Shadows, Fade Back, Reactive Move, etc.)."
+		},
+		"warhost": {
+			"category": "detachment",
+			"name": "Warhost (Martial Grace)",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_detachment_000001017",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Aeldari Warhost detachment: Martial Grace grants +1 Battle Focus token per round and enhanced Agile Manoeuvre usage with 4 Enhancements and 6 Stratagems; other 14 non-BA detachments remain catalog-registered unsupported."
+		},
+		"voice-of-command": {
+			"category": "faction_rule",
+			"name": "Voice of Command",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_book_000000016",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Astra Militarum army rule: Officers issue Orders (Move! Move! Move!, Fix Bayonets!, Take Aim!, First Rank, Fire! Second Rank, Fire!, Take Cover!, Duty and Honour!) to eligible Astra Militarum units."
+		},
+		"combined-arms": {
+			"category": "detachment",
+			"name": "Combined Arms (Born Soldiers)",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_detachment_000000760",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Astra Militarum Combined Arms detachment: Regiment units gain Lethal Hits against Infantry/Swarm and Squadron units gain Lethal Hits against Monster/Vehicle targets, with 4 Enhancements and 6 Stratagems; other 10 non-BA detachments remain catalog-registered unsupported."
 		}
 	}
 }
