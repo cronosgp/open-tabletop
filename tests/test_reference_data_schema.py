@@ -145,7 +145,7 @@ class ReferenceDataSchemaTests(unittest.TestCase):
         self.assertEqual(str(data.get("source_scope", "")), "army-capabilities-construction-catalog")
         specs = data.get("specs")
         self.assertIsInstance(specs, dict)
-        self.assertEqual(len(specs), 458, "the local construction catalog has 458 specs")
+        self.assertEqual(len(specs), 993, "the local construction catalog has 993 specs")
         for identity, spec in specs.items():
             with self.subTest(identity=identity):
                 self.assertIsInstance(spec, dict)
@@ -162,7 +162,7 @@ class ReferenceDataSchemaTests(unittest.TestCase):
         self.assertEqual(str(data.get("source_scope", "")), "capability-registry")
         capabilities = data.get("capabilities")
         self.assertIsInstance(capabilities, dict)
-        self.assertEqual(len(capabilities), 647, "the registry tracks 647 capabilities")
+        self.assertEqual(len(capabilities), 672, "the registry tracks 672 capabilities")
         categories = {
             "unit_ability", "faction_rule", "detachment", "stratagem",
             "enhancement", "mission", "roster", "geometry", "movement_rule",
@@ -183,7 +183,7 @@ class ReferenceDataSchemaTests(unittest.TestCase):
         self.assertEqual(str(data.get("source_scope", "")), "unit-ability-catalog")
         rules = data.get("rules")
         self.assertIsInstance(rules, dict)
-        self.assertEqual(len(rules), 458, "the ability catalog has 458 identity rows")
+        self.assertEqual(len(rules), 993, "the ability catalog has 993 identity rows")
         for identity, abilities in rules.items():
             with self.subTest(identity=identity):
                 self.assertIsInstance(abilities, list, identity)
@@ -206,6 +206,28 @@ class ReferenceDataSchemaTests(unittest.TestCase):
                 self.assertTrue(str(record.get("name", "")).strip(), identity)
                 self.assertIsInstance(record.get("cost", 0), int, identity)
                 self.assertTrue(str(record.get("detachment", "")).strip(), identity)
+
+    def test_base_footprint_overrides_keep_their_contract(self):
+        path = DATA / "base_footprint_overrides.json"
+        self.assertTrue(path.is_file(), "base footprint overrides are missing")
+        data = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(str(data.get("reference_id", "")), "base-footprint-overrides-11e-m2a")
+        self.assertEqual(str(data.get("source_scope", "")), "wahapedia-11e-exact-ovals-and-curated-hull-proxies")
+        for section in ("overrides", "role_overrides"):
+            entries = data.get(section)
+            self.assertIsInstance(entries, dict, section)
+            self.assertTrue(entries, section)
+            for slug, entry in entries.items():
+                with self.subTest(section=section, slug=slug):
+                    self.assertIsInstance(entry, dict, slug)
+                    shape = entry.get("shape")
+                    self.assertIn(shape, ("oval", "hull", "circle"), slug)
+                    self.assertTrue(str(entry.get("dimensions_source", "")).strip(), slug)
+                    if shape in ("oval", "hull"):
+                        self.assertGreater(float(entry.get("length_mm", 0.0)), 0.0, slug)
+                        self.assertGreater(float(entry.get("width_mm", 0.0)), 0.0, slug)
+                    else:
+                        self.assertGreater(float(entry.get("diameter_mm", 0.0)), 0.0, slug)
 
     def test_values_stay_json_scalars(self):
         for path in sorted(DATA.glob("*.json")):

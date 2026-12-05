@@ -119,7 +119,8 @@ func run() -> void:
 	for option: Dictionary in catalog_choice.get("options", []): options_by_models[int(option.models)] = option
 	check(options_by_models == {3: {"models": 3, "cost": 85, "third_plus_cost": 95}, 6: {"models": 6, "cost": 170, "third_plus_cost": 180}}, "The construction catalog exposes both sizes with exact source prices")
 	var resolved := Catalog.resolve("Space Marines", UNIT_ID)
-	check(resolved.get("error", "").is_empty() and resolved.get("unit", {}).get("base", {}) == {"shape": "circle", "radius_inches": 37.5 / 25.4}, "Runtime admission resolves the labelled oval proxy")
+	var knight_base: Dictionary = resolved.get("unit", {}).get("base", {})
+	check(resolved.get("error", "").is_empty() and knight_base.get("shape", "") == "oval" and is_equal_approx(float(knight_base.get("half_length_inches", 0.0)), 37.5 / 25.4) and is_equal_approx(float(knight_base.get("half_width_inches", 0.0)), 21.0 / 25.4) and is_equal_approx(float(knight_base.get("pivot_inches", -1.0)), 1.0), "Runtime admission resolves the exact 75x42mm oval base and 1-inch pivot")
 	var three_copies := Catalog.admit({"schema_version": 2, "faction": "Space Marines", "category": "custom", "points_limit": 1000, "entries": [entry(UNIT, 3, 3)]})
 	var four_copies := Catalog.admit({"schema_version": 2, "faction": "Space Marines", "category": "custom", "points_limit": 1000, "entries": [entry(UNIT, 3, 4)]})
 	check(three_copies.get("error", "").is_empty() and int(three_copies.get("total", -1)) == 265 and not str(four_copies.get("error", "")).is_empty(), "Custom-list admission applies the third-copy price and local three-copy limit")

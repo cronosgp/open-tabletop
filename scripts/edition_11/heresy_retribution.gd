@@ -1,6 +1,7 @@
 extends RefCounted
 ## Bounded Heresy Begets Retribution Surge Move placement for Vow-sworn Crusaders.
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
+const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
 const Terrain = preload("res://scripts/edition_11/terrain.gd")
 const AircraftRules = preload("res://scripts/edition_11/aircraft_rules.gd")
 const MovementPathfinder = preload("res://scripts/edition_11/movement_pathfinder.gd")
@@ -211,12 +212,18 @@ static func position_error_for_model(state: Dictionary, model: int, point: Vecto
 	var route := MovementPathfinder.new(state, model, float(window.distance), "surge")
 	var route_distance := route.distance_to(point, target_elevation)
 	if is_inf(route_distance): return "This model cannot reach that destination through terrain and blocking bases within its Surge distance."
+	var placed: Dictionary = unit.duplicate(true)
+	placed.position = point
+	placed.elevation = target_elevation
 	for other: int in state.units:
 		if other == model or int(state.units[other].get("wounds", 0)) <= 0 or not state.units[other].get("on_battlefield", true): continue
 		var other_position: Vector2 = Vector2(window.positions[other]) if window.positions.has(other) else Vector2(state.units[other].position)
 		var pending_elevations: Dictionary = window.get("elevations", {})
 		var other_elevation := float(pending_elevations[other]) if pending_elevations.has(other) else float(state.units[other].get("elevation", 0.0))
-		if absf(target_elevation - other_elevation) <= EPSILON and point.distance_to(other_position) < float(unit.radius) + float(state.units[other].radius) - EPSILON:
+		var other_placed: Dictionary = state.units[other].duplicate(true)
+		other_placed.position = other_position
+		other_placed.elevation = other_elevation
+		if absf(target_elevation - other_elevation) <= EPSILON and BaseGeometry.overlaps(placed, other_placed, EPSILON):
 			return "Bases cannot overlap at the destination."
 	var projected := state.duplicate(true)
 	projected.units[model].position = point
@@ -231,8 +238,9 @@ static func position_error_for_model(state: Dictionary, model: int, point: Vecto
 	return ""
 
 static func _inside_board(state: Dictionary, model: int, point: Vector2) -> bool:
-	var radius := float(state.units[model].get("radius", 0.0))
-	return absf(point.x) + radius <= float(state.board_size.x) / 2.0 + EPSILON and absf(point.y) + radius <= float(state.board_size.y) / 2.0 + EPSILON
+	var placed: Dictionary = state.units[model].duplicate(true)
+	placed.position = point
+	return BaseGeometry.fits_inside_rect(placed, Rect2(-state.board_size * 0.5, state.board_size), EPSILON)
 
 static func _candidate_clear(state: Dictionary, model: int, target: int, point: Vector2, maximum: float, squad: int, allow_engagement: bool, route_graph: Variant = null) -> bool:
 	if not _inside_board(state, model, point): return false
@@ -246,7 +254,7 @@ static func _candidate_clear(state: Dictionary, model: int, target: int, point: 
 		if other == model or int(state.units[other].get("wounds", 0)) <= 0 or not state.units[other].get("on_battlefield", true): continue
 		if int(state.units[other].get("squad", -1)) == squad: continue
 		if absf(float(state.units[model].get("elevation", 0.0)) - float(state.units[other].get("elevation", 0.0))) > EPSILON: continue
-		if point.distance_to(state.units[other].position) < float(state.units[model].radius) + float(state.units[other].radius) - EPSILON: return false
+		if BaseGeometry.overlaps(projected.units[model], state.units[other], EPSILON): return false
 	if _engaged_with_other_enemy_at(projected, model, target): return false
 	if not allow_engagement and _engaged_with(projected, model, target): return false
 	return true
@@ -312,7 +320,7 @@ static func _closest_reachable_distance(state: Dictionary, model: int, target: i
 		var enemy: Dictionary = state.units[enemy_model]
 		var exclusion_circles := _enemy_engagement_exclusion_circles(state, model, -1, float(enemy.get("elevation", 0.0)))
 		var region := Rect2(Vector2(enemy.position), Vector2.ZERO)
-		var radius := float(mover.radius) + float(enemy.radius) + 2.01
+		var radius := BaseGeometry.bounding_radius(mover) + BaseGeometry.bounding_radius(enemy) + 2.01
 		var closest: Dictionary = routes.closest_reachable_to_region(region, radius, Callable(), exclusion_circles, float(enemy.get("elevation", 0.0)))
 		var point := Vector2(closest.get("point", Vector2.ZERO))
 		if is_inf(float(closest.get("distance", INF))): continue

@@ -141,7 +141,8 @@ func run() -> void:
 	if five_squad >= 0:
 		var target_models := Geometry.alive(state, five_squad)
 		var source_position: Vector2 = state.units[first].position
-		var target_position := source_position + Vector2(float(state.units[first].radius + state.units[target_models[0]].radius) + 6.0, 0.0)
+		var hull_extent := float(Geometry.BaseGeometry.footprint(state.units[first]).half_length_inches) + float(state.units[target_models[0]].radius)
+		var target_position := source_position + Vector2(hull_extent + 6.0, 0.0)
 		for model: int in target_models: state.units[model].position = target_position
 		state.units[second].position = source_position
 		state.units[third].position = source_position + Vector2(100.0, 0.0)
@@ -152,7 +153,7 @@ func run() -> void:
 		state.cp[1] = 2
 		var comms_error := Stratagems.consume(state, 1, five_squad, "fire-overwatch", roller)
 		check(comms_error.is_empty() and state.cp[1] == 2 and state.unit_abilities.last_orbital_comms_array.get("gained", -1) == 1 and state.unit_abilities.last_orbital_comms_array.rolls.size() == 2, "Each nearby Rhino rolls after the targeted Stratagem and a 5+ refunds 1 CP")
-		for model: int in target_models: state.units[model].position = source_position + Vector2(float(state.units[first].radius + state.units[target_models[0]].radius) + 6.1, 0.0)
+		for model: int in target_models: state.units[model].position = source_position + Vector2(hull_extent + 6.1, 0.0)
 		check(is_equal_approx(Geometry.distance_to_target(state, state.units[first], five_squad), 6.1) and A.orbital_comms_array_sources(state, 1, five_squad).is_empty(), "Orbital Comms correctly stops beyond six inches")
 		for model: int in target_models: state.units[model].position = target_position
 		for model: int in rhinos: state.units[model].wounds = 9

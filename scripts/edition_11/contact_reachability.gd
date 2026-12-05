@@ -2,6 +2,7 @@ extends RefCounted
 ## Certificates of impossibility, not a sampled route search. Every relaxation
 ## enlarges legal movement/placement space; only an empty relaxation waives a rule.
 const Board = preload("res://scripts/rules.gd")
+const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
 const Terrain = preload("res://scripts/edition_11/terrain.gd")
 const AircraftRules = preload("res://scripts/edition_11/aircraft_rules.gd")
@@ -171,7 +172,7 @@ static func _obstacles(radius: float, state: Dictionary = {}, model: int = -1, i
 			if other_is_enemy and Geometry.monster_vehicle_can_pass_enemy_model(mover, other, move_type): continue
 			var other_elevation := float(move.get("origin_elevations", {}).get(other_id, other.get("elevation", 0.0)))
 			if absf(other_elevation - mover_elevation) > MOVEMENT_EPSILON: continue
-			var blocked_radius := maxf(0.0, radius + float(other.get("radius", 0.0)) - MOVEMENT_EPSILON - PADDING)
+			var blocked_radius := maxf(0.0, radius + BaseGeometry.inscribed_radius(other) - MOVEMENT_EPSILON - PADDING)
 			# These rectangles lie wholly inside the true blocked disk, so routing
 			# around their union can only underestimate the legal route length.
 			obstacles.append_array(_inscribed_circle_rectangles(Vector2(other.position), blocked_radius))
@@ -664,9 +665,10 @@ static func _prepare_certificate_context(state: Dictionary, context: Dictionary)
 	var surface_records := Terrain.surfaces(state)
 	for id: int in ids:
 		context.surface_domains[id] = _surface_domain_index(state, id, move, surface_records)
-		context.terrain_obstacles[id] = _obstacles(float(state.units[id].radius), state, id)
+		var inscribed := BaseGeometry.inscribed_radius(state.units[id])
+		context.terrain_obstacles[id] = _obstacles(inscribed, state, id)
 		context.terrain_vertices[id] = _obstacle_vertices(context.terrain_obstacles[id])
-		context.route_obstacles[id] = _obstacles(float(state.units[id].radius), state, id, true)
+		context.route_obstacles[id] = _obstacles(inscribed, state, id, true)
 		context.route_vertices[id] = _obstacle_vertices(context.route_obstacles[id])
 	context["geometry_ready"] = true
 	return true

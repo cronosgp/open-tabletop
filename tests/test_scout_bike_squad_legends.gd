@@ -249,16 +249,16 @@ func run() -> void:
 		else: scout_state.units[model].position = Vector2(20, 0)
 	scout_state.board_size = Vector2(43, 44)
 	scout_state.deployment = {"zones": {1: Rect2(-21.5, -22, 11, 44), 2: Rect2(10.5, -22, 11, 44)}, "complete": true}
-	for index: int in range(scout_models.size()): scout_state.units[scout_models[index]].position = Vector2(-16, (index - 1) * 4.0)
+	for index: int in range(scout_models.size()): scout_state.units[scout_models[index]].position = Vector2(-16, (index - 1) * 2.5)
 	scout_state.phase = "pre_battle"
 	scout_state.first_player = 1
 	ScoutMoves.begin(scout_state)
 	var scout_move := choice_for(scout_state, 1, "scout-move", -1, scout_squad)
 	var move_started := PublicUnitCommand.submit(scout_state, 1, scout_move) if not scout_move.is_empty() else {"error": "missing Scout move"}
-	var too_far := PublicUnitCommand.submit(scout_state, 1, choice_for(scout_state, 1, "scout-place", scout_models[0], scout_squad), Vector2(-6.9, -4.0))
+	var too_far := PublicUnitCommand.submit(scout_state, 1, choice_for(scout_state, 1, "scout-place", scout_models[0], scout_squad), Vector2(-6.9, -2.5))
 	var placements_ok := true
 	for index: int in range(scout_models.size()):
-		var result := PublicUnitCommand.submit(scout_state, 1, choice_for(scout_state, 1, "scout-place", scout_models[index], scout_squad), Vector2(-7, (index - 1) * 4.0))
+		var result := PublicUnitCommand.submit(scout_state, 1, choice_for(scout_state, 1, "scout-place", scout_models[index], scout_squad), Vector2(-7, (index - 1) * 2.5))
 		if not str(result.get("error", "")).is_empty(): placements_ok = false
 	var scout_confirm := choice_for(scout_state, 1, "scout-confirm", -1, scout_squad)
 	var move_confirmed := PublicUnitCommand.submit(scout_state, 1, scout_confirm) if not scout_confirm.is_empty() else {"error": "missing confirmation"}
@@ -280,13 +280,13 @@ func run() -> void:
 	ingress_state.unit_abilities.phase_key = U.key(ingress_state)
 	var ingress_choice := choice_for(ingress_state, 1, "ingress", -1, ingress_squad)
 	var ingress_started := PublicUnitCommand.submit(ingress_state, 1, ingress_choice) if not ingress_choice.is_empty() else {"error": "missing ingress"}
-	var edge_reject := PublicUnitCommand.submit(ingress_state, 1, choice_for(ingress_state, 1, "ingress-place", ingress_models[0], ingress_squad), Vector2(22, -4.0))
+	var edge_reject := PublicUnitCommand.submit(ingress_state, 1, choice_for(ingress_state, 1, "ingress-place", ingress_models[0], ingress_squad), Vector2(22, -2.5))
 	var near_enemy_reject := PublicUnitCommand.submit(ingress_state, 1, choice_for(ingress_state, 1, "ingress-place", ingress_models[0], ingress_squad), Vector2(25, 0))
 	for model: int in ingress_state.units:
 		if ingress_state.units[model].owner == 2: ingress_state.units[model].position = Vector2(10, 15)
 	var enemy_safe := true
 	for index: int in range(ingress_models.size()):
-		var result := PublicUnitCommand.submit(ingress_state, 1, choice_for(ingress_state, 1, "ingress-place", ingress_models[index], ingress_squad), Vector2(25, (index - 1) * 4.0))
+		var result := PublicUnitCommand.submit(ingress_state, 1, choice_for(ingress_state, 1, "ingress-place", ingress_models[index], ingress_squad), Vector2(25, (index - 1) * 2.5))
 		if not str(result.get("error", "")).is_empty(): enemy_safe = false
 	var ingress_confirm := choice_for(ingress_state, 1, "ingress-confirm")
 	var ingress_result := PublicUnitCommand.submit(ingress_state, 1, ingress_confirm) if not ingress_confirm.is_empty() else {"error": "missing confirmation"}
