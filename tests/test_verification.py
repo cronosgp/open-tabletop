@@ -143,6 +143,23 @@ class VerificationTests(unittest.TestCase):
     def test_demo_allowlist_is_data_free_for_the_complete_profile(self):
         self.assertFalse(verification.requires_legacy_starter("demo", sorted(verification.DEMO)))
 
+    def test_nightly_profile_selects_only_data_free_suites(self):
+        suites = ["test_phase_progression", "test_roster_validation", "test_tactical_training"]
+        selected = verification.select_suites("nightly", suites, [], False)
+        self.assertEqual(selected, ["test_phase_progression", "test_tactical_training"])
+        self.assertFalse(verification.requires_legacy_starter("nightly", selected))
+
+    def test_runtime_legacy_starter_launchers_are_excluded_from_nightly(self):
+        for suite in (
+            "test_actions_network",
+            "test_allocation_practice",
+            "test_attack_lab",
+            "test_combat_network",
+            "test_escape_rerolls_network",
+        ):
+            self.assertTrue(verification.needs_legacy_starter(suite), suite)
+            self.assertEqual(verification.select_suites("nightly", [suite], [], True), [], suite)
+
     def test_focused_profile_runs_fast_architecture_and_runner_checks(self):
         command = verification.python_command("focused")
         self.assertEqual(command[-2:], ["tests.test_architecture", "tests.test_verification"])
@@ -178,7 +195,7 @@ class VerificationTests(unittest.TestCase):
 
     def test_selected_network_suite_requires_network_flag(self):
         with self.assertRaisesRegex(ValueError, "requires --network"):
-            verification.select_suites("focused", ["test_actions_network"], ["test_actions_network"], False)
+            verification.select_suites("focused", ["test_current_reference_match_network"], ["test_current_reference_match_network"], False)
 
     def test_demo_profile_remains_allowlisted(self):
         with self.assertRaisesRegex(ValueError, "requires --profile full, targeted or focused"):

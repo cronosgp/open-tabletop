@@ -1,6 +1,6 @@
 # Open Tabletop — Canonical Roadmap
 
-**Last updated:** 30 November 2026  
+**Last updated:** 4 December 2026  
 **Status:** Living plan (overwrite in place; do not append dated changelog paragraphs here).  
 **Historical checkpoints (Oct–Nov 2026):** [roadmap-history-2026-10-to-11.md](archive/roadmap-history-2026-10-to-11.md)
 
@@ -12,7 +12,7 @@ Open Tabletop is a free, open-source desktop application (Godot 4.7.2) for two p
 
 - **No central server or account service:** one player's desktop process is the authoritative host.
 - **User-supplied visuals:** players supply their own miniature catalogs/meshes locally; third-party visuals and rules exports are never bundled in Git or transmitted between peers.
-- **Single shared battlefield first:** one flexible, data-defined battlefield serves all rules/faction work; the player-facing battlefield editor is the final milestone (**M6**).
+- **Single shared battlefield first:** one flexible, data-defined battlefield served M1–M5 rules/faction work before introducing the player-facing battlefield editor (**M6**) and post-M6 release/depth milestones (**M7–M12**).
 
 ---
 
@@ -26,25 +26,25 @@ Open Tabletop is a free, open-source desktop application (Godot 4.7.2) for two p
 
 ---
 
-## 3. Current Health Scorecard (30 November 2026)
+## 3. Current Health Scorecard (4 December 2026)
 
 | Pillar | Metric | Current State | Next Target |
 |---|---|---:|---:|
-| **Catalog & Content** | Admitted standard 11e factions | **11 / 23** (`457` profiles, `3` exclusions) | `15 / 23` (after M1-A registry) |
-| | Saved-equipment schema hygiene | **260 / 260** reviewed (`197` fixed, `0` stale, `0` unclassified) | Maintain `100%` / `0` stale |
-| | Tracked capabilities (`capabilities.gd`) | **640** supported / **7** blocked | Keep 100% of admitted rules registered |
-| **Architecture** | Largest scripts (`main.gd` / `unit_actions.gd`) | **3,466 / 1,357 LOC** | **<3,500 / <1,500 LOC** |
+| **Catalog & Content** | Admitted standard 11e factions | **23 / 23** (`992` profiles, `3` exclusions) | Complete (secondary detachments ongoing) |
+| | Saved-equipment schema hygiene | **548 / 548** reviewed (`444` fixed, `0` stale, `0` unclassified) | Maintain `100%` / `0` stale |
+| | Tracked capabilities (`capability_registry.json`) | **672** tracked (`665` supported / **7** blocked) | Expand with secondary detachments |
+| **Architecture** | Largest scripts (`main.gd` / `unit_actions.gd`) | **3,158 / 1,360 LOC** | Keep `main.gd` **<3,200 LOC** / `unit_actions.gd` **<1,500 LOC** |
 | | Rules preload graph cycles (`test_architecture.py`) | **0** | Maintain **0** |
-| **Verification & CI** | PR CI coverage vs. total Godot suites | **Tier-1 PR gate** (upgraded in M0) / `519` suites | Tier-1 PR + nightly data-free sweep |
+| **Verification & CI** | PR CI coverage vs. total Godot suites | **Tier-1 PR gate + Nightly data-free (`336` suites)** / `535` `.gd` suites | Confirm remote GitHub Actions runs |
 | | Separate-machine LAN validation | **0** (deferred) | ≥1 full 5-round match + reconnect |
-| **Playability & UX** | Human 5-round playtest sign-offs | **0** (pending) | 3 matchups with 0 crashes/deadlocks |
-| **Geometry & Visuals** | Non-circular base/hull geometry | **Circular proxies** | Oval & vehicle hull collision/measure |
+| **Playability & UX** | Human 5-round playtest sign-offs | **0** (harness ready; human sessions open) | 3 matchups with 0 crashes/deadlocks |
+| **Geometry & Visuals** | Non-circular base/hull geometry | **M2-A..D + M3 23-Faction + M5-C Parity + M6 Battlefield Editor** | **M4** LAN & **M5** human playtest sign-off |
 
 For exact per-faction coverage and runtime boundaries, see [support-matrix.md](support-matrix.md), [army-builder-coverage.md](army-builder-coverage.md), and [standard-faction-inventory.md](../data/standard-faction-inventory.md).
 
 ---
 
-## 4. Unified Milestones (M0 – M6)
+## 4. Unified Milestones (M0 – M12)
 
 ### M0 — Documentation, Metrics & CI Baseline
 - **Status:** Complete (30 Nov–1 Dec 2026): canonical docs synced, per-sheet Space Marine audits consolidated under `docs/data/audits/space-marines/`, and the Tier-1 CI gate configured. First remote GitHub Actions execution remains to be confirmed.
@@ -60,51 +60,107 @@ For exact per-faction coverage and runtime boundaries, see [support-matrix.md](s
 - **Exit criteria:** Adding a new faction requires registering one module without editing central switchboards; `main.gd` <3,500 LOC; `unit_actions.gd` <1,500 LOC; preload graph remains acyclic. **Evidence (2 December 2026):** `main.gd` 3,466 / `unit_actions.gd` 1,357 LOC; `faction_registry.gd` registers all 11 admitted factions; `tests.test_architecture` reports no preload cycles (`11 tests OK`) and the full Python suite reports `131 tests OK`. Release-level M4/M5 evidence (two-machine LAN, human playtests) is still outstanding and is not implied by these checks.
 
 ### M2 — Core 11th-Edition Rules Depth
-- **Status:** Partial (core phases, A2 pending-decision/continuation contract, and unified 11e *Muster Your Army* legality implemented; geometry, Allies, and secondary detachments open)
+- **Status:** **Complete for M2-A..D (Implemented & Locally Validated, 3 Dec 2026)**; tier-1 CI execution and separate-machine LAN validation remain open.
 - **Scope:**
-  - Exact oval base and vehicle/monster hull geometry (replacing disclosed circular interaction proxies).
-  - Allies legality and roster rules (`allow_allies: true` for Imperial/Chaos Knights, Imperial Agents, etc.).
-  - Secondary detachments beyond each faction's implemented primary detachment.
-  - Broader Chapter Approved mission packs and vertical terrain/LOS edge cases.
-- **Exit criteria:** Non-circular footprints and hulls work in movement, charge, and LOS; Allies legality enforced; ≥2 missions playable end-to-end with verified scoring.
+  - **M2-A (Exact Oval Base & Vehicle/Monster Hull Geometry — Complete / Locally Validated):** `BaseGeometry` 2D GJK/analytic footprint engine, `base_footprint_overrides.json` across admitted profiles (`wahapedia_11e_exact` ovals + labelled `curated_hull_proxy` rectangles), 11e Pivot Values (`0"`/`1"`/`2"` once per move), optional `facing` commands/RPCs, 3D oval/hull rendering, `Q`/`E` + HUD rotation controls, and oriented tactical guides. Verified via `test_base_geometry.gd`, `test_oval_hull_combat.gd`, `test_architecture.py`, `test_reference_data_schema.py`, and `verify.py --profile demo`.
+  - **M2-B (Allies Legality & Roster Rules — Complete / Locally Validated):** `scripts/edition_11/ally_rules.gd` admits `Freeblades` (`Imperial Knights`, up to 1 `TITANIC` or 3 `ARMIGER` models) alongside `IMPERIUM` armies and `Dreadblades` (`Chaos Knights`, up to 1 `TITANIC` or 3 `WAR DOG` models) alongside `CHAOS` armies under `allow_allies: true`; enforces non-Warlord, zero Enhancements, and exclusion from `Code Chivalric` / `Harbingers of Dread`; defines fail-closed `catalog_admitted: false` M3 contracts for `Assigned Agents` (`000008452`), `Brood Brothers Auxilia`, and `Daemonic Pact` (`000008434`); adds `Allow 11e allies` builder controls. Verified via `test_allies_legality.gd`, `test_army_legality.gd`, `test_imperial_knights.gd`, `test_chaos_knights.gd`, and `test_emperors_children.gd`.
+  - **M2-C (Secondary Detachments — Complete / Locally Validated):** Added Wahapedia-11e-verified secondary detachments `Canoptek Court` (`Necrons`, `000000816`, 2 DP), `Green Tide` (`Orks`, `000000856`, 1 DP), `Spearhead-at-Arms` (`Imperial Knights`, `000001109`, 2 DP), and `Lords of Dread` (`Chaos Knights`, `000001076`, 2 DP) with enhancements, stratagems, `Battleline` grants, multi-Bondsman targeting, and per-faction detachment selectors in setup UI. Verified via `test_secondary_detachments.gd`.
+  - **M2-D (Chapter Approved Missions & Vertical Terrain/LOS — Complete / Locally Validated):** Added `Dawn of War` deployment map & objectives (`ChapterApproved.DEPLOYMENT_MAPS` + `Terrain.DAWN_OF_WAR_LAYOUTS` `ca-2026-27-dawn-of-war-a-v1`), `Terrain.all_event_layout_options()` / `Terrain.deployment_map_for_layout()`, fixed `Terrain._elevated_sightline_clear` so elevated rays clear `1"` `light` barricades, and verified `MONSTER` oval/hull traversal + Plunging Fire. Verified via `test_chapter_approved_maps.gd`, `test_chapter_approved.gd`, `test_vertical_terrain_los.gd`, and `test_terrain.gd`.
+- **Exit criteria:** Non-circular footprints and hulls work in movement, charge, and LOS (met locally); Allies legality enforced for Freeblades/Dreadblades with fail-closed M3 ally stubs (met locally); `Hammer and Anvil` and `Dawn of War` maps + 4 secondary detachments playable and verified locally.
 
 ### M3 — Complete 23-Faction Standard 11e Catalog
-- **Status:** **11 / 23 factions admitted** (`457` selectable profiles)
-  - **Admitted (11):** Space Marines (`185`: 161 standard + 24 Legends), Necrons (`51`), Orks (`54`), Chaos Knights (`11`), Imperial Knights (`12`), Leagues of Votann (`22`), Drukhari (`23`), Emperor's Children (`23`), Genestealer Cults (`24`), Grey Knights (`25`), Adeptus Custodes (`27`).
-  - **Remaining (12, ~650 datasheets):** Imperial Agents (`29`), World Eaters (`31`), Adepta Sororitas (`33`), Thousand Sons (`35`), Death Guard (`37`), Adeptus Mechanicus (`39`), T'au Empire (`39`), Chaos Daemons (`53`), Tyranids (`64`), Chaos Space Marines (`82`), Aeldari (`88`), Astra Militarum (`120`).
-- **Exit criteria:** All 23 standard 11e factions admitted through clean slice manifests (`0` structural findings), `100%` saved-equipment schema review hygiene, data-free `PreparedTraining` materialization, and CI smoke coverage.
+- **Status:** **Complete & Locally Validated (3 Dec 2026) — 23 / 23 standard factions admitted** (`992` selectable profiles + `3` intentional exclusions; `548/548` saved-equipment schemas reviewed, `444` fixed-equipment profiles, `0` stale, `0` unclassified; `main.gd` 3,499 LOC; all 5 ally contracts unlocked: `Freeblades`, `Dreadblades`, `Assigned Agents`, `Daemonic Pact`, `Brood Brothers Auxilia`).
+  - **M1–M2 Baseline (11 factions, `457` profiles):** Space Marines (`185`), Necrons (`51`), Orks (`54`), Chaos Knights (`11`), Imperial Knights (`12`), Leagues of Votann (`22`), Drukhari (`23`), Emperor's Children (`23`), Genestealer Cults (`24`), Grey Knights (`25`), Adeptus Custodes (`27`).
+  - **M3 Waves 1–5 (12 factions, `+535` self-faction profiles):** Imperial Agents (`29`), Chaos Daemons (`53`), World Eaters (`30`), Thousand Sons (`34`), Death Guard (`36`), Adepta Sororitas (`33`), Adeptus Mechanicus (`34`), T'au Empire (`39`), Tyranids (`50`), Chaos Space Marines (`54`), Aeldari (`74`), Astra Militarum (`69`).
+- **Exit criteria:** All 23 standard 11e factions admitted through clean slice manifests (`0` structural findings), `100%` saved-equipment schema review hygiene, data-free `PreparedTraining` materialization, and CI smoke coverage (met locally; remote GitHub Actions execution confirmation pending push).
 
 ### M4 — Two-Player LAN, Reconnect & Persistence
-- **Status:** Loopback validated for bounded tactical/mirror profiles; separate-machine LAN deferred to integration
+- **Status:** **Implemented & Loopback Validated (3 Dec 2026)**; separate-machine two-PC LAN validation deferred to final integration
 - **Scope:**
-  - Separate-machine LAN validation (manifest agreement, authoritative command routing, stale/duplicate rejection, RNG continuation).
-  - Drop/reconnect seat recovery mid-decision and unequal local asset-cache handling.
-  - Direct-host connection UX & NAT guidance (no central server).
-  - Journal compaction lifecycle verification (`48 MiB -> 32 MiB`), deterministic replay playback, and save-version migration safety.
-- **Exit criteria:** Two separate machines complete a 5-round match, recover cleanly from a disconnect during a pending reaction, and export/replay the resulting journal.
+  - **M4-A (Direct-Host LAN UX & NAT Guidance — Implemented & Locally Validated):** `LanConnectionInfo` (non-loopback LAN IPv4 discovery, `IP:Port` normalization, UDP port validation `1024..65535`, NAT/VPN guide), `LanConnectionPanel` in setup UI, `LanStatusBanner` for paused host / dropped guest, and `MatchSession.release_reserved_seat`.
+  - **M4-B (Mid-Decision Reconnect & Unequal-Cache Parity — Implemented & Loopback Validated):** `ReconnectCoordinator` + live mid-decision drop/reconnect without restarting host, stale-revision command rejection, host-confirmed Seat 2 release behind `ConfirmationDialog`, and unequal local asset-cache parity (`test_lan_reconnect_mid_decision_network`).
+  - **M4-C (Journal Compaction, 5-Slot Isolation & Save Migration — Implemented & Locally Validated):** Configurable `MatchJournal` compaction (`48 MiB -> 32 MiB`), 5-slot journal isolation & `.bak`-safe retired-file pruning fix (`test_journal_compaction_slots`), and `MatchSave.VERSION := 2` / `MatchSaveMigrations` deterministic `v1 -> v2` migration (`test_save_migration`).
+  - **M4-D (Deterministic `.otreplay` Export & Read-Only Playback — Implemented & Locally Validated):** `MatchReplay` integrity-checked `.otreplay` export (Line-1 JSON header + compressed keyframes/entries), read-only `MatchReplayController` + `ReplayControlsBar` scrubber, and UI entry points in History, Match Result, and Saved Results Browser (`test_match_replay`).
+  - **M4-E (Two-Machine LAN Harness & Docs — Harness Ready / Execution Deferred):** `tools/run_lan_validation.py` and [lan-validation-checklist.md](../verification/lan-validation-checklist.md) ready for separate-machine execution.
+- **Exit criteria:** Local/loopback persistence, migration, compaction, `.otreplay` playback, and mid-decision LAN drop/reconnect suites pass; two-machine physical LAN playtest + 5-round separate-machine execution remains the final integration gate before marking `LAN-Validated`.
 
 ### M5 — Playability, UX, Accessibility & Release Quality
-- **Status:** In progress (5-phase in-match UX overhaul, Army Workshop legality presenter, Field Guide, Settings/remapping, and local result browser landed; human playtest and visual parity open)
+- **Status:** **Software & Tooling Complete (Locally Validated, 3 Dec 2026)**; physical gamepad hardware, remote Windows/Linux template export confirmation, and 3 human 5-round playtest sessions remain the final human/integration exit gates.
 - **Scope:**
-  - Human end-to-end playtesting (3+ distinct matchups) to measure turn pacing, comprehension, and recovery.
-  - Close pending layout/focus/keyboard/controller verification for HUD, Mission overview, Dice tray, and Glossary.
-  - ForceOrg miniature mesh parity workflow across admitted factions (currently Space Marines partial; newer factions unmapped).
-  - Localization string consolidation and reproducible Windows/Linux native builds.
-- **Exit criteria:** 3 human-completed 5-round matches with documented friction fixes; keyboard/scale accessibility verified; reproducible Windows + Linux exports.
+  - **M5-A (Flow Friction Fixes — Complete & Locally Validated):** One-click `DEPLOYMENT_DEPLOY_SUGGESTED`, one-click `DoctrinePanel` no-doctrine default, `PhaseEligibility.can_auto_skip` for strictly empty Charge/Fight phases, `DecisionFooter`, `RoundReceipt`, and explicit reaction owner/cost copy (`test_gameplay_flow_overhaul`).
+  - **M5-B (Accessibility, Focus & Scale — Complete & Locally Validated):** Deterministic focus entry, vertical/horizontal focus neighbors, and `ui_cancel`/tray-collapse focus restoration across `CombatHud`, `MissionOverview`, `CombatTray`, and `WeaponKeywordHelp`, verified across `1280×720`–`2560×1080` at `100%–120%` UI scale (`test_m5_accessibility_ui` + native `1280×720 @ 120%` capture). Physical controller hardware check remains open.
+  - **M5-C (23-Faction ForceOrg Parity Workflow — Complete & Locally Validated):** `tools/export_runtime_visual_datasheet_identities.gd`, `ModelShowcase.admitted_profiles()` + 23-faction showcase selector, and `tools/reconcile_local_model_mappings.gd --faction <name|all>` generalized across all **23 factions (`992` profiles)** (`test_forceorg_23_faction_parity`). Actual local mesh files in user `ForceOrg.json` remain user-supplied.
+  - **M5-D (Localization Foundation `en` + `pt_BR` — Complete & Locally Validated):** Consolidated `data/locales/ui_strings.csv` (`en` default + `pt_BR` preserving WH40k game rules terms in English), `UiText`, live Settings Language selector + persistence (`ui_settings.cfg`), and automated catalog/UI verification (`test_localization_catalog.py`, `test_ui_localization`).
+  - **M5-E (Reproducible Builds & Multi-Matchup Playtest Harness — Complete & Locally Validated):** `tools/build_release.py` (deterministic archives, `SHA256SUMS`, `build-manifest.json`, clean-tree hygiene), `.github/workflows/release-builds.yml` (`windows-latest` + `ubuntu-latest`), `tools/run_playtest.py`, `tools/validate_playtest.py`, and [m5-playtest-protocol.md](../verification/m5-playtest-protocol.md).
+- **Exit criteria:** Automated flow, focus/scale, 23-faction ForceOrg tooling, `en`/`pt_BR` localization, and clean-pack release build pass locally; 3 human-completed 5-round playtests + remote GitHub Actions native Windows/Linux export confirmation remain open.
 
-### M6 — Battlefield Editor & Reusable Map-Object Library *(Final Milestone)*
-- **Status:** Deferred (by design until M1–M5 are proven)
-- **Scope:** Reusable environment-object catalog (ruins, barricades, wreckage, objectives) with strict separation between visual decoration and project-controlled gameplay terrain geometry, plus in-game authoring, validation, save, and share.
-- **Exit criteria:** Players can author, validate, save, and share versioned maps consumed identically by rules and renderer.
+### M6 — Battlefield Editor & Reusable Map-Object Library
+- **Status:** **Implemented & Locally Validated (4 Dec 2026)**; remote CI confirmation & separate-machine two-PC LAN validation remain open with M7 final integration gates.
+- **Scope:**
+  - **M6-A (Reusable Map-Object Library):** `data/battlefields/map_object_catalog.json` (12 reusable pieces across `ruins`, `barricades`, `wreckage`, `objectives`) and `scripts/edition_11/map_object_catalog.gd` (0°/90°/180°/270° local-to-world `Rect2` compiler) with strict separation between gameplay `areas` and cosmetic `visual_props` (`affects_rules: false`).
+  - **M6-B (Versioned `.otmap` Schema, Validator & Library):** `BattlefieldMap` (canonical `rules_hash` excluding cosmetic edits, built-in preset cloning), `BattlefieldValidator` (board bounds, wall/dense overlaps, 1-central and 2-central CA objective clearance, deployment obstruction cap, tight-corridor & symmetry warnings), and `BattlefieldLibrary` (atomic `.tmp`/`.bak` storage under `user://battlefields/*.otmap` + import/export).
+  - **M6-C (Shared Renderer, Rules, Save/Replay & LAN Parity):** `TerrainRenderer` shared identically by live matches and the editor; `Terrain`, `ChapterApproved`, `PreparedTraining`, `MatchManifest` (`battlefield_rules_hash`), `MatchLoader`, and `NetworkStateReceiver` integration so saved matches, `.otreplay` bundles, and LAN guests work self-contained.
+  - **M6-D (In-Game 3D Battlefield Editor):** Standalone `BattlefieldEditor` (`EDITOR_LAYER := 4`) + docked `BattlefieldEditorPanel` (Objects/My Maps tabs, Inspector, live Rules Validation + click-to-focus, Rules Overlay & Decorations toggles, 50-step Undo/Redo, symmetry placement, `Battlefields` entry on `MainMenu`, and `en`/`pt_BR` localization).
+- **Exit criteria:** Players can author, validate, save, export/import `.otmap`, and play on custom versioned maps consumed identically by rules and renderer (`test_battlefield_catalog_schema.py`, `test_map_object_catalog.gd`, `test_battlefield_validator.gd`, `test_battlefield_library_io.gd`, `test_custom_battlefield_match.gd`, `test_battlefield_editor_ui.gd`, plus live OpenGL captures at `1280×720`–`1600×900` / `100%–120%`).
+
+### M7 — `v0.1` Stabilization, Release Sign-Off & Tech-Debt Clearance
+- **Status:** **Software & Local Verification Complete (5 Dec 2026)**; remote GitHub Actions confirmation, separate-machine two-PC LAN validation, 3+ human 5-round playtests, and physical gamepad hardware verification remain open external/human gates before tagging `v0.1.0`.
+- **Scope:**
+  - **M7-A (CI & Nightly Sweep — Workflow Configured Locally):** Added `--profile nightly` (`336` data-free suites + `LEGACY_RUNTIME_LAUNCHERS` exclusion) to `tools/verify.py` (`test_verification.py` updated, `147` Python tests OK) and `.github/workflows/nightly.yml` (`windows-latest` + `ubuntu-latest`); remote GitHub Actions confirmation of `verify.yml`, `release-builds.yml`, and `nightly.yml` remains pending push.
+  - **M7-B (Test Debt, Export Packaging & `main.gd` Headroom — Complete & Locally Validated):** Fixed `export_presets.cfg` missing `data/battlefields/*.json` (+ `MapObjectCatalog` pack smoke guard), resolved all 3 recorded pre-existing failures (`test_marine_category_copy_limits`, `test_session_recovery_network`, `test_current_reference_match_network`), `test_network` handshake sync, 5 stale UI/async tests, and 14 `nightly` sweep findings (including `movement_pathfinder.gd`, `leader_catalog.gd` Lazarus link, `detection_rules.gd` Darkshroud aura edge distance, `test_current_reference_match_network.gd` doctrine priority, and 7 base-footprint/stacked-picker tests). Extracted `BoardViewController` and official/visual helpers into `MainScreenFlow`, reducing `scripts/main.gd` from `3,496` to **`3,158 LOC`** (`< 3,200 LOC`).
+  - **M7-C (Real-World Sign-Off Gates — Harness Ready / Execution Open):** Consolidated checklist at [v0.1-release-signoff.md](../verification/v0.1-release-signoff.md) covering separate-machine two-PC LAN validation (`tools/run_lan_validation.py` + [lan-validation-checklist.md](../verification/lan-validation-checklist.md)), `3+` human 5-round playtests (`tools/run_playtest.py` + `tools/validate_playtest.py`), and physical gamepad navigation.
+- **Exit criteria:** Remote CI green on Windows & Linux (pending push); `0` known failing suites across Tier-1 PR CI gates, release `.pck` smoke, and resolved nightly/network regressions (**met locally**); `main.gd` `< 3,200 LOC` (**met: `3,158`**); `≥ 1` physical two-PC 5-round LAN run + reconnect recorded (open); `≥ 3` validated human playtest records (open) → **`v0.1.0` tagged**.
+
+### M8 — Complete 11th-Edition Chapter Approved Mission System
+- **Status:** Planned
+- **Scope:**
+  - **M8-A (Full 5×5 Force Disposition Matrix & LAN Hidden Selection):** Implement all 25 Force Disposition matchup cells (adding `Purge the Foe`, `Reconnaissance`, and `Disruption` defaults) and simultaneous sealed selection over LAN.
+  - **M8-B (Tactical Secondary Deck & Free Fixed Pairs):** Add deterministic host-shuffled Tactical Secondary play (draw 2, discard for CP, `New Orders`, round-1 / no-target redraws) and allow any legal 2-card Fixed Secondary combination.
+  - **M8-C (Remaining Deployment Maps & Event Companion Presets):** Add `Search and Destroy`, `Crucible of Battle`, `Sweeping Engagement`, and `Tipping Point` maps, objective anchors, and Event Companion terrain presets (also usable as M6 editor templates).
+  - **M8-D (Twists & Mission Rules):** Add verified 2026–27 Mission Deck Twists and underdog/catch-up mechanics behind explicit setup toggles and manifest hashes.
+- **Exit criteria:** Tactical and arbitrary Fixed Secondary matches play end-to-end (local, LAN, save/replay); all standard 11e deployment maps work in live matches and the M6 Battlefield Editor.
+
+### M9 — Detachment Breadth, Blocked Rules & Trigger-Registry Architecture
+- **Status:** Planned
+- **Scope:**
+  - **M9-A (Secondary Detachments Across All 23 Factions):** Expand the 18 single-detachment factions in waves to `2–3` Wahapedia-11e-verified detachments each (detachment rules, enhancements, stratagems, DP costs, Force Dispositions).
+  - **M9-B (Blocked Capabilities & Partial Datasheets):** Resolve remaining blocked/partial items where Wahapedia 11e provenance permits (`vanguard-ambushers`, `Crusader Squad`, `Wolf Guard Headtakers`, cross-faction ally edge cases, and source-verified Legends/Forge World admissions).
+  - **M9-C (Generic Event/Trigger Registry & Monolith Cleanup):** Introduce a declarative timing-window/trigger registry so rules subscribe to phase/combat events without central switchboard edits; decompose `detachment_stratagems.gd` (`< 1,500 LOC`) and `army_builder_panel.gd` (`< 2,000 LOC`).
+- **Exit criteria:** Every standard faction has `≥ 2` playable detachments with CI smoke coverage; `detachment_stratagems.gd` `< 1,500 LOC`; `army_builder_panel.gd` `< 2,000 LOC`; preload graph remains acyclic.
+
+### M10 — Tabletop Aids, Audio & Game Feel
+- **Status:** Planned
+- **Scope:**
+  - **M10-A (Audio System & SFX Pack):** Add Godot audio buses (`Master`, `SFX`, `UI`, `Ambience`), Settings volume/mute controls (`ui_settings.cfg`), and original/CC0 sound effects for dice, combat, phase transitions, stratagem alerts, and UI interactions.
+  - **M10-B (Tabletop Measurement & Tactical Overlays):** Add a free-form 3D measuring tape (point-to-point & base-edge), toggleable `9"` Deep Strike screening & aura rings, movement/charge threat previews, and an interactive 3D true-LOS sightline checker.
+  - **M10-C (Combat & Board Visual Feedback):** Add ranged tracers, melee clash & Deadly Demise cues, floating damage/save callouts, 3D unit status/Battle-shock badges, subtle decision camera framing, and reduced-motion accessibility toggles.
+- **Exit criteria:** Audio bus routing + Settings sliders verified; measuring tape, screening rings, and 3D LOS preview match `terrain.gd` / `base_geometry.gd` 1:1; reduced-motion toggle cleanly disables shake/flashes.
+
+### M11 — Competitive LAN Social Tools, RPC Hardening & Solo Practice AI
+- **Status:** Planned
+- **Scope:**
+  - **M11-A (Competitive & Social Multiplayer UX):** Add a configurable per-player chess clock / turn timer (auto-switching on active actor and reaction windows), in-match text chat + 3D board pings, UDP LAN auto-discovery lobby, and a read-only **Spectator** seat.
+  - **M11-B (Network Architecture Hardening):** Implement the shared command envelope, idempotency token policy, and versioned RPC endpoint negotiation from [architecture.md](../architecture.md).
+  - **M11-C (Solo Practice AI Opponent):** Build a deterministic heuristic AI controller submitting strictly legal commands through `MatchCommandService` so solo players can practice armies and test custom `.otmap` maps without hot-seating both sides.
+- **Exit criteria:** Chess clock, chat/pings, LAN discovery, and Spectator seat pass loopback + two-PC LAN checks; Solo AI completes full 5-round matches without deadlocks or illegal commands.
+
+### M12 — Roster Ecosystem, Visual Parity & `v1.0` Release
+- **Status:** Planned
+- **Scope:**
+  - **M12-A (Army List Import/Export):** Support portable `.otlist` roster sharing, human-readable printable/clipboard roster export, and a fail-closed importer for common 40k list-builder text/JSON exports into the 992-profile local catalog.
+  - **M12-B (Capability Provenance Inspector & Visual Parity):** Add an in-game per-capability provenance inspector backed by `capability_registry.json`; upgrade default procedural silhouettes/tokens for users without `ForceOrg.json`; streamline local `ForceOrg.json` mesh mapping across all 23 factions.
+  - **M12-C (`v1.0` Cross-Platform Distribution):** Evaluate macOS builds alongside Windows/Linux, add signed/checksummed release bundles, community localization tooling (`en`, `pt_BR`, + additional locales), and run a final `v1.0` certification pass.
+- **Exit criteria:** Roster import/export validated across factions; in-game capability inspector live; clean cross-platform `v1.0` release packages published with full verification evidence.
 
 ---
 
-## 5. Active Execution Queue (Next 4 Increments)
+## 5. Active Execution Queue (Next 5 Increments)
 
-1. **Keep M0 green:** `README.md`, `support-matrix.md`, `roadmap.md`, and the audit archive stay synced; confirm the Tier-1 PR CI workflow runs cleanly on Windows and Linux at its first remote execution.
-2. **Continue M1-A (`FactionModule` Registry):** The registry now registers all 11 admitted factions and drives legality, detachment defaults and prepared-training selection. Migrate remaining profile/equipment and unit-action dispatch before adding faction #12 (`Imperial Agents`), so the remaining 12 books (especially Astra Militarum, Aeldari, CSM, and Tyranids) drop in without growing central monoliths.
-3. **Run an Early M4/M5 Reality Check:** Complete one human 5-round playtest and one separate-machine LAN test using two admitted factions (e.g., Space Marines vs. Orks or Necrons) to catch real-world UX/sync friction before scaling to 23 factions.
-4. **Alternate Depth & Breadth:** Alternate one architecture/rules-depth increment (**M1/M2**: `main.gd` split, oval/hull geometry, Allies) with one faction batch (**M3**: 2–3 factions at a time) so structural debt stays bounded.
+1. **M7-A/C (`v0.1` Remote CI & Real-World Sign-Off):** Push and verify `.github/workflows/verify.yml`, `.github/workflows/release-builds.yml`, and `.github/workflows/nightly.yml` remotely on `windows-latest` + `ubuntu-latest`; execute physical two-PC LAN validation (`tools/run_lan_validation.py`), `3+` human 5-round playtests (`tools/run_playtest.py` + `tools/validate_playtest.py`), and physical gamepad verification → tag **`v0.1.0`**.
+2. **M8 (Complete 11e Chapter Approved Missions):** Build Tactical Secondary deck, full 5×5 Force Disposition matrix (+ LAN sealed selection), remaining deployment maps, and Twists.
+3. **M9 (Detachments, Blocked Rules & Trigger-Registry Architecture):** Expand secondary detachments across the 18 single-detachment factions, clear remaining blocked rules, and introduce the declarative trigger registry (`detachment_stratagems.gd` `< 1,500 LOC`, `army_builder_panel.gd` `< 2,000 LOC`).
+4. **M10 (Tabletop Aids, Audio & Game Feel):** Add Godot audio buses + SFX pack, 3D measuring tape, `9"` screening rings, interactive 3D true-LOS checker, and combat visual polish.
+5. **M11–M12 (Competitive LAN/Solo AI & `v1.0`):** Add chess clock, chat/pings, LAN discovery, Spectator seat, versioned RPC envelope, and Solo AI (**M11**), then `.otlist` import/export, capability inspector, and `v1.0` release (**M12**).
 
 ---
 

@@ -16,6 +16,7 @@ func run() -> void:
 	var before := var_to_str(game.state)
 	game.main_menu.guided_button.pressed.emit()
 	check(game.local_visual_preflight_pending and not game.combat_enabled and var_to_str(game.state) == before, "Preparation preserves the current state and waits before materializing a match")
+	await process_frame
 	check(preparer.requested_definitions.size() == 6 and not preparer.requested_variants.is_empty(), "Tactical launch requests its six real local definitions and role scopes")
 	preparer.finish_preparation(true)
 	for frame in range(3): await process_frame
@@ -23,6 +24,7 @@ func run() -> void:
 	check(not game.main_menu.visible and game.tactical_overlay_content == null and game.combat_hud.visible, "Asynchronous success reveals the actual table rather than leaving the title over it")
 	game._exit_match_to_title_screen()
 	game.main_menu.guided_button.pressed.emit()
+	await process_frame
 	preparer.finish_preparation(false)
 	check(not game.combat_enabled and game.main_menu.guided_button.text == "Start with available models", "Unavailable models offer an explicit fallback action without starting silently")
 	game.main_menu.guided_button.pressed.emit()
@@ -30,6 +32,7 @@ func run() -> void:
 	game._exit_match_to_title_screen()
 	before = var_to_str(game.state)
 	game.main_menu.guided_button.pressed.emit()
+	await process_frame
 	game.main_menu.guided_button.pressed.emit()
 	check(preparer.cancel_calls == 1 and not game.local_visual_preflight_pending and not game.combat_enabled, "The public cancel action stops preparation without starting a match")
 	preparer.finish_preparation(true)
@@ -39,20 +42,24 @@ func run() -> void:
 	check(game.combat_enabled, "Cancellation leaves an explicit available-models continuation")
 	game._exit_match_to_title_screen()
 	game.main_menu.guided_button.pressed.emit()
+	await process_frame
 	game._set_training_swap(true)
 	preparer.finish_preparation(true)
 	await process_frame
 	check(not game.combat_enabled and not game.local_visuals_ready_for_launch and "changed" in game.main_menu.status_label.text.to_lower(), "Changing sides during preparation rejects the obsolete completion")
 	game.main_menu.guided_button.pressed.emit()
+	await process_frame
 	preparer.finish_preparation(false)
 	game.main_menu.guided_button.pressed.emit()
 	check(game.combat_enabled and game._picked_army(1).id == game.TrainingRoster.Tactical.ASSAULT_ID and game.state.training_points[1] < game.state.training_points[2], "Retry prepares and launches the newly selected sides")
 	game._exit_match_to_title_screen()
 	preparer.accept_start = false
 	game.main_menu.guided_button.pressed.emit()
+	await process_frame
 	check(not game.local_visual_preflight_pending and not game.main_menu.guided_button.disabled and not game.combat_enabled, "An unavailable preparer leaves a retryable title without a partial match")
 	preparer.accept_start = true
 	game.main_menu.guided_button.pressed.emit()
+	await process_frame
 	preparer.finish_preparation(true)
 	game._set_training_swap(false)
 	for frame in range(3): await process_frame

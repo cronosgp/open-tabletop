@@ -255,12 +255,14 @@ static func set_no_active_save_slot(host) -> void:
 	host.match_journal_directory = "user://matches/journals/unslotted"
 	host.journal.storage_directory = host.match_journal_directory
 
-static func apply_move(host, player: int, id: int, target: Vector2, revision: int = -1, destination_elevation: float = -1.0) -> void:
+static func apply_move(host, player: int, id: int, target: Vector2, revision: int = -1, destination_elevation: float = -1.0, destination_facing: float = NAN) -> void:
 	if host.mode == "host" and host.guest_id == 0:
 		host.status.text = "Wait for player 2."
 		return
 	if host.combat_enabled:
-		var result: Variant = host.MatchCommandService.execute(host.state, player, {"kind": host.MatchCommandService.PLACE_MODEL, "model": id, "destination": target, "destination_elevation": destination_elevation, "revision": revision})
+		var result: Variant = host.MatchCommandService.execute(host.state, player, {"kind": host.MatchCommandService.PLACE_MODEL, "model": id, "destination": target, "destination_elevation": destination_elevation, "facing": destination_facing, "revision": revision})
+		if str(result.get("error", "")).is_empty() and id == host.selected:
+			host.preview_facing = NAN
 		host._placement_result(player, id, target, str(result.get("error", "")), destination_elevation, str(result.get("error_code", "")), str(result.get("recovery", "")), result.get("details", []))
 		host._present_match_command(player, result)
 		return
@@ -382,6 +384,8 @@ static func apply_coherency_removal(host, player: int, choice: Dictionary, revis
 static func apply_finish_movement(host, player: int, revision: int, cancel: bool) -> void:
 	if not host.combat_enabled or (host.mode == "host" and host.guest_id == 0): return
 	var result: Variant = host.MatchCommandService.execute(host.state, player, {"kind": host.MatchCommandService.FINISH_MOVEMENT, "revision": revision, "cancel": cancel}, host._d6)
+	if str(result.get("error", "")).is_empty():
+		host.preview_facing = NAN
 	var feedback_model: Variant = host.selected
 	var pending_move: Dictionary = host.state.get("pending_move", {})
 	if not pending_move.is_empty() and (not host.state.units.has(feedback_model) or int(host.state.units[feedback_model].get("squad", -1)) != int(pending_move.get("squad", -2))):
@@ -409,15 +413,19 @@ static func apply_begin_contact(host, player: int, model: int, kind: String, rev
 	var result: Variant = host.MatchCommandService.execute(host.state, player, {"kind": host.MatchCommandService.BEGIN_CONTACT, "model": model, "move_kind": kind, "revision": revision, "targets": targets, "objective": objective, "use_tactical_focus": use_tactical_focus, "use_devout_push": use_devout_push}, host._d6)
 	host._present_match_command(player, result)
 
-static func apply_contact_move(host, player: int, model: int, destination: Vector2, revision: int, destination_elevation: float = -1.0) -> void:
+static func apply_contact_move(host, player: int, model: int, destination: Vector2, revision: int, destination_elevation: float = -1.0, destination_facing: float = NAN) -> void:
 	if not host.combat_enabled or (host.mode == "host" and host.guest_id == 0): return
-	var result: Variant = host.MatchCommandService.execute(host.state, player, {"kind": host.MatchCommandService.STAGE_CONTACT, "model": model, "destination": destination, "destination_elevation": destination_elevation, "revision": revision})
+	var result: Variant = host.MatchCommandService.execute(host.state, player, {"kind": host.MatchCommandService.STAGE_CONTACT, "model": model, "destination": destination, "destination_elevation": destination_elevation, "facing": destination_facing, "revision": revision})
+	if str(result.get("error", "")).is_empty() and model == host.selected:
+		host.preview_facing = NAN
 	host._placement_result(player, model, destination, str(result.get("error", "")), destination_elevation)
 	host._present_match_command(player, result)
 
 static func apply_finish_contact(host, player: int, revision: int, cancel: bool) -> void:
 	if not host.combat_enabled or (host.mode == "host" and host.guest_id == 0): return
 	var result: Variant = host.MatchCommandService.execute(host.state, player, {"kind": host.MatchCommandService.FINISH_CONTACT, "revision": revision, "cancel": cancel}, host._d6)
+	if str(result.get("error", "")).is_empty():
+		host.preview_facing = NAN
 	var feedback_model: Variant = host.selected
 	var pending_contact: Dictionary = host.state.get("pending_contact", {})
 	var primary_model := int(result.get("primary_model", -1))

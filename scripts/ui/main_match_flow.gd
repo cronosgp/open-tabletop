@@ -339,7 +339,10 @@ static func try_saved_armies(host) -> void:
 	for owner in [1, 2]:
 		var declaration: Dictionary = host.pending_army_declarations.get(owner, {})
 		if not declaration.is_empty(): army_declarations[owner] = declaration.duplicate(true)
-	var candidate: Variant = host.PreparedTraining.initial_state({"manual_allocation": host.manual_allocation, "varied_equipment": false, "core_stratagems": host.core_stratagems, "movement_rerolls": host.movement_rerolls, "attack_rerolls": host.attack_rerolls, "save_rerolls": host.save_rerolls, "damage_rerolls": host.damage_rerolls, "hazard_rerolls": host.hazard_rerolls, "escape_rerolls": host.escape_rerolls, "count_rerolls": host.count_rerolls, "objective_secured": host.objective_secured, "implacable_eradication": host.implacable_eradication, "hail_of_bolts": host.hail_of_bolts, "oath_of_moment": host.oath_of_moment, "reanimation_protocols": host.reanimation_protocols, "combat_doctrines": host.combat_doctrines, "marine_detachment": host.marine_detachment if host.combat_doctrines else "none", "marine_detachments": host._selected_marine_detachments() if host.combat_doctrines else {1: "none", 2: "none"}, "marine_chapters": host._selected_marine_chapters(), "awakened_dynasty": host.awakened_dynasty, "unit_abilities": host.unit_abilities, "official_mission": host.official_mission, "primary_mission": host._selected_official_primary_mission(), "primary_missions": host._selected_official_primary_missions(), "primary_overrides": host._selected_official_primary_overrides(), "force_dispositions": host._selected_official_force_dispositions(), "secondary_pair": host._selected_official_secondary_pair(), "terrain_layout": host._match_terrain_layout(), "checked_rosters": host.checked_rosters, "army_declarations": army_declarations}, host.pending_armies)
+	var lan_options := {"manual_allocation": host.manual_allocation, "varied_equipment": false, "core_stratagems": host.core_stratagems, "movement_rerolls": host.movement_rerolls, "attack_rerolls": host.attack_rerolls, "save_rerolls": host.save_rerolls, "damage_rerolls": host.damage_rerolls, "hazard_rerolls": host.hazard_rerolls, "escape_rerolls": host.escape_rerolls, "count_rerolls": host.count_rerolls, "objective_secured": host.objective_secured, "implacable_eradication": host.implacable_eradication, "hail_of_bolts": host.hail_of_bolts, "oath_of_moment": host.oath_of_moment, "reanimation_protocols": host.reanimation_protocols, "combat_doctrines": host.combat_doctrines, "marine_detachment": host.marine_detachment if host.combat_doctrines else "none", "marine_detachments": host._selected_marine_detachments() if host.combat_doctrines else {1: "none", 2: "none"}, "marine_chapters": host._selected_marine_chapters(), "awakened_dynasty": host.awakened_dynasty, "unit_abilities": host.unit_abilities, "official_mission": host.official_mission, "primary_mission": host._selected_official_primary_mission(), "primary_missions": host._selected_official_primary_missions(), "primary_overrides": host._selected_official_primary_overrides(), "force_dispositions": host._selected_official_force_dispositions(), "secondary_pair": host._selected_official_secondary_pair(), "terrain_layout": host._match_terrain_layout(), "checked_rosters": host.checked_rosters, "army_declarations": army_declarations}
+	var custom_map: Dictionary = host._selected_official_custom_battlefield()
+	if not custom_map.is_empty(): lan_options.custom_battlefield = custom_map
+	var candidate: Variant = host.PreparedTraining.initial_state(lan_options, host.pending_armies)
 	if candidate.has("error"):
 		host._broadcast()
 		host.status.text = candidate.error
@@ -539,12 +542,18 @@ static func start_host_session(host) -> void:
 	if initial.has("error"):
 		host.status.text = initial.error
 		return
-	var transport_error: String = host.session_transport.start_host(host.PORT, 1)
+	var port: int = host._selected_lan_port()
+	var port_error: String = preload("res://scripts/network/lan_connection_info.gd").validate_port(port)
+	if not port_error.is_empty():
+		host.status.text = port_error
+		return
+	var transport_error: String = host.session_transport.start_host(port, 1)
 	if not transport_error.is_empty():
 		host.status.text = transport_error
 		return
 	var save_target_notice: Variant = host._prepare_new_match_save_target()
 	host.mode = "host"
+	host.reconnect_coordinator.clear()
 	host.match_session.start_host()
 	host.state = initial
 	host._reset_history()
@@ -813,12 +822,29 @@ static func join(host) -> void:
 		host.state = host._initial_state()
 		host._reset_history()
 		host._spawn_pieces()
-	var transport_error: String = host.session_transport.start_client(host.address.text.strip_edges(), host.PORT)
+	var LanInfo := preload("res://scripts/network/lan_connection_info.gd")
+	var parsed: Dictionary = LanInfo.parse_address_input(host.address.text, host._selected_lan_port())
+	var target_address := str(parsed.address)
+	var target_port := int(parsed.port)
+	if target_address != host.address.text:
+		host.address.text = target_address
+	if host.lan_panel != null and target_port != host._selected_lan_port():
+		host.lan_panel.set_port(target_port)
+	var address_error: String = LanInfo.validate_host_address(target_address)
+	if not address_error.is_empty():
+		host.status.text = address_error
+		return
+	var port_error: String = LanInfo.validate_port(target_port)
+	if not port_error.is_empty():
+		host.status.text = port_error
+		return
+	var transport_error: String = host.session_transport.start_client(target_address, target_port)
 	if not transport_error.is_empty():
 		host.status.text = transport_error
 		return
 	host.mode = "client"
 	host.awaiting_initial_authoritative_snapshot = true
+	host.reconnect_coordinator.record_attempt(target_address, target_port, host.saved_army_mode)
 	host.match_session.guest_ready()
 	host.selected = -1
 	host.status.text = "Connecting…"
@@ -897,3 +923,80 @@ static func rematch_local(host, directory: String = MatchResult.DIRECTORY) -> bo
 	host.gameplay_scroll.scroll_vertical = 0
 	host._dismiss_home(1)
 	return true
+
+static func on_server_disconnected(host) -> void:
+	var preserved_target := {}
+	if host.mode == "client" and not host.awaiting_initial_authoritative_snapshot and host.reconnect_coordinator.has_target():
+		preserved_target = host.reconnect_coordinator.snapshot_target()
+	var message := "Host disconnected. Reconnect when ready or review the local preview." if not preserved_target.is_empty() else "Host disconnected. Local preview restored."
+	host._offline(message)
+	if not preserved_target.is_empty():
+		host.reconnect_coordinator.restore_target(preserved_target)
+		host._layout_ui()
+
+static func reconnect_last_lan_host(host) -> void:
+	if not host.reconnect_coordinator.has_target():
+		return
+	var saved_target: Dictionary = host.reconnect_coordinator.snapshot_target()
+	if host.address != null:
+		host.address.text = str(saved_target.get("address", "127.0.0.1"))
+	if host.lan_panel != null:
+		host.lan_panel.set_port(int(saved_target.get("port", host.PORT)))
+	if bool(saved_target.get("saved_army_mode", false)) and not host.saved_army_mode:
+		host._start_saved_match(false)
+	host._join()
+
+static func release_reserved_lan_seat(host) -> void:
+	if host.mode != "host":
+		return
+	var error: String = host.match_session.release_reserved_seat(Callable(host, "_save_snapshot"), str(host.state.get("phase", "")))
+	if not error.is_empty():
+		host.status.text = "Could not release seat reservation: " + error
+	else:
+		host.status.text = "Seat 2 reservation cleared. Waiting for Player 2 to join."
+	host._refresh()
+
+static func export_match_replay(host, output_path: String = "") -> Dictionary:
+	if host.mode == "client":
+		var msg := "Only the local player or LAN host can export a replay bundle."
+		if host.history_panel != null: host.history_panel.show_replay_status(msg, true)
+		if host.match_result_panel != null and host.match_result_panel.visible: host.match_result_panel.show_notice(msg)
+		return {"error": msg}
+	var MatchReplay := preload("res://scripts/match_replay.gd")
+	var exported: Dictionary = MatchReplay.export_from_journal(host.journal, output_path)
+	var err := str(exported.get("error", ""))
+	if not err.is_empty():
+		if host.history_panel != null: host.history_panel.show_replay_status(err, true)
+		if host.match_result_panel != null and host.match_result_panel.visible: host.match_result_panel.show_notice(err)
+		return exported
+	var notice := "Replay exported locally: %s" % str(exported.get("path", ""))
+	if host.history_panel != null: host.history_panel.show_replay_status(notice, false)
+	if host.match_result_panel != null and host.match_result_panel.visible: host.match_result_panel.show_notice(notice)
+	if host.saved_results_browser != null: host.saved_results_browser.refresh_records()
+	return exported
+
+static func watch_latest_replay(host) -> String:
+	var MatchReplay := preload("res://scripts/match_replay.gd")
+	if host.mode == "client":
+		var msg := "Exit the LAN session before launching replay playback."
+		if host.history_panel != null: host.history_panel.show_replay_status(msg, true)
+		return msg
+	var exported: Dictionary = export_match_replay(host)
+	var err := str(exported.get("error", ""))
+	if not err.is_empty():
+		return err
+	return open_replay_file(host, str(exported.get("path", "")))
+
+static func open_replay_file(host, path: String) -> String:
+	if host.mode != "local":
+		var msg := "Disconnect from LAN before launching read-only replay playback."
+		host.status.text = msg
+		if host.saved_results_browser != null: host.saved_results_browser.notice.text = msg
+		return msg
+	var err: String = host.replay_controller.open_bundle(host, path)
+	if not err.is_empty():
+		host.status.text = err
+		if host.history_panel != null: host.history_panel.show_replay_status(err, true)
+		if host.saved_results_browser != null: host.saved_results_browser.notice.text = err
+		return err
+	return ""

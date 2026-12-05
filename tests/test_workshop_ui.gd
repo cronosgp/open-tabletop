@@ -46,6 +46,7 @@ func run() -> void:
 	check(var_to_str(game.state) == match_before and var_to_str(builder.draft) == roster_before and builder.dirty == link_dirty, "Linking appearance changes neither match nor roster composition")
 	game.model_imports.linked_unit_button.pressed.emit()
 	check(game.workshop_tabs.current_tab == 0 and builder.miniature_preview.imported, "Explicit return shows the linked roster model")
+	game.workshop_tabs.current_tab = 1
 	game.model_imports.mesh_path.text = path + ".changed"
 	game.model_imports.apply_mapping()
 	check(not game.model_imports.linked_unit_button.visible and game.model_imports.mappings.has(item.unit_id), "Rejected stale preview clears return feedback without deleting saved link")

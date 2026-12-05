@@ -19,7 +19,7 @@ func run() -> void:
 	check(hud.round_label.text == "R1 · P1 turn" and hud.round_label.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING and hud.round_label.custom_minimum_size.x > 40.0 and hud.round_label.custom_minimum_size.x + 0.5 >= hud.round_label.get_minimum_size().x and hud.owner_label.text == "PLAYER 2 DECIDES", "Turn owner and reaction decision owner have separate visible labels")
 	check(hud.round_label.get_parent() != hud.objective_label.get_parent() and hud.command_panel_button.get_parent() == hud.objective_label.get_parent() and hud.objective_label.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING, "Phase chips stay on their own row from the score and action buttons")
 	check(hud.owner_label.get_parent() is VBoxContainer and hud.owner_label.get_parent() == hud.decision_label.get_parent() and hud.owner_label.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING, "The decision owner sits above the instruction and keeps its full text")
-	check(hud.round_label.get_parent() is HFlowContainer and hud.step_labels.movement.get_parent() == hud.round_label.get_parent() and hud.step_labels.movement.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING, "Phase chips wrap with the turn caption instead of forcing one rigid row")
+	check(hud.round_label.get_parent().get_parent() is HFlowContainer and hud.step_labels.movement.get_parent().get_parent() == hud.round_label.get_parent().get_parent() and hud.step_labels.movement.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING, "Phase chips wrap with the turn caption instead of forcing one rigid row")
 	var roster := Roster.new()
 	root.add_child(roster)
 	var long_name := "Assault Intercessor Squad with Jump Packs"
