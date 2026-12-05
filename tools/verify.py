@@ -148,6 +148,7 @@ CURRENT_CATALOG_MATCH_SUITES = {
     "test_m9_trigger_registry_and_vanguard",
     "test_m9_all_factions_secondary_detachments",
     "test_m10_tabletop_aids_audio_feel",
+    "test_m11_lan_social_rpc_and_ai",
     "test_indomitor_kill_team",
     "test_terminator_squad_current",
     "test_terminator_assault_squad",

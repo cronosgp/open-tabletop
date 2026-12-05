@@ -104,6 +104,10 @@ static func process(host, delta: float) -> void:
 		host.pivot.position.z = clampf(host.pivot.position.z, -limit.y, limit.y)
 		host.camera_annotations_dirty = true
 	if host.camera != null:
+		if host.network_extensions != null and host.combat_enabled:
+			host.network_extensions.chess_clock.sync_active_actor(host._match_actor())
+			host.network_extensions.chess_clock.tick(dt)
+			host.network_extensions.social_channel.tick_pings(dt)
 		if host.reduced_motion_enabled or not host._board_motion_enabled():
 			host.camera_trauma = 0.0
 		if host.camera_shake_applied != Vector2.ZERO:

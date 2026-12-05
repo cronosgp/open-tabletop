@@ -6,6 +6,9 @@ const WorkspaceTheme = preload("res://scripts/ui/workspace_theme.gd")
 
 signal host_requested
 signal join_requested
+signal spectate_requested
+signal discovery_refresh_requested
+signal clock_preset_changed(minutes: float)
 
 var address_input: LineEdit
 var port_spin: SpinBox
@@ -17,6 +20,10 @@ var lan_ip_label: Label
 var feedback_label: Label
 var nat_toggle: CheckButton
 var nat_guidance_label: Label
+var spectate_button: Button
+var clock_picker: OptionButton
+var discovered_picker: OptionButton
+var refresh_hosts_button: Button
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 8)
@@ -69,6 +76,43 @@ func _build() -> void:
 		_normalize_address_input()
 		join_requested.emit()
 	)
+	spectate_button = _make_button(action_row, "Spectate", "Connect as a read-only Spectator.", "focus", false)
+	spectate_button.pressed.connect(func():
+		_normalize_address_input()
+		spectate_requested.emit()
+	)
+
+	var discovery_row := HBoxContainer.new()
+	discovery_row.add_theme_constant_override("separation", 6)
+	add_child(discovery_row)
+	discovered_picker = OptionButton.new()
+	discovered_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	discovered_picker.add_item("Discovered LAN games (0)", -1)
+	discovered_picker.item_selected.connect(func(idx: int):
+		var meta: Variant = discovered_picker.get_item_metadata(idx)
+		if meta is Dictionary and address_input != null:
+			address_input.text = str(meta.get("address", "127.0.0.1"))
+			set_port(int(meta.get("port", LanInfo.DEFAULT_PORT)))
+	)
+	discovery_row.add_child(discovered_picker)
+	refresh_hosts_button = _make_button(discovery_row, "Scan LAN", "Scan local network for hosted matches.", "reload", false)
+	refresh_hosts_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	refresh_hosts_button.custom_minimum_size = Vector2(98, 34)
+	refresh_hosts_button.pressed.connect(func(): discovery_refresh_requested.emit())
+
+	var clock_row := HBoxContainer.new()
+	clock_row.add_theme_constant_override("separation", 6)
+	add_child(clock_row)
+	var clock_lbl := Label.new()
+	clock_lbl.text = "Chess clock"
+	clock_lbl.add_theme_font_size_override("font_size", 13)
+	clock_row.add_child(clock_lbl)
+	clock_picker = OptionButton.new()
+	clock_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for entry: Dictionary in [{"label": "Off", "min": 0}, {"label": "15 min", "min": 15}, {"label": "30 min", "min": 30}, {"label": "60 min", "min": 60}, {"label": "90 min", "min": 90}]:
+		clock_picker.add_item(str(entry.label), int(entry.min))
+	clock_picker.item_selected.connect(func(_idx: int): clock_preset_changed.emit(float(clock_picker.get_selected_id())))
+	clock_row.add_child(clock_picker)
 
 	var ip_row := HBoxContainer.new()
 	ip_row.add_theme_constant_override("separation", 6)
@@ -127,6 +171,21 @@ func _build() -> void:
 	nat_guidance_label.visible = false
 	add_child(nat_guidance_label)
 	_refresh_nat_copy_and_ip()
+
+func set_discovered_hosts(hosts: Array[Dictionary]) -> void:
+	if discovered_picker == null:
+		return
+	discovered_picker.clear()
+	discovered_picker.add_item("Discovered LAN games (%d)" % hosts.size(), -1)
+	for i in hosts.size():
+		var h: Dictionary = hosts[i]
+		discovered_picker.add_item("%s · %s (%s:%d)" % [str(h.get("host_name", "Host")), str(h.get("mission", "Match")), str(h.get("address", "127.0.0.1")), int(h.get("port", LanInfo.DEFAULT_PORT))], i)
+		discovered_picker.set_item_metadata(discovered_picker.item_count - 1, h)
+
+func selected_clock_minutes() -> float:
+	if clock_picker == null:
+		return 0.0
+	return float(maxi(0, clock_picker.get_selected_id()))
 
 func selected_port() -> int:
 	if port_spin == null:

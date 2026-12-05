@@ -137,12 +137,12 @@ For exact per-faction coverage and runtime boundaries, see [support-matrix.md](s
 - **Exit criteria:** Audio bus routing + Settings sliders verified; measuring tape, screening rings, and 3D LOS preview match `terrain.gd` / `base_geometry.gd` 1:1; reduced-motion toggle cleanly disables shake/flashes.
 
 ### M11 — Competitive LAN Social Tools, RPC Hardening & Solo Practice AI
-- **Status:** Planned
+- **Status:** Implemented & Locally Validated (5 Dec 2026) — separate-machine physical two-PC LAN validation remains deferred to final integration
 - **Scope:**
-  - **M11-A (Competitive & Social Multiplayer UX):** Add a configurable per-player chess clock / turn timer (auto-switching on active actor and reaction windows), in-match text chat + 3D board pings, UDP LAN auto-discovery lobby, and a read-only **Spectator** seat.
-  - **M11-B (Network Architecture Hardening):** Implement the shared command envelope, idempotency token policy, and versioned RPC endpoint negotiation from [architecture.md](../architecture.md).
-  - **M11-C (Solo Practice AI Opponent):** Build a deterministic heuristic AI controller submitting strictly legal commands through `MatchCommandService` so solo players can practice armies and test custom `.otmap` maps without hot-seating both sides.
-- **Exit criteria:** Chess clock, chat/pings, LAN discovery, and Spectator seat pass loopback + two-PC LAN checks; Solo AI completes full 5-round matches without deadlocks or illegal commands.
+  - **M11-A (Competitive & Social Multiplayer UX):** Added configurable per-player `ChessClock` (`scripts/network/chess_clock.gd`) synced with active actor/reaction windows via `board_view_controller.gd`, `SocialChannel` (`scripts/network/social_channel.gd`) for in-match text chat + expiring 3D board pings (players only), UDP broadcast `LanDiscovery` (`scripts/network/lan_discovery.gd`), read-only `MatchSession` **Spectator** seat (`max 4`, blocked from command admission), and updated `LanConnectionPanel` discovery/spectator/clock controls.
+  - **M11-B (Network Architecture Hardening):** Added `CommandEnvelope` (`scripts/network/command_envelope.gd`) with bounded idempotency ledger (`MAX_TOKENS := 256`), `RpcProtocol` (`scripts/network/rpc_protocol.gd`, `PROTOCOL_VERSION := 2`) manifest negotiation, and child `NetworkExtensions` (`scripts/network/network_extensions.gd`) `@rpc` endpoints preserving root RPC paths on `scripts/main.gd`.
+  - **M11-C (Solo Practice AI Opponent):** Added deterministic `SoloAiController` (`scripts/ai/solo_ai_controller.gd`) submitting strictly legal commands through `MatchCommandService.execute(...)` across deployment, phases, pending decisions, combat, and turn progression, validated across full 5-round matches (`tests/test_m11_lan_social_rpc_and_ai.gd`).
+- **Exit criteria:** Chess clock, chat/pings, LAN discovery, Spectator seat, RPC envelope/manifest negotiation, and 5-round Solo AI matches pass headless + loopback checks (`test_m11_lan_social_rpc_and_ai`, `test_network`, `test_session_recovery_network`); separate-machine physical two-PC LAN checks remain deferred to final integration (`docs/verification/lan-validation-checklist.md`).
 
 ### M12 — Roster Ecosystem, Visual Parity & `v1.0` Release
 - **Status:** Planned

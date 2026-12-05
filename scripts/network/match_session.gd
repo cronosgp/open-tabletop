@@ -4,10 +4,14 @@ extends RefCounted
 const SessionSeat = preload("res://scripts/session_seat.gd")
 const SeatHandshake = preload("res://scripts/network/seat_handshake.gd")
 
+const MAX_SPECTATORS := 4
+
 var host_session: Dictionary = {}
 var pending_seats: Dictionary = {}
 var guest_challenge: Dictionary = {}
 var guest_id := 0
+var allow_spectators := true
+var spectator_ids: Array[int] = []
 
 static func valid_host_session(value: Variant) -> bool:
 	return SessionSeat.valid_session(value)
@@ -16,12 +20,14 @@ func start_host(restored: Dictionary = {}) -> void:
 	host_session = restored.duplicate(true) if not restored.is_empty() else SessionSeat.create()
 	pending_seats.clear()
 	guest_challenge.clear()
+	spectator_ids.clear()
 	guest_id = 0
 
 func reset() -> void:
 	host_session = {}
 	pending_seats.clear()
 	guest_challenge.clear()
+	spectator_ids.clear()
 	guest_id = 0
 
 func begin_challenge(peer_id: int) -> Dictionary:
@@ -52,9 +58,30 @@ func admit(peer_id: int) -> void:
 	pending_seats.erase(peer_id)
 	guest_id = peer_id
 
-## Authorizes match commands only from the currently admitted guest seat.
+## Authorizes match commands only from the currently admitted guest seat (never spectators).
 func accepts_guest_command(peer_id: int) -> bool:
+	if is_spectator(peer_id):
+		return false
 	return guest_id > 0 and peer_id == guest_id
+
+func admit_spectator(peer_id: int) -> Dictionary:
+	if not allow_spectators:
+		return {"ok": false, "error": "Spectators are disabled for this match."}
+	if peer_id <= 0 or peer_id == 1 or peer_id == guest_id:
+		return {"ok": false, "error": "Invalid peer ID for spectator seat."}
+	if peer_id in spectator_ids:
+		return {"ok": true, "peer_id": peer_id}
+	if spectator_ids.size() >= MAX_SPECTATORS:
+		return {"ok": false, "error": "Spectator limit (%d) reached." % MAX_SPECTATORS}
+	pending_seats.erase(peer_id)
+	spectator_ids.append(peer_id)
+	return {"ok": true, "peer_id": peer_id}
+
+func is_spectator(peer_id: int) -> bool:
+	return peer_id in spectator_ids
+
+func spectators() -> Array[int]:
+	return spectator_ids.duplicate()
 
 func reject(peer_id: int) -> void:
 	pending_seats.erase(peer_id)
@@ -71,7 +98,9 @@ func peer_disconnected(peer_id: int) -> Dictionary:
 	pending_seats.erase(peer_id)
 	var was_guest := peer_id == guest_id and guest_id != 0
 	if was_guest: guest_id = 0
-	return {"pending": was_pending, "guest": was_guest}
+	var was_spectator := peer_id in spectator_ids
+	if was_spectator: spectator_ids.erase(peer_id)
+	return {"pending": was_pending, "guest": was_guest, "spectator": was_spectator}
 
 ## Clears the current Seat 2 token while paused so another guest profile can join.
 func release_reserved_seat(persist: Callable, phase: String) -> String:

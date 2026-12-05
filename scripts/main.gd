@@ -41,6 +41,7 @@ var attack_feedback = preload("res://scripts/ui/attack_feedback.gd").new()
 var tabletop_aids = preload("res://scripts/ui/tabletop_aids.gd").new()
 var combat_vfx = preload("res://scripts/ui/combat_vfx.gd").new()
 var audio_manager = preload("res://scripts/audio/audio_manager.gd").new()
+var network_extensions = preload("res://scripts/network/network_extensions.gd").new()
 var shooting_complete: Label
 var blockers_button: Button
 var blockers_reference: Label
@@ -640,6 +641,8 @@ func _ready() -> void:
 	session_transport = SessionTransport.new()
 	session_transport.name = "SessionTransport"
 	add_child(session_transport)
+	network_extensions.name = "NetworkExtensions"
+	add_child(network_extensions)
 	session_transport.bind(multiplayer)
 	_build_board()
 	_build_ui()
