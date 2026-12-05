@@ -119,9 +119,14 @@ static func load(host, as_host: bool = false, validate_only: bool = false, saved
 				if configured_disposition != str(saved_force_dispositions.get(owner, saved_force_dispositions.get(str(owner), ""))):
 					host.status.text = "The Force Disposition selection for Player %d does not match the save." % owner
 					return
-	if config.official_mission and (not host.Combat.Mission.SECONDARY_PAIRS.has(str(config.official_secondary_pair)) or str(config.official_secondary_pair) != host.Combat.Mission.secondary_pair_id(saved.state)):
-		host.status.text = "The selected fixed secondary pair does not match the save."
-		return
+	if config.official_mission:
+		var saved_pair: String = str(host.Combat.Mission.secondary_pair_id(saved.state))
+		var configured_pair := str(config.official_secondary_pair)
+		var is_tactical_saved := str(host.Combat.Mission.secondary_mode(saved.state)) == "tactical"
+		var pair_valid: bool = is_tactical_saved or bool(host.Combat.Mission.SECONDARY_PAIRS.has(configured_pair)) or configured_pair.begins_with(str(host.Combat.Mission.MissionDeck.CUSTOM_PAIR_PREFIX))
+		if not pair_valid or (not is_tactical_saved and configured_pair != saved_pair):
+			host.status.text = "The selected secondary mission configuration does not match the save."
+			return
 	if not config.has("unit_abilities"): config.unit_abilities = false
 	if config.unit_abilities != host.Combat.UnitAbilities.enabled(saved.state):
 		host.status.text = "The unit abilities option does not match the save."
@@ -301,6 +306,16 @@ static func load(host, as_host: bool = false, validate_only: bool = false, saved
 	host._select_official_primary_overrides(config.get("official_primary_overrides", {1: true, 2: true}))
 	host._apply_official_primary_matchup_defaults()
 	host._select_official_secondary_pair(str(config.official_secondary_pair))
+	var m8_restore: Dictionary = {
+		"secondary_mode": str(host.Combat.Mission.secondary_mode(saved.state)),
+		"mission_twist": str(host.Combat.Mission.MissionTwists.active_twist(saved.state)),
+		"underdog_bonus": bool(host.Combat.Mission.MissionTwists.underdog_enabled(saved.state)),
+		"simultaneous_sealed_disposition": bool(saved.state.get("mission", {}).get("simultaneous_sealed_disposition", false)),
+	}
+	var saved_opts: Dictionary = saved.state.get("saved_army_setup", {}).get("options", {})
+	if saved_opts.has("tactical_deck_seed"): m8_restore["tactical_deck_seed"] = int(saved_opts.tactical_deck_seed)
+	if saved_opts.has("secondary_cards"): m8_restore["secondary_cards"] = saved_opts.secondary_cards
+	host.MainScreenFlow.apply_official_m8_options(host, m8_restore)
 	host._select_official_terrain_layout(str(config.official_terrain_layout))
 	host._refresh_official_layout_controls()
 	host.unit_abilities_choice.set_pressed_no_signal(host.unit_abilities)

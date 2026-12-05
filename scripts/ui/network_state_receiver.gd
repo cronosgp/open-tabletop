@@ -29,6 +29,18 @@ static func receive(host, snapshot: Dictionary) -> void:
 		if host.official_mission and str(snapshot.saved_army_setup.get("options", {}).get("secondary_pair", host.Combat.Mission.DEFAULT_SECONDARY_PAIR)) != host._selected_official_secondary_pair():
 			host._offline("Players have different fixed secondary pair settings.")
 			return
+		if host.official_mission:
+			var remote_m8: Dictionary = host.MainScreenFlow.selected_official_m8_options(host)
+			var remote_opts: Dictionary = snapshot.saved_army_setup.get("options", {})
+			if str(remote_opts.get("secondary_mode", "fixed")) != str(remote_m8.get("secondary_mode", "fixed")):
+				host._offline("Players have different secondary mission mode settings.")
+				return
+			if str(remote_opts.get("mission_twist", "none")) != str(remote_m8.get("mission_twist", "none")):
+				host._offline("Players have different Mission Twist settings.")
+				return
+			if bool(remote_opts.get("underdog_bonus", false)) != bool(remote_m8.get("underdog_bonus", false)):
+				host._offline("Players have different Underdog bonus settings.")
+				return
 		if snapshot.saved_army_setup.get("options", {}).get("unit_abilities", false) != host.unit_abilities:
 			host._offline("Players have different current unit ability settings.")
 			return

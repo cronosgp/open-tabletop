@@ -112,12 +112,12 @@ For exact per-faction coverage and runtime boundaries, see [support-matrix.md](s
 - **Exit criteria:** Remote CI green on Windows & Linux (pending push); `0` known failing suites across Tier-1 PR CI gates, release `.pck` smoke, and resolved nightly/network regressions (**met locally**); `main.gd` `< 3,200 LOC` (**met: `3,158`**); `≥ 1` physical two-PC 5-round LAN run + reconnect recorded (open); `≥ 3` validated human playtest records (open) → **`v0.1.0` tagged**.
 
 ### M8 — Complete 11th-Edition Chapter Approved Mission System
-- **Status:** Planned
+- **Status:** **Implemented & Locally Validated (5 Dec 2026)**; separate-machine LAN playtest & full certification remain separate.
 - **Scope:**
-  - **M8-A (Full 5×5 Force Disposition Matrix & LAN Hidden Selection):** Implement all 25 Force Disposition matchup cells (adding `Purge the Foe`, `Reconnaissance`, and `Disruption` defaults) and simultaneous sealed selection over LAN.
-  - **M8-B (Tactical Secondary Deck & Free Fixed Pairs):** Add deterministic host-shuffled Tactical Secondary play (draw 2, discard for CP, `New Orders`, round-1 / no-target redraws) and allow any legal 2-card Fixed Secondary combination.
-  - **M8-C (Remaining Deployment Maps & Event Companion Presets):** Add `Search and Destroy`, `Crucible of Battle`, `Sweeping Engagement`, and `Tipping Point` maps, objective anchors, and Event Companion terrain presets (also usable as M6 editor templates).
-  - **M8-D (Twists & Mission Rules):** Add verified 2026–27 Mission Deck Twists and underdog/catch-up mechanics behind explicit setup toggles and manifest hashes.
+  - **M8-A (Full 5×5 Force Disposition Matrix & LAN Hidden Selection):** Implemented all 25 Force Disposition matchup cells across all 5 stances (`Take and Hold`, `Purge the Foe`, `Reconnaissance`, `Disruption`, `Priority Assets` + `Unstoppable Force` primary, distinguishing `exact` vs `bounded_proxy` provenance) plus simultaneous sealed selection (`force-disposition-sealed`, `public_state` opponent redaction, `MatchCommandService` concurrent admission).
+  - **M8-B (Tactical Secondary Deck & Free Fixed Pairs):** Implemented deterministic host-shuffled Tactical Secondary play (`MissionDeck`: draw 2 at Command start, Round-1 `Defend Stronghold` deferral, no-target redraws, `A Tempting Target` draw prompt, 1 CP `New Orders` once per battle, end-turn score+discard, end-turn discard for +1 CP, `public_state` draw-pile redaction) and arbitrary legal 2-card Fixed Secondary combinations.
+  - **M8-C (Remaining Deployment Maps & Event Companion Presets):** Implemented `Search and Destroy`, `Crucible of Battle`, `Sweeping Engagement`, and `Tipping Point` (`DeploymentGeometry` polygon/exclusion-circle zones, 5 objective anchors, 6-area proxy layouts, cloneable M6 editor presets, and 3D `TerrainRenderer` zone outlines).
+  - **M8-D (Twists & Underdog Catch-Up):** Implemented 5 Mission Deck Twists (`Mirrored World`, `Scrambled Communications`, `Martial Pride`, `Nowhere to Hide`, `Blood and Glory`) and `Underdog` (+1 CP in Rounds 3–5 when trailing by 6+ VP) behind opt-in setup controls and backward-compatible `match_manifest` keys.
 - **Exit criteria:** Tactical and arbitrary Fixed Secondary matches play end-to-end (local, LAN, save/replay); all standard 11e deployment maps work in live matches and the M6 Battlefield Editor.
 
 ### M9 — Detachment Breadth, Blocked Rules & Trigger-Registry Architecture

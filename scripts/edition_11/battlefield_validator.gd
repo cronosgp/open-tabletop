@@ -3,6 +3,7 @@ extends RefCounted
 ## Enforces playable bounds, wall overlaps, objective clearance, and deployment access.
 
 const BattlefieldMap = preload("res://scripts/edition_11/battlefield_map.gd")
+const DeploymentGeometry = preload("res://scripts/edition_11/deployment_geometry.gd")
 
 const EPSILON := 0.01
 const CORRIDOR_WARN_INCHES := 4.5
@@ -92,16 +93,16 @@ static func validate(raw: Variant) -> Dictionary:
 				})
 
 	for zone_key in ["attacker_zone", "defender_zone"]:
-		var zone: Rect2 = dep_spec[zone_key]
-		var zone_area := maxf(1.0, zone.get_area())
+		var zone: Variant = dep_spec[zone_key]
+		var zone_area := maxf(1.0, DeploymentGeometry.zone_area(zone))
 		var blocked_area := 0.0
 		var zone_uids: Array[String] = []
 		for area: Dictionary in areas:
 			for feature: Dictionary in area.get("features", []):
 				if not bool(feature.get("blocks_end", true)): continue
-				var inter: Rect2 = zone.intersection(feature.bounds)
-				if inter.size.x > EPSILON and inter.size.y > EPSILON:
-					blocked_area += inter.get_area()
+				var feat_blocked := DeploymentGeometry.blocked_zone_area(zone, feature.bounds)
+				if feat_blocked > EPSILON:
+					blocked_area += feat_blocked
 					var uid := str(area.get("uid", ""))
 					if uid not in zone_uids: zone_uids.append(uid)
 		if blocked_area / zone_area > MAX_DEPLOYMENT_BLOCK_RATIO:

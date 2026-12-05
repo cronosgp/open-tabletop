@@ -408,18 +408,86 @@ static func build(host) -> void:
 	host._refresh_primary_mission_help(1)
 	host._refresh_primary_mission_help(2)
 	host.official_secondary_heading = Label.new()
-	host.official_secondary_heading.text = "11e Fixed Secondary Pair (same pair for both players)"
+	host.official_secondary_heading.text = "11e Secondary Missions"
 	host.official_secondary_heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	advanced.add_child(host.official_secondary_heading)
+	var secondary_mode_choice := OptionButton.new()
+	secondary_mode_choice.add_item("Fixed Missions (2 chosen cards)")
+	secondary_mode_choice.set_item_metadata(0, "fixed")
+	secondary_mode_choice.add_item("Tactical Missions (Shuffled Deck)")
+	secondary_mode_choice.set_item_metadata(1, "tactical")
+	secondary_mode_choice.select(0)
+	secondary_mode_choice.item_selected.connect(func(_index: int):
+		host._refresh_secondary_mission_help()
+		host._refresh_official_layout_controls())
+	advanced.add_child(secondary_mode_choice)
+	host.official_mission_ui["secondary_mode_choice"] = secondary_mode_choice
 	host.official_secondary_choice = OptionButton.new()
 	for pair_id: String in host.Combat.Mission.SECONDARY_PAIRS:
 		host.official_secondary_choice.add_item(str(host.Combat.Mission.SECONDARY_PAIRS[pair_id].label))
 		host.official_secondary_choice.set_item_metadata(host.official_secondary_choice.item_count - 1, pair_id)
 	host.official_secondary_choice.item_selected.connect(func(_index: int): host._refresh_secondary_mission_help())
 	advanced.add_child(host.official_secondary_choice)
+	var custom_secondary_toggle := CheckBox.new()
+	custom_secondary_toggle.text = "Custom 2-card Fixed combination"
+	custom_secondary_toggle.toggled.connect(func(_pressed: bool):
+		host._refresh_secondary_mission_help()
+		host._refresh_official_layout_controls())
+	advanced.add_child(custom_secondary_toggle)
+	host.official_mission_ui["custom_secondary_toggle"] = custom_secondary_toggle
+	var secondary_card_a := OptionButton.new()
+	var secondary_card_b := OptionButton.new()
+	for card_id: String in host.Combat.Mission.MissionDeck.ALL_SECONDARY_CARDS:
+		var card_name := str(host.Combat.Mission.SECONDARY_CARD_NAMES.get(card_id, card_id))
+		secondary_card_a.add_item(card_name)
+		secondary_card_a.set_item_metadata(secondary_card_a.item_count - 1, card_id)
+		secondary_card_b.add_item(card_name)
+		secondary_card_b.set_item_metadata(secondary_card_b.item_count - 1, card_id)
+	secondary_card_a.select(8 if secondary_card_a.item_count > 8 else 0)
+	secondary_card_b.select(2 if secondary_card_b.item_count > 2 else 0)
+	secondary_card_a.item_selected.connect(func(_index: int): host._refresh_secondary_mission_help())
+	secondary_card_b.item_selected.connect(func(_index: int): host._refresh_secondary_mission_help())
+	advanced.add_child(secondary_card_a)
+	advanced.add_child(secondary_card_b)
+	host.official_mission_ui["secondary_card_a"] = secondary_card_a
+	host.official_mission_ui["secondary_card_b"] = secondary_card_b
+	var tactical_seed_label := Label.new()
+	tactical_seed_label.text = "Tactical Deck Seed (Host deterministic shuffle)"
+	advanced.add_child(tactical_seed_label)
+	host.official_mission_ui["tactical_seed_label"] = tactical_seed_label
+	var tactical_seed_input := SpinBox.new()
+	tactical_seed_input.min_value = 1
+	tactical_seed_input.max_value = 999999
+	tactical_seed_input.step = 1
+	tactical_seed_input.value = 1
+	advanced.add_child(tactical_seed_input)
+	host.official_mission_ui["tactical_seed_input"] = tactical_seed_input
 	host.official_secondary_help = Label.new()
 	host.official_secondary_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	advanced.add_child(host.official_secondary_help)
+	var twist_heading := Label.new()
+	twist_heading.text = "11e Mission Deck Twist & Catch-Up"
+	advanced.add_child(twist_heading)
+	host.official_mission_ui["twist_heading"] = twist_heading
+	var twist_choice := OptionButton.new()
+	for twist_id: String in host.Combat.Mission.MissionTwists.TWISTS:
+		twist_choice.add_item(str(host.Combat.Mission.MissionTwists.TWISTS[twist_id].name))
+		twist_choice.set_item_metadata(twist_choice.item_count - 1, twist_id)
+	twist_choice.item_selected.connect(func(_index: int): host._refresh_official_layout_controls())
+	advanced.add_child(twist_choice)
+	host.official_mission_ui["twist_choice"] = twist_choice
+	var twist_help := Label.new()
+	twist_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	advanced.add_child(twist_help)
+	host.official_mission_ui["twist_help"] = twist_help
+	var underdog_choice := CheckBox.new()
+	underdog_choice.text = "Enable Underdog bonus (+1 CP in Rounds 3–5 when trailing by 6+ VP)"
+	advanced.add_child(underdog_choice)
+	host.official_mission_ui["underdog_choice"] = underdog_choice
+	var sealed_simultaneous_choice := CheckBox.new()
+	sealed_simultaneous_choice.text = "Simultaneous sealed Force Disposition lock (LAN / split view)"
+	advanced.add_child(sealed_simultaneous_choice)
+	host.official_mission_ui["sealed_simultaneous_choice"] = sealed_simultaneous_choice
 	host._select_official_primary_missions({1: "battlefield-dominance", 2: "battlefield-dominance"})
 	host._select_official_secondary_pair(host.Combat.Mission.DEFAULT_SECONDARY_PAIR)
 	host.official_layout_heading = Label.new()

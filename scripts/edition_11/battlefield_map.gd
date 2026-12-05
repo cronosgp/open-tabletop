@@ -3,6 +3,7 @@ extends RefCounted
 ## Sits below terrain.gd in scripts/edition_11/ to keep the preload graph acyclic.
 
 const Catalog = preload("res://scripts/edition_11/map_object_catalog.gd")
+const DeploymentGeometry = preload("res://scripts/edition_11/deployment_geometry.gd")
 
 const FORMAT_ID := "opentabletop-battlefield-map-v1"
 const SCHEMA_VERSION := 1
@@ -45,6 +46,96 @@ const DEPLOYMENT_SPECS := {
 			Vector2(6.0, 0.0),
 		],
 	},
+	"search-and-destroy": {
+		"id": "search-and-destroy",
+		"name": "Search and Destroy (60 x 44\")",
+		"board_size": Vector2(60.0, 44.0),
+		"attacker_zone": {
+			"kind": "polygon",
+			"points": [Vector2(-30.0, -22.0), Vector2(0.0, -22.0), Vector2(0.0, 0.0), Vector2(-30.0, 0.0)],
+			"exclude_circle": {"center": Vector2.ZERO, "radius": 9.0},
+		},
+		"defender_zone": {
+			"kind": "polygon",
+			"points": [Vector2(0.0, 0.0), Vector2(30.0, 0.0), Vector2(30.0, 22.0), Vector2(0.0, 22.0)],
+			"exclude_circle": {"center": Vector2.ZERO, "radius": 9.0},
+		},
+		"objective_points": [
+			Vector2(-16.0, -12.0),
+			Vector2(16.0, 12.0),
+			Vector2(-16.0, 12.0),
+			Vector2(16.0, -12.0),
+			Vector2(0.0, 0.0),
+			Vector2(-6.0, 6.0),
+			Vector2(6.0, -6.0),
+		],
+	},
+	"crucible-of-battle": {
+		"id": "crucible-of-battle",
+		"name": "Crucible of Battle (60 x 44\")",
+		"board_size": Vector2(60.0, 44.0),
+		"attacker_zone": {
+			"kind": "polygon",
+			"points": [Vector2(-30.0, -22.0), Vector2(0.0, -22.0), Vector2(-30.0, 22.0)],
+		},
+		"defender_zone": {
+			"kind": "polygon",
+			"points": [Vector2(30.0, 22.0), Vector2(0.0, 22.0), Vector2(30.0, -22.0)],
+		},
+		"objective_points": [
+			Vector2(-18.0, -10.0),
+			Vector2(18.0, 10.0),
+			Vector2(-10.0, 14.0),
+			Vector2(10.0, -14.0),
+			Vector2(0.0, 0.0),
+			Vector2(-5.0, 5.0),
+			Vector2(5.0, -5.0),
+		],
+	},
+	"sweeping-engagement": {
+		"id": "sweeping-engagement",
+		"name": "Sweeping Engagement (60 x 44\")",
+		"board_size": Vector2(60.0, 44.0),
+		"attacker_zone": {
+			"kind": "polygon",
+			"points": [Vector2(-30.0, -22.0), Vector2(30.0, -22.0), Vector2(30.0, -14.0), Vector2(0.0, -14.0), Vector2(0.0, -8.0), Vector2(-30.0, -8.0)],
+		},
+		"defender_zone": {
+			"kind": "polygon",
+			"points": [Vector2(30.0, 22.0), Vector2(-30.0, 22.0), Vector2(-30.0, 14.0), Vector2(0.0, 14.0), Vector2(0.0, 8.0), Vector2(30.0, 8.0)],
+		},
+		"objective_points": [
+			Vector2(-16.0, -15.0),
+			Vector2(16.0, 15.0),
+			Vector2(-20.0, 6.0),
+			Vector2(20.0, -6.0),
+			Vector2(0.0, 0.0),
+			Vector2(-6.0, 0.0),
+			Vector2(6.0, 0.0),
+		],
+	},
+	"tipping-point": {
+		"id": "tipping-point",
+		"name": "Tipping Point (60 x 44\")",
+		"board_size": Vector2(60.0, 44.0),
+		"attacker_zone": {
+			"kind": "polygon",
+			"points": [Vector2(-30.0, -22.0), Vector2(-10.0, -22.0), Vector2(-10.0, 0.0), Vector2(-18.0, 0.0), Vector2(-18.0, 22.0), Vector2(-30.0, 22.0)],
+		},
+		"defender_zone": {
+			"kind": "polygon",
+			"points": [Vector2(30.0, 22.0), Vector2(10.0, 22.0), Vector2(10.0, 0.0), Vector2(18.0, 0.0), Vector2(18.0, -22.0), Vector2(30.0, -22.0)],
+		},
+		"objective_points": [
+			Vector2(-20.0, -12.0),
+			Vector2(20.0, 12.0),
+			Vector2(-6.0, 14.0),
+			Vector2(6.0, -14.0),
+			Vector2(0.0, 0.0),
+			Vector2(0.0, -6.0),
+			Vector2(0.0, 6.0),
+		],
+	},
 	"sandbox-incursion": {
 		"id": "sandbox-incursion",
 		"name": "Incursion Sandbox (43 x 43\")",
@@ -85,6 +176,9 @@ static func slug_from_layout_id(layout_id: String) -> String:
 		return ""
 	return layout_id.substr(CUSTOM_LAYOUT_PREFIX.length())
 
+static func ca_deployment_map_ids() -> Array[String]:
+	return ["hammer-and-anvil", "dawn-of-war", "search-and-destroy", "crucible-of-battle", "sweeping-engagement", "tipping-point"]
+
 static func deployment_spec(deployment_map_id: String) -> Dictionary:
 	return DEPLOYMENT_SPECS.get(deployment_map_id, DEPLOYMENT_SPECS["hammer-and-anvil"])
 
@@ -108,7 +202,7 @@ static func new_blank(map_name: String = "Custom Battlefield", deployment_map_id
 	}
 
 static func from_builtin_preset(preset_id: String, new_name: String = "") -> Dictionary:
-	var dep := "dawn-of-war" if preset_id == "ca-2026-27-dawn-of-war-a-v1" else "sandbox-incursion" if preset_id in ["terrain-11e-v1", "terrain-11e-multi-storey-practice-v1"] else "hammer-and-anvil"
+	var dep := "dawn-of-war" if preset_id == "ca-2026-27-dawn-of-war-a-v1" else "search-and-destroy" if preset_id == "ca-2026-27-search-and-destroy-a-v1" else "crucible-of-battle" if preset_id == "ca-2026-27-crucible-of-battle-a-v1" else "sweeping-engagement" if preset_id == "ca-2026-27-sweeping-engagement-a-v1" else "tipping-point" if preset_id == "ca-2026-27-tipping-point-a-v1" else "sandbox-incursion" if preset_id in ["terrain-11e-v1", "terrain-11e-multi-storey-practice-v1"] else "hammer-and-anvil"
 	var display_name := new_name.strip_edges()
 	var objects: Array[Dictionary] = []
 	match preset_id:
@@ -151,6 +245,46 @@ static func from_builtin_preset(preset_id: String, new_name: String = "") -> Dic
 				_obj("obj-004", "ruin-central-hall", [21.0, -7.0], 180, "Southeast flank ruin"),
 				_obj("obj-005", "barricade-low-4x2", [-10.0, -7.0], 0, "West corridor barricade"),
 				_obj("obj-006", "barricade-low-4x2", [10.0, 7.0], 180, "East corridor barricade"),
+			]
+		"ca-2026-27-search-and-destroy-a-v1":
+			if display_name.is_empty(): display_name = "Search and Destroy Layout A (Copy)"
+			objects = [
+				_obj("obj-001", "ruin-l-large", [-24.5, 18.0], 0, "Northwest ruin"),
+				_obj("obj-002", "ruin-l-large", [24.5, -18.0], 180, "Southeast ruin"),
+				_obj("obj-003", "ruin-l-large", [-24.5, -18.0], 0, "Southwest ruin"),
+				_obj("obj-004", "ruin-l-large", [24.5, 18.0], 180, "Northeast ruin"),
+				_obj("obj-005", "barricade-long-6x2", [-10.0, -4.0], 0, "West flank barricade"),
+				_obj("obj-006", "barricade-long-6x2", [10.0, 4.0], 180, "East flank barricade"),
+			]
+		"ca-2026-27-crucible-of-battle-a-v1":
+			if display_name.is_empty(): display_name = "Crucible of Battle Layout A (Copy)"
+			objects = [
+				_obj("obj-001", "ruin-l-large", [-24.0, 17.0], 0, "Northwest ruin"),
+				_obj("obj-002", "ruin-l-large", [24.0, -17.0], 180, "Southeast ruin"),
+				_obj("obj-003", "ruin-l-large", [-24.0, -17.0], 0, "Southwest ruin"),
+				_obj("obj-004", "ruin-l-large", [24.0, 17.0], 180, "Northeast ruin"),
+				_obj("obj-005", "barricade-long-6x2", [-10.0, -3.0], 0, "West corridor barricade"),
+				_obj("obj-006", "barricade-long-6x2", [10.0, 3.0], 180, "East corridor barricade"),
+			]
+		"ca-2026-27-sweeping-engagement-a-v1":
+			if display_name.is_empty(): display_name = "Sweeping Engagement Layout A (Copy)"
+			objects = [
+				_obj("obj-001", "ruin-l-large", [-24.0, 17.0], 0, "Northwest ruin"),
+				_obj("obj-002", "ruin-l-large", [24.0, -17.0], 180, "Southeast ruin"),
+				_obj("obj-003", "ruin-l-large", [-6.0, -17.0], 0, "South flank ruin"),
+				_obj("obj-004", "ruin-l-large", [6.0, 17.0], 180, "North flank ruin"),
+				_obj("obj-005", "barricade-long-6x2", [-10.0, 6.0], 0, "West flank barricade"),
+				_obj("obj-006", "barricade-long-6x2", [10.0, -6.0], 180, "East flank barricade"),
+			]
+		"ca-2026-27-tipping-point-a-v1":
+			if display_name.is_empty(): display_name = "Tipping Point Layout A (Copy)"
+			objects = [
+				_obj("obj-001", "ruin-l-large", [-24.0, 17.0], 0, "Northwest ruin"),
+				_obj("obj-002", "ruin-l-large", [24.0, -17.0], 180, "Southeast ruin"),
+				_obj("obj-003", "ruin-l-large", [-24.0, -4.0], 0, "West bastion ruin"),
+				_obj("obj-004", "ruin-l-large", [24.0, 4.0], 180, "East bastion ruin"),
+				_obj("obj-005", "barricade-long-6x2", [-10.0, -5.0], 0, "West corridor barricade"),
+				_obj("obj-006", "barricade-long-6x2", [10.0, 5.0], 180, "East corridor barricade"),
 			]
 		"terrain-11e-multi-storey-practice-v1":
 			if display_name.is_empty(): display_name = "Multi-Storey Practice (Copy)"

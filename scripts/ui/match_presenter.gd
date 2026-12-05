@@ -308,6 +308,15 @@ static func refresh(host) -> void:
 	host.official_primary_choice.disabled = host.mode != "local" or not host.official_mission_choice.button_pressed or host.official_primary_matchup_default_p1.button_pressed
 	host.official_primary_choice_p2.disabled = host.mode != "local" or not host.official_mission_choice.button_pressed or host.official_primary_matchup_default_p2.button_pressed
 	host.official_secondary_choice.disabled = host.mode != "local" or not host.official_mission_choice.button_pressed
+	var m8_disabled: bool = host.mode != "local" or not host.official_mission_choice.button_pressed
+	for m8_key: String in ["secondary_mode_choice", "custom_secondary_toggle", "secondary_card_a", "secondary_card_b", "twist_choice", "underdog_choice"]:
+		var ctrl: Control = host.official_mission_ui.get(m8_key, null)
+		if ctrl is BaseButton: (ctrl as BaseButton).disabled = m8_disabled
+		elif ctrl is OptionButton: (ctrl as OptionButton).disabled = m8_disabled
+	var m8_seed: SpinBox = host.official_mission_ui.get("tactical_seed_input", null)
+	if m8_seed != null: m8_seed.editable = not m8_disabled
+	var m8_sealed_sim: CheckBox = host.official_mission_ui.get("sealed_simultaneous_choice", null)
+	if m8_sealed_sim != null: m8_sealed_sim.disabled = (host.mode not in ["local", "host"]) or not host.official_mission_choice.button_pressed or host.combat_enabled
 	host.unit_abilities_choice.disabled = host.mode != "local"
 	host.awakened_dynasty_choice.disabled = host.mode != "local"
 	host.count_reroll_choice.disabled = host.mode != "local"

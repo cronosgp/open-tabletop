@@ -11,6 +11,7 @@ const MarineEnhancements = preload("res://scripts/edition_11/stormlance_enhancem
 const TemplarVows = preload("res://scripts/edition_11/templar_vows.gd")
 const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
 const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
+const MissionTwists = preload("res://scripts/edition_11/mission_twists.gd")
 const SECURE := "training-secure"
 const SECURE_ASSET := "secure-asset"
 const SABOTAGE := "sabotage"
@@ -45,8 +46,9 @@ static func eligibility_error(state: Dictionary, squad: int) -> String:
 	if objective_control <= 0: return "The unit needs positive OC to start an action."
 	if engaged(state, squad) and not UnitAbilities.has(state, squad, "tactical-mainstay") and not AdeptusCustodesRules.conservai_active(state, squad) and not FactionRegistry.hook_allows_action_override(state, squad) and not keyword(state, squad, ["titanic"]): return "Engaged units cannot start actions."
 	var action_movement_exception := UnitAbilities.has(state, squad, "flexible-asset") or MarineEnhancements.oathbound_exemplar_active(state, squad)
+	var martial_pride_battleline := MissionTwists.is_active(state, "martial-pride") and keyword(state, squad, ["battleline"])
 	if unit.fell_back and not action_movement_exception: return "Units that Fell Back cannot start actions this turn."
-	if unit.advanced and not action_movement_exception and not TemplarVows.advance_action_allowed(state, squad): return "Units that Advanced cannot start actions this turn."
+	if unit.advanced and not action_movement_exception and not martial_pride_battleline and not TemplarVows.advance_action_allowed(state, squad): return "Units that Advanced cannot start actions this turn."
 	if unit.get("started_action_turn", -1) == state.turn: return "This unit already started an action this turn."
 	if str(unit.get("overwatch_block", "")) == "%d:%s" % [state.turn, state.phase]: return "A unit that fired Overwatch cannot start an action until this phase ends."
 	if str(unit.get("indirect_shooting_block", "")) == "%d:%s" % [state.turn, state.phase]: return "A unit that used Indirect Shooting cannot start an action until this phase ends."
@@ -54,6 +56,7 @@ static func eligibility_error(state: Dictionary, squad: int) -> String:
 
 static func shooting_blocked(state: Dictionary, squad: int) -> bool:
 	if int(state.squads[squad].get("firing_deck_blocked_until_turn", -1)) == int(state.get("turn", -2)): return true
+	if MissionTwists.is_active(state, "martial-pride") and keyword(state, squad, ["battleline"]): return false
 	return state.squads[squad].get("started_action_turn", -1) == state.turn and not UnitAbilities.has(state, squad, "tactical-mainstay") and not AdeptusCustodesRules.conservai_active(state, squad) and not keyword(state, squad, ["titanic"])
 
 static func charge_blocked(state: Dictionary, squad: int) -> bool:

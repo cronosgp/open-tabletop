@@ -143,3 +143,9 @@ UI_EDITOR_VISUAL_STYLE,Visual style (cosmetic only — no rules effect):,Estilo 
 UI_EDITOR_DUPLICATE,Duplicate,Duplicar
 UI_EDITOR_REMOVE,Remove,Remover
 UI_EDITOR_VALIDATION,RULES VALIDATION,VALIDAÇÃO DE REGRAS
+UI_MISSION_SECONDARY_MODE,11e Secondary Missions,Secondary Missions da 11e
+UI_MISSION_FIXED,Fixed Missions,Fixed Missions
+UI_MISSION_TACTICAL,Tactical Missions,Tactical Missions
+UI_MISSION_TWIST,Mission Twist,Twist da Missão
+UI_MISSION_UNDERDOG,Underdog catch-up (+1 CP in Rounds 3-5 when trailing by 6+ VP),Bônus Underdog (+1 CP nos Rounds 3-5 ao perder por 6+ VP)
+UI_MISSION_SEALED_SIMULTANEOUS,Simultaneous sealed Force Disposition lock,Bloqueio simultâneo secreto de Force Disposition

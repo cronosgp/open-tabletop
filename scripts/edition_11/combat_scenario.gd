@@ -2958,13 +2958,13 @@ static func select_awakened_attachment(state: Dictionary, player: int, bodyguard
 
 static func unit_choices(state: Dictionary, player: int) -> Array:
 	if Mission.actor(state) > 0: return Mission.choices(state, player)
-	return UnitActions.choices(state, player)
+	return UnitActions.choices(state, player) + Mission.optional_choices(state, player)
 
 static func unit_action(state: Dictionary, player: int, selected: Dictionary, point: Vector2, revision: int, roller: Callable = Callable(), destination_elevation: float = -1.0) -> String:
 	if revision != state.get("revision", -1): return "State changed; synchronize before choosing an ability."
 	if selected not in unit_choices(state, player): return "This unit ability choice is no longer legal."
 	var working := state.duplicate(true)
-	if Mission.actor(working) > 0:
+	if Mission.actor(working) > 0 or str(selected.get("action", "")).begins_with("mission-"):
 		var mission_error := Mission.apply(working, player, selected, roller)
 		if not mission_error.is_empty(): return mission_error
 		if selected.action == "mission-side": Deployment.begin(working)
@@ -2972,6 +2972,8 @@ static func unit_action(state: Dictionary, player: int, selected: Dictionary, po
 		if selected.action == "mission-force-disposition":
 			if str(working.mission.stage) in ["force-disposition-p1", "force-disposition-p2"]:
 				mission_event_label = "Player %d sealed a Force Disposition. Pass the device to Player %d." % [player, 3 - player]
+			elif str(working.mission.stage) == "force-disposition-sealed":
+				mission_event_label = "Player %d locked a Force Disposition. Waiting for Player %d." % [player, 3 - player]
 			else:
 				mission_event_label = "Both players sealed their Force Dispositions; the matchup is revealed."
 		_event(working, mission_event_label)

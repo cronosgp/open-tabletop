@@ -64,7 +64,9 @@ static func review_saved_armies(host) -> void:
 		lines[0] = "Quick Match blocked • historical roster exercise selected"
 		details[0] = "Saved Incursion rosters retain MFM 1.6 prices from 17 October, up to twelve fixed-profile units, Gladius/Awakened only, and no enhancements. This historical check cannot create a new current-catalog match."
 	if host.official_mission_choice.button_pressed:
-		details.append("Configured match: CA 2026-27 %s, Hammer and Anvil, with the selected local mission options." % str(host.Combat.Mission.PRIMARY_MISSIONS[host._selected_official_primary_mission()].name))
+		var dep_id: String = host.Combat.Terrain.deployment_map_for_layout(host._match_terrain_layout(), host._selected_official_custom_battlefield())
+		var dep_name := str(host.Combat.Mission.deployment_map_spec(dep_id).get("name", "Hammer and Anvil"))
+		details.append("Configured match: CA 2026-27 %s, %s, with the selected local mission options." % [str(host.Combat.Mission.PRIMARY_MISSIONS[host._selected_official_primary_mission()].name), dep_name])
 	else:
 		details.append("Configured match uses the selected match options.")
 	for owner in [1, 2]:

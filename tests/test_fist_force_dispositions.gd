@@ -38,7 +38,7 @@ func run() -> void:
 	check(P.force_disposition_error({1: vow_report, 2: necron_report}, {1: "purge-the-foe", 2: "priority-assets"}).is_empty(), "Direct setup accepts Purge the Foe from Vow-sworn")
 	check(P.force_disposition_error({1: vow_report, 2: necron_report}, {1: "take-and-hold", 2: "priority-assets"}).contains("not available"), "Direct setup rejects dispositions absent from Vow-sworn")
 	var vow_state := {"roster_validation": {"armies": {1: vow_report, 2: necron_report}}}
-	check(M.available_force_dispositions(vow_state, 1) == ["purge-the-foe"] and M.default_primary_mission("purge-the-foe", "priority-assets").is_empty(), "Vow-sworn exposes Purge directly and does not invent an unsupported matchup default")
+	check(M.available_force_dispositions(vow_state, 1) == ["purge-the-foe"] and M.default_primary_mission("purge-the-foe", "priority-assets") == "destroyers-wrath", "Vow-sworn exposes Purge directly and resolves the 5x5 Destroyers' Wrath matchup default")
 	var direct_setup := P.initial_state({"official_mission": true, "checked_rosters": true, "unit_abilities": true, "combat_doctrines": true,
 		"reanimation_protocols": true, "awakened_dynasty": true, "core_stratagems": true, "terrain_layout": M.DEFAULT_TERRAIN_LAYOUT,
 		"marine_detachments": {1: "vow-sworn-crusaders", 2: "gladius"}, "marine_chapters": {1: "BLACK TEMPLARS"},
@@ -48,10 +48,10 @@ func run() -> void:
 	if not direct_setup.has("error"):
 		check(direct_setup.mission.force_dispositions == {1: "purge-the-foe", 2: "priority-assets"} and direct_setup.mission.primary_ids == {1: "secure-asset", 2: "battlefield-dominance"}, "Vow-sworn disposition and direct primary selections reach the mission state")
 	var sealed_setup_options := {"official_mission": true, "checked_rosters": true, "unit_abilities": true, "combat_doctrines": true,
-		"reanimation_protocols": true, "awakened_dynasty": true, "core_stratagems": true,
+		"reanimation_protocols": true, "awakened_dynasty": true, "core_stratagems": true, "terrain_layout": M.DEFAULT_TERRAIN_LAYOUT,
 		"marine_detachments": {1: "vow-sworn-crusaders", 2: "gladius"}, "marine_chapters": {1: "BLACK TEMPLARS"},
 		"primary_overrides": {1: false, 2: false}, "sealed_force_disposition_reveal": true}
 	var sealed_vow_setup := P.initial_state(sealed_setup_options, V.defaults())
-	check(str(sealed_vow_setup.get("error", "")).contains("no supported primary-card defaults"), "Sealed defaults reject Vow-sworn until Purge the Foe matchup mappings are supported")
+	check(not sealed_vow_setup.has("error") and sealed_vow_setup.mission.stage == "force-disposition-p1", "Sealed defaults accept Vow-sworn with full 5x5 Purge the Foe matchup defaults: %s" % str(sealed_vow_setup.get("error", "")))
 	print("Force Disposition checks: %d failures" % failures)
 	quit(0 if failures == 0 else 1)

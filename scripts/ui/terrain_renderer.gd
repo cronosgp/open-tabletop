@@ -4,6 +4,7 @@ extends RefCounted
 ## keeping optional visual decorations strictly separate from rules geometry.
 
 const BoardPrimitives = preload("res://scripts/ui/board_primitives.gd")
+const DeploymentGeometry = preload("res://scripts/edition_11/deployment_geometry.gd")
 
 const STYLE_PALETTES := {
 	"imperial_stone": {
@@ -47,11 +48,14 @@ static func sync(terrain_root: Node3D, options: Dictionary) -> void:
 	var deployment_zones: Dictionary = options.get("deployment_zones", {})
 	if show_zones:
 		for owner: Variant in deployment_zones:
-			var zone: Rect2 = deployment_zones[owner]
-			var center := zone.get_center()
+			var zone: Variant = deployment_zones[owner]
+			var center := DeploymentGeometry.zone_center(zone)
 			var owner_int := int(owner) if typeof(owner) in [TYPE_INT, TYPE_FLOAT] else (1 if str(owner) == "attacker" else 2)
 			var color := Color("52b9d1") if owner_int == 1 else Color("e68d5c")
-			_outline_rect(terrain_root, zone, 0.12, 0.07, 0.12, color)
+			if DeploymentGeometry.is_rect_zone(zone):
+				_outline_rect(terrain_root, DeploymentGeometry.zone_from_value(zone).rect, 0.12, 0.07, 0.12, color)
+			else:
+				_outline_segments(terrain_root, DeploymentGeometry.zone_outline_segments(zone), 0.12, 0.07, 0.12, color)
 			if options.get("label_deployment_zones", false):
 				var label := Label3D.new()
 				label.text = "Attacker Zone" if owner_int == 1 else "Defender Zone"
@@ -171,3 +175,21 @@ static func _outline_rect(parent: Node3D, rect: Rect2, y: float, height: float, 
 	for offset in [-1.0, 1.0]:
 		BoardPrimitives.box(parent, Vector3(rect.size.x, height, thickness), Vector3(center.x, y, center.y + offset * rect.size.y / 2.0), color, parent)
 		BoardPrimitives.box(parent, Vector3(thickness, height, rect.size.y), Vector3(center.x + offset * rect.size.x / 2.0, y, center.y), color, parent)
+
+static func _outline_segments(parent: Node3D, segments: Array[Dictionary], y: float, height: float, thickness: float, color: Color) -> void:
+	var mat := BoardPrimitives.material(color)
+	for seg: Dictionary in segments:
+		var a: Vector2 = seg.a
+		var b: Vector2 = seg.b
+		var seg_len := a.distance_to(b)
+		if seg_len <= 0.01:
+			continue
+		var mid := 0.5 * (a + b)
+		var mesh := MeshInstance3D.new()
+		var shape := BoxMesh.new()
+		shape.size = Vector3(seg_len, height, thickness)
+		mesh.mesh = shape
+		mesh.position = Vector3(mid.x, y, mid.y)
+		mesh.rotation.y = -atan2(b.y - a.y, b.x - a.x)
+		mesh.material_override = mat
+		parent.add_child(mesh)

@@ -584,7 +584,7 @@ static func refresh_official_terrain_choices(host) -> void:
 		host.official_layout_choice.add_item(str(option.label))
 		host.official_layout_choice.set_item_metadata(host.official_layout_choice.item_count - 1, str(option.id))
 	for custom: Dictionary in BattlefieldLibrary.list_playable_maps():
-		if str(custom.deployment_map_id) not in ["hammer-and-anvil", "dawn-of-war"]:
+		if str(custom.deployment_map_id) not in BattlefieldMap.ca_deployment_map_ids():
 			continue
 		var layout_id := str(custom.layout_id)
 		host.official_custom_maps[layout_id] = custom.map.duplicate(true)
@@ -737,8 +737,92 @@ static func selected_official_force_dispositions(host) -> Dictionary:
 	return {1: host._selected_official_force_disposition(1), 2: host._selected_official_force_disposition(2)}
 
 static func selected_official_secondary_pair(host) -> String:
+	var ui: Dictionary = host.official_mission_ui
+	var mode_picker: OptionButton = ui.get("secondary_mode_choice", null)
+	if mode_picker != null and mode_picker.selected >= 0 and str(mode_picker.get_item_metadata(mode_picker.selected)) == "tactical":
+		return host.Combat.Mission.DEFAULT_SECONDARY_PAIR
+	var custom_toggle: CheckBox = ui.get("custom_secondary_toggle", null)
+	if custom_toggle != null and custom_toggle.button_pressed:
+		var picker_a: OptionButton = ui.get("secondary_card_a", null)
+		var picker_b: OptionButton = ui.get("secondary_card_b", null)
+		if picker_a != null and picker_b != null and picker_a.selected >= 0 and picker_b.selected >= 0:
+			return host.Combat.Mission.MissionDeck.canonical_pair_id(str(picker_a.get_item_metadata(picker_a.selected)), str(picker_b.get_item_metadata(picker_b.selected)), host.Combat.Mission.SECONDARY_PAIRS)
 	if host.official_secondary_choice == null or host.official_secondary_choice.selected < 0: return host.Combat.Mission.DEFAULT_SECONDARY_PAIR
 	return str(host.official_secondary_choice.get_item_metadata(host.official_secondary_choice.selected))
+
+static func selected_official_m8_options(host) -> Dictionary:
+	var extra: Dictionary = {}
+	var ui: Dictionary = host.official_mission_ui
+	var mode_picker: OptionButton = ui.get("secondary_mode_choice", null)
+	var sec_mode := str(mode_picker.get_item_metadata(mode_picker.selected)) if mode_picker != null and mode_picker.selected >= 0 else "fixed"
+	if sec_mode == "tactical":
+		extra["secondary_mode"] = "tactical"
+		var seed_input: SpinBox = ui.get("tactical_seed_input", null)
+		extra["tactical_deck_seed"] = int(seed_input.value) if seed_input != null else 1
+	else:
+		var custom_toggle: CheckBox = ui.get("custom_secondary_toggle", null)
+		if custom_toggle != null and custom_toggle.button_pressed:
+			var picker_a: OptionButton = ui.get("secondary_card_a", null)
+			var picker_b: OptionButton = ui.get("secondary_card_b", null)
+			if picker_a != null and picker_b != null and picker_a.selected >= 0 and picker_b.selected >= 0:
+				var cards := [str(picker_a.get_item_metadata(picker_a.selected)), str(picker_b.get_item_metadata(picker_b.selected))]
+				extra["secondary_cards"] = cards
+				extra["secondary_pair"] = host.Combat.Mission.MissionDeck.canonical_pair_id(cards[0], cards[1], host.Combat.Mission.SECONDARY_PAIRS)
+	var twist_picker: OptionButton = ui.get("twist_choice", null)
+	if twist_picker != null and twist_picker.selected >= 0:
+		var twist_id := str(twist_picker.get_item_metadata(twist_picker.selected))
+		if twist_id != "none" and not twist_id.is_empty():
+			extra["mission_twist"] = twist_id
+	var underdog_box: CheckBox = ui.get("underdog_choice", null)
+	if underdog_box != null and underdog_box.button_pressed:
+		extra["underdog_bonus"] = true
+	var sealed_sim_box: CheckBox = ui.get("sealed_simultaneous_choice", null)
+	var use_sealed: bool = bool(host._sealed_force_disposition_reveal_available())
+	if use_sealed and ((sealed_sim_box != null and sealed_sim_box.button_pressed) or host.mode == "host"):
+		extra["simultaneous_sealed_disposition"] = true
+	return extra
+
+static func apply_official_m8_options(host, options: Dictionary) -> void:
+	var ui: Dictionary = host.official_mission_ui
+	if ui.is_empty(): return
+	var mode_picker: OptionButton = ui.get("secondary_mode_choice", null)
+	var sec_mode := str(options.get("secondary_mode", "fixed"))
+	if mode_picker != null:
+		for i in range(mode_picker.item_count):
+			if str(mode_picker.get_item_metadata(i)) == sec_mode:
+				mode_picker.select(i)
+				break
+	var seed_input: SpinBox = ui.get("tactical_seed_input", null)
+	if seed_input != null:
+		seed_input.value = float(int(options.get("tactical_deck_seed", 1)))
+	var custom_toggle: CheckBox = ui.get("custom_secondary_toggle", null)
+	var raw_cards: Variant = options.get("secondary_cards", null)
+	var cards_arr: Array = raw_cards if raw_cards is Array else (raw_cards.get(1, raw_cards.get("1", [])) if raw_cards is Dictionary else [])
+	if custom_toggle != null:
+		var has_custom := cards_arr.size() == 2 and sec_mode == "fixed"
+		custom_toggle.set_pressed_no_signal(has_custom)
+		if has_custom:
+			var picker_a: OptionButton = ui.get("secondary_card_a", null)
+			var picker_b: OptionButton = ui.get("secondary_card_b", null)
+			for pair in [[picker_a, str(cards_arr[0])], [picker_b, str(cards_arr[1])]]:
+				if pair[0] != null:
+					for i in range(pair[0].item_count):
+						if str(pair[0].get_item_metadata(i)) == pair[1]:
+							pair[0].select(i)
+							break
+	var twist_picker: OptionButton = ui.get("twist_choice", null)
+	var twist_id := str(options.get("mission_twist", "none"))
+	if twist_picker != null:
+		for i in range(twist_picker.item_count):
+			if str(twist_picker.get_item_metadata(i)) == twist_id:
+				twist_picker.select(i)
+				break
+	var underdog_box: CheckBox = ui.get("underdog_choice", null)
+	if underdog_box != null:
+		underdog_box.set_pressed_no_signal(bool(options.get("underdog_bonus", false)))
+	var sealed_sim_box: CheckBox = ui.get("sealed_simultaneous_choice", null)
+	if sealed_sim_box != null:
+		sealed_sim_box.set_pressed_no_signal(bool(options.get("simultaneous_sealed_disposition", false)))
 
 static func start_guided_first_session(host) -> void:
 	if host.local_visual_preflight_pending:
@@ -861,6 +945,8 @@ static func start_prepared_match(host) -> void:
 		"secondary_pair": host._selected_official_secondary_pair(), "terrain_layout": host._match_terrain_layout(),
 		"checked_rosters": host.checked_rosters_choice.button_pressed, "sealed_force_disposition_reveal": use_sealed_reveal
 	}
+	if host.official_mission_choice.button_pressed:
+		prepared_options.merge(selected_official_m8_options(host), true)
 	var custom_map := selected_official_custom_battlefield(host)
 	if not custom_map.is_empty():
 		prepared_options.custom_battlefield = custom_map

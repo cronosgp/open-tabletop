@@ -132,13 +132,22 @@ static func _select_unit_choice(state: Dictionary, player: int, command: Diction
 				destruction_choice_available = true
 				break
 		if not destruction_choice_available: return _failure("Resolve pending destruction effects before submitting another unit choice.")
-	var selection := _projected_option(decision, player, decision_id, option_id)
-	if not selection.error.is_empty(): return selection
-	if decision.is_empty():
-		var admission_error := Combat.PhaseCloseGate.command_error(state, player, int(command.get("revision", -1)), "", "", true)
-		if not admission_error.is_empty(): return _failure(admission_error)
-		if player != Combat.MatchActor.player(state) and not _allows_non_actor_unit_choice(state, player, choice):
-			return _failure("Wait for your action window.")
+	var allow_non_actor := _allows_non_actor_unit_choice(state, player, choice)
+	var selection: Dictionary
+	if allow_non_actor and Combat.Mission.can_submit_sealed_disposition(state, player) and str(decision.get("timing", "")) == "mission-preparation:force-disposition-sealed":
+		if not decision_id.is_empty() and decision_id != str(decision.get("decision_id", "")):
+			return _failure("Decision changed; refresh the current options before choosing.")
+		if player not in [1, 2] or int(state.get("test_winner", 0)) != 0:
+			return _failure("Match is unavailable.")
+		selection = {"error": "", "option": {}}
+	else:
+		selection = _projected_option(decision, player, decision_id, option_id)
+		if not selection.error.is_empty(): return selection
+		if decision.is_empty():
+			var admission_error := Combat.PhaseCloseGate.command_error(state, player, int(command.get("revision", -1)), "", "", true)
+			if not admission_error.is_empty(): return _failure(admission_error)
+			if player != Combat.MatchActor.player(state) and not allow_non_actor:
+				return _failure("Wait for your action window.")
 	var projected_option: Dictionary = selection.option
 	if not projected_option.is_empty() and not _choice_matches_projection(choice, projected_option):
 		return _failure("Choose an option from the current decision window.")
@@ -158,7 +167,10 @@ static func _select_unit_choice(state: Dictionary, player: int, command: Diction
 ## Protocol of the Hungry Void is available in the Fight phase for either player's eligible unit.
 ## Keep this exception narrow; ordinary immediate choices still require the current match actor.
 static func _allows_non_actor_unit_choice(state: Dictionary, player: int, choice: Dictionary) -> bool:
-	if str(choice.get("action", "")) != "detachment-stratagem" or str(choice.get("value", "")) != DetachmentStratagems.HUNGRY: return false
+	var action := str(choice.get("action", ""))
+	if action == "mission-force-disposition":
+		return Combat.Mission.can_submit_sealed_disposition(state, player) and Combat.unit_choices(state, player).has(choice)
+	if action != "detachment-stratagem" or str(choice.get("value", "")) != DetachmentStratagems.HUNGRY: return false
 	if str(state.get("phase", "")) != "fight" or player == Combat.MatchActor.player(state): return false
 	return Combat.unit_choices(state, player).has(choice)
 

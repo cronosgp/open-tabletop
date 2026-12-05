@@ -18,6 +18,12 @@ const TAKE_AND_HOLD_LAYOUTS := {
 const DAWN_OF_WAR_LAYOUTS := {
 	"ca-2026-27-dawn-of-war-a-v1": {"label": "Dawn of War Layout A", "image": "", "deployment_map_id": "dawn-of-war"}
 }
+const EVENT_COMPANION_MAP_LAYOUTS := {
+	"ca-2026-27-search-and-destroy-a-v1": {"label": "Search and Destroy Layout A", "image": "", "deployment_map_id": "search-and-destroy"},
+	"ca-2026-27-crucible-of-battle-a-v1": {"label": "Crucible of Battle Layout A", "image": "", "deployment_map_id": "crucible-of-battle"},
+	"ca-2026-27-sweeping-engagement-a-v1": {"label": "Sweeping Engagement Layout A", "image": "", "deployment_map_id": "sweeping-engagement"},
+	"ca-2026-27-tipping-point-a-v1": {"label": "Tipping Point Layout A", "image": "", "deployment_map_id": "tipping-point"},
+}
 
 static func event_layout_options() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -34,10 +40,14 @@ static func all_event_layout_options() -> Array[Dictionary]:
 		var item: Dictionary = DAWN_OF_WAR_LAYOUTS[id].duplicate(true)
 		item.id = id
 		result.append(item)
+	for id: String in EVENT_COMPANION_MAP_LAYOUTS:
+		var item: Dictionary = EVENT_COMPANION_MAP_LAYOUTS[id].duplicate(true)
+		item.id = id
+		result.append(item)
 	return result
 
 static func is_event_layout(id: String) -> bool:
-	return TAKE_AND_HOLD_LAYOUTS.has(id) or DAWN_OF_WAR_LAYOUTS.has(id)
+	return TAKE_AND_HOLD_LAYOUTS.has(id) or DAWN_OF_WAR_LAYOUTS.has(id) or EVENT_COMPANION_MAP_LAYOUTS.has(id)
 
 static func is_custom_layout_id(id: String) -> bool:
 	return BattlefieldMap.is_custom_layout_id(id)
@@ -48,11 +58,13 @@ static func custom_layout(map_data: Dictionary) -> Dictionary:
 static func deployment_map_for_layout(id: String, custom_battlefield: Dictionary = {}) -> String:
 	if is_custom_layout_id(id) and not custom_battlefield.is_empty():
 		var dep := str(custom_battlefield.get("deployment_map_id", "hammer-and-anvil"))
-		if dep in ["hammer-and-anvil", "dawn-of-war"]:
+		if dep in BattlefieldMap.ca_deployment_map_ids():
 			return dep
 		return "hammer-and-anvil"
 	if DAWN_OF_WAR_LAYOUTS.has(id):
 		return str(DAWN_OF_WAR_LAYOUTS[id].get("deployment_map_id", "dawn-of-war"))
+	if EVENT_COMPANION_MAP_LAYOUTS.has(id):
+		return str(EVENT_COMPANION_MAP_LAYOUTS[id].get("deployment_map_id", "hammer-and-anvil"))
 	return "hammer-and-anvil"
 
 static func event_layout_image_path(id: String) -> String:
@@ -141,6 +153,38 @@ static func _event_companion_layout(id: String) -> Dictionary:
 				_proxy_area("Southeast flank ruin", "dense", Rect2(18, -9, 6, 4), [Rect2(19.5, -5.35, 4.5, 0.35), Rect2(23.65, -8.5, 0.35, 3.5)]),
 				_proxy_area("West corridor barricade", "light", Rect2(-12, -8, 4, 2), [Rect2(-12, -7.1, 4, 0.2)]),
 				_proxy_area("East corridor barricade", "light", Rect2(8, 6, 4, 2), [Rect2(8, 6.9, 4, 0.2)])]
+		"ca-2026-27-search-and-destroy-a-v1":
+			areas = [
+				_proxy_area("Northwest ruin", "dense", Rect2(-29.5, 15, 10, 6), [Rect2(-29.5, 15, 7, 0.35), Rect2(-29.5, 15, 0.35, 4.5)]),
+				_proxy_area("Southeast ruin", "dense", Rect2(19.5, -21, 10, 6), [Rect2(22.5, -15.35, 7, 0.35), Rect2(29.15, -19.5, 0.35, 4.5)]),
+				_proxy_area("Southwest ruin", "dense", Rect2(-29.5, -21, 10, 6), [Rect2(-29.5, -15.35, 7, 0.35), Rect2(-29.5, -19.5, 0.35, 4.5)]),
+				_proxy_area("Northeast ruin", "dense", Rect2(19.5, 15, 10, 6), [Rect2(22.5, 15, 7, 0.35), Rect2(29.15, 15, 0.35, 4.5)]),
+				_proxy_area("West flank barricade", "light", Rect2(-13, -5, 6, 2), [Rect2(-13, -4.1, 6, 0.2)]),
+				_proxy_area("East flank barricade", "light", Rect2(7, 3, 6, 2), [Rect2(7, 3.9, 6, 0.2)])]
+		"ca-2026-27-crucible-of-battle-a-v1":
+			areas = [
+				_proxy_area("Northwest ruin", "dense", Rect2(-29, 14, 10, 6), [Rect2(-29, 14, 7, 0.35), Rect2(-29, 14, 0.35, 4.5)]),
+				_proxy_area("Southeast ruin", "dense", Rect2(19, -20, 10, 6), [Rect2(22, -14.35, 7, 0.35), Rect2(28.65, -18.5, 0.35, 4.5)]),
+				_proxy_area("Southwest ruin", "dense", Rect2(-29, -20, 10, 6), [Rect2(-29, -14.35, 7, 0.35), Rect2(-29, -18.5, 0.35, 4.5)]),
+				_proxy_area("Northeast ruin", "dense", Rect2(19, 14, 10, 6), [Rect2(22, 14, 7, 0.35), Rect2(28.65, 14, 0.35, 4.5)]),
+				_proxy_area("West corridor barricade", "light", Rect2(-13, -4, 6, 2), [Rect2(-13, -3.1, 6, 0.2)]),
+				_proxy_area("East corridor barricade", "light", Rect2(7, 2, 6, 2), [Rect2(7, 2.9, 6, 0.2)])]
+		"ca-2026-27-sweeping-engagement-a-v1":
+			areas = [
+				_proxy_area("Northwest ruin", "dense", Rect2(-29, 14, 10, 6), [Rect2(-29, 14, 7, 0.35), Rect2(-29, 14, 0.35, 4.5)]),
+				_proxy_area("Southeast ruin", "dense", Rect2(19, -20, 10, 6), [Rect2(22, -14.35, 7, 0.35), Rect2(28.65, -18.5, 0.35, 4.5)]),
+				_proxy_area("South flank ruin", "dense", Rect2(-11, -20, 10, 6), [Rect2(-11, -14.35, 7, 0.35), Rect2(-11, -18.5, 0.35, 4.5)]),
+				_proxy_area("North flank ruin", "dense", Rect2(1, 14, 10, 6), [Rect2(4, 14, 7, 0.35), Rect2(10.65, 14, 0.35, 4.5)]),
+				_proxy_area("West flank barricade", "light", Rect2(-13, 5, 6, 2), [Rect2(-13, 5.9, 6, 0.2)]),
+				_proxy_area("East flank barricade", "light", Rect2(7, -7, 6, 2), [Rect2(7, -6.1, 6, 0.2)])]
+		"ca-2026-27-tipping-point-a-v1":
+			areas = [
+				_proxy_area("Northwest ruin", "dense", Rect2(-29, 14, 10, 6), [Rect2(-29, 14, 7, 0.35), Rect2(-29, 14, 0.35, 4.5)]),
+				_proxy_area("Southeast ruin", "dense", Rect2(19, -20, 10, 6), [Rect2(22, -14.35, 7, 0.35), Rect2(28.65, -18.5, 0.35, 4.5)]),
+				_proxy_area("West bastion ruin", "dense", Rect2(-29, -7, 10, 6), [Rect2(-29, -1.35, 7, 0.35), Rect2(-29, -5.5, 0.35, 4.5)]),
+				_proxy_area("East bastion ruin", "dense", Rect2(19, 1, 10, 6), [Rect2(22, 1, 7, 0.35), Rect2(28.65, 1, 0.35, 4.5)]),
+				_proxy_area("West corridor barricade", "light", Rect2(-13, -6, 6, 2), [Rect2(-13, -5.1, 6, 0.2)]),
+				_proxy_area("East corridor barricade", "light", Rect2(7, 4, 6, 2), [Rect2(7, 4.9, 6, 0.2)])]
 	return {"id": id, "areas": areas}
 
 static func _proxy_area(area_name: String, category: String, bounds: Rect2, walls: Array[Rect2]) -> Dictionary:
@@ -468,9 +512,13 @@ static func _feature_blocks_sightline(first: Vector2, last: Vector2, first_heigh
 	var height_at_exit := lerpf(first_height, last_height, interval.y)
 	return minf(height_at_entry, height_at_exit) <= height + SIGHT_RADIUS and maxf(height_at_entry, height_at_exit) >= -SIGHT_RADIUS
 
+static func _nowhere_to_hide(state: Dictionary) -> bool:
+	return str(state.get("mission", {}).get("twist", "none")) == "nowhere-to-hide"
+
 static func _elevated_sightline_clear(state: Dictionary, first: Dictionary, last: Dictionary, start: Vector2, end: Vector2, start_height: float, end_height: float) -> bool:
+	var ignore_dense := _nowhere_to_hide(state)
 	for area: Dictionary in areas(state):
-		if area.get("category", "") == "dense" and not within(first, area.bounds) and not within(last, area.bounds) and segment_hits(start, end, area.bounds.grow(SIGHT_RADIUS)):
+		if not ignore_dense and area.get("category", "") == "dense" and not within(first, area.bounds) and not within(last, area.bounds) and segment_hits(start, end, area.bounds.grow(SIGHT_RADIUS)):
 			return false
 		for feature: Dictionary in area.get("features", []):
 			if _feature_blocks_sightline(start, end, start_height, end_height, feature): return false
@@ -489,9 +537,10 @@ static func _elevated_pair(state: Dictionary, observer: int, target: int) -> Dic
 	var partially_blocked := false
 	var dense_blocked := false
 	var terrain_areas := areas(state)
+	var ignore_dense := _nowhere_to_hide(state)
 	for area: Dictionary in terrain_areas:
 		var own_area := within(first, area.bounds) or within(last, area.bounds)
-		if area.get("category", "") in ["light", "dense"] and not own_area and _hull_hits(first.position, last, area.bounds.grow(SIGHT_RADIUS)):
+		if area.get("category", "") in ["light", "dense"] and not (area.get("category", "") == "dense" and ignore_dense) and not own_area and _hull_hits(first.position, last, area.bounds.grow(SIGHT_RADIUS)):
 			partially_blocked = true
 		for feature: Dictionary in area.get("features", []):
 			if float(feature.get("height", 0.0)) <= 0.0 or minf(first_elevation, last_elevation) > float(feature.height) + EPSILON: continue
@@ -534,9 +583,10 @@ static func pair(state: Dictionary, observer: int, target: int) -> Dictionary:
 		return {"visible": clear, "fully_visible": clear, "hidden": false, "detection": 15.0, "gone_to_ground": false}
 	var partially_blocked := false
 	var dense_blocked := false
+	var ignore_dense := _nowhere_to_hide(state)
 	for area: Dictionary in areas(state):
 		var own_area := within(first, area.bounds) or within(last, area.bounds)
-		if area.category in ["light", "dense"] and not own_area and _hull_hits(first.position, last, area.bounds.grow(SIGHT_RADIUS)):
+		if area.category in ["light", "dense"] and not (area.category == "dense" and ignore_dense) and not own_area and _hull_hits(first.position, last, area.bounds.grow(SIGHT_RADIUS)):
 			partially_blocked = true
 		for feature: Dictionary in area.features:
 			if float(feature.height) > 0 and _hull_hits(first.position, last, feature.bounds.grow(SIGHT_RADIUS)):
@@ -560,7 +610,7 @@ static func pair(state: Dictionary, observer: int, target: int) -> Dictionary:
 		for end: Vector2 in last_points:
 			var clear := true
 			for area: Dictionary in areas(state):
-				if area.category in ["light", "dense"] and not within(first, area.bounds) and not within(last, area.bounds) and segment_hits(start, end, area.bounds.grow(SIGHT_RADIUS)): clear = false
+				if area.category in ["light", "dense"] and not (area.category == "dense" and ignore_dense) and not within(first, area.bounds) and not within(last, area.bounds) and segment_hits(start, end, area.bounds.grow(SIGHT_RADIUS)): clear = false
 				for feature: Dictionary in area.features:
 					if float(feature.height) >= ray_height and segment_hits(start, end, feature.bounds.grow(SIGHT_RADIUS)): clear = false
 			if clear: visible = true
@@ -656,7 +706,7 @@ static func _feature_visible(state: Dictionary, observer: int, area_index: int, 
 		var blocked := false
 		for blocker_index in range(terrain_areas.size()):
 			var blocker: Dictionary = terrain_areas[blocker_index]
-			if blocker_index != area_index and blocker.category in ["light", "dense"] and not within(state.units[observer], blocker.bounds) and segment_hits(origin, target, blocker.bounds.grow(SIGHT_RADIUS)):
+			if blocker_index != area_index and blocker.category in ["light", "dense"] and not (blocker.category == "dense" and _nowhere_to_hide(state)) and not within(state.units[observer], blocker.bounds) and segment_hits(origin, target, blocker.bounds.grow(SIGHT_RADIUS)):
 				blocked = true
 				break
 			for other_feature_index in range(blocker.get("features", []).size()):

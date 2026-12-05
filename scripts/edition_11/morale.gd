@@ -14,6 +14,7 @@ const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd
 const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
 const LordsOfDread = preload("res://scripts/edition_11/lords_of_dread.gd")
 const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
+const MissionTwists = preload("res://scripts/edition_11/mission_twists.gd")
 
 static func living(state: Dictionary, squad: int) -> Array[int]:
 	var ids: Array[int] = []
@@ -94,6 +95,7 @@ static func objective_control(state: Dictionary, id: int) -> int:
 	if MarineEnhancements.standard_bearer(state, id): value += 1
 	if MarineEnhancements.active(state, int(state.units[id].squad), MarineEnhancements.IMMOVABLE_CONQUERORS): value += 1
 	if UnitAbilities.seeker_of_the_unfound_active(state, id): value += 9
+	value += MissionTwists.warlord_oc_bonus(state, id)
 	if terror_troops_applies(state, id): value -= 1
 	if lord_of_pyroclasts_applies(state, id): value -= 1
 	if UnitAbilities.black_rage_restricted(state, int(state.units[id].squad)): return 0

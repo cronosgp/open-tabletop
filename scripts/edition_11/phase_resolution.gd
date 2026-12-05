@@ -147,6 +147,9 @@ static func _advance_once(state: Dictionary, roller: Callable, hooks: Dictionary
 	if Mission.enabled(state) and Mission.score(state):
 		emit_event.call(state, Mission.summary(state))
 		return ""
+	if state.phase == "end_turn" and Mission.open_tactical_end_turn_discard(state):
+		emit_event.call(state, "End of turn: discard an active Tactical Secondary for +1 CP or keep your cards.")
+		return ""
 	if state.phase == "end_turn" and state.active != state.get("first_player", 1):
 		var scoring := Objectives.score_round(state)
 		if not scoring.is_empty():
@@ -173,6 +176,8 @@ static func _advance_once(state: Dictionary, roller: Callable, hooks: Dictionary
 		state.core_reactions.charge_closed = false
 		state.core_reactions.heroic = {}
 	if state.phase == "command":
+		for msg: String in Mission.start_command_tactical(state, roller):
+			emit_event.call(state, msg)
 		for healed: Dictionary in UnitAbilities.start_command(state):
 			emit_event.call(state, "Self-repair restores 1 wound to %s." % str(state.squads.get(int(healed.get("squad", -1)), {}).get("name", "Rhino Primaris")))
 		Doctrines.start_command(state)

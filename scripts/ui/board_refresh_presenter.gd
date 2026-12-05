@@ -285,14 +285,14 @@ static func refresh_force_disposition_help(host) -> void:
 		host.official_force_disposition_help.text = "In local play, each player locks a Force Disposition after the match starts. The matchup and primary cards appear only after both choices are locked. Direct primary overrides use the visible setup controls instead."
 		return
 	if host.checked_rosters_choice == null or not host.checked_rosters_choice.button_pressed:
-		host.official_force_disposition_help.text = "Force Dispositions are available for checked Gladius, Black Templars Fist and Vow-sworn profiles against Awakened Dynasty. Fist offers Take and Hold only; Vow-sworn offers Purge the Foe and requires direct primary selections. Without a checked roster, use the direct primary selections below."
+		host.official_force_disposition_help.text = "Force Dispositions cover all 5 Chapter Approved stances (Take and Hold, Purge the Foe, Reconnaissance, Disruption, Priority Assets) across a 5x5 matchup matrix. Without a checked roster, use the direct primary selections below."
 		return
 	var p1_disposition: Variant = str(host.Combat.Mission.FORCE_DISPOSITIONS.get(host._selected_official_force_disposition(1), "Unknown"))
 	var p2_disposition: Variant = str(host.Combat.Mission.FORCE_DISPOSITIONS.get(host._selected_official_force_disposition(2), "Unknown"))
 	var p1_default: Variant = host.Combat.Mission.default_primary_mission(host._selected_official_force_disposition(1), host._selected_official_force_disposition(2))
 	var p2_default: Variant = host.Combat.Mission.default_primary_mission(host._selected_official_force_disposition(2), host._selected_official_force_disposition(1))
-	var p1_default_name: Variant = str(host.Combat.Mission.PRIMARY_MISSIONS.get(p1_default, {}).get("name", "Unsupported pairing"))
-	var p2_default_name: Variant = str(host.Combat.Mission.PRIMARY_MISSIONS.get(p2_default, {}).get("name", "Unsupported pairing"))
+	var p1_default_name: Variant = str(host.Combat.Mission.PRIMARY_MISSIONS.get(p1_default, {}).get("name", "Battlefield Dominance"))
+	var p2_default_name: Variant = str(host.Combat.Mission.PRIMARY_MISSIONS.get(p2_default, {}).get("name", "Battlefield Dominance"))
 	var p1_mode: Variant = "matchup default" if bool(host.official_primary_matchup_defaults.get(1, true)) else "direct override"
 	var p2_mode: Variant = "matchup default" if bool(host.official_primary_matchup_defaults.get(2, true)) else "direct override"
 	var p1_detachment: Dictionary = host.Combat.RosterValidation.detachment_for("Space Marines", host._selected_marine_detachment())
@@ -305,13 +305,28 @@ static func refresh_force_disposition_help(host) -> void:
 		p1_available_names.append(str(host.Combat.Mission.FORCE_DISPOSITIONS.get(str(disposition_id), disposition_id)))
 	for disposition_id: Variant in p2_detachment.get("force_dispositions", []):
 		p2_available_names.append(str(host.Combat.Mission.FORCE_DISPOSITIONS.get(str(disposition_id), disposition_id)))
-	if p1_default.is_empty() or p2_default.is_empty():
-		host.official_force_disposition_help.text = "Available from selected detachments — P1 %s: %s; P2 %s: %s. Purge the Foe has no supported matchup-default mapping here; choose a primary mission directly for each player. The checked roster profile records Force Disposition availability but does not certify army legality." % [p1_detachment_name, ", ".join(PackedStringArray(p1_available_names)), p2_detachment_name, ", ".join(PackedStringArray(p2_available_names))]
-		return
 	host.official_force_disposition_help.text = "Available from selected detachments — P1 %s: %s; P2 %s: %s. Choices: P1 %s; P2 %s. Matchup defaults: P1 %s; P2 %s. Current primary modes: P1 %s; P2 %s. Turn each default checkbox off to override or back on to restore the matchup card." % [p1_detachment_name, ", ".join(PackedStringArray(p1_available_names)), p2_detachment_name, ", ".join(PackedStringArray(p2_available_names)), p1_disposition, p2_disposition, p1_default_name, p2_default_name, p1_mode, p2_mode]
 
 static func refresh_secondary_mission_help(host) -> void:
 	if host.official_secondary_help == null: return
+	var ui: Dictionary = host.official_mission_ui
+	var mode_picker: OptionButton = ui.get("secondary_mode_choice", null)
+	if mode_picker != null and mode_picker.selected >= 0 and str(mode_picker.get_item_metadata(mode_picker.selected)) == "tactical":
+		host.official_secondary_help.text = "Tactical Missions: each player draws up to 2 cards from a deterministic host-shuffled deck at Command start (Defend Stronghold is deferred in Round 1; impossible targets are redrawn). Spend 1 CP once per battle for New Orders, or discard an unscored active card at turn end for +1 CP."
+		return
+	var custom_toggle: CheckBox = ui.get("custom_secondary_toggle", null)
+	if custom_toggle != null and custom_toggle.button_pressed:
+		var picker_a: OptionButton = ui.get("secondary_card_a", null)
+		var picker_b: OptionButton = ui.get("secondary_card_b", null)
+		var card_a := str(picker_a.get_item_metadata(picker_a.selected)) if picker_a != null and picker_a.selected >= 0 else ""
+		var card_b := str(picker_b.get_item_metadata(picker_b.selected)) if picker_b != null and picker_b.selected >= 0 else ""
+		if card_a == card_b:
+			host.official_secondary_help.text = "Choose two distinct Secondary Mission cards for a custom Fixed combination."
+			return
+		var name_a := str(host.Combat.Mission.SECONDARY_CARD_NAMES.get(card_a, card_a))
+		var name_b := str(host.Combat.Mission.SECONDARY_CARD_NAMES.get(card_b, card_b))
+		host.official_secondary_help.text = "Custom Fixed pair: %s + %s (20 VP max per card)." % [name_a, name_b]
+		return
 	match host._selected_official_secondary_pair():
 		"engage-assassination": host.official_secondary_help.text = "Engage on All Fronts + Assassination. Both players use this fixed pair."
 		"engage-bring-it-down": host.official_secondary_help.text = "Engage on All Fronts + Bring It Down. Score 4VP for each enemy model with 10+ Wounds destroyed this turn (max 20VP per card); both armies need an eligible target."
@@ -358,10 +373,52 @@ static func refresh_official_layout_controls(host) -> void:
 	host.official_primary_matchup_default_p2.disabled = not active or not host.checked_rosters_choice.button_pressed or host.mode != "local" or hidden_reveal_pending
 	host.official_primary_choice.disabled = not active or host.mode != "local" or sealed_reveal or (has_matchup_defaults and host.official_primary_matchup_default_p1.button_pressed)
 	host.official_primary_choice_p2.disabled = not active or host.mode != "local" or sealed_reveal or (has_matchup_defaults and host.official_primary_matchup_default_p2.button_pressed)
+	var ui: Dictionary = host.official_mission_ui
+	var mode_picker: OptionButton = ui.get("secondary_mode_choice", null)
+	var is_tactical := mode_picker != null and mode_picker.selected >= 0 and str(mode_picker.get_item_metadata(mode_picker.selected)) == "tactical"
+	var custom_toggle: CheckBox = ui.get("custom_secondary_toggle", null)
+	var is_custom_fixed := not is_tactical and custom_toggle != null and custom_toggle.button_pressed
+	var can_edit: bool = bool(active) and str(host.mode) == "local"
+	if mode_picker != null:
+		mode_picker.visible = active
+		mode_picker.disabled = not can_edit
 	host.official_secondary_heading.visible = active
-	host.official_secondary_choice.visible = active
+	host.official_secondary_choice.visible = active and not is_tactical and not is_custom_fixed
 	host.official_secondary_help.visible = active
-	host.official_secondary_choice.disabled = not active or host.mode != "local"
+	host.official_secondary_choice.disabled = not can_edit or is_tactical or is_custom_fixed
+	if custom_toggle != null:
+		custom_toggle.visible = active and not is_tactical
+		custom_toggle.disabled = not can_edit
+	for key: String in ["secondary_card_a", "secondary_card_b"]:
+		var card_picker: OptionButton = ui.get(key, null)
+		if card_picker != null:
+			card_picker.visible = active and is_custom_fixed
+			card_picker.disabled = not can_edit
+	var seed_label: Label = ui.get("tactical_seed_label", null)
+	var seed_input: SpinBox = ui.get("tactical_seed_input", null)
+	if seed_label != null: seed_label.visible = active and is_tactical
+	if seed_input != null:
+		seed_input.visible = active and is_tactical
+		seed_input.editable = can_edit
+	var twist_heading: Label = ui.get("twist_heading", null)
+	var twist_choice: OptionButton = ui.get("twist_choice", null)
+	var twist_help: Label = ui.get("twist_help", null)
+	if twist_heading != null: twist_heading.visible = active
+	if twist_choice != null:
+		twist_choice.visible = active
+		twist_choice.disabled = not can_edit
+		if twist_help != null:
+			twist_help.visible = active
+			var twist_id := str(twist_choice.get_item_metadata(twist_choice.selected)) if twist_choice.selected >= 0 else "none"
+			twist_help.text = host.Combat.Mission.MissionTwists.twist_summary(twist_id)
+	var underdog_box: CheckBox = ui.get("underdog_choice", null)
+	if underdog_box != null:
+		underdog_box.visible = active
+		underdog_box.disabled = not can_edit
+	var sealed_sim_box: CheckBox = ui.get("sealed_simultaneous_choice", null)
+	if sealed_sim_box != null:
+		sealed_sim_box.visible = active and sealed_reveal
+		sealed_sim_box.disabled = not active or (host.mode not in ["local", "host"]) or host.combat_enabled
 	var selected_layout: String = host._selected_official_terrain_layout()
 	var mirrored_primary: Variant = host._selected_official_primary_mission(1) == "battlefield-dominance" and host._selected_official_primary_mission(2) == "battlefield-dominance"
 	if host.Combat.Terrain.is_custom_layout_id(selected_layout):
@@ -396,8 +453,10 @@ static func refresh_official_layout_preview(host) -> void:
 				host.official_layout_preview.texture = ImageTexture.create_from_image(image)
 				host.official_layout_preview_status.text = "Terrain preview only. Mission, objectives, deployment and scoring stay unchanged. Runtime terrain uses bounded wall and first-floor proxies."
 				return
-	if layout_id == "ca-2026-27-dawn-of-war-a-v1":
-		host.official_layout_preview_status.text = "Dawn of War (12\" long-edge zones): project-authored bounded terrain and 5 objectives across a 60 x 44 board."
+	var dep_map_id: String = str(host.Combat.Terrain.deployment_map_for_layout(layout_id))
+	if dep_map_id != "hammer-and-anvil":
+		var dep_name := str(host.Combat.Mission.deployment_map_spec(dep_map_id).get("name", dep_map_id))
+		host.official_layout_preview_status.text = "%s deployment map: project-authored bounded 6-area Event Companion proxy terrain and 5 objectives across a 60 x 44 board." % dep_name
 		return
 	host.official_layout_preview_status.text = "The 11th-edition source diagram is not cached on this computer. The preset remains playable with bounded wall and first-floor proxies."
 

@@ -221,6 +221,7 @@ var official_layout_heading: Label
 var official_layout_choice: OptionButton
 var official_layout_preview: TextureRect
 var official_layout_preview_status: Label
+var official_mission_ui: Dictionary = {}
 var unit_abilities := false
 var unit_abilities_choice: CheckBox
 var unit_action_picker: OptionButton
@@ -1445,12 +1446,11 @@ func _selected_official_force_dispositions() -> Dictionary:
 	return MainScreenFlow.selected_official_force_dispositions(self)
 
 func _mission_force_disposition_reveal_pending() -> bool:
-	return combat_enabled and Combat.Mission.enabled(state) and str(state.get("mission", {}).get("stage", "")) in ["force-disposition-p1", "force-disposition-p2"]
+	return combat_enabled and Combat.Mission.enabled(state) and str(state.get("mission", {}).get("stage", "")) in ["force-disposition-p1", "force-disposition-p2", "force-disposition-sealed"]
 
 func _sealed_force_disposition_reveal_available() -> bool:
 	if _mission_force_disposition_reveal_pending(): return true
-	if _selected_marine_detachment() == "vow-sworn-crusaders": return false
-	return not combat_enabled and mode == "local" and official_mission_choice != null and official_mission_choice.button_pressed and checked_rosters_choice != null and checked_rosters_choice.button_pressed and official_primary_matchup_default_p1 != null and official_primary_matchup_default_p2 != null and official_primary_matchup_default_p1.button_pressed and official_primary_matchup_default_p2.button_pressed
+	return not combat_enabled and mode in ["local", "host"] and official_mission_choice != null and official_mission_choice.button_pressed and checked_rosters_choice != null and checked_rosters_choice.button_pressed and official_primary_matchup_default_p1 != null and official_primary_matchup_default_p2 != null and official_primary_matchup_default_p1.button_pressed and official_primary_matchup_default_p2.button_pressed
 
 func _populate_official_force_disposition_choice(picker: OptionButton, player: int) -> void:
 	MainScreenFlow.populate_official_force_disposition_choice(self, picker, player)
@@ -1599,6 +1599,8 @@ func _saved_match_options(tactical_training: bool = false) -> Dictionary:
 	var options := {"manual_allocation": defender_choice.button_pressed, "varied_equipment": false, "core_stratagems": stratagem_choice.button_pressed, "movement_rerolls": reroll_choice.button_pressed, "attack_rerolls": attack_reroll_choice.button_pressed, "save_rerolls": save_reroll_choice.button_pressed, "damage_rerolls": damage_reroll_choice.button_pressed, "hazard_rerolls": hazard_reroll_choice.button_pressed, "escape_rerolls": escape_reroll_choice.button_pressed, "count_rerolls": count_reroll_choice.button_pressed, "objective_secured": objective_secured_choice.button_pressed, "implacable_eradication": implacable_eradication_choice.button_pressed, "hail_of_bolts": hail_of_bolts_choice.button_pressed, "oath_of_moment": oath_of_moment_choice.button_pressed, "reanimation_protocols": reanimation_protocols_choice.button_pressed, "combat_doctrines": combat_doctrines_choice.button_pressed, "marine_detachment": _selected_marine_detachment() if combat_doctrines_choice.button_pressed else "none", "marine_detachments": _selected_marine_detachments() if combat_doctrines_choice.button_pressed else {1: "none", 2: "none"}, "marine_chapters": _selected_marine_chapters(), "awakened_dynasty": awakened_dynasty_choice.button_pressed, "unit_abilities": unit_abilities_choice.button_pressed, "official_mission": official_mission_choice.button_pressed, "primary_mission": _selected_official_primary_mission(), "primary_missions": _selected_official_primary_missions(), "primary_overrides": _selected_official_primary_overrides(), "force_dispositions": _selected_official_force_dispositions(), "secondary_pair": _selected_official_secondary_pair(), "terrain_layout": _match_terrain_layout(), "checked_rosters": checked_rosters_choice.button_pressed}
 	var custom_map := _selected_official_custom_battlefield()
 	if not custom_map.is_empty(): options.custom_battlefield = custom_map
+	if official_mission_choice != null and official_mission_choice.button_pressed:
+		options.merge(MainScreenFlow.selected_official_m8_options(self), true)
 	options.merge(SavedMatchLauncher.selected_faction_detachment_options(self), true)
 	if tactical_training: options.training_scenario_id = TrainingRoster.Tactical.ID
 	return options

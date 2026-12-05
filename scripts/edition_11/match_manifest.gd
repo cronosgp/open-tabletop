@@ -92,10 +92,22 @@ static func seal(state: Dictionary, options: Dictionary, reports: Dictionary, ef
 		state.match_manifest.primary_selection_modes = primary_selection_modes.duplicate(true)
 		state.match_manifest.primary_selection_mode = str(state.mission.get("primary_selection_mode", "direct-selection"))
 		if options.get("sealed_force_disposition_reveal", false): state.match_manifest.sealed_force_disposition_reveal = true
+		if bool(options.get("simultaneous_sealed_disposition", false)): state.match_manifest.simultaneous_sealed_disposition = true
 		var force_dispositions := Mission.force_disposition_assignments(state)
 		if not force_dispositions.is_empty():
 			state.match_manifest.force_dispositions = force_dispositions
 		state.match_manifest.secondary_pair = str(options.get("secondary_pair", Mission.DEFAULT_SECONDARY_PAIR))
+		var sec_mode := Mission.secondary_mode(state)
+		if sec_mode != Mission.MissionDeck.MODE_FIXED:
+			state.match_manifest.secondary_mode = sec_mode
+			state.match_manifest.tactical_deck_seed = int(options.get("tactical_deck_seed", 1))
+		elif options.has("secondary_cards") or str(state.mission.get("secondary_pair", "")).begins_with(Mission.MissionDeck.CUSTOM_PAIR_PREFIX):
+			state.match_manifest.secondary_cards = state.mission.get("secondary_cards_by_player", {}).duplicate(true)
+		var twist_id := Mission.MissionTwists.active_twist(state)
+		if twist_id != Mission.MissionTwists.DEFAULT_TWIST:
+			state.match_manifest.mission_twist = twist_id
+		if Mission.MissionTwists.underdog_enabled(state):
+			state.match_manifest.underdog_bonus = true
 		state.match_manifest.deployment_map_id = str(state.mission.get("deployment_map_id", Mission.DEFAULT_DEPLOYMENT_MAP))
 		state.match_manifest.terrain_layout = str(state.mission.get("terrain_layout", options.get("terrain_layout", Mission.DEFAULT_TERRAIN_LAYOUT)))
 		state.match_manifest.first_player = "post-deployment-roll-off"

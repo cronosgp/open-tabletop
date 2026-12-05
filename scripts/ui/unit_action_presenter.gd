@@ -233,7 +233,18 @@ static func refresh(host) -> void:
 		host.unit_action_help.text = "Command: resolve available unit healing before finishing the phase. No CP cost."
 
 	host._update_unit_placement_controls()
-	if host.Combat.Mission.actor(host.state) > 0: host.unit_action_help.text = "CA 2026-27: mission preparation. Roll-offs are resolved for both players; ties require another roll. Declare Battle Ready only if applicable to your army."
+	var selected_choice_action := str(host.unit_action_picker.get_selected_metadata().get("action", "")) if host.unit_action_picker.selected >= 0 else ""
+	if host.Combat.Mission.actor(host.state) > 0:
+		if str(host.state.get("mission", {}).get("stage", "")) == "force-disposition-sealed":
+			host.unit_action_help.text = "CA 2026-27: simultaneous sealed Force Disposition. Both players lock privately; matchup cards stay hidden until both choices are locked."
+		elif selected_choice_action in ["mission-tactical-discard", "mission-tactical-keep"]:
+			host.unit_action_help.text = "End of turn (Tactical): discard one unscored active Secondary Mission card for +1 CP, or keep your active cards."
+		elif selected_choice_action == "mission-tactical-tempting-target":
+			host.unit_action_help.text = "A Tempting Target: choose one central or expansion objective for the active player's drawn card."
+		else:
+			host.unit_action_help.text = "CA 2026-27: mission preparation. Roll-offs are resolved for both players; ties require another roll. Declare Battle Ready only if applicable to your army."
+	elif selected_choice_action == "mission-new-orders":
+		host.unit_action_help.text = "New Orders (1 CP, once per battle in your Command phase): discard an active Tactical Secondary card and draw a replacement."
 	var full_help: Variant = host.unit_action_help.text
 	if not host.unit_action_help.tooltip_text.is_empty(): full_help += "\n" + host.unit_action_help.tooltip_text
 	host.unit_choice_reference.text = "CURRENT CHOICE\n" + str(host.unit_action_picker.get_selected_metadata().label) + "\n\n" + full_help
@@ -248,7 +259,7 @@ static func refresh(host) -> void:
 		# Repeat the live label in wrapping text before the player confirms it.
 		host.unit_action_help.text = selected_label
 		if tactical: host.unit_action_help.text += "\n" + full_help
-	host.unit_action_button.text = "Confirm mission choice" if host.Combat.Mission.actor(host.state) > 0 else "Confirm choice"
+	host.unit_action_button.text = "Confirm mission choice" if (host.Combat.Mission.actor(host.state) > 0 or str(selected_choice.get("action", "")).begins_with("mission-")) else "Confirm choice"
 	if opponent_reaction:
 		host.unit_action_button.text = "Confirm reaction"
 		if host.unit_decline_button.visible: host.unit_decline_button.text = "Decline reaction"

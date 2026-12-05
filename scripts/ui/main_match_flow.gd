@@ -342,6 +342,8 @@ static func try_saved_armies(host) -> void:
 	var lan_options := {"manual_allocation": host.manual_allocation, "varied_equipment": false, "core_stratagems": host.core_stratagems, "movement_rerolls": host.movement_rerolls, "attack_rerolls": host.attack_rerolls, "save_rerolls": host.save_rerolls, "damage_rerolls": host.damage_rerolls, "hazard_rerolls": host.hazard_rerolls, "escape_rerolls": host.escape_rerolls, "count_rerolls": host.count_rerolls, "objective_secured": host.objective_secured, "implacable_eradication": host.implacable_eradication, "hail_of_bolts": host.hail_of_bolts, "oath_of_moment": host.oath_of_moment, "reanimation_protocols": host.reanimation_protocols, "combat_doctrines": host.combat_doctrines, "marine_detachment": host.marine_detachment if host.combat_doctrines else "none", "marine_detachments": host._selected_marine_detachments() if host.combat_doctrines else {1: "none", 2: "none"}, "marine_chapters": host._selected_marine_chapters(), "awakened_dynasty": host.awakened_dynasty, "unit_abilities": host.unit_abilities, "official_mission": host.official_mission, "primary_mission": host._selected_official_primary_mission(), "primary_missions": host._selected_official_primary_missions(), "primary_overrides": host._selected_official_primary_overrides(), "force_dispositions": host._selected_official_force_dispositions(), "secondary_pair": host._selected_official_secondary_pair(), "terrain_layout": host._match_terrain_layout(), "checked_rosters": host.checked_rosters, "army_declarations": army_declarations}
 	var custom_map: Dictionary = host._selected_official_custom_battlefield()
 	if not custom_map.is_empty(): lan_options.custom_battlefield = custom_map
+	if host.official_mission:
+		lan_options.merge(host.MainScreenFlow.selected_official_m8_options(host), true)
 	var candidate: Variant = host.PreparedTraining.initial_state(lan_options, host.pending_armies)
 	if candidate.has("error"):
 		host._broadcast()
@@ -733,7 +735,8 @@ static func refresh_primary_mission_help(host, player: int = 1) -> void:
 		help.text = "This player's primary is determined from both Force Dispositions after both players lock their choices."
 		return
 	match host._selected_official_primary_mission(player):
-		"battlefield-dominance": help.text = "Score from controlling objectives; the selected Event Companion terrain and shared fixed secondaries remain in use."
+		"battlefield-dominance": help.text = "Score from controlling objectives; the selected Event Companion terrain and secondaries remain in use."
+		"unstoppable-force": help.text = "End turn: +3VP if an enemy unit was destroyed, +3VP if you control a non-home objective, and +4VP if you captured an enemy-held objective this turn. End battle: +5VP for controlling more non-home objectives."
 		"meatgrinder": help.text = "Reward enemy unit destruction, objective control and taking the opponent’s home objective."
 		"destroyers-wrath": help.text = "End turn: +3VP if you destroyed an enemy unit. From round two, score +4VP for a non-home objective and +6VP for controlling more objectives; end turn also scores +4VP if enemy losses exceed your previous-turn losses."
 		"outmanoeuvre": help.text = "Round 1 end turn: 4VP per non-home objective. Rounds 2–3 Command: 5VP each. Rounds 4–5 end turn: 6VP each. Enemy home objective at any turn end: +10VP."

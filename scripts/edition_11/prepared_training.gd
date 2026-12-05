@@ -2,6 +2,8 @@ extends RefCounted
 const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
 const BattlefieldMap = preload("res://scripts/edition_11/battlefield_map.gd")
 const BattlefieldValidator = preload("res://scripts/edition_11/battlefield_validator.gd")
+const MissionDeck = preload("res://scripts/edition_11/mission_deck.gd")
+const MissionTwists = preload("res://scripts/edition_11/mission_twists.gd")
 const SavedEquipment = preload("res://scripts/edition_11/saved_equipment_profiles.gd")
 ## Versioned custom setup; does not claim legal official army construction.
 const Combat = preload("res://scripts/edition_11/combat_scenario.gd")
@@ -138,6 +140,28 @@ static func initial_state(options: Dictionary = {}, selections: Dictionary = {},
 			if owner not in [1, 2] or typeof(options.primary_overrides[raw_owner]) != TYPE_BOOL: return {"error": "Each primary override mode must be a Boolean for Player 1 or Player 2."}
 			primary_overrides[owner] = bool(options.primary_overrides[raw_owner])
 	var secondary_pair := str(options.get("secondary_pair", Combat.Mission.DEFAULT_SECONDARY_PAIR))
+	var secondary_mode := str(options.get("secondary_mode", MissionDeck.MODE_FIXED))
+	if secondary_mode not in [MissionDeck.MODE_FIXED, MissionDeck.MODE_TACTICAL]:
+		return {"error": "Secondary mission mode must be 'fixed' or 'tactical'."}
+	var secondary_cards: Variant = options.get("secondary_cards", null)
+	if secondary_cards != null:
+		if secondary_cards is Array:
+			var cards_err := MissionDeck.validate_fixed_cards(secondary_cards, Combat.Mission.SECONDARY_CARD_NAMES)
+			if not cards_err.is_empty(): return {"error": cards_err}
+		elif secondary_cards is Dictionary:
+			for raw_owner: Variant in secondary_cards:
+				if int(raw_owner) not in [1, 2]: return {"error": "Fixed secondary cards must be keyed by Player 1 or Player 2."}
+				var owner_cards_err := MissionDeck.validate_fixed_cards(secondary_cards[raw_owner], Combat.Mission.SECONDARY_CARD_NAMES)
+				if not owner_cards_err.is_empty(): return {"error": owner_cards_err}
+		else:
+			return {"error": "Fixed secondary cards must be a two-card array or a per-player dictionary."}
+	if options.has("tactical_deck_seed") and typeof(options.get("tactical_deck_seed")) != TYPE_INT:
+		return {"error": "Tactical deck seed must be an integer."}
+	var mission_twist := str(options.get("mission_twist", MissionTwists.DEFAULT_TWIST))
+	if not MissionTwists.is_valid(mission_twist):
+		return {"error": "Select a supported Chapter Approved Mission Twist."}
+	var underdog_bonus := bool(options.get("underdog_bonus", false))
+	var simultaneous_sealed := bool(options.get("simultaneous_sealed_disposition", false))
 	var force_dispositions: Dictionary = {}
 	if options.has("force_dispositions"):
 		if not options.force_dispositions is Dictionary: return {"error": "Force Dispositions must be selected for Player 1 and Player 2."}
@@ -146,8 +170,8 @@ static func initial_state(options: Dictionary = {}, selections: Dictionary = {},
 	if typeof(sealed_force_disposition_reveal) != TYPE_BOOL: return {"error": "Sealed Force Disposition reveal must be a Boolean match option."}
 	if sealed_force_disposition_reveal and (not options.get("official_mission", false) or not options.get("checked_rosters", false) or not force_dispositions.is_empty() or primary_overrides != {1: false, 2: false}):
 		return {"error": "Sealed Force Disposition reveal requires the checked Chapter Approved profile, no preselected Force Dispositions and matchup defaults for both players."}
-	if sealed_force_disposition_reveal and marine_detachments.values().any(func(value: Variant) -> bool: return str(value) == "vow-sworn-crusaders"):
-		return {"error": "The sealed Force Disposition flow has no supported primary-card defaults for Purge the Foe; choose direct primary missions instead."}
+	if simultaneous_sealed and not sealed_force_disposition_reveal:
+		return {"error": "Simultaneous sealed Force Disposition requires Sealed Force Disposition reveal."}
 	if not force_dispositions.is_empty() and (not options.get("official_mission", false) or not options.get("checked_rosters", false)):
 		return {"error": "Force Disposition choices require the checked Chapter Approved roster profile."}
 	var terrain_profile: Dictionary = custom_validation.compiled if has_custom_battlefield else Combat.Terrain.layout(terrain_layout)
@@ -155,14 +179,20 @@ static func initial_state(options: Dictionary = {}, selections: Dictionary = {},
 	if options.get("official_mission", false):
 		if has_custom_battlefield:
 			var custom_dep := str(custom_battlefield.get("deployment_map_id", ""))
-			if custom_dep not in ["hammer-and-anvil", "dawn-of-war"]:
-				return {"error": "Custom map '%s' uses '%s'; Chapter Approved missions require a 60x44\" Hammer and Anvil or Dawn of War map." % [str(custom_battlefield.get("name", terrain_layout)), custom_dep]}
+			if custom_dep not in BattlefieldMap.ca_deployment_map_ids():
+				return {"error": "Custom map '%s' uses '%s'; Chapter Approved missions require a supported 60x44\" CA deployment map." % [str(custom_battlefield.get("name", terrain_layout)), custom_dep]}
 		elif not Combat.Terrain.is_event_layout(terrain_layout):
 			return {"error": "Select a supported 11th-edition Event Companion terrain layout."}
 	if options.get("official_mission", false):
 		for owner in [1, 2]:
 			if not Combat.Mission.PRIMARY_MISSIONS.has(str(primary_missions[owner])): return {"error": "Select a supported 11th-edition Chapter Approved primary mission for Player %d." % owner}
-	if options.get("official_mission", false) and not Combat.Mission.SECONDARY_PAIRS.has(secondary_pair): return {"error": "Select a supported 11th-edition fixed secondary pair."}
+	if options.get("official_mission", false) and secondary_mode == MissionDeck.MODE_FIXED and secondary_cards == null:
+		var custom_pair_ok := false
+		if secondary_pair.begins_with(MissionDeck.CUSTOM_PAIR_PREFIX):
+			var parts := secondary_pair.substr(MissionDeck.CUSTOM_PAIR_PREFIX.length()).split("+", false)
+			custom_pair_ok = parts.size() == 2 and MissionDeck.validate_fixed_cards([parts[0], parts[1]], Combat.Mission.SECONDARY_CARD_NAMES).is_empty()
+		if not Combat.Mission.SECONDARY_PAIRS.has(secondary_pair) and not custom_pair_ok:
+			return {"error": "Select a supported 11th-edition fixed secondary pair."}
 	if marine_detachment not in Combat.Doctrines.DETACHMENTS: return {"error": "Unsupported Space Marine detachment: " + marine_detachment}
 	if not options.get("combat_doctrines", false) and marine_detachments.values().any(func(value: Variant) -> bool: return str(value) != "none"): return {"error": "Select Space Marine detachments only with 11e Combat Doctrines enabled."}
 	for selected_detachment: Variant in marine_detachments.values():
@@ -182,8 +212,8 @@ static func initial_state(options: Dictionary = {}, selections: Dictionary = {},
 			if str(key) == FactionRegistry.detachment_option_key(fname):
 				is_det_option = true
 				break
-		if is_det_option or key in ["marine_detachment", "marine_detachments", "marine_chapters", "necron_detachment", "ork_detachment", "imperial_knights_detachment", "chaos_knights_detachment", "votann_detachment", "drukhari_detachment", "emperors_children_detachment", "genestealer_cults_detachment", "grey_knights_detachment", "adeptus_custodes_detachment", "deployment_map_id", "terrain_layout", "custom_battlefield", "primary_mission", "primary_missions", "primary_overrides", "secondary_pair", "force_dispositions", "sealed_force_disposition_reveal", "training_scenario_id", "army_declarations", "legality_mode"]: continue
-		if key not in ["manual_allocation", "varied_equipment", "core_stratagems", "movement_rerolls", "attack_rerolls", "save_rerolls", "damage_rerolls", "hazard_rerolls", "count_rerolls", "objective_secured", "implacable_eradication", "escape_rerolls", "hail_of_bolts", "oath_of_moment", "reanimation_protocols", "combat_doctrines", "awakened_dynasty", "unit_abilities", "official_mission", "checked_rosters", "legacy_necron_reference", "enforce_full_legality"]: return {"error": "Unsupported match option: " + str(key)}
+		if is_det_option or key in ["marine_detachment", "marine_detachments", "marine_chapters", "necron_detachment", "ork_detachment", "imperial_knights_detachment", "chaos_knights_detachment", "votann_detachment", "drukhari_detachment", "emperors_children_detachment", "genestealer_cults_detachment", "grey_knights_detachment", "adeptus_custodes_detachment", "deployment_map_id", "terrain_layout", "custom_battlefield", "primary_mission", "primary_missions", "primary_overrides", "secondary_pair", "secondary_mode", "secondary_cards", "tactical_deck_seed", "mission_twist", "force_dispositions", "sealed_force_disposition_reveal", "training_scenario_id", "army_declarations", "legality_mode"]: continue
+		if key not in ["manual_allocation", "varied_equipment", "core_stratagems", "movement_rerolls", "attack_rerolls", "save_rerolls", "damage_rerolls", "hazard_rerolls", "count_rerolls", "objective_secured", "implacable_eradication", "escape_rerolls", "hail_of_bolts", "oath_of_moment", "reanimation_protocols", "combat_doctrines", "awakened_dynasty", "unit_abilities", "official_mission", "checked_rosters", "legacy_necron_reference", "enforce_full_legality", "underdog_bonus", "simultaneous_sealed_disposition"]: return {"error": "Unsupported match option: " + str(key)}
 		if not options[key] is bool: return {"error": "Match options must be boolean: " + str(key)}
 	if options.get("unit_abilities", false) and (options.get("hail_of_bolts", false) or options.get("objective_secured", false) or options.get("oath_of_moment", false)): return {"error": "Current datasheets cannot combine with historical Hail of Bolts, Objective Secured or Oath profiles."}
 	if options.get("official_mission", false):
@@ -380,12 +410,23 @@ static func initial_state(options: Dictionary = {}, selections: Dictionary = {},
 		var chapter_error := Combat.Doctrines.chapter_restriction_error(state, assigned, owner)
 		if not chapter_error.is_empty(): return {"error": chapter_error}
 	if options.get("official_mission", false):
-		if secondary_pair == "engage-bring-it-down" and not defer_secondary_target_check and (not Combat.Mission.has_bring_it_down_roster_target(state, 1) or not Combat.Mission.has_bring_it_down_roster_target(state, 2)):
-			return {"error": "Bring It Down requires each opposing roster to include at least one model with 10 or more Wounds."}
-		if secondary_pair == "engage-grievous-blow" and not defer_secondary_target_check and (not Combat.Mission.has_grievous_blow_roster_target(state, 1) or not Combat.Mission.has_grievous_blow_roster_target(state, 2)):
-			return {"error": "A Grievous Blow requires each opposing roster to include at least one unit with a starting strength of 13 or more models."}
+		var mission_extra := {
+			"secondary_mode": secondary_mode,
+			"tactical_deck_seed": int(options.get("tactical_deck_seed", 1)),
+			"mission_twist": mission_twist,
+			"underdog_bonus": underdog_bonus,
+			"simultaneous_sealed_disposition": simultaneous_sealed,
+		}
+		if secondary_cards != null: mission_extra["secondary_cards"] = secondary_cards
 		var requested_map := str(options.get("deployment_map_id", ""))
-		Combat.Mission.enable(state, terrain_layout, primary_mission, secondary_pair, primary_missions, force_dispositions, primary_overrides, bool(sealed_force_disposition_reveal), requested_map, custom_battlefield)
+		Combat.Mission.enable(state, terrain_layout, primary_mission, secondary_pair, primary_missions, force_dispositions, primary_overrides, bool(sealed_force_disposition_reveal), requested_map, custom_battlefield, mission_extra)
+		if secondary_mode == MissionDeck.MODE_FIXED and not defer_secondary_target_check:
+			for owner in [1, 2]:
+				var owner_cards := Combat.Mission.secondary_cards_for_player(state, owner)
+				if "bring-it-down" in owner_cards and not Combat.Mission.has_bring_it_down_roster_target(state, owner):
+					return {"error": "Bring It Down requires each opposing roster to include at least one model with 10 or more Wounds."}
+				if "a-grievous-blow" in owner_cards and not Combat.Mission.has_grievous_blow_roster_target(state, owner):
+					return {"error": "A Grievous Blow requires each opposing roster to include at least one unit with a starting strength of 13 or more models."}
 		if not reports.is_empty():
 			state.saved_army_setup.options.official_mission = true
 			state.saved_army_setup.options.deployment_map_id = str(state.mission.get("deployment_map_id", Combat.Mission.DEFAULT_DEPLOYMENT_MAP))
@@ -395,7 +436,13 @@ static func initial_state(options: Dictionary = {}, selections: Dictionary = {},
 			state.saved_army_setup.options.primary_overrides = state.mission.primary_overrides.duplicate(true)
 			if not force_dispositions.is_empty(): state.saved_army_setup.options.force_dispositions = force_dispositions.duplicate(true)
 			if sealed_force_disposition_reveal: state.saved_army_setup.options.sealed_force_disposition_reveal = true
-			state.saved_army_setup.options.secondary_pair = secondary_pair
+			if simultaneous_sealed: state.saved_army_setup.options.simultaneous_sealed_disposition = true
+			state.saved_army_setup.options.secondary_pair = str(state.mission.get("secondary_pair", secondary_pair))
+			if secondary_mode != MissionDeck.MODE_FIXED: state.saved_army_setup.options.secondary_mode = secondary_mode
+			if secondary_cards != null: state.saved_army_setup.options.secondary_cards = secondary_cards.duplicate(true)
+			if options.has("tactical_deck_seed"): state.saved_army_setup.options.tactical_deck_seed = int(options.tactical_deck_seed)
+			if mission_twist != MissionTwists.DEFAULT_TWIST: state.saved_army_setup.options.mission_twist = mission_twist
+			if underdog_bonus: state.saved_army_setup.options.underdog_bonus = true
 	if options.get("checked_rosters", false):
 		Combat.RosterValidation.enable(state, reports)
 		state.saved_army_setup.options.checked_rosters = true

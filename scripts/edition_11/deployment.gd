@@ -1,6 +1,7 @@
 extends RefCounted
 ## Alternating unit placement for the custom prepared-training scenario.
 const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
+const DeploymentGeometry = preload("res://scripts/edition_11/deployment_geometry.gd")
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
 const Terrain = preload("res://scripts/edition_11/terrain.gd")
 const ScoutMoves = preload("res://scripts/edition_11/scout_moves.gd")
@@ -25,7 +26,7 @@ static func begin(state: Dictionary) -> void:
 		"zones": {1: Rect2(-half.x, -half.y, 11, half.y * 2), 2: Rect2(half.x - 11, -half.y, 11, half.y * 2)}, "complete": false}
 	if state.get("mission", {}).get("id", "") == "ca-2026-27-dominance-hammer-fixed-v1" and state.mission.defender > 0:
 		var custom_zones: Variant = state.mission.get("deployment_zones", {})
-		if custom_zones is Dictionary and custom_zones.get("attacker", null) is Rect2 and custom_zones.get("defender", null) is Rect2:
+		if custom_zones is Dictionary and custom_zones.has("attacker") and custom_zones.has("defender"):
 			state.deployment.zones = {state.mission.attacker: custom_zones.attacker, state.mission.defender: custom_zones.defender}
 		else:
 			state.deployment.zones = {state.mission.attacker: Rect2(-30, -22, 18, 44), state.mission.defender: Rect2(12, -22, 18, 44)}
@@ -41,7 +42,7 @@ static func actor(state: Dictionary) -> int:
 	return int(state.squads[squad].owner) if squad >= 0 else int(state.active)
 
 static func command_error(state: Dictionary, player: int, revision: int) -> String:
-	if state.get("mission", {}).get("stage", "formations") in ["terrain", "roles-roll", "roles-choice", "battle-ready"]: return "Resolve mission preparation before deployment."
+	if state.get("mission", {}).get("stage", "formations") in ["force-disposition-p1", "force-disposition-p2", "force-disposition-sealed", "twist-mirrored-world", "terrain", "tempting-target-p1", "tempting-target-p2", "roles-roll", "roles-choice", "battle-ready"]: return "Resolve mission preparation before deployment."
 	if not state.get("awakened_dynasty", {}).get("pending", []).is_empty(): return "Finish Overlord attachment declarations before deployment."
 	if state.get("unit_abilities", {}).get("implementation", "") != "" and state.unit_abilities.get("setup_players", []).size() < 2: return "Finish both players unit ability preparations before deployment."
 	if state.get("phase", "") != "deployment" or current(state) < 0: return "No deployment is pending."
@@ -58,14 +59,14 @@ static func position_error(state: Dictionary, model: int, position: Vector2, fac
 	var placed_unit := unit.duplicate(false)
 	placed_unit.position = position
 	placed_unit.facing = target_facing
-	var zone: Rect2 = state.deployment.zones[unit.owner]
-	var inside_zone := BaseGeometry.fits_inside_rect(placed_unit, zone, EPSILON)
+	var zone: Variant = state.deployment.zones[unit.owner]
+	var inside_zone := DeploymentGeometry.fits_inside_zone(placed_unit, zone, EPSILON)
 	if not inside_zone:
 		if not Terrain.Detection.infiltrators(state, unit.squad): return "The entire base must fit inside your deployment zone."
 		var board_rect := Rect2(-state.board_size / 2.0, state.board_size)
 		if not BaseGeometry.fits_inside_rect(placed_unit, board_rect, EPSILON): return "The entire base must fit on the battlefield."
-		var enemy_zone: Rect2 = state.deployment.zones[3 - unit.owner]
-		if BaseGeometry.distance_to_rect(placed_unit, enemy_zone) <= 8.0 + EPSILON: return "Infiltrators must be more than 8 inches from the enemy deployment zone."
+		var enemy_zone: Variant = state.deployment.zones[3 - unit.owner]
+		if DeploymentGeometry.distance_to_zone(placed_unit, enemy_zone) <= 8.0 + EPSILON: return "Infiltrators must be more than 8 inches from the enemy deployment zone."
 		for enemy: int in state.units:
 			var other: Dictionary = state.units[enemy]
 			if other.owner == unit.owner or other.wounds <= 0 or not other.get("on_battlefield", true): continue

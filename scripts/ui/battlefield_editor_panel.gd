@@ -129,7 +129,7 @@ func _build_top_bar(parent: Control) -> void:
 	deployment_picker = OptionButton.new()
 	deployment_picker.name = "DeploymentMapPicker"
 	deployment_picker.custom_minimum_size = Vector2(190, 32)
-	for dep_id: String in ["hammer-and-anvil", "dawn-of-war", "sandbox-incursion"]:
+	for dep_id: String in ["hammer-and-anvil", "dawn-of-war", "search-and-destroy", "crucible-of-battle", "sweeping-engagement", "tipping-point", "sandbox-incursion"]:
 		var spec := BattlefieldMap.deployment_spec(dep_id)
 		deployment_picker.add_item(str(spec.name))
 		deployment_picker.set_item_metadata(deployment_picker.item_count - 1, dep_id)
@@ -295,6 +295,10 @@ func _build_left_dock(parent: Control) -> void:
 		["ca-2026-27-take-and-hold-mirror-b-v1", "CA Take & Hold B"],
 		["ca-2026-27-take-and-hold-mirror-c-v1", "CA Take & Hold C"],
 		["ca-2026-27-dawn-of-war-a-v1", "CA Dawn of War A"],
+		["ca-2026-27-search-and-destroy-a-v1", "CA Search & Destroy A"],
+		["ca-2026-27-crucible-of-battle-a-v1", "CA Crucible of Battle A"],
+		["ca-2026-27-sweeping-engagement-a-v1", "CA Sweeping Engagement A"],
+		["ca-2026-27-tipping-point-a-v1", "CA Tipping Point A"],
 		["terrain-11e-v1", "Standard Practice"],
 		["terrain-11e-multi-storey-practice-v1", "Multi-Storey Practice"],
 	]:
