@@ -2,6 +2,7 @@ extends RefCounted
 ## `_build_board` extracted from main.gd; the host owns controls and state.
 const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
 const BoardPrimitives = preload("res://scripts/ui/board_primitives.gd")
+const ProceduralTokens = preload("res://scripts/ui/procedural_miniature_tokens.gd")
 
 static func build_board(host) -> void:
 	host.board_root = Node3D.new()
@@ -90,6 +91,9 @@ static func spawn_pieces(host) -> void:
 			piece.set_meta("placeholder_top_radius", mesh.top_radius)
 		if unit_data.has("facing"):
 			piece.rotation.y = -float(unit_data.get("facing", 0.0))
+		var token_color := Color("4a90c4") if int(unit_data.get("owner", 1)) == 1 else Color("c45b4a")
+		var silhouette := ProceduralTokens.build_silhouette(unit_data, token_color, height * 0.5, float(unit_data.get("radius", 0.32)), hl, hw)
+		piece.add_child(silhouette)
 		host.add_child(piece)
 		host.pieces[id] = piece
 		host._create_health_tag(piece, id)

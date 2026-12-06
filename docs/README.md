@@ -111,6 +111,7 @@ Use the root [README](../README.md) for a project overview and clean-checkout st
 - [M5 multi-matchup playtest & release build protocol](verification/m5-playtest-protocol.md) — 3-matchup playtest launcher/validator (`tools/run_playtest.py`, `tools/validate_playtest.py`) and reproducible Windows/Linux build procedure (`tools/build_release.py`).
 - [Separate-machine LAN validation checklist](verification/lan-validation-checklist.md) — pre-flight firewall/port steps, two-PC launcher commands (`tools/run_lan_validation.py`), and reconnect/replay acceptance criteria.
 - [`v0.1.0` release sign-off & hardware checklist](verification/v0.1-release-signoff.md) — consolidated M7-C remote CI, two-PC LAN, 3-matchup playtest, physical gamepad, and tagging gates.
+- [`v1.0` release sign-off & cross-platform checklist](verification/v1.0-release-signoff.md) — M12-C local release pack certification, Windows/Linux/macOS matrix, localization audit, and deferred external signing/hardware gates.
 - [Verification guide](verification/verification.md)
 - [Latest recorded verification results](verification/verification-results.md)
 - [Army Builder equipment provenance](verification/army-builder-equipment-provenance.md) — reconciled source bindings, local equipment continuity and reproducible checks.

@@ -9,6 +9,7 @@ const Showcase = preload("res://scripts/ui/model_showcase.gd")
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	var apply := "--apply" in args
+	var report_only := "--report-only" in args
 	var settings_path := "user://local-models.cfg"
 	var output := ""
 	var faction_arg := ""
@@ -93,9 +94,9 @@ func _initialize() -> void:
 			push_error("Cannot write reconciliation report."); quit(1); return
 		file.store_string(JSON.stringify(report, "  "))
 		file.close()
-	print(JSON.stringify({"missing_before": rows.size(), "recoverable": recovered, "missing_after": rows.size() - recovered, "applied": report.applied, "error": issue}))
+	print(JSON.stringify({"missing_before": rows.size(), "recoverable": recovered, "missing_after": rows.size() - recovered, "applied": report.applied, "by_faction_count": by_faction.size(), "error": issue}))
 	if not issue.is_empty(): push_error(issue)
-	quit(0 if issue.is_empty() and recovered == rows.size() else 1)
+	quit(0 if issue.is_empty() and (report_only or recovered == rows.size()) else 1)
 
 func _candidate(panel: VBoxContainer, definition: String, option: Dictionary, cache_index: Dictionary, scanned: Dictionary) -> Dictionary:
 	var entry := option.duplicate(true)

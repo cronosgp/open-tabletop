@@ -141,10 +141,11 @@ func run() -> void:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--godot", default=os.environ.get("GODOT", "godot"))
-    parser.add_argument("--target", choices=("pack", "windows", "linux"), default="pack")
+    parser.add_argument("--target", choices=("pack", "windows", "linux", "macos"), default="pack")
     parser.add_argument("--version", default="")
     parser.add_argument("--templates", type=Path, help="Directory containing Godot 4.7.2 native export templates")
     parser.add_argument("--out-dir", type=Path, help="Output directory for release artifacts and checksums")
+    parser.add_argument("--sign-cmd", default=os.environ.get("OPENTABLETOP_SIGN_CMD", ""), help="Optional external signing command accepting {artifact} placeholder")
     parser.add_argument("--timeout", type=float, default=300, help="Seconds per Godot invocation")
     args = parser.parse_args()
     if args.timeout <= 0:
@@ -166,19 +167,21 @@ def main() -> int:
         return 1
 
     runner = Runner(str(Path(engine).resolve()), project, work_dir, args.timeout)
-    preset = "Linux Demo" if args.target == "linux" else "Windows Demo"
+    preset = {"windows": "Windows Demo", "linux": "Linux Demo", "macos": "macOS Universal"}.get(args.target, "Windows Demo")
     if args.target != "pack":
-        native = "windows_release_x86_64.exe" if args.target == "windows" else "linux_release.x86_64"
-        default = (
-            Path(os.environ.get("APPDATA", str(Path.home() / "AppData/Roaming"))) / "Godot/export_templates/4.7.2.stable"
-            if os.name == "nt"
-            else Path(os.environ.get("XDG_DATA_HOME", str(Path.home() / ".local/share"))) / "godot/export_templates/4.7.2.stable"
-        )
-        template = (args.templates or default).resolve() / native
+        native = {"windows": "windows_release_x86_64.exe", "linux": "linux_release.x86_64", "macos": "macos.zip"}[args.target]
+        if args.templates:
+            template = args.templates.resolve() / native
+        elif os.name == "nt":
+            template = Path(os.environ.get("APPDATA", str(Path.home() / "AppData/Roaming"))) / "Godot/export_templates/4.7.2.stable" / native
+        elif sys.platform == "darwin":
+            template = (Path.home() / "Library/Application Support/Godot/export_templates/4.7.2.stable") / native
+        else:
+            template = (Path(os.environ.get("XDG_DATA_HOME", str(Path.home() / ".local/share"))) / "godot/export_templates/4.7.2.stable") / native
         if not template.is_file():
             parser.error(f"Missing {template}; install matching export templates or pass --templates DIRECTORY")
         configuration = project / "export_presets.cfg"
-        section = "[preset.0.options]" if args.target == "windows" else "[preset.1.options]"
+        section = {"windows": "[preset.0.options]", "linux": "[preset.1.options]", "macos": "[preset.2.options]"}[args.target]
         current = ""
         lines = []
         for line in configuration.read_text(encoding="utf-8").splitlines():
@@ -189,7 +192,7 @@ def main() -> int:
             lines.append(line)
         configuration.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    suffix = {"pack": ".pck", "windows": ".exe", "linux": ".x86_64"}[args.target]
+    suffix = {"pack": ".pck", "windows": ".exe", "linux": ".x86_64", "macos": ".zip"}[args.target]
     raw_output = work_dir / ("open-tabletop" + suffix)
     runner.run(
         "import",
@@ -241,11 +244,25 @@ def main() -> int:
         elif args.target == "linux":
             final_artifact = out_dir / f"open-tabletop-{version}-linux-x86_64.tar.gz"
             archive_entries = write_deterministic_targz(bundle_files, final_artifact)
+        elif args.target == "macos":
+            final_artifact = out_dir / f"open-tabletop-{version}-macos-universal.zip"
+            if raw_output.resolve() != final_artifact.resolve():
+                shutil.copy2(raw_output, final_artifact)
+            archive_entries = [final_artifact.name]
         else:
             final_artifact = out_dir / f"open-tabletop-{version}-demo.pck"
             if raw_output.resolve() != final_artifact.resolve():
                 shutil.copy2(raw_output, final_artifact)
             archive_entries = [final_artifact.name]
+
+    signed = False
+    if success and args.sign_cmd.strip():
+        sign_cmdline = args.sign_cmd.replace("{artifact}", str(final_artifact))
+        rc = subprocess.run(sign_cmdline, shell=True, cwd=out_dir).returncode
+        if rc != 0:
+            print(f"Release signing command failed (exit {rc}).", file=sys.stderr)
+            return 1
+        signed = True
 
     artifact_sha256 = sha256_file(final_artifact) if success and final_artifact.is_file() else ""
     checksums_path = out_dir / f"SHA256SUMS-{args.target}.txt"
@@ -261,6 +278,7 @@ def main() -> int:
         "built_at_utc": datetime.now(timezone.utc).isoformat(),
         "artifact": final_artifact.name if success else "",
         "sha256": artifact_sha256,
+        "signed": signed,
         "archive_entries": archive_entries,
         "hygiene_clean": not hygiene_violations and not any(e.startswith(FORBIDDEN_ARCHIVE_PREFIXES) for e in archive_entries),
         "results": runner.results,

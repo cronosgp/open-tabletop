@@ -17,6 +17,7 @@ const NecronVehicleLoadouts = preload("res://scripts/edition_11/necron_vehicle_l
 const ForceOrgMatcher = preload("res://scripts/forceorg_matcher.gd")
 const ArmyLegalityPresenter = preload("res://scripts/ui/army_legality_presenter.gd")
 const AllyRules = preload("res://scripts/edition_11/ally_rules.gd")
+const RosterExchangeDialog = preload("res://scripts/ui/roster_exchange_dialog.gd")
 signal library_changed
 signal import_requested
 signal new_match_requested
@@ -283,6 +284,11 @@ func _ready() -> void:
 	button("Edit selected", _edit_saved_list, library_actions)
 	button("Duplicate", _duplicate_saved_list, library_actions)
 	button("Delete…", _ask_delete, library_actions)
+	var exchange_actions := row()
+	button("Export .otlist", func(): RosterExchangeDialog.export_selected_otlist(self), exchange_actions)
+	button("Copy text", func(): RosterExchangeDialog.copy_selected_text(self), exchange_actions)
+	button("Import…", func(): RosterExchangeDialog.open_import_dialog(self), exchange_actions)
+	button("Capabilities…", func(): RosterExchangeDialog.open_capability_inspector_dialog(self), exchange_actions)
 	resume_draft_button = button("Resume unsaved draft", _resume_draft, overview)
 	resume_draft_button.visible = false
 	saved_lists_view = ItemList.new()

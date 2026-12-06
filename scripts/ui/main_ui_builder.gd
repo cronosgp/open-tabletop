@@ -1570,6 +1570,29 @@ static func build(host) -> void:
 	field_guide.text = "[color=#e3b75c][b]TURN RAIL[/b][/color]\nThe gold phase is active. R# and P# show the round and active player; the decision line identifies who has priority now.\n\n[color=#e3b75c][b]CURRENT ACTION[/b][/color]\nThe banner below the rail names who acts and the next required task. Follow the available controls in the Command panel; phase progression stays gated while required choices remain.\n\n[color=#e3b75c][b]ARMY LIST[/b][/color]\nThe left panel keeps the selected model and the active player's units. Each model is named by its place in the unit, such as Intercessor Sergeant and Intercessor 1. Other squads use their unit names too; a Sergeant label appears only when that unit has a sergeant model. Rows show wounds or Destroyed/Reserves, and the unit row shows Steady or Battle-shocked. Choosing a row selects that model and frames it. The arrow beside a unit hides its models. Models folds or expands every unit. Hide closes the panel. Choose Army in Tools to reopen it.\n\n[color=#e3b75c][b]TABLE CONTROLS[/b][/color]\nLeft-click a miniature to select it. Right-click to place a move or choose a target. Use the wheel to zoom, middle-drag to orbit and the camera pan keys shown in Settings to pan. In Tools, Selected unit centers the selected unit. Player 1 side and Player 2 side return the camera to that player's table edge. The P1 and P2 marks stay on those edges.\n\n[color=#e3b75c][b]PANEL NAVIGATION[/b][/color]\nWhen a panel opens, focus moves to its first available control. Use Tab or the arrow keys to move between controls and Enter/Space to activate. Escape/Cancel closes a tactical overlay. From the match board or local-player handoff it opens the match menu; Escape in that menu returns to the match. The handoff prompt returns without revealing the pending decision.\n\n[color=#e3b75c][b]READ-ONLY PANELS[/b][/color]\nThe army list, Help, Settings and the battle log are local screens. Reading them does not submit a gameplay action. LAN matches continue while they are open."
 	reference.add_child(field_guide)
 	reference.add_child(host.WeaponKeywordHelp.new())
+	var inspector_btn: Button = host._button(reference, "Capability Provenance Inspector…", func():
+		var CapInspector := preload("res://scripts/ui/capability_inspector.gd")
+		var ThemeRes := preload("res://scripts/ui/workspace_theme.gd")
+		var cap_existing: AcceptDialog = host.get_node_or_null("HelpCapabilityInspectorDialog") as AcceptDialog
+		if cap_existing != null:
+			var body_panel: Node = cap_existing.get_node_or_null("CapabilityInspector")
+			if body_panel != null and body_panel.has_method("refresh"):
+				body_panel.call("refresh", host.state)
+			cap_existing.popup_centered(Vector2i(860, 560))
+			return
+		var cap_dlg := AcceptDialog.new()
+		cap_dlg.name = "HelpCapabilityInspectorDialog"
+		cap_dlg.title = "11e Capability Provenance Inspector"
+		cap_dlg.theme = ThemeRes.create()
+		var cap_panel := CapInspector.new()
+		cap_panel.name = "CapabilityInspector"
+		cap_panel.custom_minimum_size = Vector2(820, 480)
+		cap_panel.match_state = host.state
+		cap_dlg.add_child(cap_panel)
+		host.add_child(cap_dlg)
+		cap_dlg.popup_centered(Vector2i(860, 560))
+	)
+	inspector_btn.tooltip_text = "Inspect supported, blocked, source-checked, and runtime-enabled 11e capabilities."
 	host.blockers_reference = Label.new()
 	host.blockers_reference.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	host.blockers_reference.max_lines_visible = -1

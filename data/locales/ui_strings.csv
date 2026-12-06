@@ -156,3 +156,7 @@ UI_HUD_TAPE_MEASURE,Measuring tape,Fita métrica
 UI_HUD_SCREENING_RINGS,9" screening rings,Anéis de cobertura 9"
 UI_HUD_THREAT_RINGS,Move & charge rings,Anéis de movimento e carga
 UI_HUD_LOS_CHECKER,3D LOS checker,Verificador de LOS 3D
+UI_ROSTER_EXPORT_OTLIST,Export .otlist,Exportar .otlist
+UI_ROSTER_COPY_TEXT,Copy text,Copiar texto
+UI_ROSTER_IMPORT,Import…,Importar…
+UI_CAPABILITY_INSPECTOR,Capability Provenance Inspector,Inspetor de Proveniência de Capacidades

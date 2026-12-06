@@ -1,4 +1,5 @@
 extends VBoxContainer
+const ProceduralTokens = preload("res://scripts/ui/procedural_miniature_tokens.gd")
 var title: Label
 var caption: Label
 var scene: Node3D
@@ -86,16 +87,20 @@ func show_model(entry: Dictionary, node: Node3D, is_imported: bool) -> void:
 	camera_controls.visible = not entry.is_empty()
 	visual = node
 	if visual == null:
-		visual = MeshInstance3D.new()
+		var holder := Node3D.new()
+		var base := MeshInstance3D.new()
 		var mesh := CylinderMesh.new()
-		mesh.top_radius = 0.28
+		mesh.top_radius = 0.36
 		mesh.bottom_radius = 0.4
-		mesh.height = 1.2
-		visual.mesh = mesh
-		visual.position.y = 0.6
+		mesh.height = 0.1
+		base.mesh = mesh
+		base.position.y = 0.05
 		var material := StandardMaterial3D.new()
-		material.albedo_color = Color("68b8c7")
-		visual.material_override = material
+		material.albedo_color = Color("3a5160")
+		base.material_override = material
+		holder.add_child(base)
+		holder.add_child(ProceduralTokens.build_silhouette(entry, Color("68b8c7"), 0.1, 0.38, 0.38, 0.38))
+		visual = holder
 	scene.add_child(visual)
 	var bounds := bounds_of(visual)
 	focus_point = bounds.get_center()

@@ -182,8 +182,12 @@ static func sync_local_model_visual(host, model_id: int, appearance_index: int =
 		piece.add_child(visual_root)
 		visual_root.add_child(visual)
 		piece.set_meta("imported_visual", true)
+		var sil := piece.get_node_or_null("ProceduralSilhouette")
+		if sil != null: sil.visible = false
 	else:
 		piece.set_meta("imported_visual", false)
+		var sil := piece.get_node_or_null("ProceduralSilhouette")
+		if sil != null: sil.visible = true
 	piece.set_meta("local_visual_identity", cache_identity)
 	piece.set_meta("local_visual_resolved", resolved_identity)
 	piece.set_meta("local_visual_source", str(resolution.get("source", "built_in")))

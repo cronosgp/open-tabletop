@@ -12,6 +12,7 @@ const SUPPORTED_LOCALES := [
 
 static var _loaded := false
 static var _active_locale := DEFAULT_LOCALE
+static var _discovered_locale_ids: Array[String] = []
 
 static func ensure_loaded() -> void:
 	if _loaded:
@@ -36,6 +37,8 @@ static func ensure_loaded() -> void:
 		var locale_id := str(header[col]).strip_edges()
 		if locale_id.is_empty():
 			continue
+		if locale_id not in _discovered_locale_ids:
+			_discovered_locale_ids.append(locale_id)
 		var tr_obj := Translation.new()
 		tr_obj.locale = locale_id
 		translations[col] = tr_obj
@@ -60,7 +63,14 @@ static func supported_locale_ids() -> Array[String]:
 	var ids: Array[String] = []
 	for entry: Dictionary in SUPPORTED_LOCALES:
 		ids.append(str(entry.id))
+	for extra: String in _discovered_locale_ids:
+		if extra not in ids:
+			ids.append(extra)
 	return ids
+
+static func discovered_locale_ids() -> Array[String]:
+	ensure_loaded()
+	return _discovered_locale_ids.duplicate()
 
 static func normalize_locale(locale: String) -> String:
 	var trimmed := locale.strip_edges()
