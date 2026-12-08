@@ -8,8 +8,15 @@ static func receive(host, snapshot: Dictionary) -> void:
 		host._offline("The host sent an invalid pending decision state.")
 		return
 	var expected: Dictionary = host.state
+	var is_spectator: bool = (host.network_extensions != null and host.network_extensions.spectator_mode) or (host.m11_session != null and host.m11_session.spectator_requested)
 	var setup_digest := JSON.stringify(snapshot.get("saved_army_setup", {})).sha256_text()
-	if host.saved_army_mode and snapshot.has("saved_army_setup") and (setup_digest != host.validated_saved_setup or snapshot.get("pack_hash") != host.state.get("pack_hash")):
+	if is_spectator and snapshot.has("saved_army_setup"):
+		host.saved_army_mode = true
+		expected = host.PreparedTraining.from_setup(snapshot.saved_army_setup)
+		if expected.has("error"):
+			host._offline("The received list configuration is incompatible with the local data pack.")
+			return
+	elif host.saved_army_mode and snapshot.has("saved_army_setup") and (setup_digest != host.validated_saved_setup or snapshot.get("pack_hash") != host.state.get("pack_hash")):
 		if snapshot.saved_army_setup.get("options", {}).get("checked_rosters", false) != host.checked_rosters:
 			host._offline("Players have different roster-validation settings.")
 			return

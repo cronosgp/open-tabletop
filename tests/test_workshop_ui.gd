@@ -221,5 +221,36 @@ func run() -> void:
 	check(var_to_str(panel.store.data) == stored_before, "Saved overview preview never writes appearance assignments")
 	game.match_tabs.current_tab = 1
 	check(game.sidebar_panel.size.x < 500, "Play restores the compact sidebar")
+	var Browser := preload("res://scripts/ui/model_import_browser.gd")
+	var Thumb := preload("res://scripts/ui/thumbnail_renderer.gd")
+	var Download := preload("res://scripts/model_download.gd")
+	game.model_imports.catalog = {"entries": [
+		{"id": "e1", "name": "Intercessor", "path": "ObjectStates/0/ContainedObjects/0", "family_root_path": "ObjectStates/0/ContainedObjects/0", "state_key": "base", "kind": "CustomMesh", "source_group_hint": "Ultramarines", "references": {"MeshURL": "https://example.invalid/i1.obj"}},
+		{"id": "e2", "name": "Intercessor Flamer", "path": "ObjectStates/0/ContainedObjects/0/States/2", "family_root_path": "ObjectStates/0/ContainedObjects/0", "state_key": "2", "kind": "CustomMesh", "source_group_hint": "Ultramarines", "references": {"MeshURL": "https://example.invalid/i2.obj"}},
+		{"id": "e3", "name": "Tomb Blade", "path": "ObjectStates/1/ContainedObjects/0", "family_root_path": "ObjectStates/1/ContainedObjects/0", "state_key": "base", "kind": "CustomAssetbundle", "source_group_hint": "Necrons", "references": {"AssetbundleURL": "https://example.invalid/tb.unity3d"}},
+	]}
+	game.model_imports._populate_inventory()
+	var ui_dict: Dictionary = game.model_imports.browser_ui
+	var col_picker: OptionButton = ui_dict.get("collection_filter")
+	var ml: ItemList = ui_dict.get("model_list")
+	var hide_b: CheckBox = ui_dict.get("filter_hide_bundles")
+	check(hide_b != null and not hide_b.button_pressed, "Bundles stay visible by default with status badges")
+	check(col_picker != null and col_picker.item_count == 3 and ml != null and ml.item_count == 3, "Collection filter lists all ForceOrg tile collections")
+	check("[State " in ml.get_item_text(0) and "[State 2]" in ml.get_item_text(1), "States siblings stay grouped with explicit State badges")
+	if not Download.has_bundle_converter():
+		check("[Needs Converter]" in ml.get_item_text(2) and (ui_dict.get("converter_banner") as Control).visible, "Bundle entries display converter prompt banner when converter is absent")
+	for c_idx in range(1, col_picker.item_count):
+		if str(col_picker.get_item_metadata(c_idx)) == "Necrons":
+			col_picker.select(c_idx)
+			col_picker.item_selected.emit(c_idx)
+			break
+	check(ml.item_count == 1 and "Tomb Blade" in ml.get_item_text(0), "Collection filter narrows model list to chosen ForceOrg tile")
+	var thumb_key := Thumb.cache_key("workshop-thumb-fixture")
+	var thumb_path := Thumb.thumbnail_file_path(thumb_key)
+	DirAccess.make_dir_recursive_absolute(thumb_path.get_base_dir())
+	var thumb_img := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	thumb_img.fill(Color.CRIMSON)
+	thumb_img.save_png(thumb_path)
+	check(Thumb.load_cached_thumbnail(thumb_key) != null, "Disk thumbnail cache loads ImageTexture cleanly")
 	print("Army workshop UI checks: %d failures" % failures)
 	quit(0 if failures == 0 else 1)

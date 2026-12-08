@@ -3,7 +3,7 @@ extends SceneTree
 const P = preload("res://scripts/edition_11/prepared_training.gd")
 const C = preload("res://scripts/edition_11/combat_scenario.gd")
 const M = C.Mission
-const V = C.RosterValidation
+const F = preload("res://tests/all_units_fixture.gd")
 const MissionDeck = preload("res://scripts/edition_11/mission_deck.gd")
 const MatchCommandService = preload("res://scripts/edition_11/match_command_service.gd")
 const PendingDecisions = preload("res://scripts/edition_11/pending_decision_registry.gd")
@@ -32,7 +32,7 @@ func _initialize() -> void:
 func _base_ca_options() -> Dictionary:
 	return {
 		"official_mission": true,
-		"checked_rosters": true,
+		"checked_rosters": false,
 		"unit_abilities": true,
 		"combat_doctrines": true,
 		"reanimation_protocols": true,
@@ -43,18 +43,18 @@ func _base_ca_options() -> Dictionary:
 
 func run() -> void:
 	# 1. Fixed arbitrary 2-card combos & legacy hash compatibility
-	var legacy_state := P.initial_state(_base_ca_options(), V.defaults())
+	var legacy_state := P.initial_state(_base_ca_options(), F.selections())
 	check(not legacy_state.has("error"), "Legacy CA default options initialize cleanly")
 	check(not legacy_state.match_manifest.has("secondary_mode") and not legacy_state.match_manifest.has("mission_twist") and not legacy_state.match_manifest.has("underdog_bonus"), "Legacy manifest omits M8 optional keys to preserve backward compatibility")
 
 	var dup_opts := _base_ca_options()
 	dup_opts["secondary_cards"] = ["no-prisoners", "no-prisoners"]
-	var dup_state := P.initial_state(dup_opts, V.defaults())
+	var dup_state := P.initial_state(dup_opts, F.selections())
 	check(dup_state.has("error"), "Duplicate custom Fixed secondary cards are rejected")
 
 	var custom_opts := _base_ca_options()
 	custom_opts["secondary_cards"] = ["no-prisoners", "behind-enemy-lines"]
-	var custom_state := P.initial_state(custom_opts, V.defaults())
+	var custom_state := P.initial_state(custom_opts, F.selections())
 	check(not custom_state.has("error"), "Arbitrary legal 2-card Fixed combination initializes cleanly: %s" % str(custom_state.get("error", "")))
 	if not custom_state.has("error"):
 		check(M.secondary_cards_for_player(custom_state, 1) == ["no-prisoners", "behind-enemy-lines"], "Player 1 receives custom Fixed secondary pair")
@@ -64,10 +64,10 @@ func run() -> void:
 	var tac_opts := _base_ca_options()
 	tac_opts["secondary_mode"] = "tactical"
 	tac_opts["tactical_deck_seed"] = 42
-	var tac_state := P.initial_state(tac_opts, V.defaults())
+	var tac_state := P.initial_state(tac_opts, F.selections())
 	check(not tac_state.has("error"), "Tactical secondary match initializes: %s" % str(tac_state.get("error", "")))
 	if not tac_state.has("error"):
-		var seed_copy := P.initial_state(tac_opts, V.defaults())
+		var seed_copy := P.initial_state(tac_opts, F.selections())
 		check(tac_state.mission.tactical_decks[1].draw_pile == seed_copy.mission.tactical_decks[1].draw_pile, "Tactical deck shuffle is deterministic for a fixed host seed")
 		tac_state.mission.stage = "battle"
 		tac_state.unit_abilities.setup_players = [1, 2]
@@ -130,16 +130,24 @@ func run() -> void:
 				target_pos = (obj.bounds as Rect2).get_center() if obj.get("bounds", null) is Rect2 else obj.get("position", Vector2.ZERO)
 			else:
 				obj.controller = 0
-		# Place a P1 model on the target objective (and move enemies away) so resolve_control gives P1 genuine OC control
-		var moved_p1 := false
+		# Place one P1 squad coherently on the target objective (and move enemies coherently away)
+		var p1_sq := -1
+		var p1_i := 0
+		var p2_by_sq: Dictionary = {}
 		for uid: int in tac_state.units:
 			var u: Dictionary = tac_state.units[uid]
-			if int(u.owner) == 1 and int(u.wounds) > 0 and not moved_p1:
-				u.position = target_pos
-				u.on_battlefield = true
-				moved_p1 = true
+			if int(u.owner) == 1 and int(u.wounds) > 0:
+				if p1_sq < 0:
+					p1_sq = int(u.squad)
+				if int(u.squad) == p1_sq:
+					u.position = target_pos + Vector2(float(p1_i % 5) * 0.9, float(p1_i / 5) * 0.9)
+					u.on_battlefield = true
+					p1_i += 1
 			elif int(u.owner) == 2:
-				u.position = Vector2(28.0, 20.0)
+				var sq2 := int(u.squad)
+				var p2_i := int(p2_by_sq.get(sq2, 0))
+				p2_by_sq[sq2] = p2_i + 1
+				u.position = Vector2(28.0 - float(p2_i % 5) * 0.9, 20.0 - float(p2_i / 5) * 0.9)
 				u.on_battlefield = true
 		tac_state.phase = "end_turn"
 		var hook := {"event": func(_s: Dictionary, _m: String): pass, "begin_fights": func(_s: Dictionary): pass}

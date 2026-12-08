@@ -3,6 +3,8 @@ extends CanvasLayer
 ## Presentation & user-intent capture only; delegates all map mutations and validation to BattlefieldEditor.
 
 const WorkspaceTheme = preload("res://scripts/ui/workspace_theme.gd")
+const UiTokens = preload("res://scripts/ui/theme/ui_tokens.gd")
+const UiTheme = preload("res://scripts/ui/theme/ui_theme.gd")
 const UiText = preload("res://scripts/ui/ui_text.gd")
 const Catalog = preload("res://scripts/edition_11/map_object_catalog.gd")
 const BattlefieldMap = preload("res://scripts/edition_11/battlefield_map.gd")
@@ -100,7 +102,7 @@ func _build_top_bar(parent: Control) -> void:
 	top_bar = PanelContainer.new()
 	top_bar.name = "EditorTopBar"
 	top_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top_bar.add_theme_stylebox_override("panel", WorkspaceTheme.box(WorkspaceTheme.SURFACE, WorkspaceTheme.GOLD, 8, 2, 2, 6))
+	top_bar.add_theme_stylebox_override("panel", UiTheme.make_box(UiTokens.SURFACE_MODAL, UiTokens.border_default(), UiTokens.RADIUS_MD, 1, 12, 8, 6))
 	parent.add_child(top_bar)
 
 	var vbox := VBoxContainer.new()
@@ -223,15 +225,16 @@ func _build_top_bar(parent: Control) -> void:
 	status_label.add_theme_font_size_override("font_size", 13)
 	status_label.add_theme_color_override("font_color", WorkspaceTheme.GOLD_HIGHLIGHT)
 	status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	status_label.clip_text = true
+	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status_label.clip_text = false
 	row2.add_child(status_label)
 
 func _build_left_dock(parent: Control) -> void:
 	left_dock = PanelContainer.new()
 	left_dock.name = "EditorLeftDock"
-	left_dock.custom_minimum_size = Vector2(266, 0)
+	left_dock.custom_minimum_size = Vector2(290, 0)
 	left_dock.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	left_dock.add_theme_stylebox_override("panel", WorkspaceTheme.box(WorkspaceTheme.SURFACE, WorkspaceTheme.BORDER, 8, 1, 2, 8))
+	left_dock.add_theme_stylebox_override("panel", UiTheme.make_box(UiTokens.SURFACE_BASE, UiTokens.border_default(), UiTokens.RADIUS_MD, 1, 12, 10, 6))
 	parent.add_child(left_dock)
 
 	left_tabs = TabContainer.new()
@@ -346,9 +349,9 @@ func _build_left_dock(parent: Control) -> void:
 func _build_right_dock(parent: Control) -> void:
 	right_dock = PanelContainer.new()
 	right_dock.name = "EditorRightDock"
-	right_dock.custom_minimum_size = Vector2(272, 0)
+	right_dock.custom_minimum_size = Vector2(290, 0)
 	right_dock.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right_dock.add_theme_stylebox_override("panel", WorkspaceTheme.box(WorkspaceTheme.SURFACE, WorkspaceTheme.BORDER, 8, 1, 2, 8))
+	right_dock.add_theme_stylebox_override("panel", UiTheme.make_box(UiTokens.SURFACE_BASE, UiTokens.border_default(), UiTokens.RADIUS_MD, 1, 12, 10, 6))
 	parent.add_child(right_dock)
 
 	var scroll := ScrollContainer.new()
@@ -476,13 +479,17 @@ func _build_right_dock(parent: Control) -> void:
 
 	validation_badge = Label.new()
 	validation_badge.name = "ValidationBadge"
+	validation_badge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	validation_badge.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	validation_badge.clip_text = false
+	validation_badge.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	validation_badge.add_theme_font_size_override("font_size", 13)
 	col.add_child(validation_badge)
 
 	hash_label = Label.new()
 	hash_label.add_theme_font_size_override("font_size", 11)
 	hash_label.add_theme_color_override("font_color", WorkspaceTheme.MUTED)
+	hash_label.clip_text = true
 	col.add_child(hash_label)
 
 	metrics_label = Label.new()
@@ -615,13 +622,13 @@ func _sync_validation(validation: Dictionary) -> void:
 	var valid := bool(validation.get("valid", false))
 	if not valid:
 		validation_badge.text = "BLOCKED (%d error(s), %d warning(s))" % [errs.size(), warns.size()]
-		validation_badge.add_theme_color_override("font_color", Color("f05b50"))
+		validation_badge.add_theme_color_override("font_color", UiTokens.DANGER)
 	elif not warns.is_empty():
 		validation_badge.text = "PLAYABLE WITH %d WARNING(S)" % warns.size()
-		validation_badge.add_theme_color_override("font_color", Color("e8c547"))
+		validation_badge.add_theme_color_override("font_color", UiTokens.WARN)
 	else:
 		validation_badge.text = "VALID FOR PLAY"
-		validation_badge.add_theme_color_override("font_color", Color("67d4a8"))
+		validation_badge.add_theme_color_override("font_color", UiTokens.OK)
 
 	var h := str(validation.get("rules_hash", ""))
 	hash_label.text = "Rules hash: %s" % (h.substr(0, 12) if h.length() >= 12 else h)

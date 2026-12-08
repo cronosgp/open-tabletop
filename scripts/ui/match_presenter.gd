@@ -2,7 +2,10 @@ extends RefCounted
 ## Whole-screen match presentation refresh extracted from main.gd.
 ## Receives the main scene as host; controls and state stay owned by it.
 
+const PerfMetrics = preload("res://scripts/ui/perf_metrics.gd")
+
 static func refresh(host) -> void:
+	var t_refresh := PerfMetrics.scope_begin(host, &"refresh_total")
 	host.hover_guides_dirty = true
 	if host._ui_refresh_depth == 0 and host.decision_footer != null: host.decision_footer.restore()
 	host._ui_refresh_depth += 1
@@ -12,15 +15,22 @@ static func refresh(host) -> void:
 			host._ui_projection_state = host.state
 			host._ui_projection_revision = int(host.state.get("revision", -1))
 			host._ui_actor = host.Combat.actor(host.state) if host.combat_enabled else int(host.state.active)
+			host._cached_actor_state = host.state
+			host._cached_actor_revision = host._ui_projection_revision
+			host._cached_actor_key = "%s|%d|%d" % [str(host.state.get("phase", "")), int(host.state.get("active", -1)), int(host.state.get("fight_actor", -1))]
+			host._cached_actor_value = host._ui_actor
 			host._ui_choices.clear()
 			host._ui_decisions.clear()
 			host._ui_gate_errors.clear()
+	var t_board := PerfMetrics.scope_begin(host, &"refresh_board_pieces")
 	host._refresh_command_panel_title()
-	host.status.visible = true
+	_sync_status_banner(host)
 	if not host.attack_draft.is_empty() and (not host.combat_enabled or host.attack_draft.revision != host.state.revision or host.attack_draft.get("pack_hash") != host.state.get("pack_hash")): host.attack_draft = {}
 	host._sync_board()
 	host._refresh_side_anchors()
+	var t_terrain := PerfMetrics.scope_begin(host, &"refresh_sync_terrain")
 	host._sync_terrain()
+	PerfMetrics.scope_end(host, &"refresh_sync_terrain", t_terrain)
 	host._sync_ability_tokens()
 	var hazard_pending: bool = host.combat_enabled and not host.state.get("pending_hazard", {}).is_empty()
 	var allocating: bool = host.combat_enabled and host.Combat.UnitActions.pending(host.state).get("kind", "") != "wound" and host.Combat.Stratagems.pending(host.state).is_empty() and (hazard_pending or not host.state.get("pending_attack", {}).is_empty())
@@ -159,6 +169,8 @@ static func refresh(host) -> void:
 		host.combat_tray.play_impact()
 		if not host.reduced_motion_enabled and host._board_motion_enabled():
 			host.camera_trauma = clampf(host.camera_trauma + 0.35, 0.0, 1.0)
+	PerfMetrics.scope_end(host, &"refresh_board_pieces", t_board)
+	var t_dec := PerfMetrics.scope_begin(host, &"refresh_decision_hud")
 	host._refresh_decision()
 	host._refresh_local_handoff()
 	if host.combat_enabled:
@@ -168,9 +180,11 @@ static func refresh(host) -> void:
 		elif not host._has_pending_command():
 			host.command_panel_pending_revision = -1
 	host.combat_hud.set_focus_available(host.state.units.has(host.selected) and host.pieces.has(host.selected) and host.pieces[host.selected].visible)
-	var session_details: Variant = "Mode: %s | UDP %d | You: %s" % [host.mode, host.PORT, "both sides" if host.mode == "local" else str(host._local_player())]
+	var is_spectator: bool = host.network_extensions != null and host.network_extensions.spectator_mode
+	host.combat_hud.set_spectator_mode(is_spectator)
+	var session_details: Variant = "Mode: %s | UDP %d | You: %s" % [host.mode, host.PORT, "Spectator (read-only)" if is_spectator else ("both sides" if host.mode == "local" else str(host._local_player()))]
 	if host.combat_enabled and host.state.get("test_battlefield", "") == host.TestBattlefield.ID:
-		session_details = "Incursion test • 1,000 points • 43 × 43 inches\n%s • Rosters not points-validated" % ("Local: both players" if host.mode == "local" else "%s: player %d" % [host.mode, host._local_player()])
+		session_details = "Incursion test • 1,000 points • 43 × 43 inches\n%s • Rosters not points-validated" % ("Spectator (read-only)" if is_spectator else ("Local: both players" if host.mode == "local" else "%s: player %d" % [host.mode, host._local_player()]))
 	if host.state.has("saved_army_setup"):
 		session_details += "\nSaved-list training • %d-point limit • P1 %d / P2 %d local points\n%d × %d inches • official list legality is not validated" % [host.state.points_limit, host.state.training_points[1], host.state.training_points[2], host.state.board_size.x, host.state.board_size.y]
 	elif host.Combat.Mission.enabled(host.state): session_details += "\nCA 2026-27 / %s / Hammer and Anvil / fixed secondaries" % str(host.state.mission.get("name", "Battlefield Dominance"))
@@ -179,9 +193,13 @@ static func refresh(host) -> void:
 	if host.Combat.RosterValidation.enabled(host.state):
 		session_details = session_details.replace("Saved-list training", "Saved fixed rosters").replace("local points", "legacy MFM 1.6 snapshot points").replace("official list legality is not validated", "Wahapedia 11e coverage is partial; army legality is not certified")
 		session_details += "\nLegacy MFM 1.6 • formations %s / %s" % ["checked" if host.state.roster_validation.armies[1].formations_verified else "pending", "checked" if host.state.roster_validation.armies[2].formations_verified else "pending"]
-	var session_summary: Variant = ("LAN • HOST" if host.mode == "host" else "LAN • PLAYER %d" % host._local_player()) if host.mode != "local" else "LOCAL • BOTH SIDES"
+	var session_summary: Variant = ("LAN · SPECTATOR" if is_spectator else ("LAN • HOST" if host.mode == "host" else "LAN • PLAYER %d" % host._local_player())) if host.mode != "local" else ("LOCAL · SOLO VS AI" if (host.m11_session != null and host.m11_session.solo_ai_enabled) else "LOCAL • BOTH SIDES")
 	host.combat_hud.set_connection(session_summary, session_details)
+	PerfMetrics.scope_end(host, &"refresh_decision_hud", t_dec)
+	var t_sel := PerfMetrics.scope_begin(host, &"refresh_selection_card")
 	host._refresh_selection_card()
+	PerfMetrics.scope_end(host, &"refresh_selection_card", t_sel)
+	var t_det := PerfMetrics.scope_begin(host, &"refresh_details_setup")
 	host.decision_details.text = ""
 	host.details.text = "Turn %d • Player %d active\nSelected: %s" % [host.state.turn, host.state.active, str(host.selected) if host.selected >= 0 else "none"]
 	if host.combat_enabled:
@@ -500,7 +518,7 @@ static func refresh(host) -> void:
 	host.log_toggle.visible = host.combat_enabled
 	host.event_log.visible = host.combat_enabled and host.log_toggle.button_pressed
 	host._refresh_result_summary()
-	if host.combat_enabled:
+	if host.combat_enabled and host.event_log.visible:
 		var log_text := ""
 		for entry: Dictionary in host.state.events: log_text += entry.message + "\n"
 		if host.state.has("last_attack"):
@@ -557,6 +575,8 @@ static func refresh(host) -> void:
 	if host.combat_enabled and host.state.test_winner != 0: host.end_button.disabled = true
 	if host.combat_enabled and host.state.phase == "army_selection": host.end_button.disabled = true
 	if not host.Combat.Stratagems.pending(host.state).is_empty(): host.end_button.disabled = true
+	PerfMetrics.scope_end(host, &"refresh_details_setup", t_det)
+	var t_act := PerfMetrics.scope_begin(host, &"refresh_actions_controls")
 	host._refresh_reanimation()
 	host._refresh_awakened()
 	host._refresh_unit_actions()
@@ -618,8 +638,34 @@ static func refresh(host) -> void:
 	if deploying: host.status.visible = false
 	if host.combat_enabled and (host._has_pending_command() or host.placement_reason.visible): host.status.visible = false
 	host._promote_primary_actions()
+	PerfMetrics.scope_end(host, &"refresh_actions_controls", t_act)
 	host.board_label_allocating = allocating
+	var t_health := PerfMetrics.scope_begin(host, &"refresh_health_tags")
 	host._refresh_health_tags()
+	PerfMetrics.scope_end(host, &"refresh_health_tags", t_health)
 	host.LayoutController.sync_lan_banner(host)
 	host.call_deferred("_refresh_decision_camera")
 	host._ui_refresh_depth -= 1
+	PerfMetrics.scope_end(host, &"refresh_total", t_refresh)
+
+static func _sync_status_banner(host) -> void:
+	if not host.combat_enabled:
+		host.status.visible = not host.status.text.strip_edges().is_empty()
+		return
+	var setup_actor := int(host.Combat.UnitActions.setup_actor(host.state))
+	var last_attack_value: Variant = host.state.get("last_attack", {})
+	var attack_rev := int(last_attack_value.get("completion_revision", -1)) if typeof(last_attack_value) == TYPE_DICTIONARY else -1
+	var key := "%s|%d|%d|%d|%d" % [
+		str(host.state.get("phase", "")),
+		int(host.state.get("round", 0)),
+		int(host.state.get("active", 0)),
+		setup_actor,
+		attack_rev
+	]
+	var prev_mode := str(host.status.get_meta("status_mode", host.mode))
+	if prev_mode == str(host.mode) and host.status.has_meta("status_phase_key") and str(host.status.get_meta("status_phase_key", "")) != key:
+		if host.status.text != "State synchronized with host.":
+			host.status.text = ""
+	host.status.set_meta("status_mode", str(host.mode))
+	host.status.set_meta("status_phase_key", key)
+	host.status.visible = not host.status.text.strip_edges().is_empty()

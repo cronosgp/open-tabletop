@@ -1,4 +1,6 @@
 extends VBoxContainer
+const UiTokens = preload("res://scripts/ui/theme/ui_tokens.gd")
+const UiTheme = preload("res://scripts/ui/theme/ui_theme.gd")
 signal page_requested(start: int)
 signal export_replay_requested
 signal watch_replay_requested
@@ -243,16 +245,11 @@ func _roll_summary(roll: Dictionary) -> String:
 
 func _event_card(title: String, body: String) -> void:
 	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("18232c")
-	style.set_corner_radius_all(6)
-	style.content_margin_left = 12
-	style.content_margin_right = 12
-	style.content_margin_top = 10
-	style.content_margin_bottom = 10
+	var style := UiTheme.make_box(UiTokens.SURFACE_CARD, UiTokens.border_default(), UiTokens.RADIUS_MD, 1, 12, 10)
 	panel.add_theme_stylebox_override("panel", style)
 	event_cards.add_child(panel)
 	var column := VBoxContainer.new()
+	column.add_theme_constant_override(&"separation", 4)
 	panel.add_child(column)
 	for text: String in [title, body]:
 		if text.is_empty(): continue
@@ -261,8 +258,12 @@ func _event_card(title: String, body: String) -> void:
 		label.max_lines_visible = -1
 		label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		label.add_theme_font_size_override("font_size", 17 if text == title else 16)
-		label.add_theme_color_override("font_color", Color("edcf8b") if text == title else Color("d9e2e6"))
+		UiTheme.apply_text_style(
+			label,
+			UiTokens.TEXT_H3 if text == title else UiTokens.TEXT_BODY,
+			"semibold" if text == title else "regular",
+			UiTokens.GOLD_BRIGHT if text == title else UiTokens.INK_PRIMARY
+		)
 		label.text = text
 		column.add_child(label)
 

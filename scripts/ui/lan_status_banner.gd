@@ -2,6 +2,8 @@ extends PanelContainer
 ## In-match LAN status and reconnect/seat-release banner shown only when host is paused or guest dropped.
 
 const LanInfo = preload("res://scripts/network/lan_connection_info.gd")
+const UiTokens = preload("res://scripts/ui/theme/ui_tokens.gd")
+const UiTheme = preload("res://scripts/ui/theme/ui_theme.gd")
 const WorkspaceTheme = preload("res://scripts/ui/workspace_theme.gd")
 
 signal reconnect_requested
@@ -18,9 +20,9 @@ var release_dialog: ConfirmationDialog
 var current_endpoint := ""
 
 func _ready() -> void:
-	theme = WorkspaceTheme.create()
+	theme = UiTheme.build()
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	add_theme_stylebox_override("panel", WorkspaceTheme.box(WorkspaceTheme.SURFACE, WorkspaceTheme.GOLD, 10, 2, 2, 8))
+	add_theme_stylebox_override("panel", UiTheme.make_accent_bar_box(UiTokens.SURFACE_MODAL, UiTokens.WARN, "left", 3, UiTokens.border_emphasis(), UiTokens.RADIUS_MD, 12.0, 8.0))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	add_child(row)

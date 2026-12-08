@@ -268,10 +268,13 @@ static func load(host, as_host: bool = false, validate_only: bool = false, saved
 		host._report_structural_match_load_failure(saved, saved_override, as_host, validate_only, presentation_error)
 		return
 	if as_host:
-		var transport_error: String = host.session_transport.start_host(host._selected_lan_port(), 1)
+		var port: int = host._selected_lan_port()
+		var transport_error: String = host.session_transport.start_host(port, 1 + int(host.MatchSession.MAX_SPECTATORS))
 		if not transport_error.is_empty():
 			host.status.text = transport_error
 			return
+		if host.m11_session != null:
+			host.m11_session.on_host_started(host, port)
 	for key in config:
 		if key in ["official_force_dispositions", "official_primary_overrides"]: continue
 		host.set(key, config[key])

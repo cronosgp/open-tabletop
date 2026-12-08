@@ -4,6 +4,10 @@ signal reference_folder_requested
 signal reference_reload_requested
 signal reference_folder_copy_requested
 
+const UiTokens = preload("res://scripts/ui/theme/ui_tokens.gd")
+const UiTheme = preload("res://scripts/ui/theme/ui_theme.gd")
+const WeaponTable = preload("res://scripts/ui/components/weapon_table.gd")
+
 var last_model: Dictionary = {}
 var reference_folder_status: Label
 var reference_folder_copy_button: Button
@@ -16,8 +20,8 @@ var source_status_note := ""
 
 static func fill_stats(grid: GridContainer, attributes: Array, columns: int) -> void:
 	grid.columns = columns
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 6)
+	grid.add_theme_constant_override("h_separation", 4)
+	grid.add_theme_constant_override("v_separation", 4)
 	for child in grid.get_children(): child.free()
 	for attribute: Dictionary in attributes:
 		var cell := VBoxContainer.new()
@@ -25,13 +29,14 @@ static func fill_stats(grid: GridContainer, attributes: Array, columns: int) -> 
 		cell.add_theme_constant_override("separation", 0)
 		var label := Label.new()
 		label.text = str(attribute.label)
-		label.add_theme_font_size_override("font_size", 12)
-		label.add_theme_color_override("font_color", Color("a5b6c2"))
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		UiTheme.apply_text_style(label, 10, "semibold", UiTokens.INK_MUTED)
 		cell.add_child(label)
 		var value := Label.new()
 		value.text = str(attribute.value)
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		value.add_theme_font_size_override("font_size", 19)
+		UiTheme.apply_text_style(value, 14, "semibold", UiTokens.INK_PRIMARY)
 		value.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 		cell.add_child(value)
 		cell.tooltip_text = str(attribute.get("help", attribute.label))
@@ -73,51 +78,9 @@ func present(model: Dictionary) -> void:
 		var weapons: Array = model.get(section, [])
 		if weapons.is_empty(): continue
 		add_child(HSeparator.new())
-		_label("RANGED WEAPONS" if section == "ranged" else "MELEE WEAPONS", 17, Color("f2df83"))
-		for weapon: Dictionary in weapons:
-			var profile := VBoxContainer.new()
-			profile.add_theme_constant_override("separation", 5)
-			profile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			add_child(profile)
-			var profile_name := Label.new()
-			profile_name.text = str(weapon.get("name", "Weapon profile"))
-			profile_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			profile_name.add_theme_font_size_override("font_size", 15)
-			profile_name.add_theme_color_override("font_color", Color("edf1f2"))
-			profile.add_child(profile_name)
-			var weapon_stats := GridContainer.new()
-			weapon_stats.columns = 3
-			weapon_stats.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			weapon_stats.add_theme_constant_override("h_separation", 8)
-			weapon_stats.add_theme_constant_override("v_separation", 4)
-			profile.add_child(weapon_stats)
-			var headings := ["Range", "Attacks", "WS" if section == "melee" else "BS", "Strength", "AP", "Damage"]
-			var values: Array = [weapon.get("range", "—"), weapon.get("attacks", "—"), weapon.get("skill", "—"), weapon.get("strength", "—"), weapon.get("ap", "—"), weapon.get("damage", "—")]
-			for index in range(headings.size()):
-				var stat := VBoxContainer.new()
-				stat.add_theme_constant_override("separation", 0)
-				stat.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				var label := Label.new()
-				label.text = str(headings[index])
-				label.add_theme_font_size_override("font_size", 12)
-				label.add_theme_color_override("font_color", Color("9fb2c1"))
-				label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-				stat.add_child(label)
-				var value := Label.new()
-				value.text = str(values[index])
-				value.add_theme_font_size_override("font_size", 16)
-				value.add_theme_color_override("font_color", Color("edf1f2"))
-				value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-				stat.add_child(value)
-				weapon_stats.add_child(stat)
-			var weapon_keywords := str(weapon.get("keywords", ""))
-			if not weapon_keywords.is_empty():
-				var keyword_label := Label.new()
-				keyword_label.text = weapon_keywords
-				keyword_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-				keyword_label.add_theme_font_size_override("font_size", 14)
-				keyword_label.add_theme_color_override("font_color", Color("9fd1da"))
-				profile.add_child(keyword_label)
+		var table := WeaponTable.new()
+		table.set_weapons("RANGED WEAPONS" if section == "ranged" else "MELEE WEAPONS", weapons)
+		add_child(table)
 	var abilities: Array = model.get("abilities", [])
 	if not abilities.is_empty():
 		add_child(HSeparator.new())

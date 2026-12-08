@@ -1,6 +1,8 @@
 extends PanelContainer
 ## Read-only replay playback HUD bar for stepping, scrubbing, and auto-playing a verified replay bundle.
 
+const UiTokens = preload("res://scripts/ui/theme/ui_tokens.gd")
+const UiTheme = preload("res://scripts/ui/theme/ui_theme.gd")
 const WorkspaceTheme = preload("res://scripts/ui/workspace_theme.gd")
 
 signal step_requested(index: int)
@@ -22,9 +24,9 @@ var _ignore_slider := false
 var _playing := false
 
 func _ready() -> void:
-	theme = WorkspaceTheme.create()
+	theme = UiTheme.build()
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	add_theme_stylebox_override("panel", WorkspaceTheme.box(WorkspaceTheme.SURFACE, WorkspaceTheme.GOLD, 12, 2, 2, 10))
+	add_theme_stylebox_override("panel", UiTheme.make_box(UiTokens.SURFACE_MODAL, UiTokens.border_emphasis(), UiTokens.RADIUS_LG, 1, 14.0, 10.0, 12))
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 6)
 	add_child(column)

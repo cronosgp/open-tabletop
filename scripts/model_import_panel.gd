@@ -2,8 +2,15 @@ extends VBoxContainer
 
 const TableCameraMotion = preload("res://scripts/ui/table_camera_motion.gd")
 const WorkspaceTheme = preload("res://scripts/ui/workspace_theme.gd")
+const ModelImportBrowser = preload("res://scripts/ui/model_import_browser.gd")
+const ModelImportTooltips = preload("res://scripts/ui/model_import_tooltips.gd")
+const TabletopLighting = preload("res://scripts/ui/tabletop_lighting.gd")
+const BundleConverterInstaller = preload("res://scripts/bundle_converter_installer.gd")
+const ThumbnailRendererScript = preload("res://scripts/ui/thumbnail_renderer.gd")
 ## Local import settings and preview. Paths and mappings never enter match snapshots.
 signal mappings_changed
+signal preferences_changed
+signal bundle_converter_changed(available: bool)
 signal automatic_status(message: String)
 signal automatic_finished(ready: int, total: int, summary: String)
 signal automatic_cancelled
@@ -13,8 +20,11 @@ var linked_unit_button: Button
 var cached_preview_button: Button
 var last_linked_definition := ""
 var has_roster_context: Callable
+var saved_army_definitions: Callable
 const CatalogDownload = preload("res://scripts/forceorg_catalog_download.gd")
 var catalog_downloader: Node
+var converter_installer: BundleConverterInstaller
+var thumbnail_renderer: ThumbnailRendererScript
 var catalog_definitions: Array[String] = []
 var variant_catalog_identity := ""
 var last_variant_catalog_path := ""
@@ -39,7 +49,7 @@ var automatic_index: Dictionary = {}
 var automatic_source_pose_pilot := false
 const Assets = preload("res://scripts/local_models.gd")
 const Download = preload("res://scripts/model_download.gd")
-const MarineProfiles = preload("res://scripts/edition_11/current_reference_marine_profiles.gd")
+const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
 var downloader: Node
 var download_path: LineEdit
 var download_button: Button
@@ -63,6 +73,7 @@ var variant_current: Dictionary = {}
 var variant_failure_status_by_id: Dictionary = {}
 var catalog: Dictionary = {}
 var variant_catalog_entries_by_id: Dictionary = {}
+var variant_catalog_variants_by_def: Dictionary = {}
 var variant_catalog_index_key := ""
 var catalog_search_pattern := RegEx.new()
 var cache: Dictionary = {}
@@ -82,6 +93,13 @@ var inventory_search_timer: Timer
 var selected_description: Label
 var notice: Label
 var target: Label
+var target_picker: OptionButton
+var prefer_builtin_definitions: Dictionary = {}
+var matching_mode := "cohesive_squad"
+var show_role_rims := true
+var browser_ui: Dictionary = {}
+var buildable_units_cache: Array[Dictionary] = []
+var selected_catalog_index_override := -1
 var scale_input: SpinBox
 var rotation_input: SpinBox
 var offset_input: SpinBox
@@ -116,10 +134,134 @@ var automatic_started_usec := 0
 func _label(text: String) -> Label:
 	var label := Label.new()
 	label.text = text
-	label.custom_minimum_size.x = 400
+	label.custom_minimum_size.x = 0
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(label)
 	return label
+
+func visual_matching_mode() -> String:
+	if matching_mode in ["cohesive_squad", "unit_only", "allow_mixed"]:
+		return matching_mode
+	return "cohesive_squad"
+
+func allows_cross_family_equipment_swaps() -> bool:
+	return visual_matching_mode() == "allow_mixed"
+
+func show_role_base_rims() -> bool:
+	return show_role_rims
+
+func set_visual_preferences(next_mode: String, next_rims: bool) -> void:
+	var normalized := next_mode if next_mode in ["cohesive_squad", "unit_only", "allow_mixed"] else "cohesive_squad"
+	var changed := normalized != matching_mode or next_rims != show_role_rims
+	matching_mode = normalized
+	show_role_rims = next_rims
+	ModelImportBrowser.sync_preferences_ui(self)
+	if changed:
+		_save(mappings)
+		mappings_changed.emit()
+		variants_changed.emit(_definition())
+		preferences_changed.emit()
+
+func refresh_browser_context() -> void:
+	ModelImportBrowser.refresh_unit_list(self)
+	ModelImportBrowser.refresh_collection_filter(self)
+	ModelImportBrowser.refresh_model_list(self)
+	ModelImportBrowser.refresh_converter_status(self)
+
+func start_bundle_converter_install() -> void:
+	if converter_installer == null:
+		converter_installer = BundleConverterInstaller.new()
+		add_child(converter_installer)
+		converter_installer.progress.connect(func(stage_text: String):
+			if download_status != null: download_status.text = stage_text
+			ModelImportBrowser.set_converter_status_text(self, stage_text)
+		)
+		converter_installer.finished.connect(func(result: Dictionary):
+			var ok := bool(result.get("ok", false))
+			var msg := "Bundle converter ready (UnityPy %s)." % str(result.get("unitypy", "1.25.4")) if ok else str(result.get("error", "Bundle converter setup failed."))
+			if download_status != null: download_status.text = msg
+			if notice != null: notice.text = msg
+			ModelImportBrowser.set_converter_status_text(self, msg)
+			ModelImportBrowser.refresh_converter_status(self)
+			ModelImportBrowser.refresh_collection_filter(self)
+			ModelImportBrowser.refresh_model_list(self)
+			bundle_converter_changed.emit(ok and Download.has_bundle_converter())
+		)
+	var err := converter_installer.start()
+	if not err.is_empty():
+		if download_status != null: download_status.text = err
+		if notice != null: notice.text = err
+		ModelImportBrowser.set_converter_status_text(self, err)
+	ModelImportBrowser.refresh_converter_status(self)
+
+func cancel_bundle_converter_install() -> void:
+	if converter_installer != null and converter_installer.busy:
+		converter_installer.cancel()
+	ModelImportBrowser.refresh_converter_status(self)
+
+func _ensure_thumbnail_renderer() -> ThumbnailRendererScript:
+	if thumbnail_renderer == null or not is_instance_valid(thumbnail_renderer):
+		thumbnail_renderer = ThumbnailRendererScript.new()
+		add_child(thumbnail_renderer)
+	return thumbnail_renderer
+
+func request_thumbnail_for_variant(identity: String, callback: Callable) -> Texture2D:
+	if identity.is_empty():
+		return null
+	var mapping: Dictionary = variant_mappings.get(identity, {})
+	var fp := str(mapping.get("fingerprint", "")) + "|" + str(mapping.get("texture_fingerprint", ""))
+	var key := ThumbnailRendererScript.cache_key("var:" + identity, fp)
+	var renderer := _ensure_thumbnail_renderer()
+	var panel_ref: WeakRef = weakref(self)
+	var builder := func() -> Node3D:
+		var p: Variant = panel_ref.get_ref()
+		if p == null: return null
+		if p.variant_cache.has(identity) and str(p.variant_cache[identity].get("error", "")).is_empty():
+			return Assets.visual(p.variant_cache[identity], {"scale": 1.0, "rotation": 0.0, "offset": 0.0})
+		var map_dict: Dictionary = p.variant_mappings.get(identity, {})
+		if not map_dict.is_empty():
+			var baked := Assets.load_baked_mapping_asset(map_dict)
+			if not baked.is_empty():
+				return Assets.visual(baked, {"scale": 1.0, "rotation": 0.0, "offset": 0.0})
+		return null
+	return renderer.request_thumbnail(key, builder, callback)
+
+func request_thumbnail_for_entry(entry: Dictionary, callback: Callable) -> Texture2D:
+	var variant_id := str(entry.get("variant_id", ""))
+	if not variant_id.is_empty():
+		var var_tex := request_thumbnail_for_variant(variant_id, callback)
+		if var_tex != null:
+			return var_tex
+	var entry_id := str(entry.get("id", ""))
+	if entry_id.is_empty():
+		return null
+	var key := ThumbnailRendererScript.cache_key("entry:" + entry_id, str(entry.get("path", "")))
+	var cached_tex := ThumbnailRendererScript.load_cached_thumbnail(key)
+	if cached_tex != null:
+		return cached_tex
+	var download_dir: String = download_path.text.strip_edges() if download_path != null else ""
+	if download_dir.is_empty():
+		return null
+	var planned := Assets.component_plan(entry)
+	if not str(planned.get("error", "")).is_empty():
+		return null
+	var resolved := Assets.resolve_cache(entry, Assets.index_cache(download_dir))
+	var cached_files := _cached_component_files(resolved)
+	if not str(cached_files.get("error", "")).is_empty() or (cached_files.get("parts", []) as Array).is_empty():
+		return null
+	var parts: Array = cached_files.parts
+	var fake_mapping := {"parts": parts}
+	var renderer := _ensure_thumbnail_renderer()
+	var builder := func() -> Node3D:
+		var baked := Assets.load_baked_mapping_asset(fake_mapping)
+		if baked.is_empty():
+			return null
+		return Assets.visual(baked, {"scale": 1.0, "rotation": 0.0, "offset": 0.0})
+	return renderer.request_thumbnail(key, builder, callback)
+
+func apply_localization() -> void:
+	ModelImportBrowser.apply_localization(self)
 
 func _button(text: String, action: Callable) -> Button:
 	var button := Button.new()
@@ -251,14 +393,14 @@ func _ready() -> void:
 	texture_path = _path("Optional diffuse texture", PackedStringArray(["*.png,*.jpg,*.jpeg,*.webp ; Image", "* ; Cached image"]))
 	_button("Load model preview", load_preview)
 	var container := SubViewportContainer.new()
-	container.custom_minimum_size = Vector2(400, 210)
-	container.stretch = true
+	container.custom_minimum_size = Vector2(210, 175)
+	container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_child(container)
 	var viewport := SubViewport.new()
-	viewport.size = Vector2i(400, 210)
+	viewport.size = Vector2i(600, 315)
 	viewport.own_world_3d = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
-	container.add_child(viewport)
+	TabletopLighting.attach_hi_dpi_preview(container, viewport, 1.5)
 	preview_root = Node3D.new()
 	viewport.add_child(preview_root)
 	var camera := Camera3D.new()
@@ -266,9 +408,10 @@ func _ready() -> void:
 	viewport.add_child(camera)
 	camera.position = Vector3(1.6, 1.3, 2)
 	camera.look_at(Vector3(0, 0.65, 0))
-	var light := DirectionalLight3D.new()
-	light.rotation_degrees = Vector3(-45, -30, 0)
-	viewport.add_child(light)
+	var lighting_rig := Node3D.new()
+	lighting_rig.name = "PreviewLighting"
+	viewport.add_child(lighting_rig)
+	TabletopLighting.configure_board_environment(lighting_rig, -1, Color("151f29"), 24.0, true)
 	container.gui_input.connect(_preview_camera_input)
 	preview_views = HBoxContainer.new()
 	add_child(preview_views)
@@ -295,6 +438,23 @@ func _ready() -> void:
 	hull_contact_y = _number("Hull contact height (source offset)", -20.0, 20.0, 0.01, 0.0)
 	hull_contact_z = _number("Hull contact Z (source offset)", -20.0, 20.0, 0.01, 0.0)
 	target = _label("Select a battlefield model to choose a unit type.")
+	target_picker = OptionButton.new()
+	target_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	target_picker.custom_minimum_size.x = 0
+	target_picker.fit_to_longest_item = false
+	target_picker.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	target_picker.add_item("Follow active unit (Army / Match)")
+	target_picker.set_item_metadata(0, "")
+	buildable_units_cache = ModelImportBrowser.load_buildable_units()
+	for ds: Dictionary in buildable_units_cache:
+		target_picker.add_item(str(ds.label))
+		target_picker.set_item_metadata(target_picker.item_count - 1, str(ds.id))
+	target_picker.item_selected.connect(func(_idx: int):
+		last_linked_definition = ""
+		linked_unit_button.visible = false
+	)
+	target_picker.tooltip_text = "Choose any buildable 11e unit directly, or follow the unit currently selected in Army Workshop or Match."
+	add_child(target_picker)
 	apply_button = _button("Link to unit type", apply_mapping)
 	apply_button.tooltip_text = "Save a local default for this unit type. Explicit unit appearances take priority. Other players keep their own visuals."
 	linked_unit_button = _button("View linked unit", func(): linked_unit_requested.emit())
@@ -338,79 +498,13 @@ func _install_scanned_catalog(candidate: String, scanned: Dictionary) -> String:
 	return ""
 
 func _organize_imports() -> void:
-	var original := get_children()
-	var layout := HBoxContainer.new()
-	layout.add_theme_constant_override("separation", 24)
-	add_child(layout)
-	var tabs := TabContainer.new()
-	tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	layout.add_child(tabs)
-	var pages := {}
-	for title in ["Miniature library", "Source & download", "Local files", "Adjust"]:
-		var page := VBoxContainer.new()
-		page.name = title
-		tabs.add_child(page)
-		pages[title] = page
-	tabs.set_tab_title(1, "Advanced source")
-	tabs.set_tab_title(2, "Advanced files")
-	tabs.set_tab_title(3, "Advanced fit")
-	var library_intro := Label.new()
-	library_intro.text = "Browse your configured local catalog. Preview cached files, or explicitly download the selected miniature. Open Advanced source to choose a catalog."
-	library_intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	pages["Miniature library"].add_child(library_intro)
-	retry_unavailable_variants_button = Button.new()
-	retry_unavailable_variants_button.pressed.connect(_allow_retry_unavailable_variants)
-	pages["Miniature library"].add_child(retry_unavailable_variants_button)
-	_update_unavailable_variants_button()
-	var configure := Button.new()
-	configure.text = "Choose or change miniature catalog…"
-	configure.custom_minimum_size.y = 40
-	configure.pressed.connect(func(): tabs.current_tab = 1)
-	pages["Miniature library"].add_child(configure)
-	var cached_preview := Button.new()
-	cached_preview_button = cached_preview
-	cached_preview.text = "Preview cached miniature"
-	cached_preview.custom_minimum_size.y = 40
-	cached_preview.pressed.connect(find_cached_files)
-	pages["Miniature library"].add_child(cached_preview)
-	var right := VBoxContainer.new()
-	right.custom_minimum_size.x = 320
-	layout.add_child(right)
-	var preview_heading := Label.new()
-	preview_heading.text = "MODEL PREVIEW"
-	right.add_child(preview_heading)
-	var destination := "Source & download"
-	for control in original:
-		if not control is Control: continue
-		if control is Label:
-			if control.text.begins_with("FORCEORG / TTS MODELS"):
-				control.tooltip_text = control.text
-				control.text = "CATALOG SOURCE · LOCAL CONFIGURATION"
-			if control.text == "Model download folder": destination = "Local files"
-			if control.text == "Optional: local files / cache folder": destination = "Local files"
-			elif control.text.begins_with("Extra visual scale"): destination = "Adjust"
-		if control in [inventory_filter, inventory, inventory_status, selected_description, download_button, download_cancel, download_status]:
-			control.reparent(pages["Miniature library"])
-			continue
-		if control == download_button: destination = "Source & download"
-		if control is Button and control.text == "Save download folder":
-			control.reparent(pages["Local files"])
-			continue
-		if control is SubViewportContainer or control in [preview_views, preview_fit_status, target, apply_button, linked_unit_button, notice]:
-			control.reparent(right)
-		else: control.reparent(pages[destination])
-	for text_label: Label in [notice, selected_description, download_status, lookup_status, inventory_status]:
-		text_label.max_lines_visible = 3
-		text_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	selected_description.max_lines_visible = 7
-	if catalog.is_empty(): inventory_status.text = "No catalog loaded. Choose a local ForceOrg / TTS catalog to browse miniatures."
-	for control in preview_views.get_children():
-		if control is Button and control.text == "Prepare local GLB": control.reparent(pages["Local files"])
+	ModelImportBrowser.build(self, buildable_units_cache)
 
 func _process(_delta: float) -> void:
 	if not is_visible_in_tree(): return
 	_update_unavailable_variants_button()
-	if cached_preview_button != null: cached_preview_button.disabled = catalog.is_empty() or inventory.selected < 0 or downloader.busy or automatic_running or variant_download_active
+	var active_entry := _selected_entry()
+	if cached_preview_button != null: cached_preview_button.disabled = catalog.is_empty() or active_entry.is_empty() or downloader.busy or automatic_running or variant_download_active
 	for text_label: Label in [notice, selected_description, download_status, lookup_status, inventory_status]: text_label.tooltip_text = text_label.text
 	var definition := _definition()
 	if not last_linked_definition.is_empty() and definition != last_linked_definition: last_linked_definition = ""
@@ -420,11 +514,12 @@ func _process(_delta: float) -> void:
 	download_path.editable = not downloader.busy and not automatic_running and not variant_download_active
 	download_cancel.visible = downloader.busy or automatic_running or variant_download_active
 	download_cancel.text = "Cancel preparation" if automatic_running or variant_download_active else "Cancel download"
-	var entry := _selected_entry()
-	download_button.disabled = downloader.busy or automatic_running or variant_download_active or not selected_download_error.is_empty()
-	var display_name := str(selected_label.call()) if selected_label.is_valid() else definition
-	target.text = "Target unit: " + display_name if not definition.is_empty() else "Select a roster unit in Army, or a model in Play."
+	download_button.disabled = downloader.busy or automatic_running or variant_download_active or active_entry.is_empty() or not selected_download_error.is_empty()
+	var picked := str(target_picker.get_item_metadata(target_picker.selected)) if target_picker != null and target_picker.selected > 0 else ""
+	var display_name := target_picker.get_item_text(target_picker.selected) if not picked.is_empty() else (str(selected_label.call()) if selected_label.is_valid() else definition)
+	target.text = "Target unit: " + display_name if not definition.is_empty() else "Select a datasheet above, a roster unit in Army, or a model in Play."
 	apply_button.disabled = downloader.busy or automatic_running or variant_download_active or definition.is_empty() or preview_asset.is_empty() or preview_asset.get("path", "") != mesh_path.text.strip_edges() or preview_asset.get("texture", "") != texture_path.text.strip_edges()
+	ModelImportBrowser.sync_process_state(self)
 	_advance_preview_view(_delta)
 
 func start_download() -> void:
@@ -496,7 +591,21 @@ func _downloaded_asset_async(result: Dictionary, request: Callable) -> Dictionar
 	return Assets.finalize_pending_textures(asset) if not asset.is_empty() else {}
 
 func _definition() -> String:
+	if target_picker != null and target_picker.selected > 0:
+		var chosen_def := str(target_picker.get_item_metadata(target_picker.selected))
+		if not chosen_def.is_empty(): return chosen_def
 	return str(selected_definition.call()) if selected_definition.is_valid() else ""
+
+func has_user_linked_mapping(definition: String) -> bool:
+	var mapping: Variant = mappings.get(definition, {})
+	return mapping is Dictionary and bool(mapping.get("user_linked", false))
+
+func prefers_builtin(definition: String) -> bool:
+	return bool(prefer_builtin_definitions.get(definition, false))
+
+func clear_prefer_builtin(definition: String) -> void:
+	if prefer_builtin_definitions.erase(definition):
+		_save(mappings)
 
 func scan_source() -> void:
 	if downloader.busy or automatic_running: return
@@ -520,6 +629,7 @@ func _refresh_inventory_search() -> void:
 	inventory_status.text = _populate_inventory()
 
 func _populate_inventory() -> String:
+	selected_catalog_index_override = -1
 	inventory.clear()
 	var matching := 0
 	var visible_indices: Array[int] = []
@@ -550,6 +660,8 @@ func _populate_inventory() -> String:
 	else:
 		notice.text = "No miniature matches. Try a model, datasheet, role or weapon term."
 		selected_description.text = notice.text
+	ModelImportBrowser.refresh_collection_filter(self)
+	ModelImportBrowser.refresh_model_list(self)
 	var result_label := "result" if matching == 1 else "results"
 	return "%d %s • showing %d. Search by model, datasheet, role or weapon." % [matching, result_label, inventory.item_count]
 
@@ -626,22 +738,29 @@ func _entry_has_bundle(entry: Dictionary) -> bool:
 	return false
 
 func _selected_entry() -> Dictionary:
-	if catalog.is_empty() or inventory.selected < 0: return {}
-	var index: int = inventory.selected
-	var metadata: Variant = inventory.get_item_metadata(index)
-	if metadata is int: index = metadata
+	if catalog.is_empty(): return {}
+	var index: int = selected_catalog_index_override
+	if index < 0:
+		if inventory.selected < 0: return {}
+		index = inventory.selected
+		var metadata: Variant = inventory.get_item_metadata(index)
+		if metadata is int: index = metadata
 	if index < 0 or index >= catalog.entries.size(): return {}
 	var entry: Dictionary = catalog.entries[index].duplicate()
 	entry.preserve_source_pose = source_pose_toggle != null and source_pose_toggle.button_pressed
 	return entry
 
 func _describe_entry() -> void:
-	if inventory.selected < 0 or catalog.is_empty(): return
+	var entry := _selected_entry()
+	if entry.is_empty() or catalog.is_empty(): return
 	_clear_candidate_files()
 	lookup_status.text = "Object changed. Find its files in the cache or choose them manually."
-	var entry := _selected_entry()
 	selected_download_error = str(Assets.component_plan(entry).get("error", ""))
-	selected_description.text = "Selected: " + inventory.get_item_text(inventory.selected)
+	var display_title := Assets.clean_display_name(str(entry.get("name", "")))
+	selected_description.text = "Selected: " + display_title
+	var family_label := Assets.family_display_label(entry)
+	if not family_label.is_empty():
+		selected_description.text += "\nPaint / army family: " + family_label
 	var source_label := _source_entry_label(entry)
 	if not source_label.is_empty(): selected_description.text += "\nSource identity: " + source_label
 	var datasheets := _catalog_datasheet_labels(entry)
@@ -983,12 +1102,15 @@ func apply_mapping() -> void:
 		notice.text = "This model still has missing Unity material dependencies. Download another compatible variant before linking it to a unit."
 		return
 	var next := mappings.duplicate(true)
+	mapping["user_linked"] = true
 	next[definition] = mapping
+	prefer_builtin_definitions.erase(definition)
 	if not _save(next): return
 	mappings = next
 	cache[definition] = preview_asset
 	last_linked_definition = definition
 	linked_unit_button.visible = has_roster_context.is_valid() and has_roster_context.call()
+	ModelImportBrowser.refresh_unit_list(self)
 	mappings_changed.emit()
 	notice.text = "✓ Linked locally for this unit type. Per-model variants take priority."
 	if not package_error.is_empty(): notice.text += " Using the original files. " + package_error
@@ -1003,22 +1125,27 @@ func remove_mapping() -> void:
 		return
 	var next := mappings.duplicate(true)
 	next.erase(definition)
+	prefer_builtin_definitions[definition] = true
 	if not _save(next): return
 	mappings = next
 	cache.erase(definition)
+	ModelImportBrowser.refresh_unit_list(self)
 	mappings_changed.emit()
-	notice.text = "Placeholder restored for " + definition
+	notice.text = "Built-in miniature restored for " + definition + ". Custom per-unit choices in Army still apply."
 
 func _save(next: Dictionary) -> bool:
 	var cfg := ConfigFile.new()
 	cfg.set_value("models", "version", 1)
 	cfg.set_value("models", "mappings", next)
 	cfg.set_value("models", "variants", variant_mappings)
+	cfg.set_value("models", "prefer_builtin", prefer_builtin_definitions)
 	cfg.set_value("models", "unavailable_automatic_variants", unavailable_automatic_variants)
 	cfg.set_value("models", "unavailable_variant_source_fingerprint", unavailable_variant_source_fingerprint)
 	cfg.set_value("paths", "source", source_path.text.strip_edges())
 	cfg.set_value("paths", "cache", cache_path.text.strip_edges())
 	cfg.set_value("paths", "downloads", download_path.text.strip_edges())
+	cfg.set_value("preferences", "matching_mode", visual_matching_mode())
+	cfg.set_value("preferences", "show_role_base_rims", show_role_base_rims())
 	var temporary := settings_path + ".tmp"
 	var error := cfg.save(temporary)
 	if error == OK: error = DirAccess.rename_absolute(temporary, settings_path)
@@ -1050,6 +1177,12 @@ func load_settings() -> void:
 			var variant: Variant = saved_variants[identity]
 			if identity is String and variant is Dictionary and variant.get("path") is String and variant.get("texture", "") is String:
 				variant_mappings[identity] = variant
+	prefer_builtin_definitions.clear()
+	var saved_prefer_builtin: Variant = cfg.get_value("models", "prefer_builtin", {})
+	if saved_prefer_builtin is Dictionary:
+		for key: Variant in saved_prefer_builtin:
+			if key is String and bool(saved_prefer_builtin[key]):
+				prefer_builtin_definitions[key] = true
 	var saved_unavailable_source: Variant = cfg.get_value("models", "unavailable_variant_source_fingerprint", "")
 	var saved_unavailable: Variant = cfg.get_value("models", "unavailable_automatic_variants", {})
 	if saved_unavailable_source is String and not saved_unavailable_source.is_empty() and saved_unavailable is Dictionary:
@@ -1064,6 +1197,15 @@ func load_settings() -> void:
 	if saved_cache is String: cache_path.text = saved_cache
 	var saved_downloads: Variant = cfg.get_value("paths", "downloads", "")
 	if saved_downloads is String and not saved_downloads.is_empty(): download_path.text = saved_downloads
+	var saved_mode: Variant = cfg.get_value("preferences", "matching_mode", "cohesive_squad")
+	if saved_mode is String and saved_mode in ["cohesive_squad", "unit_only", "allow_mixed"]:
+		matching_mode = saved_mode
+	else:
+		matching_mode = "cohesive_squad"
+	var saved_rims: Variant = cfg.get_value("preferences", "show_role_base_rims", true)
+	show_role_rims = bool(saved_rims) if saved_rims is bool else true
+	ModelImportBrowser.sync_preferences_ui(self)
+	ModelImportBrowser.refresh_unit_list(self)
 
 func _automatic_variant_failure_key(definition: String, identity: String) -> String:
 	return (definition + "\n" + identity).sha256_text()
@@ -1226,12 +1368,18 @@ static func needs_background_preview(mapping: Dictionary) -> bool:
 
 func _read_preview_mapping(mapping: Dictionary, request: Callable) -> Dictionary:
 	if _mapping_has_unresolved_bundle_dependencies(mapping): return {"error": "Unity material dependency missing"}
+	var baked := Assets.load_baked_mapping_asset(mapping)
+	if not baked.is_empty():
+		if baked.get("fingerprint", "") != mapping.get("fingerprint", "") or (not mapping.get("parts") is Array and baked.get("texture_fingerprint", "") != mapping.get("texture_fingerprint", "")):
+			return {"error": "Model changed; preview and link its current files again."}
+		return baked
 	var result := await _background_preview_read(self, Callable(Assets, "load_mapping_asset_for_worker").bind(mapping.duplicate(true)), request)
 	if result.is_empty(): return {}
 	if str(result.get("error", "")).is_empty(): result = Assets.finalize_pending_textures(result)
 	if not str(result.get("error", "")).is_empty(): return result
 	if result.get("fingerprint", "") != mapping.get("fingerprint", "") or (not mapping.get("parts") is Array and result.get("texture_fingerprint", "") != mapping.get("texture_fingerprint", "")):
 		return {"error": "Model changed; preview and link its current files again."}
+	Assets.save_baked_mapping_asset(mapping, result)
 	return result
 
 func visual_for_async(definition: String, base_radius_inches: float = 0.0, request_is_current: Callable = Callable()) -> Node3D:
@@ -1268,18 +1416,31 @@ func variants_for_async(definition: String, request: Callable) -> Array[Dictiona
 	if not _preview_request_current(request): return []
 	var entries: Array = catalog.get("entries", [])
 	if entries.size() <= 512: return variants_for(definition)
+	var cached_options := _cached_catalog_variants_for(definition)
+	if not cached_options.is_empty(): return _decorate_variant_options(definition, cached_options)
 	var matched := await _background_preview_read(self, _match_preview_variants.bind(definition, entries), request)
 	if matched.is_empty() or not _preview_request_current(request): return []
 	var options: Array[Dictionary] = []
 	options.assign(matched.get("options", []))
+	_register_catalog_variants(definition, options)
 	return _decorate_variant_options(definition, options)
 
 static func _match_preview_variants(definition: String, entries: Array) -> Dictionary:
 	return {"options": Matcher.variants(definition, entries)}
 
 func _load_mapping_asset(mapping: Dictionary) -> Dictionary:
-	if mapping.get("parts") is Array and not mapping.parts.is_empty(): return Assets.composite_from_files(mapping.parts)
-	return Assets.obj_mesh(str(mapping.get("path", "")), str(mapping.get("texture", "")))
+	var baked := Assets.load_baked_mapping_asset(mapping)
+	if not baked.is_empty(): return baked
+	var result: Dictionary
+	if mapping.get("parts") is Array and not mapping.parts.is_empty():
+		result = Assets.composite_from_files(mapping.parts)
+	else:
+		result = Assets.obj_mesh(str(mapping.get("path", "")), str(mapping.get("texture", "")), str(mapping.get("normal", "")))
+	if str(result.get("error", "")).is_empty():
+		var expected_fp := str(mapping.get("fingerprint", ""))
+		if expected_fp.is_empty() or str(result.get("fingerprint", "")) == expected_fp:
+			Assets.save_baked_mapping_asset(mapping, result)
+	return result
 
 func _mapping_has_unresolved_bundle_dependencies(mapping: Dictionary) -> bool:
 	var parts: Variant = mapping.get("parts", [])
@@ -1302,10 +1463,14 @@ func _remember_variant_failure(identity: String, issue: String) -> void:
 		"reason": issue + " Retry preparation from the Appearance tab when ready."
 	}
 
+static func _profile_for_definition(definition: String) -> Dictionary:
+	var faction := FactionRegistry.faction_for_definition(definition)
+	if faction.is_empty(): return {}
+	return FactionRegistry.profile(faction, definition.get_slice(":", 3))
+
 func _add_visual_footprint(settings: Dictionary, definition: String) -> void:
-	const PREFIX := "40kdc:11e:adeptus-astartes:"
-	if not definition.begins_with(PREFIX): return
-	var profile: Dictionary = MarineProfiles.profile(definition.trim_prefix(PREFIX))
+	var profile := _profile_for_definition(definition)
+	if profile.is_empty(): return
 	var keywords: Variant = profile.get("keywords", [])
 	if keywords is Array and "INFANTRY" in keywords: settings.require_full_miniature = true
 	if str(profile.get("base_size_source", "")).to_lower() == "use model":
@@ -1316,9 +1481,7 @@ func _add_visual_footprint(settings: Dictionary, definition: String) -> void:
 			settings.visual_base_axes_inches = Vector2(maxf(axes[0], axes[1]), minf(axes[0], axes[1])) / 25.4
 
 func _base_radius_for_definition(definition: String) -> float:
-	const prefix := "40kdc:11e:adeptus-astartes:"
-	if not definition.begins_with(prefix): return 0.0
-	var profile: Dictionary = MarineProfiles.profile(definition.trim_prefix(prefix))
+	var profile := _profile_for_definition(definition)
 	return float(profile.get("base_radius_inches", 0.0))
 
 func variants_for(definition: String) -> Array[Dictionary]:
@@ -1328,7 +1491,8 @@ func variants_for(definition: String) -> Array[Dictionary]:
 		var scanned := Assets.scan(local_path)
 		if scanned.error.is_empty(): catalog = scanned
 	var options: Array[Dictionary] = []
-	if not catalog.is_empty(): options.assign(Matcher.variants(definition, catalog.get("entries", [])))
+	if not catalog.is_empty():
+		options = _catalog_variants_for(definition)
 	return _decorate_variant_options(definition, options)
 
 func visual_variant_status(identity: String, definition: String = "") -> Dictionary:
@@ -1342,9 +1506,11 @@ func visual_variant_status(identity: String, definition: String = "") -> Diction
 		var option_value: Variant = mapping.get("entry", {})
 		option = option_value if option_value is Dictionary else {}
 	else:
-		option = _variant_catalog_entry(identity)
+		option = _variant_catalog_entry(identity, definition)
 		if option.is_empty(): return {"state": "missing", "reason": "This saved visual is not present in the current local catalog."}
-		if not definition.is_empty() and definition not in option.get("visual_definitions", [option.get("definition", "")]):
+		var option_defs: Array = option.get("visual_definitions", [option.get("definition", "")])
+		var intercessor_role_match := not definition.is_empty() and definition.ends_with(":intercessor-squad") and str(option.get("visual_role", "")).begins_with("intercessor-")
+		if not definition.is_empty() and definition not in option_defs and not intercessor_role_match:
 			return {"state": "missing", "reason": "This saved visual is not mapped to the selected datasheet."}
 	return _visual_variant_availability(identity, option)
 
@@ -1362,16 +1528,51 @@ func visual_default_status(definition: String) -> Dictionary:
 		return {"state": "ready", "reason": "The saved default miniature is available locally."}
 	return {"state": "missing", "reason": "The saved default miniature files are unavailable locally."}
 
-func _variant_catalog_entry(identity: String) -> Dictionary:
+func _catalog_cache_key() -> String:
 	var entries: Array = catalog.get("entries", []) if catalog.get("entries", []) is Array else []
-	var index_key := "%s:%d" % [str(catalog.get("fingerprint", "")), entries.size()]
-	if index_key != variant_catalog_index_key:
-		variant_catalog_entries_by_id.clear()
-		for entry: Variant in entries:
-			if not entry is Dictionary: continue
-			var entry_id := str(entry.get("variant_id", ""))
-			if not entry_id.is_empty() and not variant_catalog_entries_by_id.has(entry_id): variant_catalog_entries_by_id[entry_id] = entry
-		variant_catalog_index_key = index_key
+	return "%s:%d" % [str(catalog.get("fingerprint", "")), entries.size()]
+
+func _sync_catalog_variant_index() -> void:
+	var index_key := _catalog_cache_key()
+	if index_key == variant_catalog_index_key: return
+	variant_catalog_entries_by_id.clear()
+	variant_catalog_variants_by_def.clear()
+	var entries: Array = catalog.get("entries", []) if catalog.get("entries", []) is Array else []
+	for entry: Variant in entries:
+		if not entry is Dictionary: continue
+		var entry_id := str(entry.get("variant_id", ""))
+		if not entry_id.is_empty() and not variant_catalog_entries_by_id.has(entry_id):
+			variant_catalog_entries_by_id[entry_id] = entry
+	variant_catalog_index_key = index_key
+
+func _register_catalog_variants(definition: String, options: Array[Dictionary]) -> void:
+	_sync_catalog_variant_index()
+	for option: Dictionary in options:
+		var entry_id := str(option.get("variant_id", ""))
+		if not entry_id.is_empty():
+			variant_catalog_entries_by_id[entry_id] = option
+	if not definition.is_empty() and not str(catalog.get("fingerprint", "")).is_empty():
+		variant_catalog_variants_by_def[definition] = options.duplicate()
+
+func _cached_catalog_variants_for(definition: String) -> Array[Dictionary]:
+	_sync_catalog_variant_index()
+	if not str(catalog.get("fingerprint", "")).is_empty() and variant_catalog_variants_by_def.has(definition):
+		var cached: Array[Dictionary] = []
+		cached.assign(variant_catalog_variants_by_def[definition])
+		return cached
+	return []
+
+func _catalog_variants_for(definition: String) -> Array[Dictionary]:
+	var cached := _cached_catalog_variants_for(definition)
+	if not cached.is_empty(): return cached
+	var options: Array[Dictionary] = Matcher.variants(definition, catalog.get("entries", []))
+	_register_catalog_variants(definition, options)
+	return options
+
+func _variant_catalog_entry(identity: String, definition: String = "") -> Dictionary:
+	_sync_catalog_variant_index()
+	if not variant_catalog_entries_by_id.has(identity) and not definition.is_empty() and not catalog.is_empty():
+		_catalog_variants_for(definition)
 	var option: Variant = variant_catalog_entries_by_id.get(identity, {})
 	return option if option is Dictionary else {}
 
@@ -1444,11 +1645,11 @@ func _refresh_variant_catalog_metadata(options: Array[Dictionary]) -> void:
 		mapping.entry = option.duplicate(true)
 		if not str(option.get("visual_role", "")).is_empty(): mapping.visual_role = str(option.visual_role)
 
-func download_variants_for(definition: String, selected_identity: String = "") -> void:
+func download_variants_for(definition: String, selected_identity: String = "") -> bool:
 	if downloader.busy or automatic_running or variant_download_active:
 		download_status.text = "Finish or cancel the current model download first."
 		automatic_status.emit(download_status.text)
-		return
+		return false
 	if catalog.is_empty():
 		var candidate := source_path.text.strip_edges()
 		if candidate.is_empty():
@@ -1464,7 +1665,7 @@ func download_variants_for(definition: String, selected_identity: String = "") -
 			else:
 				download_status.text = scanned.error
 				automatic_status.emit(download_status.text)
-				return
+				return false
 		else:
 			variant_catalog_definition = definition
 			variant_catalog_identity = selected_identity
@@ -1476,8 +1677,11 @@ func download_variants_for(definition: String, selected_identity: String = "") -
 				variant_catalog_pending = false
 				download_status.text = issue
 				automatic_status.emit(download_status.text)
-			return
+				return false
+			return true
+	clear_prefer_builtin(definition)
 	_start_variant_downloads(definition, selected_identity)
+	return true
 
 func _requested_variants(options: Array[Dictionary], automatic_count: int, manual: Array, definition: String = "") -> Array[Dictionary]:
 	var chosen: Array[Dictionary] = []
@@ -1546,9 +1750,32 @@ func _start_variant_downloads(definition: String, selected_identity: String = ""
 	variant_download_definition = definition
 	variant_queue.clear()
 	variant_failures.clear()
-	var options := Matcher.variants(definition, catalog.get("entries", []))
+	var options := _catalog_variants_for(definition) if not catalog.is_empty() else Matcher.variants(definition, catalog.get("entries", []))
 	_refresh_variant_catalog_metadata(options)
-	options = _requested_variants(options, 4 if selected_identity.is_empty() else 0, [] if selected_identity.is_empty() else [selected_identity])
+	var chosen := _requested_variants(options, 4 if selected_identity.is_empty() else 0, [] if selected_identity.is_empty() else [selected_identity], definition)
+	if selected_identity.is_empty():
+		var chosen_ids := {}
+		for entry: Dictionary in chosen: chosen_ids[str(entry.get("variant_id", ""))] = true
+		var preferred_family := visual_family_for("", definition, 0, true)
+		var role_candidates: Array[Dictionary] = []
+		for entry: Dictionary in options:
+			if str(entry.get("visual_role", "")).is_empty(): continue
+			var identity := str(entry.get("variant_id", ""))
+			if identity.is_empty() or chosen_ids.has(identity): continue
+			var family := Assets.visual_family_hint(entry).to_lower()
+			var same_family := not preferred_family.is_empty() and family == preferred_family
+			role_candidates.append({"entry": entry, "same_family": same_family, "id": identity})
+		role_candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			if bool(a.same_family) != bool(b.same_family): return bool(a.same_family)
+			return str(a.id) < str(b.id)
+		)
+		var added_roles := 0
+		for row: Dictionary in role_candidates:
+			if added_roles >= 4: break
+			chosen.append(row.entry)
+			chosen_ids[str(row.id)] = true
+			added_roles += 1
+	options = chosen
 	if options.is_empty():
 		download_status.text = "No compatible complete OBJ variants were found for this unit."
 		automatic_status.emit(download_status.text)
@@ -1700,13 +1927,13 @@ func automatic_variants_for(definition: String, slot: int, source_family: String
 func visual_family_for(identity: String, definition: String = "", slot: int = 0, allow_automatic_fallback: bool = true) -> String:
 	var mapping: Dictionary = variant_mappings.get(identity, {}) if not identity.is_empty() else {}
 	var family := _source_group_for_mapping(mapping) if not mapping.is_empty() else ""
-	if family.is_empty() and not identity.is_empty(): family = _source_group_for_variant_identity(identity)
+	if family.is_empty() and not identity.is_empty(): family = _source_group_for_variant_identity(identity, definition)
 	if not family.is_empty(): return family
 	if allow_automatic_fallback and mapping.is_empty() and not definition.is_empty():
 		var automatic := automatic_variant_for(definition, slot)
 		mapping = variant_mappings.get(automatic, {}) if not automatic.is_empty() else {}
 		family = _source_group_for_mapping(mapping) if not mapping.is_empty() else ""
-		if family.is_empty() and not automatic.is_empty(): family = _source_group_for_variant_identity(automatic)
+		if family.is_empty() and not automatic.is_empty(): family = _source_group_for_variant_identity(automatic, definition)
 		if not family.is_empty(): return family
 		mapping = mappings.get(definition, {})
 		family = _source_group_for_mapping(mapping) if not mapping.is_empty() else ""
@@ -1722,7 +1949,9 @@ func visual_variant_is_ready(identity: String, definition: String = "") -> bool:
 		return _mapping_files_available(variant_mappings.get(identity, {}))
 	return not definition.is_empty() and _mapping_files_available(mappings.get(definition, {}))
 
-func _source_group_for_variant_identity(identity: String) -> String:
+func _source_group_for_variant_identity(identity: String, definition: String = "") -> String:
+	var option := _variant_catalog_entry(identity, definition)
+	if not option.is_empty(): return Assets.visual_family_hint(option)
 	for candidate: Dictionary in catalog.get("entries", []):
 		if str(candidate.get("variant_id", "")) == identity:
 			return Assets.visual_family_hint(candidate)
@@ -1837,6 +2066,86 @@ func equipment_variant_groups_for(unit: Dictionary, source_family: String) -> Di
 	for candidate: Dictionary in same_family_options: same_family_ids.append(str(candidate.id))
 	for candidate: Dictionary in other_family_options: other_family_ids.append(str(candidate.id))
 	return {"same_family": same_family_ids, "other_families": other_family_ids}
+
+func best_catalog_equipment_variants_for(unit: Dictionary, source_family: String = "", allow_other_families: bool = true, catalog_options: Array[Dictionary] = []) -> Array[Dictionary]:
+	var definition := str(unit.get("definition_id", ""))
+	if definition.is_empty(): return []
+	var options: Array[Dictionary] = catalog_options
+	if options.is_empty():
+		if catalog.is_empty(): return []
+		options = _catalog_variants_for(definition)
+	if options.is_empty(): return []
+	var preferred_family := source_family.strip_edges().to_lower()
+	var role := Matcher.intercessor_model_visual_role(unit)
+	var same_family_rows: Array[Dictionary] = []
+	var other_family_rows: Array[Dictionary] = []
+	for option: Dictionary in options:
+		var identity := str(option.get("variant_id", ""))
+		if identity.is_empty(): continue
+		var score := Matcher.equipment_visual_score(option, definition, unit)
+		if not role.is_empty():
+			var opt_role := str(option.get("visual_role", ""))
+			if opt_role == role:
+				score = maxi(score, 0) + 100
+			elif role.begins_with("intercessor-sergeant:") and opt_role in [Matcher.INTERCESSOR_SERGEANT_DEFAULT_ROLE, "intercessor-sergeant:bolt-rifle|knives-and-fists"] and score < 0:
+				score = 5
+		if score <= 0: continue
+		var family := Assets.visual_family_hint(option).to_lower()
+		var row := {"id": identity, "score": score, "option": option}
+		if not preferred_family.is_empty() and family == preferred_family:
+			same_family_rows.append(row)
+		elif allow_other_families:
+			other_family_rows.append(row)
+	var sort_rows := func(a: Dictionary, b: Dictionary) -> bool:
+		return str(a.id) < str(b.id) if int(a.score) == int(b.score) else int(a.score) > int(b.score)
+	same_family_rows.sort_custom(sort_rows)
+	other_family_rows.sort_custom(sort_rows)
+	var ordered: Array[Dictionary] = []
+	for row: Dictionary in same_family_rows: ordered.append(row.option)
+	for row: Dictionary in other_family_rows: ordered.append(row.option)
+	return ordered
+
+func _is_variant_currently_unavailable(definition: String, identity: String) -> bool:
+	if identity.is_empty(): return true
+	if variant_failure_status_by_id.has(identity): return true
+	var cached_value: Variant = variant_cache.get(identity, {})
+	if cached_value is Dictionary and not str(cached_value.get("error", "")).is_empty(): return true
+	var source_fp := str(catalog.get("fingerprint", ""))
+	if not source_fp.is_empty() and _automatic_variant_failure_is_current(_automatic_variant_failure_key(definition, identity), source_fp):
+		return true
+	return false
+
+func prepare_equipment_variant_for(unit: Dictionary, source_family: String = "") -> bool:
+	if downloader == null or downloader.busy or automatic_running or variant_download_active or (catalog_downloader != null and catalog_downloader.busy):
+		return false
+	var mode := visual_matching_mode()
+	if mode == "unit_only":
+		return false
+	var allow_other := allows_cross_family_equipment_swaps()
+	if not allow_other and source_family.strip_edges().is_empty():
+		return false
+	var definition := str(unit.get("definition_id", ""))
+	if definition.is_empty() or prefers_builtin(definition): return false
+	if catalog.is_empty():
+		var candidate_path := source_path.text.strip_edges()
+		if candidate_path.is_empty(): return false
+		var resolved_file := candidate_path.path_join("ForceOrg.json") if DirAccess.dir_exists_absolute(candidate_path) else candidate_path
+		if not FileAccess.file_exists(resolved_file): return false
+		var scanned := Assets.scan(candidate_path)
+		if not str(scanned.get("error", "")).is_empty(): return false
+		catalog = scanned
+	var candidates := best_catalog_equipment_variants_for(unit, source_family, allow_other)
+	if candidates.is_empty(): return false
+	var target_entry: Dictionary = {}
+	for option: Dictionary in candidates:
+		var identity := str(option.get("variant_id", ""))
+		if _is_variant_currently_unavailable(definition, identity): continue
+		target_entry = option
+		break
+	if target_entry.is_empty(): return false
+	var target_id := str(target_entry.get("variant_id", ""))
+	if _mapping_files_available(variant_mappings.get(target_id, {})): return false
+	return download_variants_for(definition, target_id)
 
 func visual_variant_for(identity: String, base_radius_inches: float = 0.0) -> Node3D:
 	if identity.is_empty() or not variant_mappings.has(identity): return null
@@ -1995,12 +2304,39 @@ func _prepare_automatic_plan(path: String, missing: Array[String], variant_reque
 		var count := clampi(int(request.get("count", 0)), 0, 4)
 		var options: Array[Dictionary] = []
 		options.assign(plan.variants[definition])
+		_register_catalog_variants(definition, options)
 		_refresh_variant_catalog_metadata(options)
 		var manual: Array = request.get("manual", []).duplicate()
-		if bool(request.get("all_role_variants", false)):
+		if bool(request.get("all_role_variants", false)) and visual_matching_mode() != "unit_only":
+			var allow_other := allows_cross_family_equipment_swaps()
 			var role_families: Array = request.get("role_families", []) if request.get("role_families", []) is Array else []
+			if role_families.is_empty():
+				var chosen_family := ""
+				if plan.chosen.has(definition):
+					var chosen_opt: Dictionary = plan.chosen[definition]
+					var opts: Array = chosen_opt.get("options", [])
+					var chosen_entry: Dictionary = opts[0] if not opts.is_empty() else chosen_opt.get("entry", {})
+					chosen_family = str(chosen_entry.get("source_group_hint", "")).strip_edges().to_lower()
+					if chosen_family.is_empty(): chosen_family = Assets.visual_family_hint(chosen_entry)
+				if chosen_family.is_empty():
+					chosen_family = _source_group_for_mapping(mappings.get(definition, {}))
+				if not chosen_family.is_empty(): role_families = [chosen_family]
 			for identity: String in _role_variant_ids_for_families(options, role_families):
 				if identity not in manual: manual.append(identity)
+			var equipped_units: Variant = request.get("equipped_units", [])
+			if equipped_units is Array:
+				var preferred_family := str(role_families[0]).strip_edges().to_lower() if not role_families.is_empty() else ""
+				if allow_other or not preferred_family.is_empty():
+					for eq_unit_val: Variant in equipped_units:
+						if not eq_unit_val is Dictionary: continue
+						var eq_unit: Dictionary = eq_unit_val
+						for matched_opt: Dictionary in best_catalog_equipment_variants_for(eq_unit, preferred_family, allow_other, options):
+							var matched_id := str(matched_opt.get("variant_id", ""))
+							if matched_id.is_empty(): continue
+							var fkey := _automatic_variant_failure_key(definition, matched_id)
+							if _automatic_variant_failure_is_current(fkey, str(scanned.get("fingerprint", ""))): continue
+							if matched_id not in manual: manual.append(matched_id)
+							break
 		var remaining := manual.duplicate()
 		for option: Dictionary in _requested_variants(options, count if count > 1 else 0, manual, definition):
 			var identity := str(option.get("variant_id", ""))

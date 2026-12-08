@@ -17,6 +17,9 @@ signal recovery_browse_requested
 signal recovery_dismiss_requested
 signal battlefield_editor_requested
 
+const UiTokens = preload("res://scripts/ui/theme/ui_tokens.gd")
+const UiTheme = preload("res://scripts/ui/theme/ui_theme.gd")
+const ScopeBadge = preload("res://scripts/ui/components/scope_badge.gd")
 const MenuTheme = preload("res://scripts/ui/menu_theme.gd")
 const UiText = preload("res://scripts/ui/ui_text.gd")
 const ICON_DIR := "res://assets/ui/icons/dataslate/"
@@ -84,11 +87,17 @@ var _last_save_count := 1
 var _last_resume_explanation := ""
 var first_run_model_setup: Control
 var bottom_bar: PanelContainer
+var left_stack: VBoxContainer
 var right_actions: VBoxContainer
+var right_card: PanelContainer
+var board_showcase_spacer: Control
+var pause_dim: ColorRect
+var title_scrim: TextureRect
+var scope_badge: ScopeBadge
 var edition_label: Label
 
 func _ready() -> void:
-	theme = MenuTheme.create()
+	theme = UiTheme.build()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_build()
@@ -96,18 +105,43 @@ func _ready() -> void:
 	call_deferred("_apply_responsive_layout")
 
 func _build() -> void:
-	var background := ColorRect.new()
-	background.name = "Background"
-	background.color = MenuTheme.BACKGROUND
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	background.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(background)
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0, 0.34, 0.56, 1.0])
+	grad.colors = PackedColorArray([
+		Color(0.032, 0.047, 0.075, 0.94),
+		Color(0.032, 0.047, 0.075, 0.62),
+		Color(0.032, 0.047, 0.075, 0.12),
+		Color(0.032, 0.047, 0.075, 0.0),
+	])
+	var grad_tex := GradientTexture2D.new()
+	grad_tex.gradient = grad
+	grad_tex.fill_from = Vector2(0.0, 0.5)
+	grad_tex.fill_to = Vector2(1.0, 0.5)
+	grad_tex.width = 256
+	grad_tex.height = 4
+	title_scrim = TextureRect.new()
+	title_scrim.name = "Background"
+	title_scrim.texture = grad_tex
+	title_scrim.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	title_scrim.stretch_mode = TextureRect.STRETCH_SCALE
+	title_scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	title_scrim.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(title_scrim)
+
+	pause_dim = ColorRect.new()
+	pause_dim.name = "PauseDim"
+	pause_dim.color = Color(0.025, 0.035, 0.055, 0.76)
+	pause_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pause_dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	pause_dim.visible = false
+	add_child(pause_dim)
+
 	main_content = MarginContainer.new()
 	main_content.name = "MainContent"
 	main_content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	main_content.offset_bottom = -88.0
+	main_content.offset_bottom = -78.0
 	for side in ["left", "right", "top", "bottom"]:
-		main_content.add_theme_constant_override("margin_" + side, 56)
+		main_content.add_theme_constant_override("margin_" + side, 36)
 	main_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(main_content)
 	_resume_icon_gold = _load_icon("saved_matches.svg")
@@ -117,82 +151,96 @@ func _build() -> void:
 	var main_hbox := HBoxContainer.new()
 	main_hbox.name = "MainHBox"
 	menu_body = main_hbox
-	main_hbox.add_theme_constant_override("separation", 56)
+	main_hbox.add_theme_constant_override("separation", 24)
 	main_hbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	main_content.add_child(main_hbox)
-	_build_left_panel(main_hbox)
-	_build_right_actions(main_hbox)
+	left_stack = VBoxContainer.new()
+	left_stack.name = "LeftCommandColumn"
+	left_stack.add_theme_constant_override("separation", 12)
+	left_stack.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	left_stack.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	main_hbox.add_child(left_stack)
+	_build_left_panel(left_stack)
+	_build_right_actions(left_stack)
+	board_showcase_spacer = Control.new()
+	board_showcase_spacer.name = "BoardShowcaseWindow"
+	board_showcase_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	board_showcase_spacer.size_flags_stretch_ratio = 1.0
+	board_showcase_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	main_hbox.add_child(board_showcase_spacer)
 	_build_bottom_bar()
 
-func _build_left_panel(parent: HBoxContainer) -> void:
+func _build_left_panel(parent: BoxContainer) -> void:
 	left_panel = PanelContainer.new()
 	left_panel.name = "LeftPanel"
 	menu_frame = left_panel
-	left_panel.custom_minimum_size = Vector2(520, 0)
+	left_panel.custom_minimum_size = Vector2(390, 0)
 	left_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left_panel.size_flags_stretch_ratio = 0.9
+	left_panel.add_theme_stylebox_override(&"panel", UiTheme.make_box(UiTokens.SURFACE_BASE, UiTokens.border_default(), UiTokens.RADIUS_LG, 1, 18.0, 14.0, 14))
 	parent.add_child(left_panel)
 	left_margin = MarginContainer.new()
 	left_margin.name = "LeftMargin"
 	for side in ["left", "right", "top", "bottom"]:
-		left_margin.add_theme_constant_override("margin_" + side, 28)
+		left_margin.add_theme_constant_override("margin_" + side, 2)
 	left_panel.add_child(left_margin)
 	left_vbox = VBoxContainer.new()
 	left_vbox.name = "LeftVBox"
 	title_identity = left_vbox
-	left_vbox.add_theme_constant_override("separation", 16)
-	left_vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left_vbox.add_theme_constant_override("separation", 8)
+	left_vbox.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	left_margin.add_child(left_vbox)
+	var badge_row := HBoxContainer.new()
+	badge_row.add_theme_constant_override("separation", 8)
+	left_vbox.add_child(badge_row)
+	scope_badge = ScopeBadge.new("11TH EDITION", "gold", "Wahapedia 11e deterministic core & army catalog")
+	badge_row.add_child(scope_badge)
 	edition_label = Label.new()
 	edition_label.name = "EditionLabel"
 	edition_label.text = UiText.t("UI_MENU_EDITION", "COMMAND BRIEFING  /  11TH EDITION")
-	edition_label.add_theme_font_size_override("font_size", 15)
-	edition_label.add_theme_color_override("font_color", MenuTheme.GOLD)
-	left_vbox.add_child(edition_label)
+	UiTheme.apply_text_style(edition_label, UiTokens.TEXT_CAPTION, "semibold", UiTokens.INK_SECONDARY)
+	badge_row.add_child(edition_label)
 	title_label = Label.new()
 	title_label.name = "TitleLabel"
-	title_label.text = "OPEN\nTABLETOP"
-	title_label.add_theme_font_size_override("font_size", 68)
-	title_label.add_theme_color_override("font_color", MenuTheme.TEXT)
-	title_label.add_theme_constant_override("line_spacing", -6)
+	title_label.text = "OPEN TABLETOP"
+	UiTheme.apply_display_font(title_label, 42, true)
+	title_label.add_theme_color_override(&"font_color", UiTokens.INK_PRIMARY)
+	title_label.add_theme_constant_override(&"line_spacing", -4)
 	left_vbox.add_child(title_label)
 	var divider := ColorRect.new()
 	divider.name = "Divider"
-	divider.color = MenuTheme.GOLD
-	divider.custom_minimum_size = Vector2(180, 2)
+	divider.color = UiTokens.GOLD
+	divider.custom_minimum_size = Vector2(96, 2)
+	divider.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	left_vbox.add_child(divider)
 	subtitle_label = Label.new()
 	subtitle_label.name = "TaglineLabel"
 	subtitle_label.text = UiText.t("UI_MENU_TAGLINE", "A GRIM DARK IMPERIAL TABLETOP EXPERIENCE")
-	subtitle_label.add_theme_font_size_override("font_size", 14)
-	subtitle_label.add_theme_color_override("font_color", MenuTheme.TEXT)
+	UiTheme.apply_text_style(subtitle_label, UiTokens.TEXT_CAPTION, "semibold", UiTokens.INK_SECONDARY)
 	subtitle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	left_vbox.add_child(subtitle_label)
 	hint_label = Label.new()
 	hint_label.name = "FlavorLabel"
 	hint_label.text = UiText.t("UI_MENU_FLAVOR", "Command armies across a living battlefield.\nBuild your forces, then decide every action.\nOnly victory endures.")
 	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint_label.add_theme_font_size_override("font_size", 17)
-	hint_label.add_theme_color_override("font_color", MenuTheme.TEXT_SECONDARY)
-	hint_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	UiTheme.apply_text_style(hint_label, UiTokens.TEXT_CAPTION, "regular", UiTokens.INK_SECONDARY)
+	hint_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	left_vbox.add_child(hint_label)
 	status_label = Label.new()
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	status_label.add_theme_color_override("font_color", MenuTheme.GOLD_HIGHLIGHT)
+	UiTheme.apply_text_style(status_label, UiTokens.TEXT_CAPTION, "medium", UiTokens.GOLD_BRIGHT)
 	status_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	left_vbox.add_child(status_label)
 	preparation_progress_label = Label.new()
-	preparation_progress_label.add_theme_font_size_override("font_size", 13)
-	preparation_progress_label.add_theme_color_override("font_color", MenuTheme.TEXT_SECONDARY)
+	UiTheme.apply_text_style(preparation_progress_label, UiTokens.TEXT_CAPTION, "regular", UiTokens.INK_SECONDARY)
 	preparation_progress_label.visible = false
 	left_vbox.add_child(preparation_progress_label)
 	preparation_progress_bar = ProgressBar.new()
 	preparation_progress_bar.min_value = 0.0
 	preparation_progress_bar.max_value = 1.0
 	preparation_progress_bar.show_percentage = false
-	preparation_progress_bar.custom_minimum_size.y = 12
-	preparation_progress_bar.add_theme_stylebox_override("background", _progress_style(Color("26333d")))
-	preparation_progress_bar.add_theme_stylebox_override("fill", _progress_style(MenuTheme.GOLD))
+	preparation_progress_bar.custom_minimum_size.y = 10
+	preparation_progress_bar.add_theme_stylebox_override("background", _progress_style(UiTokens.SURFACE_WELL))
+	preparation_progress_bar.add_theme_stylebox_override("fill", _progress_style(UiTokens.GOLD))
 	preparation_progress_bar.visible = false
 	left_vbox.add_child(preparation_progress_bar)
 	preparation_continue_button = _action_button(left_vbox, UiText.t("UI_MENU_START_AVAILABLE", "Start with available models"), "Continue with the available unit defaults.", false, false, _guided_icon_gold)
@@ -218,32 +266,36 @@ func _build_left_panel(parent: HBoxContainer) -> void:
 	compact_settings_button.pressed.connect(func(): settings_requested.emit())
 	match_status = Label.new()
 	match_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	match_status.add_theme_color_override("font_color", MenuTheme.GOLD_HIGHLIGHT)
+	UiTheme.apply_text_style(match_status, UiTokens.TEXT_CAPTION, "medium", UiTokens.INK_SECONDARY)
 	match_status.visible = false
 	left_vbox.add_child(match_status)
 	footer_label = Label.new()
-	footer_label.text = "Saved games and imported model files remain on this computer.\nMenu icons by Lorc from game-icons.net (CC BY 3.0)."
+	footer_label.text = "Saved games & models stay local · Icons by Lorc (game-icons.net, CC BY 3.0) · Barlow Font (OFL)."
 	footer_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	footer_label.add_theme_font_size_override("font_size", 12)
-	footer_label.add_theme_color_override("font_color", MenuTheme.TEXT_SECONDARY.darkened(0.15))
+	UiTheme.apply_text_style(footer_label, UiTokens.TEXT_MICRO, "regular", UiTokens.INK_MUTED)
 	left_vbox.add_child(footer_label)
 
-func _build_right_actions(parent: HBoxContainer) -> void:
+func _build_right_actions(parent: BoxContainer) -> void:
 	right_margin = MarginContainer.new()
 	right_margin.name = "RightMargin"
 	right_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right_margin.size_flags_stretch_ratio = 1.1
-	right_margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right_margin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	for side in ["left", "right", "top", "bottom"]:
-		right_margin.add_theme_constant_override("margin_" + side, 8)
+		right_margin.add_theme_constant_override("margin_" + side, 0)
 	parent.add_child(right_margin)
+	right_card = PanelContainer.new()
+	right_card.name = "RightActionsCard"
+	right_card.custom_minimum_size = Vector2(390, 0)
+	right_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_card.add_theme_stylebox_override(&"panel", UiTheme.make_box(UiTokens.SURFACE_MODAL, UiTokens.border_emphasis(), UiTokens.RADIUS_LG, 1, 18.0, 14.0, 14))
+	right_margin.add_child(right_card)
 	var right_vbox := VBoxContainer.new()
 	right_vbox.name = "RightVBox"
 	right_actions = right_vbox
-	right_vbox.add_theme_constant_override("separation", 16)
+	right_vbox.add_theme_constant_override("separation", 8)
 	right_vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	right_margin.add_child(right_vbox)
+	right_card.add_child(right_vbox)
 	actions_heading = Label.new()
 	actions_heading.text = UiText.t("UI_MENU_ENTER_BATTLEFIELD", "ENTER THE BATTLEFIELD")
 	actions_heading.add_theme_font_size_override("font_size", 18)
@@ -338,15 +390,16 @@ func _build_bottom_bar() -> void:
 	bottom_bar = PanelContainer.new()
 	bottom_bar.name = "BottomBar"
 	bottom_bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	bottom_bar.offset_top = -80.0
+	bottom_bar.offset_top = -68.0
 	bottom_bar.offset_bottom = 0.0
+	bottom_bar.add_theme_stylebox_override(&"panel", UiTheme.make_box(UiTokens.SURFACE_BAR, UiTokens.border_default(), 0, 1, 18.0, 10.0))
 	add_child(bottom_bar)
 	var bottom_margin := MarginContainer.new()
 	bottom_margin.name = "BottomMargin"
 	for side in ["left", "right"]:
-		bottom_margin.add_theme_constant_override("margin_" + side, 28)
-	bottom_margin.add_theme_constant_override("margin_top", 12)
-	bottom_margin.add_theme_constant_override("margin_bottom", 12)
+		bottom_margin.add_theme_constant_override("margin_" + side, 18)
+	bottom_margin.add_theme_constant_override("margin_top", 2)
+	bottom_margin.add_theme_constant_override("margin_bottom", 2)
 	bottom_bar.add_child(bottom_margin)
 	var bottom_hbox := HBoxContainer.new()
 	bottom_hbox.name = "BottomHBox"
@@ -503,7 +556,7 @@ func show_first_run_model_setup(choose: Callable, skip: Callable) -> void:
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(overlay)
 	var shade := ColorRect.new()
-	shade.color = Color(0.043, 0.047, 0.055, 0.88)
+	shade.color = UiTokens.BACKDROP_DIM
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	overlay.add_child(shade)
@@ -512,27 +565,44 @@ func show_first_run_model_setup(choose: Callable, skip: Callable) -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.add_child(center)
 	var frame := PanelContainer.new()
-	frame.custom_minimum_size.x = minf(720.0, get_viewport_rect().size.x - 48.0)
+	frame.custom_minimum_size.x = minf(680.0, get_viewport_rect().size.x - 48.0)
+	frame.add_theme_stylebox_override(&"panel", UiTheme.make_box(UiTokens.SURFACE_MODAL, UiTokens.border_emphasis(), UiTokens.RADIUS_LG, 1, 24.0, 22.0, 14))
 	center.add_child(frame)
 	var content := VBoxContainer.new()
 	content.add_theme_constant_override("separation", 14)
 	frame.add_child(content)
 	var eyebrow := Label.new()
 	eyebrow.text = "LOCAL MINIATURES"
-	eyebrow.add_theme_font_size_override("font_size", 13)
-	eyebrow.add_theme_color_override("font_color", MenuTheme.GOLD)
+	UiTheme.apply_text_style(eyebrow, UiTokens.TEXT_CAPTION, "semibold", UiTokens.GOLD_BRIGHT)
 	content.add_child(eyebrow)
 	var heading := Label.new()
-	heading.text = "Prepare your miniatures"
-	heading.add_theme_font_size_override("font_size", 26)
-	heading.add_theme_color_override("font_color", MenuTheme.TEXT)
+	heading.text = "Choose how miniatures render"
+	UiTheme.apply_display_font(heading, 28, true)
+	heading.add_theme_color_override(&"font_color", UiTokens.INK_PRIMARY)
 	content.add_child(heading)
-	var explanation := Label.new()
-	explanation.text = "Choose ForceOrg.json to use local miniature visuals. The catalog path is saved on this computer. When you start a local match, compatible models for the selected armies download automatically. Tactical training prepares its selected miniatures before play, including matched Intercessor Sergeant loadouts. A unit keeps its default miniature if no supported model is available.\n\nContinue without models leaves downloads off for other local matches. Starting tactical training still prepares its miniatures. You can add ForceOrg.json later from Army & Models. Miniature downloads do not affect game rules."
-	explanation.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	explanation.custom_minimum_size.x = minf(650.0, get_viewport_rect().size.x - 104.0)
-	explanation.add_theme_color_override("font_color", MenuTheme.TEXT_SECONDARY)
-	content.add_child(explanation)
+	var cards := HBoxContainer.new()
+	cards.add_theme_constant_override("separation", 12)
+	content.add_child(cards)
+	for opt: Array in [
+		["Custom 3D Miniatures", "Import ForceOrg.json to download & render detailed 3D unit sculpts locally (no rules change).", UiTokens.GOLD],
+		["Built-In Tokens (Instant)", "Start playing immediately with clean 3D bases & silhouettes. Add ForceOrg.json any time later.", UiTokens.INFO],
+	]:
+		var card := PanelContainer.new()
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.add_theme_stylebox_override(&"panel", UiTheme.make_accent_bar_box(UiTokens.SURFACE_RAISED, opt[2], "top", 3, UiTokens.border_default(), UiTokens.RADIUS_MD, 12.0, 10.0))
+		cards.add_child(card)
+		var cc := VBoxContainer.new()
+		cc.add_theme_constant_override("separation", 4)
+		card.add_child(cc)
+		var ct := Label.new()
+		ct.text = str(opt[0])
+		UiTheme.apply_text_style(ct, UiTokens.TEXT_BODY, "semibold", UiTokens.INK_PRIMARY)
+		cc.add_child(ct)
+		var cb := Label.new()
+		cb.text = str(opt[1])
+		cb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		UiTheme.apply_text_style(cb, UiTokens.TEXT_CAPTION, "regular", UiTokens.INK_SECONDARY)
+		cc.add_child(cb)
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 10)
 	content.add_child(actions)
@@ -551,6 +621,12 @@ func hide_first_run_model_setup() -> void:
 
 func set_in_match_mode(active: bool) -> void:
 	_in_match_mode = active
+	if pause_dim != null:
+		pause_dim.visible = active
+	if title_scrim != null:
+		title_scrim.visible = not active
+	if board_showcase_spacer != null:
+		board_showcase_spacer.visible = not active
 	match_section.visible = active
 	match_status.visible = active
 	status_label.visible = not active and not status_label.text.is_empty()
@@ -579,8 +655,8 @@ func set_in_match_mode(active: bool) -> void:
 	if actions_heading != null:
 		actions_heading.visible = not active
 	if title_label != null:
-		title_label.text = "MATCH\nMENU" if active else "OPEN\nTABLETOP"
-		title_label.add_theme_font_size_override("font_size", 48 if active else 68)
+		title_label.text = "MATCH MENU" if active else "OPEN TABLETOP"
+		title_label.add_theme_font_size_override("font_size", 36 if active else 42)
 	if subtitle_label != null:
 		subtitle_label.text = "YOUR BATTLE STAYS IN PLAY" if active else UiText.t("UI_MENU_TAGLINE", "A GRIM DARK IMPERIAL TABLETOP EXPERIENCE")
 	if hint_label != null:
@@ -665,38 +741,46 @@ func apply_localization() -> void:
 
 func _apply_responsive_layout() -> void:
 	if main_content == null or left_panel == null or right_margin == null: return
-	var viewport_width := get_window().size.x
+	var vp_rect_width := get_viewport_rect().size.x
+	var viewport_width := vp_rect_width if vp_rect_width > 0.0 else float(get_window().size.x)
 	var compact := viewport_width < 1000.0
-	var horizontal_margin := 8 if compact else 56
-	var vertical_margin := 16 if compact else 56
+	var horizontal_margin := 12 if compact else 28
+	var vertical_margin := 12 if compact else 20
 	for side: String in ["left", "right"]:
 		main_content.add_theme_constant_override("margin_" + side, horizontal_margin)
 	for side: String in ["top", "bottom"]:
 		main_content.add_theme_constant_override("margin_" + side, vertical_margin)
-	main_content.offset_bottom = -88.0
-	menu_body.add_theme_constant_override("separation", 12 if compact else 56)
-	left_panel.custom_minimum_size.x = minf(520.0, maxf(0.0, viewport_width - horizontal_margin * 2)) if compact else 520.0
+	main_content.offset_bottom = 0.0 if _in_match_mode else -68.0
+	menu_body.alignment = BoxContainer.ALIGNMENT_CENTER if _in_match_mode else BoxContainer.ALIGNMENT_BEGIN
+	menu_body.add_theme_constant_override("separation", 12 if compact else 20)
+	var col_w := minf(420.0, maxf(0.0, viewport_width - horizontal_margin * 2)) if compact else 400.0
+	if left_stack != null:
+		left_stack.custom_minimum_size.x = col_w
+	left_panel.custom_minimum_size.x = col_w
+	if right_card != null:
+		right_card.custom_minimum_size.x = col_w
 	for side: String in ["left", "right", "top", "bottom"]:
-		left_margin.add_theme_constant_override("margin_" + side, 16 if compact else 28)
-	left_vbox.add_theme_constant_override("separation", 8 if compact or preparation_continue_pending else 16)
+		left_margin.add_theme_constant_override("margin_" + side, 4 if compact else 2)
+	left_vbox.add_theme_constant_override("separation", 6 if compact or preparation_continue_pending else 8)
 	right_margin.visible = not compact
-	if hint_label != null: hint_label.visible = not compact and not preparation_continue_pending
+	if board_showcase_spacer != null:
+		board_showcase_spacer.visible = not compact and not _in_match_mode
+	if hint_label != null: hint_label.visible = false
 	if footer_label != null: footer_label.visible = not compact and not match_section.visible
 	if compact_actions != null: compact_actions.visible = compact and not match_section.visible
 	if preparation_continue_button != null: preparation_continue_button.visible = preparation_continue_pending and not compact and not match_section.visible
 	if guided_button != null: guided_button.visible = not compact and not preparation_continue_pending and not match_section.visible
-	if edition_label != null: edition_label.add_theme_font_size_override("font_size", 36 if compact else 15)
-	if subtitle_label != null: subtitle_label.add_theme_font_size_override("font_size", 32 if compact else 14)
-	if status_label != null: status_label.add_theme_font_size_override("font_size", 42 if compact else 16)
-	if preparation_progress_label != null: preparation_progress_label.add_theme_font_size_override("font_size", 29 if compact else 13)
-	if preparation_continue_button != null: preparation_continue_button.add_theme_font_size_override("font_size", 36 if compact else 17)
+	if edition_label != null: UiTheme.apply_text_style(edition_label, UiTokens.TEXT_CAPTION, "semibold", UiTokens.INK_SECONDARY)
+	if subtitle_label != null: UiTheme.apply_text_style(subtitle_label, UiTokens.TEXT_CAPTION, "semibold", UiTokens.INK_SECONDARY)
+	if status_label != null: UiTheme.apply_text_style(status_label, UiTokens.TEXT_CAPTION, "medium", UiTokens.GOLD_BRIGHT)
+	if preparation_progress_label != null: UiTheme.apply_text_style(preparation_progress_label, UiTokens.TEXT_CAPTION, "regular", UiTokens.INK_SECONDARY)
+	if preparation_continue_button != null: preparation_continue_button.add_theme_font_size_override("font_size", 16)
 	if compact_actions != null:
 		for action: Node in compact_actions.get_children():
-			if action is Button: action.add_theme_font_size_override("font_size", 36 if compact else 15)
+			if action is Button: action.add_theme_font_size_override("font_size", 15)
 	if title_label != null:
-		var title_size := 48 if match_section.visible else 68
-		if compact: title_size = 132
-		title_label.add_theme_font_size_override("font_size", title_size)
+		var title_size := 34 if match_section.visible else (36 if compact else 42)
+		UiTheme.apply_display_font(title_label, title_size, true)
 	_sync_compact_actions()
 	if preparation_continue_pending:
 		_set_emphasis(resume_button, false)
@@ -733,7 +817,7 @@ func _set_emphasis(button: Button, emphasized: bool) -> void:
 	if emphasized:
 		MenuTheme.apply_primary(button)
 	else:
-		button.theme_type_variation = &""
+		MenuTheme.apply_action(button)
 		button.remove_theme_color_override("font_color")
 		button.remove_theme_color_override("font_hover_color")
 		button.remove_theme_color_override("font_focus_color")
@@ -764,8 +848,8 @@ func _action_button(parent: Node, caption: String, tip: String, primary: bool, c
 	button.text = caption
 	button.tooltip_text = tip
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.custom_minimum_size.y = 40 if compact else 48
-	button.add_theme_font_size_override("font_size", 15 if compact else 17)
+	button.custom_minimum_size.y = 38 if compact else 42
+	button.add_theme_font_size_override("font_size", 14 if compact else 15)
 	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	button.clip_text = false
 	button.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING

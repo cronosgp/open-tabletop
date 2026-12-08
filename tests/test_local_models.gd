@@ -330,6 +330,7 @@ func run() -> void:
 	game.model_imports.scale_input.value = 1.2
 	game.model_imports.rotation_input.value = 45
 	game.model_imports.offset_input.value = 0.1
+	game.model_imports.set_visual_preferences("unit_only", true)
 	game.model_imports.apply_mapping()
 	var definition: String = game.state.units[100].definition_id
 	check(game.model_imports.mappings.has(definition) and game.pieces[100].get_meta("imported_visual", false), "Applying a selected local visual renders the mapped unit type")
@@ -341,9 +342,12 @@ func run() -> void:
 	reloaded.settings_path = ROOT.path_join("settings.cfg")
 	root.add_child(reloaded)
 	check(reloaded.mappings.has(definition) and reloaded.mappings[definition].rotation == 45, "Mappings and transforms survive reload")
+	check(reloaded.visual_matching_mode() == "unit_only" and reloaded.show_role_base_rims(), "Visual matching mode and role base-rim preferences survive reload")
 	var visual := reloaded.visual_for(definition)
 	check(visual != null, "Reloaded local model can be instantiated")
 	if visual != null: visual.free()
+	reloaded.free()
+	game.model_imports.set_visual_preferences("cohesive_squad", true)
 	check(game._save_snapshot().is_empty(), "Write a version-1 match checkpoint with a local visual")
 	game._load_match()
 	check(game.resume_succeeded and var_to_str(game.state) == before and game.pieces[100].get_meta("imported_visual", false), "The checkpoint resumes with the existing local model")

@@ -145,6 +145,9 @@ CURRENT_CATALOG_MATCH_SUITES = {
     "test_aeldari",
     "test_astra_militarum",
     "test_allies_legality",
+    "test_secondary_detachments",
+    "test_m8_deployment_maps_and_twists",
+    "test_m8_tactical_and_fixed_secondaries",
     "test_m9_trigger_registry_and_vanguard",
     "test_m9_all_factions_secondary_detachments",
     "test_m10_tabletop_aids_audio_feel",
@@ -487,6 +490,8 @@ def stage(destination, profile, selected_suites=()):
         shutil.copytree(ROOT / "data/battlefields", project / "data/battlefields")
     if (ROOT / "data/locales").is_dir():
         shutil.copytree(ROOT / "data/locales", project / "data/locales")
+    if (ROOT / ".github/workflows").is_dir():
+        shutil.copytree(ROOT / ".github/workflows", project / ".github/workflows")
     if requires_legacy_starter(profile, selected_suites):
         source = ROOT / "data/imported/starter-11e-v1"
         lock = json.loads((ROOT / "data/starter.lock.json").read_text(encoding="utf-8"))

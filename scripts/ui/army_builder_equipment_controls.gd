@@ -546,7 +546,19 @@ static func apply_entry_size(host) -> void:
 	if host.source.contains(str(item.unit_id)) and not host.source.supports_size(str(item.unit_id), next_models):
 		host.notice.text = "This composition is outside the consolidated local profile. Choose an available model count from Add units."
 		return
-	if next_models != int(item.models): item.cost = null
+	var repriced_notice := ""
+	if next_models != int(item.models):
+		var resolved_cost: Variant = null
+		if not host.source.catalog.is_empty():
+			for unit: Dictionary in host.source.catalog.get("units", []):
+				if str(unit.get("id", "")) == str(item.get("unit_id", "")):
+					for opt: Variant in unit.get("options", []):
+						if opt is Dictionary and int(opt.get("models", -1)) == next_models:
+							resolved_cost = opt.get("cost")
+							break
+					break
+		item.cost = resolved_cost
+		repriced_notice = "Unit size and cost updated (%s pts)." % str(resolved_cost) if resolved_cost != null else "Unit size updated. Recalculate or confirm costs before relying on the points total."
 	item.models = next_models
 	if item.get("enhancement_id", "") != "" and next_copies > 1:
 		var unenhanced := item.duplicate(true)
@@ -577,7 +589,12 @@ static func apply_entry_size(host) -> void:
 	host._render_draft()
 	host.entries.select(host.selected_entry_index)
 	host._select_entry(host.selected_entry_index)
-	host.notice.text = "Unit size updated. Recalculate or confirm costs before relying on the points total." if next_models > 0 else "Composition is pending; this list may not pass a training check."
+	if not repriced_notice.is_empty():
+		host.notice.text = repriced_notice
+	elif next_models > 0:
+		host.notice.text = "Unit copies updated."
+	else:
+		host.notice.text = "Composition is pending; this list may not pass a training check."
 
 
 static func select_profile(host, index: int) -> void:
@@ -615,6 +632,7 @@ static func create_profile(host) -> void:
 	host._render_draft()
 	host.overview.visible = false
 	host.editor.visible = true
+	host._set_left_pane_mode(0)
 	host.library_notice.text = "Local profile created."
 
 
@@ -921,6 +939,7 @@ static func new_empty(host) -> void:
 	host.selected_entry_index = -1
 	host.editor.visible = true
 	host.overview.visible = false
+	host._set_left_pane_mode(0)
 	host._render_draft()
 	host.notice.text = "New list created; saved lists were preserved."
 

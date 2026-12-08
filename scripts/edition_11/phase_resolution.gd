@@ -46,7 +46,7 @@ static func advance_after_admission(state: Dictionary, roller: Callable, hooks: 
 	var emit_event: Callable = hooks.get("event", Callable())
 	var error := _advance_once(state, roller, hooks)
 	if not error.is_empty(): return error
-	for _step in range(2):
+	for _step in range(3):
 		var skip_check := PhaseEligibility.can_auto_skip(state, hooks)
 		if not bool(skip_check.get("skip", false)):
 			break

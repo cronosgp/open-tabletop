@@ -3,9 +3,38 @@ extends RefCounted
 const MAX_BYTES := 64 * 1024 * 1024
 const MAX_OBJECTS := 100000
 # Bump when the pre-index scanner entry format changes; indexed links stay uncached.
-const CATALOG_SCAN_CACHE_VERSION := 1
+const CATALOG_SCAN_CACHE_VERSION := 2
 const CATALOG_SCAN_CACHE_PATH := "user://forceorg-scan-cache-v1.bin"
 const CATALOG_SCAN_CACHE_MAX_BYTES := 128 * 1024 * 1024
+## Verified root tile container GUID -> collection/faction names for ForceOrg bags not declared in Lua dropdown scripts.
+const FORCEORG_TILE_GROUPS := {
+	"b44d45": "Chaos Knights",
+	"0f71ec": "Chaos Daemons",
+	"e4e6b4": "Emperor's Children",
+	"c960d1": "World Eaters",
+	"81778f": "Thousand Sons",
+	"7047c3": "Death Guard",
+	"1157b5": "Dark Angels",
+	"762843": "Blood Angels",
+	"ad085e": "Deathwatch",
+	"aeca24": "Black Templars",
+	"374fdd": "Space Wolves",
+	"95589f": "Grey Knights",
+	"987dd9": "Adeptus Custodes",
+	"9e0f91": "Adepta Sororitas",
+	"d8d0c1": "Imperial Agents",
+	"3303b1": "Imperial Knights",
+	"2a0fd3": "Adeptus Mechanicus",
+	"dc6574": "Astra Militarum",
+	"4a5486": "Titans",
+	"5c9d1c": "Aeldari",
+	"6678d4": "Drukhari",
+	"6a135b": "Genestealer Cults",
+	"02b8b4": "Necrons",
+	"c124a4": "Orks",
+	"e598e0": "T'au Empire",
+	"a66b7d": "Leagues of Votann",
+}
 const MAX_OBJ_ATTRIBUTES := 1000000
 const MAX_OBJ_TRIANGLE_VERTICES := 1000000
 static var _image_texture_cache: Dictionary = {}
@@ -18,6 +47,8 @@ const INFANTRY_BASE_DIAMETER_LIMIT_IN := 1.72
 const INFANTRY_HEIGHT_TO_BASE_RATIO := 1.35
 const COMPLETE_INFANTRY_MIN_HEIGHT_TO_BASE_RATIO := 0.65
 const HULL_VISUAL_FIT_VERSION := 2
+const BAKE_CACHE_VERSION := 1
+const BAKE_CACHE_DIR := "user://baked-models"
 
 static func set_profiling_enabled(enabled: bool) -> void:
 	_profile_mutex.lock()
@@ -377,9 +408,16 @@ static func scan(path: String, include_source_objects: bool = false) -> Dictiona
 					if not obj[field][key] is String: return {"error": "Invalid asset reference at " + next.path}
 					refs[key] = obj[field][key]
 			var children: Array = obj.get("ChildObjects", []) if obj.get("ChildObjects", []) is Array else []
-			var entry := {"id": (path + ":" + next.path + ":" + field).sha256_text(), "name": label, "path": next.path, "guid": str(obj.get("GUID", "")), "kind": field, "references": refs, "credit": credit, "child_components": children.size(), "tts_scale": _tts_scale(obj), "root_transform": _transform_record(obj.get("Transform", {}))}
+			var state_info := _state_family_info(next.path)
+			var entry := {"id": (path + ":" + next.path + ":" + field).sha256_text(), "name": label, "path": next.path, "family_root_path": str(state_info.family_root_path), "state_key": str(state_info.state_key), "guid": str(obj.get("GUID", "")), "kind": field, "references": refs, "credit": credit, "child_components": children.size(), "tts_scale": _tts_scale(obj), "root_transform": _transform_record(obj.get("Transform", {}))}
 			var path_parts := str(next.path).split("/")
-			if path_parts.size() > 1 and source_groups.has(path_parts[1]): entry.source_group_hint = str(source_groups[path_parts[1]])
+			if path_parts.size() > 1:
+				if source_groups.has(path_parts[1]):
+					entry.source_group_hint = str(source_groups[path_parts[1]])
+				var root_idx := int(path_parts[1]) if path_parts[1].is_valid_int() else -1
+				if root_idx >= 0 and root_idx < parser.data.ObjectStates.size() and parser.data.ObjectStates[root_idx] is Dictionary:
+					var col_guid := str(parser.data.ObjectStates[root_idx].get("GUID", "")).to_lower()
+					if not col_guid.is_empty(): entry.collection_id = col_guid
 			if not children.is_empty(): entry.components = _component_specs(obj, next.path)
 			var material_family := _static_material_family(obj)
 			if not material_family.is_empty(): entry.material_family_hint = material_family
@@ -474,6 +512,63 @@ static func visual_family_hint(entry: Dictionary) -> String:
 	var declared := str(entry.get("source_group_hint", "")).strip_edges().to_lower()
 	return declared if not declared.is_empty() else str(entry.get("material_family_hint", ""))
 
+static var _bbcode_color_regex: RegEx
+static var _base_label_regex: RegEx
+
+## Strip Tabletop Simulator BBCode color/style tags for clean UI display without mutating raw source labels.
+static func clean_display_name(raw_name: String) -> String:
+	var cleaned := raw_name.strip_edges()
+	if cleaned.is_empty():
+		return "Unnamed object"
+	if _bbcode_color_regex == null:
+		_bbcode_color_regex = RegEx.new()
+		_bbcode_color_regex.compile("\\[(?:[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|/?(?:b|i|u|sub|sup|-))\\]")
+	cleaned = _bbcode_color_regex.sub(cleaned, "", true)
+	while "  " in cleaned:
+		cleaned = cleaned.replace("  ", " ")
+	cleaned = cleaned.strip_edges()
+	return "Unnamed object" if cleaned.is_empty() else cleaned
+
+static func family_display_label(entry: Dictionary) -> String:
+	var declared := str(entry.get("source_group_hint", "")).strip_edges()
+	if not declared.is_empty():
+		return declared
+	var derived := str(entry.get("material_family_hint", "")).strip_edges()
+	if derived.begins_with("materials-v1:"):
+		var suffix := derived.trim_prefix("materials-v1:")
+		return "Shared Paint (%s)" % suffix.left(6)
+	return ""
+
+static func classify_browser_entry(entry: Dictionary, converter_available: bool = false) -> Dictionary:
+	var raw_name := str(entry.get("name", "")).strip_edges()
+	var clean_name := clean_display_name(raw_name)
+	var lower_name := clean_name.to_lower()
+	var category := str(entry.get("visual_category", "")).strip_edges().to_lower()
+	var path := str(entry.get("path", ""))
+	var family_label := family_display_label(entry)
+	var planned := component_plan(entry)
+	var has_bundle := false
+	for component: Dictionary in planned.get("components", []):
+		if str(component.get("kind", "")) == "CustomAssetbundle":
+			has_bundle = true
+			break
+	if category == "ignored" or category == "terrain":
+		return {"usable": false, "category": "utility", "reason": "Excluded scene/utility object.", "family_label": family_label, "clean_name": clean_name, "is_bundle": has_bundle}
+	if lower_name in ["sunlight", "custom_model", "custom_assetbundle", "custom_model_infinite_bag", "unnamed object", "custom model with preset collider and material"]:
+		return {"usable": false, "category": "utility", "reason": "Generic TTS utility or unnamed placeholder.", "family_label": family_label, "clean_name": clean_name, "is_bundle": has_bundle}
+	if _base_label_regex == null:
+		_base_label_regex = RegEx.new()
+		_base_label_regex.compile("(?i)^\\d+(?:[x×]\\d+)?\\s*mm(?:\\s[^/]*|$)$")
+	if category == "base" or _base_label_regex.search(clean_name) != null:
+		return {"usable": false, "category": "base", "reason": "Standalone base geometry (the game supplies rules bases).", "family_label": family_label, "clean_name": clean_name, "is_bundle": has_bundle}
+	if category == "component" or "/ChildObjects/" in path or " / component " in raw_name.to_lower():
+		return {"usable": false, "category": "component", "reason": "Loose sub-part; select the parent miniature assembly instead.", "family_label": family_label, "clean_name": clean_name, "is_bundle": has_bundle}
+	if not str(planned.get("error", "")).is_empty():
+		return {"usable": false, "category": "utility", "reason": str(planned.get("error", "No compatible mesh found.")), "family_label": family_label, "clean_name": clean_name, "is_bundle": has_bundle}
+	if has_bundle and not converter_available:
+		return {"usable": false, "category": "bundle_needs_converter", "reason": "Uses a Unity AssetBundle; install the optional converter to preview or import.", "family_label": family_label, "clean_name": clean_name, "is_bundle": true}
+	return {"usable": true, "category": "miniature", "reason": "", "family_label": family_label, "clean_name": clean_name, "is_bundle": has_bundle}
+
 static func _static_material_family(obj: Dictionary) -> String:
 	var pending: Array[Dictionary] = [{"object": obj, "depth": 0}]
 	var materials: Dictionary = {}
@@ -539,7 +634,8 @@ static func _apply_visual_index(entries: Array[Dictionary], source_hash: String,
 			if str(entry.get("source_group_hint", "")).is_empty(): entry["source_group_hint"] = str(metadata.get("source_group", ""))
 		return
 
-## Recover the ForceOrg menu's chapter/group labels from static TTS Lua text.
+## Recover the ForceOrg menu's chapter/group labels from static TTS Lua text,
+## verified ForceOrg tile GUIDs, or non-empty collection bag containers.
 ## The script is parsed as a string; it is never executed.
 static func _source_group_hints(roots: Array) -> Dictionary:
 	var guid_to_group: Dictionary = {}
@@ -559,8 +655,28 @@ static func _source_group_hints(roots: Array) -> Dictionary:
 		var root: Variant = roots[index]
 		if not root is Dictionary: continue
 		var guid := str(root.get("GUID", "")).to_lower()
-		if guid_to_group.has(guid): result[str(index)] = str(guid_to_group[guid])
+		if guid_to_group.has(guid):
+			result[str(index)] = str(guid_to_group[guid])
+		elif FORCEORG_TILE_GROUPS.has(guid):
+			result[str(index)] = str(FORCEORG_TILE_GROUPS[guid])
+		elif root.get("ContainedObjects") is Array and not root.ContainedObjects.is_empty() and not guid.is_empty():
+			var raw_nick := str(root.get("Nickname", "")).strip_edges()
+			var nick := clean_display_name(raw_nick) if not raw_nick.is_empty() else ""
+			if not nick.is_empty() and nick != "Unnamed object":
+				result[str(index)] = nick
+			else:
+				result[str(index)] = "Collection " + guid.to_upper()
 	return result
+
+static func _state_family_info(entry_path: String) -> Dictionary:
+	var states_idx := entry_path.find("/States/")
+	if states_idx < 0:
+		return {"family_root_path": entry_path, "state_key": "base"}
+	var root_path := entry_path.substr(0, states_idx)
+	var tail := entry_path.substr(states_idx + 8)
+	var slash_idx := tail.find("/")
+	var key := tail.substr(0, slash_idx) if slash_idx >= 0 else tail
+	return {"family_root_path": root_path, "state_key": key if not key.is_empty() else "state"}
 
 static func _component_specs(root: Dictionary, root_path: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -992,7 +1108,7 @@ static func finalize_pending_textures(asset: Dictionary) -> Dictionary:
 	return asset
 
 static func _load_obj_materials(path: String, obj_text: String, texture_override: String, normal_override: String = "") -> Dictionary:
-	var materials: Dictionary = {"": {"color": Color("d6d2c6"), "diffuse": "", "normal": "", "roughness": 0.85}}
+	var materials: Dictionary = {"": {"color": Color.WHITE if not texture_override.is_empty() else Color("d6d2c6"), "diffuse": "", "normal": "", "roughness": 0.62}}
 	var libraries: Array[String] = []
 	var warnings: Array[String] = []
 	var inputs := {}
@@ -1023,7 +1139,7 @@ static func _load_obj_materials(path: String, obj_text: String, texture_override
 			if words[0] == "newmtl":
 				current_name = " ".join(words.slice(1)).strip_edges()
 				if current_name.is_empty(): return {"error": "OBJ material library contains an unnamed material."}
-				materials[current_name] = {"color": Color.WHITE, "diffuse": "", "normal": "", "roughness": 0.85}
+				materials[current_name] = {"color": Color.WHITE, "diffuse": "", "normal": "", "roughness": 0.62}
 			elif not materials.has(current_name): continue
 			elif words[0] == "Kd" and words.size() >= 4:
 				var rgb: Array[float] = []
@@ -1112,7 +1228,8 @@ static func obj_mesh(path: String, texture_path: String = "", normal_path: Strin
 		var spec: Dictionary = material_result.materials.get(material_name, material_result.materials[""])
 		var material := StandardMaterial3D.new()
 		material.albedo_color = spec.get("color", Color("d6d2c6"))
-		material.roughness = float(spec.get("roughness", 0.85))
+		material.roughness = float(spec.get("roughness", 0.62))
+		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		var diffuse := _load_image_texture(str(spec.get("diffuse", "")), "diffuse", defer_texture_upload)
 		if not str(diffuse.get("error", "")).is_empty(): return diffuse
 		if diffuse.get("texture") is Texture2D: material.albedo_texture = diffuse.texture
@@ -1216,13 +1333,13 @@ static func visual(asset: Dictionary, settings: Dictionary) -> Node3D:
 			component.name = str(item.get("name", "Component")).validate_node_name()
 			var part_model := MeshInstance3D.new()
 			part_model.mesh = item.asset.mesh
-			part_model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			part_model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			component.add_child(part_model)
 			geometry.add_child(component)
 	else:
 		var model := MeshInstance3D.new()
 		model.mesh = asset.mesh
-		model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		geometry.add_child(model)
 	root.rotation_degrees.y = float(settings.get("rotation", 0.0))
 	root.position.y = 0.0 if bool(asset.get("source_pose", false)) else float(settings.get("offset", 0.0))
@@ -1391,3 +1508,300 @@ static func _glb_mesh_layout(root: Node3D, parent_transform: Transform3D = Trans
 		if child is Node3D:
 			layout.append_array(_glb_mesh_layout(child, mounted))
 	return layout
+
+static func _baked_mapping_key(mapping: Dictionary) -> String:
+	var parts_payload: Array = []
+	var parts_raw: Variant = mapping.get("parts", [])
+	if parts_raw is Array:
+		for item: Variant in parts_raw:
+			if not item is Dictionary: continue
+			parts_payload.append([
+				str(item.get("path", "")),
+				str(item.get("texture", "")),
+				str(item.get("normal", "")),
+				item.get("transforms", [])
+			])
+	return JSON.stringify([
+		BAKE_CACHE_VERSION,
+		str(mapping.get("path", "")),
+		str(mapping.get("texture", "")),
+		str(mapping.get("normal", "")),
+		parts_payload,
+		str(mapping.get("fingerprint", "")),
+		str(mapping.get("texture_fingerprint", "")),
+	]).sha256_text()
+
+static func _vec2_array(v: Vector2) -> Array[float]:
+	return [v.x, v.y]
+
+static func _aabb_array(b: AABB) -> Array[float]:
+	return [b.position.x, b.position.y, b.position.z, b.size.x, b.size.y, b.size.z]
+
+static func _array_to_aabb(raw: Variant) -> AABB:
+	if not raw is Array or raw.size() != 6: return AABB()
+	return AABB(Vector3(float(raw[0]), float(raw[1]), float(raw[2])), Vector3(float(raw[3]), float(raw[4]), float(raw[5])))
+
+static func _array_to_vec2(raw: Variant) -> Vector2:
+	if not raw is Array or raw.size() != 2: return Vector2.ZERO
+	return Vector2(float(raw[0]), float(raw[1]))
+
+static func _collect_mapping_input_hashes(mapping: Dictionary, asset: Dictionary) -> Dictionary:
+	var inputs := {}
+	var raw_inputs: Variant = asset.get("inputs", {})
+	if raw_inputs is Dictionary:
+		for path: Variant in raw_inputs:
+			var p := str(path)
+			if not p.is_empty(): inputs[p] = str(raw_inputs[path])
+	if asset.get("parts") is Array:
+		for item: Variant in asset.parts:
+			if not item is Dictionary: continue
+			var part_asset: Variant = item.get("asset", {})
+			if part_asset is Dictionary and part_asset.get("inputs") is Dictionary:
+				for path: Variant in part_asset.inputs:
+					var p := str(path)
+					if not p.is_empty(): inputs[p] = str(part_asset.inputs[path])
+	var sources: Array = []
+	if mapping.get("parts") is Array and not mapping.parts.is_empty():
+		sources = mapping.parts
+	else:
+		sources = [mapping]
+	for src: Variant in sources:
+		if not src is Dictionary: continue
+		for key: String in ["path", "texture", "normal"]:
+			var p := str(src.get(key, ""))
+			if not p.is_empty() and not inputs.has(p):
+				inputs[p] = _package_file_hash(p)
+	return inputs
+
+static func _baked_scene_is_safe(node: Node) -> bool:
+	if node == null or node.get_script() != null:
+		return false
+	if not (node.get_class() == "Node3D" or node.get_class() == "MeshInstance3D"):
+		return false
+	if node is MeshInstance3D:
+		var mesh_res := (node as MeshInstance3D).mesh
+		if not (mesh_res is ArrayMesh):
+			return false
+		for s in range(mesh_res.get_surface_count()):
+			var mat := mesh_res.surface_get_material(s)
+			if mat != null and (not (mat is StandardMaterial3D) or mat.get_script() != null):
+				return false
+	for child: Node in node.get_children():
+		if not _baked_scene_is_safe(child):
+			return false
+	return true
+
+## Save a hash-verified native binary PackedScene (.scn) containing parsed geometry
+## and decoded mipmapped textures so future loads skip GDScript OBJ and PNG parsing.
+static func save_baked_mapping_asset(mapping: Dictionary, asset: Dictionary) -> bool:
+	var pending_raw: Variant = asset.get("pending_textures", [])
+	if not str(asset.get("error", "")).is_empty() or (pending_raw is Array and not (pending_raw as Array).is_empty()):
+		return false
+	var raw_parts: Variant = asset.get("parts", [])
+	var is_composite: bool = raw_parts is Array and not (raw_parts as Array).is_empty()
+	if not is_composite and not (asset.get("mesh") is ArrayMesh):
+		return false
+	var started_usec := Time.get_ticks_usec()
+	var key := _baked_mapping_key(mapping)
+	var base_dir := ProjectSettings.globalize_path(BAKE_CACHE_DIR)
+	if DirAccess.make_dir_recursive_absolute(base_dir) != OK:
+		return false
+	var scn_res_path := BAKE_CACHE_DIR.path_join(key + ".scn")
+	var scn_tmp_res_path := BAKE_CACHE_DIR.path_join(key + ".tmp.scn")
+	var scn_path := ProjectSettings.globalize_path(scn_res_path)
+	var scn_tmp := ProjectSettings.globalize_path(scn_tmp_res_path)
+	var manifest_path := base_dir.path_join(key + ".json")
+	var manifest_tmp := base_dir.path_join(key + ".json.partial")
+	var root := Node3D.new()
+	root.name = "BakedModel"
+	var parts_meta: Array[Dictionary] = []
+	if is_composite:
+		for index: int in asset.parts.size():
+			var item: Dictionary = asset.parts[index]
+			var part_asset: Dictionary = item.get("asset", {})
+			if not (part_asset.get("mesh") is ArrayMesh):
+				root.free()
+				return false
+			var mesh_node := MeshInstance3D.new()
+			mesh_node.name = ("Part_%d" % index)
+			mesh_node.mesh = part_asset.mesh
+			mesh_node.transform = item.get("transform", Transform3D.IDENTITY)
+			root.add_child(mesh_node)
+			mesh_node.owner = root
+			parts_meta.append({
+				"name": str(item.get("name", "Component")),
+				"warnings": item.get("warnings", []),
+				"bounds": _aabb_array(part_asset.get("bounds", AABB())),
+				"base_footprint": _vec2_array(part_asset.get("base_footprint", Vector2.ZERO)),
+				"base_center": _vec2_array(part_asset.get("base_center", Vector2.ZERO)),
+				"base_center_y": float(part_asset.get("base_center_y", 0.0)),
+				"base_detection": str(part_asset.get("base_detection", "ground-contact")),
+				"base_rim_coverage": bool(part_asset.get("base_rim_coverage", false)),
+				"fingerprint": str(part_asset.get("fingerprint", "")),
+				"texture_fingerprint": str(part_asset.get("texture_fingerprint", "")),
+			})
+	else:
+		var mesh_node := MeshInstance3D.new()
+		mesh_node.name = "PrimaryMesh"
+		mesh_node.mesh = asset.mesh
+		root.add_child(mesh_node)
+		mesh_node.owner = root
+	var packed := PackedScene.new()
+	var pack_err := packed.pack(root)
+	root.free()
+	if pack_err != OK:
+		return false
+	if ResourceSaver.save(packed, scn_tmp_res_path, ResourceSaver.FLAG_COMPRESS) != OK:
+		if FileAccess.file_exists(scn_tmp): DirAccess.remove_absolute(scn_tmp)
+		return false
+	if DirAccess.rename_absolute(scn_tmp, scn_path) != OK:
+		if FileAccess.file_exists(scn_tmp): DirAccess.remove_absolute(scn_tmp)
+		return false
+	var scn_hash := FileAccess.get_sha256(scn_path)
+	if scn_hash.is_empty():
+		return false
+	var manifest := {
+		"version": BAKE_CACHE_VERSION,
+		"scn_sha256": scn_hash,
+		"fingerprint": str(asset.get("fingerprint", "")),
+		"texture_fingerprint": str(asset.get("texture_fingerprint", "")),
+		"bounds": _aabb_array(asset.get("bounds", AABB())),
+		"base_footprint": _vec2_array(asset.get("base_footprint", Vector2.ZERO)),
+		"base_center": _vec2_array(asset.get("base_center", Vector2.ZERO)),
+		"base_center_y": float(asset.get("base_center_y", 0.0)),
+		"base_detection": str(asset.get("base_detection", "ground-contact")),
+		"base_rim_coverage": bool(asset.get("base_rim_coverage", false)),
+		"base_heading": float(asset.get("base_heading", 0.0)),
+		"source_pose": bool(asset.get("source_pose", false)),
+		"warnings": asset.get("warnings", []),
+		"inputs": _collect_mapping_input_hashes(mapping, asset),
+		"is_composite": is_composite,
+		"parts_meta": parts_meta,
+	}
+	var mf := FileAccess.open(manifest_tmp, FileAccess.WRITE)
+	if mf == null:
+		return false
+	mf.store_string(JSON.stringify(manifest))
+	mf.close()
+	if DirAccess.rename_absolute(manifest_tmp, manifest_path) != OK:
+		if FileAccess.file_exists(manifest_tmp): DirAccess.remove_absolute(manifest_tmp)
+		return false
+	_record_profile_metric("baked_cache_write", Time.get_ticks_usec() - started_usec)
+	return true
+
+## Load a hash-verified native binary PackedScene (.scn) if all source files are unchanged.
+static func load_baked_mapping_asset(mapping: Dictionary) -> Dictionary:
+	var started_usec := Time.get_ticks_usec()
+	var key := _baked_mapping_key(mapping)
+	var base_dir := ProjectSettings.globalize_path(BAKE_CACHE_DIR)
+	var manifest_path := base_dir.path_join(key + ".json")
+	var scn_res_path := BAKE_CACHE_DIR.path_join(key + ".scn")
+	var scn_path := ProjectSettings.globalize_path(scn_res_path)
+	if not FileAccess.file_exists(manifest_path) or not FileAccess.file_exists(scn_path):
+		return {}
+	var manifest_text := read_text(manifest_path)
+	if not manifest_text.error.is_empty():
+		return {}
+	var manifest: Variant = JSON.parse_string(manifest_text.text)
+	if not manifest is Dictionary or int(manifest.get("version", -1)) != BAKE_CACHE_VERSION:
+		return {}
+	if FileAccess.get_size(scn_path) > MAX_BYTES or FileAccess.get_sha256(scn_path) != str(manifest.get("scn_sha256", "")):
+		return {}
+	var expected_fp := str(mapping.get("fingerprint", ""))
+	if not expected_fp.is_empty() and str(manifest.get("fingerprint", "")) != expected_fp:
+		return {}
+	var is_composite := bool(manifest.get("is_composite", false))
+	var expected_tfp := str(mapping.get("texture_fingerprint", ""))
+	if not is_composite and not expected_tfp.is_empty() and str(manifest.get("texture_fingerprint", "")) != expected_tfp:
+		return {}
+	var inputs: Variant = manifest.get("inputs", {})
+	if not inputs is Dictionary or inputs.is_empty() or inputs.size() > 2048:
+		return {}
+	for input_path: Variant in inputs:
+		var path_str := str(input_path)
+		var expected_hash := str(inputs[input_path])
+		if path_str.is_empty() or expected_hash == "oversize":
+			return {}
+		if _package_file_hash(path_str) != expected_hash:
+			return {}
+	var packed := ResourceLoader.load(scn_res_path, "PackedScene", ResourceLoader.CACHE_MODE_IGNORE) as PackedScene
+	if packed == null or not packed.can_instantiate():
+		return {}
+	var scene_root := packed.instantiate()
+	if not _baked_scene_is_safe(scene_root):
+		if scene_root != null: scene_root.free()
+		return {}
+	var result: Dictionary = {}
+	if is_composite:
+		var parts_meta: Variant = manifest.get("parts_meta", [])
+		if not parts_meta is Array or scene_root.get_child_count() != parts_meta.size():
+			scene_root.free()
+			return {}
+		var rendered_parts: Array[Dictionary] = []
+		for index: int in scene_root.get_child_count():
+			var mesh_node := scene_root.get_child(index) as MeshInstance3D
+			var meta: Variant = parts_meta[index]
+			if mesh_node == null or not (mesh_node.mesh is ArrayMesh) or not meta is Dictionary:
+				scene_root.free()
+				return {}
+			var part_warnings: Array[String] = []
+			for w: Variant in meta.get("warnings", []): part_warnings.append(str(w))
+			rendered_parts.append({
+				"asset": {
+					"error": "",
+					"mesh": mesh_node.mesh,
+					"bounds": _array_to_aabb(meta.get("bounds")),
+					"base_footprint": _array_to_vec2(meta.get("base_footprint")),
+					"base_center": _array_to_vec2(meta.get("base_center")),
+					"base_center_y": float(meta.get("base_center_y", 0.0)),
+					"base_detection": str(meta.get("base_detection", "ground-contact")),
+					"base_rim_coverage": bool(meta.get("base_rim_coverage", false)),
+					"fingerprint": str(meta.get("fingerprint", "")),
+					"texture_fingerprint": str(meta.get("texture_fingerprint", "")),
+					"warnings": part_warnings,
+				},
+				"transform": mesh_node.transform,
+				"name": str(meta.get("name", "Component")),
+				"warnings": part_warnings,
+			})
+		result = {
+			"error": "",
+			"parts": rendered_parts,
+			"bounds": _array_to_aabb(manifest.get("bounds")),
+			"base_footprint": _array_to_vec2(manifest.get("base_footprint")),
+			"base_center": _array_to_vec2(manifest.get("base_center")),
+			"base_center_y": float(manifest.get("base_center_y", 0.0)),
+			"base_detection": str(manifest.get("base_detection", "ground-contact")),
+			"base_rim_coverage": bool(manifest.get("base_rim_coverage", false)),
+			"base_heading": float(manifest.get("base_heading", 0.0)),
+			"source_pose": bool(manifest.get("source_pose", false)),
+			"fingerprint": str(manifest.get("fingerprint", "")),
+			"inputs": inputs,
+		}
+	else:
+		if scene_root.get_child_count() != 1:
+			scene_root.free()
+			return {}
+		var mesh_node := scene_root.get_child(0) as MeshInstance3D
+		if mesh_node == null or not (mesh_node.mesh is ArrayMesh):
+			scene_root.free()
+			return {}
+		var single_warnings: Array[String] = []
+		for w: Variant in manifest.get("warnings", []): single_warnings.append(str(w))
+		result = {
+			"error": "",
+			"mesh": mesh_node.mesh,
+			"bounds": _array_to_aabb(manifest.get("bounds")),
+			"base_footprint": _array_to_vec2(manifest.get("base_footprint")),
+			"base_center": _array_to_vec2(manifest.get("base_center")),
+			"base_center_y": float(manifest.get("base_center_y", 0.0)),
+			"base_detection": str(manifest.get("base_detection", "ground-contact")),
+			"base_rim_coverage": bool(manifest.get("base_rim_coverage", false)),
+			"fingerprint": str(manifest.get("fingerprint", "")),
+			"texture_fingerprint": str(manifest.get("texture_fingerprint", "")),
+			"warnings": single_warnings,
+			"inputs": inputs,
+		}
+	scene_root.free()
+	_record_profile_metric("baked_cache_read", Time.get_ticks_usec() - started_usec)
+	return result

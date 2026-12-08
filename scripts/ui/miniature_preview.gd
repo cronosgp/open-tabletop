@@ -1,5 +1,6 @@
 extends VBoxContainer
 const ProceduralTokens = preload("res://scripts/ui/procedural_miniature_tokens.gd")
+const TabletopLighting = preload("res://scripts/ui/tabletop_lighting.gd")
 var title: Label
 var caption: Label
 var scene: Node3D
@@ -20,28 +21,20 @@ func _ready() -> void:
 	add_child(title)
 	surface = SubViewportContainer.new()
 	surface.custom_minimum_size = Vector2(290, 260)
-	surface.stretch = true
 	add_child(surface)
 	viewport = SubViewport.new()
-	viewport.size = Vector2i(360, 300)
+	viewport.size = Vector2i(540, 480)
 	viewport.own_world_3d = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
-	surface.add_child(viewport)
+	TabletopLighting.attach_hi_dpi_preview(surface, viewport, 1.5)
 	scene = Node3D.new()
 	viewport.add_child(scene)
 	camera = Camera3D.new()
 	viewport.add_child(camera)
-	var light := DirectionalLight3D.new()
-	light.rotation_degrees = Vector3(-40, -35, 0)
-	viewport.add_child(light)
-	var world := WorldEnvironment.new()
-	world.environment = Environment.new()
-	world.environment.background_mode = Environment.BG_COLOR
-	world.environment.background_color = Color("151f29")
-	world.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	world.environment.ambient_light_color = Color.WHITE
-	world.environment.ambient_light_energy = 0.65
-	viewport.add_child(world)
+	var lighting_rig := Node3D.new()
+	lighting_rig.name = "PreviewLighting"
+	viewport.add_child(lighting_rig)
+	TabletopLighting.configure_board_environment(lighting_rig, -1, Color("151f29"), 24.0, true)
 	caption = Label.new()
 	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(caption)

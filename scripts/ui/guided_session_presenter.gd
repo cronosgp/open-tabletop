@@ -4,7 +4,8 @@ extends RefCounted
 static func refresh(host) -> void:
 	if host.first_session_panel == null: return
 	var guide_active: Variant = host.guided_first_session and host.combat_enabled and host.saved_army_mode
-	host.first_session_panel.visible = guide_active and host.tactical_overlay_content == host.help_scroll
+	var overlay_open: bool = host.tactical_overlay_content == host.help_scroll
+	host.first_session_panel.visible = guide_active and overlay_open
 	if not guide_active:
 		host.first_session_guide.visible = false
 		host.first_session_boundary.visible = false
@@ -12,6 +13,19 @@ static func refresh(host) -> void:
 		host.first_session_terms.visible = false
 		if host.combat_hud != null: host.combat_hud.set_guide_progress(false)
 		return
+	var guide_key := "%d|%s|%s|%d|%d|%d|%d" % [
+		int(host.state.get("revision", -1)),
+		str(host.state.get("phase", "")),
+		str(host.state.get("fight_step", "")),
+		int(host.state.get("turn", 1)),
+		int(host.state.get("test_winner", 0)),
+		int(host.state.has("last_attack")),
+		int(overlay_open),
+	]
+	if host.first_session_panel.has_meta("_fs_state") and host.first_session_panel.has_meta("_fs_key") and is_same(host.first_session_panel.get_meta("_fs_state"), host.state) and str(host.first_session_panel.get_meta("_fs_key")) == guide_key:
+		return
+	host.first_session_panel.set_meta("_fs_state", host.state)
+	host.first_session_panel.set_meta("_fs_key", guide_key)
 	host.first_session_guide.visible = true
 	host.first_session_boundary.visible = true
 	host.first_session_experiments.visible = false
@@ -134,7 +148,12 @@ static func refresh(host) -> void:
 	# The guide is rebuilt synchronously during each host.state refresh. Free the
 	# previous keyword cards immediately so repeated headless refreshes do not
 	# accumulate queued controls until the next frame.
-	for child in host.first_session_terms.get_children(): child.free()
+	var terms_sig := ""
 	for term: Dictionary in terms:
-		host.first_session_terms.add_child(host._first_session_keyword(str(term.name), str(term.help)))
+		terms_sig += str(term.get("name", "")) + "|"
+	if not host.first_session_terms.has_meta("_terms_sig") or str(host.first_session_terms.get_meta("_terms_sig")) != terms_sig:
+		host.first_session_terms.set_meta("_terms_sig", terms_sig)
+		for child in host.first_session_terms.get_children(): child.free()
+		for term: Dictionary in terms:
+			host.first_session_terms.add_child(host._first_session_keyword(str(term.name), str(term.help)))
 	if host.combat_hud != null: host.combat_hud.set_guide_progress(true, step_number)

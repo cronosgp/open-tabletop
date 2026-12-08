@@ -4,6 +4,7 @@ signal finished(result: Dictionary)
 signal progress(received: int, total: int, label: String)
 signal transfer_completed(elapsed_ms: float, downloaded_bytes: int)
 const Assets = preload("res://scripts/local_models.gd")
+const ConverterInstaller = preload("res://scripts/bundle_converter_installer.gd")
 const BUNDLE_CONVERSION_TIMEOUT_SECONDS := 300.0
 const RECOVERY_DIRECTORY := "user://forceorg-model-download-recovery"
 var busy := false
@@ -158,8 +159,8 @@ func start(entry: Dictionary, directory: String) -> String:
 	var prepared := plan(entry)
 	if not prepared.error.is_empty(): return prepared.error
 	for job: Dictionary in prepared.jobs:
-		if str(job.get("kind", "")) == "bundle" and not FileAccess.file_exists(_converter_path()):
-			return "This model uses a Unity bundle. Install the optional ForceOrg bundle converter in user://forceorg-converter and retry."
+		if str(job.get("kind", "")) == "bundle" and not has_bundle_converter():
+			return "This model uses a Unity bundle. Click 'Install Bundle Converter' in Models -> Setup & Advanced (or Tools) and retry."
 	if directory.strip_edges().is_empty(): return "Choose a folder for the models."
 	directory = ProjectSettings.globalize_path(directory.simplify_path())
 	if not directory.is_absolute_path(): return "Choose an absolute folder path for the models."
@@ -327,18 +328,39 @@ func _complete_files() -> void:
 			return
 	_finalize_files()
 
-func _converter_path() -> String:
+static func converter_executable_path() -> String:
 	var executable := "forceorg-bundle-converter.exe" if OS.get_name() == "Windows" else "forceorg-bundle-converter"
 	return ProjectSettings.globalize_path("user://forceorg-converter").path_join(executable)
+
+static func converter_command() -> Dictionary:
+	var exe := converter_executable_path()
+	if FileAccess.file_exists(exe):
+		return {"executable": exe, "prefix_args": PackedStringArray(), "mode": "executable"}
+	if ConverterInstaller.has_ready_marker():
+		var vpy := ConverterInstaller.venv_python_path()
+		if FileAccess.file_exists(vpy) and ConverterInstaller.sync_runtime_script():
+			return {
+				"executable": vpy,
+				"prefix_args": PackedStringArray([ConverterInstaller.runtime_script_path()]),
+				"mode": "venv",
+			}
+	return {}
+
+static func has_bundle_converter() -> bool:
+	return not converter_command().is_empty()
+
+func _converter_path() -> String:
+	var cmd := converter_command()
+	return str(cmd.get("executable", converter_executable_path()))
 
 func _start_next_bundle_conversion() -> void:
 	if not busy: return
 	if conversion_queue.is_empty():
 		_finalize_files()
 		return
-	var executable := _converter_path()
-	if not FileAccess.file_exists(executable):
-		_finish({"error": "This model uses a Unity bundle. Install the optional ForceOrg bundle converter in user://forceorg-converter and retry."})
+	var cmd := converter_command()
+	if cmd.is_empty():
+		_finish({"error": "This model uses a Unity bundle. Click 'Install Bundle Converter' and retry."})
 		return
 	converter_job = conversion_queue.pop_front()
 	converter_output_path = str(converter_job.directory).path_join(".forceorg-convert-%d-%s-%d" % [recovery_pid, recovery_token, conversion_results.size()])
@@ -348,7 +370,10 @@ func _start_next_bundle_conversion() -> void:
 		return
 	converter_elapsed = 0.0
 	converter_status_elapsed = 0.0
-	var arguments := PackedStringArray(["--input", str(converter_job.temporary), "--output", converter_output_path, "--result", converter_result_path])
+	var arguments := PackedStringArray()
+	for arg: String in cmd.get("prefix_args", PackedStringArray()):
+		arguments.append(arg)
+	arguments.append_array(["--input", str(converter_job.temporary), "--output", converter_output_path, "--result", converter_result_path])
 	for dependency_url: String in converter_job.get("dependency_urls", []):
 		var dependency_path := ""
 		for job: Dictionary in jobs:
@@ -358,7 +383,7 @@ func _start_next_bundle_conversion() -> void:
 		if dependency_path.is_empty() or not FileAccess.file_exists(dependency_path): continue
 		arguments.append("--dependency")
 		arguments.append(dependency_path)
-	var launched: Dictionary = OS.execute_with_pipe(executable, arguments, false)
+	var launched: Dictionary = OS.execute_with_pipe(str(cmd.executable), arguments, false)
 	if not launched.has("pid") or int(launched.get("pid", -1)) <= 0:
 		_finish({"error": "Could not start the Unity bundle converter. Check its installation and permissions."})
 		return

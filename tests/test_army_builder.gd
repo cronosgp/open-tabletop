@@ -488,5 +488,31 @@ func run() -> void:
 	var automatic_one: String = game.model_imports.automatic_variant_for(current_intercessors.id, 0)
 	var automatic_two: String = game.model_imports.automatic_variant_for(current_intercessors.id, 1)
 	check(not automatic_one.is_empty() and not automatic_two.is_empty() and automatic_one != automatic_two, "Opt-in army assembly can prepare different sculpts for separate unit copies")
+	# Plan 1 regressions: B1 23-faction base radius, C1 VisualResolver precedence + C4 target_picker, A1-A3 workshop polish.
+	var VisualResolver = preload("res://scripts/visual_resolver.gd")
+	check(game.model_imports._base_radius_for_definition("40kdc:11e:necrons:necron-warriors") > 0.0, "B1: ModelImportPanel resolves base radius for non-Space-Marine factions via FactionRegistry")
+	check(game.model_imports.target_picker != null and game.model_imports.target_picker.item_count > 10, "C4: Miniatures & import exposes direct target datasheet picker")
+	var probe := func(id: String) -> Dictionary:
+		var node := Node3D.new()
+		node.name = id
+		return {"ready": true, "visual": node, "availability": "ready"}
+	var custom_win: Dictionary = VisualResolver.resolve("", [], "", "", ["auto-1"], probe, "custom-def", probe, true, false)
+	check(str(custom_win.get("source", "")) == "datasheet_default", "C1: user-linked custom mapping takes precedence over automatic variant")
+	custom_win.visual.free()
+	var builtin_win: Dictionary = VisualResolver.resolve("", [], "", "", ["auto-1"], probe, "", probe, false, true)
+	check(not bool(builtin_win.get("ready", true)), "C1: built-in restore suppresses automatic variants")
+	local_panel._new_empty()
+	check(local_panel.left_pane_mode == 0, "A1: New empty list defaults 2-column left pane to + Add units")
+	local_panel.draft = R.new_list("11e", "Space Marines", "custom", 1000)
+	local_panel.source.catalog = {"edition": "11e", "units": [{"id": current_intercessors.id, "source_id": "intercessor-squad", "name": "Intercessor Squad", "edition": "11e", "faction": "Space Marines", "role": "Battleline", "keywords": ["INFANTRY"], "options": [{"models": 5, "cost": 80}, {"models": 10, "cost": 160}], "source_digest": "d"}]}
+	local_panel.draft.entries.append(R.entry(local_panel.source.catalog.units[0], 0, 1))
+	local_panel._select_entry(0)
+	local_panel.entry_models_input.value = 10
+	local_panel._apply_entry_size()
+	check(local_panel.draft.entries[0].get("cost") == 160, "A2: apply_entry_size updates unit cost live from catalog")
+	local_panel.dirty = true
+	local_panel._request_editor_action(func(): local_panel.new_match_requested.emit())
+	check(local_panel.unsaved_dialog.visible, "A3: Unsaved changes dialog guards navigation actions")
+	local_panel.unsaved_dialog.hide()
 	print("Army builder/profile checks: %d failures" % failures)
 	quit(0 if failures == 0 else 1)

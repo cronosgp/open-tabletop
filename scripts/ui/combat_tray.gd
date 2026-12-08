@@ -4,6 +4,8 @@ signal focus_restore_requested
 const AttackFeedback = preload("res://scripts/ui/attack_feedback.gd")
 const DicePipFace = preload("res://scripts/ui/dice_pip_face.gd")
 const Attacks = preload("res://scripts/edition_11/attack_sequence.gd")
+const UiTokens = preload("res://scripts/ui/theme/ui_tokens.gd")
+const UiTheme = preload("res://scripts/ui/theme/ui_theme.gd")
 const WorkspaceTheme = preload("res://scripts/ui/workspace_theme.gd")
 const UiText = preload("res://scripts/ui/ui_text.gd")
 var heading := Label.new()
@@ -60,13 +62,13 @@ func _ready() -> void:
 	impact_sound.bus = sfx_bus
 	impact_sound.volume_db = -10
 	impact_sound.stream = _tone(128.0, 0.2, 10.0, 16000.0)
-	theme = WorkspaceTheme.create()
-	add_theme_stylebox_override("panel", WorkspaceTheme.box(WorkspaceTheme.SURFACE, WorkspaceTheme.GOLD, 12, 2, 2))
+	theme = UiTheme.build()
+	add_theme_stylebox_override("panel", UiTheme.make_box(UiTokens.SURFACE_MODAL, UiTokens.border_emphasis(), UiTokens.RADIUS_LG, 1, 12.0, 10.0, 14))
 	column = VBoxContainer.new()
-	column.add_theme_constant_override("separation", 5)
+	column.add_theme_constant_override("separation", 6)
 	add_child(column)
-	heading.add_theme_font_size_override("font_size", 18)
-	heading.add_theme_color_override("font_color", WorkspaceTheme.GOLD_HIGHLIGHT)
+	UiTheme.apply_display_font(heading, 20, true)
+	heading.add_theme_color_override("font_color", UiTokens.INK_PRIMARY)
 	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	heading.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -75,6 +77,7 @@ func _ready() -> void:
 	expand_button.text = UiText.t("UI_TRAY_HIDE_DICE", "Hide dice")
 	expand_button.pressed.connect(func(): _set_expanded(not expanded))
 	WorkspaceTheme.decorate_button(expand_button, "focus")
+	UiTheme.apply_ghost(expand_button)
 	title_row.add_child(expand_button)
 	column.add_child(title_row)
 	body_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -130,11 +133,7 @@ func _ready() -> void:
 	die_detail_heading.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	die_detail_heading.add_theme_font_size_override("font_size", 12)
 	die_detail_heading.add_theme_color_override("font_color", Color("9fb2c1"))
-	var die_detail_style := StyleBoxFlat.new()
-	die_detail_style.bg_color = Color("17232b")
-	die_detail_style.border_color = Color("536874")
-	die_detail_style.set_border_width_all(1)
-	die_detail_style.set_corner_radius_all(4)
+	var die_detail_style := UiTheme.make_box(UiTokens.SURFACE_WELL, UiTokens.border_default(), UiTokens.RADIUS_SM, 1, 8.0, 6.0)
 	die_detail_panel.add_theme_stylebox_override("panel", die_detail_style)
 	die_detail_content.add_theme_constant_override("separation", 3)
 	die_detail_panel.add_child(die_detail_content)
@@ -147,8 +146,8 @@ func _ready() -> void:
 	die_detail_scroll.focus_mode = Control.FOCUS_ALL
 	die_detail_scroll.tooltip_text = "Focus this area, then use Up/Down, Page Up/Down, Home or End to read the full result."
 	die_detail_scroll.gui_input.connect(_handle_die_detail_scroll_input)
-	die_detail_scroll.focus_entered.connect(func(): die_detail_style.border_color = Color("f2df83"))
-	die_detail_scroll.focus_exited.connect(func(): die_detail_style.border_color = Color("536874"))
+	die_detail_scroll.focus_entered.connect(func(): die_detail_style.border_color = UiTokens.GOLD_BRIGHT)
+	die_detail_scroll.focus_exited.connect(func(): die_detail_style.border_color = UiTokens.border_default())
 	die_detail_scroll.visible = false
 	die_detail_content.add_child(die_detail_scroll)
 	body.add_child(die_detail_panel)
@@ -593,7 +592,7 @@ func _show_group(index: int, reveal: bool, animate_faces: bool = false) -> void:
 	for die_index in range(rolls.size()):
 		var value: int = int(rolls[die_index])
 		var face := Button.new()
-		face.custom_minimum_size = Vector2(46, 52)
+		face.custom_minimum_size = Vector2(52, 58)
 		face.focus_mode = Control.FOCUS_ALL
 		var contents := VBoxContainer.new()
 		contents.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -602,40 +601,34 @@ func _show_group(index: int, reveal: bool, animate_faces: bool = false) -> void:
 		contents.offset_right = -3
 		contents.offset_bottom = -2
 		contents.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		contents.add_theme_constant_override("separation", 0)
+		contents.add_theme_constant_override("separation", 1)
 		contents.alignment = BoxContainer.ALIGNMENT_CENTER
 		var face_text := Label.new()
 		face_text.text = str(value) if reveal else "·"
 		face_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		face_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		face_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		face_text.add_theme_font_size_override("font_size", 20)
-		face_text.add_theme_color_override("font_color", Color("f2eee0"))
+		UiTheme.apply_display_font(face_text, 21, true)
+		face_text.add_theme_color_override("font_color", UiTokens.INK_PRIMARY)
 		face_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		contents.add_child(face_text)
 		var pips := DicePipFace.new()
 		pips.value = value if reveal else 0
-		pips.custom_minimum_size = Vector2(20, 20)
+		pips.custom_minimum_size = Vector2(22, 22)
 		pips.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		pips.visible = reveal
 		contents.add_child(pips)
 		face.add_child(contents)
-		var die_style := StyleBoxFlat.new()
-		die_style.bg_color = Color("263540")
-		die_style.border_color = Color("82939d")
-		die_style.set_border_width_all(1)
-		die_style.set_corner_radius_all(5)
-		die_style.content_margin_left = 4
-		die_style.content_margin_right = 4
+		var die_style := UiTheme.make_box(UiTokens.SURFACE_RAISED, UiTokens.border_emphasis(), UiTokens.RADIUS_MD, 1, 4.0, 2.0)
 		face.add_theme_stylebox_override("normal", die_style)
 		face.add_theme_stylebox_override("pressed", die_style)
 		var hover_style := die_style.duplicate() as StyleBoxFlat
-		hover_style.border_color = Color("c4d4dc")
+		hover_style.border_color = UiTokens.INK_SECONDARY
 		hover_style.set_border_width_all(2)
 		face.add_theme_stylebox_override("hover", hover_style)
 		var focus_style := die_style.duplicate() as StyleBoxFlat
-		focus_style.border_color = Color("f2df83")
-		focus_style.set_border_width_all(3)
+		focus_style.border_color = UiTokens.GOLD_BRIGHT
+		focus_style.set_border_width_all(2)
 		face.add_theme_stylebox_override("focus", focus_style)
 		var inspection := _die_inspection_text(group, die_index, value) if reveal else "Recorded die · awaiting reveal."
 		face.tooltip_text = inspection

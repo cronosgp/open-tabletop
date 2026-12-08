@@ -1,5 +1,7 @@
 extends PanelContainer
 const MatchResult = preload("res://scripts/match_result.gd")
+const UiTokens = preload("res://scripts/ui/theme/ui_tokens.gd")
+const UiTheme = preload("res://scripts/ui/theme/ui_theme.gd")
 const WorkspaceTheme = preload("res://scripts/ui/workspace_theme.gd")
 const UiText = preload("res://scripts/ui/ui_text.gd")
 
@@ -29,15 +31,18 @@ var _last_record: Dictionary = {}
 var result_path := ""
 
 func _ready() -> void:
-	theme = WorkspaceTheme.create()
-	add_theme_stylebox_override("panel", WorkspaceTheme.box(WorkspaceTheme.SURFACE, WorkspaceTheme.GOLD, 14, 2, 2))
+	theme = UiTheme.build()
+	add_theme_stylebox_override("panel", UiTheme.make_box(UiTokens.SURFACE_MODAL, UiTokens.border_emphasis(), UiTokens.RADIUS_LG, 1, 16.0, 14.0, 14))
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 10)
 	add_child(column)
-	title = _label(column, 24)
-	title.add_theme_color_override("font_color", WorkspaceTheme.GOLD_HIGHLIGHT)
+	title = _label(column, 28)
+	UiTheme.apply_display_font(title, 28, true)
+	title.add_theme_color_override("font_color", UiTokens.GOLD_BRIGHT)
 	scores = _label(column, 22)
+	UiTheme.apply_display_font(scores, 22, true)
 	scenario = _label(column, 14)
+	UiTheme.apply_text_style(scenario, UiTokens.TEXT_CAPTION, "regular", UiTokens.INK_SECONDARY)
 	rematch_button = _button(column, UiText.t("UI_RESULT_REMATCH", "Rematch · same armies"), func(): rematch_requested.emit(), "rematch", true)
 	rematch_button.custom_minimum_size.y = 44
 	rematch_button.tooltip_text = "Uses the admitted starting armies and match options. Mission setup, army declarations and deployment start again; in-match choices are not copied."
@@ -89,7 +94,12 @@ func _button(parent: Node, text: String, callback: Callable, icon_key: String = 
 
 func show_result(record: Dictionary, can_rematch: bool, reason: String) -> void:
 	_last_record = record.duplicate(true)
-	title.text = UiText.t("UI_RESULT_DRAW", "DRAW") if record.winner == -1 else UiText.t("UI_RESULT_PLAYER_WINS", "PLAYER %d WINS", [record.winner])
+	var winner := int(record.get("winner", -1))
+	var win_pal := UiTokens.player_theme(winner if winner in [1, 2] else 0)
+	var accent: Color = UiTokens.GOLD_BRIGHT if winner == -1 else win_pal.primary
+	add_theme_stylebox_override(&"panel", UiTheme.make_accent_bar_box(UiTokens.SURFACE_MODAL, accent, "top", 4, UiTokens.border_emphasis(), UiTokens.RADIUS_LG, 16.0, 14.0))
+	title.add_theme_color_override(&"font_color", UiTokens.GOLD_BRIGHT if winner == -1 else win_pal.bright)
+	title.text = UiText.t("UI_RESULT_DRAW", "DRAW") if winner == -1 else UiText.t("UI_RESULT_PLAYER_WINS", "PLAYER %d WINS", [winner])
 	scores.visible = not record.scores.is_empty()
 	if scores.visible: scores.text = "P1  %d VP   ·   P2  %d VP" % [record.scores.P1, record.scores.P2]
 	scenario.text = "%s · Round %d" % [record.scenario, record.round]

@@ -9,10 +9,10 @@ static func models(state: Dictionary, squads: Array) -> Array[int]:
 		if unit.squad in squads and unit.wounds > 0 and unit.get("on_battlefield", true): result.append(id)
 	return result
 
-static func subject(state: Dictionary, selected: int, draft: Dictionary, context: Dictionary) -> Dictionary:
+static func subject(state: Dictionary, selected: int, draft: Dictionary, context: Dictionary, actor_override: int = -2) -> Dictionary:
 	var squads: Array = []
 	var key := ""
-	var actor := Combat.actor(state)
+	var actor := actor_override if actor_override >= -1 else Combat.actor(state)
 	var window := Combat.UnitActions.pending(state)
 	var declaration: Dictionary = window.get("declaration", {})
 	if context.get("defense", false):
@@ -59,11 +59,23 @@ static func subject(state: Dictionary, selected: int, draft: Dictionary, context
 		var squad := Combat.Deployment.current(state)
 		squads = [squad]
 		key = "deploy:%d:%d" % [squad, actor]
-	elif context.get("ordinary", false) and state.units.has(selected):
+	elif context.get("ordinary", false) and state.units.has(selected) and int(state.units[selected].get("owner", 0)) == actor:
 		var unit: Dictionary = state.units[selected]
-		if unit.owner == actor:
-			squads = [unit.squad]
-			key = "unit:%s:%d:%d" % [str(state.phase), int(unit.squad), actor]
+		squads = [unit.squad]
+		key = "unit:%s:%d:%d" % [str(state.phase), int(unit.squad), actor]
+	elif str(state.get("phase", "")) in ["start_turn", "command"] and actor in [1, 2]:
+		var army_squads: Array[int] = []
+		for unit_variant in state.get("units", {}).values():
+			if typeof(unit_variant) != TYPE_DICTIONARY: continue
+			var unit: Dictionary = unit_variant
+			if int(unit.get("owner", 0)) == actor and int(unit.get("wounds", 0)) > 0 and bool(unit.get("on_battlefield", true)):
+				var squad_id := int(unit.get("squad", -1))
+				if squad_id >= 0 and squad_id not in army_squads:
+					army_squads.append(squad_id)
+		army_squads.sort()
+		squads = army_squads
+		if not squads.is_empty():
+			key = "turn-start:%d:%d:%s" % [int(state.get("round", 0)), actor, str(squads)]
 	return {"key": key, "models": models(state, squads)}
 
 static func points(state: Dictionary, ids: Array) -> Array[Vector3]:

@@ -119,9 +119,9 @@ static func refresh(host) -> void:
 		host.setup_decisions_heading.text = "Optional declaration changes" if setup_ready else "Choose a required declaration"
 		var waiting_for_guest: Variant = host.mode == "host" and host.guest_id == 0
 		host.setup_readiness_progress.value = 1.0 if setup_ready else 0.0
-		host.setup_readiness_progress.add_theme_stylebox_override("fill", host._preparation_progress_style(Color("8ad9a7") if setup_ready else Color("d9aa4f")))
+		host.setup_readiness_progress.add_theme_stylebox_override("fill", host._preparation_progress_style(host.UiTokens.OK if setup_ready else host.UiTokens.GOLD))
 		host.setup_readiness_status.text = "DECLARATIONS CLEAR · WAITING FOR PLAYER 2" if setup_ready and waiting_for_guest else "REQUIRED CHECKS CLEAR · READY TO FINISH" if setup_ready else "REQUIRED DECLARATION · PENDING"
-		host.setup_readiness_status.add_theme_color_override("font_color", Color("8ad9a7") if setup_ready else Color("e3b75c"))
+		host.setup_readiness_status.add_theme_color_override("font_color", host.UiTokens.OK if setup_ready else host.UiTokens.GOLD_BRIGHT)
 		host.setup_finish_button.disabled = not finish_error.is_empty() or waiting_for_guest
 		host.setup_finish_button.text = "Waiting for Player 2" if waiting_for_guest else "Finish Player %d's army" % owner
 		host.setup_finish_button.tooltip_text = finish_error if not finish_error.is_empty() else ("Player 2 must join before the host can continue." if waiting_for_guest else "")

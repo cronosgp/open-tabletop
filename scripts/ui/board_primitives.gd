@@ -3,6 +3,32 @@ extends RefCounted
 ## Pure mesh/material construction with no match-state or UI dependencies.
 
 static var _material_cache: Dictionary = {}
+static var _box_mesh_cache: Dictionary = {}
+static var _cyl_mesh_cache: Dictionary = {}
+static var _oval_mesh_cache: Dictionary = {}
+static var _rim_mesh_cache: Dictionary = {}
+
+
+static func box_mesh(size: Vector3) -> BoxMesh:
+	var key := "%d:%d:%d" % [roundi(size.x * 1000.0), roundi(size.y * 1000.0), roundi(size.z * 1000.0)]
+	if _box_mesh_cache.has(key):
+		return _box_mesh_cache[key] as BoxMesh
+	var shape := BoxMesh.new()
+	shape.size = size
+	_box_mesh_cache[key] = shape
+	return shape
+
+
+static func cylinder_mesh(top_radius: float, bottom_radius: float, height: float) -> CylinderMesh:
+	var key := "%d:%d:%d" % [roundi(top_radius * 1000.0), roundi(bottom_radius * 1000.0), roundi(height * 1000.0)]
+	if _cyl_mesh_cache.has(key):
+		return _cyl_mesh_cache[key] as CylinderMesh
+	var shape := CylinderMesh.new()
+	shape.top_radius = top_radius
+	shape.bottom_radius = bottom_radius
+	shape.height = height
+	_cyl_mesh_cache[key] = shape
+	return shape
 
 static func material(color: Color) -> StandardMaterial3D:
 	var key := color.to_rgba32()
@@ -16,9 +42,7 @@ static func material(color: Color) -> StandardMaterial3D:
 
 static func box(host: Node3D, size: Vector3, at: Vector3, color: Color, parent: Node3D = null) -> void:
 	var mesh := MeshInstance3D.new()
-	var shape := BoxMesh.new()
-	shape.size = size
-	mesh.mesh = shape
+	mesh.mesh = box_mesh(size)
 	mesh.position = at
 	mesh.material_override = material(color)
 	if parent == null:
@@ -84,6 +108,9 @@ static func add_batched_boxes(host: Node3D, boxes: Array[Dictionary], color: Col
 ## Unscaled elliptical prism centered vertically at y=0 (major axis +X, minor axis +Z)
 ## so child HealthStatus labels and imported visuals never suffer non-uniform scaling.
 static func oval_base_mesh(half_length: float, half_width: float, height: float, segments: int = 40) -> ArrayMesh:
+	var key := "%d:%d:%d:%d" % [roundi(half_length * 1000.0), roundi(half_width * 1000.0), roundi(height * 1000.0), segments]
+	if _oval_mesh_cache.has(key):
+		return _oval_mesh_cache[key] as ArrayMesh
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var hy := height * 0.5
@@ -118,4 +145,67 @@ static func oval_base_mesh(half_length: float, half_width: float, height: float,
 		st.add_vertex(Vector3(p0.x, hy, p0.y))
 		st.add_vertex(Vector3(p1.x, -hy, p1.y))
 		st.add_vertex(Vector3(p1.x, hy, p1.y))
-	return st.commit()
+	var committed := st.commit()
+	_oval_mesh_cache[key] = committed
+	return committed
+
+
+## Lightweight hollow rim band placed around an imported miniature's base edge
+## to distinguish Sergeants and special-weapon bearers without altering gameplay bases.
+static func role_rim_mesh(shape_kind: String, radius: float, hl: float, hw: float, band_width: float = 0.055, height: float = 0.055, segments: int = 40) -> ArrayMesh:
+	var key := "%s:%d:%d:%d:%d:%d" % [shape_kind, roundi(radius * 1000.0), roundi(hl * 1000.0), roundi(hw * 1000.0), roundi(band_width * 1000.0), roundi(height * 1000.0)]
+	if _rim_mesh_cache.has(key):
+		return _rim_mesh_cache[key] as ArrayMesh
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var y_bot := -height * 0.5
+	var y_top := height * 0.5
+	if shape_kind == "hull":
+		var in_x := maxf(0.1, hl) + 0.008
+		var in_z := maxf(0.1, hw) + 0.008
+		var out_x := in_x + band_width
+		var out_z := in_z + band_width
+		var inner := [Vector2(-in_x, -in_z), Vector2(in_x, -in_z), Vector2(in_x, in_z), Vector2(-in_x, in_z)]
+		var outer := [Vector2(-out_x, -out_z), Vector2(out_x, -out_z), Vector2(out_x, out_z), Vector2(-out_x, out_z)]
+		for i in range(4):
+			var j := (i + 1) % 4
+			_add_rim_quad(st, inner[i], inner[j], outer[i], outer[j], y_bot, y_top)
+	else:
+		var rx := (hl if shape_kind == "oval" else radius) + 0.008
+		var rz := (hw if shape_kind == "oval" else radius) + 0.008
+		var rx_out := rx + band_width
+		var rz_out := rz + band_width
+		for i in range(segments):
+			var a0 := float(i) * TAU / float(segments)
+			var a1 := float(i + 1) * TAU / float(segments)
+			var p0_in := Vector2(cos(a0) * rx, sin(a0) * rz)
+			var p1_in := Vector2(cos(a1) * rx, sin(a1) * rz)
+			var p0_out := Vector2(cos(a0) * rx_out, sin(a0) * rz_out)
+			var p1_out := Vector2(cos(a1) * rx_out, sin(a1) * rz_out)
+			_add_rim_quad(st, p0_in, p1_in, p0_out, p1_out, y_bot, y_top)
+	var committed := st.commit()
+	_rim_mesh_cache[key] = committed
+	return committed
+
+
+static func _add_rim_quad(st: SurfaceTool, i0: Vector2, i1: Vector2, o0: Vector2, o1: Vector2, y_bot: float, y_top: float) -> void:
+	# Top ring face
+	st.set_normal(Vector3.UP)
+	st.add_vertex(Vector3(i0.x, y_top, i0.y))
+	st.add_vertex(Vector3(o0.x, y_top, o0.y))
+	st.add_vertex(Vector3(o1.x, y_top, o1.y))
+	st.add_vertex(Vector3(i0.x, y_top, i0.y))
+	st.add_vertex(Vector3(o1.x, y_top, o1.y))
+	st.add_vertex(Vector3(i1.x, y_top, i1.y))
+	# Outer side wall
+	var edge := o1 - o0
+	var n2 := Vector2(edge.y, -edge.x).normalized()
+	if n2.length_squared() <= 1e-8:
+		n2 = o0.normalized()
+	st.set_normal(Vector3(n2.x, 0.0, n2.y))
+	st.add_vertex(Vector3(o0.x, y_top, o0.y))
+	st.add_vertex(Vector3(o0.x, y_bot, o0.y))
+	st.add_vertex(Vector3(o1.x, y_bot, o1.y))
+	st.add_vertex(Vector3(o0.x, y_top, o0.y))
+	st.add_vertex(Vector3(o1.x, y_bot, o1.y))
+	st.add_vertex(Vector3(o1.x, y_top, o1.y))

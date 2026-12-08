@@ -15,6 +15,7 @@ const BattlefieldMap = preload("res://scripts/edition_11/battlefield_map.gd")
 const BattlefieldValidator = preload("res://scripts/edition_11/battlefield_validator.gd")
 const BattlefieldLibrary = preload("res://scripts/battlefield_library.gd")
 const ChapterApproved = preload("res://scripts/edition_11/chapter_approved.gd")
+const TabletopLighting = preload("res://scripts/ui/tabletop_lighting.gd")
 
 const MAX_UNDO := 50
 const EDITOR_LAYER := 4
@@ -69,20 +70,7 @@ func _ready() -> void:
 	_update_camera(true)
 
 func _build_environment() -> void:
-	var light := DirectionalLight3D.new()
-	light.rotation_degrees = Vector3(-55, -30, 0)
-	light.light_energy = 1.3
-	light.light_cull_mask = EDITOR_LAYER
-	add_child(light)
-
-	var environment := WorldEnvironment.new()
-	environment.environment = Environment.new()
-	environment.environment.background_mode = Environment.BG_COLOR
-	environment.environment.background_color = Color("141c22")
-	environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.environment.ambient_light_color = Color("b3c5da")
-	environment.environment.ambient_light_energy = 0.65
-	add_child(environment)
+	TabletopLighting.configure_board_environment(self, EDITOR_LAYER, Color("141c22"), 120.0, true)
 
 	board_root = Node3D.new()
 	board_root.name = "EditorBoardRoot"

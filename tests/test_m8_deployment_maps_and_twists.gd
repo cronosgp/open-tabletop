@@ -3,7 +3,7 @@ extends SceneTree
 const P = preload("res://scripts/edition_11/prepared_training.gd")
 const C = preload("res://scripts/edition_11/combat_scenario.gd")
 const M = C.Mission
-const V = C.RosterValidation
+const F = preload("res://tests/all_units_fixture.gd")
 const T = C.Terrain
 const Actions = preload("res://scripts/edition_11/actions.gd")
 const Morale = preload("res://scripts/edition_11/morale.gd")
@@ -25,7 +25,7 @@ func _initialize() -> void:
 func _base_ca_options() -> Dictionary:
 	return {
 		"official_mission": true,
-		"checked_rosters": true,
+		"checked_rosters": false,
 		"unit_abilities": true,
 		"combat_doctrines": true,
 		"reanimation_protocols": true,
@@ -52,7 +52,7 @@ func run() -> void:
 		var opts := _base_ca_options()
 		opts["deployment_map_id"] = map_id
 		opts["terrain_layout"] = layout_id
-		var st := P.initial_state(opts, V.defaults())
+		var st := P.initial_state(opts, F.selections())
 		check(not st.has("error"), "CA map '%s' initializes cleanly: %s" % [map_id, str(st.get("error", ""))])
 		if not st.has("error"):
 			check(st.mission.deployment_map_id == map_id and st.mission.objectives.size() == 5, "CA map '%s' records map ID and 5 objectives" % map_id)
@@ -74,7 +74,7 @@ func run() -> void:
 	mw_opts["primary_missions"] = {1: "outmanoeuvre", 2: "meatgrinder"}
 	mw_opts["primary_overrides"] = {1: true, 2: true}
 	mw_opts["mission_twist"] = "mirrored-world"
-	var mw_state := P.initial_state(mw_opts, V.defaults())
+	var mw_state := P.initial_state(mw_opts, F.selections())
 	check(not mw_state.has("error") and M.primary_assignments(mw_state) == {1: "outmanoeuvre", 2: "outmanoeuvre"}, "Mirrored World sets both players to Player 1's Primary Mission")
 
 	# 3. Twist: Scrambled Communications
@@ -82,13 +82,13 @@ func run() -> void:
 	sc_opts["primary_missions"] = {1: "outmanoeuvre", 2: "meatgrinder"}
 	sc_opts["primary_overrides"] = {1: true, 2: true}
 	sc_opts["mission_twist"] = "scrambled-communications"
-	var sc_state := P.initial_state(sc_opts, V.defaults())
+	var sc_state := P.initial_state(sc_opts, F.selections())
 	check(not sc_state.has("error") and M.primary_assignments(sc_state) == {1: "meatgrinder", 2: "outmanoeuvre"}, "Scrambled Communications swaps P1 and P2 Primary Missions")
 
 	# 4. Twist: Martial Pride (BATTLELINE Advance+Action & Shoot+Action)
 	var mp_opts := _base_ca_options()
 	mp_opts["mission_twist"] = "martial-pride"
-	var mp_state := P.initial_state(mp_opts, V.defaults())
+	var mp_state := P.initial_state(mp_opts, F.selections())
 	var battleline_squad := -1
 	var non_battleline_squad := -1
 	for sid: int in mp_state.squads:
@@ -119,7 +119,7 @@ func run() -> void:
 	# 5. Twist: Nowhere to Hide (dense footprint open, solid wall still blocks)
 	var nth_opts := _base_ca_options()
 	nth_opts["mission_twist"] = "nowhere-to-hide"
-	var nth_state := P.initial_state(nth_opts, V.defaults())
+	var nth_state := P.initial_state(nth_opts, F.selections())
 	var m1 := -1
 	var m2 := -1
 	for uid: int in nth_state.units:
@@ -143,7 +143,7 @@ func run() -> void:
 	var bg_opts := _base_ca_options()
 	bg_opts["mission_twist"] = "blood-and-glory"
 	bg_opts["underdog_bonus"] = true
-	var bg_state := P.initial_state(bg_opts, V.defaults())
+	var bg_state := P.initial_state(bg_opts, F.selections())
 	check(not bg_state.has("error"), "Blood and Glory + Underdog match initializes cleanly")
 	if not bg_state.has("error"):
 		var p1_warlord := MissionTwists.warlord_model_for_player(bg_state, 1)

@@ -3,6 +3,7 @@ extends VBoxContainer
 
 const LanInfo = preload("res://scripts/network/lan_connection_info.gd")
 const WorkspaceTheme = preload("res://scripts/ui/workspace_theme.gd")
+const UiText = preload("res://scripts/ui/ui_text.gd")
 
 signal host_requested
 signal join_requested
@@ -24,6 +25,7 @@ var spectate_button: Button
 var clock_picker: OptionButton
 var discovered_picker: OptionButton
 var refresh_hosts_button: Button
+var visual_readiness_label: Label
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 8)
@@ -76,7 +78,7 @@ func _build() -> void:
 		_normalize_address_input()
 		join_requested.emit()
 	)
-	spectate_button = _make_button(action_row, "Spectate", "Connect as a read-only Spectator.", "focus", false)
+	spectate_button = _make_button(action_row, UiText.t("UI_LAN_SPECTATE", "Spectate"), "Connect as a read-only Spectator.", "focus", false)
 	spectate_button.pressed.connect(func():
 		_normalize_address_input()
 		spectate_requested.emit()
@@ -87,7 +89,7 @@ func _build() -> void:
 	add_child(discovery_row)
 	discovered_picker = OptionButton.new()
 	discovered_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	discovered_picker.add_item("Discovered LAN games (0)", -1)
+	discovered_picker.add_item(UiText.t("UI_LAN_DISCOVERED_GAMES", "Discovered LAN games (%d)", [0]), -1)
 	discovered_picker.item_selected.connect(func(idx: int):
 		var meta: Variant = discovered_picker.get_item_metadata(idx)
 		if meta is Dictionary and address_input != null:
@@ -95,7 +97,7 @@ func _build() -> void:
 			set_port(int(meta.get("port", LanInfo.DEFAULT_PORT)))
 	)
 	discovery_row.add_child(discovered_picker)
-	refresh_hosts_button = _make_button(discovery_row, "Scan LAN", "Scan local network for hosted matches.", "reload", false)
+	refresh_hosts_button = _make_button(discovery_row, UiText.t("UI_LAN_SCAN", "Scan LAN"), "Scan local network for hosted matches.", "reload", false)
 	refresh_hosts_button.size_flags_horizontal = Control.SIZE_SHRINK_END
 	refresh_hosts_button.custom_minimum_size = Vector2(98, 34)
 	refresh_hosts_button.pressed.connect(func(): discovery_refresh_requested.emit())
@@ -104,12 +106,13 @@ func _build() -> void:
 	clock_row.add_theme_constant_override("separation", 6)
 	add_child(clock_row)
 	var clock_lbl := Label.new()
-	clock_lbl.text = "Chess clock"
+	clock_lbl.name = "ClockLabel"
+	clock_lbl.text = UiText.t("UI_LAN_CHESS_CLOCK", "Chess clock")
 	clock_lbl.add_theme_font_size_override("font_size", 13)
 	clock_row.add_child(clock_lbl)
 	clock_picker = OptionButton.new()
 	clock_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for entry: Dictionary in [{"label": "Off", "min": 0}, {"label": "15 min", "min": 15}, {"label": "30 min", "min": 30}, {"label": "60 min", "min": 60}, {"label": "90 min", "min": 90}]:
+	for entry: Dictionary in [{"label": UiText.t("UI_LAN_CLOCK_OFF", "Off"), "min": 0}, {"label": "15 min", "min": 15}, {"label": "30 min", "min": 30}, {"label": "60 min", "min": 60}, {"label": "90 min", "min": 90}]:
 		clock_picker.add_item(str(entry.label), int(entry.min))
 	clock_picker.item_selected.connect(func(_idx: int): clock_preset_changed.emit(float(clock_picker.get_selected_id())))
 	clock_row.add_child(clock_picker)
@@ -154,6 +157,15 @@ func _build() -> void:
 	recovery_help.add_theme_font_size_override("font_size", 13)
 	add_child(recovery_help)
 
+	visual_readiness_label = Label.new()
+	visual_readiness_label.text = UiText.t("UI_LAN_VISUAL_NOTE", "3D models stay strictly local to each PC; only unit types and loadout IDs travel over LAN.")
+	visual_readiness_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	visual_readiness_label.max_lines_visible = -1
+	visual_readiness_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	visual_readiness_label.add_theme_font_size_override("font_size", 12)
+	visual_readiness_label.add_theme_color_override("font_color", WorkspaceTheme.MUTED)
+	add_child(visual_readiness_label)
+
 	nat_toggle = CheckButton.new()
 	nat_toggle.text = "LAN & NAT connection guide"
 	nat_toggle.tooltip_text = "Show firewall, router port-forwarding, and VPN notes for direct two-player matches."
@@ -176,11 +188,31 @@ func set_discovered_hosts(hosts: Array[Dictionary]) -> void:
 	if discovered_picker == null:
 		return
 	discovered_picker.clear()
-	discovered_picker.add_item("Discovered LAN games (%d)" % hosts.size(), -1)
+	discovered_picker.add_item(UiText.t("UI_LAN_DISCOVERED_GAMES", "Discovered LAN games (%d)", [hosts.size()]), -1)
 	for i in hosts.size():
 		var h: Dictionary = hosts[i]
 		discovered_picker.add_item("%s · %s (%s:%d)" % [str(h.get("host_name", "Host")), str(h.get("mission", "Match")), str(h.get("address", "127.0.0.1")), int(h.get("port", LanInfo.DEFAULT_PORT))], i)
 		discovered_picker.set_item_metadata(discovered_picker.item_count - 1, h)
+
+func apply_localization() -> void:
+	if spectate_button != null:
+		spectate_button.text = UiText.t("UI_LAN_SPECTATE", "Spectate")
+	if refresh_hosts_button != null:
+		refresh_hosts_button.text = UiText.t("UI_LAN_SCAN", "Scan LAN")
+	var clock_lbl := get_node_or_null("ClockLabel") as Label
+	if clock_lbl == null:
+		for child in get_children():
+			if child is HBoxContainer:
+				var maybe := child.get_node_or_null("ClockLabel") as Label
+				if maybe != null:
+					clock_lbl = maybe
+					break
+	if clock_lbl != null:
+		clock_lbl.text = UiText.t("UI_LAN_CHESS_CLOCK", "Chess clock")
+	if clock_picker != null and clock_picker.item_count > 0:
+		clock_picker.set_item_text(0, UiText.t("UI_LAN_CLOCK_OFF", "Off"))
+	if discovered_picker != null and discovered_picker.item_count > 0:
+		discovered_picker.set_item_text(0, UiText.t("UI_LAN_DISCOVERED_GAMES", "Discovered LAN games (%d)", [maxi(0, discovered_picker.item_count - 1)]))
 
 func selected_clock_minutes() -> float:
 	if clock_picker == null:
@@ -199,6 +231,11 @@ func set_port(port: int) -> void:
 
 func refresh_local_addresses() -> void:
 	_refresh_nat_copy_and_ip()
+
+func set_visual_readiness(text: String) -> void:
+	if visual_readiness_label == null:
+		return
+	visual_readiness_label.text = text if not text.is_empty() else UiText.t("UI_LAN_VISUAL_NOTE", "3D models stay strictly local to each PC; only unit types and loadout IDs travel over LAN.")
 
 func _normalize_address_input() -> void:
 	if address_input == null:

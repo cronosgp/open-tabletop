@@ -6,6 +6,7 @@ const DecisionCamera = preload("res://scripts/ui/decision_camera.gd")
 const Rules = preload("res://scripts/rules.gd")
 const ArmyList = preload("res://scripts/ui/army_roster.gd")
 const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
+const PerfMetrics = preload("res://scripts/ui/perf_metrics.gd")
 
 static func look_from_player_side(host, player: int = 0, manual: bool = true) -> void:
 	if host.camera == null or host.pivot == null: return
@@ -52,7 +53,7 @@ static func decision_camera_subject(host) -> Dictionary:
 		var choice: Variant = host.unit_action_picker.get_selected_metadata()
 		if choice is Dictionary and choice.get("action", "") == "core-stratagem" and choice.get("value", "") == "fire-overwatch":
 			context.overwatch_squad = int(choice.get("target", -1))
-	return DecisionCamera.subject(host.state, host.selected, host.attack_draft, context)
+	return DecisionCamera.subject(host.state, host.selected, host.attack_draft, context, host._match_actor())
 
 static func process(host, delta: float) -> void:
 	if host.replay_controller != null: host.replay_controller.tick(host, delta)
@@ -63,34 +64,71 @@ static func process(host, delta: float) -> void:
 		var notice: String = host.status.text
 		if not host.autosave_error.is_empty() and host.state.get("phase") != "army_selection": notice += "\nAutosave failed: " + host.autosave_error
 		if host.setup_notice.text != notice: host.setup_notice.text = notice
-	if host.main_menu != null and host.main_menu.visible: return
+	if host.main_menu != null and host.main_menu.visible:
+		if not host.combat_enabled and host.tactical_overlay_content == null and host.camera != null and host.pivot != null:
+			var dt_idle := minf(maxf(delta, 0.0), 0.05)
+			if host.reduced_motion_enabled:
+				if absf(host.angle) < 0.05:
+					host.angle = 0.55
+				host.zoom = minf(host.zoom, 17.5)
+			else:
+				host.angle += dt_idle * 0.055
+				host.zoom = lerpf(host.zoom, 17.5, minf(1.0, dt_idle * 2.0))
+			host._update_camera(false)
+		return
 	if host.local_player_handoff != null and host.local_player_handoff.visible: return
 	if host.tactical_overlay_content != null: return
-	var motion_enabled: bool = host._board_motion_enabled()
+	var camera_smooth: bool = host._camera_smoothing_enabled()
 	var dt := minf(maxf(delta, 0.0), 0.05)
 	var camera_moving := false
+	var t_cam := PerfMetrics.scope_begin(host, &"camera_update")
 	if host.wheel_zoom_target > 0.0:
 		camera_moving = true
 		advance_wheel_zoom(host, delta)
+	var block_camera_keys: bool = host._keyboard_choice_has_focus()
+	var orbit_input := 0.0
+	if not block_camera_keys and not (Input.is_key_pressed(KEY_SHIFT) and host._can_rotate_preview_facing()):
+		orbit_input = Input.get_axis(host.INPUT_CAMERA_ORBIT_LEFT, host.INPUT_CAMERA_ORBIT_RIGHT)
+	if not is_zero_approx(orbit_input):
+		host.orbit_angle_active = false
+		host._claim_manual_camera_control(false)
+	var target_orbit_velocity := orbit_input * 1.85
+	if not camera_smooth:
+		host.orbit_velocity = target_orbit_velocity
+	else:
+		host.orbit_velocity = lerpf(host.orbit_velocity, target_orbit_velocity, TableCameraMotion.orbit_velocity_weight(dt, true))
+		if is_zero_approx(orbit_input) and absf(host.orbit_velocity) < 0.001:
+			host.orbit_velocity = 0.0
+	if not is_zero_approx(host.orbit_velocity):
+		camera_moving = true
+		host.angle = wrapf(host.angle + host.orbit_velocity * dt, -PI, PI)
+		host._update_camera(true)
+		host.camera_annotations_dirty = true
 	if host.orbit_angle_active:
 		camera_moving = true
-		var diff: float = host.orbit_angle_target - host.angle
-		if not motion_enabled or absf(diff) < 0.0005:
-			host.angle = host.orbit_angle_target
+		var diff: float = angle_difference(host.angle, host.orbit_angle_target)
+		if not camera_smooth or absf(diff) < 0.0005:
+			host.angle = wrapf(host.orbit_angle_target, -PI, PI)
 			host.orbit_angle_active = false
 		else:
-			host.angle += diff * TableCameraMotion.orbit_weight(dt, true)
+			host.angle = wrapf(host.angle + diff * TableCameraMotion.orbit_weight(dt, true), -PI, PI)
 		host._update_camera(true)
+		host.camera_annotations_dirty = true
 	var direction := Vector3.ZERO
-	if not host._keyboard_choice_has_focus():
+	if not block_camera_keys:
 		var pan_x := Input.get_axis(host.INPUT_CAMERA_PAN_LEFT, host.INPUT_CAMERA_PAN_RIGHT)
 		var pan_z := Input.get_axis(host.INPUT_CAMERA_PAN_UP, host.INPUT_CAMERA_PAN_DOWN)
+		if is_zero_approx(pan_x) and is_zero_approx(pan_z) and host.get_viewport().gui_get_focus_owner() == null:
+			pan_x = float(int(Input.is_key_pressed(KEY_RIGHT)) - int(Input.is_key_pressed(KEY_LEFT)))
+			pan_z = float(int(Input.is_key_pressed(KEY_DOWN)) - int(Input.is_key_pressed(KEY_UP)))
 		direction = Vector3(pan_x, 0.0, pan_z)
 	if direction != Vector3.ZERO:
 		host._claim_manual_camera_control(false)
-	var pan_speed := clampf(host.zoom * 0.55, 2.0, 24.0)
+	var pan_speed := clampf(host.zoom * 0.72, 4.0, 32.0)
+	if Input.is_key_pressed(KEY_SHIFT):
+		pan_speed *= 1.65
 	var target_velocity := direction.limit_length().rotated(Vector3.UP, host.angle) * pan_speed if direction != Vector3.ZERO else Vector3.ZERO
-	if not motion_enabled:
+	if not camera_smooth:
 		host.pan_velocity = target_velocity
 	else:
 		host.pan_velocity = host.pan_velocity.lerp(target_velocity, TableCameraMotion.pan_weight(dt, true))
@@ -103,8 +141,13 @@ static func process(host, delta: float) -> void:
 		host.pivot.position.x = clampf(host.pivot.position.x, -limit.x, limit.x)
 		host.pivot.position.z = clampf(host.pivot.position.z, -limit.y, limit.y)
 		host.camera_annotations_dirty = true
+	PerfMetrics.scope_end(host, &"camera_update", t_cam)
 	if host.camera != null:
-		if host.network_extensions != null and host.combat_enabled:
+		if host.m11_session != null and host.combat_enabled:
+			var t_sess := PerfMetrics.scope_begin(host, &"m11_session")
+			host.m11_session.process_frame(host, dt)
+			PerfMetrics.scope_end(host, &"m11_session", t_sess)
+		elif host.network_extensions != null and host.combat_enabled:
 			host.network_extensions.chess_clock.sync_active_actor(host._match_actor())
 			host.network_extensions.chess_clock.tick(dt)
 			host.network_extensions.social_channel.tick_pings(dt)
@@ -126,14 +169,19 @@ static func process(host, delta: float) -> void:
 		if not camera_moving or host.camera_annotation_cooldown <= 0.0:
 			host.camera_annotation_cooldown = 0.04
 			host.camera_annotations_dirty = false
+			var t_ann := PerfMetrics.scope_begin(host, &"annotations_layout")
 			layout_board_annotations(host)
+			PerfMetrics.scope_end(host, &"annotations_layout", t_ann)
 	host.hover_time += delta
-	if host.hover_time >= 0.05 and not Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE):
+	var hover_cadence := 0.12 if camera_moving else 0.05
+	if host.hover_time >= hover_cadence and not Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE):
 		var viewport: Viewport = host.get_viewport()
 		var mouse: Vector2 = viewport.get_mouse_position()
 		var over_board := viewport.gui_get_hovered_control() == null
 		var camera_changed: bool = host.pivot.position != host.last_hover_pivot or not is_equal_approx(host.zoom, host.last_hover_zoom) or not is_equal_approx(host.angle, host.last_hover_angle)
-		if host.hover_guides_dirty or mouse != host.last_hover_mouse or over_board != host.last_hover_over_board or camera_changed:
+		var over_board_changed: bool = over_board != host.last_hover_over_board
+		var board_mouse_moved: bool = over_board and mouse.distance_squared_to(host.last_hover_mouse) >= 9.0
+		if host.hover_guides_dirty or over_board_changed or board_mouse_moved or (over_board and camera_changed):
 			host.hover_time = 0.0
 			host.hover_guides_dirty = false
 			host.last_hover_mouse = mouse
@@ -141,8 +189,10 @@ static func process(host, delta: float) -> void:
 			host.last_hover_pivot = host.pivot.position
 			host.last_hover_zoom = host.zoom
 			host.last_hover_angle = host.angle
+			var t_hover := PerfMetrics.scope_begin(host, &"hover_guides")
 			host._update_hover_guides()
 			update_board_annotation_hover(host)
+			PerfMetrics.scope_end(host, &"hover_guides", t_hover)
 
 static func advance_wheel_zoom(host, delta: float) -> void:
 	if host.wheel_zoom_target <= 0.0: return
@@ -303,7 +353,8 @@ static func refresh_health_tags(host) -> void:
 		var priority := 0 if is_selected else (2 if is_active and not name.is_empty() else (3 if is_hovered else 4))
 		if eligible:
 			priorities[1].append(host.allocation_markers[model].get_child(0))
-		var show_wounds: bool = show_health and not wide and (is_selected or (near and not host.board_label_allocating))
+		var injured := int(unit.wounds) < maxi(1, int(unit.get("max_wounds", int(unit.wounds))))
+		var show_wounds: bool = show_health and not wide and (is_selected or is_hovered or (near and not host.board_label_allocating and (injured or squad == selected_squad)))
 		if show_wounds:
 			var remaining := int(unit.wounds)
 			var maximum := maxi(1, int(unit.get("max_wounds", remaining)))
@@ -319,16 +370,21 @@ static func refresh_health_tags(host) -> void:
 			if is_selected and near:
 				detail += " · OC %d" % host.Combat.Morale.objective_control(host.state, model)
 				if unit.get("moved", false): detail += " · Moved"
-			label.text = detail if name.is_empty() else "%s\n%s" % [name, detail]
-			label.pixel_size = 0.009 if near else 0.015
+			var next_text := detail if name.is_empty() else "%s\n%s" % [name, detail]
+			var next_pixel := 0.009 if near else 0.015
+			var next_modulate := Color("f2df83") if is_selected else Color("f1f4f5")
+			if label.text != next_text: label.text = next_text
+			if not is_equal_approx(label.pixel_size, next_pixel): label.pixel_size = next_pixel
 			label.set_meta(&"annotation_origin", Vector3(0, 0.31 if name.is_empty() else (0.47 if near else 0.76), 0))
 			label.set_meta(&"annotation_can_shift", is_selected or priority == 2)
-			label.modulate = Color("f2df83") if is_selected else Color("f1f4f5")
+			if label.modulate != next_modulate: label.modulate = next_modulate
 			priorities[priority].append(label)
 		elif not name.is_empty():
-			ordinal.text = name
-			ordinal.pixel_size = 0.022 if name == "◆" else (0.010 if near else 0.016)
-			ordinal.modulate = Color("f2df83") if is_selected else (Color("78cfe3") if unit.owner == 1 else Color("ffb38d"))
+			var ord_pixel := 0.022 if name == "◆" else (0.010 if near else 0.016)
+			var ord_modulate := Color("f2df83") if is_selected else (Color("78cfe3") if unit.owner == 1 else Color("ffb38d"))
+			if ordinal.text != name: ordinal.text = name
+			if not is_equal_approx(ordinal.pixel_size, ord_pixel): ordinal.pixel_size = ord_pixel
+			if ordinal.modulate != ord_modulate: ordinal.modulate = ord_modulate
 			ordinal.set_meta(&"annotation_can_shift", is_selected or (not wide and priority == 2))
 			priorities[priority].append(ordinal)
 	for priority: Array in priorities:

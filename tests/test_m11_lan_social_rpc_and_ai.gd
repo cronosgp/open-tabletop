@@ -110,5 +110,91 @@ func run() -> void:
 	check(bool(summary.completed) and int(summary.illegal_commands) == 0, "Solo AI completes full 5-round match cleanly without deadlocks or illegal commands (steps=%d, round=%d, turn=%d, phase=%s, stage=%s, winner=%d, cmd=%s, err=%s)" % [int(summary.steps), int(summary.round), int(ai_state.get("turn", 0)), str(ai_state.get("phase", "")), str(ai_state.get("mission", {}).get("stage", "")), int(summary.winner), str(ai.last_command), str(summary.last_error)])
 
 	await process_frame
+	await _test_live_main_scene_wiring()
 	print("M11 LAN, social, RPC & Solo AI checks: %d failures" % failures)
 	quit(0 if failures == 0 else 1)
+
+func _test_live_main_scene_wiring() -> void:
+	var game = load("res://scenes/main.tscn").instantiate()
+	root.add_child(game)
+	await process_frame
+
+	check(game.m11_session != null and game.m11_session.solo_ai_choice != null, "Live main scene exposes Solo vs AI setup checkbox")
+	check(not game.lan_panel.spectate_requested.get_connections().is_empty(), "LanConnectionPanel spectate_requested signal is connected")
+	check(not game.lan_panel.discovery_refresh_requested.get_connections().is_empty(), "LanConnectionPanel discovery_refresh_requested signal is connected")
+	check(not game.lan_panel.clock_preset_changed.get_connections().is_empty(), "LanConnectionPanel clock_preset_changed signal is connected")
+
+	game.lan_panel.clock_preset_changed.emit(15.0)
+	check(game.network_extensions.chess_clock.enabled and absf(game.network_extensions.chess_clock.initial_seconds - 900.0) < 0.01, "Clock preset configures host ChessClock")
+
+	game.reduced_motion_enabled = true
+	game.m11_session.solo_ai_choice.button_pressed = true
+	game.m11_session.solo_ai_choice.toggled.emit(true)
+	game._start_guided_first_session()
+	for _wait in range(300):
+		if game.combat_enabled or game.local_visuals_ready_for_launch:
+			break
+		await process_frame
+	if not game.combat_enabled and game.local_visual_preflight_pending:
+		game.model_imports.automatic_finished.emit(0, 0, "Test baseline.")
+		for _wait in range(180):
+			if game.combat_enabled or game.local_visuals_ready_for_launch:
+				break
+			await process_frame
+	if not game.combat_enabled and game.local_visuals_ready_for_launch:
+		game._start_saved_match(true, true)
+		for _wait in range(180):
+			if game.combat_enabled:
+				break
+			await process_frame
+
+	check(game.combat_enabled and game.m11_session.solo_ai_enabled, "Live tactical match starts with Solo vs AI enabled")
+	if game.combat_enabled:
+		await process_frame
+		check(game.combat_hud.clock_label.visible, "CombatHud shows active ChessClock readout")
+		check(not game.local_player_handoff.visible, "Solo AI suppresses local hot-seat handoff dialog")
+
+		# Drive P1 past setup/deployment so AI (P2) gets an actor turn and executes a legal command
+		var p1_driver := SoloAi.new()
+		var guard := 0
+		while guard < 16 and int(game.state.get("test_winner", 0)) == 0 and game._match_actor() == 1:
+			var step_res := p1_driver.step(game.state, 1, Callable(game, "_d6"))
+			if bool(step_res.get("acted", false)):
+				game._broadcast()
+			else:
+				break
+			await process_frame
+			guard += 1
+
+		check(game._match_actor() == 2, "P1 setup/deployment hands priority to AI (Player 2) (actor=%d, phase=%s)" % [game._match_actor(), str(game.state.get("phase", ""))])
+		var rev_before_ai := int(game.state.get("revision", 0))
+		for _f in range(12):
+			await process_frame
+			if int(game.state.get("revision", 0)) > rev_before_ai:
+				break
+		check(int(game.state.get("revision", 0)) > rev_before_ai, "Solo AI steps Player 2 automatically during live frames (rev %d -> %d)" % [rev_before_ai, int(game.state.get("revision", 0))])
+
+		# Chat & 3D Board Ping live wiring
+		game.m11_session.open_chat_screen(game)
+		await process_frame
+		check(game.tactical_overlay.visible and game.tactical_overlay_content == game.m11_session.chat_panel, "Match chat opens inside tactical overlay")
+		game.m11_session.send_chat(game, "Ready for turn 1")
+		check("Ready for turn 1" in game.m11_session.chat_log.text, "Chat message appears in live chat log")
+		game._close_tactical_screen()
+		await process_frame
+		game.m11_session.send_ping(game, Vector3(3.0, 0.0, -2.0), "target", "Center")
+		check(game.m11_session.ping_root.get_child_count() == 1, "3D board ping spawns marker in BoardPingsLayer")
+
+		# Spectator read-only mode wiring
+		game.mode = "client"
+		game.network_extensions.receive_spectator_status(true, "Admitted as read-only Spectator.")
+		check(game._local_player() == 0 and game.combat_hud.spectator_mode, "Spectator status sets read-only seat 0 and HUD spectator badge")
+
+	if game.model_imports != null:
+		var pending_worker: Variant = game.model_imports.preview_worker
+		if pending_worker != null and pending_worker.is_started(): pending_worker.wait_to_finish()
+		game.model_imports.preview_worker = null
+		game.model_imports.visual_preparation_busy = false
+		await process_frame
+	game.free()
+	await process_frame

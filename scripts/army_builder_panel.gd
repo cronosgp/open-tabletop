@@ -1,8 +1,10 @@
 extends VBoxContainer
 const ArmyBuilderWorkshop = preload("res://scripts/ui/army_builder_workshop.gd")
 const ArmyBuilderVisualGallery = preload("res://scripts/ui/army_builder_visual_gallery.gd")
+const LocalVisualVariants = preload("res://scripts/ui/local_visual_variants.gd")
 const ArmyBuilderEquipmentControls = preload("res://scripts/ui/army_builder_equipment_controls.gd")
 const SavedEquipment = preload("res://scripts/edition_11/saved_equipment_profiles.gd")
+const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
 const WorkspaceTheme = preload("res://scripts/ui/workspace_theme.gd")
 const Roster = preload("res://scripts/army_roster.gd")
 const Profiles = preload("res://scripts/army_profiles.gd")
@@ -18,6 +20,8 @@ const ForceOrgMatcher = preload("res://scripts/forceorg_matcher.gd")
 const ArmyLegalityPresenter = preload("res://scripts/ui/army_legality_presenter.gd")
 const AllyRules = preload("res://scripts/edition_11/ally_rules.gd")
 const RosterExchangeDialog = preload("res://scripts/ui/roster_exchange_dialog.gd")
+const UiTokens = preload("res://scripts/ui/theme/ui_tokens.gd")
+const UiTheme = preload("res://scripts/ui/theme/ui_theme.gd")
 signal library_changed
 signal import_requested
 signal new_match_requested
@@ -31,7 +35,7 @@ var compact_nav_buttons: Array[Button] = []
 var left_pane_bar: HBoxContainer
 var left_roster_tab: Button
 var left_catalog_tab: Button
-var left_pane_mode := 1
+var left_pane_mode := 0
 var profile_create_row: HBoxContainer
 var unit_preview_column: VBoxContainer
 var unit_details_scroll: ScrollContainer
@@ -58,7 +62,10 @@ var palette_button: Button
 var palette_notice: Label
 var palette_prepare_button: Button
 var automatic_appearance_toggle: CheckBox
+var is_auto_download_enabled: Callable
 var pending_appearance_units: Dictionary = {}
+var pending_equipment_visual_request: Dictionary = {}
+var prepared_equipment_visual_keys: Dictionary = {}
 var preview_model_input: SpinBox
 var preview_slot := 0
 var save_status: Label
@@ -132,6 +139,9 @@ var visual_gallery_grid: GridContainer
 var visual_gallery_scroll: ScrollContainer
 var visual_gallery_search: LineEdit
 var visual_gallery_ready_only: CheckBox
+var visual_gallery_same_family: CheckBox
+var visual_gallery_collection: OptionButton
+var visual_gallery_converter_button: Button
 var visual_gallery_detail: Label
 var visual_gallery_unit_target: Button
 var visual_gallery_model_target: Button
@@ -141,6 +151,8 @@ var visual_gallery_variants: Array = []
 var visual_gallery_context: Dictionary = {}
 var visual_gallery_target := 0
 var visual_gallery_ready_only_preference := false
+var visual_gallery_same_family_preference := true
+var visual_gallery_collection_preference := ""
 var sergeant_loadout_copy_picker: OptionButton
 var sergeant_rifle_picker: OptionButton
 var sergeant_melee_picker: OptionButton
@@ -423,7 +435,7 @@ func _ready() -> void:
 	button("Apply unit size", _apply_entry_size, entry_edits)
 	enhancement_picker = OptionButton.new()
 	enhancement_picker.fit_to_longest_item = false
-	enhancement_picker.tooltip_text = "Space Marine detachment enhancements from the local Wahapedia e11 export. Costs and eligible datasheets come from the local catalog; each selection applies to one unit. For model-only enhancements, the first model in that roster entry is the bearer."
+	enhancement_picker.tooltip_text = "Detachment enhancements from the local Wahapedia e11 export. Costs and eligible datasheets come from the local catalog; each selection applies to one unit. For model-only enhancements, the first model in that roster entry is the bearer."
 	editor.add_child(enhancement_picker)
 	enhancement_picker.item_selected.connect(_enhancement_selected)
 	button("Remove selected entry", _remove)
@@ -534,9 +546,18 @@ func _ready() -> void:
 	automatic_appearance_toggle.tooltip_text = "Prepare appearances for up to four unit copies when a unit entry is added. Every model inherits the unit appearance unless it has an explicit sculpt override. Existing army paint choices take priority."
 	editor.add_child(automatic_appearance_toggle)
 	if model_imports != null:
-		model_imports.automatic_finished.connect(func(_ready: int, _total: int, _summary: String): call_deferred("_prepare_added_units"))
-		model_imports.variants_changed.connect(func(_definition: String): call_deferred("_prepare_added_units"))
-		model_imports.downloader.finished.connect(func(_result: Dictionary): call_deferred("_prepare_added_units"))
+		model_imports.automatic_finished.connect(func(_ready: int, _total: int, _summary: String):
+			call_deferred("_prepare_added_units")
+			call_deferred("_flush_pending_equipment_visual_preparation")
+		)
+		model_imports.variants_changed.connect(func(_definition: String):
+			call_deferred("_prepare_added_units")
+			call_deferred("_flush_pending_equipment_visual_preparation")
+		)
+		model_imports.downloader.finished.connect(func(_result: Dictionary):
+			call_deferred("_prepare_added_units")
+			call_deferred("_flush_pending_equipment_visual_preparation")
+		)
 	palette_button = button("Add selected paint to army palette", _toggle_palette_choice)
 	palette_button.tooltip_text = "Choose and preview a ForceOrg variant, then add it to the palette for this unit type. Unit copies may cycle through palette choices. Models inherit their unit choice unless one has an explicit sculpt override. Manual unit choices take priority."
 	palette_notice = label("Army palette · No unit types configured.")
@@ -555,20 +576,20 @@ func _ready() -> void:
 
 func _organize_workshop() -> void:
 	# Reuse every existing control and callback. Only presentation ownership changes.
-	var workshop_theme := WorkspaceTheme.create()
+	var workshop_theme := UiTheme.build()
 	workshop_theme.set_constant("separation", "VBoxContainer", 8)
 	workshop_theme.set_constant("separation", "HBoxContainer", 8)
-	var compact_btn := WorkspaceTheme.box(WorkspaceTheme.ELEVATED, WorkspaceTheme.BORDER, 12, 1, 2, 7)
-	var compact_btn_hover := WorkspaceTheme.box(WorkspaceTheme.HOVER, WorkspaceTheme.GOLD_HIGHLIGHT, 12, 1, 2, 7)
-	var compact_btn_pressed := WorkspaceTheme.box(WorkspaceTheme.HOVER.darkened(0.08), WorkspaceTheme.GOLD, 12, 2, 2, 7)
-	var compact_btn_disabled := WorkspaceTheme.box(WorkspaceTheme.BASE, WorkspaceTheme.BORDER, 12, 1, 2, 7)
+	var compact_btn := UiTheme.make_box(UiTokens.SURFACE_RAISED, UiTokens.border_default(), UiTokens.RADIUS_MD, 1, 10, 6)
+	var compact_btn_hover := UiTheme.make_box(UiTokens.SURFACE_ACTIVE, UiTokens.GOLD_BRIGHT, UiTokens.RADIUS_MD, 1, 10, 6)
+	var compact_btn_pressed := UiTheme.make_box(UiTokens.SURFACE_ACTIVE.darkened(0.08), UiTokens.GOLD, UiTokens.RADIUS_MD, 2, 10, 6)
+	var compact_btn_disabled := UiTheme.make_box(UiTokens.SURFACE_WELL, UiTokens.BORDER_SUBTLE, UiTokens.RADIUS_MD, 1, 10, 6)
 	for control_type in ["Button", "OptionButton", "MenuButton"]:
 		workshop_theme.set_stylebox("normal", control_type, compact_btn)
 		workshop_theme.set_stylebox("hover", control_type, compact_btn_hover)
 		workshop_theme.set_stylebox("pressed", control_type, compact_btn_pressed)
 		workshop_theme.set_stylebox("disabled", control_type, compact_btn_disabled)
-	workshop_theme.set_stylebox("panel", "PanelContainer", WorkspaceTheme.box(WorkspaceTheme.SURFACE, WorkspaceTheme.BORDER, 8, 1, 2))
-	workshop_theme.set_stylebox("panel", "TabContainer", WorkspaceTheme.box(WorkspaceTheme.SURFACE, WorkspaceTheme.BORDER, 8, 1, 2))
+	workshop_theme.set_stylebox("panel", "PanelContainer", UiTheme.make_box(UiTokens.SURFACE_BASE, UiTokens.border_default(), UiTokens.RADIUS_MD, 1, 12, 8))
+	workshop_theme.set_stylebox("panel", "TabContainer", UiTheme.make_box(UiTokens.SURFACE_BASE, UiTokens.border_default(), UiTokens.RADIUS_MD, 1, 12, 8))
 	theme = workshop_theme
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -605,11 +626,25 @@ func _organize_workshop() -> void:
 	summary_label.reparent(budget)
 	summary_label.add_theme_font_size_override("font_size", 14)
 	points_meter = ProgressBar.new()
-	points_meter.custom_minimum_size.y = 5
+	points_meter.custom_minimum_size.y = 6
 	points_meter.show_percentage = false
-	points_meter.add_theme_stylebox_override("background", WorkspaceTheme.box(WorkspaceTheme.BASE, WorkspaceTheme.BORDER, 0))
-	points_meter.add_theme_stylebox_override("fill", WorkspaceTheme.box(WorkspaceTheme.GOLD, WorkspaceTheme.GOLD, 0))
+	points_meter.add_theme_stylebox_override("background", UiTheme.make_box(UiTokens.SURFACE_WELL, UiTokens.border_default(), UiTokens.RADIUS_PILL, 1, 0, 0))
+	points_meter.add_theme_stylebox_override("fill", UiTheme.make_box(UiTokens.GOLD, Color.TRANSPARENT, UiTokens.RADIUS_PILL, 0, 0, 0))
 	budget.add_child(points_meter)
+	var setup_bar := HBoxContainer.new()
+	setup_bar.add_theme_constant_override("separation", 8)
+	editor.add_child(setup_bar)
+	var faction_badge := label("Faction:", setup_bar)
+	faction_badge.add_theme_color_override("font_color", UiTokens.INK_SECONDARY)
+	faction_picker.reparent(setup_bar)
+	faction_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	faction_picker.custom_minimum_size.x = 180
+	var size_badge := label("Points:", setup_bar)
+	size_badge.add_theme_color_override("font_color", UiTokens.INK_SECONDARY)
+	category_picker.reparent(setup_bar)
+	category_picker.custom_minimum_size.x = 155
+	points_limit.reparent(setup_bar)
+	points_limit.custom_minimum_size.x = 90
 	var footer := HBoxContainer.new()
 	compact_navigation = OptionButton.new()
 	for title in ["Unit catalog", "Current roster", "Unit inspector"]: compact_navigation.add_item(title)
@@ -667,6 +702,7 @@ func _organize_workshop() -> void:
 	preview_model_input.max_value = 1
 	preview_model_input.step = 1
 	preview_model_input.tooltip_text = "Choose which miniature in this unit copy to preview (1 = Sergeant/leader). Preview only; does not change squad size, equipment or points."
+	preview_model_input.visible = false
 	inspector_region.add_child(preview_model_input)
 	preview_model_input.value_changed.connect(func(value: float):
 		if preview_entry.is_empty(): return
@@ -675,7 +711,8 @@ func _organize_workshop() -> void:
 		if visual_copy_picker != null and visual_copy_picker.selected >= 0:
 			copy_index = int(visual_copy_picker.get_item_metadata(visual_copy_picker.selected))
 		_preview_entry(preview_entry, copy_index * models + int(value) - 1)
-		if editor_tabs.current_tab == 2: _render_visual_slots()
+		if editor_tabs.current_tab == 2:
+			ArmyBuilderVisualGallery.refresh_for_inspected_model(self, copy_index, int(value) - 1)
 	)
 	editor_tabs = TabContainer.new()
 	editor_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -782,7 +819,10 @@ func _organize_workshop() -> void:
 	var roster_actions_row := HBoxContainer.new()
 	roster_actions_row.add_theme_constant_override("separation", 6)
 	for control in original:
-		if control in [name_input, summary_label]: continue
+		if control in [name_input, summary_label, faction_picker]: continue
+		if control is Label and control.text == "Army / faction":
+			control.hide()
+			continue
 		if control == save_status:
 			control.reparent(footer)
 			control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -841,7 +881,8 @@ func _organize_workshop() -> void:
 		visual_header.hide()
 		visual_header.reparent(appearance_gallery_column)
 	if visual_notice != null:
-		visual_notice.hide()
+		visual_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		visual_notice.visible = true
 		visual_notice.reparent(appearance_gallery_column)
 	if visual_models != null:
 		visual_models.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -915,7 +956,7 @@ Click + Add units to search the catalog and add units.", roster_region)
 		_layout_workspace()
 	)
 	editor.add_child(footer)
-	var next := button("New match →", func(): new_match_requested.emit(), footer)
+	var next := button("New match →", func(): _request_editor_action(func(): new_match_requested.emit()), footer)
 	next.tooltip_text = "Save this army, then choose saved armies in match setup."
 	WorkspaceTheme.decorate_button(save_button, "save", true)
 	WorkspaceTheme.decorate_button(add_button, "confirm", true)
@@ -1010,12 +1051,23 @@ func _show_catalog_preview() -> void:
 	miniature_preview.camera_controls.visible = false
 	preview_model_input.hide()
 	var visual: Node3D = null
-	if model_imports != null: visual = await model_imports.preview_visual_for_async(str(item.id), current)
+	if model_imports != null:
+		var definition := str(item.id)
+		var prefer_user_default := bool(model_imports.has_user_linked_mapping(definition)) if model_imports.has_method("has_user_linked_mapping") else false
+		var suppress_automatic := bool(model_imports.prefers_builtin(definition)) if model_imports.has_method("prefers_builtin") else false
+		if prefer_user_default:
+			visual = await model_imports.preview_visual_for_async(definition, current)
+		if visual == null and not suppress_automatic and model_imports.has_method("automatic_variants_for"):
+			for automatic_choice: String in model_imports.automatic_variants_for(definition, 0):
+				visual = await model_imports.preview_variant_for_async(automatic_choice, current)
+				if visual != null: break
+		if visual == null and not prefer_user_default and not suppress_automatic:
+			visual = await model_imports.preview_visual_for_async(definition, current)
 	if not current.call():
 		if visual != null: visual.free()
 		return
 	preview_busy = false
-	miniature_preview.show_model(item, visual, visual != null)
+	miniature_preview.show_model(ArmyBuilderVisualGallery._enrich_preview_item(self, item), visual, visual != null)
 	miniature_preview.title.text = "Catalog · " + str(item.name)
 
 func _inspector_tab_changed(index: int) -> void:
@@ -1044,15 +1096,61 @@ func _prepare_added_units() -> void:
 	var requests := {}
 	var definitions: Array[String] = []
 	var palette: Dictionary = draft.get("visual_palette", {})
+	var seen_equipped := {}
 	for item: Dictionary in draft.entries:
 		var definition := str(item.unit_id)
 		if definition not in pending_appearance_units: continue
 		if definition not in definitions:
 			definitions.append(definition)
-			requests[definition] = {"count": 0, "manual": palette.get(definition, [])}
+			requests[definition] = {"count": 0, "manual": palette.get(definition, []).duplicate(), "all_role_variants": true, "role_families": [], "equipped_units": []}
+		var request: Dictionary = requests[definition]
+		var copies := maxi(1, int(item.get("copies", 1)))
+		var models := maxi(1, int(item.get("models", 1)))
+		for copy_index in range(copies):
+			var shared_variant: String = Roster.unit_visual_variant(item, copy_index)
+			var palette_variant: String = Roster.palette_variant(draft, definition, _appearance_index_for(item, copy_index))
+			var family_id: String = shared_variant if not shared_variant.is_empty() else palette_variant
+			var family: String = model_imports.visual_family_for(family_id, definition, copy_index)
+			if not family.is_empty() and family not in request.role_families:
+				request.role_families.append(family)
+			for model_index in range(models):
+				if not Roster.model_visual_override(item, copy_index, model_index).is_empty(): continue
+				var role_unit := LocalVisualVariants.build_roster_model_role_unit(item, copy_index, model_index, definition)
+				if not role_unit.is_empty():
+					var sig := LocalVisualVariants.visual_loadout_signature(role_unit)
+					if not seen_equipped.has(sig):
+						seen_equipped[sig] = true
+						request.equipped_units.append(role_unit)
 		if not palette.has(definition): requests[definition].count = mini(int(requests[definition].count) + int(item.copies), 4)
 	pending_appearance_units.clear()
 	if not definitions.is_empty(): model_imports.prepare_armies(definitions, false, false, requests)
+
+func _auto_equipment_download_enabled() -> bool:
+	if automatic_appearance_toggle != null and automatic_appearance_toggle.button_pressed:
+		return true
+	return is_auto_download_enabled.is_valid() and bool(is_auto_download_enabled.call())
+
+func _queue_equipment_visual_preparation(role_unit: Dictionary, source_family: String) -> void:
+	if model_imports == null or role_unit.is_empty() or not _auto_equipment_download_enabled(): return
+	if model_imports.catalog.is_empty() and model_imports.source_path.text.strip_edges().is_empty(): return
+	var key := LocalVisualVariants.visual_loadout_signature(role_unit) + "|" + source_family.strip_edges().to_lower()
+	if prepared_equipment_visual_keys.has(key): return
+	if model_imports.automatic_running or model_imports.variant_download_active or (model_imports.downloader != null and model_imports.downloader.busy):
+		pending_equipment_visual_request = {"role_unit": role_unit.duplicate(true), "source_family": source_family, "key": key}
+		return
+	prepared_equipment_visual_keys[key] = true
+	if model_imports.has_method("prepare_equipment_variant_for"):
+		model_imports.prepare_equipment_variant_for(role_unit, source_family)
+
+func _flush_pending_equipment_visual_preparation() -> void:
+	if pending_equipment_visual_request.is_empty() or model_imports == null: return
+	if model_imports.automatic_running or model_imports.variant_download_active or (model_imports.downloader != null and model_imports.downloader.busy): return
+	var req := pending_equipment_visual_request.duplicate(true)
+	pending_equipment_visual_request.clear()
+	var key := str(req.get("key", ""))
+	if not key.is_empty(): prepared_equipment_visual_keys[key] = true
+	if model_imports.has_method("prepare_equipment_variant_for"):
+		model_imports.prepare_equipment_variant_for(req.get("role_unit", {}), str(req.get("source_family", "")))
 
 func _prepare_army_palette() -> void:
 	if model_imports == null: return
@@ -1114,6 +1212,8 @@ func _update_inspector_mode() -> void:
 func _open_entry_appearance() -> void:
 	if not editor.visible or selected_entry_index < 0 or selected_entry_index >= draft.entries.size(): return
 	reveal_appearance_when_ready = true
+	if size.x >= 1040:
+		_set_left_pane_mode(1)
 	if size.x < 1040:
 		compact_navigation.select(2)
 		_layout_workspace()
@@ -1422,6 +1522,7 @@ func _edit_saved_list() -> void:
 func _resume_draft() -> void:
 	editor.visible = true
 	overview.visible = false
+	_set_left_pane_mode(0 if draft.entries.is_empty() else 1)
 	_render_draft()
 	name_input.grab_focus()
 
@@ -1611,7 +1712,9 @@ func _appearance_index_for(item: Dictionary, copy_index: int) -> int:
 	return ArmyBuilderWorkshop.appearance_index_for(self, item, copy_index)
 
 func set_visual_status(message: String) -> void:
-	if visual_notice != null: visual_notice.text = message
+	if visual_notice != null:
+		visual_notice.text = message
+		visual_notice.visible = not message.strip_edges().is_empty()
 
 func _select_profile(index: int) -> void:
 	ArmyBuilderEquipmentControls.select_profile(self, index)

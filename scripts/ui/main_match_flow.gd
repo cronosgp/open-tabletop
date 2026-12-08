@@ -1,5 +1,6 @@
 extends RefCounted
 const MatchResult = preload("res://scripts/match_result.gd")
+const LocalVisualVariants = preload("res://scripts/ui/local_visual_variants.gd")
 ## `_promote_primary_actions` extracted from main.gd; the host owns controls and state.
 
 static func promote_primary_actions(host) -> void:
@@ -12,7 +13,16 @@ static func promote_primary_actions(host) -> void:
 	var secondary: Array[Button] = []
 	var disabled_reason := ""
 	if host.combat_enabled and int(host.state.get("test_winner", 0)) == 0:
+		var unit_decision_required: bool = (
+			host.Combat.UnitActions.actor(host.state) > 0
+			or host.Combat.UnitActions.battle_actor(host.state) > 0
+			or host.Combat.DetachmentStratagems.shooting_reaction_actor(host.state) > 0
+			or host.Combat.CoreReactions.actor(host.state) > 0
+			or (host.unit_decline_button != null and host.unit_decline_button.visible)
+		)
+		var phase_ready: bool = host.action_groups.has("phase") and host.action_groups.phase.container.visible and host.end_button != null and host.end_button.visible and not host.end_button.disabled
 		for key: String in ["defense", "reaction", "doctrine", "oath", "awakened", "reanimation", "deployment", "movement", "contact", "attack", "unit", "objectives", "phase", "army_selection"]:
+			if key == "unit" and not unit_decision_required and phase_ready: continue
 			if not host.action_groups.has(key) or not host.action_groups[key].container.visible: continue
 			var group: Dictionary = host.action_groups[key]
 			var choices: Array[Button] = []
@@ -154,6 +164,7 @@ static func prepare_local_models(host, force: bool = false) -> void:
 	var definitions: Array[String] = []
 	var requests := {}
 	var prepared_squads := {}
+	var seen_equipped := {}
 	for model_id: int in host.state.get("units", {}):
 		var unit: Dictionary = host.state.units[model_id]
 		var squad_id := int(unit.get("squad", model_id))
@@ -164,7 +175,7 @@ static func prepare_local_models(host, force: bool = false) -> void:
 		if not prepared_squads.has(appearance_key):
 			prepared_squads[appearance_key] = true
 			if definition not in definitions: definitions.append(definition)
-			if not requests.has(definition): requests[definition] = {"count": 0, "manual": [], "role_families": []}
+			if not requests.has(definition): requests[definition] = {"count": 0, "manual": [], "role_families": [], "equipped_units": []}
 			var request: Dictionary = requests[definition]
 			# Narrow role preflight to the host.selected TTS source group; the hint alone
 			# does not certify matching paint, so unknown groups fail closed.
@@ -189,6 +200,11 @@ static func prepare_local_models(host, force: bool = false) -> void:
 		var override_id: Variant = host._local_model_visual_override(model_id, appearance_index)
 		if not override_id.is_empty() and not requests[definition].manual.has(override_id):
 			requests[definition].manual.append(override_id)
+		elif override_id.is_empty():
+			var sig := LocalVisualVariants.visual_loadout_signature(unit)
+			if not seen_equipped.has(sig):
+				seen_equipped[sig] = true
+				requests[definition].equipped_units.append(unit.duplicate(true))
 	for definition: String in requests.keys():
 		if requests[definition].count <= 1 and requests[definition].manual.is_empty() and not requests[definition].get("all_role_variants", false):
 			requests.erase(definition)
@@ -286,6 +302,7 @@ static func damage_allocation_preview(host, model: int, current: Dictionary) -> 
 static func visual_preparation_for_selections(host, selections: Dictionary) -> Dictionary:
 	var definitions: Array[String] = []
 	var requests: Dictionary = {}
+	var seen_equipped := {}
 	for owner: int in selections:
 		var army: Dictionary = host._picked_army(owner)
 		var faction := str(army.get("faction", selections[owner].get("faction", "")))
@@ -294,7 +311,7 @@ static func visual_preparation_for_selections(host, selections: Dictionary) -> D
 			var definition: Variant = host._canonical_visual_definition(faction, str(entry.get("unit_id", "")))
 			if definition.is_empty(): continue
 			if definition not in definitions: definitions.append(definition)
-			if not requests.has(definition): requests[definition] = {"count": 0, "manual": [], "role_families": []}
+			if not requests.has(definition): requests[definition] = {"count": 0, "manual": [], "role_families": [], "equipped_units": []}
 			var request: Dictionary = requests[definition]
 			# Preflight only weapon sculpts from each host.selected copy's source group.
 			request["all_role_variants"] = true
@@ -317,7 +334,14 @@ static func visual_preparation_for_selections(host, selections: Dictionary) -> D
 				for model_index in range(models):
 					var override_id: Variant = host.ArmyBuilder.Roster.model_visual_override(entry, copy_index, model_index)
 					if not override_id.is_empty() and override_id not in request.manual: request.manual.append(override_id)
-					if override_id.is_empty(): needs_automatic = true
+					if override_id.is_empty():
+						needs_automatic = true
+						var role_unit := LocalVisualVariants.build_roster_model_role_unit(entry, copy_index, model_index, definition)
+						if not role_unit.is_empty():
+							var sig := LocalVisualVariants.visual_loadout_signature(role_unit)
+							if not seen_equipped.has(sig):
+								seen_equipped[sig] = true
+								request.equipped_units.append(role_unit)
 				if not has_shared_appearance and needs_automatic: request.count = mini(4, int(request.count) + 1)
 	for definition: String in requests.keys():
 		if int(requests[definition].get("count", 0)) <= 1 and requests[definition].get("manual", []).is_empty() and not requests[definition].get("all_role_variants", false): requests.erase(definition)
@@ -549,7 +573,8 @@ static func start_host_session(host) -> void:
 	if not port_error.is_empty():
 		host.status.text = port_error
 		return
-	var transport_error: String = host.session_transport.start_host(port, 1)
+	var max_clients := 1 + int(host.MatchSession.MAX_SPECTATORS)
+	var transport_error: String = host.session_transport.start_host(port, max_clients)
 	if not transport_error.is_empty():
 		host.status.text = transport_error
 		return
@@ -559,6 +584,8 @@ static func start_host_session(host) -> void:
 	host.match_session.start_host()
 	host.state = initial
 	host._reset_history()
+	if host.m11_session != null:
+		host.m11_session.on_host_started(host, port)
 	if host.saved_army_mode:
 		host.pending_armies = {}
 		host.pending_army_declarations = {}
@@ -693,6 +720,9 @@ static func close_tactical_screen(host) -> void:
 	host.tactical_overlay_index = -1
 	host.tactical_overlay_return_focus = null
 	host.tactical_overlay.visible = false
+	if host.get("ui_router") != null:
+		host.ui_router.clear_drawer(false)
+		host.ui_router.clear_modal(false)
 	host._layout_ui()
 	# Tactical screens are read-only; commands and incoming states refresh the match when they change.
 	# A keyboard-opened overlay can start without an existing GUI focus owner.
@@ -845,6 +875,9 @@ static func join(host) -> void:
 	if not transport_error.is_empty():
 		host.status.text = transport_error
 		return
+	if host.m11_session != null:
+		host.m11_session.disable_solo_ai()
+		host.m11_session.spectator_requested = false
 	host.mode = "client"
 	host.awaiting_initial_authoritative_snapshot = true
 	host.reconnect_coordinator.record_attempt(target_address, target_port, host.saved_army_mode)

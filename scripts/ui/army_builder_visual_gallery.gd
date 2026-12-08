@@ -1,14 +1,26 @@
 extends RefCounted
 ## Visual gallery and preview helpers extracted from scripts/army_builder_panel.gd; the host owns controls and state.
 
-static func equipment_variant_for_preview(host, role_unit: Dictionary, source_family: String) -> String:
-	if host.model_imports == null: return ""
+const LocalVisualVariants = preload("res://scripts/ui/local_visual_variants.gd")
+const Assets = preload("res://scripts/local_models.gd")
+const ModelDownloadScript = preload("res://scripts/model_download.gd")
+
+static func equipment_variants_for_preview(host, role_unit: Dictionary, source_family: String) -> Array[String]:
+	if host.model_imports == null or role_unit.is_empty(): return []
+	var mode := str(host.model_imports.visual_matching_mode()) if host.model_imports.has_method("visual_matching_mode") else "cohesive_squad"
+	if mode == "unit_only":
+		return []
+	var allow_other := bool(host.model_imports.allows_cross_family_equipment_swaps()) if host.model_imports.has_method("allows_cross_family_equipment_swaps") else false
+	if not allow_other and source_family.strip_edges().is_empty():
+		return []
+	if host.model_imports.has_method("ordered_equipment_visual_variants_for"):
+		return host.model_imports.ordered_equipment_visual_variants_for(role_unit, source_family, allow_other)
 	var chosen: String = host.model_imports.equipment_variant_for(role_unit, source_family)
-	if not chosen.is_empty(): return chosen
-	if source_family.is_empty() and host.model_imports.has_method("ordered_equipment_visual_variants_for"):
-		var ordered: Array[String] = host.model_imports.ordered_equipment_visual_variants_for(role_unit, "", true)
-		if not ordered.is_empty(): return ordered[0]
-	return ""
+	return [chosen] if not chosen.is_empty() else []
+
+static func equipment_variant_for_preview(host, role_unit: Dictionary, source_family: String) -> String:
+	var ordered := equipment_variants_for_preview(host, role_unit, source_family)
+	return ordered[0] if not ordered.is_empty() else ""
 
 
 static func preview_entry(host, item: Dictionary, slot: int = 0) -> void:
@@ -43,296 +55,96 @@ static func preview_entry(host, item: Dictionary, slot: int = 0) -> void:
 	var role_variant_missing := false
 	var role_loadout_fallback := false
 	var manual_override_blocks_equipment := false
+	var model_override := ""
+	var preview_role_unit: Dictionary = {}
 	if host.model_imports != null:
 		var models := maxi(1, int(item.get("models", 1)))
 		var copy_index := floori(float(slot) / float(models))
 		var model_index := posmod(slot, models)
 		var appearance_index: Variant = host._appearance_index_for(item, copy_index)
-		var model_override: Variant = host.Roster.model_visual_override(item, copy_index, model_index)
+		model_override = str(host.Roster.model_visual_override(item, copy_index, model_index))
 		var unit_choice: Variant = host.Roster.unit_visual_variant(item, copy_index)
 		var palette_choice: Variant = host.Roster.palette_variant(host.draft, str(item.get("unit_id", "")), appearance_index)
 		var appearance_choice: String = unit_choice if not unit_choice.is_empty() else palette_choice
 		var source_family: String = host.model_imports.visual_family_for(appearance_choice, str(item.get("unit_id", "")), appearance_index, appearance_choice.is_empty())
-		var role_choice := ""
-		var role_variant := ""
 		var unit_id := str(item.get("unit_id", ""))
-		var equipment_customized := false
-		if unit_id.ends_with(":intercessor-squad") and model_index == 0:
-			var loadout: Variant = host.Roster.intercessor_sergeant_loadout(item, copy_index)
-			var role_unit := {"definition_id": unit_id, "sergeant": true, "intercessor_rifle_choice": str(loadout.rifle_choice), "intercessor_melee_choice": str(loadout.melee_choice)}
-			role_choice = host.ForceOrgMatcher.intercessor_sergeant_visual_role(role_unit)
-			role_variant = host.model_imports.visual_role_variant_for(role_choice, source_family, appearance_choice.is_empty())
-			role_variant_missing = role_choice != host.ForceOrgMatcher.INTERCESSOR_SERGEANT_DEFAULT_ROLE and role_variant.is_empty()
-			role_loadout_fallback = role_choice == host.ForceOrgMatcher.INTERCESSOR_SERGEANT_DEFAULT_ROLE and (str(loadout.rifle_choice) != "bolt-rifle" or str(loadout.melee_choice) != "knives-and-fists")
-		elif unit_id.ends_with(":intercessor-squad") and model_index > 0:
-			var has_gl: Variant = bool(host.Roster.model_equipment(item, copy_index, model_index).get("intercessor_grenade_launcher", false))
-			if has_gl:
-				equipment_customized = true
-				var intercessor_profile: Variant = host.CurrentMarines.profile("intercessor-squad")
-				var ranged_weapons: Array = intercessor_profile.get("ranged", []).duplicate(true)
-				for extra: Variant in intercessor_profile.get("additional_weapon_profiles", {}).get("ranged", []):
-					if extra is Dictionary and "grenade" in str(extra.get("id", "")).to_lower():
-						ranged_weapons.append(extra.duplicate(true))
-				var role_unit := {"definition_id": unit_id, "sergeant": false, "ranged_weapons": ranged_weapons, "melee_weapons": intercessor_profile.get("melee", []).duplicate(true)}
-				role_variant = host._equipment_variant_for_preview(role_unit, source_family)
-				if role_variant.is_empty():
-					role_variant = host.model_imports.visual_role_variant_for(host.ForceOrgMatcher.INTERCESSOR_GRENADIER_ROLE, source_family, appearance_choice.is_empty())
-				role_variant_missing = role_variant.is_empty()
+		preview_role_unit = LocalVisualVariants.build_roster_model_role_unit(item, copy_index, model_index)
+		var role_variants: Array[String] = []
+		var role_choice := ""
+		var mode := str(host.model_imports.visual_matching_mode()) if host.model_imports.has_method("visual_matching_mode") else "cohesive_squad"
+		var allow_other := bool(host.model_imports.allows_cross_family_equipment_swaps()) if host.model_imports.has_method("allows_cross_family_equipment_swaps") else false
+		if mode != "unit_only":
+			if unit_id.ends_with(":intercessor-squad") and model_index == 0:
+				var loadout: Variant = host.Roster.intercessor_sergeant_loadout(item, copy_index)
+				role_choice = host.ForceOrgMatcher.intercessor_sergeant_visual_role(preview_role_unit)
+				if allow_other or not source_family.is_empty():
+					var same_sgt := str(host.model_imports.visual_role_variant_for(role_choice, source_family, false))
+					if not same_sgt.is_empty(): role_variants.append(same_sgt)
+				for eq_id: String in equipment_variants_for_preview(host, preview_role_unit, source_family):
+					if eq_id not in role_variants: role_variants.append(eq_id)
+				if allow_other:
+					var any_sgt := str(host.model_imports.visual_role_variant_for(role_choice, source_family, true))
+					if not any_sgt.is_empty() and any_sgt not in role_variants: role_variants.append(any_sgt)
+				role_variant_missing = role_choice != host.ForceOrgMatcher.INTERCESSOR_SERGEANT_DEFAULT_ROLE and role_variants.is_empty()
+				role_loadout_fallback = role_choice == host.ForceOrgMatcher.INTERCESSOR_SERGEANT_DEFAULT_ROLE and (str(loadout.rifle_choice) != "bolt-rifle" or str(loadout.melee_choice) != "knives-and-fists") and role_variants.is_empty()
+			elif unit_id.ends_with(":intercessor-squad") and model_index > 0:
+				if bool(preview_role_unit.get("intercessor_grenade_launcher", false)):
+					role_variants = equipment_variants_for_preview(host, preview_role_unit, source_family)
+					var family_flags: Array[bool] = [false, true] if allow_other else ([false] if not source_family.is_empty() else [])
+					for family_flag: bool in family_flags:
+						var gl_role := str(host.model_imports.visual_role_variant_for(host.ForceOrgMatcher.INTERCESSOR_GRENADIER_ROLE, source_family, family_flag))
+						if not gl_role.is_empty() and gl_role not in role_variants: role_variants.append(gl_role)
+					role_variant_missing = role_variants.is_empty()
+					role_loadout_fallback = role_variant_missing
+			elif not preview_role_unit.is_empty():
+				role_variants = equipment_variants_for_preview(host, preview_role_unit, source_family)
+				var equipment_customized := _is_equipment_customized(host, item, unit_id, copy_index, model_index)
+				role_variant_missing = equipment_customized and role_variants.is_empty()
 				role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":assault-intercessor-squad") and model_index == 0:
-			var equipment: Variant = host.Roster.model_equipment(item, copy_index, model_index)
-			var pistol_choice := str(equipment.get("assault_intercessor_sergeant_pistol", "heavy-bolt-pistol"))
-			var melee_choice := str(equipment.get("assault_intercessor_sergeant_melee", "chainsword"))
-			equipment_customized = pistol_choice != "heavy-bolt-pistol" or melee_choice != "chainsword"
-			var role_unit: Variant = {"definition_id": unit_id, "sergeant": true, "ranged_weapons": [host.CurrentMarines.assault_intercessor_sergeant_pistol(pistol_choice)], "melee_weapons": [host.CurrentMarines.assault_intercessor_sergeant_melee(melee_choice)]}
-			role_variant = host._equipment_variant_for_preview(role_unit, source_family)
-			role_variant_missing = equipment_customized and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":heavy-intercessor-squad") and model_index > 0:
-			var equipped: Variant = bool(host.Roster.model_equipment(item, copy_index, model_index).get("heavy_intercessor_bolter", false))
-			equipment_customized = equipped
-			var profile: Variant = host.CurrentMarines.profile("heavy-intercessor-squad")
-			var ranged: Array = profile.get("ranged", []).duplicate(true)
-			if equipped:
-				var alternatives: Array = profile.get("additional_weapon_profiles", {}).get("ranged", [])
-				if alternatives.size() == 1 and str(alternatives[0].get("id", "")) == "heavy-bolter":
-					ranged = ranged.filter(func(weapon: Dictionary) -> bool: return str(weapon.get("id", "")) != "heavy-bolt-rifle")
-					ranged.append(alternatives[0].duplicate(true))
-			var role_unit := {"definition_id": unit_id, "sergeant": false, "ranged_weapons": ranged, "melee_weapons": profile.get("melee", []).duplicate(true)}
-			role_variant = host._equipment_variant_for_preview(role_unit, source_family)
-			role_variant_missing = equipped and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":aggressor-squad"):
-			var boltstorm: Variant = bool(host.Roster.model_equipment(item, copy_index, model_index).get("aggressor_boltstorm", false))
-			equipment_customized = boltstorm
-			var profile: Variant = host.CurrentMarines.profile("aggressor-squad")
-			var ranged: Array = profile.get("additional_weapon_profiles", {}).get("ranged", []).duplicate(true) if boltstorm else profile.get("ranged", []).duplicate(true)
-			var role_unit := {"definition_id": unit_id, "sergeant": model_index == 0, "ranged_weapons": ranged, "melee_weapons": profile.get("melee", []).duplicate(true)}
-			role_variant = host._equipment_variant_for_preview(role_unit, source_family)
-			role_variant_missing = boltstorm and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":hellblaster-squad") and model_index == 0:
-			var pistol_choice: Variant = str(host.Roster.model_equipment(item, copy_index, model_index).get("hellblaster_sergeant_pistol", "bolt-pistol"))
-			var hellblaster_profile: Variant = host.CurrentMarines.profile("hellblaster-squad")
-			var ranged_weapons: Array = hellblaster_profile.get("ranged", []).duplicate(true)
-			if ranged_weapons.size() == 2: ranged_weapons[1] = host.CurrentMarines.hellblaster_pistol(pistol_choice == "plasma-pistol")
-			var role_unit := {"definition_id": unit_id, "sergeant": true, "ranged_weapons": ranged_weapons, "melee_weapons": hellblaster_profile.get("melee", []).duplicate(true)}
-			role_variant = host._equipment_variant_for_preview(role_unit, source_family)
-			role_variant_missing = pistol_choice == "plasma-pistol" and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":eliminator-squad"):
-			var equipment: Variant = host.Roster.model_equipment(item, copy_index, model_index)
-			var choice_id := str(equipment.get("eliminator_sergeant_ranged", "sniper")) if model_index == 0 else str(equipment.get("eliminator_trooper_ranged", "sniper"))
-			var role_unit: Variant = {"definition_id": unit_id, "sergeant": model_index == 0, "ranged_weapons": [host.CurrentMarines.eliminator_gun(choice_id)], "melee_weapons": []}
-			role_variant = host._equipment_variant_for_preview(role_unit, source_family)
-			role_variant_missing = choice_id != "sniper" and role_variant.is_empty()
-			role_loadout_fallback = choice_id != "sniper" and role_variant.is_empty()
-		elif unit_id.ends_with(":outrider-squad"):
-			var equipment: Variant = host.Roster.model_equipment(item, copy_index, model_index)
-			var plasma_pistol := bool(equipment.get("outrider_plasma_pistol", false))
-			var melee_choice := str(equipment.get("outrider_sergeant_melee", "chainsword")) if model_index == 0 else "chainsword"
-			var weapons: Variant = host.CurrentMarines.outrider_weapons(plasma_pistol, melee_choice)
-			if not weapons.is_empty():
-				var role_unit := {"definition_id": unit_id, "sergeant": model_index == 0, "ranged_weapons": weapons.ranged, "melee_weapons": weapons.melee}
-				role_variant = host._equipment_variant_for_preview(role_unit, source_family)
-			var customized := plasma_pistol or melee_choice != "chainsword"
-			role_variant_missing = customized and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":ravenwing-darkshroud"):
-			var cannon_choice: Variant = str(host.Roster.model_equipment(item, copy_index, model_index).get("ravenwing_darkshroud_cannon", "heavy-bolter"))
-			var darkshroud_profile: Variant = host.CurrentMarines.profile("ravenwing-darkshroud")
-			var ranged_weapons: Array = darkshroud_profile.get("ranged", []).duplicate(true)
-			if cannon_choice == "assault-cannon":
-				ranged_weapons = ranged_weapons.filter(func(weapon: Dictionary) -> bool: return str(weapon.get("id", "")) != "heavy-bolter")
-				var additional_ranged: Array = darkshroud_profile.get("additional_weapon_profiles", {}).get("ranged", [])
-				if not additional_ranged.is_empty(): ranged_weapons.append(additional_ranged[0].duplicate(true))
-			var role_unit := {"definition_id": unit_id, "model_role": "ravenwing-darkshroud", "ranged_weapons": ranged_weapons, "melee_weapons": darkshroud_profile.get("melee", []).duplicate(true)}
-			role_variant = host._equipment_variant_for_preview(role_unit, source_family)
-			role_variant_missing = cannon_choice != "heavy-bolter" and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":land-speeder"):
-			var cannon_choice: Variant = str(host.Roster.model_equipment(item, copy_index, model_index).get("land_speeder_cannon", "onslaught"))
-			var land_speeder_profile: Variant = host.CurrentMarines.profile("land-speeder")
-			var ranged_weapons: Array = land_speeder_profile.get("ranged", []).duplicate(true)
-			if cannon_choice == "pyrecannon":
-				ranged_weapons = ranged_weapons.filter(func(weapon: Dictionary) -> bool: return str(weapon.get("id", "")) != "onslaught-gatling-cannon")
-				var additional_ranged: Array = land_speeder_profile.get("additional_weapon_profiles", {}).get("ranged", [])
-				if additional_ranged.size() == 1: ranged_weapons.append(additional_ranged[0].duplicate(true))
-			var role_unit := {"definition_id": unit_id, "model_role": "land-speeder", "ranged_weapons": ranged_weapons, "melee_weapons": land_speeder_profile.get("melee", []).duplicate(true)}
-			role_variant = host._equipment_variant_for_preview(role_unit, source_family)
-			role_variant_missing = cannon_choice == "pyrecannon" and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif host.SavedEquipment.supports(unit_id):
-			var slug := unit_id.get_slice(":", 3)
-			var base_profile: Dictionary = host.CurrentNecrons.profile(slug) if ":necrons:" in unit_id else host.CurrentMarines.profile(slug)
-			var role_unit := {
-				"definition_id": unit_id,
-				"sergeant": model_index == 0,
-				"ranged_weapons": base_profile.get("ranged", []).duplicate(true),
-				"melee_weapons": base_profile.get("melee", []).duplicate(true)
-			}
-			var saved_eq: Variant = host.Roster.model_equipment(item, copy_index, model_index)
-			host.SavedEquipment.prepare(role_unit, unit_id, saved_eq, int(item.models), model_index)
-			role_variant = host._equipment_variant_for_preview(role_unit, source_family)
-			equipment_customized = saved_eq != host.SavedEquipment.defaults(unit_id)
-			role_variant_missing = role_variant.is_empty()
-			role_loadout_fallback = equipment_customized and role_variant_missing
-		elif unit_id.ends_with(":land-speeder-vengeance"):
-			var cannon_choice: Variant = str(host.Roster.model_equipment(item, copy_index, model_index).get("land_speeder_vengeance_cannon", "heavy-bolter"))
-			var vengeance_profile: Variant = host.CurrentMarines.profile("land-speeder-vengeance")
-			var ranged_weapons: Array = vengeance_profile.get("ranged", []).duplicate(true)
-			if cannon_choice == "assault-cannon":
-				ranged_weapons = ranged_weapons.filter(func(weapon: Dictionary) -> bool: return str(weapon.get("id", "")) != "heavy-bolter")
-				var additional_ranged: Array = vengeance_profile.get("additional_weapon_profiles", {}).get("ranged", [])
-				if additional_ranged.size() == 1: ranged_weapons.append(additional_ranged[0].duplicate(true))
-			var role_unit := {"definition_id": unit_id, "model_role": "land-speeder-vengeance", "ranged_weapons": ranged_weapons, "melee_weapons": vengeance_profile.get("melee", []).duplicate(true)}
-			role_variant = host._equipment_variant_for_preview(role_unit, source_family)
-			role_variant_missing = cannon_choice == "assault-cannon" and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":baal-predator"):
-			var baal_equipment: Variant = host.Roster.model_equipment(item, copy_index, model_index)
-			var primary := str(baal_equipment.get("baal_predator_primary_cannon", "twin-assault-cannon"))
-			var sponsons := str(baal_equipment.get("baal_predator_sponson_package", "none"))
-			var storm_bolter := bool(baal_equipment.get("baal_predator_storm_bolter", false))
-			var missile := bool(baal_equipment.get("baal_predator_hunter_killer_missile", false))
-			var baal_profile: Variant = host.CurrentMarines.profile("baal-predator")
-			var baal_ranged: Variant = host.CurrentMarines.baal_predator_weapons(primary, sponsons, storm_bolter, missile)
-			if not baal_ranged.is_empty():
-				var role_unit := {"definition_id": unit_id, "model_role": "baal-predator", "ranged_weapons": baal_ranged, "melee_weapons": baal_profile.get("melee", []).duplicate(true)}
-				role_variant = host._equipment_variant_for_preview(role_unit, source_family)
-			var customized := primary != "twin-assault-cannon" or sponsons != "none" or storm_bolter or missile
-			role_variant_missing = customized and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":predator-destructor"):
-			var equipment: Variant = host.Roster.model_equipment(item, copy_index, model_index)
-			var heavy_bolters := bool(equipment.get("predator_destructor_heavy_bolters", false))
-			var missile := bool(equipment.get("predator_destructor_hunter_killer_missile", false))
-			var storm_bolter := bool(equipment.get("predator_destructor_storm_bolter", false))
-			var weapons: Variant = host.CurrentMarines.predator_destructor_weapons(heavy_bolters, missile, storm_bolter)
-			if not weapons.is_empty():
-				var role_unit := {"definition_id": unit_id, "model_role": "predator-destructor", "ranged_weapons": weapons.ranged, "melee_weapons": weapons.melee}
-				role_variant = host._equipment_variant_for_preview(role_unit, source_family)
-			var customized := heavy_bolters or missile or storm_bolter
-			role_variant_missing = customized and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":predator-annihilator"):
-			var equipment: Variant = host.Roster.model_equipment(item, copy_index, model_index)
-			var heavy_bolters := bool(equipment.get("predator_annihilator_heavy_bolters", false))
-			var missile := bool(equipment.get("predator_annihilator_hunter_killer_missile", false))
-			var storm_bolter := bool(equipment.get("predator_annihilator_storm_bolter", false))
-			var annihilator_weapons: Variant = host.CurrentMarines.predator_annihilator_weapons(heavy_bolters, missile, storm_bolter)
-			if not annihilator_weapons.is_empty():
-				var role_unit := {"definition_id": unit_id, "model_role": "predator-annihilator", "ranged_weapons": annihilator_weapons.ranged, "melee_weapons": annihilator_weapons.melee}
-				role_variant = host._equipment_variant_for_preview(role_unit, source_family)
-			var customized := heavy_bolters or missile or storm_bolter
-			role_variant_missing = customized and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":inceptor-squad"):
-			var weapon_choice: Variant = str(host.Roster.model_equipment(item, copy_index, model_index).get("inceptor_weapon", "assault-bolters"))
-			var inceptor_profile: Variant = host.CurrentMarines.profile("inceptor-squad")
-			var ranged_options: Array = inceptor_profile.get("ranged", []) if weapon_choice == "assault-bolters" else inceptor_profile.get("additional_weapon_profiles", {}).get("ranged", [])
-			if ranged_options.size() == 1:
-				var role_unit := {"definition_id": unit_id, "sergeant": model_index == 0, "ranged_weapons": [ranged_options[0].duplicate(true)], "melee_weapons": inceptor_profile.get("melee", []).duplicate(true)}
-				role_variant = host._equipment_variant_for_preview(role_unit, source_family)
-			role_variant_missing = weapon_choice == "plasma-exterminators" and (ranged_options.size() != 1 or role_variant.is_empty())
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":invader-atvs"):
-			var multi_melta: Variant = bool(host.Roster.model_equipment(item, copy_index, model_index).get("invader_atv_multi_melta", false))
-			var atv_weapons: Variant = host.CurrentMarines.invader_atv_weapons(multi_melta)
-			var role_unit := {"definition_id": unit_id, "model_role": "invader-atv", "ranged_weapons": atv_weapons, "melee_weapons": []}
-			role_variant = host._equipment_variant_for_preview(role_unit, source_family)
-			role_variant_missing = multi_melta and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":scout-squad"):
-			var equipment: Variant = host.Roster.model_equipment(item, copy_index, model_index)
-			var scout_gun := str(equipment.get("scout_gun", "boltgun"))
-			var scout_blade := str(equipment.get("scout_sergeant_blade", "combat-knife")) if model_index == 0 else "combat-knife"
-			var scout_ranged: Variant = host.CurrentMarines.scout_ranged(scout_gun)
-			var scout_melee: Variant = host.CurrentMarines.scout_melee(scout_blade)
-			var role_unit := {"definition_id": unit_id, "model_role": "scout-sergeant" if model_index == 0 else "scout", "sergeant": model_index == 0, "ranged_weapons": scout_ranged, "melee_weapons": scout_melee}
-			role_variant = host._equipment_variant_for_preview(role_unit, source_family)
-			var customized := scout_gun != "boltgun" or (model_index == 0 and scout_blade != "combat-knife")
-			role_variant_missing = customized and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":necron-warriors") or unit_id.ends_with(":immortals"):
-			var is_warrior := unit_id.ends_with(":necron-warriors")
-			var source := "necron-warriors" if is_warrior else "immortals"
-			var equipment: Variant = host.Roster.model_equipment(item, copy_index, model_index)
-			var default_weapon := "gauss-flayer" if is_warrior else "gauss-blaster"
-			var choice_id := str(equipment.get("necron_ranged_weapon", default_weapon))
-			var weapon: Variant = host._necron_visual_weapon(source, choice_id)
-			if not weapon.is_empty():
-				var role_id := "necron-warrior" if is_warrior else "immortal"
-				var role_unit := {"definition_id": unit_id, "model_role": role_id, "ranged_weapons": [weapon], "melee_weapons": []}
-				role_variant = host._equipment_variant_for_preview(role_unit, source_family)
-			role_variant_missing = choice_id != default_weapon and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":canoptek-macrocytes"):
-			var loadout: Variant = str(host.Roster.model_equipment(item, copy_index, model_index).get("canoptek_macrocytes_loadout", host.CanoptekMacrocytes.GAUSS_SCALPEL))
-			var weapons: Variant = host.CanoptekMacrocytes.weapons(loadout)
-			if not weapons.is_empty():
-				var role_unit := {"definition_id": unit_id, "model_role": "canoptek-macrocyte", "ranged_weapons": weapons.ranged, "melee_weapons": weapons.melee}
-				role_variant = host._equipment_variant_for_preview(role_unit, source_family)
-			role_variant_missing = loadout != host.CanoptekMacrocytes.GAUSS_SCALPEL and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":canoptek-spyders"):
-			var equipment: Variant = host.Roster.model_equipment(item, copy_index, model_index)
-			var weapons: Variant = host.CanoptekSpyders.weapon_inventory(equipment)
-			if not weapons.is_empty():
-				var role_unit := {"definition_id": unit_id, "model_role": "canoptek-spyder", "ranged_weapons": weapons.ranged, "melee_weapons": weapons.melee}
-				role_variant = host._equipment_variant_for_preview(role_unit, source_family)
-			var customized := false
-			for field: String in host.CanoptekSpyders.EQUIPMENT_FIELDS:
-				customized = customized or bool(equipment.get(field, false))
-			role_variant_missing = customized and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":canoptek-tomb-crawlers"):
-			var loadout: Variant = str(host.Roster.model_equipment(item, copy_index, model_index).get("canoptek_tomb_crawlers_loadout", host.CanoptekTombCrawlers.GAUSS_REAPER))
-			var weapons: Variant = host.CanoptekTombCrawlers.weapons(loadout)
-			if not weapons.is_empty():
-				var role_unit := {"definition_id": unit_id, "model_role": "canoptek-tomb-crawler", "ranged_weapons": weapons.ranged, "melee_weapons": weapons.melee}
-				role_variant = host._equipment_variant_for_preview(role_unit, source_family)
-			role_variant_missing = loadout == host.CanoptekTombCrawlers.ISOLATOR and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":" + host.NecronVehicleLoadouts.ANNIHILATION_BARGE) or unit_id.ends_with(":" + host.NecronVehicleLoadouts.MONOLITH):
-			var definition_id := unit_id
-			var vehicle_loadouts: Variant = host.Roster.model_equipment(item, copy_index, model_index)
-			var vehicle_choice: Variant = str(vehicle_loadouts.get("necron_annihilation_barge_loadout", host.NecronVehicleLoadouts.default_choice(definition_id))) if definition_id.ends_with(":" + host.NecronVehicleLoadouts.ANNIHILATION_BARGE) else str(vehicle_loadouts.get("necron_monolith_loadout", host.NecronVehicleLoadouts.default_choice(definition_id)))
-			var profile_id: Variant = host.NecronVehicleLoadouts.ANNIHILATION_BARGE if definition_id.ends_with(":" + host.NecronVehicleLoadouts.ANNIHILATION_BARGE) else host.NecronVehicleLoadouts.MONOLITH
-			var source_profile: Variant = host.CurrentNecrons.profile(profile_id)
-			var ranged: Variant = host.NecronVehicleLoadouts.ranged_weapons(definition_id, vehicle_choice, source_profile)
-			if not ranged.is_empty():
-				var role_unit := {"definition_id": definition_id, "model_role": profile_id, "ranged_weapons": ranged, "melee_weapons": source_profile.get("melee", []).duplicate(true)}
-				role_variant = host._equipment_variant_for_preview(role_unit, source_family)
-			role_variant_missing = vehicle_choice != host.NecronVehicleLoadouts.default_choice(definition_id) and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
+		var definition_id_str := unit_id
+		var prefer_user_default := bool(host.model_imports.has_user_linked_mapping(definition_id_str)) if host.model_imports.has_method("has_user_linked_mapping") else false
+		var suppress_automatic := bool(host.model_imports.prefers_builtin(definition_id_str)) if host.model_imports.has_method("prefers_builtin") else false
 		var candidates: Array[String] = []
 		if not model_override.is_empty():
 			candidates.append(model_override)
-			manual_override_blocks_equipment = not role_variant.is_empty() and role_variant != model_override
-		elif not role_variant.is_empty(): candidates.append(role_variant)
+			manual_override_blocks_equipment = not role_variants.is_empty() and role_variants[0] != model_override
+		elif not suppress_automatic:
+			for rv: String in role_variants:
+				if rv not in candidates: candidates.append(rv)
 		for identity: String in [unit_choice, palette_choice]:
 			if not identity.is_empty() and identity not in candidates: candidates.append(identity)
 		var explicit_choice: bool = not model_override.is_empty() or not unit_choice.is_empty()
 		for identity: String in candidates:
 			visual = await host.model_imports.preview_variant_for_async(identity, current)
 			if visual != null: break
-		if visual == null and not role_variant.is_empty(): role_variant_missing = true
+		if visual == null and not role_variants.is_empty() and not suppress_automatic: role_variant_missing = true
 		missing_variant = (explicit_choice or not palette_choice.is_empty()) and visual == null
-		if visual == null and candidates.is_empty() and host.model_imports.has_method("automatic_variant_for"):
-			var automatic_choice: String = host.model_imports.automatic_variant_for(str(item.get("unit_id", "")), appearance_index, source_family)
-			if not automatic_choice.is_empty(): visual = await host.model_imports.preview_variant_for_async(automatic_choice, current)
-		if visual == null and item.has("unit_id") and model_override.is_empty() and unit_choice.is_empty() and palette_choice.is_empty():
-			visual = await host.model_imports.preview_visual_for_async(str(item.unit_id), current)
+		var explicit_saved: bool = not model_override.is_empty() or not unit_choice.is_empty() or not palette_choice.is_empty()
+		if visual == null and prefer_user_default and not definition_id_str.is_empty():
+			visual = await host.model_imports.preview_visual_for_async(definition_id_str, current)
+		if visual == null and not suppress_automatic and not explicit_saved and host.model_imports.has_method("automatic_variants_for"):
+			for automatic_choice: String in host.model_imports.automatic_variants_for(definition_id_str, appearance_index, source_family):
+				visual = await host.model_imports.preview_variant_for_async(automatic_choice, current)
+				if visual != null: break
+		if visual == null and not prefer_user_default and not suppress_automatic and not definition_id_str.is_empty() and not explicit_saved:
+			visual = await host.model_imports.preview_visual_for_async(definition_id_str, current)
 		if not current.call():
 			if visual != null: visual.free()
 			return
+		if model_override.is_empty() and not suppress_automatic and not preview_role_unit.is_empty() and host.has_method("_queue_equipment_visual_preparation"):
+			var has_same_family_ready := false
+			if not source_family.is_empty() and host.model_imports.has_method("equipment_variants_for"):
+				has_same_family_ready = not host.model_imports.equipment_variants_for(preview_role_unit, source_family).is_empty()
+			elif source_family.is_empty():
+				has_same_family_ready = not role_variants.is_empty()
+			if not has_same_family_ready:
+				host._queue_equipment_visual_preparation(preview_role_unit, source_family)
 		host._update_palette_status(item, slot)
 	if not current.call():
 		if visual != null: visual.free()
 		return
 	host.preview_busy = false
-	host.miniature_preview.show_model(item, visual, visual != null)
+	host.miniature_preview.show_model(_enrich_preview_item(host, item, preview_role_unit), visual, visual != null)
 	if not item.is_empty(): host.miniature_preview.title.text = "Roster · " + str(item.name)
 	if total > 0:
 		var model_index := slot % int(item.models)
@@ -401,13 +213,87 @@ static func preview_entry(host, item: Dictionary, slot: int = 0) -> void:
 			host.miniature_preview.caption.text += "\nEquipment saved · no matching local weapon sculpt is ready (showing base model)."
 		if manual_override_blocks_equipment:
 			host.miniature_preview.caption.text += "\nManual look override active · clear in Appearance to follow equipment."
+		elif not model_override.is_empty():
+			host.miniature_preview.caption.text += "\nManual per-model look override active."
 	elif not item.is_empty(): host.miniature_preview.caption.text += "\nComposition pending · representative visual"
 	if missing_variant: host.miniature_preview.caption.text += "\nAssigned variant unavailable · fallback shown"
 	host.miniature_preview.caption.tooltip_text = host.miniature_preview.caption.text
 
 
+static func _is_equipment_customized(host, item: Dictionary, unit_id: String, copy_index: int, model_index: int) -> bool:
+	var equipment: Variant = host.Roster.model_equipment(item, copy_index, model_index)
+	if host.SavedEquipment.supports(unit_id):
+		return equipment != host.SavedEquipment.defaults(unit_id)
+	if unit_id.ends_with(":assault-intercessor-squad") and model_index == 0:
+		return str(equipment.get("assault_intercessor_sergeant_pistol", "heavy-bolt-pistol")) != "heavy-bolt-pistol" or str(equipment.get("assault_intercessor_sergeant_melee", "chainsword")) != "chainsword"
+	if unit_id.ends_with(":heavy-intercessor-squad") and model_index > 0:
+		return bool(equipment.get("heavy_intercessor_bolter", false))
+	if unit_id.ends_with(":aggressor-squad"):
+		return bool(equipment.get("aggressor_boltstorm", false))
+	if unit_id.ends_with(":hellblaster-squad") and model_index == 0:
+		return str(equipment.get("hellblaster_sergeant_pistol", "bolt-pistol")) == "plasma-pistol"
+	if unit_id.ends_with(":eliminator-squad"):
+		var choice_id := str(equipment.get("eliminator_sergeant_ranged", "sniper")) if model_index == 0 else str(equipment.get("eliminator_trooper_ranged", "sniper"))
+		return choice_id != "sniper"
+	if unit_id.ends_with(":outrider-squad"):
+		var melee_choice := str(equipment.get("outrider_sergeant_melee", "chainsword")) if model_index == 0 else "chainsword"
+		return bool(equipment.get("outrider_plasma_pistol", false)) or melee_choice != "chainsword"
+	if unit_id.ends_with(":ravenwing-darkshroud"):
+		return str(equipment.get("ravenwing_darkshroud_cannon", "heavy-bolter")) != "heavy-bolter"
+	if unit_id.ends_with(":land-speeder"):
+		return str(equipment.get("land_speeder_cannon", "onslaught")) == "pyrecannon"
+	if unit_id.ends_with(":land-speeder-vengeance"):
+		return str(equipment.get("land_speeder_vengeance_cannon", "heavy-bolter")) == "assault-cannon"
+	if unit_id.ends_with(":baal-predator"):
+		return str(equipment.get("baal_predator_primary_cannon", "twin-assault-cannon")) != "twin-assault-cannon" or str(equipment.get("baal_predator_sponson_package", "none")) != "none" or bool(equipment.get("baal_predator_storm_bolter", false)) or bool(equipment.get("baal_predator_hunter_killer_missile", false))
+	if unit_id.ends_with(":predator-destructor"):
+		return bool(equipment.get("predator_destructor_heavy_bolters", false)) or bool(equipment.get("predator_destructor_hunter_killer_missile", false)) or bool(equipment.get("predator_destructor_storm_bolter", false))
+	if unit_id.ends_with(":predator-annihilator"):
+		return bool(equipment.get("predator_annihilator_heavy_bolters", false)) or bool(equipment.get("predator_annihilator_hunter_killer_missile", false)) or bool(equipment.get("predator_annihilator_storm_bolter", false))
+	if unit_id.ends_with(":inceptor-squad"):
+		return str(equipment.get("inceptor_weapon", "assault-bolters")) == "plasma-exterminators"
+	if unit_id.ends_with(":invader-atvs"):
+		return bool(equipment.get("invader_atv_multi_melta", false))
+	if unit_id.ends_with(":scout-squad"):
+		return str(equipment.get("scout_gun", "boltgun")) != "boltgun" or (model_index == 0 and str(equipment.get("scout_sergeant_blade", "combat-knife")) != "combat-knife")
+	if unit_id.ends_with(":necron-warriors") or unit_id.ends_with(":immortals"):
+		var default_weapon := "gauss-flayer" if unit_id.ends_with(":necron-warriors") else "gauss-blaster"
+		return str(equipment.get("necron_ranged_weapon", default_weapon)) != default_weapon
+	if unit_id.ends_with(":canoptek-macrocytes"):
+		return str(equipment.get("canoptek_macrocytes_loadout", host.CanoptekMacrocytes.GAUSS_SCALPEL)) != host.CanoptekMacrocytes.GAUSS_SCALPEL
+	if unit_id.ends_with(":canoptek-spyders"):
+		for field: String in host.CanoptekSpyders.EQUIPMENT_FIELDS:
+			if bool(equipment.get(field, false)): return true
+		return false
+	if unit_id.ends_with(":canoptek-tomb-crawlers"):
+		return str(equipment.get("canoptek_tomb_crawlers_loadout", host.CanoptekTombCrawlers.GAUSS_REAPER)) == host.CanoptekTombCrawlers.ISOLATOR
+	if unit_id.ends_with(":" + host.NecronVehicleLoadouts.ANNIHILATION_BARGE) or unit_id.ends_with(":" + host.NecronVehicleLoadouts.MONOLITH):
+		var field := "necron_annihilation_barge_loadout" if unit_id.ends_with(":" + host.NecronVehicleLoadouts.ANNIHILATION_BARGE) else "necron_monolith_loadout"
+		return str(equipment.get(field, host.NecronVehicleLoadouts.default_choice(unit_id))) != host.NecronVehicleLoadouts.default_choice(unit_id)
+	return false
+
+static func _base_profile_for_definition(host, definition: String) -> Dictionary:
+	return LocalVisualVariants.base_profile_for_definition(definition)
+
+static func _enrich_preview_item(host, item: Dictionary, role_unit: Dictionary = {}) -> Dictionary:
+	if item.is_empty(): return item
+	var enriched := item.duplicate(true)
+	var definition := str(enriched.get("unit_id", enriched.get("id", "")))
+	if not definition.is_empty():
+		var profile := _base_profile_for_definition(host, definition)
+		if not profile.is_empty():
+			if not enriched.has("keywords") and profile.has("keywords"):
+				enriched["keywords"] = profile.get("keywords", []).duplicate(true)
+			if not enriched.has("base_geometry") and profile.has("base_geometry"):
+				enriched["base_geometry"] = profile.get("base_geometry", "round")
+	for key: String in ["sergeant", "model_role", "ranged_weapons", "melee_weapons", "keywords", "base_geometry", "intercessor_grenade_launcher", "intercessor_rifle_choice", "intercessor_melee_choice"]:
+		if role_unit.has(key):
+			var value: Variant = role_unit[key]
+			enriched[key] = value.duplicate(true) if value is Array or value is Dictionary else value
+	return enriched
+
 static func necron_visual_weapon(host, source: String, weapon_id: String) -> Dictionary:
-	var profile: Variant = host.CurrentNecrons.profile(source)
+	var profile: Dictionary = host.FactionRegistry.profile("Necrons", source)
 	for weapon: Variant in profile.get("ranged", []):
 		if weapon is Dictionary and str(weapon.get("id", "")) == weapon_id: return weapon.duplicate(true)
 	var alternatives: Variant = profile.get("additional_weapon_profiles", {}).get("ranged", [])
@@ -425,7 +311,9 @@ static func update_palette_status(host, item: Dictionary, slot: int) -> void:
 	var chosen: Variant = host.Roster.unit_visual_variant(item, floori(float(slot) / float(models)))
 	host.palette_button.disabled = chosen.is_empty() or (choices.size() >= 16 and chosen not in choices)
 	host.palette_button.text = "Remove from palette" if chosen in choices else "Add to palette"
+	host.palette_prepare_button.visible = not palette.is_empty()
 	host.palette_prepare_button.disabled = palette.is_empty() or host.model_imports == null
+	host.palette_notice.visible = not palette.is_empty()
 	host.palette_notice.text = "Army palette · %d unit type(s) configured · %d choices for this type. Unit copies can use different choices; models inherit their unit choice unless given a sculpt override." % [palette.size(), choices.size()]
 
 
@@ -444,6 +332,8 @@ static func render_visual_slots(host) -> void:
 	host.visual_gallery_scroll = null
 	host.visual_gallery_search = null
 	host.visual_gallery_ready_only = null
+	host.visual_gallery_collection = null
+	host.visual_gallery_converter_button = null
 	host.visual_gallery_detail = null
 	host.visual_gallery_unit_target = null
 	host.visual_gallery_model_target = null
@@ -496,6 +386,9 @@ static func render_visual_slots(host) -> void:
 	host.visual_gallery_model_target.custom_minimum_size.y = 32
 	host.visual_gallery_model_target.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	host.visual_gallery_model_target.tooltip_text = "Choose an optional sculpt override for only %s. Rules equipment stays unchanged." % role_label
+	host.visual_gallery_model_target.visible = models > 1
+	if models <= 1:
+		host.visual_gallery_target = 0
 	target_row.add_child(host.visual_gallery_model_target)
 	host.visual_gallery_model_target.pressed.connect(host._set_visual_gallery_target.bind(1))
 	host.visual_gallery_apply_similar_button = Button.new()
@@ -508,13 +401,45 @@ static func render_visual_slots(host) -> void:
 	host.visual_gallery_search.placeholder_text = "Search local looks"
 	host.visual_gallery_search.clear_button_enabled = true
 	host.visual_gallery_search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var gallery_controls := HBoxContainer.new()
+	var gallery_controls := HFlowContainer.new()
+	gallery_controls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gallery_controls.add_theme_constant_override("h_separation", 8)
+	gallery_controls.add_theme_constant_override("v_separation", 4)
+	host.visual_gallery_search.custom_minimum_size = Vector2(150, 0)
 	gallery_controls.add_child(host.visual_gallery_search)
 	host.visual_gallery_ready_only = CheckBox.new()
 	host.visual_gallery_ready_only.text = "Ready only"
 	host.visual_gallery_ready_only.tooltip_text = "Show only local looks whose files are ready on this computer. Automatic and saved choices stay visible."
 	host.visual_gallery_ready_only.button_pressed = host.visual_gallery_ready_only_preference
 	gallery_controls.add_child(host.visual_gallery_ready_only)
+	host.visual_gallery_same_family = CheckBox.new()
+	host.visual_gallery_same_family.text = UiText.t("UI_MODEL_SAME_FAMILY_GALLERY", "Same paint family")
+	host.visual_gallery_same_family.tooltip_text = UiText.t("UI_MODEL_SAME_FAMILY_GALLERY_TIP", "Show only variants that match this squad's base paint/chapter family so unit colors never clash.")
+	host.visual_gallery_same_family.button_pressed = host.visual_gallery_same_family_preference
+	gallery_controls.add_child(host.visual_gallery_same_family)
+	host.visual_gallery_collection = OptionButton.new()
+	host.visual_gallery_collection.fit_to_longest_item = false
+	host.visual_gallery_collection.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	host.visual_gallery_collection.custom_minimum_size = Vector2(160, 0)
+	host.visual_gallery_collection.tooltip_text = UiText.t("UI_MODEL_COLLECTION_FILTER_TIP", "Filter miniatures by their ForceOrg faction tile, TTS bag collection, or paint family.")
+	_populate_gallery_collection_filter(host.visual_gallery_collection, variants, host.visual_gallery_collection_preference)
+	gallery_controls.add_child(host.visual_gallery_collection)
+	var has_bundle_variant := false
+	for raw_v: Variant in variants:
+		if raw_v is Dictionary and str((raw_v as Dictionary).get("kind", "")) == "CustomAssetbundle":
+			has_bundle_variant = true
+			break
+	if has_bundle_variant and not ModelDownloadScript.has_bundle_converter() and host.model_imports != null and host.model_imports.has_method("start_bundle_converter_install"):
+		host.visual_gallery_converter_button = Button.new()
+		host.visual_gallery_converter_button.text = UiText.t("UI_MODEL_INSTALL_CONVERTER_BTN", "Install Converter")
+		host.visual_gallery_converter_button.tooltip_text = UiText.t("UI_MODEL_INSTALL_CONVERTER_TIP", "Install optional local UnityPy converter so Unity bundle variants can be prepared.")
+		host.visual_gallery_converter_button.pressed.connect(func():
+			host.model_imports.start_bundle_converter_install()
+			if host.visual_gallery_converter_button != null:
+				host.visual_gallery_converter_button.disabled = true
+				host.visual_gallery_converter_button.text = "Installing Converter…"
+		)
+		gallery_controls.add_child(host.visual_gallery_converter_button)
 	host.visual_models.add_child(gallery_controls)
 	host.visual_gallery_detail = host._appearance_detail_label()
 	host.visual_gallery_detail.max_lines_visible = 2
@@ -532,8 +457,29 @@ static func render_visual_slots(host) -> void:
 	host.visual_gallery_grid.add_theme_constant_override("h_separation", 8)
 	host.visual_gallery_grid.add_theme_constant_override("v_separation", 8)
 	host.visual_gallery_scroll.add_child(host.visual_gallery_grid)
-	host.visual_gallery_search.text_changed.connect(func(_text: String): host._build_visual_gallery(entry_index, copy_index, model_index))
-	host.visual_gallery_ready_only.toggled.connect(func(pressed: bool): host._toggle_visual_gallery_ready_only(pressed, entry_index, copy_index, model_index))
+	host.visual_gallery_search.text_changed.connect(func(_text: String):
+		var ctx_entry := int(host.visual_gallery_context.get("entry_index", entry_index))
+		var ctx_copy := int(host.visual_gallery_context.get("copy_index", copy_index))
+		var ctx_model := int(host.visual_gallery_context.get("model_index", model_index))
+		host._build_visual_gallery(ctx_entry, ctx_copy, ctx_model))
+	host.visual_gallery_ready_only.toggled.connect(func(pressed: bool):
+		var ctx_entry := int(host.visual_gallery_context.get("entry_index", entry_index))
+		var ctx_copy := int(host.visual_gallery_context.get("copy_index", copy_index))
+		var ctx_model := int(host.visual_gallery_context.get("model_index", model_index))
+		host._toggle_visual_gallery_ready_only(pressed, ctx_entry, ctx_copy, ctx_model))
+	host.visual_gallery_same_family.toggled.connect(func(pressed: bool):
+		host.visual_gallery_same_family_preference = pressed
+		var ctx_entry := int(host.visual_gallery_context.get("entry_index", entry_index))
+		var ctx_copy := int(host.visual_gallery_context.get("copy_index", copy_index))
+		var ctx_model := int(host.visual_gallery_context.get("model_index", model_index))
+		host._build_visual_gallery(ctx_entry, ctx_copy, ctx_model))
+	host.visual_gallery_collection.item_selected.connect(func(idx: int):
+		if host.visual_gallery_collection != null and idx >= 0 and idx < host.visual_gallery_collection.item_count:
+			host.visual_gallery_collection_preference = str(host.visual_gallery_collection.get_item_metadata(idx))
+		var ctx_entry := int(host.visual_gallery_context.get("entry_index", entry_index))
+		var ctx_copy := int(host.visual_gallery_context.get("copy_index", copy_index))
+		var ctx_model := int(host.visual_gallery_context.get("model_index", model_index))
+		host._build_visual_gallery(ctx_entry, ctx_copy, ctx_model))
 	host._build_visual_gallery(host.selected_entry_index, copy_index, model_index)
 	if variants.is_empty():
 		host.visual_notice.text = "No local variants are listed yet. The built-in miniature remains available; preparing models is optional."
@@ -543,6 +489,59 @@ static func render_visual_slots(host) -> void:
 		host.visual_notice.text = "%d local variants. Unit %d shares a base appearance; %s can use an optional sculpt override." % [variants.size(), copy_index + 1, role_label]
 
 	host.reveal_appearance_when_ready = false
+
+
+static func refresh_for_inspected_model(host, copy_index: int, model_index: int) -> void:
+	if host.visual_models == null or host.editor_tabs == null or not host.editor.visible or host.editor_tabs.current_tab != 2:
+		return
+	if host.visual_gallery_grid == null or host.visual_gallery_context.is_empty() \
+		or int(host.visual_gallery_context.get("entry_index", -1)) != host.selected_entry_index \
+		or int(host.visual_gallery_context.get("copy_index", -1)) != copy_index \
+		or host.selected_entry_index < 0 or host.selected_entry_index >= host.draft.entries.size():
+		render_visual_slots(host)
+		return
+	var item: Dictionary = host.draft.entries[host.selected_entry_index]
+	var models := maxi(1, int(item.get("models", 1)))
+	var clamped_model := clampi(model_index, 0, models - 1)
+	var role_label: String = host._visual_model_role_label(item, clamped_model, copy_index)
+	host.visual_gallery_context["model_index"] = clamped_model
+	host.visual_gallery_context["item"] = item
+	if host.visual_gallery_model_target != null:
+		host.visual_gallery_model_target.visible = models > 1
+		if models <= 1:
+			host.visual_gallery_target = 0
+	if host.visual_notice != null:
+		var is_intercessor_sergeant := str(item.get("unit_id", "")).ends_with(":intercessor-squad") and clamped_model == 0
+		if host.visual_gallery_variants.is_empty():
+			host.visual_notice.text = "No local variants are listed yet. The built-in miniature remains available; preparing models is optional."
+		elif is_intercessor_sergeant:
+			host.visual_notice.text = "%d catalog variants. Unit %d shares its base appearance; the Sergeant follows its saved equipment sculpt when available, then this fallback." % [host.visual_gallery_variants.size(), copy_index + 1]
+		else:
+			host.visual_notice.text = "%d local variants. Unit %d shares a base appearance; %s can use an optional sculpt override." % [host.visual_gallery_variants.size(), copy_index + 1, role_label]
+	build_visual_gallery(host, host.selected_entry_index, copy_index, clamped_model)
+
+
+static func _populate_gallery_collection_filter(picker: OptionButton, variants: Array, previous: String = "") -> void:
+	picker.clear()
+	var counts: Dictionary = {}
+	for raw_option: Variant in variants:
+		if not raw_option is Dictionary: continue
+		var fam := Assets.family_display_label(raw_option as Dictionary).strip_edges()
+		if not fam.is_empty():
+			counts[fam] = int(counts.get(fam, 0)) + 1
+	picker.add_item("%s (%d)" % [UiText.t("UI_MODEL_ALL_COLLECTIONS", "All Collections"), variants.size()])
+	picker.set_item_metadata(0, "")
+	var names: Array = counts.keys()
+	names.sort_custom(func(a: Variant, b: Variant) -> bool: return str(a).to_lower() < str(b).to_lower())
+	var restore_idx := 0
+	for fam_name: Variant in names:
+		var fam_str := str(fam_name)
+		picker.add_item("%s (%d)" % [fam_str, int(counts[fam_name])])
+		var item_idx := picker.item_count - 1
+		picker.set_item_metadata(item_idx, fam_str)
+		if fam_str == previous:
+			restore_idx = item_idx
+	picker.select(restore_idx)
 
 
 static func build_visual_gallery(host, entry_index: int, copy_index: int, model_index: int) -> void:
@@ -556,11 +555,23 @@ static func build_visual_gallery(host, entry_index: int, copy_index: int, model_
 	host.visual_gallery_buttons.append(default_button)
 	var item: Dictionary = host.visual_gallery_context.get("item", {})
 	var saved_identities: Variant = [host.Roster.unit_visual_variant(item, copy_index), host.Roster.model_visual_override(item, copy_index, model_index)]
+	var active_source_family := ""
+	if host.model_imports != null and not item.is_empty():
+		var appearance_index: Variant = host._appearance_index_for(item, copy_index)
+		var unit_choice := str(host.Roster.unit_visual_variant(item, copy_index))
+		var palette_choice := str(host.Roster.palette_variant(host.draft, str(item.get("unit_id", "")), appearance_index))
+		var appearance_choice := unit_choice if not unit_choice.is_empty() else palette_choice
+		active_source_family = str(host.model_imports.visual_family_for(appearance_choice, str(item.get("unit_id", "")), appearance_index, appearance_choice.is_empty())).strip_edges().to_lower()
+	var selected_collection := ""
+	if host.visual_gallery_collection != null and host.visual_gallery_collection.selected > 0 and host.visual_gallery_collection.selected < host.visual_gallery_collection.item_count:
+		selected_collection = str(host.visual_gallery_collection.get_item_metadata(host.visual_gallery_collection.selected))
+	var same_family_only: bool = selected_collection.is_empty() and host.visual_gallery_same_family != null and host.visual_gallery_same_family.button_pressed and not active_source_family.is_empty()
 	var listed_identities: Dictionary = {}
 	var ready_options: Array[Dictionary] = []
 	var pending_options: Array[Dictionary] = []
 	var ready_total := 0
 	var listed_total := 0
+	var hidden_other_family := 0
 	for variant_index in range(host.visual_gallery_variants.size()):
 		var raw_option: Variant = host.visual_gallery_variants[variant_index]
 		if not raw_option is Dictionary: continue
@@ -571,6 +582,15 @@ static func build_visual_gallery(host, entry_index: int, copy_index: int, model_
 		listed_total += 1
 		var is_ready: Variant = host._visual_gallery_option_ready(option)
 		if is_ready: ready_total += 1
+		if not selected_collection.is_empty() and not saved_identities.has(identity):
+			if Assets.family_display_label(option).strip_edges() != selected_collection:
+				hidden_other_family += 1
+				continue
+		if same_family_only and not saved_identities.has(identity):
+			var opt_family := Assets.visual_family_hint(option).to_lower()
+			if not opt_family.is_empty() and opt_family != active_source_family:
+				hidden_other_family += 1
+				continue
 		if not host._visual_gallery_matches_search(option): continue
 		if is_ready: ready_options.append(option)
 		else: pending_options.append(option)
@@ -578,19 +598,42 @@ static func build_visual_gallery(host, entry_index: int, copy_index: int, model_
 		host.visual_gallery_ready_only.text = "Ready only · %d of %d" % [ready_total, listed_total]
 	var ready_only: Variant = host._visual_gallery_ready_only_active()
 	var hidden_pending := 0
-	var visible_options: Array[Dictionary] = []
-	for option: Dictionary in ready_options: visible_options.append(option)
-	for option: Dictionary in pending_options:
-		if ready_only and not saved_identities.has(str(option.get("variant_id", ""))):
-			hidden_pending += 1
-			continue
-		visible_options.append(option)
-	for option: Dictionary in visible_options:
+	var visible_rows: Array[Dictionary] = []
+	var assessments_by_id: Dictionary = {}
+	var confidence_rank := {"strong": 0, "possible": 1, "unverified": 2, "conflict": 3}
+	for ready_pass in [true, false]:
+		var source_options: Array[Dictionary] = ready_options if ready_pass else pending_options
+		var pass_rows: Array[Dictionary] = []
+		for option: Dictionary in source_options:
+			var identity := str(option.get("variant_id", ""))
+			if not ready_pass and ready_only and not saved_identities.has(identity):
+				hidden_pending += 1
+				continue
+			var assessment: Variant = host._appearance_model_match_assessment(option, item, copy_index, model_index)
+			assessments_by_id[identity] = assessment
+			var confidence := str(assessment.get("confidence", "unverified"))
+			pass_rows.append({
+				"option": option,
+				"selected_rank": 0 if saved_identities.has(identity) else 1,
+				"confidence_rank": int(confidence_rank.get(confidence, 2)),
+				"name": str(option.get("name", "")).to_lower(),
+			})
+		pass_rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			if int(a.selected_rank) != int(b.selected_rank):
+				return int(a.selected_rank) < int(b.selected_rank)
+			if int(a.confidence_rank) != int(b.confidence_rank):
+				return int(a.confidence_rank) < int(b.confidence_rank)
+			return str(a.name) < str(b.name)
+		)
+		for row: Dictionary in pass_rows:
+			visible_rows.append(row.option)
+	for option: Dictionary in visible_rows:
 		var identity := str(option.get("variant_id", ""))
-		var display_name := str(option.get("name", "Visual variant"))
+		var display_name := Assets.clean_display_name(str(option.get("name", "Visual variant")))
 		if display_name.length() > 34: display_name = display_name.substr(0, 31) + "…"
 		if bool(option.get("paint_alternative", false)):
 			display_name += " · Texture %d" % int(option.get("paint_index", 0))
+		var family_badge := Assets.family_display_label(option)
 		var availability_state := str(option.get("availability", "ready" if bool(option.get("ready", false)) else "download_pending"))
 		var availability := "✓ Ready locally"
 		match availability_state:
@@ -598,8 +641,16 @@ static func build_visual_gallery(host, entry_index: int, copy_index: int, model_
 			"download_pending": availability = "Click to download · fallback shown"
 			"conversion_failed": availability = "Click to retry download · fallback shown"
 			"missing": availability = "Click to download · fallback shown"
+		if not family_badge.is_empty():
+			availability = "%s · %s" % [family_badge, availability]
+		var state_key := str(option.get("state_key", "base")).strip_edges()
+		if not state_key.is_empty() and state_key != "base":
+			availability += " · State %s" % state_key
 		var availability_reason := str(option.get("availability_reason", ""))
-		var assessment: Variant = host._appearance_model_match_assessment(option, item, copy_index, model_index)
+		if not family_badge.is_empty():
+			var fam_prefix := UiText.t("UI_MODEL_FAMILY_LABEL", "Paint / army family") + ": " + family_badge
+			availability_reason = fam_prefix if availability_reason.is_empty() else (fam_prefix + "\n" + availability_reason)
+		var assessment: Variant = assessments_by_id.get(identity, host._appearance_model_match_assessment(option, item, copy_index, model_index))
 		var card: Variant = host._visual_gallery_card(display_name, availability, identity, entry_index, copy_index, model_index, availability_reason, str(assessment.get("confidence", "unverified")), str(assessment.get("rationale", "")))
 		host.visual_gallery_grid.add_child(card)
 		host.visual_gallery_buttons.append(card)
@@ -612,10 +663,12 @@ static func build_visual_gallery(host, entry_index: int, copy_index: int, model_
 		host.visual_gallery_buttons.append(unavailable)
 	host._update_visual_gallery_selection()
 	var search_active: Variant = host.visual_gallery_search != null and not host.visual_gallery_search.text.strip_edges().is_empty()
-	if visible_options.is_empty() and (search_active or hidden_pending > 0):
+	if visible_rows.is_empty() and (search_active or hidden_pending > 0 or hidden_other_family > 0):
 		var empty_result := Label.new()
 		if hidden_pending > 0:
 			empty_result.text = "%d candidate%s need local preparation and are hidden. Clear \"Ready only\" to browse them." % [hidden_pending, "s" if hidden_pending != 1 else ""]
+		elif hidden_other_family > 0:
+			empty_result.text = "%d look%s from other paint families are hidden. Clear \"Same paint family\" to view all chapters." % [hidden_other_family, "s" if hidden_other_family != 1 else ""]
 		else:
 			empty_result.text = "No local looks match this search. Clear the search to browse all candidates."
 		empty_result.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -664,6 +717,17 @@ static func visual_gallery_card(host, title: String, status: String, identity: S
 	card.tooltip_text = "\n".join(tooltip_parts)
 	card.set_meta("visual_variant_id", identity)
 	card.pressed.connect(host._apply_visual_gallery_choice.bind(identity, entry_index, copy_index, model_index))
+	if not identity.is_empty() and host.model_imports != null and host.model_imports.has_method("request_thumbnail_for_variant") and visual_gallery_variant_ready(host, identity):
+		card.expand_icon = true
+		card.add_theme_constant_override("icon_max_width", 44)
+		var card_ref: WeakRef = weakref(card)
+		var tex: Variant = host.model_imports.request_thumbnail_for_variant(identity, func(rendered: Texture2D):
+			var btn_obj: Variant = card_ref.get_ref()
+			if btn_obj != null and is_instance_valid(btn_obj):
+				(btn_obj as Button).icon = rendered
+		)
+		if tex is Texture2D:
+			card.icon = tex as Texture2D
 	return card
 
 
@@ -693,12 +757,24 @@ static func apply_visual_gallery_choice(host, identity: String, entry_index: int
 		host._set_model_visual_override(copy_index * models + model_index, identity)
 	host._update_visual_gallery_selection()
 	if not identity.is_empty() and not host._visual_gallery_variant_ready(identity) and host.model_imports != null and host.model_imports.has_method("download_variants_for"):
-		host.model_imports.download_variants_for(str(item.unit_id), identity)
-		if host.visual_gallery_detail != null:
-			host.visual_gallery_detail.text = "Downloading selected miniature… preview refreshes automatically when ready."
-		if host.notice != null:
-			host.notice.text = "Downloading selected miniature for %s…" % str(item.get("name", "unit"))
-			host.notice.visible = true
+		var started := bool(host.model_imports.download_variants_for(str(item.unit_id), identity))
+		if started:
+			if host.visual_gallery_detail != null:
+				host.visual_gallery_detail.text = "Downloading selected miniature… preview refreshes automatically when ready."
+			if host.notice != null:
+				host.notice.text = "Downloading selected miniature for %s…" % str(item.get("name", "unit"))
+				host.notice.visible = true
+		else:
+			var status_msg: String = str(host.model_imports.download_status.text) if host.model_imports.download_status != null else "Model download busy or catalog unavailable."
+			if status_msg.is_empty(): status_msg = "Could not start miniature download."
+			if host.visual_gallery_detail != null:
+				host.visual_gallery_detail.text = status_msg
+			if host.visual_notice != null:
+				host.visual_notice.text = status_msg
+				host.visual_notice.visible = true
+			if host.notice != null:
+				host.notice.text = status_msg
+				host.notice.visible = true
 
 
 static func update_visual_gallery_selection(host) -> void:
@@ -806,28 +882,23 @@ static func apply_visual_override_to_similar_models(host) -> void:
 static func appearance_model_match_assessment(host, option: Dictionary, item: Dictionary, copy_index: int, model_index: int) -> Dictionary:
 	if item.is_empty(): return host._visual_match_assessment("unverified", "No saved unit and model context is available for comparison.")
 	var definition := str(item.get("unit_id", ""))
+	var role_unit := LocalVisualVariants.build_roster_model_role_unit(item, copy_index, model_index)
 	if host.SavedEquipment.supports(definition):
-		var role_unit := {"definition_id": definition}
-		host.SavedEquipment.prepare(role_unit, definition, host.Roster.model_equipment(item, copy_index, model_index), int(item.models), model_index)
 		return host._equipment_match_assessment(option, definition, role_unit, "Saved equipment", "source-listed weapon package")
 	var catalog_role := str(option.get("visual_role", ""))
 	if catalog_role.is_empty(): catalog_role = str(option.get("visual_model_role", ""))
 	if definition.ends_with(":intercessor-squad") and model_index == 0:
-		var loadout: Variant = host.Roster.intercessor_sergeant_loadout(item, copy_index)
-		var role_unit := {"definition_id": definition, "sergeant": true, "intercessor_rifle_choice": str(loadout.get("rifle_choice", "bolt-rifle")), "intercessor_melee_choice": str(loadout.get("melee_choice", "knives-and-fists"))}
 		var expected_role: Variant = host.ForceOrgMatcher.intercessor_sergeant_visual_role(role_unit)
 		if catalog_role == expected_role:
 			return host._visual_match_assessment("strong", "reviewed visual role matches this Sergeant's saved equipment")
 		if catalog_role.begins_with("intercessor-sergeant:"):
 			return host._visual_match_assessment("conflict", "reviewed Sergeant visual mapping is for a different saved loadout")
+		if not option.get("visual_weapons", []).is_empty() or str(option.get("visual_model_role", "")) == "sergeant":
+			return host._equipment_match_assessment(option, definition, role_unit, "Intercessor Sergeant", "saved equipment")
 		return host._visual_match_assessment("unverified", "this Sergeant's saved rifle and melee combination has no matching role recorded here")
 	if definition.ends_with(":hellblaster-squad") and model_index == 0:
 		var choice_id: Variant = str(host.Roster.model_equipment(item, copy_index, model_index).get("hellblaster_sergeant_pistol", "bolt-pistol"))
 		var weapon_name := "Plasma Pistol" if choice_id == "plasma-pistol" else "Bolt Pistol"
-		var profile: Variant = host.CurrentMarines.profile("hellblaster-squad")
-		var ranged: Array = profile.get("ranged", []).duplicate(true)
-		if ranged.size() == 2: ranged[1] = host.CurrentMarines.hellblaster_pistol(choice_id == "plasma-pistol")
-		var role_unit := {"definition_id": definition, "sergeant": true, "ranged_weapons": ranged, "melee_weapons": profile.get("melee", []).duplicate(true)}
 		return host._equipment_match_assessment(option, definition, role_unit, "Hellblaster Sergeant", weapon_name)
 	if definition.ends_with(":assault-intercessor-squad") and model_index == 0:
 		var equipment: Variant = host.Roster.model_equipment(item, copy_index, model_index)
@@ -835,74 +906,39 @@ static func appearance_model_match_assessment(host, option: Dictionary, item: Di
 		var melee_choice := str(equipment.get("assault_intercessor_sergeant_melee", "chainsword"))
 		var pistol_name: String = str({"heavy-bolt-pistol": "Heavy Bolt Pistol", "hand-flamer": "Hand Flamer", "plasma-pistol": "Plasma Pistol"}.get(pistol_choice, "Unresolved pistol"))
 		var melee_name: String = str({"chainsword": "Chainsword", "power-fist": "Power Fist", "power-weapon": "Power Weapon", "thunder-hammer": "Thunder Hammer"}.get(melee_choice, "Unresolved melee weapon"))
-		var role_unit: Variant = {"definition_id": definition, "sergeant": true, "ranged_weapons": [host.CurrentMarines.assault_intercessor_sergeant_pistol(pistol_choice)], "melee_weapons": [host.CurrentMarines.assault_intercessor_sergeant_melee(melee_choice)]}
 		return host._equipment_match_assessment(option, definition, role_unit, "Assault Intercessor Sergeant", "%s and %s" % [pistol_name, melee_name])
 	if definition.ends_with(":heavy-intercessor-squad") and model_index > 0:
-		var equipment: Variant = host.Roster.model_equipment(item, copy_index, model_index)
-		var equipped := bool(equipment.get("heavy_intercessor_bolter", false))
-		var profile: Variant = host.CurrentMarines.profile("heavy-intercessor-squad")
-		var ranged: Array = profile.get("ranged", []).duplicate(true)
-		if equipped:
-			var alternatives: Array = profile.get("additional_weapon_profiles", {}).get("ranged", [])
-			if alternatives.size() == 1 and str(alternatives[0].get("id", "")) == "heavy-bolter":
-				ranged = ranged.filter(func(weapon: Dictionary) -> bool: return str(weapon.get("id", "")) != "heavy-bolt-rifle")
-				ranged.append(alternatives[0].duplicate(true))
-		var role_unit := {"definition_id": definition, "sergeant": false, "ranged_weapons": ranged, "melee_weapons": profile.get("melee", []).duplicate(true)}
+		var equipped := bool(host.Roster.model_equipment(item, copy_index, model_index).get("heavy_intercessor_bolter", false))
 		var weapon_name := "Heavy Bolter" if equipped else "Heavy Bolt Rifle"
 		return host._equipment_match_assessment(option, definition, role_unit, "Heavy Intercessor", weapon_name)
 	if definition.ends_with(":intercessor-squad") and model_index > 0:
 		var equipment: Variant = host.Roster.model_equipment(item, copy_index, model_index)
 		if not bool(equipment.get("intercessor_grenade_launcher", false)):
-			return host._visual_match_assessment("unverified", "No supported model-specific equipment comparison is available for this Intercessor.")
+			return host._equipment_match_assessment(option, definition, role_unit, "Intercessor", "saved equipment")
 		if catalog_role == host.ForceOrgMatcher.INTERCESSOR_GRENADIER_ROLE:
 			return host._visual_match_assessment("strong", "reviewed visual role matches this miniature's saved Grenade Launcher")
 		if catalog_role.begins_with("intercessor-model:"):
 			return host._visual_match_assessment("conflict", "reviewed Intercessor role mapping does not match this miniature's saved Grenade Launcher")
+		if not option.get("visual_weapons", []).is_empty():
+			return host._equipment_match_assessment(option, definition, role_unit, "Intercessor Grenadier", "Grenade Launcher")
 		return host._visual_match_assessment("unverified", "this miniature's saved Grenade Launcher has no matching role recorded here")
 	if definition.ends_with(":eliminator-squad"):
 		var equipment: Variant = host.Roster.model_equipment(item, copy_index, model_index)
 		var choice_id := str(equipment.get("eliminator_sergeant_ranged", "sniper")) if model_index == 0 else str(equipment.get("eliminator_trooper_ranged", "sniper"))
 		var weapon_label: Variant = str(host.Roster.ELIMINATOR_SERGEANT_WEAPONS.get(choice_id, "Bolt Sniper Rifle"))
-		var role_unit: Variant = {"definition_id": definition, "sergeant": model_index == 0, "ranged_weapons": [host.CurrentMarines.eliminator_gun(choice_id)], "melee_weapons": []}
 		return host._equipment_match_assessment(option, definition, role_unit, "Eliminator model", weapon_label)
 	if definition.ends_with(":outrider-squad"):
-		var equipment: Variant = host.Roster.model_equipment(item, copy_index, model_index)
-		var has_plasma := bool(equipment.get("outrider_plasma_pistol", false))
-		var melee_choice := str(equipment.get("outrider_sergeant_melee", "chainsword")) if model_index == 0 else "chainsword"
-		var weapons: Variant = host.CurrentMarines.outrider_weapons(has_plasma, melee_choice)
-		var role_unit := {"definition_id": definition, "sergeant": model_index == 0, "ranged_weapons": weapons.ranged, "melee_weapons": weapons.melee}
 		return host._equipment_match_assessment(option, definition, role_unit, "Outrider", "saved weapon package")
 	if definition.ends_with(":ravenwing-darkshroud"):
 		var cannon_choice: Variant = host.Roster.ravenwing_darkshroud_loadout(item, copy_index)
-		var profile: Variant = host.CurrentMarines.profile("ravenwing-darkshroud")
-		var ranged: Array = profile.get("ranged", []).duplicate(true)
-		if cannon_choice == "assault-cannon":
-			ranged = ranged.filter(func(weapon: Dictionary) -> bool: return str(weapon.get("id", "")) != "heavy-bolter")
-			var additional: Array = profile.get("additional_weapon_profiles", {}).get("ranged", [])
-			if additional.size() == 1: ranged.append(additional[0].duplicate(true))
-		var role_unit := {"definition_id": definition, "ranged_weapons": ranged, "melee_weapons": profile.get("melee", []).duplicate(true)}
 		var weapon_name := "Assault Cannon" if cannon_choice == "assault-cannon" else "Heavy Bolter"
 		return host._equipment_match_assessment(option, definition, role_unit, "Darkshroud", weapon_name)
 	if definition.ends_with(":land-speeder"):
 		var cannon_choice: Variant = str(host.Roster.model_equipment(item, copy_index, model_index).get("land_speeder_cannon", "onslaught"))
-		var profile: Variant = host.CurrentMarines.profile("land-speeder")
-		var ranged: Array = profile.get("ranged", []).duplicate(true)
-		if cannon_choice == "pyrecannon":
-			ranged = ranged.filter(func(weapon: Dictionary) -> bool: return str(weapon.get("id", "")) != "onslaught-gatling-cannon")
-			var additional: Array = profile.get("additional_weapon_profiles", {}).get("ranged", [])
-			if additional.size() == 1: ranged.append(additional[0].duplicate(true))
-		var role_unit := {"definition_id": definition, "model_role": "land-speeder", "ranged_weapons": ranged, "melee_weapons": profile.get("melee", []).duplicate(true)}
 		var weapon_name := "Pyrecannon" if cannon_choice == "pyrecannon" else "Onslaught Gatling Cannon"
 		return host._equipment_match_assessment(option, definition, role_unit, "Land Speeder", weapon_name)
 	if definition.ends_with(":land-speeder-vengeance"):
 		var cannon_choice: Variant = str(host.Roster.model_equipment(item, copy_index, model_index).get("land_speeder_vengeance_cannon", "heavy-bolter"))
-		var profile: Variant = host.CurrentMarines.profile("land-speeder-vengeance")
-		var ranged: Array = profile.get("ranged", []).duplicate(true)
-		if cannon_choice == "assault-cannon":
-			ranged = ranged.filter(func(weapon: Dictionary) -> bool: return str(weapon.get("id", "")) != "heavy-bolter")
-			var additional: Array = profile.get("additional_weapon_profiles", {}).get("ranged", [])
-			if additional.size() == 1: ranged.append(additional[0].duplicate(true))
-		var role_unit := {"definition_id": definition, "model_role": "land-speeder-vengeance", "ranged_weapons": ranged, "melee_weapons": profile.get("melee", []).duplicate(true)}
 		var weapon_name := "Assault Cannon" if cannon_choice == "assault-cannon" else "Heavy Bolter"
 		return host._equipment_match_assessment(option, definition, role_unit, "Land Speeder Vengeance", weapon_name)
 	if definition.ends_with(":baal-predator"):
@@ -911,10 +947,7 @@ static func appearance_model_match_assessment(host, option: Dictionary, item: Di
 		var sponsons := str(equipment.get("baal_predator_sponson_package", "none"))
 		var storm_bolter := bool(equipment.get("baal_predator_storm_bolter", false))
 		var missile := bool(equipment.get("baal_predator_hunter_killer_missile", false))
-		var profile: Variant = host.CurrentMarines.profile("baal-predator")
-		var ranged: Variant = host.CurrentMarines.baal_predator_weapons(primary, sponsons, storm_bolter, missile)
-		if ranged.is_empty(): return host._visual_match_assessment("unverified", "The saved Baal Predator package does not resolve to the local weapon profiles.")
-		var role_unit := {"definition_id": definition, "model_role": "baal-predator", "ranged_weapons": ranged, "melee_weapons": profile.get("melee", []).duplicate(true)}
+		if role_unit.get("ranged_weapons", []).is_empty(): return host._visual_match_assessment("unverified", "The saved Baal Predator package does not resolve to the local weapon profiles.")
 		var loadout := "%s; %s%s%s" % [primary, sponsons, "; Storm Bolter" if storm_bolter else "", "; Hunter-killer Missile" if missile else ""]
 		return host._equipment_match_assessment(option, definition, role_unit, "Baal Predator", loadout)
 	if definition.ends_with(":predator-destructor"):
@@ -922,10 +955,6 @@ static func appearance_model_match_assessment(host, option: Dictionary, item: Di
 		var heavy_bolters := bool(equipment.get("predator_destructor_heavy_bolters", false))
 		var missile := bool(equipment.get("predator_destructor_hunter_killer_missile", false))
 		var storm_bolter := bool(equipment.get("predator_destructor_storm_bolter", false))
-		var profile: Variant = host.CurrentMarines.profile("predator-destructor")
-		var weapons: Variant = host.CurrentMarines.predator_destructor_weapons(heavy_bolters, missile, storm_bolter)
-		if weapons.is_empty(): return host._visual_match_assessment("unverified", "The saved Predator Destructor package does not resolve to the local weapon profiles.")
-		var role_unit := {"definition_id": definition, "model_role": "predator-destructor", "ranged_weapons": weapons.ranged, "melee_weapons": weapons.melee}
 		var loadout := "%s%s%s" % ["two Heavy Bolters" if heavy_bolters else "two Lascannons", "; Storm Bolter" if storm_bolter else "", "; Hunter-killer Missile" if missile else ""]
 		return host._equipment_match_assessment(option, definition, role_unit, "Predator Destructor", loadout)
 	if definition.ends_with(":predator-annihilator"):
@@ -933,26 +962,19 @@ static func appearance_model_match_assessment(host, option: Dictionary, item: Di
 		var heavy_bolters := bool(equipment.get("predator_annihilator_heavy_bolters", false))
 		var missile := bool(equipment.get("predator_annihilator_hunter_killer_missile", false))
 		var storm_bolter := bool(equipment.get("predator_annihilator_storm_bolter", false))
-		var profile: Variant = host.CurrentMarines.profile("predator-annihilator")
-		var weapons: Variant = host.CurrentMarines.predator_annihilator_weapons(heavy_bolters, missile, storm_bolter)
-		if weapons.is_empty(): return host._visual_match_assessment("unverified", "The saved Predator Annihilator package does not resolve to the local weapon profiles.")
-		var role_unit := {"definition_id": definition, "model_role": "predator-annihilator", "ranged_weapons": weapons.ranged, "melee_weapons": weapons.melee}
 		var loadout := "%s%s%s" % ["two Heavy Bolters" if heavy_bolters else "two Lascannons", "; Storm Bolter" if storm_bolter else "", "; Hunter-killer Missile" if missile else ""]
 		return host._equipment_match_assessment(option, definition, role_unit, "Predator Annihilator", loadout)
 	if definition.ends_with(":invader-atvs"):
 		var multi_melta: Variant = bool(host.Roster.model_equipment(item, copy_index, model_index).get("invader_atv_multi_melta", false))
-		var weapons: Variant = host.CurrentMarines.invader_atv_weapons(multi_melta)
-		var role_unit := {"definition_id": definition, "model_role": "invader-atv", "ranged_weapons": weapons, "melee_weapons": []}
 		var weapon_name := "Multi-melta" if multi_melta else "Onslaught Gatling Cannon"
 		return host._equipment_match_assessment(option, definition, role_unit, "Invader ATV", weapon_name)
 	if definition.ends_with(":inceptor-squad"):
 		var weapon_choice: Variant = str(host.Roster.model_equipment(item, copy_index, model_index).get("inceptor_weapon", "assault-bolters"))
-		var profile: Variant = host.CurrentMarines.profile("inceptor-squad")
-		var ranged: Array = profile.get("ranged", []).duplicate(true) if weapon_choice == "assault-bolters" else profile.get("additional_weapon_profiles", {}).get("ranged", []).duplicate(true)
 		var weapon_name := "Plasma Exterminators" if weapon_choice == "plasma-exterminators" else "Assault Bolters"
-		if ranged.is_empty(): return host._visual_match_assessment("unverified", "The selected %s profile is not available in the local source." % weapon_name)
-		var role_unit := {"definition_id": definition, "sergeant": model_index == 0, "ranged_weapons": ranged, "melee_weapons": profile.get("melee", []).duplicate(true)}
+		if role_unit.get("ranged_weapons", []).is_empty(): return host._visual_match_assessment("unverified", "The selected %s profile is not available in the local source." % weapon_name)
 		return host._equipment_match_assessment(option, definition, role_unit, "Inceptor", weapon_name)
+	if not role_unit.is_empty():
+		return host._equipment_match_assessment(option, definition, role_unit, str(item.get("name", "Unit")), "saved equipment")
 	return host._visual_match_assessment("unverified", "No supported model/loadout comparison is available for this candidate.")
 
 

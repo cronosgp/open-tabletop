@@ -2172,61 +2172,73 @@ static func choices(state: Dictionary, player: int) -> Array:
 	var setup := setup_actor(state)
 	if setup > 0:
 		if player != setup: return result
+		var present_identities: Dictionary = {}
+		var has_necron_identity := false
+		for model_val: Variant in state.get("units", {}).values():
+			var u: Dictionary = model_val
+			if int(u.get("owner", -1)) == player and int(u.get("wounds", 0)) > 0:
+				var slug := A.identity(u)
+				present_identities[slug] = true
+				if str(u.get("definition_id", "")).begins_with("40kdc:11e:necrons:"):
+					has_necron_identity = true
 		result.append(choice("Finish army preparations / optional declarations", "setup-done"))
 		result.append_array(grey_hunters_split_choices(state, player))
 		result.append_array(wolf_guard_headtakers_split_choices(state, player))
 		result.append_array(wolf_guard_headtaker_shield_choices(state, player))
 		result.append_array(TransportRules.start_embark_choices(state, player))
-		result.append_array(TransportRules.impulsor_loadout_choices(state, player))
+		if present_identities.has("impulsor"): result.append_array(TransportRules.impulsor_loadout_choices(state, player))
 		result.append_array(TransportRules.transport_weapon_loadout_choices(state, player))
-		result.append_array(baal_predator_loadout_choices(state, player))
-		result.append_array(death_company_dreadnought_loadout_choices(state, player))
+		if present_identities.has("baal-predator"): result.append_array(baal_predator_loadout_choices(state, player))
+		if present_identities.has("death-company-dreadnought"): result.append_array(death_company_dreadnought_loadout_choices(state, player))
 		result.append_array(space_wolves_walker_loadout_choices(state, player))
-		result.append_array(rapier_carrier_loadout_choices(state, player))
-		result.append_array(CanoptekMacrocytes.loadout_choices(state, player))
-		result.append_array(CanoptekSpyders.loadout_choices(state, player))
-		result.append_array(CanoptekTombCrawlers.loadout_choices(state, player))
-		result.append_array(CanoptekTombCrawlers.retinue_choices(state, player))
-		result.append_array(NecronCryptothralls.retinue_choices(state, player))
-		result.append_array(centurion_devastator_loadout_choices(state, player))
-		result.append_array(centurion_assault_loadout_choices(state, player))
-		result.append_array(vindicator_loadout_choices(state, player))
-		result.append_array(predator_annihilator_loadout_choices(state, player))
-		result.append_array(predator_destructor_loadout_choices(state, player))
-		result.append_array(whirlwind_loadout_choices(state, player))
-		result.append_array(hammerfall_loadout_choices(state, player))
-		result.append_array(stormhawk_interceptor_loadout_choices(state, player))
-		result.append_array(stormtalon_gunship_loadout_choices(state, player))
-		result.append_array(cerberus_loadout_choices(state, player))
-		result.append_array(dreadnought_loadout_choices(state, player))
-		result.append_array(venerable_dreadnought_legends_loadout_choices(state, player))
-		result.append_array(typhon_loadout_choices(state, player))
-		result.append_array(falchion_loadout_choices(state, player))
-		result.append_array(tarantula_sentry_battery_loadout_choices(state, player))
-		result.append_array(death_company_marines_loadout_choices(state, player))
-		result.append_array(deathwatch_veterans_loadout_choices(state, player))
-		result.append_array(deathwatch_terminator_loadout_choices(state, player))
-		result.append_array(wolf_guard_terminator_loadout_choices(state, player))
-		result.append_array(wolf_guard_battle_leader_loadout_choices(state, player))
-		result.append_array(thunderwolf_cavalry_loadout_choices(state, player))
-		result.append_array(wulfen_loadout_choices(state, player))
-		result.append_array(wolf_scouts_loadout_choices(state, player))
-		result.append_array(fortis_kill_team_loadout_choices(state, player))
-		result.append_array(talonstrike_kill_team_loadout_choices(state, player))
-		result.append_array(indomitor_kill_team_loadout_choices(state, player))
-		result.append_array(spectrus_kill_team_loadout_choices(state, player))
-		result.append_array(decimus_kill_team_loadout_choices(state, player))
-		result.append_array(necron_warrior_loadout_choices(state, player))
-		result.append_array(necron_immortal_loadout_choices(state, player))
-		result.append_array(necron_lokhust_heavy_loadout_choices(state, player))
-		result.append_array(necron_monolith_loadout_choices(state, player))
-		result.append_array(necron_annihilation_barge_loadout_choices(state, player))
-		result.append_array(necron_overlord_loadout_choices(state, player))
-		result.append_array(necron_lychguard_loadout_choices(state, player))
-		result.append_array(necron_lokhust_lord_loadout_choices(state, player))
-		result.append_array(necron_ccb_loadout_choices(state, player))
-		result.append_array(necron_wraiths_loadout_choices(state, player))
-		result.append_array(necron_tomb_blades_loadout_choices(state, player))
+		if present_identities.has("rapier-carrier"): result.append_array(rapier_carrier_loadout_choices(state, player))
+		if has_necron_identity:
+			if present_identities.has("canoptek-macrocytes"): result.append_array(CanoptekMacrocytes.loadout_choices(state, player))
+			if present_identities.has("canoptek-spyders"): result.append_array(CanoptekSpyders.loadout_choices(state, player))
+			if present_identities.has("canoptek-tomb-crawlers"):
+				result.append_array(CanoptekTombCrawlers.loadout_choices(state, player))
+				result.append_array(CanoptekTombCrawlers.retinue_choices(state, player))
+			if present_identities.has("cryptothralls"): result.append_array(NecronCryptothralls.retinue_choices(state, player))
+		if present_identities.has("centurion-devastator-squad"): result.append_array(centurion_devastator_loadout_choices(state, player))
+		if present_identities.has("centurion-assault-squad"): result.append_array(centurion_assault_loadout_choices(state, player))
+		if present_identities.has("vindicator"): result.append_array(vindicator_loadout_choices(state, player))
+		if present_identities.has("predator-annihilator"): result.append_array(predator_annihilator_loadout_choices(state, player))
+		if present_identities.has("predator-destructor"): result.append_array(predator_destructor_loadout_choices(state, player))
+		if present_identities.has("whirlwind"): result.append_array(whirlwind_loadout_choices(state, player))
+		if present_identities.has("hammerfall-bunker"): result.append_array(hammerfall_loadout_choices(state, player))
+		if present_identities.has("stormhawk-interceptor"): result.append_array(stormhawk_interceptor_loadout_choices(state, player))
+		if present_identities.has("stormtalon-gunship"): result.append_array(stormtalon_gunship_loadout_choices(state, player))
+		if present_identities.has("cerberus"): result.append_array(cerberus_loadout_choices(state, player))
+		if present_identities.has("dreadnought"): result.append_array(dreadnought_loadout_choices(state, player))
+		if present_identities.has("venerable-dreadnought"): result.append_array(venerable_dreadnought_legends_loadout_choices(state, player))
+		if present_identities.has("typhon"): result.append_array(typhon_loadout_choices(state, player))
+		if present_identities.has("falchion"): result.append_array(falchion_loadout_choices(state, player))
+		if present_identities.has("tarantula-sentry-battery"): result.append_array(tarantula_sentry_battery_loadout_choices(state, player))
+		if present_identities.has("death-company-marines"): result.append_array(death_company_marines_loadout_choices(state, player))
+		if present_identities.has("deathwatch-veterans"): result.append_array(deathwatch_veterans_loadout_choices(state, player))
+		if present_identities.has("deathwatch-terminator-squad"): result.append_array(deathwatch_terminator_loadout_choices(state, player))
+		if present_identities.has("wolf-guard-terminators"): result.append_array(wolf_guard_terminator_loadout_choices(state, player))
+		if present_identities.has("wolf-guard-battle-leader"): result.append_array(wolf_guard_battle_leader_loadout_choices(state, player))
+		if present_identities.has("thunderwolf-cavalry"): result.append_array(thunderwolf_cavalry_loadout_choices(state, player))
+		if present_identities.has("wulfen") or present_identities.has("wulfen-with-storm-shields"): result.append_array(wulfen_loadout_choices(state, player))
+		if present_identities.has("wolf-scouts"): result.append_array(wolf_scouts_loadout_choices(state, player))
+		if present_identities.has("fortis-kill-team"): result.append_array(fortis_kill_team_loadout_choices(state, player))
+		if present_identities.has("talonstrike-kill-team"): result.append_array(talonstrike_kill_team_loadout_choices(state, player))
+		if present_identities.has("indomitor-kill-team"): result.append_array(indomitor_kill_team_loadout_choices(state, player))
+		if present_identities.has("spectrus-kill-team"): result.append_array(spectrus_kill_team_loadout_choices(state, player))
+		if present_identities.has("decimus-kill-team"): result.append_array(decimus_kill_team_loadout_choices(state, player))
+		if has_necron_identity:
+			if present_identities.has("necron-warriors"): result.append_array(necron_warrior_loadout_choices(state, player))
+			if present_identities.has("immortals"): result.append_array(necron_immortal_loadout_choices(state, player))
+			if present_identities.has("lokhust-heavy-destroyers"): result.append_array(necron_lokhust_heavy_loadout_choices(state, player))
+			if present_identities.has("monolith"): result.append_array(necron_monolith_loadout_choices(state, player))
+			if present_identities.has("annihilation-barge"): result.append_array(necron_annihilation_barge_loadout_choices(state, player))
+			if present_identities.has("overlord"): result.append_array(necron_overlord_loadout_choices(state, player))
+			if present_identities.has("lychguard"): result.append_array(necron_lychguard_loadout_choices(state, player))
+			if present_identities.has("lokhust-lord"): result.append_array(necron_lokhust_lord_loadout_choices(state, player))
+			if present_identities.has("catacomb-command-barge"): result.append_array(necron_ccb_loadout_choices(state, player))
+			if present_identities.has("canoptek-wraiths"): result.append_array(necron_wraiths_loadout_choices(state, player))
+			if present_identities.has("tomb-blades"): result.append_array(necron_tomb_blades_loadout_choices(state, player))
 		for crusader_model: int in state.units:
 			var crusader_unit: Dictionary = state.units[crusader_model]
 			if int(crusader_unit.get("owner", -1)) != player or int(crusader_unit.get("wounds", 0)) <= 0 or A.identity(crusader_unit) != "crusader-squad": continue
@@ -3626,6 +3638,24 @@ static func _enemy_mark_choices(state: Dictionary, player: int, source_squad: in
 		var pass_label := "Watch Master %d: do not select a quarry" % source_model if ability == "purgatus-quarry" and stage == "initial" else "Watch Master %d: do not select a new quarry" % source_model if ability == "purgatus-quarry" else "Wolf Guard Headtakers: do not select a quarry"
 		result.append(choice(pass_label, ability, source_model, source_squad, pass_value))
 	return result
+
+static func has_deployment_choice(state: Dictionary, player: int) -> bool:
+	if str(state.get("phase", "")) != "deployment" or int(state.get("test_winner", 0)) != 0:
+		return false
+	if state.get("mission", {}).get("objectives", []).is_empty():
+		return false
+	var placed: Dictionary = state.get("deployment", {}).get("placed", {})
+	var seeker_done: Dictionary = state.get("unit_abilities", {}).get("seeker_objectives", {})
+	for model: int in state.get("units", {}):
+		var vulkan: Dictionary = state.units[model]
+		if int(vulkan.get("owner", -1)) != player or A.identity(vulkan) != "vulkan-hestan":
+			continue
+		if not vulkan.get("on_battlefield", true) or not placed.get(model, false) or seeker_done.has(model):
+			continue
+		if _vulkan_placement_complete(state, int(vulkan.get("squad", -1))):
+			return true
+	return false
+
 
 static func battle_actor(state: Dictionary) -> int:
 	if not A.enabled(state) or state.phase != "start_turn" or state.turn != 1: return -1

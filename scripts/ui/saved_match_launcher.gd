@@ -319,7 +319,10 @@ static func start(host, local_match: bool = true, tactical_training: bool = fals
 		host.saved_army_quick_button.text = "Quick Match"
 		host.saved_army_quick_button.disabled = false
 	if local_match:
+		if host.m11_session != null: host.m11_session.on_local_match_started(host)
 		host._refresh_local_match_preparation_progress(false)
 		host._dismiss_home(1, false)
+	elif host.m11_session != null:
+		host.m11_session.disable_solo_ai()
 	if partial_models:
 		host.combat_hud.set_asset_warning("Some selected visuals use shared or built-in miniatures.\nSee Tools → Diagnostics.")

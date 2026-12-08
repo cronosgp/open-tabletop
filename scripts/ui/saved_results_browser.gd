@@ -3,6 +3,8 @@ extends ScrollContainer
 const MatchResult = preload("res://scripts/match_result.gd")
 const MatchReplay = preload("res://scripts/match_replay.gd")
 const WorkspaceTheme = preload("res://scripts/ui/workspace_theme.gd")
+const UiTokens = preload("res://scripts/ui/theme/ui_tokens.gd")
+const UiTheme = preload("res://scripts/ui/theme/ui_theme.gd")
 
 signal training_requested
 signal replay_requested(path: String)
@@ -30,7 +32,7 @@ var results_location_unreadable := false
 var empty_action := Button.new()
 
 func _ready() -> void:
-	theme = WorkspaceTheme.create()
+	theme = UiTheme.build()
 	horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -43,7 +45,7 @@ func _ready() -> void:
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(intro)
 	scan_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	scan_status.add_theme_color_override("font_color", WorkspaceTheme.MUTED)
+	scan_status.add_theme_color_override("font_color", UiTokens.INK_SECONDARY)
 	column.add_child(scan_status)
 	scan_issue_toggle.text = "Show ignored-file details"
 	scan_issue_toggle.tooltip_text = "Explain why saved result files were skipped."
@@ -92,10 +94,10 @@ func _ready() -> void:
 	WorkspaceTheme.decorate_button(reload, "reload")
 	row.add_child(reload)
 	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	summary.add_theme_color_override("font_color", WorkspaceTheme.GOLD)
+	summary.add_theme_color_override("font_color", UiTokens.GOLD_BRIGHT)
 	column.add_child(summary)
 	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	notice.add_theme_color_override("font_color", Color("9cc8a8"))
+	notice.add_theme_color_override("font_color", UiTokens.OK)
 	column.add_child(notice)
 	empty_label.text = "No saved results yet. Use Save result on a completed match to add one here."
 	empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

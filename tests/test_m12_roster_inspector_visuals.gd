@@ -122,6 +122,21 @@ func run() -> void:
 	sil_v.free()
 	sil_c.free()
 
+	var sil_sgt := ProceduralTokens.build_silhouette({"keywords": ["INFANTRY"], "sergeant": true, "ranged_weapons": [{"name": "Plasma Pistol"}], "melee_weapons": [{"name": "Power Weapon"}]}, Color("4a90c4"), 0.5, 0.4, 0.4, 0.4)
+	check(str(sil_sgt.get_meta("silhouette_role", "")) == "sergeant" and str(sil_sgt.get_meta("silhouette_ranged", "")) != "" and str(sil_sgt.get_meta("silhouette_melee", "")) != "", "ProceduralTokens reflects Sergeant role with Plasma Pistol and Power Weapon metadata")
+	var sil_gl := ProceduralTokens.build_silhouette({"keywords": ["INFANTRY"], "ranged_weapons": [{"name": "Bolt Rifle"}, {"name": "Astartes Grenade Launcher"}], "melee_weapons": []}, Color("4a90c4"), 0.5, 0.4, 0.4, 0.4)
+	var sil_sniper := ProceduralTokens.build_silhouette({"keywords": ["INFANTRY"], "ranged_weapons": [{"name": "Bolt Sniper Rifle"}], "melee_weapons": []}, Color("4a90c4"), 0.5, 0.4, 0.4, 0.4)
+	check(str(sil_gl.get_meta("silhouette_ranged", "")) != str(sil_sniper.get_meta("silhouette_ranged", "")) and str(sil_gl.get_meta("silhouette_ranged", "")) != "", "ProceduralTokens distinguishes Grenade Launcher from Sniper ranged silhouettes")
+	var sil_gauss := ProceduralTokens.build_silhouette({"keywords": ["INFANTRY"], "ranged_weapons": [{"name": "Gauss Reaper"}], "melee_weapons": []}, Color("4ac47a"), 0.5, 0.4, 0.4, 0.4)
+	var sil_tesla := ProceduralTokens.build_silhouette({"keywords": ["INFANTRY"], "ranged_weapons": [{"name": "Tesla Carbine"}], "melee_weapons": []}, Color("4ac47a"), 0.5, 0.4, 0.4, 0.4)
+	check(str(sil_gauss.get_meta("silhouette_ranged", "")) != "" and str(sil_tesla.get_meta("silhouette_ranged", "")) != "" and str(sil_gauss.get_meta("silhouette_ranged", "")) != str(sil_tesla.get_meta("silhouette_ranged", "")), "ProceduralTokens distinguishes Gauss from Tesla Necron silhouettes")
+	var sil_thss := ProceduralTokens.build_silhouette({"keywords": ["INFANTRY", "TERMINATOR"], "ranged_weapons": [], "melee_weapons": [{"name": "Thunder Hammer"}], "wargear": [{"name": "Storm Shield"}]}, Color("4a90c4"), 0.5, 0.5, 0.5, 0.5)
+	check(bool(sil_thss.get_meta("silhouette_shield", false)) and str(sil_thss.get_meta("silhouette_melee", "")) != "", "ProceduralTokens builds Storm Shield and Thunder Hammer melee geometry")
+	var sil_ancient := ProceduralTokens.build_silhouette({"keywords": ["INFANTRY", "CHARACTER"], "model_role": "ancient", "ranged_weapons": [{"name": "Bolt Pistol"}], "melee_weapons": []}, Color("4a90c4"), 0.5, 0.4, 0.4, 0.4)
+	check(str(sil_ancient.get_meta("silhouette_role", "")) == "ancient" and str(sil_ancient.get_meta("silhouette_role", "")) != str(sil_sgt.get_meta("silhouette_role", "")), "ProceduralTokens distinguishes Ancient banner bearer from Sergeant")
+	for node in [sil_sgt, sil_gl, sil_sniper, sil_gauss, sil_tesla, sil_thss, sil_ancient]:
+		node.free()
+
 	# 6. M12-C Localization discovery & M12 keys
 	var locales := UiText.discovered_locale_ids()
 	check("en" in locales and "pt_BR" in locales, "UiText dynamically discovers catalog locales en and pt_BR")

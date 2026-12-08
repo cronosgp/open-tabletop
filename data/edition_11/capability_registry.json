@@ -4969,7 +4969,7 @@
 			"name": "Complete upper floors and vertical battlefield geometry",
 			"supported": false,
 			"validation_status": "not_supported",
-			"scope": "Bounded support now includes the project-authored 3-inch and 6-inch surfaces in the multi-storey objective-training layout and the 3-inch floors in Event Companion layouts A/B/C. Exact Event Companion terrain measurements, arbitrary other upper surfaces, unrestricted vertical movement, exact imported-mesh visibility and a battlefield editor remain unsupported."
+			"scope": "Bounded support includes the project-authored 3-inch and 6-inch surfaces in the multi-storey objective-training layout, the 3-inch floors in Event Companion layouts A/B/C, and orthogonal 90-degree custom .otmap battlefield layouts in the M6 Battlefield Editor. Exact Event Companion terrain measurements, arbitrary upper surfaces, unrestricted vertical movement, and exact imported-mesh visibility remain unsupported."
 		},
 		"exact-mesh-visibility": {
 			"category": "geometry",

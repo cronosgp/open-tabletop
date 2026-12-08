@@ -10,6 +10,10 @@ static func refresh_model_download_status(host) -> void:
 
 static func refresh_local_handoff(host) -> void:
 	if host.local_player_handoff == null: return
+	if (host.m11_session != null and host.m11_session.solo_ai_enabled) or (host.network_extensions != null and host.network_extensions.spectator_mode):
+		host.local_handoff_last_owner = 0
+		host.local_player_handoff.visible = false
+		return
 	if host.mode != "local" or not host.combat_enabled or host.state.get("phase", "") == "army_selection" or int(host.state.get("test_winner", 0)) != 0:
 		host.local_handoff_last_owner = 0
 		host.local_player_handoff.visible = false
@@ -48,42 +52,78 @@ static func refresh_control_hints(host) -> void:
 	var pan_down: Variant = host._control_key_label(int(bindings.get(host.INPUT_CAMERA_PAN_DOWN, KEY_S)))
 	var pan_left: Variant = host._control_key_label(int(bindings.get(host.INPUT_CAMERA_PAN_LEFT, KEY_A)))
 	var pan_right: Variant = host._control_key_label(int(bindings.get(host.INPUT_CAMERA_PAN_RIGHT, KEY_D)))
+	var orbit_left: Variant = host._control_key_label(int(bindings.get(host.INPUT_CAMERA_ORBIT_LEFT, KEY_Q)))
+	var orbit_right: Variant = host._control_key_label(int(bindings.get(host.INPUT_CAMERA_ORBIT_RIGHT, KEY_E)))
 	if host.datasheet_button != null:
 		host.datasheet_button.tooltip_text = "Inspect the selected match profile. Keyboard shortcut: %s." % inspect_key
 	if host.combat_hud != null and host.combat_hud.has_method("set_focus_binding_label"):
 		host.combat_hud.set_focus_binding_label(focus_key)
 	if host.controls_help != null:
-		host.controls_help.text = "Left: select miniature • Right: move / target\nWheel: zoom • Middle drag: orbit\nPan: Up %s • Down %s • Left %s • Right %s\nFocus %s • Datasheet %s" % [pan_up, pan_down, pan_left, pan_right, focus_key, inspect_key]
+		host.controls_help.text = "Left: select miniature • Right: move / target\nWheel: zoom • Middle drag or %s/%s: orbit table\nPan: %s/%s/%s/%s (Arrows) • Shift+%s/%s: rotate base\nFocus %s • Datasheet %s • Perf %s" % [orbit_left, orbit_right, pan_up, pan_left, pan_down, pan_right, orbit_left, orbit_right, focus_key, inspect_key, "F3"]
 
 static func refresh_action_groups(host) -> void:
 	host.ActionFlowPresenter.refresh_action_groups(host)
 
 static func refresh_unit_choices(host) -> void:
-	host.action_unit_picker.visible = host.combat_enabled and ((host.state.phase == "movement" and host.begin_move_button.visible and host.action_groups.movement.container.visible) or (host.state.phase == "shooting" and (host.plan_begin.visible or host.shooting_complete.visible) and host.action_groups.attack.container.visible) or (host.state.phase == "charge" and host.state.pending_charge.is_empty() and host.action_groups.contact.container.visible) or (host.state.phase == "fight" and host.state.pending_contact.is_empty() and host.attack_draft.is_empty() and (host.action_groups.contact.container.visible or host.action_groups.attack.container.visible)))
-	if not host.action_unit_picker.visible: return
+	var visible_now: bool = host.combat_enabled and ((host.state.phase == "movement" and host.begin_move_button.visible and host.action_groups.movement.container.visible) or (host.state.phase == "shooting" and (host.plan_begin.visible or host.shooting_complete.visible) and host.action_groups.attack.container.visible) or (host.state.phase == "charge" and host.state.pending_charge.is_empty() and host.action_groups.contact.container.visible) or (host.state.phase == "fight" and host.state.pending_contact.is_empty() and host.attack_draft.is_empty() and (host.action_groups.contact.container.visible or host.action_groups.attack.container.visible)))
+	host.action_unit_picker.visible = visible_now
+	if not visible_now:
+		return
+	var player: Variant = host._local_player()
+	var is_disabled: bool = host._match_actor() != player or host.state.test_winner != 0 or (host.mode == "host" and host.guest_id == 0)
+	host.action_unit_picker.disabled = is_disabled
+	if is_disabled:
+		host.action_unit_picker.visible = false
+		return
+	var selected_squad: int = host.state.units[host.selected].squad if host.state.units.has(host.selected) else -1
+	var cache_key := "%d|%s|%s|%d|%d|%d|%d|%d" % [
+		int(host.state.get("revision", -1)),
+		str(host.state.get("phase", "")),
+		str(host.state.get("fight_step", "")),
+		int(player),
+		int(host._match_actor()),
+		int(host.state.get("squads", {}).size()),
+		int(not host.state.get("pending_charge", {}).is_empty()),
+		int(not host.state.get("pending_contact", {}).is_empty()),
+	]
+	var prev_match: bool = host.action_unit_picker.has_meta("_unit_choices_state") and host.action_unit_picker.has_meta("_unit_choices_key")
+	if prev_match and is_same(host.action_unit_picker.get_meta("_unit_choices_state"), host.state) and str(host.action_unit_picker.get_meta("_unit_choices_key")) == cache_key and host.action_unit_picker.item_count > 0:
+		var item_squads: Array = host.action_unit_picker.get_meta("_unit_choices_squads") if host.action_unit_picker.has_meta("_unit_choices_squads") else []
+		var match_idx := item_squads.find(selected_squad)
+		var target_idx := match_idx if match_idx >= 0 else 0
+		host.action_unit_picker.select(target_idx)
+		if target_idx == 0:
+			var ready_cached := int(host.action_unit_picker.get_meta("_unit_choices_ready")) if host.action_unit_picker.has_meta("_unit_choices_ready") else 0
+			host.action_unit_picker.set_item_text(0, "Choose a unit (%d)" % ready_cached)
+		else:
+			host.action_unit_picker.set_item_text(0, "Choose a unit…")
+		return
 	host.action_unit_picker.clear()
 	host.action_unit_picker.add_item("Choose a unit…", -1)
-	var player: Variant = host._local_player()
-	host.action_unit_picker.disabled = host._match_actor() != player or host.state.test_winner != 0 or (host.mode == "host" and host.guest_id == 0)
-	var selected_squad: int = host.state.units[host.selected].squad if host.state.units.has(host.selected) else -1
-	var seen: Array[int] = []
+	var item_squads: Array[int] = [-1]
+	var seen: Dictionary = {}
 	var ready := 0
 	for model: int in host.state.units:
 		var unit: Dictionary = host.state.units[model]
-		if unit.owner != player or unit.wounds <= 0 or not unit.get("on_battlefield", true) or int(unit.squad) in seen: continue
-		seen.append(int(unit.squad))
+		var sq_id := int(unit.squad)
+		if unit.owner != player or unit.wounds <= 0 or not unit.get("on_battlefield", true) or seen.has(sq_id): continue
+		seen[sq_id] = true
 		var error: Variant = host._unit_choice_error(model)
-		var name: String = "%s · #%d" % [host.state.squads[unit.squad].name, int(unit.squad)]
+		var name: String = "%s · #%d" % [host.state.squads[unit.squad].name, sq_id]
 		host.action_unit_picker.add_item(name + (" · unavailable" if not error.is_empty() else ""), model)
 		var index: Variant = host.action_unit_picker.item_count - 1
+		item_squads.append(sq_id)
 		host.action_unit_picker.set_item_disabled(index, not error.is_empty())
 		host.action_unit_picker.set_item_tooltip(index, error if not error.is_empty() else "Select this unit. No move or attack is committed.")
 		if error.is_empty(): ready += 1
-		if int(unit.squad) == selected_squad: host.action_unit_picker.select(index)
+		if sq_id == selected_squad: host.action_unit_picker.select(index)
 	if host.action_unit_picker.selected <= 0:
 		host.action_unit_picker.set_item_text(0, "Choose a unit (%d)" % ready)
 	host.action_unit_picker.tooltip_text = "Select a unit here or click a miniature. Unavailable entries explain their validator restriction."
-	if host.action_unit_picker.disabled: host.action_unit_picker.visible = false
+	host.action_unit_picker.set_meta("_unit_choices_state", host.state)
+	host.action_unit_picker.set_meta("_unit_choices_key", cache_key)
+	host.action_unit_picker.set_meta("_unit_choices_squads", item_squads)
+	host.action_unit_picker.set_meta("_unit_choices_ready", ready)
 
 static func refresh_unit_action_surface_options(host) -> void:
 	if host.unit_action_surface_choice == null: return
@@ -507,13 +547,15 @@ static func refresh_side_anchors(host) -> void:
 		var edge := direction * minf(reach_x, reach_z) * 0.9
 		var marker := Label3D.new()
 		marker.text = "P%d" % player
-		marker.font_size = 48
-		marker.pixel_size = 0.016
+		marker.font_size = 30
+		marker.pixel_size = 0.011
 		marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		marker.position = Vector3(edge.x, 0.35, edge.y)
-		marker.modulate = Color("f2df83") if player == seat else Color("8aa0ab")
-		marker.outline_size = 8
-		marker.outline_modulate = Color("10171d")
+		var pt: Dictionary = host.UiTokens.player_theme(player)
+		var p_color: Color = pt.bright
+		marker.modulate = p_color if player == seat else p_color.lerp(Color("6c7c8d"), 0.45)
+		marker.outline_size = 6
+		marker.outline_modulate = Color("0d121a")
 		host.side_anchor_root.add_child(marker)
 
 static func refresh_decision_camera(host) -> void:
@@ -589,16 +631,42 @@ static func refresh_selection_card(host) -> void:
 			host.datasheet_presented_model_id = host.selected
 		host.datasheet_view.present(host._selected_datasheet_model(unit, squad))
 	host.selection_card.get_parent().visible = true
-	if host.selection_panel != null: host.selection_panel.visible = true
+	var owner_id := int(unit.get("owner", 1))
+	var owner_pal: Dictionary = host.UiTokens.player_theme(owner_id)
+	if host.selection_panel != null:
+		host.selection_panel.visible = true
+		var panel_key := "%d|%s|%s" % [owner_id, host.UiTokens.player_palette_id, str(host.UiTokens.high_contrast_borders)]
+		if host._selection_panel_key != panel_key:
+			host._selection_panel_key = panel_key
+			var box: StyleBoxFlat
+			if host._selection_style_cache.has("panel:" + panel_key):
+				box = host._selection_style_cache["panel:" + panel_key]
+			else:
+				box = host.UiTheme.make_accent_bar_box(host.UiTokens.SURFACE_WELL, owner_pal.primary, "left", 3, host.UiTokens.border_default(), host.UiTokens.RADIUS_MD, 10.0, 8.0)
+				host._selection_style_cache["panel:" + panel_key] = box
+			host.selection_panel.add_theme_stylebox_override(&"panel", box)
 	host.selection_card.text = "%s\n%s · W %d/%d" % [squad.name, host.ArmyList.model_label(host.state, host.selected), unit.wounds, unit.max_wounds]
 	host.selection_health.visible = true
 	host.selection_health.max_value = maxi(1, int(unit.max_wounds))
 	host.selection_health.value = unit.wounds
+	var hp_ratio := float(unit.wounds) / float(maxi(1, int(unit.max_wounds)))
+	var hp_tier := "ok" if hp_ratio > 0.6 else ("warn" if hp_ratio > 0.3 else "danger")
+	if host._selection_health_key != hp_tier:
+		host._selection_health_key = hp_tier
+		var hp_fill: StyleBoxFlat
+		if host._selection_style_cache.has("hp:" + hp_tier):
+			hp_fill = host._selection_style_cache["hp:" + hp_tier]
+		else:
+			hp_fill = StyleBoxFlat.new()
+			hp_fill.bg_color = host.UiTokens.OK if hp_tier == "ok" else (host.UiTokens.WARN if hp_tier == "warn" else host.UiTokens.DANGER)
+			hp_fill.set_corner_radius_all(3)
+			host._selection_style_cache["hp:" + hp_tier] = hp_fill
+		host.selection_health.add_theme_stylebox_override(&"fill", hp_fill)
 	var profile: Variant = host._selected_datasheet_model(unit, squad, false)
-	var quick_stats: Array = [profile.attributes[0], profile.attributes[2], profile.attributes[5]]
+	var quick_stats: Array = profile.attributes if profile.attributes.size() <= 6 else [profile.attributes[0], profile.attributes[1], profile.attributes[2], profile.attributes[3], profile.attributes[4], profile.attributes[5]]
 	var stats_key := var_to_str(quick_stats)
 	if host.selection_stats_key != stats_key:
-		host.UnitDatasheet.fill_stats(host.selection_stats, quick_stats, 3)
+		host.UnitDatasheet.fill_stats(host.selection_stats, quick_stats, mini(6, maxi(1, quick_stats.size())))
 		host.selection_stats_key = stats_key
 	host.selection_stats.visible = true
 	if not unit.get("on_battlefield", true): host.selection_card.text += "\nStrategic Reserves"

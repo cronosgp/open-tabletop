@@ -5,6 +5,8 @@ Use the root [README](../README.md) for a project overview and clean-checkout st
 ## Guides and gameplay
 
 - [Dataslate menu icon attribution](../assets/ui/icons/dataslate/ATTRIBUTION.md) — Lorc / game-icons.net CC BY 3.0 credit for title-menu icons.
+- [Barlow & Barlow Condensed font attribution](../assets/fonts/ATTRIBUTION.md) — SIL OFL 1.1 license, upstream URLs, and SHA-256 provenance for bundled UI typography.
+- [UI/UX shell & night-mode design system overhaul](project/roadmap.md#uiux-shell--design-system-overhaul-night-mode-architecture) — blue/black slate tokens, selectable player palettes, modular component kit, `UIRouter`, and compact in-match HUD.
 - [In-match UI redesign and stability](project/in-match-ui-redesign.md) — audit, crash evidence, phased implementation and acceptance limits.
 - [End-to-end gameplay flow audit](project/gameplay-flow-audit.md) — observed five-round hot-seat run, click tally, friction points and prioritized UX opportunities.
 - [Tactical training](guides/tactical-training.md) — distinct Marine forces, optional abilities and stratagems, and configuration boundaries.
@@ -114,6 +116,7 @@ Use the root [README](../README.md) for a project overview and clean-checkout st
 - [`v1.0` release sign-off & cross-platform checklist](verification/v1.0-release-signoff.md) — M12-C local release pack certification, Windows/Linux/macOS matrix, localization audit, and deferred external signing/hardware gates.
 - [Verification guide](verification/verification.md)
 - [Latest recorded verification results](verification/verification-results.md)
+- [Runtime performance telemetry and benchmark guide](verification/performance-benchmark.md) — `F3` live overlay, `PerfMetrics`, `tools/run_perf_benchmark.py` budgets, and Windows OpenGL before/after measurements.
 - [Army Builder equipment provenance](verification/army-builder-equipment-provenance.md) — reconciled source bindings, local equipment continuity and reproducible checks.
 - [Army Builder equipment classification](verification/army-builder-equipment-classification.md) — historical source-classification batch and current empty no-schema migration queue.
 - [Talonstrike Kill Team saved equipment](verification/talonstrike-saved-equipment.md) — source-bound final option migration, persistent per-model choices, exact local verification and actual Godot captures.

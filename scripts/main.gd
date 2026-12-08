@@ -22,8 +22,15 @@ const MainMatchFlow = preload("res://scripts/ui/main_match_flow.gd")
 const MainUIBuilder = preload("res://scripts/ui/main_ui_builder.gd")
 const MatchPresenter = preload("res://scripts/ui/match_presenter.gd")
 const BoardViewController = preload("res://scripts/ui/board_view_controller.gd")
+const PerfMetrics = preload("res://scripts/ui/perf_metrics.gd")
+const PerfOverlay = preload("res://scripts/ui/perf_overlay.gd")
 
 const TableCameraMotion = preload("res://scripts/ui/table_camera_motion.gd")
+const UiTokens = preload("res://scripts/ui/theme/ui_tokens.gd")
+const UiTheme = preload("res://scripts/ui/theme/ui_theme.gd")
+const UIRouter = preload("res://scripts/ui/router/ui_router.gd")
+const ToastBanner = preload("res://scripts/ui/components/toast_banner.gd")
+const ConfirmModal = preload("res://scripts/ui/components/confirm_modal.gd")
 
 const DicePipFace = preload("res://scripts/ui/dice_pip_face.gd")
 const CombatSymbol = preload("res://scripts/ui/combat_symbol.gd")
@@ -42,6 +49,9 @@ var tabletop_aids = preload("res://scripts/ui/tabletop_aids.gd").new()
 var combat_vfx = preload("res://scripts/ui/combat_vfx.gd").new()
 var audio_manager = preload("res://scripts/audio/audio_manager.gd").new()
 var network_extensions = preload("res://scripts/network/network_extensions.gd").new()
+var m11_session = preload("res://scripts/ui/m11_session_controller.gd").new()
+var perf_metrics := PerfMetrics.new()
+var perf_overlay
 var shooting_complete: Label
 var blockers_button: Button
 var blockers_reference: Label
@@ -85,6 +95,8 @@ const INPUT_CAMERA_PAN_LEFT := "camera_pan_left"
 const INPUT_CAMERA_PAN_RIGHT := "camera_pan_right"
 const INPUT_CAMERA_PAN_UP := "camera_pan_up"
 const INPUT_CAMERA_PAN_DOWN := "camera_pan_down"
+const INPUT_CAMERA_ORBIT_LEFT := "camera_orbit_left"
+const INPUT_CAMERA_ORBIT_RIGHT := "camera_orbit_right"
 const CAMERA_MIN_ZOOM := 4.0
 const REBINDABLE_ACTIONS: Array[String] = [
 	INPUT_INSPECT_DATASHEET,
@@ -93,6 +105,8 @@ const REBINDABLE_ACTIONS: Array[String] = [
 	INPUT_CAMERA_PAN_DOWN,
 	INPUT_CAMERA_PAN_LEFT,
 	INPUT_CAMERA_PAN_RIGHT,
+	INPUT_CAMERA_ORBIT_LEFT,
+	INPUT_CAMERA_ORBIT_RIGHT,
 ]
 const DEFAULT_CONTROL_BINDINGS := {
 	INPUT_INSPECT_DATASHEET: KEY_I,
@@ -101,6 +115,8 @@ const DEFAULT_CONTROL_BINDINGS := {
 	INPUT_CAMERA_PAN_DOWN: KEY_S,
 	INPUT_CAMERA_PAN_LEFT: KEY_A,
 	INPUT_CAMERA_PAN_RIGHT: KEY_D,
+	INPUT_CAMERA_ORBIT_LEFT: KEY_Q,
+	INPUT_CAMERA_ORBIT_RIGHT: KEY_E,
 }
 const CONTROL_BINDING_LABELS := {
 	INPUT_INSPECT_DATASHEET: "Inspect selected datasheet",
@@ -109,6 +125,8 @@ const CONTROL_BINDING_LABELS := {
 	INPUT_CAMERA_PAN_DOWN: "Pan camera down",
 	INPUT_CAMERA_PAN_LEFT: "Pan camera left",
 	INPUT_CAMERA_PAN_RIGHT: "Pan camera right",
+	INPUT_CAMERA_ORBIT_LEFT: "Orbit camera left",
+	INPUT_CAMERA_ORBIT_RIGHT: "Orbit camera right",
 }
 const MainMenuScene = preload("res://scenes/ui/MainMenu.tscn")
 const ModelShowcase = preload("res://scripts/ui/model_showcase.gd")
@@ -344,6 +362,10 @@ var _ui_refresh_depth := 0
 var _ui_projection_state: Dictionary = {}
 var _ui_projection_revision := -1
 var _ui_actor := 0
+var _cached_actor_state: Dictionary = {}
+var _cached_actor_revision := -1
+var _cached_actor_key := ""
+var _cached_actor_value := 0
 var _ui_choices: Dictionary = {}
 var _ui_decisions: Dictionary = {}
 var _ui_gate_errors: Dictionary = {}
@@ -378,6 +400,10 @@ var decision_label: Label
 var objective_summary: Label
 var combat_hud
 var main_menu
+var ui_router := UIRouter.new()
+var toast_banner: ToastBanner
+var confirm_modal: ConfirmModal
+var end_phase_confirm_disabled := false
 var home_nav_button: Button
 var menu_return_tab := 1
 var tactical_overlay: Control
@@ -400,6 +426,7 @@ var help_scroll: ScrollContainer
 var diagnostics_scroll: ScrollContainer
 var decision_view: Dictionary = {}
 var workshop_scroll: ScrollContainer
+var models_scroll: ScrollContainer
 var tools_scroll: ScrollContainer
 var model_showcase: Node3D
 var battlefield_editor: Node3D
@@ -419,6 +446,8 @@ var display_mode_picker: OptionButton
 var resolution_picker: OptionButton
 var ui_scale_picker: OptionButton
 var language_picker: OptionButton
+var player_palette_picker: OptionButton
+var text_scale_picker: OptionButton
 var settings_toggles: Dictionary = {}
 var settings_audio_sliders: Dictionary = {}
 var settings_audio_mutes: Dictionary = {}
@@ -450,6 +479,7 @@ var wheel_zoom_target := 0.0
 var wheel_zoom_anchor: Variant = null
 var angle := 0.0
 var pan_velocity := Vector3.ZERO
+var orbit_velocity := 0.0
 var orbit_angle_target := 0.0
 var orbit_angle_active := false
 var camera_annotations_dirty := false
@@ -469,6 +499,15 @@ var official_terrain_layout := Combat.Mission.DEFAULT_TERRAIN_LAYOUT
 var terrain_root: Node3D
 var terrain_annotations: Array[Label3D] = []
 var terrain_signature := ""
+var _terrain_areas_ref: Array = []
+var _terrain_surfaces_ref: Array = []
+var _terrain_props_ref: Array = []
+var _terrain_zones_ref: Dictionary = {}
+var _terrain_show_zones := false
+var _terrain_objectives_key := ""
+var _selection_style_cache: Dictionary = {}
+var _selection_panel_key := ""
+var _selection_health_key := ""
 var combat_button: Button
 var objective_button: Button
 var mission_id := "elimination"
@@ -611,6 +650,8 @@ var command_panel_title: Label
 var decision_footer
 var round_receipt_panel: PanelContainer
 var command_panel_body: VBoxContainer
+var command_panel_phase_divider: HSeparator
+var command_panel_phase_slot: VBoxContainer
 var tactical_opportunity_label: Label
 var command_panel_open := true
 var command_panel_pending_revision := -1
@@ -643,6 +684,7 @@ func _ready() -> void:
 	add_child(session_transport)
 	network_extensions.name = "NetworkExtensions"
 	add_child(network_extensions)
+	m11_session.bind(self)
 	session_transport.bind(multiplayer)
 	_build_board()
 	_build_ui()
@@ -729,12 +771,13 @@ func _ensure_tactical_input_actions() -> void:
 		var has_keyboard_binding := false
 		for input_event: InputEvent in InputMap.action_get_events(action_name):
 			if input_event is InputEventKey:
+				(input_event as InputEventKey).device = -1
 				has_keyboard_binding = true
-				break
 		if has_keyboard_binding:
 			continue
 		var keycode := int(DEFAULT_CONTROL_BINDINGS[action])
 		var key_event := InputEventKey.new()
+		key_event.device = -1
 		key_event.physical_keycode = keycode
 		key_event.keycode = keycode
 		InputMap.action_add_event(action_name, key_event)
@@ -755,7 +798,9 @@ func _sync_board() -> void:
 	MainScreenFlow.sync_board(self)
 
 func _spawn_pieces() -> void:
+	var t_spawn := PerfMetrics.scope_begin(self, &"spawn_pieces")
 	MainControlBuilder.spawn_pieces(self)
+	PerfMetrics.scope_end(self, &"spawn_pieces", t_spawn)
 
 func _canonical_visual_definition(faction: String, unit_id: String) -> String:
 	return LocalVisualVariants.canonical_definition(faction, unit_id)
@@ -809,6 +854,9 @@ func _clear_board_feedback() -> void:
 
 func _board_motion_enabled() -> bool:
 	return not reduced_motion_enabled and board_feedback_toggle != null and board_feedback_toggle.button_pressed and combat_tray.speed.selected != 2
+
+func _camera_smoothing_enabled() -> bool:
+	return not reduced_motion_enabled
 
 func _finish_casualty_feedback() -> void:
 	for model: int in casualty_tweens:
@@ -1265,8 +1313,13 @@ func _fit_army_panel_height() -> void:
 
 func _board_top() -> float:
 	if combat_hud != null and combat_hud.header_panel != null:
-		return maxf(112, combat_hud.header_panel.get_global_rect().end.y + 16)
-	return 112
+		var top: float = maxf(64.0, combat_hud.header_panel.get_global_rect().end.y + 6.0)
+		var dec_panel: Control = combat_hud.decision_panel
+		if dec_panel != null and dec_panel.visible:
+			var dec_h := maxf(dec_panel.size.y, dec_panel.get_combined_minimum_size().y)
+			top = maxf(top, dec_panel.position.y + dec_h + 8.0)
+		return top
+	return 68.0
 
 func _sync_gameplay_workspace() -> void:
 	MainScreenFlow.sync_gameplay_workspace(self)
@@ -1290,10 +1343,13 @@ func _dismiss_home(tab_index: int = 1, refresh_state: bool = true) -> void:
 	if main_menu != null: main_menu.visible = false
 	if tactical_overlay_content != null: _close_tactical_screen()
 	sidebar_panel.visible = true
-	match_tabs.current_tab = clampi(tab_index, 0, match_tabs.get_tab_count() - 1)
+	var target_tab := clampi(tab_index, 0, match_tabs.get_tab_count() - 1)
+	if target_tab >= 0: match_tabs.set_tab_hidden(target_tab, false)
+	match_tabs.current_tab = target_tab
 	menu_return_tab = match_tabs.current_tab
 	_layout_ui()
 	if refresh_state: _refresh()
+	elif combat_enabled: _refresh_local_handoff()
 
 func _open_new_match_workspace() -> void:
 	MainScreenFlow.open_new_match_workspace(self)
@@ -1323,11 +1379,34 @@ func _preparation_progress_style(color: Color) -> StyleBoxFlat:
 
 func _new_setup_divider() -> ColorRect:
 	var divider := ColorRect.new()
-	divider.color = Color("5c5338")
+	divider.color = UiTokens.border_default()
 	divider.custom_minimum_size.y = 1
 	divider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return divider
+
+func _show_toast(message: String, tone: String = "info", duration: float = 2.8) -> void:
+	if toast_banner == null or not toast_banner.is_inside_tree():
+		return
+	toast_banner.show_toast(message, tone, duration, reduced_motion_enabled)
+	LayoutController.layout_toast_banner(self)
+
+func _apply_unified_theme() -> void:
+	var unified := UiTheme.build()
+	for panel_ctrl: Variant in [sidebar_panel, command_panel, army_panel, guide_panel, main_menu]:
+		if panel_ctrl is Control and is_instance_valid(panel_ctrl):
+			(panel_ctrl as Control).theme = unified
+	if tactical_overlay != null:
+		var screen := tactical_overlay.get_node_or_null("TacticalScreen") as Control
+		if screen != null:
+			screen.theme = unified
+	if combat_hud != null and combat_hud.has_method("apply_theme_tokens"):
+		combat_hud.apply_theme_tokens()
+	if is_inside_tree():
+		rendered_board_size = Vector2.ZERO
+		_sync_board()
+		_spawn_pieces()
+		_refresh()
 
 func _refresh_local_match_preparation_progress(show_progress: bool, caption: String = "", checking_sources: bool = false, preparation_finished: bool = false) -> void:
 	MainMatchFlow.refresh_local_match_preparation_progress(self, show_progress, caption, checking_sources, preparation_finished)
@@ -1660,6 +1739,7 @@ func _start_saved_match(local_match: bool = true, tactical_training: bool = fals
 
 func _connected_to_server() -> void:
 	status.text = "Connected. Verifying session seat…"
+	if m11_session != null: m11_session.on_connected_to_server(self)
 
 func _submit_saved_army() -> void:
 	MainMatchFlow.submit_saved_army(self)
@@ -1837,6 +1917,7 @@ func _stop_camera_motion() -> void:
 	wheel_zoom_target = 0.0
 	wheel_zoom_anchor = null
 	pan_velocity = Vector3.ZERO
+	orbit_velocity = 0.0
 	orbit_angle_active = false
 	orbit_angle_target = angle
 	if focus_tween != null and focus_tween.is_running(): focus_tween.kill()
@@ -1866,14 +1947,23 @@ func _refresh_decision_camera() -> void:
 	BoardRefreshPresenter.refresh_decision_camera(self)
 
 func _process(delta: float) -> void:
+	var t_proc := Time.get_ticks_usec() if perf_metrics.enabled else 0
 	BoardViewController.process(self, delta)
+	if perf_metrics.enabled:
+		perf_metrics.record_process_frame(t_proc)
+		if perf_overlay != null:
+			perf_overlay.tick(delta)
 
 func _advance_wheel_zoom(delta: float) -> void:
 	BoardViewController.advance_wheel_zoom(self, delta)
 
 func _keyboard_choice_has_focus() -> bool:
 	var focused := get_viewport().gui_get_focus_owner()
-	return focused is LineEdit or focused is TextEdit or focused is OptionButton or focused is SpinBox or focused is Tree or focused is ItemList
+	if focused is LineEdit or focused is TextEdit:
+		return true
+	if focused is OptionButton and (focused as OptionButton).get_popup().visible:
+		return true
+	return false
 
 func _handle_datasheet_scroll_key(event: InputEvent) -> bool:
 	return MainCommandActions.handle_datasheet_scroll_key(self, event)
@@ -1901,7 +1991,18 @@ func _ui_projection_valid() -> bool:
 	return _ui_refresh_depth > 0 and is_same(_ui_projection_state, state) and _ui_projection_revision == int(state.get("revision", -1))
 
 func _match_actor() -> int:
-	return _ui_actor if _ui_projection_valid() else Combat.actor(state)
+	if _ui_projection_valid():
+		return _ui_actor
+	var rev := int(state.get("revision", -1))
+	var actor_key := "%s|%d|%d" % [str(state.get("phase", "")), int(state.get("active", -1)), int(state.get("fight_actor", -1))]
+	if is_same(_cached_actor_state, state) and _cached_actor_revision == rev and _cached_actor_key == actor_key:
+		return _cached_actor_value
+	var resolved := Combat.actor(state)
+	_cached_actor_state = state
+	_cached_actor_revision = rev
+	_cached_actor_key = actor_key
+	_cached_actor_value = resolved
+	return resolved
 
 func _available_unit_choices(player: int) -> Array:
 	if not _ui_projection_valid(): return Combat.unit_choices(state, player)
@@ -1921,6 +2022,7 @@ func _ui_command_error(player: int) -> String:
 	return str(_ui_gate_errors[player])
 
 func _local_player() -> int:
+	if network_extensions != null and network_extensions.spectator_mode: return 0
 	return (_match_actor() if combat_enabled else int(state.active)) if mode == "local" else (1 if mode == "host" else 2)
 
 func _refresh_tactical_opportunity_cue() -> void:
@@ -2269,6 +2371,14 @@ func _release_allocation_submission() -> void:
 	_refresh()
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey:
+		var ke := event as InputEventKey
+		if ke.pressed and not ke.echo and (ke.keycode == KEY_F3 or ke.physical_keycode == KEY_F3):
+			if perf_overlay != null:
+				perf_overlay.toggle()
+			get_viewport().set_input_as_handled()
+			return
+	perf_metrics.note_input(event)
 	# Filter repeated activation before Control input, without consuming board or
 	# other menu events. A fresh intentional confirmation remains available.
 	if _decision_repeat_input(event): get_viewport().set_input_as_handled()
@@ -2379,6 +2489,7 @@ func _join() -> void:
 func _offline(message: String) -> void:
 	MatchRecovery.dismiss(OS.get_process_id())
 	session_transport.reset()
+	if m11_session != null: m11_session.reset(self)
 	mode = "local"
 	awaiting_initial_authoritative_snapshot = false
 	reconnect_coordinator.clear()
@@ -2425,7 +2536,7 @@ func _peer_connected(id: int) -> void:
 
 @rpc("authority", "call_remote", "reliable")
 func receive_seat_challenge(session_id: String, nonce: String, claimed: bool) -> void:
-	if mode != "client": return
+	if mode != "client" or (m11_session != null and m11_session.spectator_requested): return
 	var proof: Dictionary = match_session.accept_challenge(session_id, nonce, claimed)
 	if not proof.error.is_empty():
 		_offline(proof.error)
@@ -2513,6 +2624,8 @@ func _broadcast() -> void:
 			for owner: Variant in armies:
 				armies[owner] = _gameplay_roster(armies[owner])
 		receive_state.rpc_id(guest_id, public_snapshot)
+	if mode == "host" and m11_session != null:
+		m11_session.on_host_broadcast(self)
 	if not autosave_error.is_empty() and state.get("phase") != "army_selection":
 		var notice_prefix := "Autosave paused: " if active_save_slot < 1 and not autosave_error.begins_with("History:") else "Autosave failed: "
 		status.text = notice_prefix + autosave_error
@@ -2606,6 +2719,7 @@ func _load_match(as_host: bool = false, validate_only: bool = false, saved_overr
 
 func _exit_tree() -> void:
 	MatchRecovery.dismiss(OS.get_process_id())
+	if m11_session != null: m11_session.cleanup()
 
 @rpc("authority", "call_remote", "reliable")
 func receive_state(snapshot: Dictionary) -> void:
@@ -2669,6 +2783,64 @@ func receive_feedback(message: String) -> void:
 		setup_feedback_status.text = message
 		setup_feedback_status.visible = true
 	status.text = message
+
+func _unacted_phase_squad_names() -> PackedStringArray:
+	var result := PackedStringArray()
+	if not combat_enabled or state.is_empty():
+		return result
+	var actor := _local_player()
+	if actor <= 0 or actor != int(state.get("active", 0)):
+		return result
+	var phase := str(state.get("phase", ""))
+	if phase not in ["movement", "shooting", "charge", "fight"]:
+		return result
+	var seen := {}
+	for unit: Dictionary in state.get("units", {}).values():
+		if int(unit.get("owner", 0)) != actor or int(unit.get("wounds", 0)) <= 0 or not bool(unit.get("on_battlefield", true)):
+			continue
+		var sid := int(unit.get("squad", -1))
+		if sid < 0 or seen.has(sid):
+			continue
+		seen[sid] = true
+		var sq: Dictionary = state.get("squads", {}).get(sid, {})
+		var acted := false
+		if phase == "movement":
+			acted = bool(sq.get("moved", false)) or bool(sq.get("remained_stationary", false))
+		elif phase == "shooting":
+			acted = bool(sq.get("shot", false)) or (bool(sq.get("advanced", false)) and not bool(unit.get("assault_eligible", false)))
+		elif phase == "charge":
+			acted = bool(sq.get("charged", false)) or bool(sq.get("advanced", false)) or bool(sq.get("fell_back", false))
+		elif phase == "fight":
+			acted = bool(sq.get("fought", false))
+		if not acted:
+			result.append(str(sq.get("name", "Squad %d" % sid)))
+	return result
+
+func _confirm_or_request_end() -> void:
+	if end_button != null and end_button.disabled:
+		return
+	var unacted := _unacted_phase_squad_names()
+	if end_phase_confirm_disabled or confirm_modal == null or unacted.is_empty():
+		_request_end()
+		return
+	var phase_name := str(state.get("phase", "current")).capitalize()
+	var preview_names: Array[String] = []
+	for i in range(mini(4, unacted.size())):
+		preview_names.append("• " + unacted[i])
+	if unacted.size() > 4:
+		preview_names.append("• +%d more" % (unacted.size() - 4))
+	var summary := "\n".join(preview_names)
+	var body := "%d unit(s) have not acted in %s:\n%s\n\nEnd this phase anyway?" % [unacted.size(), phase_name, summary]
+	for conn: Dictionary in confirm_modal.confirmed.get_connections():
+		confirm_modal.confirmed.disconnect(conn.callable)
+	confirm_modal.confirmed.connect(func(suppress: bool) -> void:
+		if suppress:
+			end_phase_confirm_disabled = true
+			screen_settings.set_value("gameplay", "skip_end_phase_confirm", true)
+			screen_settings.save(ui_preferences_path)
+		_request_end()
+	, CONNECT_ONE_SHOT)
+	confirm_modal.open_dialog("End %s Phase?" % phase_name, body, "End Phase", "Stay in Phase", false, "Don't ask again for unacted units")
 
 func _request_end() -> void:
 	if mode == "client":

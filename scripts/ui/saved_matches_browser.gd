@@ -2,6 +2,8 @@ extends ScrollContainer
 ## Local save-slot browser. Loading is read-only until main.gd completes full compatibility checks.
 const MatchSave = preload("res://scripts/match_save.gd")
 const WorkspaceTheme = preload("res://scripts/ui/workspace_theme.gd")
+const UiTokens = preload("res://scripts/ui/theme/ui_tokens.gd")
+const UiTheme = preload("res://scripts/ui/theme/ui_theme.gd")
 
 signal load_requested(slot: int)
 signal save_requested(slot: int)
@@ -24,7 +26,7 @@ var autosave_slot := 0
 
 
 func _ready() -> void:
-	theme = WorkspaceTheme.create()
+	theme = UiTheme.build()
 	horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -51,7 +53,7 @@ func _ready() -> void:
 	row.add_child(refresh_button)
 	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	summary.custom_minimum_size.y = 56
-	summary.add_theme_color_override("font_color", WorkspaceTheme.GOLD)
+	summary.add_theme_color_override("font_color", UiTokens.GOLD_BRIGHT)
 	column.add_child(summary)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.custom_minimum_size.y = 38

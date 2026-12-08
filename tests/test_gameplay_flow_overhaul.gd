@@ -123,6 +123,21 @@ func _test_phase_4_phase_eligibility() -> void:
 	enabled.phase = "fight"
 	enabled.fight_step = "complete"
 	check(bool(PhaseEligibility.can_auto_skip(enabled, never_charge).get("skip", false)), "Empty fight phase auto-skips when no Fight-start triggers or combat eligibilities exist")
+	enabled.phase = "start_turn"
+	check(bool(PhaseEligibility.can_auto_skip(enabled, never_charge).get("skip", false)), "Option A: empty start_turn auto-skips when auto_advance_empty_phases is enabled")
+	var start_turn_disabled := enabled.duplicate(true)
+	start_turn_disabled.auto_advance_empty_phases = false
+	check(not bool(PhaseEligibility.can_auto_skip(start_turn_disabled, never_charge).get("skip", false)), "Option A: start_turn stays manual when auto_advance_empty_phases is false")
+	var start_turn_battle := enabled.duplicate(true)
+	start_turn_battle["battle_setup_owner"] = 1
+	var DecisionCamera = preload("res://scripts/ui/decision_camera.gd")
+	var cam_state := {
+		"round": 1, "phase": "command", "active": 1, "turn": 1,
+		"units": {10: {"owner": 1, "squad": 5, "wounds": 2, "on_battlefield": true}, 20: {"owner": 2, "squad": 6, "wounds": 2, "on_battlefield": true}},
+		"squads": {5: {"owner": 1}, 6: {"owner": 2}},
+	}
+	var cam_sub: Dictionary = DecisionCamera.subject(cam_state, 20, {}, {"actor": 1, "ordinary": true})
+	check(cam_sub.get("models", []) == [10] and str(cam_sub.get("key", "")).begins_with("turn-start:"), "Turn-start DecisionCamera frames active player squads when enemy unit is selected")
 
 func _test_phase_5_round_receipt() -> void:
 	var state := {

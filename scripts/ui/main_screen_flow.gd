@@ -5,6 +5,7 @@ const TerrainRenderer = preload("res://scripts/ui/terrain_renderer.gd")
 const BattlefieldEditor = preload("res://scripts/ui/battlefield_editor.gd")
 const BattlefieldLibrary = preload("res://scripts/battlefield_library.gd")
 const BattlefieldMap = preload("res://scripts/edition_11/battlefield_map.gd")
+const ProceduralTokens = preload("res://scripts/ui/procedural_miniature_tokens.gd")
 ## `_show_first_run_model_prompt` extracted from main.gd; the host owns controls and state.
 
 static func show_first_run_model_prompt(host) -> void:
@@ -63,18 +64,18 @@ static func sync_board(host) -> void:
 	for child in host.board_root.get_children():
 		host.board_root.remove_child(child)
 		child.queue_free()
-	host._box(Vector3(size.x, 0.3, size.y), Vector3(0, -0.16, 0), Color("343f44"), host.board_root)
+	host._box(Vector3(size.x, 0.3, size.y), Vector3(0, -0.16, 0), Color("222c38"), host.board_root)
 	var grid_boxes: Array[Dictionary] = []
 	for x in range(ceili(-size.x / 2.0), floori(size.x / 2.0) + 1):
 		grid_boxes.append({"size": Vector3(0.018, 0.01, size.y), "at": Vector3(x, 0.01, 0)})
 	for z in range(ceili(-size.y / 2.0), floori(size.y / 2.0) + 1):
 		grid_boxes.append({"size": Vector3(size.x, 0.01, 0.018), "at": Vector3(0, 0.01, z)})
-	host._add_batched_boxes(grid_boxes, Color("485358"), host.board_root)
+	host._add_batched_boxes(grid_boxes, Color("2e3c4d"), host.board_root)
 	var border_boxes: Array[Dictionary] = []
 	for side in [-1, 1]:
 		border_boxes.append({"size": Vector3(0.035, 0.02, size.y), "at": Vector3(side * size.x / 2.0, 0.01, 0)})
 		border_boxes.append({"size": Vector3(size.x, 0.02, 0.035), "at": Vector3(0, 0.01, side * size.y / 2.0)})
-	host._add_batched_boxes(border_boxes, Color("a3b4bc"), host.board_root)
+	host._add_batched_boxes(border_boxes, Color("6c7f96"), host.board_root)
 	host.zoom = maxf(18.0, maxf(size.x, size.y) * 0.82)
 	if host.camera != null: host._update_camera()
 
@@ -95,20 +96,26 @@ static func sync_local_model_visual(host, model_id: int, appearance_index: int =
 		if not identity.is_empty() and identity not in candidate_ids: candidate_ids.append(identity)
 	var family_identity: Variant = shared if not shared.is_empty() else palette
 	var visual_family: String = host.model_imports.visual_family_for(family_identity, definition, maxi(0, appearance_index), family_identity.is_empty())
-	var automatic_fallbacks: Array[String] = host.model_imports.automatic_variants_for(definition, maxi(0, appearance_index), visual_family)
+	var prefer_user_default := bool(host.model_imports.has_user_linked_mapping(definition)) if host.model_imports.has_method("has_user_linked_mapping") else false
+	var suppress_automatic := bool(host.model_imports.prefers_builtin(definition)) if host.model_imports.has_method("prefers_builtin") else false
+	var automatic_fallbacks: Array[String] = [] if suppress_automatic else host.model_imports.automatic_variants_for(definition, maxi(0, appearance_index), visual_family)
 	for identity: String in automatic_fallbacks:
 		if identity not in candidate_ids: candidate_ids.append(identity)
 	var candidate_states: Array = []
 	for identity: String in candidate_ids:
 		var candidate_status: Dictionary = host.model_imports.visual_variant_status(identity, definition)
 		candidate_states.append([identity, str(candidate_status.get("state", "missing")), str(candidate_status.get("reason", ""))])
-	var default_variant: Variant = definition if host.model_imports.mappings.has(definition) else ""
+	var default_variant: Variant = "" if suppress_automatic and not prefer_user_default else (definition if host.model_imports.mappings.has(definition) else "")
 	if not default_variant.is_empty():
 		var default_status: Dictionary = host.model_imports.visual_default_status(definition)
 		candidate_states.append([default_variant, str(default_status.get("state", "missing")), str(default_status.get("reason", ""))])
-	var cache_identity := JSON.stringify(candidate_states).sha256_text() if not candidate_states.is_empty() else "default:" + definition
+	var matching_mode := str(host.model_imports.visual_matching_mode()) if host.model_imports.has_method("visual_matching_mode") else "cohesive_squad"
+	var cache_identity := "%s|%s|%s|%s" % [str(candidate_states), str(prefer_user_default), str(suppress_automatic), matching_mode] if (not candidate_states.is_empty() or prefer_user_default or suppress_automatic or matching_mode != "cohesive_squad") else "default:" + definition
 	var piece: MeshInstance3D = host.pieces[model_id]
 	if str(piece.get_meta("local_visual_identity", "")) == cache_identity:
+		if not bool(piece.get_meta("imported_visual", false)) and str(piece.get_meta("local_visual_loadout_signature", "")) != loadout_signature:
+			_refresh_procedural_silhouette(piece, unit)
+		_sync_role_base_rim(host, piece, unit)
 		piece.set_meta("local_visual_loadout_signature", loadout_signature)
 		piece.set_meta("local_visual_appearance_index", appearance_index)
 		return
@@ -117,18 +124,17 @@ static func sync_local_model_visual(host, model_id: int, appearance_index: int =
 		piece.remove_child(old_visual)
 		old_visual.queue_free()
 	var placeholder_shape := str(piece.get_meta("placeholder_shape", "circle"))
-	var cylinder := piece.mesh as CylinderMesh
+	var radius_val := float(unit.get("radius", 0.32))
 	if placeholder_shape == "oval":
-		piece.mesh = host.BoardPrimitives.oval_base_mesh(float(piece.get_meta("base_half_length", unit.get("radius", 0.32))), float(piece.get_meta("base_half_width", unit.get("radius", 0.32))), float(piece.get_meta("placeholder_height", 1.2)))
+		piece.mesh = host.BoardPrimitives.oval_base_mesh(float(piece.get_meta("base_half_length", radius_val)), float(piece.get_meta("base_half_width", radius_val)), float(piece.get_meta("placeholder_height", 1.2)))
 	elif placeholder_shape == "hull":
-		var hull_box := piece.mesh as BoxMesh
-		if hull_box != null:
-			hull_box.size.y = float(piece.get_meta("placeholder_height", hull_box.size.y))
+		var hl := float(piece.get_meta("base_half_length", radius_val))
+		var hw := float(piece.get_meta("base_half_width", radius_val))
+		piece.mesh = host.BoardPrimitives.box_mesh(Vector3(hl * 2.0, float(piece.get_meta("placeholder_height", 1.2)), hw * 2.0))
 		var prow := piece.get_node_or_null("HullFacingCue")
 		if prow != null: prow.visible = true
-	elif cylinder != null:
-		cylinder.height = float(piece.get_meta("placeholder_height", cylinder.height))
-		cylinder.top_radius = float(piece.get_meta("placeholder_top_radius", cylinder.top_radius))
+	else:
+		piece.mesh = host.BoardPrimitives.cylinder_mesh(float(piece.get_meta("placeholder_top_radius", radius_val)), radius_val, float(piece.get_meta("placeholder_height", 1.2)))
 	var appearance_probe := func(identity: String) -> Dictionary:
 		var candidate_visual: Node3D = host.model_imports.visual_variant_for(identity, float(unit.get("radius", 0.0)))
 		if candidate_visual != null:
@@ -159,22 +165,23 @@ static func sync_local_model_visual(host, model_id: int, appearance_index: int =
 		automatic_fallbacks,
 		appearance_probe,
 		default_variant,
-		default_probe
+		default_probe,
+		prefer_user_default,
+		suppress_automatic
 	)
 	var visual: Node3D = resolution.get("visual")
 	var resolved_identity := str(resolution.get("variant_id", ""))
 	if visual != null:
 		if placeholder_shape == "oval":
-			piece.mesh = host.BoardPrimitives.oval_base_mesh(float(piece.get_meta("base_half_length", unit.get("radius", 0.32))), float(piece.get_meta("base_half_width", unit.get("radius", 0.32))), 0.08)
+			piece.mesh = host.BoardPrimitives.oval_base_mesh(float(piece.get_meta("base_half_length", radius_val)), float(piece.get_meta("base_half_width", radius_val)), 0.08)
 		elif placeholder_shape == "hull":
-			var hull_box := piece.mesh as BoxMesh
-			if hull_box != null:
-				hull_box.size.y = 0.08
+			var hl := float(piece.get_meta("base_half_length", radius_val))
+			var hw := float(piece.get_meta("base_half_width", radius_val))
+			piece.mesh = host.BoardPrimitives.box_mesh(Vector3(hl * 2.0, 0.08, hw * 2.0))
 			var prow := piece.get_node_or_null("HullFacingCue")
 			if prow != null: prow.visible = false
-		elif cylinder != null:
-			cylinder.height = 0.08
-			cylinder.top_radius = float(unit.get("radius", 0.32))
+		else:
+			piece.mesh = host.BoardPrimitives.cylinder_mesh(radius_val, radius_val, 0.08)
 		var visual_root := Node3D.new()
 		visual_root.name = "LocalModelVisual"
 		visual_root.position.y = 0.04
@@ -186,8 +193,8 @@ static func sync_local_model_visual(host, model_id: int, appearance_index: int =
 		if sil != null: sil.visible = false
 	else:
 		piece.set_meta("imported_visual", false)
-		var sil := piece.get_node_or_null("ProceduralSilhouette")
-		if sil != null: sil.visible = true
+		_refresh_procedural_silhouette(piece, unit)
+	_sync_role_base_rim(host, piece, unit)
 	piece.set_meta("local_visual_identity", cache_identity)
 	piece.set_meta("local_visual_resolved", resolved_identity)
 	piece.set_meta("local_visual_source", str(resolution.get("source", "built_in")))
@@ -197,6 +204,53 @@ static func sync_local_model_visual(host, model_id: int, appearance_index: int =
 	piece.set_meta("local_visual_attempts", resolution.get("attempts", []))
 	piece.set_meta("local_visual_loadout_signature", loadout_signature)
 	piece.set_meta("local_visual_appearance_index", appearance_index)
+
+static func _sync_role_base_rim(host, piece: MeshInstance3D, unit: Dictionary) -> void:
+	var old_rim := piece.get_node_or_null("RoleBaseRim")
+	if old_rim != null:
+		piece.remove_child(old_rim)
+		old_rim.queue_free()
+	var show_rims := true
+	if host.model_imports != null and host.model_imports.has_method("show_role_base_rims"):
+		show_rims = bool(host.model_imports.show_role_base_rims())
+	if not show_rims or not bool(piece.get_meta("imported_visual", false)):
+		piece.set_meta("local_visual_role_rim", "")
+		return
+	var squad_id := int(unit.get("squad", -1))
+	var squad_units: Array = []
+	if squad_id >= 0 and host.state.get("units") is Dictionary:
+		for candidate_val: Variant in host.state.units.values():
+			if candidate_val is Dictionary and int(candidate_val.get("squad", -1)) == squad_id:
+				squad_units.append(candidate_val)
+	var rim_spec := ProceduralTokens.role_rim_spec(unit, squad_units)
+	if rim_spec.is_empty():
+		piece.set_meta("local_visual_role_rim", "")
+		return
+	var shape_kind := str(piece.get_meta("placeholder_shape", "circle"))
+	var radius_val := float(unit.get("radius", 0.32))
+	var hl := float(piece.get_meta("base_half_length", radius_val))
+	var hw := float(piece.get_meta("base_half_width", radius_val))
+	var rim := MeshInstance3D.new()
+	rim.name = "RoleBaseRim"
+	rim.mesh = host.BoardPrimitives.role_rim_mesh(shape_kind, radius_val, hl, hw)
+	rim.material_override = host.BoardPrimitives.material(rim_spec.get("color", Color("e8bc62")))
+	rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	rim.position.y = 0.012
+	piece.add_child(rim)
+	piece.set_meta("local_visual_role_rim", str(rim_spec.get("kind", "")))
+
+static func _refresh_procedural_silhouette(piece: MeshInstance3D, unit: Dictionary) -> void:
+	var old_sil := piece.get_node_or_null("ProceduralSilhouette")
+	if old_sil != null:
+		piece.remove_child(old_sil)
+		old_sil.queue_free()
+	var token_color := Color("4a90c4") if int(unit.get("owner", 1)) == 1 else Color("c45b4a")
+	var height := float(piece.get_meta("placeholder_height", 1.2))
+	var radius := float(unit.get("radius", 0.32))
+	var hl := float(piece.get_meta("base_half_length", radius))
+	var hw := float(piece.get_meta("base_half_width", radius))
+	var sil := ProceduralTokens.build_silhouette(unit, token_color, height * 0.5, radius, hl, hw)
+	piece.add_child(sil)
 
 static func show_board_feedback(host, model_id: int, message: String, tint: Color, hold: float = 0.0) -> void:
 	if not host.pieces.has(model_id): return
@@ -229,30 +283,22 @@ static func show_board_feedback(host, model_id: int, message: String, tint: Colo
 static func setup_section(host, parent: VBoxContainer, title_text: String, description: String = "") -> VBoxContainer:
 	var card := PanelContainer.new()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var card_style := StyleBoxFlat.new()
-	card_style.bg_color = Color("171e25")
-	card_style.border_color = Color("344654")
-	card_style.set_border_width_all(1)
-	card_style.set_corner_radius_all(8)
-	card_style.content_margin_left = 12
-	card_style.content_margin_right = 12
-	card_style.content_margin_top = 10
-	card_style.content_margin_bottom = 10
+	var card_style: StyleBoxFlat = host.UiTheme.make_box(host.UiTokens.SURFACE_RAISED, host.UiTokens.border_default(), host.UiTokens.RADIUS_MD, 1, 14.0, 12.0)
 	card.add_theme_stylebox_override("panel", card_style)
 	parent.add_child(card)
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 7)
+	content.add_theme_constant_override("separation", 8)
 	card.add_child(content)
 	var heading := Label.new()
 	heading.text = title_text
-	heading.add_theme_font_size_override("font_size", 15)
-	heading.add_theme_color_override("font_color", Color("e8bc62"))
+	host.UiTheme.apply_display_font(heading, 17, true)
+	heading.add_theme_color_override("font_color", host.UiTokens.INK_PRIMARY)
 	content.add_child(heading)
 	if not description.is_empty():
 		var caption := Label.new()
 		caption.text = description
 		caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		caption.add_theme_color_override("font_color", Color("b8c5ce"))
+		host.UiTheme.apply_text_style(caption, host.UiTokens.TEXT_CAPTION, "regular", host.UiTokens.INK_SECONDARY)
 		content.add_child(caption)
 	return content
 
@@ -277,6 +323,12 @@ static func show_tactical_screen(host, content: Control, title: String) -> void:
 	host.tactical_overlay_return_focus = return_focus
 	host.tactical_overlay_content = content
 	host.tactical_overlay_title.text = title
+	if host.get("ui_router") != null:
+		var overlay_id := title.to_lower().strip_edges()
+		if host.combat_enabled and content in [host.datasheet_details, host.history_scroll, host.mission_overview_scroll, host.help_scroll, host.diagnostics_scroll]:
+			host.ui_router.set_drawer(overlay_id, return_focus if return_focus is Control else null)
+		else:
+			host.ui_router.set_modal(overlay_id, return_focus if return_focus is Control else null)
 	if content != host.settings_panel:
 		host.tactical_overlay_parent = content.get_parent()
 		host.tactical_overlay_index = content.get_index()
@@ -396,20 +448,32 @@ static func sync_gameplay_workspace(host) -> void:
 		if host.round_receipt_panel != null and host.round_receipt_panel.get_parent() == host.command_panel_body:
 			host.command_panel_body.move_child(host.round_receipt_panel, 1 if host.tactical_opportunity_label != null and host.tactical_opportunity_label.get_parent() == host.command_panel_body else 0)
 		host.gameplay_scroll.visible = true
-		if host.action_groups.has("phase") and host.action_groups.phase.container.get_parent() != host.command_panel_body:
-			host.action_groups.phase.container.reparent(host.command_panel_body, false)
+		if host.action_groups.has("phase"):
+			var phase_dest: Node = host.command_panel_phase_slot if host.command_panel_phase_slot != null else host.command_panel_body
+			if host.action_groups.phase.container.get_parent() != phase_dest:
+				host.action_groups.phase.container.reparent(phase_dest, false)
+			if host.command_panel_phase_divider != null:
+				host.command_panel_phase_divider.visible = host.action_groups.phase.container.visible
 	else:
+		if host.command_panel_phase_divider != null:
+			host.command_panel_phase_divider.visible = false
 		if host.gameplay_scroll.get_parent() != host.match_tabs:
 			host.gameplay_scroll.reparent(host.match_tabs, false)
 			host.match_tabs.move_child(host.gameplay_scroll, mini(1, host.match_tabs.get_child_count() - 1))
 		var header: Variant = host.sidebar_panel.get_child(0).get_child(0)
 		if host.action_groups.has("phase") and host.action_groups.phase.container.get_parent() != header:
 			host.action_groups.phase.container.reparent(header, false)
+	var active_tab_ctrl: Control = host.match_tabs.get_current_tab_control()
 	for index: int in range(host.match_tabs.get_tab_count()):
-		host.match_tabs.set_tab_hidden(index, index not in [0, 1] or (host.combat_enabled and index == 0))
+		var ctrl: Control = host.match_tabs.get_tab_control(index)
+		var is_primary: bool = ctrl == host.new_match_scroll or ctrl == host.gameplay_scroll
+		var keep_active_workspace: bool = ctrl != null and ctrl == active_tab_ctrl and (ctrl == host.workshop_scroll or ctrl == host.models_scroll)
+		host.match_tabs.set_tab_hidden(index, (not is_primary and not keep_active_workspace) or (host.combat_enabled and ctrl == host.new_match_scroll))
 
 static func open_home(host) -> void:
 	if host.main_menu == null: return
+	if host.get("ui_router") != null:
+		host.ui_router.replace_route(host.UIRouter.ROUTE_HOME)
 	host.attack_feedback.clear()
 	host._stop_camera_motion()
 	host.menu_return_tab = host.match_tabs.current_tab if host.match_tabs != null else 1
@@ -438,7 +502,7 @@ static func open_menu_section(host, tab_index: int) -> void:
 		host._show_tactical_screen(host.workshop_scroll, "MINIATURE LIBRARY" if tab_index == 2 else "ARMY WORKSHOP")
 		return
 	if tab_index == 5:
-		host._show_tactical_screen(host.tools_scroll, "Training Tools")
+		host._show_tactical_screen(host.tools_scroll, "TRAINING TOOLS")
 		return
 	host._dismiss_home(tab_index, false)
 
@@ -449,6 +513,7 @@ static func start_model_showcase(host) -> void:
 	host.showcase_requested = true
 	host.showcase_button.disabled = true
 	host.showcase_cancel_button.visible = true
+	host.showcase_progress.visible = true
 	host.showcase_progress.max_value = maxf(1.0, float(definitions.size()))
 	host.showcase_progress.value = float(host.model_imports.automatic_ready)
 	host.showcase_status.text = "Preparing %d datasheets. The ForceOrg catalog will be requested if no local catalog is configured." % definitions.size()
@@ -456,11 +521,13 @@ static func start_model_showcase(host) -> void:
 		host.showcase_requested = false
 		host.showcase_button.disabled = false
 		host.showcase_cancel_button.visible = false
+		host.showcase_progress.visible = host.model_imports.automatic_ready > 0
 		host.showcase_status.text = "A manual model download is already running. Wait for it to finish, then try again."
 
 static func model_preparation_status(host, message: String) -> void:
 	if host.army_builder != null: host.army_builder.set_visual_status(message)
 	if host.model_imports != null and host.showcase_progress != null and host.model_imports.automatic_total > 0:
+		host.showcase_progress.visible = host.showcase_requested or host.model_imports.automatic_ready > 0
 		host.showcase_progress.max_value = float(host.model_imports.automatic_total)
 		host.showcase_progress.value = float(host.model_imports.automatic_ready)
 	var lines := message.split("\n", false)
@@ -473,6 +540,7 @@ static func model_preparation_status(host, message: String) -> void:
 
 static func model_preparation_finished(host, ready: int, total: int, summary: String) -> void:
 	if host.showcase_progress != null:
+		host.showcase_progress.visible = ready > 0 or host.showcase_requested
 		host.showcase_progress.max_value = maxf(1.0, float(total))
 		host.showcase_progress.value = float(ready)
 	if host.showcase_status != null: host.showcase_status.text = "Prepared %d/%d datasheets. %s" % [ready, total, "The table is opening." if host.showcase_requested else "Press the button to inspect the catalog."]
@@ -1092,6 +1160,12 @@ static func start_objectives(host, unit_count: int = 1, layout_id: String = Comb
 	host._refresh()
 
 static func unhandled_input(host, event: InputEvent) -> void:
+	if host.get("confirm_modal") != null and host.confirm_modal.visible:
+		if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.keycode == KEY_ESCAPE and event.pressed):
+			host.confirm_modal.close_dialog()
+			host.confirm_modal.cancelled.emit()
+		host.get_viewport().set_input_as_handled()
+		return
 	if host.battlefield_editor != null:
 		if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.keycode == KEY_ESCAPE and event.pressed):
 			if host.battlefield_editor.placing_catalog_id.is_empty():
@@ -1148,14 +1222,18 @@ static func unhandled_input(host, event: InputEvent) -> void:
 		return
 	if event is InputEventKey:
 		var key_event := event as InputEventKey
-		if key_event.pressed and not key_event.echo and not key_event.ctrl_pressed and not key_event.alt_pressed and not key_event.meta_pressed and not host._keyboard_choice_has_focus() and host._can_rotate_preview_facing():
-			var step_deg := 5.0 if key_event.shift_pressed else 15.0
-			if key_event.keycode == KEY_Q or key_event.physical_keycode == KEY_Q:
-				host._rotate_preview_facing(-step_deg)
-				host.get_viewport().set_input_as_handled()
-				return
-			if key_event.keycode == KEY_E or key_event.physical_keycode == KEY_E:
-				host._rotate_preview_facing(step_deg)
+		if key_event.pressed and not key_event.echo and not key_event.ctrl_pressed and not key_event.alt_pressed and not key_event.meta_pressed and not host._keyboard_choice_has_focus():
+			if key_event.shift_pressed and host._can_rotate_preview_facing():
+				var step_deg := 15.0
+				if key_event.keycode == KEY_Q or key_event.physical_keycode == KEY_Q:
+					host._rotate_preview_facing(-step_deg)
+					host.get_viewport().set_input_as_handled()
+					return
+				if key_event.keycode == KEY_E or key_event.physical_keycode == KEY_E:
+					host._rotate_preview_facing(step_deg)
+					host.get_viewport().set_input_as_handled()
+					return
+			if _handle_board_shortcut(host, key_event):
 				host.get_viewport().set_input_as_handled()
 				return
 	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE):
@@ -1164,8 +1242,8 @@ static func unhandled_input(host, event: InputEvent) -> void:
 			host.orbit_angle_target = host.angle
 			host.orbit_angle_active = true
 		host.orbit_angle_target -= event.relative.x * 0.006
-		if not host._board_motion_enabled():
-			host.angle = host.orbit_angle_target
+		if not host._camera_smoothing_enabled():
+			host.angle = wrapf(host.orbit_angle_target, -PI, PI)
 			host.orbit_angle_active = false
 			host._update_camera(true)
 	if not event is InputEventMouseButton or not event.pressed:
@@ -1183,13 +1261,16 @@ static func unhandled_input(host, event: InputEvent) -> void:
 		if not host._board_motion_enabled(): host._advance_wheel_zoom(0.0)
 		return
 	if event.button_index == MOUSE_BUTTON_LEFT:
+		if host.m11_session != null and host.m11_session.handle_board_ping_click(host, event.position):
+			return
 		host._clear_placement_feedback()
 		host.selected = host._pick_model_from_screen(event.position)
 		if host.selected >= 0: host._set_command_panel_open(true)
 		host._refresh_for_selection()
 		return
 	if event.button_index != MOUSE_BUTTON_RIGHT: return
-	if host.replay_controller != null and host.replay_controller.active: return
+	if (host.replay_controller != null and host.replay_controller.active) or (host.network_extensions != null and host.network_extensions.spectator_mode): return
+	if host.m11_session != null and host.m11_session.solo_ai_enabled and host._match_actor() == host.m11_session.solo_ai_player: return
 	var target_elevation := 0.0
 	var movement_placement: bool = host.combat_enabled and host.state.phase == "movement" and host.state.pending_contact.is_empty() and host.Combat.UnitActions.pending(host.state).is_empty() and host.Combat.Reanimation.pending(host.state).is_empty()
 	var contact_placement: bool = host.combat_enabled and not host.state.pending_contact.is_empty()
@@ -1388,7 +1469,19 @@ static func sync_terrain(host) -> void:
 	var visual_props: Array = host.state.get("terrain", {}).get("visual_props", [])
 	var show_zones: bool = host.state.get("phase", "") == "deployment"
 	var zones: Dictionary = host.state.get("deployment", {}).get("zones", {})
+	var obj_key := ""
+	for obj: Variant in objectives:
+		if obj is Dictionary:
+			obj_key += "%s:%d;" % [str(obj.get("name", "")), int(obj.get("controller", 0))]
+	if not host.terrain_signature.is_empty() and is_same(host._terrain_areas_ref, areas) and is_same(host._terrain_surfaces_ref, surfaces) and is_same(host._terrain_props_ref, visual_props) and is_same(host._terrain_zones_ref, zones) and host._terrain_show_zones == show_zones and host._terrain_objectives_key == obj_key:
+		return
 	var signature: Variant = var_to_str(areas) + var_to_str(surfaces) + var_to_str(objectives) + var_to_str(visual_props) + str(show_zones) + var_to_str(zones)
+	host._terrain_areas_ref = areas
+	host._terrain_surfaces_ref = surfaces
+	host._terrain_props_ref = visual_props
+	host._terrain_zones_ref = zones
+	host._terrain_show_zones = show_zones
+	host._terrain_objectives_key = obj_key
 	if signature == host.terrain_signature: return
 	host.terrain_signature = signature
 	host.terrain_annotations.clear()
@@ -1948,3 +2041,82 @@ static func bind_local_visual_army(host, list: Dictionary, copy_refs: Dictionary
 		entry.match_unit_indices = unit_indices
 		entry.match_appearance_indices = appearance_indices
 	return {"error": "", "army": army}
+
+
+static func _handle_board_shortcut(host, key_event: InputEventKey) -> bool:
+	if not host.combat_enabled:
+		return false
+	var code := key_event.keycode
+	var pcode := key_event.physical_keycode
+	var has_focus := host.get_viewport().gui_get_focus_owner() != null
+	if code == KEY_1 or pcode == KEY_1:
+		host._focus_board_overview()
+		return true
+	if code == KEY_2 or pcode == KEY_2:
+		host._look_from_player_side(1)
+		return true
+	if code == KEY_3 or pcode == KEY_3:
+		host._look_from_player_side(2)
+		return true
+	if (code == KEY_M or pcode == KEY_M) and host.combat_hud != null and host.combat_hud.visible:
+		host.combat_hud.tape_active = not bool(host.combat_hud.tape_active)
+		host.combat_hud.tape_toggled.emit()
+		host.combat_hud._sync_quick_buttons()
+		return true
+	if code == KEY_L or pcode == KEY_L:
+		host._open_history_screen()
+		return true
+	if code == KEY_BRACKETLEFT or pcode == KEY_BRACKETLEFT:
+		return _cycle_friendly_unit(host, -1)
+	if code == KEY_BRACKETRIGHT or pcode == KEY_BRACKETRIGHT:
+		return _cycle_friendly_unit(host, 1)
+	if (code == KEY_TAB or pcode == KEY_TAB) and not has_focus:
+		return _cycle_friendly_unit(host, -1 if key_event.shift_pressed else 1)
+	if (code == KEY_SPACE or pcode == KEY_SPACE) and not has_focus:
+		var footer: Control = host.get("decision_footer") as Control
+		if footer != null and footer.visible and footer.primary_slot.get_child_count() > 0:
+			var primary: Button = footer.primary_slot.get_child(0) as Button
+			if primary != null and primary.visible and not primary.disabled:
+				primary.pressed.emit()
+				return true
+	return false
+
+
+static func _cycle_friendly_unit(host, step: int) -> bool:
+	if host.state.is_empty():
+		return false
+	var units: Dictionary = host.state.get("units", {})
+	var squads: Dictionary = host.state.get("squads", {})
+	var owner: int = int(host._local_player())
+	if owner <= 0:
+		owner = int(host.state.get("active", 1))
+	var rep_by_squad: Dictionary = {}
+	for mid_val: Variant in units:
+		var mid := int(mid_val)
+		var u: Dictionary = units[mid_val]
+		if int(u.get("owner", 0)) != owner or int(u.get("wounds", 0)) <= 0 or not bool(u.get("on_battlefield", true)):
+			continue
+		var sq_id := int(u.get("squad", -1))
+		if not rep_by_squad.has(sq_id) or mid < int(rep_by_squad[sq_id]):
+			rep_by_squad[sq_id] = mid
+	if rep_by_squad.is_empty():
+		return false
+	var squad_ids: Array[int] = []
+	for sq_val: Variant in rep_by_squad:
+		squad_ids.append(int(sq_val))
+	squad_ids.sort_custom(func(a: int, b: int) -> bool:
+		var an := str(squads.get(a, {}).get("name", ""))
+		var bn := str(squads.get(b, {}).get("name", ""))
+		return a < b if an == bn else an < bn
+	)
+	var current_sq := -1
+	if units.has(host.selected):
+		current_sq = int(units[host.selected].get("squad", -1))
+	var idx := squad_ids.find(current_sq)
+	var next_idx := 0 if idx < 0 else posmod(idx + step, squad_ids.size())
+	var next_id := int(rep_by_squad[squad_ids[next_idx]])
+	host.selected = next_id
+	host._set_command_panel_open(true)
+	host._refresh_for_selection()
+	host._focus_selected_unit()
+	return true

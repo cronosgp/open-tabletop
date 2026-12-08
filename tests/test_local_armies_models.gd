@@ -6,6 +6,8 @@ const Assets = preload("res://scripts/local_models.gd")
 const ImportPanel = preload("res://scripts/model_import_panel.gd")
 const Profiles = preload("res://scripts/army_profiles.gd")
 const VisualResolver = preload("res://scripts/visual_resolver.gd")
+const LocalVisualVariants = preload("res://scripts/ui/local_visual_variants.gd")
+const ProceduralTokens = preload("res://scripts/ui/procedural_miniature_tokens.gd")
 var failures := 0
 var DIR := "res://.tools/local-armies-models-%d" % OS.get_process_id()
 func check(ok: bool, message: String) -> void:
@@ -376,3 +378,56 @@ func _test_visual_resolver() -> void:
 	available.clear()
 	var placeholder := VisualResolver.resolve("", equipment, "unit-missing", "palette-missing", automatic, probe)
 	check(placeholder.get("source", "") == "built_in" and placeholder.get("availability", "") == "placeholder" and placeholder.get("visual") == null and placeholder.attempts[0].availability == "missing", "No available visual resolves to a visible built-in fallback while preserving the missing candidate state")
+	available["eq-1"] = true
+	available["auto-1"] = true
+	var suppressed_eq := VisualResolver.resolve("", ["eq-1"], "", "", ["auto-1"], probe, "", probe, false, true)
+	check(not bool(suppressed_eq.get("ready", false)) and suppressed_eq.get("source", "") == "built_in", "suppress_automatic disables both automatic and equipment variants")
+
+	var eq_panel := ImportPanel.new()
+	var int_def := "40kdc:11e:adeptus-astartes:intercessor-squad"
+	eq_panel.variant_mappings = {
+		"um-sgt": {
+			"definition": int_def,
+			"source_group_hint": "Ultramarines",
+			"path": "res://project.godot",
+			"entry": {"variant_id": "um-sgt", "source_group_hint": "Ultramarines", "visual_definitions": [int_def], "visual_weapons": ["bolt-rifle"], "visual_model_role": "sergeant"},
+		},
+		"ba-sgt": {
+			"definition": int_def,
+			"source_group_hint": "Blood Angels",
+			"path": "res://project.godot",
+			"entry": {"variant_id": "ba-sgt", "source_group_hint": "Blood Angels", "visual_definitions": [int_def], "visual_weapons": ["bolt-rifle", "power-weapon"], "visual_model_role": "sergeant"},
+		},
+	}
+	var role_unit_state := {
+		"units": {
+			1: {"id": 1, "owner": 1, "definition_id": int_def, "sergeant": true, "ranged_weapons": [{"name": "Bolt Rifle"}], "melee_weapons": [{"name": "Power Weapon"}]},
+			2: {"id": 2, "owner": 1, "definition_id": int_def, "sergeant": false, "intercessor_grenade_launcher": true, "ranged_weapons": [{"name": "Bolt Rifle"}, {"name": "Astartes Grenade Launcher"}]},
+		}
+	}
+	check(eq_panel.visual_matching_mode() == "cohesive_squad", "Default visual matching mode is cohesive_squad")
+	var no_family_variants := LocalVisualVariants.equipment_visual_variants(role_unit_state, {}, eq_panel, 1, 0)
+	check(no_family_variants.is_empty(), "cohesive_squad default refuses cross-family equipment swaps when base family is empty")
+	var um_cohesive := LocalVisualVariants.equipment_visual_variants({"units": role_unit_state.units, "squad_appearance": {"source_family": "ultramarines"}}, {}, eq_panel, 1, 0)
+	check(eq_panel.ordered_equipment_visual_variants_for(role_unit_state.units[1], "ultramarines", false) == ["um-sgt"], "cohesive_squad selects only same-family Sergeant variant")
+	check(eq_panel.ordered_equipment_visual_variants_for(role_unit_state.units[1], "dark angels", false).is_empty(), "cohesive_squad does not pull Blood Angels Sergeant for Dark Angels unit")
+	eq_panel.matching_mode = "allow_mixed"
+	var mixed_no_family := LocalVisualVariants.equipment_visual_variants(role_unit_state, {}, eq_panel, 1, 0)
+	check(not mixed_no_family.is_empty() and "ba-sgt" in mixed_no_family, "allow_mixed opts into cross-family equipment/role variants when family is empty")
+	var um_first := eq_panel.ordered_equipment_visual_variants_for(role_unit_state.units[1], "ultramarines", true)
+	check(um_first == ["um-sgt", "ba-sgt"], "ordered_equipment_visual_variants_for prefers same-family variant before cross-family fallback")
+	var da_fallback := eq_panel.ordered_equipment_visual_variants_for(role_unit_state.units[1], "dark angels", true)
+	check(da_fallback == ["ba-sgt", "um-sgt"], "ordered_equipment_visual_variants_for falls back across families sorted by match quality when allowed")
+	eq_panel.matching_mode = "unit_only"
+	check(LocalVisualVariants.equipment_visual_variants(role_unit_state, {}, eq_panel, 1, 0).is_empty(), "unit_only disables automatic equipment/role swaps")
+	eq_panel.free()
+	var sgt_rim := ProceduralTokens.role_rim_spec(role_unit_state.units[1])
+	check(str(sgt_rim.get("kind", "")) == "sergeant", "Sergeant receives gold leader role rim spec")
+	var gl_rim := ProceduralTokens.role_rim_spec(role_unit_state.units[2], [role_unit_state.units[1], role_unit_state.units[2]])
+	check(str(gl_rim.get("kind", "")) == "special_weapon", "Special/Grenade Launcher bearer receives cyan special role rim spec")
+
+	var fixed_nw := LocalVisualVariants.build_roster_model_role_unit({"unit_id": "40kdc:11e:necrons:necron-warriors", "models": 10}, 0, 0)
+	check(str(fixed_nw.get("definition_id", "")) == "40kdc:11e:necrons:necron-warriors" and not fixed_nw.get("ranged_weapons", []).is_empty(), "build_roster_model_role_unit populates weapons for fixed-equipment datasheets")
+	var sgt_role := LocalVisualVariants.build_roster_model_role_unit({"unit_id": int_def, "models": 5, "intercessor_sergeant_loadouts": [{"rifle_choice": "bolt-rifle", "melee_choice": "power-weapon"}]}, 0, 0)
+	var sgt_melee_names := Array(sgt_role.get("melee_weapons", [])).map(func(w: Dictionary) -> String: return str(w.get("id", w.get("name", ""))).to_lower())
+	check(bool(sgt_role.get("sergeant", false)) and str(sgt_role.get("intercessor_melee_choice", "")) == "power-weapon" and ("power-weapon" in sgt_melee_names or "power weapon" in sgt_melee_names), "build_roster_model_role_unit populates Sergeant role and Power Weapon loadout")

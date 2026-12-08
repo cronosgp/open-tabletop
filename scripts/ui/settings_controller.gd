@@ -1,12 +1,14 @@
 extends RefCounted
 ## `_build_settings_panel` extracted from main.gd; the host owns controls and state.
 
+const UiTokens = preload("res://scripts/ui/theme/ui_tokens.gd")
+const UiTheme = preload("res://scripts/ui/theme/ui_theme.gd")
 const UiText = preload("res://scripts/ui/ui_text.gd")
 
 static func build_settings_panel(host) -> void:
 	var WorkspaceTheme := preload("res://scripts/ui/workspace_theme.gd")
 	host.settings_panel = VBoxContainer.new()
-	host.settings_panel.theme = WorkspaceTheme.create()
+	host.settings_panel.theme = UiTheme.build()
 	host.settings_panel.add_theme_constant_override("separation", 10)
 	host.settings_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	host.settings_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -72,6 +74,36 @@ static func build_settings_panel(host) -> void:
 		host.language_picker.set_item_metadata(index, str(loc.id))
 	host.language_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	language_row.add_child(host.language_picker)
+	var palette_row := HBoxContainer.new()
+	palette_row.add_theme_constant_override("separation", 12)
+	host.settings_content.add_child(palette_row)
+	var palette_label := Label.new()
+	palette_label.text = UiText.t("UI_SETTINGS_PLAYER_COLORS", "Player colors")
+	palette_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	palette_row.add_child(palette_label)
+	host.player_palette_picker = OptionButton.new()
+	host.player_palette_picker.tooltip_text = "Choose Player 1 / Player 2 accent colors on HUD badges, cards, objectives, and 3D bases."
+	for idx in range(UiTokens.palette_ids().size()):
+		var pid: String = UiTokens.palette_ids()[idx]
+		var pal: Dictionary = UiTokens.palette_entry(pid)
+		host.player_palette_picker.add_item(str(pal.label), idx)
+		host.player_palette_picker.set_item_metadata(idx, pid)
+	host.player_palette_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	palette_row.add_child(host.player_palette_picker)
+	var text_row := HBoxContainer.new()
+	text_row.add_theme_constant_override("separation", 12)
+	host.settings_content.add_child(text_row)
+	var text_label := Label.new()
+	text_label.text = UiText.t("UI_SETTINGS_TEXT_SIZE", "Text size")
+	text_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text_row.add_child(text_label)
+	host.text_scale_picker = OptionButton.new()
+	host.text_scale_picker.tooltip_text = "Scales UI typography independently from viewport scaling."
+	for pct: int in [90, 100, 115, 130, 150]:
+		host.text_scale_picker.add_item("%d%%" % pct, pct)
+	host.text_scale_picker.select(1)
+	host.text_scale_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text_row.add_child(host.text_scale_picker)
 	var controls_header := HBoxContainer.new()
 	controls_header.add_theme_constant_override("separation", 8)
 	host.settings_content.add_child(controls_header)
@@ -116,12 +148,18 @@ static func build_settings_panel(host) -> void:
 		{"key": "camera", "label": "Auto-frame decisions", "source": "auto_frame_toggle"},
 		{"key": "dice", "label": "Animate new dice results", "source": "dice_animation_toggle"},
 		{"key": "audio", "label": "Combat sound cues", "source": "combat_audio_toggle"},
+		{"key": "confirm_end_phase", "label": UiText.t("UI_SETTINGS_CONFIRM_END_PHASE", "Confirm End Phase when units remain unacted"), "source": ""},
+		{"key": "high_contrast", "label": UiText.t("UI_SETTINGS_HIGH_CONTRAST", "High-contrast panel borders"), "source": ""},
 		{"key": "reduced_motion", "label": UiText.t("UI_SETTINGS_REDUCED_MOTION", "Reduced motion (disable shake and impact flashes)"), "source": ""}
 	]:
 		var toggle := CheckButton.new()
 		toggle.text = str(entry.label)
 		var src_key := str(entry.source)
-		if src_key.is_empty():
+		if str(entry.key) == "confirm_end_phase":
+			toggle.button_pressed = not bool(host.get("end_phase_confirm_disabled"))
+		elif str(entry.key) == "high_contrast":
+			toggle.button_pressed = UiTokens.high_contrast_borders
+		elif src_key.is_empty():
 			toggle.button_pressed = bool(host.get("reduced_motion_enabled"))
 		else:
 			toggle.button_pressed = host._source_presentation_toggle(src_key).button_pressed
@@ -202,6 +240,8 @@ static func build_settings_panel(host) -> void:
 		"display_heading": display_heading,
 		"scale_label": scale_label,
 		"language_label": language_label,
+		"palette_label": palette_label,
+		"text_label": text_label,
 		"controls_heading": controls_heading,
 		"reset_controls": reset_controls,
 		"options_heading": options_heading,
@@ -219,13 +259,19 @@ static func capture_applied_display(host) -> void:
 		"size": window.size,
 		"ui_scale_percent": int(round(window.content_scale_factor * 100.0)),
 		"locale": UiText.current_locale(),
+		"player_palette": UiTokens.player_palette_id,
+		"text_scale_percent": int(round(UiTokens.text_scale * 100.0)),
 		"presentation": {},
 		"controls": host._read_control_bindings_from_input_map(),
 	}
 	for key: String in host.settings_toggles:
 		var toggle: CheckButton = host.settings_toggles[key]
 		var src_key := str(toggle.get_meta("source_key", ""))
-		if src_key.is_empty():
+		if key == "confirm_end_phase":
+			host.applied_display_settings.presentation[key] = not bool(host.get("end_phase_confirm_disabled"))
+		elif key == "high_contrast":
+			host.applied_display_settings.presentation[key] = UiTokens.high_contrast_borders
+		elif src_key.is_empty():
 			host.applied_display_settings.presentation[key] = bool(host.get("reduced_motion_enabled"))
 		else:
 			var source: Variant = host._source_presentation_toggle(src_key)
@@ -248,8 +294,18 @@ static func sync_settings_from_applied(host) -> void:
 			if str(host.language_picker.get_item_metadata(index)) == applied_locale:
 				host.language_picker.select(index)
 				break
+	if host.get("player_palette_picker") != null:
+		var pal_id := str(host.applied_display_settings.get("player_palette", UiTokens.PALETTE_BLUE_RED))
+		for idx in range(host.player_palette_picker.item_count):
+			if str(host.player_palette_picker.get_item_metadata(idx)) == pal_id:
+				host.player_palette_picker.select(idx)
+				break
+	if host.get("text_scale_picker") != null:
+		var text_pct := int(host.applied_display_settings.get("text_scale_percent", 100))
+		host.text_scale_picker.select(maxi(0, host.text_scale_picker.get_item_index(text_pct)))
 	for key: String in host.settings_toggles:
-		host.settings_toggles[key].set_pressed_no_signal(bool(host.applied_display_settings.get("presentation", {}).get(key, key != "reduced_motion")))
+		var default_checked := key not in ["reduced_motion", "high_contrast"]
+		host.settings_toggles[key].set_pressed_no_signal(bool(host.applied_display_settings.get("presentation", {}).get(key, default_checked)))
 	if host.applied_display_settings.has("audio") and host.get("audio_manager") != null:
 		var audio_cfg: Dictionary = host.applied_display_settings.audio
 		var vols: Dictionary = audio_cfg.get("volumes", {})
@@ -272,6 +328,14 @@ static func _refresh_localized_surfaces(host) -> void:
 		refs.display_heading.text = UiText.t("UI_SETTINGS_DISPLAY", "DISPLAY")
 		refs.scale_label.text = UiText.t("UI_SETTINGS_UI_SCALE", "Interface size")
 		refs.language_label.text = UiText.t("UI_SETTINGS_LANGUAGE", "Language")
+		if refs.has("palette_label"):
+			refs.palette_label.text = UiText.t("UI_SETTINGS_PLAYER_COLORS", "Player colors")
+		if refs.has("text_label"):
+			refs.text_label.text = UiText.t("UI_SETTINGS_TEXT_SIZE", "Text size")
+		if host.settings_toggles.has("confirm_end_phase"):
+			host.settings_toggles["confirm_end_phase"].text = UiText.t("UI_SETTINGS_CONFIRM_END_PHASE", "Confirm End Phase when units remain unacted")
+		if host.settings_toggles.has("high_contrast"):
+			host.settings_toggles["high_contrast"].text = UiText.t("UI_SETTINGS_HIGH_CONTRAST", "High-contrast panel borders")
 		refs.controls_heading.text = UiText.t("UI_SETTINGS_CONTROLS", "KEYBOARD CONTROLS")
 		refs.reset_controls.text = UiText.t("UI_SETTINGS_RESET_CONTROLS", "Reset controls")
 		refs.options_heading.text = UiText.t("UI_SETTINGS_PRESENTATION", "BOARD + DICE PRESENTATION")
@@ -293,6 +357,12 @@ static func _refresh_localized_surfaces(host) -> void:
 		host.round_receipt_panel.apply_localization()
 	if host.match_result_panel != null and host.match_result_panel.has_method("apply_localization"):
 		host.match_result_panel.apply_localization()
+	if host.lan_panel != null and host.lan_panel.has_method("apply_localization"):
+		host.lan_panel.apply_localization()
+	if host.m11_session != null:
+		host.m11_session.apply_localization()
+	if host.model_imports != null and host.model_imports.has_method("apply_localization"):
+		host.model_imports.apply_localization()
 	if host.tactical_overlay_close_button != null:
 		host.tactical_overlay_close_button.text = UiText.t("UI_COMMON_CLOSE", "Close")
 	if host.combat_enabled:
@@ -311,6 +381,14 @@ static func apply_ui_preferences(host) -> void:
 	var scale_percent: Variant = host._supported_ui_scale_percent(host.ui_scale_picker.get_selected_id())
 	if host.language_picker != null and host.language_picker.selected >= 0:
 		UiText.set_locale(str(host.language_picker.get_item_metadata(host.language_picker.selected)))
+	var palette_changed := false
+	if host.get("player_palette_picker") != null and host.player_palette_picker.selected >= 0:
+		var next_pal := str(host.player_palette_picker.get_item_metadata(host.player_palette_picker.selected))
+		if next_pal != UiTokens.player_palette_id:
+			palette_changed = true
+			UiTokens.set_player_palette(next_pal)
+	if host.get("text_scale_picker") != null and host.text_scale_picker.selected >= 0:
+		UiTokens.set_text_scale(float(host.text_scale_picker.get_selected_id()) / 100.0)
 	var resolutions := {}
 	for resolution: Vector2i in host._display_resolution_choices(): resolutions[resolution.x] = resolution
 	var window: Window = host.get_window()
@@ -320,7 +398,11 @@ static func apply_ui_preferences(host) -> void:
 	for key: String in host.settings_toggles:
 		var toggle: CheckButton = host.settings_toggles[key]
 		var src_key := str(toggle.get_meta("source_key", ""))
-		if key == "reduced_motion":
+		if key == "confirm_end_phase":
+			host.end_phase_confirm_disabled = not toggle.button_pressed
+		elif key == "high_contrast":
+			UiTokens.high_contrast_borders = toggle.button_pressed
+		elif key == "reduced_motion":
 			host.reduced_motion_enabled = toggle.button_pressed
 			if host.attack_feedback != null:
 				host.attack_feedback.reduced_motion = toggle.button_pressed
@@ -329,6 +411,8 @@ static func apply_ui_preferences(host) -> void:
 		elif not src_key.is_empty():
 			var source: Variant = host._source_presentation_toggle(src_key)
 			if source != null: source.button_pressed = toggle.button_pressed
+	if palette_changed or host.has_method("_apply_unified_theme"):
+		host._apply_unified_theme()
 	var audio_mgr: Variant = host.get("audio_manager")
 	if audio_mgr != null:
 		for bus_name: String in host.settings_audio_sliders:
@@ -354,18 +438,27 @@ static func revert_ui_preferences(host) -> void:
 	window.size = host.applied_display_settings.size
 	window.content_scale_factor = float(host._supported_ui_scale_percent(host.applied_display_settings.get("ui_scale_percent", 100))) / 100.0
 	UiText.set_locale(str(host.applied_display_settings.get("locale", UiText.DEFAULT_LOCALE)))
+	UiTokens.set_player_palette(str(host.applied_display_settings.get("player_palette", UiTokens.PALETTE_BLUE_RED)))
+	UiTokens.set_text_scale(float(host.applied_display_settings.get("text_scale_percent", 100)) / 100.0)
 	for key: String in host.settings_toggles:
 		var toggle: CheckButton = host.settings_toggles[key]
 		var src_key := str(toggle.get_meta("source_key", ""))
-		var pressed: Variant = bool(host.applied_display_settings.presentation.get(key, key != "reduced_motion"))
+		var default_checked := key not in ["reduced_motion", "high_contrast"]
+		var pressed: bool = bool(host.applied_display_settings.presentation.get(key, default_checked))
 		toggle.set_pressed_no_signal(pressed)
-		if key == "reduced_motion":
+		if key == "confirm_end_phase":
+			host.end_phase_confirm_disabled = not pressed
+		elif key == "high_contrast":
+			UiTokens.high_contrast_borders = pressed
+		elif key == "reduced_motion":
 			host.reduced_motion_enabled = pressed
 			if host.attack_feedback != null: host.attack_feedback.reduced_motion = pressed
 			if host.combat_vfx != null: host.combat_vfx.reduced_motion = pressed
 		elif not src_key.is_empty():
 			var source: Variant = host._source_presentation_toggle(src_key)
 			if source != null: source.button_pressed = pressed
+	if host.has_method("_apply_unified_theme"):
+		host._apply_unified_theme()
 	if host.applied_display_settings.has("audio") and host.get("audio_manager") != null:
 		host.audio_manager.apply_settings(host.applied_display_settings.audio)
 	host._apply_control_bindings(host.applied_display_settings.get("controls", host.DEFAULT_CONTROL_BINDINGS))
@@ -384,6 +477,10 @@ static func save_ui_preferences(host) -> Error:
 	var ui_scale_percent: Variant = host._supported_ui_scale_percent(int(round(host.get_window().content_scale_factor * 100.0)))
 	host.screen_settings.set_value("display", "ui_scale_percent", ui_scale_percent)
 	host.screen_settings.set_value("display", "locale", UiText.current_locale())
+	host.screen_settings.set_value("accessibility", "player_palette", UiTokens.player_palette_id)
+	host.screen_settings.set_value("accessibility", "text_scale_percent", int(round(UiTokens.text_scale * 100.0)))
+	host.screen_settings.set_value("accessibility", "high_contrast", UiTokens.high_contrast_borders)
+	host.screen_settings.set_value("gameplay", "skip_end_phase_confirm", bool(host.get("end_phase_confirm_disabled")))
 	var presentation: Dictionary = {}
 	for key: String in host.settings_toggles: presentation[key] = bool(host.settings_toggles[key].button_pressed)
 	host.screen_settings.set_value("presentation", "options", presentation)
@@ -403,6 +500,10 @@ static func load_ui_preferences(host) -> void:
 		return
 	var saved_locale: Variant = host.screen_settings.get_value("display", "locale", UiText.DEFAULT_LOCALE)
 	UiText.set_locale(str(saved_locale) if saved_locale is String else UiText.DEFAULT_LOCALE)
+	UiTokens.set_player_palette(str(host.screen_settings.get_value("accessibility", "player_palette", UiTokens.PALETTE_BLUE_RED)))
+	UiTokens.set_text_scale(float(host.screen_settings.get_value("accessibility", "text_scale_percent", 100)) / 100.0)
+	UiTokens.high_contrast_borders = bool(host.screen_settings.get_value("accessibility", "high_contrast", false))
+	host.end_phase_confirm_disabled = bool(host.screen_settings.get_value("gameplay", "skip_end_phase_confirm", false))
 	var saved_speed: Variant = host.screen_settings.get_value("presentation", "combat_speed", 0)
 	var speed_index := int(saved_speed) if typeof(saved_speed) == TYPE_INT else 0
 	host.combat_tray.speed.select(clampi(speed_index, 0, 2))

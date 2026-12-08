@@ -3,6 +3,7 @@ extends Node3D
 const TableCameraMotion = preload("res://scripts/ui/table_camera_motion.gd")
 const WorkspaceTheme = preload("res://scripts/ui/workspace_theme.gd")
 const UiText = preload("res://scripts/ui/ui_text.gd")
+const TabletopLighting = preload("res://scripts/ui/tabletop_lighting.gd")
 ## Read-only visual catalog table. This screen does not create a match or rules state.
 signal close_requested
 
@@ -321,11 +322,7 @@ func _build_table() -> void:
 	add_child(floor)
 	_add_grid_lines(false)
 	_add_grid_lines(true)
-	var lamp := DirectionalLight3D.new()
-	lamp.rotation_degrees = Vector3(-52.0, -28.0, 0.0)
-	lamp.light_energy = 1.4
-	lamp.light_cull_mask = MODEL_LAYER
-	add_child(lamp)
+	TabletopLighting.configure_board_environment(self, MODEL_LAYER, Color("141b22"), 120.0, true)
 	camera = Camera3D.new()
 	camera.fov = 60.0
 	camera.cull_mask = MODEL_LAYER

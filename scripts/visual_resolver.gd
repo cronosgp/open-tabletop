@@ -10,7 +10,9 @@ static func resolve(
 	automatic_variants: Array[String],
 	probe: Callable,
 	default_variant: String = "",
-	default_probe: Callable = Callable()
+	default_probe: Callable = Callable(),
+	prefer_user_default: bool = false,
+	suppress_automatic: bool = false
 ) -> Dictionary:
 	var attempted: Dictionary = {}
 	var warnings: Array[String] = []
@@ -22,12 +24,13 @@ static func resolve(
 			manual_result["attempts"] = attempts
 			return manual_result
 		warnings.append(_saved_choice_warning("per-model appearance", manual_result))
-	for identity: String in equipment_variants:
-		var equipment_result := _probe(identity, "equipment_match", "Local variant metadata matches this model's configured equipment and role", probe, attempted, attempts)
-		if bool(equipment_result.get("ready", false)):
-			equipment_result["warnings"] = warnings
-			equipment_result["attempts"] = attempts
-			return equipment_result
+	if not suppress_automatic:
+		for identity: String in equipment_variants:
+			var equipment_result := _probe(identity, "equipment_match", "Local variant metadata matches this model's configured equipment and role", probe, attempted, attempts)
+			if bool(equipment_result.get("ready", false)):
+				equipment_result["warnings"] = warnings
+				equipment_result["attempts"] = attempts
+				return equipment_result
 	for choice: Dictionary in [
 		{"id": unit_variant, "source": "unit_appearance", "rationale": "Saved appearance for this unit copy"},
 		{"id": palette_variant, "source": "army_palette", "rationale": "Saved army palette appearance"}
@@ -41,13 +44,20 @@ static func resolve(
 			return saved_result
 		var saved_name := "unit appearance" if str(choice.source) == "unit_appearance" else "army palette appearance"
 		warnings.append(_saved_choice_warning(saved_name, saved_result))
-	for identity: String in automatic_variants:
-		var automatic_result := _probe(identity, "automatic_unit", "Available local miniature for this datasheet", probe, attempted, attempts)
-		if bool(automatic_result.get("ready", false)):
-			automatic_result["warnings"] = warnings
-			automatic_result["attempts"] = attempts
-			return automatic_result
-	if not default_variant.is_empty():
+	if prefer_user_default and not default_variant.is_empty():
+		var user_default_result := _probe(default_variant, "datasheet_default", "Custom linked local miniature for this datasheet", default_probe, attempted, attempts)
+		if bool(user_default_result.get("ready", false)):
+			user_default_result["warnings"] = warnings
+			user_default_result["attempts"] = attempts
+			return user_default_result
+	if not suppress_automatic:
+		for identity: String in automatic_variants:
+			var automatic_result := _probe(identity, "automatic_unit", "Available local miniature for this datasheet", probe, attempted, attempts)
+			if bool(automatic_result.get("ready", false)):
+				automatic_result["warnings"] = warnings
+				automatic_result["attempts"] = attempts
+				return automatic_result
+	if not prefer_user_default and not default_variant.is_empty():
 		var default_result := _probe(default_variant, "datasheet_default", "Saved local default miniature for this datasheet", default_probe, attempted, attempts)
 		if bool(default_result.get("ready", false)):
 			default_result["warnings"] = warnings

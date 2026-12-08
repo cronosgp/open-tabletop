@@ -433,20 +433,27 @@ variants to existing definitions. Match preparation uses the existing selected
 appearance-family preflight to prepare their role visuals. At runtime:
 
 1. An explicit per-model visual override takes priority.
-2. Available same-family variants whose visual weapon terms are all represented
-   by equipped weapon instances are ranked by the number of matching terms.
-   Source-specific model-role constraints distinguish characters and companions;
-   unresolved/tied roles do not enter automatic equipment selection. Runtime role
-   fields and current-profile model loadouts provide the member identity without
-   adding cosmetic data to match state. Stable identity breaks ties.
-3. A same-family source-role sculpt is tried next, then weapon-compatible and
-   role-compatible variants from other families that already have usable local
-   files. That can change the paint scheme. Family hints do not certify paint.
-4. Existing specific Intercessor aliases remain a fallback. If a leading asset
-   fails parsing, fingerprint checks or base fit, rendering tries the remaining
-   candidates before the unit appearance, palette, existing mapping or built-in
-   miniature. Explicit per-model assignments retain priority. Scene metadata
-   records the visual that actually rendered.
+2. Under the default **Cohesive Squad (`cohesive_squad`)** matching mode, available
+   same-family variants whose visual weapon terms are all represented by equipped
+   weapon instances are ranked by the number of matching terms. Source-specific
+   model-role constraints distinguish characters and companions; unresolved/tied roles
+   do not enter automatic equipment selection. Runtime role fields and current-profile
+   model loadouts provide the member identity without adding cosmetic data to match
+   state. Cross-family swaps do **not** occur automatically unless the user opts into
+   **Match Weapons Across Paint Schemes (`allow_mixed`)**, while **Unit Look Only
+   (`unit_only`)** disables automatic equipment/role swaps altogether.
+3. A same-family source-role sculpt is tried next. Cross-family weapon-compatible or
+   role-compatible variants with usable local files are only considered when
+   `allow_mixed` is explicitly enabled, because pulling variants from unrelated
+   chapters/paint schemes causes squads to display clashing colors. Family hints do
+   not certify paint.
+4. Existing specific Intercessor aliases remain a fallback within the active matching
+   mode. If a leading asset fails parsing, fingerprint checks or base fit, rendering
+   tries the remaining allowed candidates before the unit appearance, palette, existing
+   mapping or built-in miniature. Explicit per-model assignments retain priority. Scene
+   metadata records the visual that actually rendered, and optional local **Role base
+   rims** (Gold for Sergeant/Leader/Champion/Ancient, Cyan for Special/Heavy weapon
+   bearers) highlight tabletop roles without touching gameplay base size or rules state.
 
 For profiles whose source says `Use model`, the interaction footprint is only a
 gameplay proxy. Non-source-pose visuals keep their TTS root scale (and optional

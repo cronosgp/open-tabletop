@@ -314,8 +314,18 @@ static func refresh_decision(host) -> void:
 		host.objective_summary.tooltip_text = host._mission_overview_copy()
 		if host.tactical_overlay_content == host.mission_overview_scroll: host._refresh_mission_overview()
 	if host.round_receipt_panel != null:
-		if host.objective_summary.visible: host.round_receipt_panel.present(host.MissionPresenter.round_receipt(host.state, host.Combat))
-		else: host.round_receipt_panel.reset()
+		var phase_name := str(host.state.get("phase", ""))
+		var stratagems_pending: Variant = host.Combat.Stratagems.pending(host.state)
+		var pending_attack_value: Variant = host.state.get("pending_attack", {})
+		var pending_hazard_value: Variant = host.state.get("pending_hazard", {})
+		var show_receipt: bool = host.objective_summary.visible \
+			and phase_name in ["start_turn", "command"] \
+			and int(host.Combat.UnitActions.setup_actor(host.state)) <= 0 \
+			and stratagems_pending.is_empty() \
+			and (typeof(pending_attack_value) != TYPE_DICTIONARY or (pending_attack_value as Dictionary).is_empty()) \
+			and (typeof(pending_hazard_value) != TYPE_DICTIONARY or (pending_hazard_value as Dictionary).is_empty())
+		if show_receipt: host.round_receipt_panel.present(host.MissionPresenter.round_receipt(host.state, host.Combat))
+		else: host.round_receipt_panel.visible = false
 	if not host.combat_enabled:
 		host.combat_hud.set_round("Preview")
 		host.combat_hud.set_steps("", 0, 0)
@@ -358,5 +368,5 @@ static func refresh_decision(host) -> void:
 	var instruction: Variant = str(host.decision_view.instruction)
 	host.combat_hud.set_decision_kind(str(host.decision_view.kind))
 	host.decision_label.text = instruction
-	host.decision_label.visible = setup_owner <= 0
+	host.decision_label.visible = not instruction.is_empty()
 	host.decision_label.tooltip_text = "%s\n%s\n%s" % [str(described.owner_text), host.KeywordGlossary.describe_phase(str(host.state.phase), str(host.state.get("fight_step", ""))), instruction]

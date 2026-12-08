@@ -70,3 +70,31 @@ static func apply(button: BaseButton, key: String) -> void:
 		var menu := button as MenuButton
 		menu.expand_icon = false
 		menu.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+
+static func checkbox_texture(checked: bool, disabled: bool = false) -> ImageTexture:
+	var size := 18
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	var border := Color("#273549") if disabled else (Color("#E8C547") if checked else Color("#6E7E96"))
+	var fill := Color("#0A0F17")
+	if checked:
+		fill = Color("#574A22") if disabled else Color("#D4AF37")
+	for y in range(size):
+		for x in range(size):
+			var on_border := x <= 1 or y <= 1 or x >= size - 2 or y >= size - 2
+			if x == 0 and y == 0 or x == size - 1 and y == 0 or x == 0 and y == size - 1 or x == size - 1 and y == size - 1:
+				img.set_pixel(x, y, Color(0, 0, 0, 0))
+			else:
+				img.set_pixel(x, y, border if on_border else fill)
+	if checked:
+		var tick := Color("#151E2C") if disabled else Color("#0A0E14")
+		var pts := [
+			Vector2i(4, 9), Vector2i(5, 10), Vector2i(6, 11), Vector2i(7, 12),
+			Vector2i(8, 11), Vector2i(9, 10), Vector2i(10, 9), Vector2i(11, 8),
+			Vector2i(12, 7), Vector2i(13, 6)
+		]
+		for p: Vector2i in pts:
+			for dy: int in [-1, 0, 1]:
+				var py: int = p.y + dy
+				if py >= 2 and py < size - 2:
+					img.set_pixel(p.x, py, tick)
+	return ImageTexture.create_from_image(img)
