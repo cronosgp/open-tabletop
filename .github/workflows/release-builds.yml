@@ -56,6 +56,15 @@ jobs:
           Expand-Archive templates.zip -DestinationPath export_templates
           $tplDir = (Resolve-Path export_templates/templates).Path
           "GODOT_TEMPLATES=$tplDir" >> $env:GITHUB_ENV
+          if ($IsWindows) {
+            $stdTplDir = Join-Path $env:APPDATA "Godot/export_templates/4.7.2.stable"
+          } elseif ($IsMacOS) {
+            $stdTplDir = Join-Path $HOME "Library/Application Support/Godot/export_templates/4.7.2.stable"
+          } else {
+            $stdTplDir = Join-Path $HOME ".local/share/godot/export_templates/4.7.2.stable"
+          }
+          New-Item -ItemType Directory -Force -Path $stdTplDir | Out-Null
+          Copy-Item -Path (Join-Path $tplDir "*") -Destination $stdTplDir -Recurse -Force
       - name: Run Python schema, architecture, localization, and release-tool checks
         run: |
           python -m unittest discover -s tests -p "test_*.py" -v

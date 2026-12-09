@@ -57,6 +57,29 @@ class ReleaseAndLocalizationToolingTests(unittest.TestCase):
         self.assertIn("localization_tool.py audit", wf)
         self.assertIn("build_release.py", wf)
 
+    def test_write_deterministic_targz_is_reproducible_with_zero_mtime(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            sample = tmp_path / "open-tabletop.x86_64"
+            sample.write_bytes(b"#!/bin/sh\necho ok\n")
+            readme = tmp_path / "README.md"
+            readme.write_text("Open Tabletop\n", encoding="utf-8")
+            archive_a = tmp_path / "a.tar.gz"
+            archive_b = tmp_path / "b.tar.gz"
+            entries_a = build_release.write_deterministic_targz(
+                [(readme, "README.md"), (sample, "open-tabletop.x86_64")], archive_a
+            )
+            entries_b = build_release.write_deterministic_targz(
+                [(sample, "open-tabletop.x86_64"), (readme, "README.md")], archive_b
+            )
+            self.assertEqual(entries_a, ["README.md", "open-tabletop.x86_64"])
+            self.assertEqual(entries_a, entries_b)
+            self.assertEqual(archive_a.read_bytes(), archive_b.read_bytes())
+
+    def test_project_enables_etc2_astc_for_macos_universal_export(self):
+        project_txt = (ROOT / "project.godot").read_text(encoding="utf-8")
+        self.assertIn("textures/vram_compression/import_etc2_astc=true", project_txt)
+
 
 if __name__ == "__main__":
     unittest.main()
