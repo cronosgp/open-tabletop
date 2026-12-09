@@ -1,8 +1,45 @@
 extends RefCounted
 ## `_review_saved_armies` extracted from main.gd; the host owns controls and state.
+const DetachmentCatalog = preload("res://scripts/edition_11/detachment_catalog.gd")
+const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
+
+static func refresh_faction_detachment_pickers(host) -> void:
+	for owner: int in [1, 2]:
+		var picker: Variant = host.faction_detachment_pickers.get(owner, null)
+		if picker == null: continue
+		var army: Dictionary = host._picked_army(owner)
+		var faction := str(army.get("faction", ""))
+		var supported: Array = DetachmentCatalog.supported_for_faction(faction) if faction != "Space Marines" and not faction.is_empty() else []
+		if supported.size() <= 1:
+			picker.visible = false
+			picker.clear()
+			continue
+		var prior_id := str(picker.get_item_metadata(picker.selected)) if picker.selected >= 0 else ""
+		picker.clear()
+		var selected_index := 0
+		for item: Dictionary in supported:
+			var det_id := str(item.get("id", ""))
+			picker.add_item("%s (%d DP)" % [str(item.get("name", det_id)), int(item.get("dp", 1))])
+			var idx: int = picker.item_count - 1
+			picker.set_item_metadata(idx, det_id)
+			if det_id == prior_id: selected_index = idx
+		picker.select(selected_index)
+		picker.visible = true
+
+static func selected_faction_detachment_options(host) -> Dictionary:
+	var out := {}
+	for owner: int in [1, 2]:
+		var picker: Variant = host.faction_detachment_pickers.get(owner, null)
+		if picker == null or not picker.visible or picker.selected < 0: continue
+		var faction := str(host._picked_army(owner).get("faction", ""))
+		var opt_key := FactionRegistry.detachment_option_key(faction)
+		if not opt_key.is_empty():
+			out[opt_key] = str(picker.get_item_metadata(picker.selected))
+	return out
 
 static func review_saved_armies(host) -> void:
 	if host.saved_army_review == null: return
+	refresh_faction_detachment_pickers(host)
 	for owner: int in host.saved_army_model_status:
 		var selection: Dictionary = host.saved_army_pickers[owner].get_selected_metadata() if host.saved_army_pickers[owner].selected >= 0 else {}
 		var definitions := {}
@@ -27,7 +64,9 @@ static func review_saved_armies(host) -> void:
 		lines[0] = "Quick Match blocked • historical roster exercise selected"
 		details[0] = "Saved Incursion rosters retain MFM 1.6 prices from 17 October, up to twelve fixed-profile units, Gladius/Awakened only, and no enhancements. This historical check cannot create a new current-catalog match."
 	if host.official_mission_choice.button_pressed:
-		details.append("Configured match: CA 2026-27 %s, Hammer and Anvil, with the selected local mission options." % str(host.Combat.Mission.PRIMARY_MISSIONS[host._selected_official_primary_mission()].name))
+		var dep_id: String = host.Combat.Terrain.deployment_map_for_layout(host._match_terrain_layout(), host._selected_official_custom_battlefield())
+		var dep_name := str(host.Combat.Mission.deployment_map_spec(dep_id).get("name", "Hammer and Anvil"))
+		details.append("Configured match: CA 2026-27 %s, %s, with the selected local mission options." % [str(host.Combat.Mission.PRIMARY_MISSIONS[host._selected_official_primary_mission()].name), dep_name])
 	else:
 		details.append("Configured match uses the selected match options.")
 	for owner in [1, 2]:
@@ -280,7 +319,10 @@ static func start(host, local_match: bool = true, tactical_training: bool = fals
 		host.saved_army_quick_button.text = "Quick Match"
 		host.saved_army_quick_button.disabled = false
 	if local_match:
+		if host.m11_session != null: host.m11_session.on_local_match_started(host)
 		host._refresh_local_match_preparation_progress(false)
 		host._dismiss_home(1, false)
+	elif host.m11_session != null:
+		host.m11_session.disable_solo_ai()
 	if partial_models:
 		host.combat_hud.set_asset_warning("Some selected visuals use shared or built-in miniatures.\nSee Tools → Diagnostics.")

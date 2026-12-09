@@ -55,7 +55,8 @@ func run() -> void:
 	state.erase("pending_attack")
 	complete_again(state)
 	fx.sync(state, true, true)
-	await create_timer(0.95).timeout
+	await create_timer(1.1).timeout
+	await process_frame
 	check(fx.get_child_count() == 0, "Cue expires automatically")
 	print("Attack feedback checks: %d failures" % failures)
 	quit(0 if failures == 0 else 1)

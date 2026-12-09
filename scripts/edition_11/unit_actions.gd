@@ -141,7 +141,7 @@ static func actor(state: Dictionary) -> int:
 	if UnitActionDispatch.setup_actor(state) > 0: return UnitActionDispatch.setup_actor(state)
 	if state.get("phase", "") == "deployment" and D.current(state) >= 0:
 		var deploying_owner := D.actor(state)
-		if not UnitActionDispatch.choices(state, deploying_owner).is_empty(): return deploying_owner
+		if UnitActionDispatch.has_deployment_choice(state, deploying_owner): return deploying_owner
 	if DetachmentStratagems.shooting_reaction_actor(state) > 0: return DetachmentStratagems.shooting_reaction_actor(state)
 	var reanimation := R.pending(state)
 	if bool(reanimation.get("current", {}).get("reroll_pending", false)): return int(reanimation.get("player", -1))
@@ -169,6 +169,27 @@ static func actor(state: Dictionary) -> int:
 	var skyborne_owner := DetachmentStratagems.darkflight_skyborne_actor(state)
 	if skyborne_owner > 0: return skyborne_owner
 	return DetachmentStratagems.gauntlet_combined_actor(state)
+
+static func decision_actor(state: Dictionary) -> int:
+	var phase_actor := phase_decision_actor(state)
+	if phase_actor > 0: return phase_actor
+	var owner := actor(state)
+	if owner <= 0: return -1
+	# For phase-less / reaction windows, actor(state) already identifies the owner
+	# without building full option arrays. Only darkflight / generic fallback needs
+	# confirmation when not in a known explicit window.
+	if DetachmentStratagems.shooting_reaction_actor(state) == owner: return owner
+	if bool(R.pending(state).get("current", {}).get("reroll_pending", false)): return owner
+	if DetachmentStratagems.undying_actor(state) == owner: return owner
+	if DetachmentStratagems.sacrifice_actor(state) == owner: return owner
+	if not UnitActionDispatch.pending(state).is_empty(): return owner
+	if not state.get("fearsome_assault", {}).is_empty(): return owner
+	if Asmodai.actor(state) > 0 or CommanderDante.actor(state) > 0 or Execrator.actor(state) == owner: return owner
+	if UnitActionDispatch.battle_actor(state) == owner or UnitActionDispatch.setup_actor(state) == owner: return owner
+	if state.get("phase", "") == "deployment" and D.current(state) >= 0 and D.actor(state) == owner: return owner
+	if DetachmentStratagems.darkflight_vengeance_actor(state) == owner or DetachmentStratagems.darkflight_skyborne_actor(state) == owner or DetachmentStratagems.gauntlet_combined_actor(state) == owner: return owner
+	return -1
+
 
 ## Common decision envelope for the combined phase-start/end ability/reaction windows.
 ## Specialized action handlers remain authoritative and recompute choices on submit.
@@ -1304,6 +1325,9 @@ static func rapid_ingress_squads(state: Dictionary, player: int) -> Array[int]:
 
 static func saved_army_intercessor_loadout_locked(state: Dictionary, unit: Dictionary) -> bool:
 	return UnitActionDispatch.saved_army_intercessor_loadout_locked(state, unit)
+
+static func saved_army_outrider_loadout_locked(state: Dictionary, unit: Dictionary) -> bool:
+	return UnitActionDispatch.saved_army_outrider_loadout_locked(state, unit)
 
 static func setup_actor(state: Dictionary) -> int:
 	return UnitActionDispatch.setup_actor(state)

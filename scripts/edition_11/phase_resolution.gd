@@ -26,6 +26,7 @@ const Asmodai = preload("res://scripts/edition_11/asmodai.gd")
 const CommanderDante = preload("res://scripts/edition_11/commander_dante.gd")
 const ResolutionFrames = preload("res://scripts/edition_11/resolution_frame.gd")
 const Stratagems = preload("res://scripts/edition_11/stratagems.gd")
+const Terrain = preload("res://scripts/edition_11/terrain.gd")
 const UnitAbilities = preload("res://scripts/edition_11/unit_abilities.gd")
 const UnitActions = preload("res://scripts/edition_11/unit_actions.gd")
 const AircraftRules = preload("res://scripts/edition_11/aircraft_rules.gd")
@@ -38,13 +39,14 @@ const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_childre
 const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
 const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd")
 const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
+const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
 
 ## The facade supplies journal/fight hooks to keep this coordinator below it in the dependency graph.
 static func advance_after_admission(state: Dictionary, roller: Callable, hooks: Dictionary) -> String:
 	var emit_event: Callable = hooks.get("event", Callable())
 	var error := _advance_once(state, roller, hooks)
 	if not error.is_empty(): return error
-	for _step in range(2):
+	for _step in range(3):
 		var skip_check := PhaseEligibility.can_auto_skip(state, hooks)
 		if not bool(skip_check.get("skip", false)):
 			break
@@ -63,9 +65,11 @@ static func _advance_once(state: Dictionary, roller: Callable, hooks: Dictionary
 	if state.phase == "start_turn":
 		UnitActions.start_round(state)
 		AdeptusCustodesRules.start_battle_round(state)
+		FactionRegistry.hook_start_battle_round(state)
 		Mission.start_turn(state)
 	if state.phase == "command":
 		AdeptusCustodesRules.start_command(state)
+		FactionRegistry.hook_start_command(state)
 		if UnitActions.offer_command_healing(state):
 			var healing_suspend_error := _suspend_phase_close_for_command_choice(state, "command-phase-healing")
 			if not healing_suspend_error.is_empty(): return healing_suspend_error
@@ -110,7 +114,10 @@ static func _advance_once(state: Dictionary, roller: Callable, hooks: Dictionary
 	# Command morale resolves before end-of-phase control. Draft placements never capture.
 	if not UnitAbilities.enabled(state) and state.phase in ["command", "movement", "shooting", "charge", "fight"]:
 		Objectives.resolve_control(state, Callable(Morale, "objective_control"))
-	if state.phase == "movement": StasisBomb.end_movement_phase(state)
+	if state.phase == "movement":
+		StasisBomb.end_movement_phase(state)
+		Doctrines.end_movement_vanguard_ambushers(state, Callable(Terrain, "hidden"))
+		FactionRegistry.hook_end_movement(state)
 	if state.phase == "end_turn":
 		var returned_aircraft := AircraftRules.return_at_end_of_opponent_turn(state)
 		if not returned_aircraft.is_empty():
@@ -128,6 +135,7 @@ static func _advance_once(state: Dictionary, roller: Callable, hooks: Dictionary
 		GenestealerCultsRules.end_command(state)
 		GreyKnightsRules.end_command(state)
 		AdeptusCustodesRules.end_command(state)
+		FactionRegistry.hook_end_command(state)
 	if state.phase == "end_turn":
 		Actions.complete_end_turn(state)
 		VotannRules.end_turn(state)
@@ -136,11 +144,15 @@ static func _advance_once(state: Dictionary, roller: Callable, hooks: Dictionary
 		GenestealerCultsRules.end_turn(state)
 		GreyKnightsRules.end_turn(state)
 		AdeptusCustodesRules.end_turn(state)
+		FactionRegistry.hook_end_turn(state)
 	if state.phase == "command":
 		for healed: Dictionary in MarineEnhancements.ironstorm_command_healing(state, state.active):
 			emit_event.call(state, "Redoubtable Machine Spirit restores 1 wound to %s." % str(state.squads[healed.squad].get("name", "Vehicle")))
 	if Mission.enabled(state) and Mission.score(state):
 		emit_event.call(state, Mission.summary(state))
+		return ""
+	if state.phase == "end_turn" and Mission.open_tactical_end_turn_discard(state):
+		emit_event.call(state, "End of turn: discard an active Tactical Secondary for +1 CP or keep your cards.")
 		return ""
 	if state.phase == "end_turn" and state.active != state.get("first_player", 1):
 		var scoring := Objectives.score_round(state)
@@ -168,6 +180,8 @@ static func _advance_once(state: Dictionary, roller: Callable, hooks: Dictionary
 		state.core_reactions.charge_closed = false
 		state.core_reactions.heroic = {}
 	if state.phase == "command":
+		for msg: String in Mission.start_command_tactical(state, roller):
+			emit_event.call(state, msg)
 		for healed: Dictionary in UnitAbilities.start_command(state):
 			emit_event.call(state, "Self-repair restores 1 wound to %s." % str(state.squads.get(int(healed.get("squad", -1)), {}).get("name", "Rhino Primaris")))
 		Doctrines.start_command(state)

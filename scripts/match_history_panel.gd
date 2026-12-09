@@ -1,5 +1,9 @@
 extends VBoxContainer
+const UiTokens = preload("res://scripts/ui/theme/ui_tokens.gd")
+const UiTheme = preload("res://scripts/ui/theme/ui_theme.gd")
 signal page_requested(start: int)
+signal export_replay_requested
+signal watch_replay_requested
 var first := 0
 var total := 0
 var items: Array = []
@@ -8,6 +12,9 @@ var list: ItemList
 var detail: TextEdit
 var previous: Button
 var next: Button
+var export_replay_button: Button
+var watch_replay_button: Button
+var replay_status: Label
 var technical := CheckButton.new()
 var event_scroll := ScrollContainer.new()
 var event_cards := VBoxContainer.new()
@@ -35,6 +42,23 @@ func _ready() -> void:
 	refresh.text = "Latest"
 	refresh.pressed.connect(func(): page_requested.emit(-1))
 	row.add_child(refresh)
+	export_replay_button = Button.new()
+	export_replay_button.text = "Export replay"
+	export_replay_button.tooltip_text = "Save a verified, read-only .otreplay bundle of this match's journal."
+	export_replay_button.pressed.connect(func(): export_replay_requested.emit())
+	row.add_child(export_replay_button)
+	watch_replay_button = Button.new()
+	watch_replay_button.text = "Watch replay"
+	watch_replay_button.tooltip_text = "Open read-only 3D board playback for this match."
+	watch_replay_button.pressed.connect(func(): watch_replay_requested.emit())
+	row.add_child(watch_replay_button)
+	replay_status = Label.new()
+	replay_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	replay_status.max_lines_visible = -1
+	replay_status.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	replay_status.add_theme_color_override("font_color", Color("9cc8a8"))
+	replay_status.visible = false
+	add_child(replay_status)
 	summary = Label.new()
 	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	summary.max_lines_visible = -1
@@ -91,6 +115,10 @@ func show_page(page: Dictionary) -> void:
 	if not page.get("notice", "").is_empty(): summary.text += "\n" + page.notice
 	previous.disabled = first <= 0
 	next.disabled = first + items.size() >= total
+	if export_replay_button != null:
+		export_replay_button.disabled = total <= 0
+	if watch_replay_button != null:
+		watch_replay_button.disabled = total <= 0
 	list.clear()
 	for entry: Dictionary in items:
 		var phase_name := str(entry.get("phase", "Match")).replace("_", " ").capitalize()
@@ -217,16 +245,11 @@ func _roll_summary(roll: Dictionary) -> String:
 
 func _event_card(title: String, body: String) -> void:
 	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("18232c")
-	style.set_corner_radius_all(6)
-	style.content_margin_left = 12
-	style.content_margin_right = 12
-	style.content_margin_top = 10
-	style.content_margin_bottom = 10
+	var style := UiTheme.make_box(UiTokens.SURFACE_CARD, UiTokens.border_default(), UiTokens.RADIUS_MD, 1, 12, 10)
 	panel.add_theme_stylebox_override("panel", style)
 	event_cards.add_child(panel)
 	var column := VBoxContainer.new()
+	column.add_theme_constant_override(&"separation", 4)
 	panel.add_child(column)
 	for text: String in [title, body]:
 		if text.is_empty(): continue
@@ -235,8 +258,12 @@ func _event_card(title: String, body: String) -> void:
 		label.max_lines_visible = -1
 		label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		label.add_theme_font_size_override("font_size", 17 if text == title else 16)
-		label.add_theme_color_override("font_color", Color("edcf8b") if text == title else Color("d9e2e6"))
+		UiTheme.apply_text_style(
+			label,
+			UiTokens.TEXT_H3 if text == title else UiTokens.TEXT_BODY,
+			"semibold" if text == title else "regular",
+			UiTokens.GOLD_BRIGHT if text == title else UiTokens.INK_PRIMARY
+		)
 		label.text = text
 		column.add_child(label)
 
@@ -297,6 +324,19 @@ func _prevention_summary(prevention: Dictionary) -> String:
 	if missing_outcomes == 1: note += " · 1 per-die outcome unavailable"
 	elif missing_outcomes > 1: note += " · %d per-die outcomes unavailable" % missing_outcomes
 	return note
+
+func show_replay_status(message: String, is_error: bool = false) -> void:
+	if replay_status == null:
+		return
+	replay_status.text = message
+	replay_status.visible = not message.is_empty()
+	replay_status.add_theme_color_override("font_color", Color("e5a394") if is_error else Color("9cc8a8"))
+
+func set_replay_actions_enabled(can_export: bool, can_watch: bool) -> void:
+	if export_replay_button != null:
+		export_replay_button.visible = can_export
+	if watch_replay_button != null:
+		watch_replay_button.visible = can_watch
 
 func _squad_name(squads: Dictionary, squad_id: int) -> String:
 	var squad: Dictionary = squads.get(squad_id, squads.get(str(squad_id), {}))

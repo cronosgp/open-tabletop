@@ -4,6 +4,10 @@ var observed := false
 var signature := ""
 var declaration_key := ""
 var bursts := 0
+var reduced_motion := false
+var combat_vfx: Node = null
+var audio_manager: Node = null
+var trauma_callback: Callable = Callable()
 
 func reset() -> void:
 	observed = false
@@ -67,6 +71,8 @@ func sync(state: Dictionary, enabled: bool, presenting: bool) -> void:
 		if not weapons.has(target): weapons[target] = []
 		if weapon_name not in weapons[target]: weapons[target].append(weapon_name)
 	clear()
+	var last_melee := bool(state.last_attack.get("melee", false))
+	var any_damage := false
 	for target: int in targets:
 		if get_child_count() >= 8: break
 		var end: Variant = center(state, target)
@@ -78,11 +84,27 @@ func sync(state: Dictionary, enabled: bool, presenting: bool) -> void:
 				break
 		if source == null: continue
 		var damage := int(targets[target])
+		if damage > 0:
+			any_damage = true
 		var weapon_label := ", ".join(weapons.get(target, []))
 		var target_name := str(state.get("squads", {}).get(target, {}).get("name", "Target"))
 		var relation := target_name if weapon_label.is_empty() else "%s → %s" % [weapon_label, target_name]
 		var caption := "%s\n%d damage" % [relation, damage] if damage > 0 else "%s\nNo damage" % relation
 		_burst(source, end, damage > 0, caption)
+		if combat_vfx != null:
+			if last_melee and combat_vfx.has_method("spawn_melee_clash"):
+				combat_vfx.spawn_melee_clash(end, damage > 0)
+			elif not last_melee and combat_vfx.has_method("spawn_ranged_tracer"):
+				combat_vfx.spawn_ranged_tracer(source, end, damage > 0)
+			if combat_vfx.has_method("spawn_floating_callout"):
+				var callout_text := "-%d W" % damage if damage > 0 else "Saved!"
+				var callout_color := Color("ff8b78") if damage > 0 else Color("7eb8c4")
+				combat_vfx.spawn_floating_callout(end, callout_text, callout_color)
+	if not targets.is_empty():
+		if audio_manager != null and audio_manager.has_method("play_cue"):
+			audio_manager.play_cue("melee_clash" if last_melee else "ranged_fire", reduced_motion)
+		if any_damage and not reduced_motion and trauma_callback.is_valid():
+			trauma_callback.call(0.32)
 
 func _declaration_key(state: Dictionary) -> String:
 	var pending: Dictionary = state.get("pending_attack", {})

@@ -1,5 +1,6 @@
 extends RefCounted
 const MatchResult = preload("res://scripts/match_result.gd")
+const LocalVisualVariants = preload("res://scripts/ui/local_visual_variants.gd")
 ## `_promote_primary_actions` extracted from main.gd; the host owns controls and state.
 
 static func promote_primary_actions(host) -> void:
@@ -12,7 +13,16 @@ static func promote_primary_actions(host) -> void:
 	var secondary: Array[Button] = []
 	var disabled_reason := ""
 	if host.combat_enabled and int(host.state.get("test_winner", 0)) == 0:
+		var unit_decision_required: bool = (
+			host.Combat.UnitActions.actor(host.state) > 0
+			or host.Combat.UnitActions.battle_actor(host.state) > 0
+			or host.Combat.DetachmentStratagems.shooting_reaction_actor(host.state) > 0
+			or host.Combat.CoreReactions.actor(host.state) > 0
+			or (host.unit_decline_button != null and host.unit_decline_button.visible)
+		)
+		var phase_ready: bool = host.action_groups.has("phase") and host.action_groups.phase.container.visible and host.end_button != null and host.end_button.visible and not host.end_button.disabled
 		for key: String in ["defense", "reaction", "doctrine", "oath", "awakened", "reanimation", "deployment", "movement", "contact", "attack", "unit", "objectives", "phase", "army_selection"]:
+			if key == "unit" and not unit_decision_required and phase_ready: continue
 			if not host.action_groups.has(key) or not host.action_groups[key].container.visible: continue
 			var group: Dictionary = host.action_groups[key]
 			var choices: Array[Button] = []
@@ -154,6 +164,7 @@ static func prepare_local_models(host, force: bool = false) -> void:
 	var definitions: Array[String] = []
 	var requests := {}
 	var prepared_squads := {}
+	var seen_equipped := {}
 	for model_id: int in host.state.get("units", {}):
 		var unit: Dictionary = host.state.units[model_id]
 		var squad_id := int(unit.get("squad", model_id))
@@ -164,7 +175,7 @@ static func prepare_local_models(host, force: bool = false) -> void:
 		if not prepared_squads.has(appearance_key):
 			prepared_squads[appearance_key] = true
 			if definition not in definitions: definitions.append(definition)
-			if not requests.has(definition): requests[definition] = {"count": 0, "manual": [], "role_families": []}
+			if not requests.has(definition): requests[definition] = {"count": 0, "manual": [], "role_families": [], "equipped_units": []}
 			var request: Dictionary = requests[definition]
 			# Narrow role preflight to the host.selected TTS source group; the hint alone
 			# does not certify matching paint, so unknown groups fail closed.
@@ -189,6 +200,11 @@ static func prepare_local_models(host, force: bool = false) -> void:
 		var override_id: Variant = host._local_model_visual_override(model_id, appearance_index)
 		if not override_id.is_empty() and not requests[definition].manual.has(override_id):
 			requests[definition].manual.append(override_id)
+		elif override_id.is_empty():
+			var sig := LocalVisualVariants.visual_loadout_signature(unit)
+			if not seen_equipped.has(sig):
+				seen_equipped[sig] = true
+				requests[definition].equipped_units.append(unit.duplicate(true))
 	for definition: String in requests.keys():
 		if requests[definition].count <= 1 and requests[definition].manual.is_empty() and not requests[definition].get("all_role_variants", false):
 			requests.erase(definition)
@@ -286,6 +302,7 @@ static func damage_allocation_preview(host, model: int, current: Dictionary) -> 
 static func visual_preparation_for_selections(host, selections: Dictionary) -> Dictionary:
 	var definitions: Array[String] = []
 	var requests: Dictionary = {}
+	var seen_equipped := {}
 	for owner: int in selections:
 		var army: Dictionary = host._picked_army(owner)
 		var faction := str(army.get("faction", selections[owner].get("faction", "")))
@@ -294,7 +311,7 @@ static func visual_preparation_for_selections(host, selections: Dictionary) -> D
 			var definition: Variant = host._canonical_visual_definition(faction, str(entry.get("unit_id", "")))
 			if definition.is_empty(): continue
 			if definition not in definitions: definitions.append(definition)
-			if not requests.has(definition): requests[definition] = {"count": 0, "manual": [], "role_families": []}
+			if not requests.has(definition): requests[definition] = {"count": 0, "manual": [], "role_families": [], "equipped_units": []}
 			var request: Dictionary = requests[definition]
 			# Preflight only weapon sculpts from each host.selected copy's source group.
 			request["all_role_variants"] = true
@@ -317,7 +334,14 @@ static func visual_preparation_for_selections(host, selections: Dictionary) -> D
 				for model_index in range(models):
 					var override_id: Variant = host.ArmyBuilder.Roster.model_visual_override(entry, copy_index, model_index)
 					if not override_id.is_empty() and override_id not in request.manual: request.manual.append(override_id)
-					if override_id.is_empty(): needs_automatic = true
+					if override_id.is_empty():
+						needs_automatic = true
+						var role_unit := LocalVisualVariants.build_roster_model_role_unit(entry, copy_index, model_index, definition)
+						if not role_unit.is_empty():
+							var sig := LocalVisualVariants.visual_loadout_signature(role_unit)
+							if not seen_equipped.has(sig):
+								seen_equipped[sig] = true
+								request.equipped_units.append(role_unit)
 				if not has_shared_appearance and needs_automatic: request.count = mini(4, int(request.count) + 1)
 	for definition: String in requests.keys():
 		if int(requests[definition].get("count", 0)) <= 1 and requests[definition].get("manual", []).is_empty() and not requests[definition].get("all_role_variants", false): requests.erase(definition)
@@ -339,7 +363,12 @@ static func try_saved_armies(host) -> void:
 	for owner in [1, 2]:
 		var declaration: Dictionary = host.pending_army_declarations.get(owner, {})
 		if not declaration.is_empty(): army_declarations[owner] = declaration.duplicate(true)
-	var candidate: Variant = host.PreparedTraining.initial_state({"manual_allocation": host.manual_allocation, "varied_equipment": false, "core_stratagems": host.core_stratagems, "movement_rerolls": host.movement_rerolls, "attack_rerolls": host.attack_rerolls, "save_rerolls": host.save_rerolls, "damage_rerolls": host.damage_rerolls, "hazard_rerolls": host.hazard_rerolls, "escape_rerolls": host.escape_rerolls, "count_rerolls": host.count_rerolls, "objective_secured": host.objective_secured, "implacable_eradication": host.implacable_eradication, "hail_of_bolts": host.hail_of_bolts, "oath_of_moment": host.oath_of_moment, "reanimation_protocols": host.reanimation_protocols, "combat_doctrines": host.combat_doctrines, "marine_detachment": host.marine_detachment if host.combat_doctrines else "none", "marine_detachments": host._selected_marine_detachments() if host.combat_doctrines else {1: "none", 2: "none"}, "marine_chapters": host._selected_marine_chapters(), "awakened_dynasty": host.awakened_dynasty, "unit_abilities": host.unit_abilities, "official_mission": host.official_mission, "primary_mission": host._selected_official_primary_mission(), "primary_missions": host._selected_official_primary_missions(), "primary_overrides": host._selected_official_primary_overrides(), "force_dispositions": host._selected_official_force_dispositions(), "secondary_pair": host._selected_official_secondary_pair(), "terrain_layout": host._match_terrain_layout(), "checked_rosters": host.checked_rosters, "army_declarations": army_declarations}, host.pending_armies)
+	var lan_options := {"manual_allocation": host.manual_allocation, "varied_equipment": false, "core_stratagems": host.core_stratagems, "movement_rerolls": host.movement_rerolls, "attack_rerolls": host.attack_rerolls, "save_rerolls": host.save_rerolls, "damage_rerolls": host.damage_rerolls, "hazard_rerolls": host.hazard_rerolls, "escape_rerolls": host.escape_rerolls, "count_rerolls": host.count_rerolls, "objective_secured": host.objective_secured, "implacable_eradication": host.implacable_eradication, "hail_of_bolts": host.hail_of_bolts, "oath_of_moment": host.oath_of_moment, "reanimation_protocols": host.reanimation_protocols, "combat_doctrines": host.combat_doctrines, "marine_detachment": host.marine_detachment if host.combat_doctrines else "none", "marine_detachments": host._selected_marine_detachments() if host.combat_doctrines else {1: "none", 2: "none"}, "marine_chapters": host._selected_marine_chapters(), "awakened_dynasty": host.awakened_dynasty, "unit_abilities": host.unit_abilities, "official_mission": host.official_mission, "primary_mission": host._selected_official_primary_mission(), "primary_missions": host._selected_official_primary_missions(), "primary_overrides": host._selected_official_primary_overrides(), "force_dispositions": host._selected_official_force_dispositions(), "secondary_pair": host._selected_official_secondary_pair(), "terrain_layout": host._match_terrain_layout(), "checked_rosters": host.checked_rosters, "army_declarations": army_declarations}
+	var custom_map: Dictionary = host._selected_official_custom_battlefield()
+	if not custom_map.is_empty(): lan_options.custom_battlefield = custom_map
+	if host.official_mission:
+		lan_options.merge(host.MainScreenFlow.selected_official_m8_options(host), true)
+	var candidate: Variant = host.PreparedTraining.initial_state(lan_options, host.pending_armies)
 	if candidate.has("error"):
 		host._broadcast()
 		host.status.text = candidate.error
@@ -539,15 +568,24 @@ static func start_host_session(host) -> void:
 	if initial.has("error"):
 		host.status.text = initial.error
 		return
-	var transport_error: String = host.session_transport.start_host(host.PORT, 1)
+	var port: int = host._selected_lan_port()
+	var port_error: String = preload("res://scripts/network/lan_connection_info.gd").validate_port(port)
+	if not port_error.is_empty():
+		host.status.text = port_error
+		return
+	var max_clients := 1 + int(host.MatchSession.MAX_SPECTATORS)
+	var transport_error: String = host.session_transport.start_host(port, max_clients)
 	if not transport_error.is_empty():
 		host.status.text = transport_error
 		return
 	var save_target_notice: Variant = host._prepare_new_match_save_target()
 	host.mode = "host"
+	host.reconnect_coordinator.clear()
 	host.match_session.start_host()
 	host.state = initial
 	host._reset_history()
+	if host.m11_session != null:
+		host.m11_session.on_host_started(host, port)
 	if host.saved_army_mode:
 		host.pending_armies = {}
 		host.pending_army_declarations = {}
@@ -682,6 +720,9 @@ static func close_tactical_screen(host) -> void:
 	host.tactical_overlay_index = -1
 	host.tactical_overlay_return_focus = null
 	host.tactical_overlay.visible = false
+	if host.get("ui_router") != null:
+		host.ui_router.clear_drawer(false)
+		host.ui_router.clear_modal(false)
 	host._layout_ui()
 	# Tactical screens are read-only; commands and incoming states refresh the match when they change.
 	# A keyboard-opened overlay can start without an existing GUI focus owner.
@@ -724,7 +765,8 @@ static func refresh_primary_mission_help(host, player: int = 1) -> void:
 		help.text = "This player's primary is determined from both Force Dispositions after both players lock their choices."
 		return
 	match host._selected_official_primary_mission(player):
-		"battlefield-dominance": help.text = "Score from controlling objectives; the selected Event Companion terrain and shared fixed secondaries remain in use."
+		"battlefield-dominance": help.text = "Score from controlling objectives; the selected Event Companion terrain and secondaries remain in use."
+		"unstoppable-force": help.text = "End turn: +3VP if an enemy unit was destroyed, +3VP if you control a non-home objective, and +4VP if you captured an enemy-held objective this turn. End battle: +5VP for controlling more non-home objectives."
 		"meatgrinder": help.text = "Reward enemy unit destruction, objective control and taking the opponent’s home objective."
 		"destroyers-wrath": help.text = "End turn: +3VP if you destroyed an enemy unit. From round two, score +4VP for a non-home objective and +6VP for controlling more objectives; end turn also scores +4VP if enemy losses exceed your previous-turn losses."
 		"outmanoeuvre": help.text = "Round 1 end turn: 4VP per non-home objective. Rounds 2–3 Command: 5VP each. Rounds 4–5 end turn: 6VP each. Enemy home objective at any turn end: +10VP."
@@ -813,12 +855,32 @@ static func join(host) -> void:
 		host.state = host._initial_state()
 		host._reset_history()
 		host._spawn_pieces()
-	var transport_error: String = host.session_transport.start_client(host.address.text.strip_edges(), host.PORT)
+	var LanInfo := preload("res://scripts/network/lan_connection_info.gd")
+	var parsed: Dictionary = LanInfo.parse_address_input(host.address.text, host._selected_lan_port())
+	var target_address := str(parsed.address)
+	var target_port := int(parsed.port)
+	if target_address != host.address.text:
+		host.address.text = target_address
+	if host.lan_panel != null and target_port != host._selected_lan_port():
+		host.lan_panel.set_port(target_port)
+	var address_error: String = LanInfo.validate_host_address(target_address)
+	if not address_error.is_empty():
+		host.status.text = address_error
+		return
+	var port_error: String = LanInfo.validate_port(target_port)
+	if not port_error.is_empty():
+		host.status.text = port_error
+		return
+	var transport_error: String = host.session_transport.start_client(target_address, target_port)
 	if not transport_error.is_empty():
 		host.status.text = transport_error
 		return
+	if host.m11_session != null:
+		host.m11_session.disable_solo_ai()
+		host.m11_session.spectator_requested = false
 	host.mode = "client"
 	host.awaiting_initial_authoritative_snapshot = true
+	host.reconnect_coordinator.record_attempt(target_address, target_port, host.saved_army_mode)
 	host.match_session.guest_ready()
 	host.selected = -1
 	host.status.text = "Connecting…"
@@ -897,3 +959,80 @@ static func rematch_local(host, directory: String = MatchResult.DIRECTORY) -> bo
 	host.gameplay_scroll.scroll_vertical = 0
 	host._dismiss_home(1)
 	return true
+
+static func on_server_disconnected(host) -> void:
+	var preserved_target := {}
+	if host.mode == "client" and not host.awaiting_initial_authoritative_snapshot and host.reconnect_coordinator.has_target():
+		preserved_target = host.reconnect_coordinator.snapshot_target()
+	var message := "Host disconnected. Reconnect when ready or review the local preview." if not preserved_target.is_empty() else "Host disconnected. Local preview restored."
+	host._offline(message)
+	if not preserved_target.is_empty():
+		host.reconnect_coordinator.restore_target(preserved_target)
+		host._layout_ui()
+
+static func reconnect_last_lan_host(host) -> void:
+	if not host.reconnect_coordinator.has_target():
+		return
+	var saved_target: Dictionary = host.reconnect_coordinator.snapshot_target()
+	if host.address != null:
+		host.address.text = str(saved_target.get("address", "127.0.0.1"))
+	if host.lan_panel != null:
+		host.lan_panel.set_port(int(saved_target.get("port", host.PORT)))
+	if bool(saved_target.get("saved_army_mode", false)) and not host.saved_army_mode:
+		host._start_saved_match(false)
+	host._join()
+
+static func release_reserved_lan_seat(host) -> void:
+	if host.mode != "host":
+		return
+	var error: String = host.match_session.release_reserved_seat(Callable(host, "_save_snapshot"), str(host.state.get("phase", "")))
+	if not error.is_empty():
+		host.status.text = "Could not release seat reservation: " + error
+	else:
+		host.status.text = "Seat 2 reservation cleared. Waiting for Player 2 to join."
+	host._refresh()
+
+static func export_match_replay(host, output_path: String = "") -> Dictionary:
+	if host.mode == "client":
+		var msg := "Only the local player or LAN host can export a replay bundle."
+		if host.history_panel != null: host.history_panel.show_replay_status(msg, true)
+		if host.match_result_panel != null and host.match_result_panel.visible: host.match_result_panel.show_notice(msg)
+		return {"error": msg}
+	var MatchReplay := preload("res://scripts/match_replay.gd")
+	var exported: Dictionary = MatchReplay.export_from_journal(host.journal, output_path)
+	var err := str(exported.get("error", ""))
+	if not err.is_empty():
+		if host.history_panel != null: host.history_panel.show_replay_status(err, true)
+		if host.match_result_panel != null and host.match_result_panel.visible: host.match_result_panel.show_notice(err)
+		return exported
+	var notice := "Replay exported locally: %s" % str(exported.get("path", ""))
+	if host.history_panel != null: host.history_panel.show_replay_status(notice, false)
+	if host.match_result_panel != null and host.match_result_panel.visible: host.match_result_panel.show_notice(notice)
+	if host.saved_results_browser != null: host.saved_results_browser.refresh_records()
+	return exported
+
+static func watch_latest_replay(host) -> String:
+	var MatchReplay := preload("res://scripts/match_replay.gd")
+	if host.mode == "client":
+		var msg := "Exit the LAN session before launching replay playback."
+		if host.history_panel != null: host.history_panel.show_replay_status(msg, true)
+		return msg
+	var exported: Dictionary = export_match_replay(host)
+	var err := str(exported.get("error", ""))
+	if not err.is_empty():
+		return err
+	return open_replay_file(host, str(exported.get("path", "")))
+
+static func open_replay_file(host, path: String) -> String:
+	if host.mode != "local":
+		var msg := "Disconnect from LAN before launching read-only replay playback."
+		host.status.text = msg
+		if host.saved_results_browser != null: host.saved_results_browser.notice.text = msg
+		return msg
+	var err: String = host.replay_controller.open_bundle(host, path)
+	if not err.is_empty():
+		host.status.text = err
+		if host.history_panel != null: host.history_panel.show_replay_status(err, true)
+		if host.saved_results_browser != null: host.saved_results_browser.notice.text = err
+		return err
+	return ""

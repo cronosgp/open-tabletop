@@ -89,14 +89,17 @@ func run() -> void:
 \tvar game = load(\"res://scenes/main.tscn\").instantiate()
 \troot.add_child(game)
 \tgame._start_guided_first_session()
-\t# Guided start can prepare miniatures asynchronously; wait for the match to materialise.
+\t# Guided start can prepare miniatures asynchronously; wait for the match or fallback readiness.
 \tfor _wait in range(600):
-\t\tif game.guided_first_session or game.combat_enabled: break
+\t\tif game.guided_first_session or game.combat_enabled or game.local_visuals_ready_for_launch: break
 \t\tawait process_frame
-\t# A clean runner has no local models: finish the empty preparation round trip so the
-\t# deferred launcher retry can start the match with built-in miniatures.
 \tif not game.combat_enabled and game.local_visual_preflight_pending:
 \t\tgame.model_imports.automatic_finished.emit(0, 0, \"Demo build: no local models to prepare.\")
+\t\tfor _wait in range(240):
+\t\t\tif game.combat_enabled or game.local_visuals_ready_for_launch: break
+\t\t\tawait process_frame
+\tif not game.combat_enabled and game.local_visuals_ready_for_launch:
+\t\tgame._start_saved_match(true, true)
 \t\tfor _wait in range(240):
 \t\t\tif game.combat_enabled: break
 \t\t\tawait process_frame

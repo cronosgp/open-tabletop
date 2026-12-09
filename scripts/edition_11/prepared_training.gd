@@ -1,4 +1,9 @@
 extends RefCounted
+const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
+const BattlefieldMap = preload("res://scripts/edition_11/battlefield_map.gd")
+const BattlefieldValidator = preload("res://scripts/edition_11/battlefield_validator.gd")
+const MissionDeck = preload("res://scripts/edition_11/mission_deck.gd")
+const MissionTwists = preload("res://scripts/edition_11/mission_twists.gd")
 const SavedEquipment = preload("res://scripts/edition_11/saved_equipment_profiles.gd")
 ## Versioned custom setup; does not claim legal official army construction.
 const Combat = preload("res://scripts/edition_11/combat_scenario.gd")
@@ -26,6 +31,11 @@ const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd
 const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
 const ArmyLegality = preload("res://scripts/edition_11/army_legality.gd")
 const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
+const CanoptekCourt = preload("res://scripts/edition_11/canoptek_court.gd")
+const GreenTide = preload("res://scripts/edition_11/green_tide.gd")
+const SpearheadAtArms = preload("res://scripts/edition_11/spearhead_at_arms.gd")
+const LordsOfDread = preload("res://scripts/edition_11/lords_of_dread.gd")
+const OrksWaaagh = preload("res://scripts/edition_11/orks_waaagh.gd")
 const ID := "prepared-objective-training-v2"
 
 static func quick_match_options() -> Dictionary:
@@ -94,6 +104,23 @@ static func initial_state(options: Dictionary = {}, selections: Dictionary = {},
 	for owner in [1, 2]:
 		if not marine_detachments.has(owner) and not marine_detachments.has(str(owner)): marine_detachments[owner] = marine_detachment
 	var terrain_layout := str(options.get("terrain_layout", Combat.Terrain.DEFAULT_LAYOUT))
+	var custom_battlefield_val: Variant = options.get("custom_battlefield", {})
+	if options.has("custom_battlefield") and not custom_battlefield_val is Dictionary:
+		return {"error": "Custom battlefield option must be a dictionary."}
+	var custom_battlefield: Dictionary = custom_battlefield_val.duplicate(true) if custom_battlefield_val is Dictionary else {}
+	var has_custom_battlefield := not custom_battlefield.is_empty()
+	var custom_validation: Dictionary = {}
+	if has_custom_battlefield:
+		custom_validation = BattlefieldValidator.validate(custom_battlefield)
+		if not bool(custom_validation.get("valid", false)):
+			var errs: Array = custom_validation.get("errors", [])
+			return {"error": str(errs[0].message) if not errs.is_empty() else "Custom battlefield failed validation."}
+		var compiled_custom: Dictionary = custom_validation.compiled
+		terrain_layout = str(compiled_custom.id)
+		custom_battlefield = compiled_custom.battlefield_map.duplicate(true)
+	var deployment_map_id := str(options.get("deployment_map_id", ""))
+	if options.get("official_mission", false) and not has_custom_battlefield and not options.has("terrain_layout") and not deployment_map_id.is_empty():
+		terrain_layout = str(Combat.Mission.deployment_map_spec(deployment_map_id).get("default_terrain_layout", Combat.Terrain.DEFAULT_LAYOUT))
 	var primary_mission := str(options.get("primary_mission", "battlefield-dominance"))
 	var primary_missions := {1: primary_mission, 2: primary_mission}
 	if options.has("primary_missions"):
@@ -113,6 +140,28 @@ static func initial_state(options: Dictionary = {}, selections: Dictionary = {},
 			if owner not in [1, 2] or typeof(options.primary_overrides[raw_owner]) != TYPE_BOOL: return {"error": "Each primary override mode must be a Boolean for Player 1 or Player 2."}
 			primary_overrides[owner] = bool(options.primary_overrides[raw_owner])
 	var secondary_pair := str(options.get("secondary_pair", Combat.Mission.DEFAULT_SECONDARY_PAIR))
+	var secondary_mode := str(options.get("secondary_mode", MissionDeck.MODE_FIXED))
+	if secondary_mode not in [MissionDeck.MODE_FIXED, MissionDeck.MODE_TACTICAL]:
+		return {"error": "Secondary mission mode must be 'fixed' or 'tactical'."}
+	var secondary_cards: Variant = options.get("secondary_cards", null)
+	if secondary_cards != null:
+		if secondary_cards is Array:
+			var cards_err := MissionDeck.validate_fixed_cards(secondary_cards, Combat.Mission.SECONDARY_CARD_NAMES)
+			if not cards_err.is_empty(): return {"error": cards_err}
+		elif secondary_cards is Dictionary:
+			for raw_owner: Variant in secondary_cards:
+				if int(raw_owner) not in [1, 2]: return {"error": "Fixed secondary cards must be keyed by Player 1 or Player 2."}
+				var owner_cards_err := MissionDeck.validate_fixed_cards(secondary_cards[raw_owner], Combat.Mission.SECONDARY_CARD_NAMES)
+				if not owner_cards_err.is_empty(): return {"error": owner_cards_err}
+		else:
+			return {"error": "Fixed secondary cards must be a two-card array or a per-player dictionary."}
+	if options.has("tactical_deck_seed") and typeof(options.get("tactical_deck_seed")) != TYPE_INT:
+		return {"error": "Tactical deck seed must be an integer."}
+	var mission_twist := str(options.get("mission_twist", MissionTwists.DEFAULT_TWIST))
+	if not MissionTwists.is_valid(mission_twist):
+		return {"error": "Select a supported Chapter Approved Mission Twist."}
+	var underdog_bonus := bool(options.get("underdog_bonus", false))
+	var simultaneous_sealed := bool(options.get("simultaneous_sealed_disposition", false))
 	var force_dispositions: Dictionary = {}
 	if options.has("force_dispositions"):
 		if not options.force_dispositions is Dictionary: return {"error": "Force Dispositions must be selected for Player 1 and Player 2."}
@@ -121,17 +170,29 @@ static func initial_state(options: Dictionary = {}, selections: Dictionary = {},
 	if typeof(sealed_force_disposition_reveal) != TYPE_BOOL: return {"error": "Sealed Force Disposition reveal must be a Boolean match option."}
 	if sealed_force_disposition_reveal and (not options.get("official_mission", false) or not options.get("checked_rosters", false) or not force_dispositions.is_empty() or primary_overrides != {1: false, 2: false}):
 		return {"error": "Sealed Force Disposition reveal requires the checked Chapter Approved profile, no preselected Force Dispositions and matchup defaults for both players."}
-	if sealed_force_disposition_reveal and marine_detachments.values().any(func(value: Variant) -> bool: return str(value) == "vow-sworn-crusaders"):
-		return {"error": "The sealed Force Disposition flow has no supported primary-card defaults for Purge the Foe; choose direct primary missions instead."}
+	if simultaneous_sealed and not sealed_force_disposition_reveal:
+		return {"error": "Simultaneous sealed Force Disposition requires Sealed Force Disposition reveal."}
 	if not force_dispositions.is_empty() and (not options.get("official_mission", false) or not options.get("checked_rosters", false)):
 		return {"error": "Force Disposition choices require the checked Chapter Approved roster profile."}
-	var terrain_profile := Combat.Terrain.layout(terrain_layout)
+	var terrain_profile: Dictionary = custom_validation.compiled if has_custom_battlefield else Combat.Terrain.layout(terrain_layout)
 	if terrain_profile.has("error"): return {"error": str(terrain_profile.error)}
-	if options.get("official_mission", false) and not Combat.Terrain.is_event_layout(terrain_layout): return {"error": "Select a supported 11th-edition Event Companion terrain layout."}
+	if options.get("official_mission", false):
+		if has_custom_battlefield:
+			var custom_dep := str(custom_battlefield.get("deployment_map_id", ""))
+			if custom_dep not in BattlefieldMap.ca_deployment_map_ids():
+				return {"error": "Custom map '%s' uses '%s'; Chapter Approved missions require a supported 60x44\" CA deployment map." % [str(custom_battlefield.get("name", terrain_layout)), custom_dep]}
+		elif not Combat.Terrain.is_event_layout(terrain_layout):
+			return {"error": "Select a supported 11th-edition Event Companion terrain layout."}
 	if options.get("official_mission", false):
 		for owner in [1, 2]:
 			if not Combat.Mission.PRIMARY_MISSIONS.has(str(primary_missions[owner])): return {"error": "Select a supported 11th-edition Chapter Approved primary mission for Player %d." % owner}
-	if options.get("official_mission", false) and not Combat.Mission.SECONDARY_PAIRS.has(secondary_pair): return {"error": "Select a supported 11th-edition fixed secondary pair."}
+	if options.get("official_mission", false) and secondary_mode == MissionDeck.MODE_FIXED and secondary_cards == null:
+		var custom_pair_ok := false
+		if secondary_pair.begins_with(MissionDeck.CUSTOM_PAIR_PREFIX):
+			var parts := secondary_pair.substr(MissionDeck.CUSTOM_PAIR_PREFIX.length()).split("+", false)
+			custom_pair_ok = parts.size() == 2 and MissionDeck.validate_fixed_cards([parts[0], parts[1]], Combat.Mission.SECONDARY_CARD_NAMES).is_empty()
+		if not Combat.Mission.SECONDARY_PAIRS.has(secondary_pair) and not custom_pair_ok:
+			return {"error": "Select a supported 11th-edition fixed secondary pair."}
 	if marine_detachment not in Combat.Doctrines.DETACHMENTS: return {"error": "Unsupported Space Marine detachment: " + marine_detachment}
 	if not options.get("combat_doctrines", false) and marine_detachments.values().any(func(value: Variant) -> bool: return str(value) != "none"): return {"error": "Select Space Marine detachments only with 11e Combat Doctrines enabled."}
 	for selected_detachment: Variant in marine_detachments.values():
@@ -146,8 +207,13 @@ static func initial_state(options: Dictionary = {}, selections: Dictionary = {},
 		if options.get("official_mission", false) and selected_detachment not in ["gladius", "fist-of-the-god-emperor", "vow-sworn-crusaders"]: return {"error": "This Space Marine detachment is not reconciled for the selected CA mission."}
 	if options.get("combat_doctrines", false) and options.get("oath_of_moment", false): return {"error": "11e Combat Doctrines replaces the historical Oath of Moment profile; these options cannot be combined."}
 	for key: Variant in options:
-		if key in ["marine_detachment", "marine_detachments", "marine_chapters", "votann_detachment", "drukhari_detachment", "emperors_children_detachment", "genestealer_cults_detachment", "grey_knights_detachment", "adeptus_custodes_detachment", "terrain_layout", "primary_mission", "primary_missions", "primary_overrides", "secondary_pair", "force_dispositions", "sealed_force_disposition_reveal", "training_scenario_id", "army_declarations"]: continue
-		if key not in ["manual_allocation", "varied_equipment", "core_stratagems", "movement_rerolls", "attack_rerolls", "save_rerolls", "damage_rerolls", "hazard_rerolls", "count_rerolls", "objective_secured", "implacable_eradication", "escape_rerolls", "hail_of_bolts", "oath_of_moment", "reanimation_protocols", "combat_doctrines", "awakened_dynasty", "unit_abilities", "official_mission", "checked_rosters", "legacy_necron_reference"]: return {"error": "Unsupported match option: " + str(key)}
+		var is_det_option := false
+		for fname: String in FactionRegistry.faction_names():
+			if str(key) == FactionRegistry.detachment_option_key(fname):
+				is_det_option = true
+				break
+		if is_det_option or key in ["marine_detachment", "marine_detachments", "marine_chapters", "necron_detachment", "ork_detachment", "imperial_knights_detachment", "chaos_knights_detachment", "votann_detachment", "drukhari_detachment", "emperors_children_detachment", "genestealer_cults_detachment", "grey_knights_detachment", "adeptus_custodes_detachment", "deployment_map_id", "terrain_layout", "custom_battlefield", "primary_mission", "primary_missions", "primary_overrides", "secondary_pair", "secondary_mode", "secondary_cards", "tactical_deck_seed", "mission_twist", "force_dispositions", "sealed_force_disposition_reveal", "training_scenario_id", "army_declarations", "legality_mode"]: continue
+		if key not in ["manual_allocation", "varied_equipment", "core_stratagems", "movement_rerolls", "attack_rerolls", "save_rerolls", "damage_rerolls", "hazard_rerolls", "count_rerolls", "objective_secured", "implacable_eradication", "escape_rerolls", "hail_of_bolts", "oath_of_moment", "reanimation_protocols", "combat_doctrines", "awakened_dynasty", "unit_abilities", "official_mission", "checked_rosters", "legacy_necron_reference", "enforce_full_legality", "underdog_bonus", "simultaneous_sealed_disposition"]: return {"error": "Unsupported match option: " + str(key)}
 		if not options[key] is bool: return {"error": "Match options must be boolean: " + str(key)}
 	if options.get("unit_abilities", false) and (options.get("hail_of_bolts", false) or options.get("objective_secured", false) or options.get("oath_of_moment", false)): return {"error": "Current datasheets cannot combine with historical Hail of Bolts, Objective Secured or Oath profiles."}
 	if options.get("official_mission", false):
@@ -183,9 +249,11 @@ static func initial_state(options: Dictionary = {}, selections: Dictionary = {},
 		if varied: return {"error": "Saved lists use this training mode's fixed default weapons."}
 		for owner in [1, 2]:
 			var detachment_id := str(marine_detachments.get(owner, marine_detachments.get(str(owner), marine_detachment))) if options.get("combat_doctrines", false) else "none"
-			var roster_context := {"marine_detachment": detachment_id}
-			var is_marine_roster := selections[owner] is Dictionary and str(selections[owner].get("faction", "")) == "Space Marines"
-			var is_legacy_necron_roster: bool = bool(options.get("legacy_necron_reference", false)) and selections[owner] is Dictionary and str(selections[owner].get("faction", "")) == "Necrons"
+			var sel_faction := str(selections[owner].get("faction", "")) if selections[owner] is Dictionary else ""
+			var is_marine_roster := sel_faction == "Space Marines"
+			var active_detachment := detachment_id if is_marine_roster else str(options.get(FactionRegistry.detachment_option_key(sel_faction), FactionRegistry.default_detachment(sel_faction)))
+			var roster_context := {"marine_detachment": detachment_id, "detachment_id": active_detachment}
+			var is_legacy_necron_roster: bool = bool(options.get("legacy_necron_reference", false)) and sel_faction == "Necrons"
 			var prefer_current_reference: bool = not is_legacy_necron_roster
 			var report := Combat.RosterValidation.admit(selections[owner], detachment_id if is_marine_roster else "") if options.get("checked_rosters", false) else Training.admit(selections[owner], roster_context, prefer_current_reference)
 			if not report.error.is_empty(): return report
@@ -218,8 +286,11 @@ static func initial_state(options: Dictionary = {}, selections: Dictionary = {},
 	if force_dispositions.values().any(func(value: Variant) -> bool: return str(value) == "purge-the-foe") and primary_overrides != {1: true, 2: true}:
 		return {"error": "Purge the Foe requires direct primary-mission selections for both players; its matchup defaults are not implemented."}
 	var use_current_templates := current_marine_templates or _current_reference_setup(selections, bool(options.get("legacy_necron_reference", false)))
-	var state := Battlefield.apply(Combat.initial_state(terrain_layout, Combat.Objectives.TRAINING, 2, manual, varied, use_current_templates))
+	var state := Battlefield.apply(Combat.initial_state(terrain_layout, Combat.Objectives.TRAINING, 2, manual, varied, use_current_templates, custom_battlefield))
 	if state.has("error"): return state
+	if has_custom_battlefield:
+		state.board_size = terrain_profile.board_size
+		state.test_battlefield = str(terrain_profile.id)
 	if core: Combat.Stratagems.enable(state, movement_rerolls, attack_rerolls, save_rerolls, damage_rerolls, hazard_rerolls, count_rerolls, escape_rerolls)
 	if not reports.is_empty():
 		var original := state.duplicate(true)
@@ -248,6 +319,8 @@ static func initial_state(options: Dictionary = {}, selections: Dictionary = {},
 		state.training_points = {1: reports[1].total, 2: reports[2].total}
 		state.saved_army_setup = {"schema_version": 1, "options": {"manual_allocation": manual, "varied_equipment": false, "terrain_layout": terrain_layout},
 			"armies": {1: reports[1].selection, 2: reports[2].selection}}
+		if has_custom_battlefield:
+			state.saved_army_setup.options.custom_battlefield = custom_battlefield.duplicate(true)
 		if options.has("army_declarations"):
 			if not options.army_declarations is Dictionary: return {"error": "Saved army declarations must be a per-player map."}
 			state.saved_army_setup.options.army_declarations = options.army_declarations.duplicate(true)
@@ -286,7 +359,7 @@ static func initial_state(options: Dictionary = {}, selections: Dictionary = {},
 			if marine_detachments.get(1, "") == marine_detachments.get(2, ""): state.saved_army_setup.options.marine_detachment = marine_detachment
 		if marine_detachments.values().any(func(value: Variant) -> bool: return str(value) == "gauntlet-task-force"):
 			Combat.DetachmentStratagems.enable_gauntlet(state)
-	if options.get("awakened_dynasty", false):
+	if options.get("awakened_dynasty", false) and str(options.get("necron_detachment", "awakened-dynasty")) != "canoptek-court":
 		Combat.Awakened.enable(state)
 		if not reports.is_empty(): state.saved_army_setup.options.awakened_dynasty = true
 	if options.get("unit_abilities", false):
@@ -337,20 +410,39 @@ static func initial_state(options: Dictionary = {}, selections: Dictionary = {},
 		var chapter_error := Combat.Doctrines.chapter_restriction_error(state, assigned, owner)
 		if not chapter_error.is_empty(): return {"error": chapter_error}
 	if options.get("official_mission", false):
-		if secondary_pair == "engage-bring-it-down" and not defer_secondary_target_check and (not Combat.Mission.has_bring_it_down_roster_target(state, 1) or not Combat.Mission.has_bring_it_down_roster_target(state, 2)):
-			return {"error": "Bring It Down requires each opposing roster to include at least one model with 10 or more Wounds."}
-		if secondary_pair == "engage-grievous-blow" and not defer_secondary_target_check and (not Combat.Mission.has_grievous_blow_roster_target(state, 1) or not Combat.Mission.has_grievous_blow_roster_target(state, 2)):
-			return {"error": "A Grievous Blow requires each opposing roster to include at least one unit with a starting strength of 13 or more models."}
-		Combat.Mission.enable(state, terrain_layout, primary_mission, secondary_pair, primary_missions, force_dispositions, primary_overrides, bool(sealed_force_disposition_reveal))
+		var mission_extra := {
+			"secondary_mode": secondary_mode,
+			"tactical_deck_seed": int(options.get("tactical_deck_seed", 1)),
+			"mission_twist": mission_twist,
+			"underdog_bonus": underdog_bonus,
+			"simultaneous_sealed_disposition": simultaneous_sealed,
+		}
+		if secondary_cards != null: mission_extra["secondary_cards"] = secondary_cards
+		var requested_map := str(options.get("deployment_map_id", ""))
+		Combat.Mission.enable(state, terrain_layout, primary_mission, secondary_pair, primary_missions, force_dispositions, primary_overrides, bool(sealed_force_disposition_reveal), requested_map, custom_battlefield, mission_extra)
+		if secondary_mode == MissionDeck.MODE_FIXED and not defer_secondary_target_check:
+			for owner in [1, 2]:
+				var owner_cards := Combat.Mission.secondary_cards_for_player(state, owner)
+				if "bring-it-down" in owner_cards and not Combat.Mission.has_bring_it_down_roster_target(state, owner):
+					return {"error": "Bring It Down requires each opposing roster to include at least one model with 10 or more Wounds."}
+				if "a-grievous-blow" in owner_cards and not Combat.Mission.has_grievous_blow_roster_target(state, owner):
+					return {"error": "A Grievous Blow requires each opposing roster to include at least one unit with a starting strength of 13 or more models."}
 		if not reports.is_empty():
 			state.saved_army_setup.options.official_mission = true
-			state.saved_army_setup.options.terrain_layout = terrain_layout
+			state.saved_army_setup.options.deployment_map_id = str(state.mission.get("deployment_map_id", Combat.Mission.DEFAULT_DEPLOYMENT_MAP))
+			state.saved_army_setup.options.terrain_layout = str(state.mission.get("terrain_layout", terrain_layout))
 			state.saved_army_setup.options.primary_mission = primary_mission
 			state.saved_army_setup.options.primary_missions = primary_missions.duplicate(true)
 			state.saved_army_setup.options.primary_overrides = state.mission.primary_overrides.duplicate(true)
 			if not force_dispositions.is_empty(): state.saved_army_setup.options.force_dispositions = force_dispositions.duplicate(true)
 			if sealed_force_disposition_reveal: state.saved_army_setup.options.sealed_force_disposition_reveal = true
-			state.saved_army_setup.options.secondary_pair = secondary_pair
+			if simultaneous_sealed: state.saved_army_setup.options.simultaneous_sealed_disposition = true
+			state.saved_army_setup.options.secondary_pair = str(state.mission.get("secondary_pair", secondary_pair))
+			if secondary_mode != MissionDeck.MODE_FIXED: state.saved_army_setup.options.secondary_mode = secondary_mode
+			if secondary_cards != null: state.saved_army_setup.options.secondary_cards = secondary_cards.duplicate(true)
+			if options.has("tactical_deck_seed"): state.saved_army_setup.options.tactical_deck_seed = int(options.tactical_deck_seed)
+			if mission_twist != MissionTwists.DEFAULT_TWIST: state.saved_army_setup.options.mission_twist = mission_twist
+			if underdog_bonus: state.saved_army_setup.options.underdog_bonus = true
 	if options.get("checked_rosters", false):
 		Combat.RosterValidation.enable(state, reports)
 		state.saved_army_setup.options.checked_rosters = true
@@ -410,6 +502,45 @@ static func initial_state(options: Dictionary = {}, selections: Dictionary = {},
 			ac_detachments[owner] = requested_ac
 	if not ac_detachments.is_empty():
 		AdeptusCustodesRules.enable(state, ac_detachments)
+	var necron_det := str(options.get("necron_detachment", "awakened-dynasty"))
+	if necron_det == CanoptekCourt.DETACHMENT_ID:
+		var necron_owners := {}
+		for owner: int in [1, 2]:
+			if Combat.Reanimation.necron_army(state, owner):
+				necron_owners[owner] = necron_det
+		if not necron_owners.is_empty():
+			CanoptekCourt.enable(state, necron_owners)
+	var ork_det := str(options.get("ork_detachment", "war-horde"))
+	if ork_det == GreenTide.DETACHMENT_ID:
+		var ork_owners := {}
+		for owner: int in [1, 2]:
+			for sq_id: Variant in state.get("squads", {}):
+				if int(state.squads[sq_id].get("owner", -1)) == owner and not bool(state.squads[sq_id].get("allied_unit", false)) and OrksWaaagh.is_ork_squad(state, int(sq_id)):
+					ork_owners[owner] = ork_det
+					break
+		if not ork_owners.is_empty():
+			GreenTide.enable(state, ork_owners)
+	var ik_det := str(options.get("imperial_knights_detachment", "valourstrike-lance"))
+	if ik_det == SpearheadAtArms.DETACHMENT_ID:
+		var ik_owners := {}
+		for owner: int in [1, 2]:
+			for sq_id: Variant in state.get("squads", {}):
+				if int(state.squads[sq_id].get("owner", -1)) == owner and not bool(state.squads[sq_id].get("allied_unit", false)) and ImperialKnightsRules.is_imperial_knights_squad(state, int(sq_id)):
+					ik_owners[owner] = ik_det
+					break
+		if not ik_owners.is_empty():
+			SpearheadAtArms.enable(state, ik_owners)
+	var ck_det := str(options.get("chaos_knights_detachment", "traitoris-lance"))
+	if ck_det == LordsOfDread.DETACHMENT_ID:
+		var ck_owners := {}
+		for owner: int in [1, 2]:
+			for sq_id: Variant in state.get("squads", {}):
+				if int(state.squads[sq_id].get("owner", -1)) == owner and not bool(state.squads[sq_id].get("allied_unit", false)) and ChaosKnightsRules.is_chaos_knights_squad(state, int(sq_id)):
+					ck_owners[owner] = ck_det
+					break
+		if not ck_owners.is_empty():
+			LordsOfDread.enable(state, ck_owners)
+	FactionRegistry.enable_faction_rules(state, options)
 	MatchManifest.seal(state, options, reports, manifest_options, ID)
 	Deployment.begin(state)
 	var saved_declaration_error := _apply_saved_warlords(state, options.get("army_declarations", {}))
@@ -494,31 +625,10 @@ static func from_setup(setup: Variant) -> Dictionary:
 	return initial_state(setup.options, setup.armies)
 
 static func _faction_for_definition(definition_id: String) -> String:
-	if definition_id.contains(":necrons:"): return "Necrons"
-	if definition_id.contains(":orks:"): return "Orks"
-	if definition_id.contains(":chaos-knights:"): return "Chaos Knights"
-	if definition_id.contains(":imperial-knights:"): return "Imperial Knights"
-	if definition_id.contains(":leagues-of-votann:"): return "Leagues of Votann"
-	if definition_id.contains(":drukhari:"): return "Drukhari"
-	if definition_id.contains(":emperors-children:"): return "Emperor's Children"
-	if definition_id.contains(":genestealer-cults:"): return "Genestealer Cults"
-	if definition_id.contains(":grey-knights:"): return "Grey Knights"
-	if definition_id.contains(":adeptus-custodes:"): return "Adeptus Custodes"
-	return "Space Marines"
+	return FactionRegistry.faction_for_definition(definition_id, "Space Marines")
 
 static func _saved_equipment_lock_key(faction: String) -> String:
-	match faction:
-		"Necrons": return "necron_saved_equipment_locked"
-		"Orks": return "ork_saved_equipment_locked"
-		"Chaos Knights": return "chaos_knights_saved_equipment_locked"
-		"Imperial Knights": return "imperial_knights_saved_equipment_locked"
-		"Leagues of Votann": return "votann_saved_equipment_locked"
-		"Drukhari": return "drukhari_saved_equipment_locked"
-		"Emperor's Children": return "emperors_children_saved_equipment_locked"
-		"Genestealer Cults": return "genestealer_cults_saved_equipment_locked"
-		"Grey Knights": return "grey_knights_saved_equipment_locked"
-		"Adeptus Custodes": return "adeptus_custodes_saved_equipment_locked"
-	return ""
+	return FactionRegistry.saved_equipment_lock_key(faction)
 
 static func _current_reference_setup(selections: Dictionary, legacy_necron_reference: bool = false) -> bool:
 	if selections.size() != 2: return false
@@ -531,7 +641,7 @@ static func _current_reference_setup(selections: Dictionary, legacy_necron_refer
 		var faction: String = str(selection_dict.get("faction", ""))
 		if faction == "Necrons":
 			has_necrons = true
-		elif not faction in ["Space Marines", "Orks", "Chaos Knights", "Imperial Knights", "Leagues of Votann", "Drukhari", "Emperor's Children", "Genestealer Cults", "Grey Knights", "Adeptus Custodes"]:
+		elif not FactionRegistry.has_faction(faction):
 			return false
 	if has_necrons and legacy_necron_reference: return false
 	return true
@@ -556,7 +666,10 @@ static func _materialize_mixed(state: Dictionary, original: Dictionary, report: 
 			priced_counts[entry.definition_id] = int(priced_counts.get(entry.definition_id, 0)) + 1
 			group.enhancement_id = str(entry.get("enhancement_id", ""))
 			group.owner = owner
-			group.faction = report.selection.faction
+			var entry_faction := _faction_for_definition(str(entry.definition_id))
+			var is_allied := entry_faction != str(report.selection.faction)
+			group.faction = entry_faction
+			group.allied_unit = is_allied
 			group.starting_strength = int(entry.models)
 			group.stats = resolved.unit.stats.duplicate(true)
 			group.weapon = resolved.weapons.gun.duplicate(true)
@@ -579,6 +692,7 @@ static func _materialize_mixed(state: Dictionary, original: Dictionary, report: 
 				unit.owner = owner
 				unit.squad = squad
 				unit.definition_id = entry.definition_id
+				unit.allied_unit = is_allied
 				unit.enhancement_id = group.enhancement_id if model == 0 else ""
 				if spec.get("current_reference", false): unit.sergeant = model == 0 and entry.definition_id not in ["40kdc:11e:adeptus-astartes:company-heroes", "40kdc:11e:adeptus-astartes:victrix-honour-guard", "40kdc:11e:adeptus-astartes:crusader-squad", "40kdc:11e:adeptus-astartes:sword-brethren-squad", "40kdc:11e:adeptus-astartes:fortis-kill-team", "40kdc:11e:adeptus-astartes:spectrus-kill-team", "40kdc:11e:adeptus-astartes:indomitor-kill-team", "40kdc:11e:adeptus-astartes:decimus-kill-team", "40kdc:11e:adeptus-astartes:talonstrike-kill-team", "40kdc:11e:adeptus-astartes:wolf-scouts"]
 				if entry.definition_id == "40kdc:11e:adeptus-astartes:intercessor-squad" and unit.get("sergeant", false):
@@ -749,7 +863,7 @@ static func _materialize_mixed(state: Dictionary, original: Dictionary, report: 
 				unit.movement = group.stats.movement_inches
 				unit.wounds = int(group.stats.wounds)
 				unit.max_wounds = int(group.stats.wounds)
-				unit.radius = float(resolved.unit.base.radius_inches)
+				BaseGeometry.apply_unit_base(unit, resolved.unit.base)
 				unit.position = Vector2((-12.0 - floori(float(model) / rows) * spacing) if owner == 1 else (12.0 + floori(float(model) / rows) * spacing), (model % rows - (rows - 1) / 2.0) * spacing + (index - (report.unit_count - 1) / 2.0) * 7.0)
 				if model == 0 and resolved.weapons.has("sergeant"):
 					unit.melee_weapons = [{"id": "sergeant-power-weapon", "profiles": {"standard": resolved.weapons.sergeant.duplicate(true)}}]
@@ -790,7 +904,7 @@ static func _current_loadouts(state: Dictionary, reports: Dictionary = {}) -> St
 			unit.movement = int(marine_profile.stats.movement_inches)
 			unit.wounds = int(marine_profile.stats.wounds)
 			unit.max_wounds = int(marine_profile.stats.wounds)
-			if marine_profile.has("base_radius_inches"): unit.radius = float(marine_profile.base_radius_inches)
+			BaseGeometry.apply_unit_base(unit, BaseGeometry.resolve_profile_base(source, marine_profile))
 			unit.ranged_weapons = marine_profile.ranged.duplicate(true)
 			unit.melee_weapons = marine_profile.melee.duplicate(true)
 			if source == "inceptor-squad":
@@ -1020,7 +1134,7 @@ static func _current_loadouts(state: Dictionary, reports: Dictionary = {}) -> St
 				unit.objective_control = int(wolf_scout_stats.objective_control)
 				unit.leadership_target = int(wolf_scout_stats.leadership_target)
 				unit.defense = {"toughness": wolf_scout_stats.toughness, "save_target": wolf_scout_stats.save_target, "invulnerable_target": wolf_scout_stats.invulnerable_target}
-				unit.radius = float(wolf_scout_loadout.base_radius_inches)
+				BaseGeometry.apply_unit_base(unit, BaseGeometry.resolve_profile_base(source, wolf_scout_loadout, str(unit.wolf_scouts_role)))
 			if source == "wolf-guard-headtakers":
 				var headtaker_role := str(unit.get("wolf_guard_headtaker_role", ""))
 				var headtaker_loadout := CurrentMarineProfiles.wolf_guard_headtaker_model_loadout(headtaker_role)
@@ -1033,7 +1147,7 @@ static func _current_loadouts(state: Dictionary, reports: Dictionary = {}) -> St
 				unit.objective_control = int(headtaker_loadout.stats.objective_control)
 				unit.leadership_target = int(headtaker_loadout.stats.leadership_target)
 				unit.defense = {"toughness": headtaker_loadout.stats.toughness, "save_target": headtaker_loadout.stats.save_target, "invulnerable_target": headtaker_loadout.stats.invulnerable_target}
-				unit.radius = float(headtaker_loadout.base_radius_inches)
+				BaseGeometry.apply_unit_base(unit, BaseGeometry.resolve_profile_base(source, headtaker_loadout, headtaker_role))
 			if source == "fortis-kill-team":
 				unit.fortis_kill_team_sergeant_melee = "knives-and-fists"
 				unit.fortis_kill_team_sergeant_ranged = "deathwatch-bolt-rifle"
@@ -1132,7 +1246,7 @@ static func _current_loadouts(state: Dictionary, reports: Dictionary = {}) -> St
 				unit.movement = int(talonstrike_stats.movement_inches)
 				unit.max_wounds = int(talonstrike_stats.wounds)
 				unit.wounds = unit.max_wounds
-				unit.radius = float(talonstrike_loadout.base_radius_inches)
+				BaseGeometry.apply_unit_base(unit, {"shape": "circle", "radius_inches": float(talonstrike_loadout.base_radius_inches)})
 				unit.leadership_target = int(talonstrike_stats.leadership_target)
 				unit.objective_control = int(talonstrike_stats.objective_control)
 				unit.defense = {"toughness": talonstrike_stats.toughness, "save_target": talonstrike_stats.save_target, "invulnerable_target": talonstrike_stats.invulnerable_target}
@@ -1154,7 +1268,7 @@ static func _current_loadouts(state: Dictionary, reports: Dictionary = {}) -> St
 				unit.movement = int(decimus_stats.movement_inches)
 				unit.max_wounds = int(decimus_stats.wounds)
 				unit.wounds = unit.max_wounds
-				unit.radius = float(decimus_loadout.base_radius_inches)
+				BaseGeometry.apply_unit_base(unit, {"shape": "circle", "radius_inches": float(decimus_loadout.base_radius_inches)})
 				unit.leadership_target = int(decimus_stats.leadership_target)
 				unit.objective_control = int(decimus_stats.objective_control)
 				unit.defense = {"toughness": decimus_stats.toughness, "save_target": decimus_stats.save_target, "invulnerable_target": 4 if decimus_loadout.storm_shield else decimus_stats.invulnerable_target}
@@ -1169,7 +1283,7 @@ static func _current_loadouts(state: Dictionary, reports: Dictionary = {}) -> St
 				unit.movement = int(indomitor_stats.movement_inches)
 				unit.max_wounds = int(indomitor_stats.wounds)
 				unit.wounds = unit.max_wounds
-				unit.radius = float(indomitor_loadout.base_radius_inches)
+				BaseGeometry.apply_unit_base(unit, {"shape": "circle", "radius_inches": float(indomitor_loadout.base_radius_inches)})
 				unit.leadership_target = int(indomitor_stats.leadership_target)
 				unit.objective_control = int(indomitor_stats.objective_control)
 				unit.defense = {"toughness": indomitor_stats.toughness, "save_target": indomitor_stats.save_target, "invulnerable_target": indomitor_stats.invulnerable_target}
@@ -1183,7 +1297,7 @@ static func _current_loadouts(state: Dictionary, reports: Dictionary = {}) -> St
 				unit.movement = int(spectrus_loadout.stats.movement_inches)
 				unit.max_wounds = int(spectrus_loadout.stats.wounds)
 				unit.wounds = unit.max_wounds
-				unit.radius = float(spectrus_loadout.base_radius_inches)
+				BaseGeometry.apply_unit_base(unit, {"shape": "circle", "radius_inches": float(spectrus_loadout.base_radius_inches)})
 				unit.leadership_target = int(spectrus_loadout.stats.leadership_target)
 				unit.objective_control = int(spectrus_loadout.stats.objective_control)
 				unit.defense = {"toughness": spectrus_loadout.stats.toughness, "save_target": spectrus_loadout.stats.save_target, "invulnerable_target": spectrus_loadout.stats.invulnerable_target}
@@ -1198,7 +1312,7 @@ static func _current_loadouts(state: Dictionary, reports: Dictionary = {}) -> St
 				unit.keywords = grimaldus_loadout.keywords.duplicate()
 				unit.ranged_weapons = grimaldus_loadout.ranged.duplicate(true)
 				unit.melee_weapons = grimaldus_loadout.melee.duplicate(true)
-				unit.radius = float(grimaldus_loadout.base_radius_inches)
+				BaseGeometry.apply_unit_base(unit, {"shape": "circle", "radius_inches": float(grimaldus_loadout.base_radius_inches)})
 				unit.movement = int(grimaldus_stats.movement_inches)
 				unit.max_wounds = int(grimaldus_stats.wounds)
 				unit.wounds = unit.max_wounds
@@ -1223,7 +1337,7 @@ static func _current_loadouts(state: Dictionary, reports: Dictionary = {}) -> St
 				var wardens_stats: Dictionary = wardens_loadout.stats
 				unit.ranged_weapons = wardens_loadout.ranged.duplicate(true)
 				unit.melee_weapons = wardens_loadout.melee.duplicate(true)
-				unit.radius = float(wardens_loadout.base_radius_inches)
+				BaseGeometry.apply_unit_base(unit, {"shape": "circle", "radius_inches": float(wardens_loadout.base_radius_inches)})
 				for keyword: String in wardens_loadout.get("keywords", []):
 					if keyword not in unit.keywords: unit.keywords.append(keyword)
 				unit.max_wounds = int(wardens_stats.wounds)
@@ -1400,7 +1514,7 @@ static func _current_loadouts(state: Dictionary, reports: Dictionary = {}) -> St
 					unit.keywords = ml.keywords.duplicate()
 					unit.ranged_weapons = ml.ranged.duplicate(true)
 					unit.melee_weapons = ml.melee.duplicate(true)
-					unit.radius = float(ml.base_radius_inches)
+					BaseGeometry.apply_unit_base(unit, {"shape": "circle", "radius_inches": float(ml.base_radius_inches)})
 					unit.movement = int(mstats.movement_inches)
 					unit.max_wounds = int(mstats.wounds)
 					unit.wounds = mini(int(unit.wounds), int(mstats.wounds))
@@ -1415,6 +1529,8 @@ static func _current_loadouts(state: Dictionary, reports: Dictionary = {}) -> St
 				var saved_model_index := int(unit.get("saved_equipment_model_index", model % 100 if unit_faction in ["Leagues of Votann", "Drukhari", "Emperor's Children", "Genestealer Cults", "Grey Knights", "Adeptus Custodes"] else (0 if unit_faction == "Imperial Knights" else -1)))
 				var equip_payload: Dictionary = unit.saved_model_equipment if unit.has("saved_model_equipment") else SavedEquipment.defaults_for_model(definition_id, saved_model_count, saved_model_index)
 				SavedEquipment.prepare(unit, definition_id, equip_payload, saved_model_count, saved_model_index)
+				if source == "atalan-jackals":
+					BaseGeometry.apply_unit_base(unit, BaseGeometry.resolve_profile_base(source, current_profile, str(unit.get("gsc_atalan_role", ""))))
 				var lock_key: String = _saved_equipment_lock_key(unit_faction)
 				if not lock_key.is_empty() and not bool(unit.get(lock_key, false)):
 					return "The saved %s weapon choice is missing from the matching local datasheet profile." % unit_faction

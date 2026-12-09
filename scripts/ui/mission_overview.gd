@@ -3,9 +3,12 @@ extends VBoxContainer
 
 signal focus_requested(objective_index: int)
 
+const UiTokens = preload("res://scripts/ui/theme/ui_tokens.gd")
+const UiTheme = preload("res://scripts/ui/theme/ui_theme.gd")
 const WorkspaceTheme = preload("res://scripts/ui/workspace_theme.gd")
-const CARD_BORDER := Color("47545d")
-const CARD_HOVER := Color("73828a")
+const UiText = preload("res://scripts/ui/ui_text.gd")
+const CARD_BORDER := UiTokens.BORDER_SUBTLE
+const CARD_HOVER := UiTokens.BORDER_STRONG
 
 var mission_title := Label.new()
 var mission_subtitle := Label.new()
@@ -46,22 +49,22 @@ func _ready() -> void:
 	details_list.add_theme_constant_override("separation", 4)
 	details_panel.add_child(details_list)
 	add_child(details_panel)
-	objectives_heading = WorkspaceTheme.heading(self, "OBJECTIVES")
+	objectives_heading = WorkspaceTheme.heading(self, UiText.t("UI_MISSION_OBJECTIVES", "OBJECTIVES"))
 	objectives_heading.add_theme_font_size_override("font_size", 14)
 	objective_list.add_theme_constant_override("separation", 8)
 	add_child(objective_list)
-	empty_objectives.text = "This exercise does not use objective scoring."
+	empty_objectives.text = UiText.t("UI_MISSION_EMPTY_OBJECTIVES", "This exercise does not use objective scoring.")
 	empty_objectives.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	empty_objectives.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	empty_objectives.add_theme_color_override("font_color", WorkspaceTheme.MUTED)
 	add_child(empty_objectives)
-	timing_note.text = "Control and OC show the latest resolved phase result. Movement previews do not update these values; the next relevant phase boundary does."
+	timing_note.text = UiText.t("UI_MISSION_TIMING_NOTE", "Control and OC show the latest resolved phase result. Movement previews do not update these values; the next relevant phase boundary does.")
 	timing_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	timing_note.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	timing_note.add_theme_color_override("font_color", WorkspaceTheme.MUTED)
 	timing_note.add_theme_font_size_override("font_size", 14)
 	add_child(timing_note)
-	history_heading = WorkspaceTheme.heading(self, "RECENT SCORING EVENTS")
+	history_heading = WorkspaceTheme.heading(self, UiText.t("UI_MISSION_RECENT_EVENTS", "RECENT SCORING EVENTS"))
 	history_heading.add_theme_font_size_override("font_size", 14)
 	history_list.add_theme_constant_override("separation", 4)
 	add_child(history_list)
@@ -94,24 +97,35 @@ func present(view_model: Dictionary) -> void:
 	var history: Array = view_model.get("history", [])
 	_sync_text_rows(history_list, history, 14)
 	if history.is_empty():
-		_sync_text_rows(history_list, ["No scoring event recorded yet."], 14)
+		_sync_text_rows(history_list, [UiText.t("UI_MISSION_NO_EVENTS", "No scoring event recorded yet.")], 14)
+
+func apply_localization() -> void:
+	objectives_heading.text = UiText.t("UI_MISSION_OBJECTIVES", "OBJECTIVES")
+	empty_objectives.text = UiText.t("UI_MISSION_EMPTY_OBJECTIVES", "This exercise does not use objective scoring.")
+	timing_note.text = UiText.t("UI_MISSION_TIMING_NOTE", "Control and OC show the latest resolved phase result. Movement previews do not update these values; the next relevant phase boundary does.")
+	history_heading.text = UiText.t("UI_MISSION_RECENT_EVENTS", "RECENT SCORING EVENTS")
+	for card: Dictionary in objective_cards:
+		var button: Button = card.get("focus_button")
+		if button != null:
+			button.text = UiText.t("UI_MISSION_FOCUS_BOARD", "Focus on board")
+	_shown_signature = ""
 
 func _make_score_card(player: int) -> Dictionary:
+	var pal := UiTokens.player_theme(player)
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel", WorkspaceTheme.box(WorkspaceTheme.SURFACE, CARD_BORDER, 12, 1, 4))
+	panel.add_theme_stylebox_override("panel", UiTheme.make_accent_bar_box(UiTokens.SURFACE_RAISED, pal.primary, "top", 3, UiTokens.border_default(), UiTokens.RADIUS_MD, 12.0, 10.0))
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 4)
 	panel.add_child(column)
 	var player_label := Label.new()
 	player_label.text = "PLAYER %d" % player
-	player_label.add_theme_font_size_override("font_size", 13)
-	player_label.add_theme_color_override("font_color", WorkspaceTheme.MUTED)
+	UiTheme.apply_text_style(player_label, UiTokens.TEXT_CAPTION, "semibold", pal.bright)
 	column.add_child(player_label)
 	var total_label := Label.new()
 	total_label.text = "0 VP"
-	total_label.add_theme_font_size_override("font_size", 30)
-	total_label.add_theme_color_override("font_color", WorkspaceTheme.GOLD_HIGHLIGHT if player == 1 else WorkspaceTheme.TEXT)
+	UiTheme.apply_display_font(total_label, 32, true)
+	total_label.add_theme_color_override("font_color", pal.bright)
 	column.add_child(total_label)
 	var breakdown_label := Label.new()
 	breakdown_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -146,10 +160,32 @@ func _sync_objective_cards(objectives: Array) -> void:
 		card.p2_label.text = "P2 OC  %d" % int(data.get("p2_oc", 0))
 		card.focus_button.visible = bool(data.get("focus_available", false))
 		card.focus_button.disabled = not card.focus_button.visible
+	_wire_objective_focus_neighbors()
+
+func _wire_objective_focus_neighbors() -> void:
+	var focusable: Array[Button] = []
+	for card: Dictionary in objective_cards:
+		var button: Button = card.get("focus_button")
+		if button != null and button.visible and not button.disabled:
+			focusable.append(button)
+	for index in range(focusable.size()):
+		var button := focusable[index]
+		var prev := focusable[index - 1] if index > 0 else null
+		var next := focusable[index + 1] if index + 1 < focusable.size() else null
+		button.focus_neighbor_top = button.get_path_to(prev) if prev != null else NodePath("")
+		button.focus_neighbor_bottom = button.get_path_to(next) if next != null else NodePath("")
+
+func focus_initial_control() -> Control:
+	for card: Dictionary in objective_cards:
+		var button: Button = card.get("focus_button")
+		if button != null and button.is_visible_in_tree() and not button.disabled:
+			button.grab_focus()
+			return button
+	return null
 
 func _make_objective_card(index: int) -> Dictionary:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", WorkspaceTheme.box(WorkspaceTheme.ELEVATED, CARD_BORDER, 12, 1, 4))
+	panel.add_theme_stylebox_override("panel", UiTheme.make_box(UiTokens.SURFACE_RAISED, UiTokens.border_default(), UiTokens.RADIUS_MD, 1, 12.0, 10.0))
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 6)
 	panel.add_child(column)
@@ -160,36 +196,35 @@ func _make_objective_card(index: int) -> Dictionary:
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	name_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	name_label.add_theme_font_size_override("font_size", 16)
+	UiTheme.apply_text_style(name_label, UiTokens.TEXT_BODY, "semibold", UiTokens.INK_PRIMARY)
 	top.add_child(name_label)
 	var focus_button := Button.new()
-	focus_button.text = "Focus on board"
+	focus_button.text = UiText.t("UI_MISSION_FOCUS_BOARD", "Focus on board")
 	focus_button.tooltip_text = "Close this screen and center the camera on this objective. Camera only."
 	focus_button.focus_mode = Control.FOCUS_ALL
 	WorkspaceTheme.decorate_button(focus_button, "focus")
-	focus_button.add_theme_stylebox_override("normal", WorkspaceTheme.box(WorkspaceTheme.ELEVATED, CARD_BORDER, 10, 1, 3))
-	focus_button.add_theme_stylebox_override("hover", WorkspaceTheme.box(WorkspaceTheme.HOVER, CARD_HOVER, 10, 1, 3))
-	focus_button.add_theme_stylebox_override("pressed", WorkspaceTheme.box(WorkspaceTheme.HOVER, CARD_BORDER, 10, 1, 3))
-	focus_button.add_theme_stylebox_override("focus", WorkspaceTheme.box(WorkspaceTheme.ELEVATED, WorkspaceTheme.GOLD_HIGHLIGHT, 10, 2, 3))
-	focus_button.add_theme_stylebox_override("disabled", WorkspaceTheme.box(WorkspaceTheme.SURFACE, CARD_BORDER, 10, 1, 3))
+	UiTheme.apply_action(focus_button)
 	focus_button.pressed.connect(func() -> void: focus_requested.emit(index))
 	top.add_child(focus_button)
 	var control_label := Label.new()
 	control_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	control_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	control_label.add_theme_color_override("font_color", WorkspaceTheme.TEXT)
+	UiTheme.apply_text_style(control_label, UiTokens.TEXT_CAPTION, "medium", UiTokens.INK_PRIMARY)
 	column.add_child(control_label)
 	var oc_row := HBoxContainer.new()
 	oc_row.add_theme_constant_override("separation", 8)
 	var p1_label := Label.new()
 	var p2_label := Label.new()
+	var oc_idx := 1
 	for label in [p1_label, p2_label]:
+		var pal := UiTokens.player_theme(oc_idx)
+		oc_idx += 1
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		label.add_theme_color_override("font_color", WorkspaceTheme.TEXT)
+		UiTheme.apply_text_style(label, UiTokens.TEXT_CAPTION, "semibold", pal.bright)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var cell := PanelContainer.new()
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		cell.add_theme_stylebox_override("panel", WorkspaceTheme.box(WorkspaceTheme.SURFACE, CARD_BORDER, 8, 1, 3))
+		cell.add_theme_stylebox_override("panel", UiTheme.make_box(pal.bg, pal.primary, UiTokens.RADIUS_SM, 1, 8.0, 4.0))
 		cell.add_child(label)
 		oc_row.add_child(cell)
 	column.add_child(oc_row)

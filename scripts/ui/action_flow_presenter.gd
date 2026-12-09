@@ -125,6 +125,8 @@ static func refresh_action_groups(host) -> void:
 		host.end_button.tooltip_text = host.KeywordGlossary.describe_phase(str(host.state.phase), str(host.state.get("fight_step", "")))
 	else:
 		host.end_button.tooltip_text = "End the local movement preview turn. Start a combat exercise to use the supported 11e phase flow."
+	if host.get("command_panel_phase_divider") != null:
+		host.command_panel_phase_divider.visible = host.action_groups.phase.container.visible
 
 static func refresh_attack_plan(host) -> void:
 	var editing: Variant = not host.attack_draft.is_empty()

@@ -127,5 +127,39 @@ func _initialize() -> void:
 	panel.variant_mappings.gl.path = "res://missing-model.obj"
 	check(panel.equipment_variant_for(unit, "ultramarines").is_empty(), "Unavailable sculpt returns control to the existing unit fallback")
 	panel.free()
+
+	var raw_sgt := {"name": "2/2 Intercessor Sergeant - Bolt Rifle + Power Sword", "guid": "sgt111", "path": "ObjectStates/10", "kind": "CustomMesh", "references": {"MeshURL": "https://example.invalid/sgt"}, "source_group_hint": "Ultramarines"}
+	var raw_assault_sgt := {"name": "2/2 Assault Intercessor Sergeant - Bolt Pistol + Chainsword", "guid": "asgt11", "path": "ObjectStates/11", "kind": "CustomMesh", "references": {"MeshURL": "https://example.invalid/asgt"}, "source_group_hint": "Ultramarines"}
+	var inferred_intercessors := Matcher.variants(definition, [raw_sgt, raw_assault_sgt])
+	check(inferred_intercessors.size() == 1 and str(inferred_intercessors[0].get("guid", "")) == "sgt111", "Runtime label inference matches Intercessor Sergeant and rejects Assault Intercessor Sergeant")
+	var warrior_variants := Matcher.variants("40kdc:11e:necrons:necron-warriors", [{"name": "Necron Warriors with Gauss Reaper", "guid": "nw111", "path": "ObjectStates/12", "kind": "CustomMesh", "references": {"MeshURL": "https://example.invalid/nw"}}])
+	check(warrior_variants.size() == 1, "Runtime label inference matches Necron Warriors with Gauss Reaper without runtime index")
+	var aggressor_variants := Matcher.variants("40kdc:11e:adeptus-astartes:aggressor-squad", [{"name": "Aggressor w/ Flamers", "guid": "agg111", "path": "ObjectStates/13", "kind": "CustomMesh", "references": {"MeshURL": "https://example.invalid/agg"}}])
+	check(aggressor_variants.size() == 1, "Runtime label inference matches Aggressor w/ Flamers without runtime index")
+	var immortal_variants := Matcher.variants("40kdc:11e:necrons:immortals", [{"name": "Immortals w/ Tesla Carbine", "guid": "imm111", "path": "ObjectStates/14", "kind": "CustomMesh", "references": {"MeshURL": "https://example.invalid/imm"}}])
+	check(immortal_variants.size() == 1, "Runtime label inference matches Immortals w/ Tesla Carbine without runtime index")
+	var pred_variants := Matcher.variants("40kdc:11e:adeptus-astartes:baal-predator", [{"name": "Baal Predator with assault Cannon", "guid": "bp111", "path": "ObjectStates/15", "kind": "CustomMesh", "references": {"MeshURL": "https://example.invalid/bp"}}])
+	check(pred_variants.size() == 1, "Runtime label inference matches Baal Predator with assault Cannon without runtime index")
+
+	var sgt_unit := {"definition_id": definition, "ranged_weapons": [{"name": "Bolt Rifle"}], "melee_weapons": [{"name": "Power Weapon"}], "sergeant": true}
+	check(Matcher.equipment_visual_score(inferred_intercessors[0], definition, sgt_unit) > 0, "Synonym scoring matches Power Sword to Power Weapon on Intercessor Sergeant")
+	var flamer_unit := {"definition_id": "40kdc:11e:adeptus-astartes:aggressor-squad", "ranged_weapons": [{"name": "Flamestorm Gauntlets"}], "melee_weapons": [{"name": "Twin Power Fists"}], "sergeant": false}
+	check(Matcher.equipment_visual_score(aggressor_variants[0], "40kdc:11e:adeptus-astartes:aggressor-squad", flamer_unit) > 0, "Synonym scoring matches Flamers shorthand to Flamestorm Gauntlets")
+	var bolt_aggressor_unit := {"definition_id": "40kdc:11e:adeptus-astartes:aggressor-squad", "ranged_weapons": [{"name": "Auto Boltstorm Gauntlets"}], "melee_weapons": [{"name": "Twin Power Fists"}], "sergeant": false}
+	var bolt_assess := Matcher.equipment_visual_assessment(aggressor_variants[0], "40kdc:11e:adeptus-astartes:aggressor-squad", bolt_aggressor_unit)
+	check(bool(bolt_assess.get("conflict", false)) or int(bolt_assess.get("score", 0)) <= 0, "Conflicting unequipped weapon hint (Flamers on Boltstorm Aggressor) is still rejected")
+	var auto_bolt_entry := {"name": "Intercessor w/ Auto-Bolt Rifle", "guid": "abr1", "path": "ObjectStates/16", "kind": "CustomMesh", "references": {"MeshURL": "https://example.invalid/abr"}, "visual_definitions": [definition], "visual_weapons": ["auto-bolt-rifle"]}
+	var rifle_only_unit := {"definition_id": definition, "ranged_weapons": [{"name": "Bolt Rifle"}], "melee_weapons": [], "sergeant": false}
+	check(Matcher.equipment_visual_score(auto_bolt_entry, definition, rifle_only_unit) > 0, "Synonym scoring maps Auto-Bolt Rifle to Bolt Rifle")
+
+	var cat_panel := ImportPanel.new()
+	var other_opt := {"variant_id": "ba-sgt", "name": "BA Intercessor Sgt", "guid": "basgt", "path": "ObjectStates/20", "kind": "CustomMesh", "references": {"MeshURL": "https://example.invalid/basgt"}, "source_group_hint": "Blood Angels", "visual_definitions": [definition], "visual_weapons": ["bolt-rifle", "power-sword"], "visual_model_role": "sergeant"}
+	var same_opt := {"variant_id": "um-sgt", "name": "UM Intercessor Sgt", "guid": "umsgt", "path": "ObjectStates/21", "kind": "CustomMesh", "references": {"MeshURL": "https://example.invalid/umsgt"}, "source_group_hint": "Ultramarines", "visual_definitions": [definition], "visual_weapons": ["bolt-rifle"], "visual_model_role": "sergeant"}
+	cat_panel._register_catalog_variants(definition, [other_opt, same_opt])
+	check(str(cat_panel._variant_catalog_entry("ba-sgt", definition).get("variant_id", "")) == "ba-sgt", "Non-downloaded catalog entry resolves via _variant_catalog_entry")
+	check(cat_panel._source_group_for_variant_identity("ba-sgt", definition) == "blood angels", "Non-downloaded catalog entry exposes its normalized source group")
+	var ranked := cat_panel.best_catalog_equipment_variants_for(sgt_unit, "ultramarines", true, [other_opt, same_opt])
+	check(ranked.size() == 2 and str(ranked[0].get("variant_id", "")) == "um-sgt" and str(ranked[1].get("variant_id", "")) == "ba-sgt", "best_catalog_equipment_variants_for orders same-family before cross-family")
+	cat_panel.free()
 	print("MODEL EQUIPMENT VISUALS: %s" % ("PASS" if failures == 0 else "FAIL"))
 	quit(0 if failures == 0 else 1)

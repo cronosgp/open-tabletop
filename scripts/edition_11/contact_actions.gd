@@ -1,5 +1,6 @@
 extends RefCounted
 ## Editable contact moves on the flat circular-base exercise board.
+const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
 const Reachability = preload("res://scripts/edition_11/contact_reachability.gd")
 const Objectives = preload("res://scripts/edition_11/objectives.gd")
@@ -22,11 +23,13 @@ static func enemies(state: Dictionary, squad: int, maximum: float = INF) -> Arra
 static func draft(state: Dictionary, squad: int, kind: String, targets: Array[int], maximum: float) -> Dictionary:
 	var origins: Dictionary = {}
 	var origin_elevations: Dictionary = {}
+	var origin_facings: Dictionary = {}
 	var engaged: Dictionary = {}
 	var locked: Dictionary = {}
 	for id: int in Geometry.alive(state, squad):
 		origins[id] = state.units[id].position
 		origin_elevations[id] = float(state.units[id].get("elevation", 0.0))
+		origin_facings[id] = float(state.units[id].get("facing", 0.0))
 		engaged[id] = []
 		for enemy: int in enemies(state, squad):
 			var distance := Geometry.distance_to_target_at_height(state, state.units[id], enemy)
@@ -36,7 +39,7 @@ static func draft(state: Dictionary, squad: int, kind: String, targets: Array[in
 					if absf(float(state.units[id].get("elevation", 0.0)) - float(state.units[enemy_model].get("elevation", 0.0))) <= EPSILON and Geometry.edge(state.units[id], state.units[enemy_model]) <= EPSILON:
 						locked[id] = true
 						break
-	return {"squad": squad, "kind": kind, "targets": targets.duplicate(), "maximum": maximum, "origins": origins, "origin_elevations": origin_elevations, "spent": {}, "engaged": engaged, "locked": locked}
+	return {"squad": squad, "kind": kind, "targets": targets.duplicate(), "maximum": maximum, "origins": origins, "origin_elevations": origin_elevations, "origin_facings": origin_facings, "pivoted": {}, "spent": {}, "engaged": engaged, "locked": locked}
 
 static func remaining(state: Dictionary, model: int) -> float:
 	var move: Dictionary = state.get("pending_contact", {})
@@ -46,7 +49,7 @@ static func remaining(state: Dictionary, model: int) -> float:
 static func _segment_validation_result(code: String, reason: String = "", recovery: String = "") -> Dictionary:
 	return {"valid": reason.is_empty(), "code": "valid" if reason.is_empty() else code, "reason": reason, "recovery": recovery}
 
-static func validate_segment_result(state: Dictionary, model: int, destination: Vector2, destination_elevation: float = -1.0) -> Dictionary:
+static func validate_segment_result(state: Dictionary, model: int, destination: Vector2, destination_elevation: float = -1.0, destination_facing: float = NAN) -> Dictionary:
 	var move: Dictionary = state.get("pending_contact", {})
 	if move.is_empty() or not move.origins.has(model) or not state.units.has(model) or state.units[model].wounds <= 0: return _segment_validation_result("model_unavailable", "Select a living model in the moving squad.", "Select an eligible model in the active contact move.")
 	if not destination.is_finite(): return _segment_validation_result("invalid_destination", "Invalid destination.", "Choose a point on the battlefield.")
@@ -54,28 +57,40 @@ static func validate_segment_result(state: Dictionary, model: int, destination: 
 	var origin_elevation := float(state.units[model].get("elevation", 0.0))
 	var target_elevation := origin_elevation if destination_elevation < 0.0 else destination_elevation
 	if not is_finite(target_elevation) or target_elevation < 0.0: return _segment_validation_result("unsupported_elevation", "Choose a supported battlefield elevation.", "Select one of the listed battlefield heights.")
-	if state.units[model].position.distance_to(destination) <= EPSILON and absf(target_elevation - origin_elevation) <= EPSILON: return _segment_validation_result("unchanged_destination", "Choose a different destination.", "Choose a new position or height.")
+	var current_facing := float(state.units[model].get("facing", 0.0))
+	var target_facing := current_facing if is_nan(destination_facing) else wrapf(destination_facing, -PI, PI)
+	var facing_changed := absf(angle_difference(current_facing, target_facing)) > EPSILON
+	if state.units[model].position.distance_to(destination) <= EPSILON and absf(target_elevation - origin_elevation) <= EPSILON and not facing_changed: return _segment_validation_result("unchanged_destination", "Choose a different destination.", "Choose a new position or height.")
 	var allowance := remaining(state, model)
-	var distance := Terrain.movement_distance(state.units[model].position, origin_elevation, destination, target_elevation, Terrain.ignores_vertical_movement(state, model))
-	if distance > allowance + EPSILON: return _segment_validation_result("exceeds_contact_allowance", "Contact placement needs %.2f inches; %.2f remain." % [distance, allowance], "Choose a closer contact position within the remaining allowance.")
-	var terrain_error := Terrain.path_error(state, model, destination, target_elevation)
+	var path_distance := Terrain.movement_distance(state.units[model].position, origin_elevation, destination, target_elevation, Terrain.ignores_vertical_movement(state, model))
+	var pivot_fee := BaseGeometry.pivot_cost(state.units[model], current_facing, target_facing) if (facing_changed and not bool(move.get("pivoted", {}).get(model, false))) else 0.0
+	var total_cost := path_distance + pivot_fee
+	if total_cost > allowance + EPSILON: return _segment_validation_result("exceeds_contact_allowance", "Contact placement needs %.2f inches; %.2f remain." % [total_cost, allowance], "Choose a closer contact position within the remaining allowance.")
+	var terrain_error := Terrain.path_error(state, model, destination, target_elevation, target_facing)
 	if not terrain_error.is_empty(): return _segment_validation_result("terrain_blocked", terrain_error, "Choose a route around the terrain feature.")
-	if not Geometry.clear_path(state, model, destination, allowance, false, false, target_elevation): return _segment_validation_result("path_blocked", "Contact movement crosses an enemy base or leaves the battlefield.", "Choose a clear route that stays on the battlefield.")
+	if not Geometry.clear_path(state, model, destination, allowance - pivot_fee, false, false, target_elevation, "", target_facing): return _segment_validation_result("path_blocked", "Contact movement crosses an enemy base or leaves the battlefield.", "Choose a clear route that stays on the battlefield.")
+	var dest_model: Dictionary = state.units[model].duplicate(false)
+	dest_model.position = destination
+	dest_model.facing = target_facing
 	for other: int in state.units:
 		if other == model or state.units[other].wounds <= 0 or not state.units[other].get("on_battlefield", true): continue
 		if absf(target_elevation - float(state.units[other].get("elevation", 0.0))) > EPSILON: continue
-		if destination.distance_to(state.units[other].position) < float(state.units[model].radius) + float(state.units[other].radius) - EPSILON:
+		if BaseGeometry.overlaps(dest_model, state.units[other], EPSILON):
 			return _segment_validation_result("destination_overlap", "Bases cannot overlap at the destination.", "Choose a free destination that leaves space between bases.")
 	return _segment_validation_result("valid")
 
-static func validate_segment(state: Dictionary, model: int, destination: Vector2, destination_elevation: float = -1.0) -> String:
-	return str(validate_segment_result(state, model, destination, destination_elevation).get("reason", "Contact validation failed."))
+static func validate_segment(state: Dictionary, model: int, destination: Vector2, destination_elevation: float = -1.0, destination_facing: float = NAN) -> String:
+	return str(validate_segment_result(state, model, destination, destination_elevation, destination_facing).get("reason", "Contact validation failed."))
 
 static func restore(state: Dictionary) -> void:
+	var origin_facings: Dictionary = state.pending_contact.get("origin_facings", {})
 	for id: int in state.pending_contact.origins:
 		state.units[id].position = state.pending_contact.origins[id]
 		state.units[id].elevation = float(state.pending_contact.get("origin_elevations", {}).get(id, state.units[id].get("elevation", 0.0)))
+		if origin_facings.has(id):
+			state.units[id].facing = float(origin_facings[id])
 	state.pending_contact.spent = {}
+	state.pending_contact.pivoted = {}
 
 static func final_error(state: Dictionary) -> String:
 	return final_validation(state).error

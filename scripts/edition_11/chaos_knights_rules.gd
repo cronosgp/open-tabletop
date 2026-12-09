@@ -59,7 +59,21 @@ static func _has_keyword(unit: Dictionary, target_kw: String) -> bool:
 		if str(kw).strip_edges().to_upper() == upper: return true
 	return false
 
+static func _only_allied_ck(state: Dictionary, player: int) -> bool:
+	var saw_ck := false
+	for u_raw: Variant in state.get("units", {}).values():
+		if not u_raw is Dictionary: continue
+		var u: Dictionary = u_raw
+		if int(u.get("owner", -1)) != player or int(u.get("wounds", 0)) <= 0: continue
+		if _has_keyword(u, "CHAOS KNIGHTS"):
+			saw_ck = true
+			if not bool(u.get("allied_unit", false)) and not bool(state.get("squads", {}).get(int(u.get("squad", -1)), {}).get("allied_unit", false)):
+				return false
+	return saw_ck
+
 static func active_dread_abilities(state: Dictionary, player: int) -> Array[String]:
+	if _only_allied_ck(state, player):
+		return []
 	var result: Array[String] = ["deathly-terror"]
 	var saved: Variant = state.get("chaos_knights", {}).get("active_dread", {}).get(player, [])
 	if saved is Array:
@@ -73,6 +87,8 @@ static func has_dread(state: Dictionary, player: int, dread_id: String) -> bool:
 	return dread_id in active_dread_abilities(state, player)
 
 static func select_dread_ability(state: Dictionary, player: int, dread_id: String, battle_round: int = 1) -> Dictionary:
+	if _only_allied_ck(state, player):
+		return {"error": "Harbingers of Dread applies only to Chaos Knights armies, not allied Dreadblades."}
 	if battle_round not in [1, 3, 5]:
 		return {"error": "Dread abilities can only be selected at the start of battle rounds 1, 3, or 5."}
 	if dread_id not in DREAD_OPTIONS:
@@ -92,6 +108,10 @@ static func aura_range_for(state: Dictionary, unit: Dictionary, base_range: floa
 
 static func unit_has_stealth(state: Dictionary, squad: int) -> bool:
 	if not is_chaos_knights_squad(state, squad): return false
+	if bool(state.get("squads", {}).get(squad, {}).get("allied_unit", false)): return false
+	for m_id: int in Geometry.alive(state, squad):
+		var enh := str(state.units[m_id].get("enhancement", state.units[m_id].get("enhancement_id", "")))
+		if enh == "blessing-of-the-dark-master": return true
 	var owner := int(state.squads[squad].get("owner", -1))
 	return has_dread(state, owner, "darkness")
 
@@ -104,6 +124,7 @@ static func enemy_leadership_penalty(state: Dictionary, target_squad: int) -> in
 	for unit: Dictionary in state.get("units", {}).values():
 		var owner := int(unit.get("owner", -1))
 		if owner == target_owner or int(unit.get("wounds", 0)) <= 0: continue
+		if bool(unit.get("allied_unit", false)) or bool(state.get("squads", {}).get(int(unit.get("squad", -1)), {}).get("allied_unit", false)): continue
 		if not _has_keyword(unit, "CHAOS KNIGHTS"): continue
 		var rng := aura_range_for(state, unit, 9.0)
 		var in_range := false

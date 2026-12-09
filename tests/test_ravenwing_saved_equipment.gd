@@ -150,6 +150,10 @@ func picker_index(picker: OptionButton, wanted: String) -> int:
 		if str(picker.get_item_metadata(index)) == wanted: return index
 	return -1
 
+func _card_picker(card: Control) -> OptionButton:
+	var stack := card.get_child(1).get_child(0)
+	return stack.get_child(stack.get_child_count() - 1) as OptionButton
+
 func verify_builder(army: Dictionary) -> void:
 	var panel := Builder.new()
 	panel.storage_path = ProjectSettings.globalize_path("user://ravenwing-builder-%d.json" % OS.get_process_id())
@@ -160,13 +164,13 @@ func verify_builder(army: Dictionary) -> void:
 	var black_rows: Control = panel.per_model_equipment_controls
 	var black_card: Control = black_rows.get_child(0)
 	var black_heading := black_card.get_child(0) as Label
-	var black_picker := black_card.get_child(1).get_child(0).get_child(1) as OptionButton
+	var black_picker := _card_picker(black_card)
 	check(black_rows.get_child_count() == 3 and black_heading.text == "Ravenwing Huntmaster" and black_picker.item_count == 2, "Workshop stacks a readable Huntmaster heading above its audited selector")
 	var default_index := picker_index(black_picker, "false")
 	black_picker.select(default_index)
 	black_picker.item_selected.emit(default_index)
 	var second_card: Control = black_rows.get_child(1)
-	var second_picker := second_card.get_child(1).get_child(0).get_child(1) as OptionButton
+	var second_picker := _card_picker(second_card)
 	var launcher_index := picker_index(second_picker, "true")
 	second_picker.select(launcher_index)
 	second_picker.item_selected.emit(launcher_index)
@@ -175,7 +179,7 @@ func verify_builder(army: Dictionary) -> void:
 	var command_rows: Control = panel.per_model_equipment_controls
 	var command_card: Control = command_rows.get_child(1)
 	var command_heading := command_card.get_child(0) as Label
-	var command_picker := command_card.get_child(1).get_child(0).get_child(1) as OptionButton
+	var command_picker := _card_picker(command_card)
 	check(command_rows.get_child_count() == 3 and command_heading.text == "Ravenwing Apothecary" and command_picker.item_count == 2, "Workshop distinguishes the fixed Command Squad roles and selector")
 	panel.free()
 	var path := ProjectSettings.globalize_path("user://ravenwing-builder-%d.json" % OS.get_process_id())

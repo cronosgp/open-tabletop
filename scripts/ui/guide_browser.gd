@@ -17,7 +17,7 @@ func _ready() -> void:
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(body)
-	navigation.custom_minimum_size = Vector2(220, 320)
+	navigation.custom_minimum_size = Vector2(260, 320)
 	navigation.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(navigation)
 	article.bbcode_enabled = true

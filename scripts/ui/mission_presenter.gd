@@ -10,23 +10,35 @@ static func view_model(state: Dictionary, combat: Variant, combat_enabled: bool)
 	var title := str(mission.get("name", "Mission status")) if has_official_mission or is_training else "Mission status"
 	var subtitle := "Battle round %d of %d" % [int(state.get("round", 1)), total_rounds]
 	if has_official_mission:
-		subtitle = "Chapter Approved 2026–27  ·  Hammer and Anvil  ·  " + subtitle
+		var deployment_name := str(mission.get("deployment", "Hammer and Anvil"))
+		subtitle = "Chapter Approved 2026–27  ·  %s  ·  %s" % [deployment_name, subtitle]
 	elif is_training:
 		subtitle = "Custom objective training  ·  " + subtitle
 	else:
 		subtitle = "This exercise does not use objective scoring."
+	var is_tactical_mode := has_official_mission and str(combat.Mission.secondary_mode(state)) == "tactical"
 	var scores: Array[Dictionary] = []
 	var card_scores: Dictionary = mission.get("cards", {})
+	var tactical_decks: Dictionary = mission.get("tactical_decks", {}) if mission.get("tactical_decks", {}) is Dictionary else {}
 	for player: int in [1, 2]:
 		var primary_score := int(mission.get("primary", {}).get(player, 0)) if has_official_mission else 0
 		var secondary_score := int(mission.get("secondary", {}).get(player, 0)) if has_official_mission else 0
-		var breakdown := "Primary %d VP  ·  Secondaries %d VP" % [primary_score, secondary_score] if has_official_mission else "End-of-round objective scoring" if is_training else ""
+		var sec_label := "Tactical" if is_tactical_mode else "Secondaries"
+		var breakdown := "Primary %d VP  ·  %s %d VP" % [primary_score, sec_label, secondary_score] if has_official_mission else "End-of-round objective scoring" if is_training else ""
 		var player_details: Array[String] = []
 		if has_official_mission:
-			var player_card_scores: Dictionary = card_scores.get(player, {})
-			for card: String in mission.get("secondary_cards", []):
-				var card_name := str(combat.Mission.SECONDARY_CARD_NAMES.get(card, card))
-				player_details.append("%s  ·  %d VP" % [card_name, int(player_card_scores.get(card, 0))])
+			var player_card_scores: Dictionary = card_scores.get(player, card_scores.get(str(player), {}))
+			var cards_to_show: Array = combat.Mission.secondary_cards_for_player(state, player)
+			for card: Variant in cards_to_show:
+				var card_str := str(card)
+				var card_name := str(combat.Mission.SECONDARY_CARD_NAMES.get(card_str, card_str))
+				player_details.append("%s  ·  %d VP" % [card_name, int(player_card_scores.get(card_str, 0))])
+			if is_tactical_mode:
+				var deck: Variant = tactical_decks.get(player, tactical_decks.get(str(player), {}))
+				if deck is Dictionary:
+					var draw_count := int(deck.get("draw_pile_count", (deck.get("draw_pile", []) as Array).size()))
+					var discard_count := (deck.get("discard_pile", []) as Array).size()
+					player_details.append("Deck %d · Discard %d%s" % [draw_count, discard_count, " · New Orders used" if bool(deck.get("new_orders_used", false)) else ""])
 		elif is_training:
 			player_details.append("%d VP for each controlled objective at round end" % int(mission.get("points_per_objective", 1)))
 		scores.append({
@@ -37,12 +49,22 @@ static func view_model(state: Dictionary, combat: Variant, combat_enabled: bool)
 		})
 	var details: Array[String] = []
 	if has_official_mission:
+		var stage := str(mission.get("stage", ""))
+		if stage == "force-disposition-sealed":
+			var locked_players: Array = mission.get("sealed_force_disposition_locked_players", [])
+			var locked_count := locked_players.size() if not locked_players.is_empty() else (mission.get("sealed_force_disposition_choices", {}) as Dictionary).size()
+			details.append("Sealed Force Disposition  ·  %d/2 locked" % locked_count)
 		var force_disposition_names: Dictionary = mission.get("force_disposition_names", {})
 		if not force_disposition_names.is_empty():
 			details.append("Force dispositions  ·  P1 %s  ·  P2 %s" % [str(force_disposition_names.get(1, "Unknown")), str(force_disposition_names.get(2, "Unknown"))])
 		var primary_names: Dictionary = mission.get("primary_names", {})
 		if not primary_names.is_empty():
 			details.append("Primary cards  ·  P1 %s  ·  P2 %s" % [str(primary_names.get(1, primary_names.get("1", "Primary"))), str(primary_names.get(2, primary_names.get("2", "Primary")))])
+		var active_twist := str(combat.Mission.MissionTwists.active_twist(state))
+		if active_twist != "none":
+			details.append("Twist  ·  %s" % str(combat.Mission.MissionTwists.twist_name(active_twist)))
+		if bool(combat.Mission.MissionTwists.underdog_enabled(state)):
+			details.append("Underdog bonus  ·  +1 CP in Rounds 3–5 when trailing by 6+ VP")
 	var objectives: Array[Dictionary] = []
 	for index in range(mission.get("objectives", []).size()):
 		var objective: Dictionary = mission.objectives[index]
@@ -92,20 +114,33 @@ static func tooltip_copy(state: Dictionary, combat: Variant, combat_enabled: boo
 	var mission: Dictionary = state.get("mission", {})
 	var lines: Array[String] = ["MISSION STATUS"]
 	if combat.Mission.enabled(state):
-		lines.append("CA 2026-27 · %s · Hammer and Anvil" % str(mission.get("name", "Primary mission")))
+		var is_tactical_mode := str(combat.Mission.secondary_mode(state)) == "tactical"
+		lines.append("CA 2026-27 · %s · %s" % [str(mission.get("name", "Primary mission")), str(mission.get("deployment", "Hammer and Anvil"))])
 		lines.append("Score: P1 %d VP · P2 %d VP" % [int(mission.get("scores", {}).get(1, 0)), int(mission.get("scores", {}).get(2, 0))])
 		var force_disposition_names: Dictionary = mission.get("force_disposition_names", {})
 		if not force_disposition_names.is_empty():
 			lines.append("Force Dispositions: P1 %s · P2 %s" % [str(force_disposition_names.get(1, "Unknown")), str(force_disposition_names.get(2, "Unknown"))])
-			lines.append("Primary cards use direct selection, which can override the disposition matchup.")
+		var active_twist := str(combat.Mission.MissionTwists.active_twist(state))
+		if active_twist != "none":
+			lines.append("Twist: %s" % str(combat.Mission.MissionTwists.twist_name(active_twist)))
+		if bool(combat.Mission.MissionTwists.underdog_enabled(state)):
+			lines.append("Underdog bonus: +1 CP in Rounds 3–5 when trailing by 6+ VP")
 		var primary_names: Dictionary = mission.get("primary_names", {})
 		lines.append("Primary cards: P1 %s · P2 %s" % [str(primary_names.get(1, primary_names.get("1", "Primary"))), str(primary_names.get(2, primary_names.get("2", "Primary")))])
-		lines.append("Primary: %d / %d VP · fixed secondaries: %d / %d VP" % [int(mission.get("primary", {}).get(1, 0)), int(mission.get("primary", {}).get(2, 0)), int(mission.get("secondary", {}).get(1, 0)), int(mission.get("secondary", {}).get(2, 0))])
+		lines.append("Primary: %d / %d VP · %s: %d / %d VP" % [int(mission.get("primary", {}).get(1, 0)), int(mission.get("primary", {}).get(2, 0)), "Tactical" if is_tactical_mode else "Fixed secondaries", int(mission.get("secondary", {}).get(1, 0)), int(mission.get("secondary", {}).get(2, 0))])
 		var card_scores: Dictionary = mission.get("cards", {})
 		var p1_card_scores: Dictionary = card_scores.get(1, {})
 		var p2_card_scores: Dictionary = card_scores.get(2, {})
-		for card: String in mission.get("secondary_cards", []):
-			lines.append("• %s: P1 %d VP · P2 %d VP" % [combat.Mission.SECONDARY_CARD_NAMES.get(card, card), int(p1_card_scores.get(card, 0)), int(p2_card_scores.get(card, 0))])
+		if is_tactical_mode:
+			for owner in [1, 2]:
+				var active_names := PackedStringArray()
+				for cid: Variant in combat.Mission.secondary_cards_for_player(state, owner):
+					active_names.append(str(combat.Mission.SECONDARY_CARD_NAMES.get(str(cid), str(cid))))
+				lines.append("• P%d active Tactical: %s" % [owner, ", ".join(active_names) if not active_names.is_empty() else "none"])
+		else:
+			for card: Variant in combat.Mission.secondary_cards_for_player(state, 1):
+				var card_str := str(card)
+				lines.append("• %s: P1 %d VP · P2 %d VP" % [combat.Mission.SECONDARY_CARD_NAMES.get(card_str, card_str), int(p1_card_scores.get(card_str, 0)), int(p2_card_scores.get(card_str, 0))])
 	elif combat.Objectives.training(state):
 		lines.append("Custom objective training · Round %d / %d" % [int(state.get("round", 1)), int(mission.get("rounds", 5))])
 		lines.append("Score: P1 %d VP · P2 %d VP (%d VP per controlled objective at round end)" % [int(mission.get("scores", {}).get(1, 0)), int(mission.get("scores", {}).get(2, 0)), int(mission.get("points_per_objective", 1))])

@@ -1,5 +1,9 @@
 extends RefCounted
 ## `_build_board` extracted from main.gd; the host owns controls and state.
+const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
+const BoardPrimitives = preload("res://scripts/ui/board_primitives.gd")
+const ProceduralTokens = preload("res://scripts/ui/procedural_miniature_tokens.gd")
+const TabletopLighting = preload("res://scripts/ui/tabletop_lighting.gd")
 
 static func build_board(host) -> void:
 	host.board_root = Node3D.new()
@@ -7,18 +11,7 @@ static func build_board(host) -> void:
 	host._sync_board()
 	host.terrain_root = Node3D.new()
 	host.add_child(host.terrain_root)
-	var light := DirectionalLight3D.new()
-	light.rotation_degrees = Vector3(-55, -30, 0)
-	light.light_energy = 1.3
-	host.add_child(light)
-	var environment := WorldEnvironment.new()
-	environment.environment = Environment.new()
-	environment.environment.background_mode = Environment.BG_COLOR
-	environment.environment.background_color = Color("172027")
-	environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.environment.ambient_light_color = Color("b3c5da")
-	environment.environment.ambient_light_energy = 0.6
-	host.add_child(environment)
+	TabletopLighting.configure_board_environment(host, -1, Color("172027"), 120.0, true)
 	host.side_anchor_root = Node3D.new()
 	host.side_anchor_root.name = "SideAnchors"
 	host.add_child(host.side_anchor_root)
@@ -29,7 +22,6 @@ static func build_board(host) -> void:
 	host.pivot.add_child(host.camera)
 	host.camera.current = true
 	host._update_camera()
-	host._spawn_pieces()
 	host.guides = host.TacticalGuides.new()
 	host.add_child(host.guides)
 
@@ -45,24 +37,59 @@ static func spawn_pieces(host) -> void:
 	host.board_presentation_state.clear()
 	var appearance_indices_by_squad := {}
 	for id: int in host.state.units:
+		var unit_data: Dictionary = host.state.units[id]
+		var fp := BaseGeometry.footprint(unit_data)
 		var piece := MeshInstance3D.new()
-		var mesh := CylinderMesh.new()
-		mesh.top_radius = host.state.units[id].radius if host.combat_enabled else 0.32
-		mesh.bottom_radius = host.state.units[id].radius
-		mesh.height = clampf(float(host.state.units[id].radius) * 2.4, 1.05, 2.2)
-		piece.mesh = mesh
-		piece.set_meta("placeholder_height", mesh.height)
-		piece.set_meta("placeholder_top_radius", mesh.top_radius)
+		var shape_kind := str(fp.shape)
+		var hl := float(fp.half_length_inches)
+		var hw := float(fp.half_width_inches)
+		var height := clampf(float(unit_data.radius) * 2.4, 1.05, 2.2)
+		if shape_kind == "oval":
+			height = clampf(maxf(hl, hw) * 1.6, 1.05, 2.2)
+			piece.mesh = BoardPrimitives.oval_base_mesh(hl, hw, height)
+			piece.set_meta("placeholder_shape", "oval")
+			piece.set_meta("placeholder_height", height)
+			piece.set_meta("base_half_length", hl)
+			piece.set_meta("base_half_width", hw)
+		elif shape_kind == "hull":
+			height = clampf(maxf(hl, hw) * 0.9, 1.05, 2.2)
+			piece.mesh = BoardPrimitives.box_mesh(Vector3(hl * 2.0, height, hw * 2.0))
+			piece.set_meta("placeholder_shape", "hull")
+			piece.set_meta("placeholder_height", height)
+			piece.set_meta("base_half_length", hl)
+			piece.set_meta("base_half_width", hw)
+			var prow := MeshInstance3D.new()
+			prow.name = "HullFacingCue"
+			var prow_size := Vector3(clampf(hl * 0.22, 0.16, 0.36), 0.08, clampf(hw * 1.15, 0.24, hw * 1.6))
+			prow.mesh = BoardPrimitives.box_mesh(prow_size)
+			prow.position = Vector3(maxf(0.0, hl - prow_size.x * 0.55), height * 0.5 + 0.04, 0.0)
+			prow.material_override = BoardPrimitives.material(Color("f2df83"))
+			prow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			piece.add_child(prow)
+		else:
+			var top_r: float = unit_data.radius if host.combat_enabled else 0.32
+			var bot_r: float = float(unit_data.radius)
+			piece.mesh = BoardPrimitives.cylinder_mesh(top_r, bot_r, height)
+			piece.set_meta("placeholder_shape", "circle")
+			piece.set_meta("placeholder_height", height)
+			piece.set_meta("placeholder_top_radius", top_r)
+		if unit_data.has("facing"):
+			piece.rotation.y = -float(unit_data.get("facing", 0.0))
+		var token_color: Color = host.UiTokens.player_theme(int(unit_data.get("owner", 1))).board
+		var silhouette := ProceduralTokens.build_silhouette(unit_data, token_color, height * 0.5, float(unit_data.get("radius", 0.32)), hl, hw)
+		piece.add_child(silhouette)
 		host.add_child(piece)
 		host.pieces[id] = piece
 		host._create_health_tag(piece, id)
 		var marker := MeshInstance3D.new()
 		marker.name = "EligibleRecipientMarker"
-		var marker_mesh := CylinderMesh.new()
-		marker_mesh.top_radius = float(host.state.units[id].radius) + 0.12
-		marker_mesh.bottom_radius = float(host.state.units[id].radius) + 0.12
-		marker_mesh.height = 0.12
-		marker.mesh = marker_mesh
+		if shape_kind == "oval":
+			marker.mesh = BoardPrimitives.oval_base_mesh(hl + 0.12, hw + 0.12, 0.12)
+		elif shape_kind == "hull":
+			marker.mesh = BoardPrimitives.box_mesh(Vector3((hl + 0.12) * 2.0, 0.12, (hw + 0.12) * 2.0))
+		else:
+			var mr := float(unit_data.radius) + 0.12
+			marker.mesh = BoardPrimitives.cylinder_mesh(mr, mr, 0.12)
 		var marker_material := StandardMaterial3D.new()
 		marker_material.albedo_color = Color("78e1ac")
 		marker_material.roughness = 0.85
@@ -92,6 +119,34 @@ static func spawn_pieces(host) -> void:
 				appearance_indices_by_squad[appearance_key] = host._local_unit_appearance_index(id)
 			host._sync_local_model_visual(id, int(appearance_indices_by_squad[appearance_key]))
 	host._remember_player_side()
+	_update_lan_visual_readiness(host)
+
+static func _update_lan_visual_readiness(host) -> void:
+	if host.lan_panel == null or not host.lan_panel.has_method("set_visual_readiness"):
+		return
+	var local_player := 2 if str(host.mode) == "client" else 1
+	var opp_defs: Dictionary = {}
+	var opp_imported_defs: Dictionary = {}
+	for id: int in host.state.units:
+		var unit: Dictionary = host.state.units[id]
+		if int(unit.get("owner", 0)) == local_player:
+			continue
+		var def_id := str(unit.get("definition_id", ""))
+		if def_id.is_empty():
+			continue
+		opp_defs[def_id] = true
+		var piece: Variant = host.pieces.get(id)
+		if piece is Node and bool((piece as Node).get_meta("imported_visual", false)):
+			opp_imported_defs[def_id] = true
+	if opp_defs.is_empty():
+		host.lan_panel.set_visual_readiness("")
+	else:
+		var ready_count := opp_imported_defs.size()
+		var total_count := opp_defs.size()
+		var fallback_count := total_count - ready_count
+		host.lan_panel.set_visual_readiness(
+			"Local opponent visuals: %d/%d unit type(s) loaded from your library (%d using built-in models)." % [ready_count, total_count, fallback_count]
+		)
 
 static func create_health_tag(host, piece: MeshInstance3D, model_id: int) -> void:
 	var health_root := Node3D.new()
@@ -99,16 +154,12 @@ static func create_health_tag(host, piece: MeshInstance3D, model_id: int) -> voi
 	health_root.position = Vector3(0, 1.35, 0)
 	piece.add_child(health_root)
 	var back := MeshInstance3D.new()
-	var bar_mesh := BoxMesh.new()
-	bar_mesh.size = Vector3(0.72, 0.065, 0.035)
-	back.mesh = bar_mesh
+	back.mesh = BoardPrimitives.box_mesh(Vector3(0.72, 0.065, 0.035))
 	back.material_override = host._material(Color("202a30"))
 	back.position.y = 0.1
 	health_root.add_child(back)
 	var fill := MeshInstance3D.new()
-	var fill_mesh := BoxMesh.new()
-	fill_mesh.size = Vector3(0.68, 0.04, 0.04)
-	fill.mesh = fill_mesh
+	fill.mesh = BoardPrimitives.box_mesh(Vector3(0.68, 0.04, 0.04))
 	fill.position = Vector3(0, 0.1, -0.025)
 	health_root.add_child(fill)
 	var label := Label3D.new()
@@ -147,37 +198,41 @@ static func build_tactical_overlay(host) -> void:
 	host.tactical_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	layer.add_child(host.tactical_overlay)
 	var dim := ColorRect.new()
-	dim.color = Color(0.043, 0.047, 0.055, 0.88)
+	dim.name = "Backdrop"
+	dim.color = host.UiTokens.BACKDROP_DIM
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	dim.gui_input.connect(func(ev: InputEvent) -> void:
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			if host.combat_enabled and host.tactical_overlay_content in [host.datasheet_details, host.history_scroll, host.mission_overview_scroll, host.help_scroll, host.diagnostics_scroll]:
+				host._close_tactical_screen()
+	)
 	host.tactical_overlay.add_child(dim)
 	var frame := PanelContainer.new()
 	frame.name = "TacticalScreen"
-	frame.anchor_left = 0.5
-	frame.anchor_top = 0.5
-	frame.anchor_right = 0.5
-	frame.anchor_bottom = 0.5
-	frame.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	frame.grow_vertical = Control.GROW_DIRECTION_BOTH
-	var WorkspaceTheme := preload("res://scripts/ui/workspace_theme.gd")
-	frame.add_theme_stylebox_override("panel", WorkspaceTheme.box(WorkspaceTheme.SURFACE, WorkspaceTheme.GOLD, 10, 2, 2))
-	frame.theme = WorkspaceTheme.create()
+	frame.anchor_left = 0.0
+	frame.anchor_top = 0.0
+	frame.anchor_right = 0.0
+	frame.anchor_bottom = 0.0
+	frame.add_theme_stylebox_override("panel", host.UiTheme.make_box(host.UiTokens.SURFACE_MODAL, host.UiTokens.border_emphasis(), host.UiTokens.RADIUS_LG, 1, 14.0, 12.0, 14))
+	frame.theme = host.UiTheme.build()
 	host.tactical_overlay.add_child(frame)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 6)
+	column.add_theme_constant_override("separation", 8)
 	frame.add_child(column)
 	var heading := HBoxContainer.new()
 	column.add_child(heading)
 	host.tactical_overlay_title = Label.new()
 	host.tactical_overlay_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	host.tactical_overlay_title.add_theme_font_size_override("font_size", 22)
-	host.tactical_overlay_title.add_theme_color_override("font_color", WorkspaceTheme.GOLD_HIGHLIGHT)
+	host.UiTheme.apply_display_font(host.tactical_overlay_title, 22, true)
 	heading.add_child(host.tactical_overlay_title)
 	host.tactical_overlay_close_button = Button.new()
-	host.tactical_overlay_close_button.text = "Close"
-	host.tactical_overlay_close_button.custom_minimum_size = Vector2(100, 34)
+	host.tactical_overlay_close_button.text = preload("res://scripts/ui/ui_text.gd").t("UI_COMMON_CLOSE", "Close")
+	host.tactical_overlay_close_button.custom_minimum_size = Vector2(96, 34)
+	host.tactical_overlay_close_button.focus_mode = Control.FOCUS_ALL
 	host.tactical_overlay_close_button.pressed.connect(host._close_tactical_screen)
-	WorkspaceTheme.decorate_button(host.tactical_overlay_close_button, "close")
+	host.UiTheme.apply_ghost(host.tactical_overlay_close_button)
+	preload("res://scripts/ui/dataslate_icons.gd").apply(host.tactical_overlay_close_button, "close")
 	heading.add_child(host.tactical_overlay_close_button)
 	var separator := HSeparator.new()
 	column.add_child(separator)
@@ -190,6 +245,7 @@ static func build_tactical_overlay(host) -> void:
 	host.tactical_overlay_body.add_child(host.saved_matches_browser)
 	host.saved_results_browser = host.SavedResultsBrowser.new()
 	host.saved_results_browser.training_requested.connect(host._menu_start_guided)
+	host.saved_results_browser.replay_requested.connect(host._open_replay_file)
 	host.saved_results_browser.visible = false
 	host.tactical_overlay_body.add_child(host.saved_results_browser)
 	host._build_mission_overview()
@@ -204,6 +260,16 @@ static func build_tactical_overlay(host) -> void:
 	handoff_component.connect("menu_requested", host._open_home)
 	host.local_player_handoff = handoff_component
 	handoff_layer.add_child(handoff_component)
+	var toast_layer := CanvasLayer.new()
+	toast_layer.layer = 35
+	host.add_child(toast_layer)
+	host.toast_banner = host.ToastBanner.new()
+	toast_layer.add_child(host.toast_banner)
+	var modal_layer := CanvasLayer.new()
+	modal_layer.layer = 40
+	host.add_child(modal_layer)
+	host.confirm_modal = host.ConfirmModal.new()
+	modal_layer.add_child(host.confirm_modal)
 
 static func build_title_field_guide(host) -> void:
 	host.title_guide_scroll = ScrollContainer.new()
@@ -241,10 +307,8 @@ static func build_army_panel(host, layer: CanvasLayer) -> void:
 	host.army_panel.visible = false
 	host.army_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	var WorkspaceTheme := preload("res://scripts/ui/workspace_theme.gd")
-	var panel_style := WorkspaceTheme.box(Color(WorkspaceTheme.SURFACE.r, WorkspaceTheme.SURFACE.g, WorkspaceTheme.SURFACE.b, 0.96), WorkspaceTheme.GOLD, 10, 2, 2)
-	panel_style.border_width_right = 3
-	host.army_panel.add_theme_stylebox_override("panel", panel_style)
-	host.army_panel.theme = WorkspaceTheme.create()
+	host.army_panel.add_theme_stylebox_override("panel", host.UiTheme.make_box(host.UiTokens.SURFACE_BASE, host.UiTokens.border_default(), host.UiTokens.RADIUS_MD, 1, 10.0, 8.0, 10))
+	host.army_panel.theme = host.UiTheme.build()
 	layer.add_child(host.army_panel)
 	host.army_panel.minimum_size_changed.connect(func(): host._fit_army_panel_height.call_deferred())
 	var shell := VBoxContainer.new()
@@ -258,8 +322,7 @@ static func build_army_panel(host, layer: CanvasLayer) -> void:
 	var title := Label.new()
 	title.text = "ARMY"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.add_theme_font_size_override("font_size", 15)
-	title.add_theme_color_override("font_color", WorkspaceTheme.GOLD_HIGHLIGHT)
+	host.UiTheme.apply_display_font(title, 18, true)
 	title.tooltip_text = "Selected model and the active player's units. Choosing a row selects that model only."
 	title_row.add_child(title)
 	host.army_models_button = Button.new()
@@ -267,12 +330,14 @@ static func build_army_panel(host, layer: CanvasLayer) -> void:
 	host.army_models_button.tooltip_text = "Hide the models listed under every unit."
 	host.army_models_button.pressed.connect(host._toggle_army_models)
 	WorkspaceTheme.decorate_button(host.army_models_button, "miniatures")
+	host.UiTheme.apply_ghost(host.army_models_button)
 	title_row.add_child(host.army_models_button)
 	var army_hide := Button.new()
 	army_hide.text = "Hide"
 	army_hide.tooltip_text = "Hide the army list and the selected model card. Choose Army in Tools to bring them back."
 	army_hide.pressed.connect(host._hide_army_panel)
 	WorkspaceTheme.decorate_button(army_hide, "close")
+	host.UiTheme.apply_ghost(army_hide)
 	title_row.add_child(army_hide)
 	var roster_scroll := ScrollContainer.new()
 	roster_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -293,7 +358,19 @@ static func build_command_panel(host, layer: CanvasLayer) -> void:
 	layer.add_child(host.placement_feedback)
 	layer.add_child(host.combat_tray)
 	host.combat_tray.minimum_size_changed.connect(func(): host.call_deferred("_layout_combat_tray"))
+	host.combat_tray.focus_restore_requested.connect(func(): host.call_deferred("_focus_local_decision_control"))
 	host.combat_hud.layout_changed.connect(func(): host.call_deferred("_layout_ui"))
+	host.lan_status_banner = preload("res://scripts/ui/lan_status_banner.gd").new()
+	host.lan_status_banner.reconnect_requested.connect(host._reconnect_last_lan_host)
+	host.lan_status_banner.dismiss_reconnect_requested.connect(host._dismiss_lan_reconnect)
+	host.lan_status_banner.release_seat_requested.connect(host._release_reserved_lan_seat)
+	layer.add_child(host.lan_status_banner)
+	host.replay_controls_bar = preload("res://scripts/ui/replay_controls_bar.gd").new()
+	host.replay_controls_bar.step_requested.connect(func(index: int): host.replay_controller.step_to(host, index))
+	host.replay_controls_bar.play_toggled.connect(func(playing: bool): host.replay_controller.set_playing(host, playing))
+	host.replay_controls_bar.speed_changed.connect(func(secs: float): host.replay_controller.set_speed(secs))
+	host.replay_controls_bar.exit_requested.connect(func(): host.replay_controller.exit(host))
+	layer.add_child(host.replay_controls_bar)
 	host.combat_tray.speed.item_selected.connect(func(index: int):
 		if index == 2:
 			host._stop_camera_motion()
@@ -307,11 +384,8 @@ static func build_command_panel(host, layer: CanvasLayer) -> void:
 	host.command_panel = PanelContainer.new()
 	host.command_panel.name = "CommandPanel"
 	host.command_panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	var WorkspaceTheme := preload("res://scripts/ui/workspace_theme.gd")
-	var panel_style := WorkspaceTheme.box(Color(WorkspaceTheme.SURFACE.r, WorkspaceTheme.SURFACE.g, WorkspaceTheme.SURFACE.b, 0.96), WorkspaceTheme.GOLD, 10, 2, 2)
-	panel_style.border_width_left = 3
-	host.command_panel.add_theme_stylebox_override("panel", panel_style)
-	host.command_panel.theme = WorkspaceTheme.create()
+	host.command_panel.add_theme_stylebox_override("panel", host.UiTheme.make_box(host.UiTokens.SURFACE_BASE, host.UiTokens.border_default(), host.UiTokens.RADIUS_MD, 1, 10.0, 10.0, 10))
+	host.command_panel.theme = host.UiTheme.build()
 	layer.add_child(host.command_panel)
 	# Wrapped content can finish measuring after a window or scale change.
 	host.command_panel.minimum_size_changed.connect(func(): host._fit_command_panel.call_deferred())
@@ -329,8 +403,7 @@ static func build_command_panel(host, layer: CanvasLayer) -> void:
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.max_lines_visible = -1
 	title.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	title.add_theme_font_size_override("font_size", 15)
-	title.add_theme_color_override("font_color", WorkspaceTheme.GOLD_HIGHLIGHT)
+	host.UiTheme.apply_display_font(title, 18, true)
 	heading.add_child(title)
 	var divider := HSeparator.new()
 	shell.add_child(divider)
@@ -341,6 +414,12 @@ static func build_command_panel(host, layer: CanvasLayer) -> void:
 	shell.add_child(host.command_panel_body)
 	host.decision_footer = preload("res://scripts/ui/decision_footer.gd").new()
 	shell.add_child(host.decision_footer)
+	host.command_panel_phase_divider = HSeparator.new()
+	host.command_panel_phase_divider.visible = false
+	shell.add_child(host.command_panel_phase_divider)
+	host.command_panel_phase_slot = VBoxContainer.new()
+	host.command_panel_phase_slot.add_theme_constant_override("separation", 4)
+	shell.add_child(host.command_panel_phase_slot)
 	host.tactical_opportunity_label = Label.new()
 	host.tactical_opportunity_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	host.tactical_opportunity_label.max_lines_visible = -1
@@ -423,13 +502,15 @@ static func build_action_groups(host, column: VBoxContainer) -> void:
 		position_index += 1
 		var heading := Label.new()
 		heading.text = definitions[key].title
-		heading.add_theme_color_override("font_color", Color("f2df83"))
+		host.UiTheme.apply_text_style(heading, host.UiTokens.TEXT_CAPTION, "semibold", host.UiTokens.INK_SECONDARY)
 		group.add_child(heading)
 		var reason := Label.new()
+		reason.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		reason.custom_minimum_size = Vector2(0, 0)
 		reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		reason.max_lines_visible = -1
 		reason.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-		reason.add_theme_color_override("font_color", Color("f2b1a0"))
+		host.UiTheme.apply_text_style(reason, host.UiTokens.TEXT_CAPTION, "medium", host.UiTokens.WARN)
 		reason.visible = false
 		group.add_child(reason)
 		for control: Control in definitions[key].controls:
@@ -481,10 +562,10 @@ static func add_die_tile(host, stage: String, value: int, color: Color, shown: i
 	var tile := PanelContainer.new()
 	var animate: bool = host.dice_visual.is_visible_in_tree() and host.dice_animation_toggle != null and host.dice_animation_toggle.button_pressed
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color("6b3030") if failed_save else color
-	style.border_color = Color("ff766d")
-	style.set_border_width_all(3 if failed_save else 0)
-	style.set_corner_radius_all(2 if failed_save else (0 if marker == "×" else (12 if marker == "★" else 5)))
+	style.bg_color = Color("#3D1B20") if failed_save else color
+	style.border_color = host.UiTokens.DANGER if failed_save else host.UiTokens.border_default()
+	style.set_border_width_all(2 if failed_save else 1)
+	style.set_corner_radius_all(4 if failed_save else (4 if marker == "×" else (12 if marker == "★" else 8)))
 	style.content_margin_left = 5
 	style.content_margin_right = 5
 	style.content_margin_top = 3

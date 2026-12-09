@@ -10,6 +10,10 @@ static func refresh_model_download_status(host) -> void:
 
 static func refresh_local_handoff(host) -> void:
 	if host.local_player_handoff == null: return
+	if (host.m11_session != null and host.m11_session.solo_ai_enabled) or (host.network_extensions != null and host.network_extensions.spectator_mode):
+		host.local_handoff_last_owner = 0
+		host.local_player_handoff.visible = false
+		return
 	if host.mode != "local" or not host.combat_enabled or host.state.get("phase", "") == "army_selection" or int(host.state.get("test_winner", 0)) != 0:
 		host.local_handoff_last_owner = 0
 		host.local_player_handoff.visible = false
@@ -48,42 +52,78 @@ static func refresh_control_hints(host) -> void:
 	var pan_down: Variant = host._control_key_label(int(bindings.get(host.INPUT_CAMERA_PAN_DOWN, KEY_S)))
 	var pan_left: Variant = host._control_key_label(int(bindings.get(host.INPUT_CAMERA_PAN_LEFT, KEY_A)))
 	var pan_right: Variant = host._control_key_label(int(bindings.get(host.INPUT_CAMERA_PAN_RIGHT, KEY_D)))
+	var orbit_left: Variant = host._control_key_label(int(bindings.get(host.INPUT_CAMERA_ORBIT_LEFT, KEY_Q)))
+	var orbit_right: Variant = host._control_key_label(int(bindings.get(host.INPUT_CAMERA_ORBIT_RIGHT, KEY_E)))
 	if host.datasheet_button != null:
 		host.datasheet_button.tooltip_text = "Inspect the selected match profile. Keyboard shortcut: %s." % inspect_key
 	if host.combat_hud != null and host.combat_hud.has_method("set_focus_binding_label"):
 		host.combat_hud.set_focus_binding_label(focus_key)
 	if host.controls_help != null:
-		host.controls_help.text = "Left: select miniature • Right: move / target\nWheel: zoom • Middle drag: orbit\nPan: Up %s • Down %s • Left %s • Right %s\nFocus %s • Datasheet %s" % [pan_up, pan_down, pan_left, pan_right, focus_key, inspect_key]
+		host.controls_help.text = "Left: select miniature • Right: move / target\nWheel: zoom • Middle drag or %s/%s: orbit table\nPan: %s/%s/%s/%s (Arrows) • Shift+%s/%s: rotate base\nFocus %s • Datasheet %s • Perf %s" % [orbit_left, orbit_right, pan_up, pan_left, pan_down, pan_right, orbit_left, orbit_right, focus_key, inspect_key, "F3"]
 
 static func refresh_action_groups(host) -> void:
 	host.ActionFlowPresenter.refresh_action_groups(host)
 
 static func refresh_unit_choices(host) -> void:
-	host.action_unit_picker.visible = host.combat_enabled and ((host.state.phase == "movement" and host.begin_move_button.visible and host.action_groups.movement.container.visible) or (host.state.phase == "shooting" and (host.plan_begin.visible or host.shooting_complete.visible) and host.action_groups.attack.container.visible) or (host.state.phase == "charge" and host.state.pending_charge.is_empty() and host.action_groups.contact.container.visible) or (host.state.phase == "fight" and host.state.pending_contact.is_empty() and host.attack_draft.is_empty() and (host.action_groups.contact.container.visible or host.action_groups.attack.container.visible)))
-	if not host.action_unit_picker.visible: return
+	var visible_now: bool = host.combat_enabled and ((host.state.phase == "movement" and host.begin_move_button.visible and host.action_groups.movement.container.visible) or (host.state.phase == "shooting" and (host.plan_begin.visible or host.shooting_complete.visible) and host.action_groups.attack.container.visible) or (host.state.phase == "charge" and host.state.pending_charge.is_empty() and host.action_groups.contact.container.visible) or (host.state.phase == "fight" and host.state.pending_contact.is_empty() and host.attack_draft.is_empty() and (host.action_groups.contact.container.visible or host.action_groups.attack.container.visible)))
+	host.action_unit_picker.visible = visible_now
+	if not visible_now:
+		return
+	var player: Variant = host._local_player()
+	var is_disabled: bool = host._match_actor() != player or host.state.test_winner != 0 or (host.mode == "host" and host.guest_id == 0)
+	host.action_unit_picker.disabled = is_disabled
+	if is_disabled:
+		host.action_unit_picker.visible = false
+		return
+	var selected_squad: int = host.state.units[host.selected].squad if host.state.units.has(host.selected) else -1
+	var cache_key := "%d|%s|%s|%d|%d|%d|%d|%d" % [
+		int(host.state.get("revision", -1)),
+		str(host.state.get("phase", "")),
+		str(host.state.get("fight_step", "")),
+		int(player),
+		int(host._match_actor()),
+		int(host.state.get("squads", {}).size()),
+		int(not host.state.get("pending_charge", {}).is_empty()),
+		int(not host.state.get("pending_contact", {}).is_empty()),
+	]
+	var prev_match: bool = host.action_unit_picker.has_meta("_unit_choices_state") and host.action_unit_picker.has_meta("_unit_choices_key")
+	if prev_match and is_same(host.action_unit_picker.get_meta("_unit_choices_state"), host.state) and str(host.action_unit_picker.get_meta("_unit_choices_key")) == cache_key and host.action_unit_picker.item_count > 0:
+		var item_squads: Array = host.action_unit_picker.get_meta("_unit_choices_squads") if host.action_unit_picker.has_meta("_unit_choices_squads") else []
+		var match_idx := item_squads.find(selected_squad)
+		var target_idx := match_idx if match_idx >= 0 else 0
+		host.action_unit_picker.select(target_idx)
+		if target_idx == 0:
+			var ready_cached := int(host.action_unit_picker.get_meta("_unit_choices_ready")) if host.action_unit_picker.has_meta("_unit_choices_ready") else 0
+			host.action_unit_picker.set_item_text(0, "Choose a unit (%d)" % ready_cached)
+		else:
+			host.action_unit_picker.set_item_text(0, "Choose a unit…")
+		return
 	host.action_unit_picker.clear()
 	host.action_unit_picker.add_item("Choose a unit…", -1)
-	var player: Variant = host._local_player()
-	host.action_unit_picker.disabled = host._match_actor() != player or host.state.test_winner != 0 or (host.mode == "host" and host.guest_id == 0)
-	var selected_squad: int = host.state.units[host.selected].squad if host.state.units.has(host.selected) else -1
-	var seen: Array[int] = []
+	var item_squads: Array[int] = [-1]
+	var seen: Dictionary = {}
 	var ready := 0
 	for model: int in host.state.units:
 		var unit: Dictionary = host.state.units[model]
-		if unit.owner != player or unit.wounds <= 0 or not unit.get("on_battlefield", true) or int(unit.squad) in seen: continue
-		seen.append(int(unit.squad))
+		var sq_id := int(unit.squad)
+		if unit.owner != player or unit.wounds <= 0 or not unit.get("on_battlefield", true) or seen.has(sq_id): continue
+		seen[sq_id] = true
 		var error: Variant = host._unit_choice_error(model)
-		var name: String = "%s · #%d" % [host.state.squads[unit.squad].name, int(unit.squad)]
+		var name: String = "%s · #%d" % [host.state.squads[unit.squad].name, sq_id]
 		host.action_unit_picker.add_item(name + (" · unavailable" if not error.is_empty() else ""), model)
 		var index: Variant = host.action_unit_picker.item_count - 1
+		item_squads.append(sq_id)
 		host.action_unit_picker.set_item_disabled(index, not error.is_empty())
 		host.action_unit_picker.set_item_tooltip(index, error if not error.is_empty() else "Select this unit. No move or attack is committed.")
 		if error.is_empty(): ready += 1
-		if int(unit.squad) == selected_squad: host.action_unit_picker.select(index)
+		if sq_id == selected_squad: host.action_unit_picker.select(index)
 	if host.action_unit_picker.selected <= 0:
 		host.action_unit_picker.set_item_text(0, "Choose a unit (%d)" % ready)
 	host.action_unit_picker.tooltip_text = "Select a unit here or click a miniature. Unavailable entries explain their validator restriction."
-	if host.action_unit_picker.disabled: host.action_unit_picker.visible = false
+	host.action_unit_picker.set_meta("_unit_choices_state", host.state)
+	host.action_unit_picker.set_meta("_unit_choices_key", cache_key)
+	host.action_unit_picker.set_meta("_unit_choices_squads", item_squads)
+	host.action_unit_picker.set_meta("_unit_choices_ready", ready)
 
 static func refresh_unit_action_surface_options(host) -> void:
 	if host.unit_action_surface_choice == null: return
@@ -285,14 +325,14 @@ static func refresh_force_disposition_help(host) -> void:
 		host.official_force_disposition_help.text = "In local play, each player locks a Force Disposition after the match starts. The matchup and primary cards appear only after both choices are locked. Direct primary overrides use the visible setup controls instead."
 		return
 	if host.checked_rosters_choice == null or not host.checked_rosters_choice.button_pressed:
-		host.official_force_disposition_help.text = "Force Dispositions are available for checked Gladius, Black Templars Fist and Vow-sworn profiles against Awakened Dynasty. Fist offers Take and Hold only; Vow-sworn offers Purge the Foe and requires direct primary selections. Without a checked roster, use the direct primary selections below."
+		host.official_force_disposition_help.text = "Force Dispositions cover all 5 Chapter Approved stances (Take and Hold, Purge the Foe, Reconnaissance, Disruption, Priority Assets) across a 5x5 matchup matrix. Without a checked roster, use the direct primary selections below."
 		return
 	var p1_disposition: Variant = str(host.Combat.Mission.FORCE_DISPOSITIONS.get(host._selected_official_force_disposition(1), "Unknown"))
 	var p2_disposition: Variant = str(host.Combat.Mission.FORCE_DISPOSITIONS.get(host._selected_official_force_disposition(2), "Unknown"))
 	var p1_default: Variant = host.Combat.Mission.default_primary_mission(host._selected_official_force_disposition(1), host._selected_official_force_disposition(2))
 	var p2_default: Variant = host.Combat.Mission.default_primary_mission(host._selected_official_force_disposition(2), host._selected_official_force_disposition(1))
-	var p1_default_name: Variant = str(host.Combat.Mission.PRIMARY_MISSIONS.get(p1_default, {}).get("name", "Unsupported pairing"))
-	var p2_default_name: Variant = str(host.Combat.Mission.PRIMARY_MISSIONS.get(p2_default, {}).get("name", "Unsupported pairing"))
+	var p1_default_name: Variant = str(host.Combat.Mission.PRIMARY_MISSIONS.get(p1_default, {}).get("name", "Battlefield Dominance"))
+	var p2_default_name: Variant = str(host.Combat.Mission.PRIMARY_MISSIONS.get(p2_default, {}).get("name", "Battlefield Dominance"))
 	var p1_mode: Variant = "matchup default" if bool(host.official_primary_matchup_defaults.get(1, true)) else "direct override"
 	var p2_mode: Variant = "matchup default" if bool(host.official_primary_matchup_defaults.get(2, true)) else "direct override"
 	var p1_detachment: Dictionary = host.Combat.RosterValidation.detachment_for("Space Marines", host._selected_marine_detachment())
@@ -305,13 +345,28 @@ static func refresh_force_disposition_help(host) -> void:
 		p1_available_names.append(str(host.Combat.Mission.FORCE_DISPOSITIONS.get(str(disposition_id), disposition_id)))
 	for disposition_id: Variant in p2_detachment.get("force_dispositions", []):
 		p2_available_names.append(str(host.Combat.Mission.FORCE_DISPOSITIONS.get(str(disposition_id), disposition_id)))
-	if p1_default.is_empty() or p2_default.is_empty():
-		host.official_force_disposition_help.text = "Available from selected detachments — P1 %s: %s; P2 %s: %s. Purge the Foe has no supported matchup-default mapping here; choose a primary mission directly for each player. The checked roster profile records Force Disposition availability but does not certify army legality." % [p1_detachment_name, ", ".join(PackedStringArray(p1_available_names)), p2_detachment_name, ", ".join(PackedStringArray(p2_available_names))]
-		return
 	host.official_force_disposition_help.text = "Available from selected detachments — P1 %s: %s; P2 %s: %s. Choices: P1 %s; P2 %s. Matchup defaults: P1 %s; P2 %s. Current primary modes: P1 %s; P2 %s. Turn each default checkbox off to override or back on to restore the matchup card." % [p1_detachment_name, ", ".join(PackedStringArray(p1_available_names)), p2_detachment_name, ", ".join(PackedStringArray(p2_available_names)), p1_disposition, p2_disposition, p1_default_name, p2_default_name, p1_mode, p2_mode]
 
 static func refresh_secondary_mission_help(host) -> void:
 	if host.official_secondary_help == null: return
+	var ui: Dictionary = host.official_mission_ui
+	var mode_picker: OptionButton = ui.get("secondary_mode_choice", null)
+	if mode_picker != null and mode_picker.selected >= 0 and str(mode_picker.get_item_metadata(mode_picker.selected)) == "tactical":
+		host.official_secondary_help.text = "Tactical Missions: each player draws up to 2 cards from a deterministic host-shuffled deck at Command start (Defend Stronghold is deferred in Round 1; impossible targets are redrawn). Spend 1 CP once per battle for New Orders, or discard an unscored active card at turn end for +1 CP."
+		return
+	var custom_toggle: CheckBox = ui.get("custom_secondary_toggle", null)
+	if custom_toggle != null and custom_toggle.button_pressed:
+		var picker_a: OptionButton = ui.get("secondary_card_a", null)
+		var picker_b: OptionButton = ui.get("secondary_card_b", null)
+		var card_a := str(picker_a.get_item_metadata(picker_a.selected)) if picker_a != null and picker_a.selected >= 0 else ""
+		var card_b := str(picker_b.get_item_metadata(picker_b.selected)) if picker_b != null and picker_b.selected >= 0 else ""
+		if card_a == card_b:
+			host.official_secondary_help.text = "Choose two distinct Secondary Mission cards for a custom Fixed combination."
+			return
+		var name_a := str(host.Combat.Mission.SECONDARY_CARD_NAMES.get(card_a, card_a))
+		var name_b := str(host.Combat.Mission.SECONDARY_CARD_NAMES.get(card_b, card_b))
+		host.official_secondary_help.text = "Custom Fixed pair: %s + %s (20 VP max per card)." % [name_a, name_b]
+		return
 	match host._selected_official_secondary_pair():
 		"engage-assassination": host.official_secondary_help.text = "Engage on All Fronts + Assassination. Both players use this fixed pair."
 		"engage-bring-it-down": host.official_secondary_help.text = "Engage on All Fronts + Bring It Down. Score 4VP for each enemy model with 10+ Wounds destroyed this turn (max 20VP per card); both armies need an eligible target."
@@ -358,13 +413,60 @@ static func refresh_official_layout_controls(host) -> void:
 	host.official_primary_matchup_default_p2.disabled = not active or not host.checked_rosters_choice.button_pressed or host.mode != "local" or hidden_reveal_pending
 	host.official_primary_choice.disabled = not active or host.mode != "local" or sealed_reveal or (has_matchup_defaults and host.official_primary_matchup_default_p1.button_pressed)
 	host.official_primary_choice_p2.disabled = not active or host.mode != "local" or sealed_reveal or (has_matchup_defaults and host.official_primary_matchup_default_p2.button_pressed)
+	var ui: Dictionary = host.official_mission_ui
+	var mode_picker: OptionButton = ui.get("secondary_mode_choice", null)
+	var is_tactical := mode_picker != null and mode_picker.selected >= 0 and str(mode_picker.get_item_metadata(mode_picker.selected)) == "tactical"
+	var custom_toggle: CheckBox = ui.get("custom_secondary_toggle", null)
+	var is_custom_fixed := not is_tactical and custom_toggle != null and custom_toggle.button_pressed
+	var can_edit: bool = bool(active) and str(host.mode) == "local"
+	if mode_picker != null:
+		mode_picker.visible = active
+		mode_picker.disabled = not can_edit
 	host.official_secondary_heading.visible = active
-	host.official_secondary_choice.visible = active
+	host.official_secondary_choice.visible = active and not is_tactical and not is_custom_fixed
 	host.official_secondary_help.visible = active
-	host.official_secondary_choice.disabled = not active or host.mode != "local"
+	host.official_secondary_choice.disabled = not can_edit or is_tactical or is_custom_fixed
+	if custom_toggle != null:
+		custom_toggle.visible = active and not is_tactical
+		custom_toggle.disabled = not can_edit
+	for key: String in ["secondary_card_a", "secondary_card_b"]:
+		var card_picker: OptionButton = ui.get(key, null)
+		if card_picker != null:
+			card_picker.visible = active and is_custom_fixed
+			card_picker.disabled = not can_edit
+	var seed_label: Label = ui.get("tactical_seed_label", null)
+	var seed_input: SpinBox = ui.get("tactical_seed_input", null)
+	if seed_label != null: seed_label.visible = active and is_tactical
+	if seed_input != null:
+		seed_input.visible = active and is_tactical
+		seed_input.editable = can_edit
+	var twist_heading: Label = ui.get("twist_heading", null)
+	var twist_choice: OptionButton = ui.get("twist_choice", null)
+	var twist_help: Label = ui.get("twist_help", null)
+	if twist_heading != null: twist_heading.visible = active
+	if twist_choice != null:
+		twist_choice.visible = active
+		twist_choice.disabled = not can_edit
+		if twist_help != null:
+			twist_help.visible = active
+			var twist_id := str(twist_choice.get_item_metadata(twist_choice.selected)) if twist_choice.selected >= 0 else "none"
+			twist_help.text = host.Combat.Mission.MissionTwists.twist_summary(twist_id)
+	var underdog_box: CheckBox = ui.get("underdog_choice", null)
+	if underdog_box != null:
+		underdog_box.visible = active
+		underdog_box.disabled = not can_edit
+	var sealed_sim_box: CheckBox = ui.get("sealed_simultaneous_choice", null)
+	if sealed_sim_box != null:
+		sealed_sim_box.visible = active and sealed_reveal
+		sealed_sim_box.disabled = not active or (host.mode not in ["local", "host"]) or host.combat_enabled
+	var selected_layout: String = host._selected_official_terrain_layout()
 	var mirrored_primary: Variant = host._selected_official_primary_mission(1) == "battlefield-dominance" and host._selected_official_primary_mission(2) == "battlefield-dominance"
-	host.official_layout_heading.text = "11e Event Companion terrain · Take and Hold mirror" if mirrored_primary else "11e Event Companion terrain · bounded training proxy"
-	host.official_layout_heading.tooltip_text = "Terrain-only presets A/B/C. The supported primary cards are selected per player, while the Take and Hold mirror terrain proxies remain in use. Exact recommended layouts for every primary-mission pairing are not implemented."
+	if host.Combat.Terrain.is_custom_layout_id(selected_layout):
+		host.official_layout_heading.text = "Custom battlefield · validated local gameplay terrain"
+		host.official_layout_heading.tooltip_text = "Authoritative geometry compiled from the project-owned Map-Object Library; cosmetic props never alter rules."
+	else:
+		host.official_layout_heading.text = "11e Event Companion terrain · Take and Hold mirror" if mirrored_primary else "11e Event Companion terrain · bounded training proxy"
+		host.official_layout_heading.tooltip_text = "Terrain-only presets A/B/C. The supported primary cards are selected per player, while the Take and Hold mirror terrain proxies remain in use. Exact recommended layouts for every primary-mission pairing are not implemented."
 	host.official_layout_heading.visible = active
 	host.official_layout_choice.visible = active
 	host.official_layout_preview.visible = active
@@ -373,14 +475,29 @@ static func refresh_official_layout_controls(host) -> void:
 
 static func refresh_official_layout_preview(host) -> void:
 	if host.official_layout_choice == null or host.official_layout_preview == null or host.official_layout_preview_status == null: return
-	var cache_path: Variant = ProjectSettings.globalize_path("res://" + host.Combat.Terrain.event_layout_image_path(host._selected_official_terrain_layout()))
+	var layout_id: String = host._selected_official_terrain_layout()
+	var rel_image: String = host.Combat.Terrain.event_layout_image_path(layout_id)
 	host.official_layout_preview.texture = null
-	if FileAccess.file_exists(cache_path):
-		var image := Image.new()
-		if image.load(cache_path) == OK:
-			host.official_layout_preview.texture = ImageTexture.create_from_image(image)
-			host.official_layout_preview_status.text = "Terrain preview only. Mission, objectives, deployment and scoring stay unchanged. Runtime terrain uses bounded wall and first-floor proxies."
-			return
+	if host.Combat.Terrain.is_custom_layout_id(layout_id):
+		var custom: Dictionary = host.official_custom_maps.get(layout_id, {})
+		var map_name := str(custom.get("name", layout_id))
+		var obj_count: int = custom.get("objects", []).size()
+		var dep := str(custom.get("deployment_map_id", "hammer-and-anvil"))
+		host.official_layout_preview_status.text = "Custom battlefield '%s' (%s, %d object(s)). Authoritative terrain geometry is embedded in the match manifest and shared with LAN guests." % [map_name, dep, obj_count]
+		return
+	if not rel_image.is_empty():
+		var cache_path: Variant = ProjectSettings.globalize_path("res://" + rel_image)
+		if FileAccess.file_exists(cache_path):
+			var image := Image.new()
+			if image.load(cache_path) == OK:
+				host.official_layout_preview.texture = ImageTexture.create_from_image(image)
+				host.official_layout_preview_status.text = "Terrain preview only. Mission, objectives, deployment and scoring stay unchanged. Runtime terrain uses bounded wall and first-floor proxies."
+				return
+	var dep_map_id: String = str(host.Combat.Terrain.deployment_map_for_layout(layout_id))
+	if dep_map_id != "hammer-and-anvil":
+		var dep_name := str(host.Combat.Mission.deployment_map_spec(dep_map_id).get("name", dep_map_id))
+		host.official_layout_preview_status.text = "%s deployment map: project-authored bounded 6-area Event Companion proxy terrain and 5 objectives across a 60 x 44 board." % dep_name
+		return
 	host.official_layout_preview_status.text = "The 11th-edition source diagram is not cached on this computer. The preset remains playable with bounded wall and first-floor proxies."
 
 static func refresh_army_choices(host) -> void:
@@ -430,13 +547,15 @@ static func refresh_side_anchors(host) -> void:
 		var edge := direction * minf(reach_x, reach_z) * 0.9
 		var marker := Label3D.new()
 		marker.text = "P%d" % player
-		marker.font_size = 48
-		marker.pixel_size = 0.016
+		marker.font_size = 30
+		marker.pixel_size = 0.011
 		marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		marker.position = Vector3(edge.x, 0.35, edge.y)
-		marker.modulate = Color("f2df83") if player == seat else Color("8aa0ab")
-		marker.outline_size = 8
-		marker.outline_modulate = Color("10171d")
+		var pt: Dictionary = host.UiTokens.player_theme(player)
+		var p_color: Color = pt.bright
+		marker.modulate = p_color if player == seat else p_color.lerp(Color("6c7c8d"), 0.45)
+		marker.outline_size = 6
+		marker.outline_modulate = Color("0d121a")
 		host.side_anchor_root.add_child(marker)
 
 static func refresh_decision_camera(host) -> void:
@@ -512,16 +631,42 @@ static func refresh_selection_card(host) -> void:
 			host.datasheet_presented_model_id = host.selected
 		host.datasheet_view.present(host._selected_datasheet_model(unit, squad))
 	host.selection_card.get_parent().visible = true
-	if host.selection_panel != null: host.selection_panel.visible = true
+	var owner_id := int(unit.get("owner", 1))
+	var owner_pal: Dictionary = host.UiTokens.player_theme(owner_id)
+	if host.selection_panel != null:
+		host.selection_panel.visible = true
+		var panel_key := "%d|%s|%s" % [owner_id, host.UiTokens.player_palette_id, str(host.UiTokens.high_contrast_borders)]
+		if host._selection_panel_key != panel_key:
+			host._selection_panel_key = panel_key
+			var box: StyleBoxFlat
+			if host._selection_style_cache.has("panel:" + panel_key):
+				box = host._selection_style_cache["panel:" + panel_key]
+			else:
+				box = host.UiTheme.make_accent_bar_box(host.UiTokens.SURFACE_WELL, owner_pal.primary, "left", 3, host.UiTokens.border_default(), host.UiTokens.RADIUS_MD, 10.0, 8.0)
+				host._selection_style_cache["panel:" + panel_key] = box
+			host.selection_panel.add_theme_stylebox_override(&"panel", box)
 	host.selection_card.text = "%s\n%s · W %d/%d" % [squad.name, host.ArmyList.model_label(host.state, host.selected), unit.wounds, unit.max_wounds]
 	host.selection_health.visible = true
 	host.selection_health.max_value = maxi(1, int(unit.max_wounds))
 	host.selection_health.value = unit.wounds
+	var hp_ratio := float(unit.wounds) / float(maxi(1, int(unit.max_wounds)))
+	var hp_tier := "ok" if hp_ratio > 0.6 else ("warn" if hp_ratio > 0.3 else "danger")
+	if host._selection_health_key != hp_tier:
+		host._selection_health_key = hp_tier
+		var hp_fill: StyleBoxFlat
+		if host._selection_style_cache.has("hp:" + hp_tier):
+			hp_fill = host._selection_style_cache["hp:" + hp_tier]
+		else:
+			hp_fill = StyleBoxFlat.new()
+			hp_fill.bg_color = host.UiTokens.OK if hp_tier == "ok" else (host.UiTokens.WARN if hp_tier == "warn" else host.UiTokens.DANGER)
+			hp_fill.set_corner_radius_all(3)
+			host._selection_style_cache["hp:" + hp_tier] = hp_fill
+		host.selection_health.add_theme_stylebox_override(&"fill", hp_fill)
 	var profile: Variant = host._selected_datasheet_model(unit, squad, false)
-	var quick_stats: Array = [profile.attributes[0], profile.attributes[2], profile.attributes[5]]
+	var quick_stats: Array = profile.attributes if profile.attributes.size() <= 6 else [profile.attributes[0], profile.attributes[1], profile.attributes[2], profile.attributes[3], profile.attributes[4], profile.attributes[5]]
 	var stats_key := var_to_str(quick_stats)
 	if host.selection_stats_key != stats_key:
-		host.UnitDatasheet.fill_stats(host.selection_stats, quick_stats, 3)
+		host.UnitDatasheet.fill_stats(host.selection_stats, quick_stats, mini(6, maxi(1, quick_stats.size())))
 		host.selection_stats_key = stats_key
 	host.selection_stats.visible = true
 	if not unit.get("on_battlefield", true): host.selection_card.text += "\nStrategic Reserves"
@@ -599,8 +744,10 @@ static func refresh_waiting_inspection(host) -> void:
 	host.waiting_unit_picker.disabled = host.waiting_unit_picker.item_count <= 1
 
 static func refresh_match_result(host) -> void:
-	host.match_result_panel.visible = host.combat_enabled and int(host.state.get("test_winner", 0)) in [-1, 1, 2]
+	var replay_active: bool = host.replay_controller != null and host.replay_controller.active
+	host.match_result_panel.visible = not replay_active and host.combat_enabled and int(host.state.get("test_winner", 0)) in [-1, 1, 2]
 	host.match_result_panel.set_workshop_available(not host.combat_enabled)
+	host.match_result_panel.set_replay_export_available(host.mode != "client" and not replay_active)
 	if not host.match_result_panel.visible: return
 	var record: Variant = host.MatchResult.build(host.state, host.journal.checkpoint())
 	if host.displayed_result_id != record.id:
@@ -620,6 +767,11 @@ static func refresh_result_summary(host) -> void:
 		host.combat_tray.sync(host.state, host.Combat.Stratagems.pending(host.state) if host.combat_enabled else {}, host.dice_animation_toggle.button_pressed, host.combat_enabled and not host.main_menu.visible and host.tactical_overlay_content == null)
 		host._layout_combat_tray()
 	host.attack_feedback.sync(host.state, host.combat_enabled and host._board_motion_enabled(), not host.main_menu.visible and host.tactical_overlay_content == null)
+	if host.combat_vfx != null:
+		host.combat_vfx.reduced_motion = host.reduced_motion_enabled
+		host.combat_vfx.sync_status_badges(host.state, host.combat_enabled and not host.main_menu.visible and host.tactical_overlay_content == null)
+	if host.tabletop_aids != null:
+		host.tabletop_aids.sync_rings(host.state, host.selected)
 	host.result_summary.visible = host.combat_enabled and host.state.has("last_attack")
 	host.health_overlay_toggle.visible = host.combat_enabled
 	host.dice_toggle.visible = host.result_summary.visible

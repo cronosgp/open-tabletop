@@ -49,15 +49,17 @@ Each run copies the required project files into a new `.tools/verification/<time
 
 Network suites and their variants run sequentially because they use UDP 24560. The runner reserves TCP 24561 as a guard against concurrent runner invocations; it does not provide a game service. Do not launch manual network tests at the same time.
 
-The focused current-reference loopback lifecycle includes recovery during the pending Fire Overwatch decision. The clean run at `.tools/verification/20261023T225711261053Z/results.json` passed import/Python and all four host/client processes; the 550-point mirror finished at revision 135 with score 5–0 and the tactical profile at revision 139 with score 0–0, with matching canonical hashes within each pair. The client wait now accepts the authoritative resolved attack when the Shooting snapshot and attack arrive in one frame. The runtime profile also reduced repeated movement-window UI work by about 57% on a 40-model checkpoint. Run it with a longer per-process timeout and retain both role logs:
+The focused current-reference loopback lifecycle includes recovery during the pending Fire Overwatch decision. Run the M4 loopback LAN reconnect, compaction, save-migration, and replay suites:
 
 ```text
-python tools/verify.py --godot /path/to/Godot_v4.7.2-stable_win64_console.exe --profile focused --network --only test_current_reference_match_network --timeout 300
+python tools/verify.py --godot /path/to/Godot_v4.7.2-stable_win64_console.exe --profile focused --network --only test_lan_reconnect_mid_decision_network --only test_journal_compaction_slots --only test_save_migration --only test_match_replay --timeout 180
 ```
+
+See [lan-validation-checklist.md](lan-validation-checklist.md) for the step-by-step separate-machine LAN checklist, port/firewall steps, and manual log capture instructions.
 
 ### Deferred: cross-machine bounded-match exercise
 
-Separate-machine LAN validation is a final-integration gate, distinct from loopback. `test_current_reference_match_network.gd` can run on two computers. Use the same working-tree revision and Godot 4.7.2 build on both machines. Set `APPDATA` on Windows or `XDG_DATA_HOME` on Linux to an isolated test directory before launching Godot. The host fixture requires empty save slots because it writes through the normal match save path. On the host, run:
+Separate-machine LAN validation is a final-integration gate, distinct from loopback. `tools/run_lan_validation.py` (wrapping `test_current_reference_match_network.gd` with an isolated temporary user-data directory and writing `.tools/lan-validation-<role>-<stamp>.json`) can run on two computers via `--role host` and `--role client --host-address <host-lan-ip>` (adding `--tactical` for Fire and Manoeuvre vs. Close Assault). Use the same working-tree revision and Godot 4.7.2 build on both machines. Or, to invoke the script directly, set `APPDATA` on Windows or `XDG_DATA_HOME` on Linux to an isolated test directory before launching Godot. The host fixture requires empty save slots because it writes through the normal match save path. On the host, run:
 
 ```text
 godot --headless --path . --script tests/test_current_reference_match_network.gd -- --host-test --cross-machine-test

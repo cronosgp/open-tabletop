@@ -2,6 +2,15 @@
 
 Normal movement in the 3D combat exercise now repositions individual miniatures. The squad remains the activation unit: place its models, then confirm that squad's movement once.
 
+## Camera and table navigation
+
+- **Pan over the table**: `W` / `A` / `S` / `D` (rebindable in Controls; Arrow keys also work when no UI widget has focus). Hold `Shift` to pan faster.
+- **Spin / orbit around the table**: `Q` / `E` (rebindable in Controls) or middle-mouse drag.
+- **Zoom**: Mouse wheel (cursor-anchored).
+- **Rotate non-circular base facing preview**: `Shift + Q` / `Shift + E` (or the HUD **Rotate -15° / +15°** buttons) when placing or moving an oval/hull miniature.
+- **Focus selected unit**: `F` (rebindable).
+- **Performance overlay**: `F3` toggles the live FPS, frame time, `_process` scopes, draw call, and primitive counters overlay.
+
 ## Movement controls
 
 1. In Movement, left-click a living friendly miniature. Its body and base marker identify the selected model; squadmates retain their faction color.
@@ -46,6 +55,7 @@ The sidebar is scrollable to keep confirmation/cancellation controls and event h
 ```text
 godot --headless --path . --script tests/test_individual_movement.gd
 godot --headless --path . --script tests/test_tactical_guides.gd
+godot --headless --path . --script tests/test_camera_controls.gd
 ```
 
 Optional network check: start the host, then the client in another terminal within ten seconds.

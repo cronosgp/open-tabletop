@@ -6,6 +6,8 @@ const Capabilities = preload("res://scripts/edition_11/army_capabilities.gd")
 const Current = preload("res://scripts/edition_11/current_reference_marine_profiles.gd") # Existing Marine-only audit callers.
 const StormlanceEnhancements = preload("res://scripts/edition_11/stormlance_enhancements.gd")
 const EXCLUDED := ["40kdc:11e:imperial-knights:sir-hekhtur"]
+static var _cached_11e_catalog: Dictionary = {}
+static var _cached_11e_excluded: Dictionary = {}
 var cache_directory := "" # Compatibility only; no cache is loaded or written.
 var edition := "11e"
 var catalog: Dictionary = {}
@@ -19,6 +21,14 @@ func select_edition(value: String) -> String:
 	if value != "11e":
 		changed.emit("Construction uses the consolidated local e11 catalog only. Older lists are preserved as drafts.")
 		return "Only the local e11 construction catalog is available."
+	if not _cached_11e_catalog.is_empty():
+		catalog = _cached_11e_catalog.duplicate(false)
+		catalog["units"] = _cached_11e_catalog.get("units", []).duplicate(false)
+		catalog["enhancements"] = _cached_11e_catalog.get("enhancements", []).duplicate(false)
+		excluded = _cached_11e_excluded.duplicate(false)
+		var cached_count := int(catalog.get("units", []).size())
+		changed.emit("Local e11 catalog · %d available datasheets · pending and historical profiles excluded." % cached_count)
+		return ""
 	var units: Array[Dictionary] = []
 	for identity: String in Capabilities.SPECS:
 		var spec: Dictionary = Capabilities.SPECS[identity]
@@ -56,16 +66,24 @@ func select_edition(value: String) -> String:
 		if sizes.size() < profile.points_by_models.size(): scope = "Partial source reconciliation: only %s-model configuration is selectable; conflicting source size is blocked." % ", ".join(sizes.map(func(size: int) -> String: return str(size)))
 		var readiness_note := Capabilities.construction_readiness_note(identity)
 		if not readiness_note.is_empty(): scope = readiness_note
-		units.append({"id": id, "source_id": identity, "name": profile.name, "edition": "11e", "faction": spec.faction, "role": Roster.role(profile.get("keywords", [])), "source_scope": str(profile.get("source_scope", spec.get("source_scope", ""))), "source_digest": Capabilities.current_reference_digest(str(spec.faction)), "options": options, "scope": scope})
+		units.append({"id": id, "source_id": identity, "name": profile.name, "edition": "11e", "faction": spec.faction, "role": Roster.role(profile.get("keywords", [])), "keywords": profile.get("keywords", []).duplicate(), "source_scope": str(profile.get("source_scope", spec.get("source_scope", ""))), "source_digest": Capabilities.current_reference_digest(str(spec.faction)), "options": options, "scope": scope})
 	units.sort_custom(func(a: Dictionary, b: Dictionary): return str(a.name).naturalnocasecmp_to(str(b.name)) < 0)
 	var eligible_identities: Array[String] = []
 	for unit: Dictionary in units: eligible_identities.append(str(unit.id))
 	var enhancements: Array[Dictionary] = StormlanceEnhancements.catalog_records(eligible_identities)
+	enhancements.append_array(Capabilities.extra_catalog_enhancements(units))
 	catalog = {"schema_version": 1, "edition": "11e", "provider": "Consolidated local runtime", "fetched_at": "local", "units": units, "enhancements": enhancements, "digest": Roster.catalog_digest(units, enhancements)}
+	_cached_11e_catalog = catalog.duplicate(false)
+	_cached_11e_catalog["units"] = units.duplicate(false)
+	_cached_11e_catalog["enhancements"] = enhancements.duplicate(false)
+	_cached_11e_excluded = excluded.duplicate(false)
 	changed.emit("Local e11 catalog · %d available datasheets · pending and historical profiles excluded." % units.size())
 	return ""
 
-func refresh() -> void: select_edition(edition)
+func refresh() -> void:
+	_cached_11e_catalog.clear()
+	_cached_11e_excluded.clear()
+	select_edition(edition)
 func cancel() -> void: pass
 
 func contains(identity: String) -> bool:

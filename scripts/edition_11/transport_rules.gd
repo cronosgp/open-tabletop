@@ -2,6 +2,7 @@ extends RefCounted
 ## Local e11 transport identity, capacity and Embarking rules.
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
 const Terrain = preload("res://scripts/edition_11/terrain.gd")
+const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
 const Prevention = preload("res://scripts/edition_11/wound_prevention.gd")
 const UnitPrevention = preload("res://scripts/edition_11/unit_prevention.gd")
 const DetachmentStratagems = preload("res://scripts/edition_11/detachment_stratagems.gd")
@@ -787,7 +788,11 @@ static func _tactical_setup_search(state: Dictionary, window: Dictionary, model_
 			var connected := false
 			var exceeds_unit_coherency := false
 			for other: int in placements:
-				var edge_distance := maxf(0.0, position.distance_to(placements[other]) - float(state.units[model].radius) - float(state.units[other].radius))
+				var a: Dictionary = state.units[model].duplicate(true)
+				a.position = position
+				var b: Dictionary = state.units[other].duplicate(true)
+				b.position = placements[other]
+				var edge_distance := BaseGeometry.edge_distance(a, b)
 				if edge_distance > 9.001: exceeds_unit_coherency = true
 				if edge_distance <= 2.001: connected = true
 			if not connected or exceeds_unit_coherency: continue
@@ -813,43 +818,43 @@ static func _position_error(state: Dictionary, window: Dictionary, model: int, p
 	var placement_elevation := float(state.units[transport_model].get("elevation", 0.0)) if state.units.has(transport_model) else 0.0
 	var distance_limit := 6.0 if mode in ["combat", "emergency"] else 3.0
 	if not state.units.has(transport_model) or not state.units[transport_model].get("on_battlefield", true): return "The transport must remain on the battlefield during disembarkation."
-	var placed_base := {"position": position, "radius": float(state.units[model].radius)}
-	var distance_to_transport := Geometry.edge(placed_base, state.units[transport_model])
+	var placed: Dictionary = state.units[model].duplicate(true)
+	placed.position = position
+	placed.elevation = placement_elevation
+	var facings: Dictionary = window.get("facings", {})
+	if facings.has(model): placed.facing = float(facings[model])
+	var distance_to_transport := BaseGeometry.edge_distance(placed, state.units[transport_model])
 	if bool(window.get("aggressive_disembarkation", false)):
 		if distance_to_transport > distance_limit + 0.001: return "Set each model within %.0f inches of the transport." % distance_limit
 	else:
-		var farthest_base_edge := maxf(0.0, position.distance_to(state.units[transport_model].position) + float(state.units[model].radius) - float(state.units[transport_model].radius))
-		if farthest_base_edge > distance_limit + 0.001: return "Set each model wholly within %.0f inches of the transport." % distance_limit
+		if not BaseGeometry.wholly_within_distance(placed, state.units[transport_model], distance_limit, 0.001): return "Set each model wholly within %.0f inches of the transport." % distance_limit
 	if window.get("drop_pod_assault", false):
 		for enemy: int in state.units:
 			var enemy_model: Dictionary = state.units[enemy]
 			if enemy_model.get("wounds", 0) <= 0 or not enemy_model.get("on_battlefield", true) or int(enemy_model.get("owner", -1)) == int(state.units[model].owner): continue
-			if Geometry.edge({"position": position, "radius": state.units[model].radius}, enemy_model) <= 8.001: return "Drop Pod Assault passengers must be set up more than 8 inches from every enemy unit."
+			if BaseGeometry.edge_distance(placed, enemy_model) <= 8.001: return "Drop Pod Assault passengers must be set up more than 8 inches from every enemy unit."
 		var geomancer_script := load("res://scripts/edition_11/geomancer.gd")
-		var reserve_exclusion := str(geomancer_script.reserve_exclusion_error(state, state.units[model], position))
+		var reserve_exclusion := str(geomancer_script.reserve_exclusion_error(state, placed, position))
 		if not reserve_exclusion.is_empty(): return reserve_exclusion
-	if absf(position.x) + float(state.units[model].radius) > state.board_size.x / 2.0 + 0.001 or absf(position.y) + float(state.units[model].radius) > state.board_size.y / 2.0 + 0.001: return "The whole model must fit on the battlefield."
-	var positioned_model: Dictionary = state.units[model].duplicate(true)
-	positioned_model.position = position
-	positioned_model.elevation = placement_elevation
+	if not BaseGeometry.fits_inside_rect(placed, Rect2(-state.board_size * 0.5, state.board_size), 0.001): return "The whole model must fit on the battlefield."
 	for area: Dictionary in Terrain.areas(state):
 		for feature: Dictionary in area.get("features", []):
-			if feature.get("blocks_end", false) and Terrain.within(positioned_model, feature.bounds): return "A disembarking model cannot be placed inside a terrain wall or barricade."
+			if feature.get("blocks_end", false) and Terrain.within(placed, feature.bounds): return "A disembarking model cannot be placed inside a terrain wall or barricade."
 	for other: int in state.units:
 		if other == model or int(state.units[other].wounds) <= 0 or not state.units[other].get("on_battlefield", true): continue
 		if other == transport_model: continue
-		if absf(placement_elevation - float(state.units[other].get("elevation", 0.0))) <= 0.001 and position.distance_to(state.units[other].position) < float(state.units[model].radius) + float(state.units[other].radius) - 0.001: return "Disembarking bases cannot overlap."
+		if absf(placement_elevation - float(state.units[other].get("elevation", 0.0))) <= 0.001 and BaseGeometry.overlaps(placed, state.units[other], 0.001): return "Disembarking bases cannot overlap."
 		if int(state.units[other].owner) == int(state.units[model].owner): continue
-		var placed: Dictionary = state.units[model].duplicate(true)
-		placed.position = position
-		placed.elevation = placement_elevation
 		if Geometry.within_engagement(placed, state.units[other]):
 			var emergency_engaged_allowed: bool = mode == "emergency" and bool(window.get("allow_engaged", false))
 			if mode != "combat" and not emergency_engaged_allowed or (mode == "combat" and not _transport_engaged_squads(state, transport_model).has(int(state.units[other].squad))):
 				return "A disembarking unit must be set up unengaged; Combat Disembark only permits enemies engaged with the transport."
 	for placed_model: int in window.placements:
 		if placed_model == model: continue
-		if position.distance_to(window.placements[placed_model]) < float(state.units[model].radius) + float(state.units[placed_model].radius) - 0.001: return "Disembarking bases cannot overlap."
+		var other_placed: Dictionary = state.units[placed_model].duplicate(true)
+		other_placed.position = window.placements[placed_model]
+		if facings.has(placed_model): other_placed.facing = float(facings[placed_model])
+		if BaseGeometry.overlaps(placed, other_placed, 0.001): return "Disembarking bases cannot overlap."
 	return ""
 
 static func _transport_engaged_squads(state: Dictionary, transport_model: int) -> Array[int]:
@@ -866,46 +871,56 @@ static func _nearest_emergency_edge(state: Dictionary, window: Dictionary, model
 	var transport_model := int(window.transport)
 	if not state.units.has(transport_model): return INF
 	var transport: Dictionary = state.units[transport_model]
-	var lower := float(transport.radius) + float(state.units[model].radius)
-	var upper := lower + 6.0
-	var radius := lower
-	while radius <= upper + 0.001:
-		for degrees in range(0, 360, 5):
+	if BaseGeometry.is_circular(transport) and BaseGeometry.is_circular(state.units[model]):
+		var lower := float(transport.radius) + float(state.units[model].radius)
+		var upper := lower + 6.0
+		var radius := lower
+		while radius <= upper + 0.001:
+			for degrees in range(0, 360, 5):
+				var angle := deg_to_rad(float(degrees))
+				var candidate: Vector2 = transport.position + Vector2(cos(angle), sin(angle)) * radius
+				if _position_error(state, window, model, candidate).is_empty(): return maxf(0.0, radius - lower)
+			radius += 0.1
+		return INF
+	var fp_t := BaseGeometry.footprint(transport)
+	var fp_m := BaseGeometry.footprint(state.units[model])
+	var lower_r := minf(float(fp_t.half_length_inches), float(fp_t.half_width_inches)) + minf(float(fp_m.half_length_inches), float(fp_m.half_width_inches))
+	var upper_r := BaseGeometry.bounding_radius(transport) + BaseGeometry.bounding_radius(state.units[model]) + 6.0
+	var best := INF
+	var r := lower_r
+	while r <= upper_r + 0.001:
+		if not is_inf(best) and r - BaseGeometry.bounding_radius(transport) - BaseGeometry.bounding_radius(state.units[model]) > best + 0.001: break
+		for degrees in range(0, 360, 10):
 			var angle := deg_to_rad(float(degrees))
-			var candidate: Vector2 = transport.position + Vector2(cos(angle), sin(angle)) * radius
-			if _position_error(state, window, model, candidate).is_empty(): return maxf(0.0, radius - lower)
-		radius += 0.1
-	return INF
+			var candidate: Vector2 = transport.position + Vector2(cos(angle), sin(angle)) * r
+			if _position_error(state, window, model, candidate).is_empty():
+				var placed: Dictionary = state.units[model].duplicate(true)
+				placed.position = candidate
+				placed.elevation = float(transport.get("elevation", 0.0))
+				best = minf(best, BaseGeometry.edge_distance(placed, transport))
+		r += 0.1
+	return best
 
 static func _nearest_emergency_engaged_edge(state: Dictionary, window: Dictionary, model: int) -> float:
-	var transport_model := int(window.transport)
-	if not state.units.has(transport_model): return INF
-	var transport: Dictionary = state.units[transport_model]
 	var engaged_window: Dictionary = window.duplicate(true)
 	engaged_window.allow_engaged = true
-	var lower := float(transport.radius) + float(state.units[model].radius)
-	var upper := lower + 6.0
-	var radius := lower
-	while radius <= upper + 0.001:
-		for degrees in range(0, 360, 5):
-			var angle := deg_to_rad(float(degrees))
-			var candidate: Vector2 = transport.position + Vector2(cos(angle), sin(angle)) * radius
-			if _position_error(state, engaged_window, model, candidate).is_empty(): return maxf(0.0, radius - lower)
-		radius += 0.1
-	return INF
+	return _nearest_emergency_edge(state, engaged_window, model)
 
 static func _coherent_preview(state: Dictionary, window: Dictionary) -> bool:
 	var passenger_squad := int(window.passenger_squad)
 	var ids := models(state, passenger_squad)
 	if ids.size() <= 1: return true
 	var positions: Dictionary = window.placements
+	var placed_by_id := {}
+	for id: int in ids:
+		var m: Dictionary = state.units[id].duplicate(true)
+		m.position = positions[id]
+		placed_by_id[id] = m
 	for id: int in ids:
 		var neighbor := false
 		for other: int in ids:
 			if id == other: continue
-			var a: Vector2 = positions[id]
-			var b: Vector2 = positions[other]
-			var edge_distance: float = maxf(0.0, a.distance_to(b) - float(state.units[id].radius) - float(state.units[other].radius))
+			var edge_distance: float = BaseGeometry.edge_distance(placed_by_id[id], placed_by_id[other])
 			if edge_distance > 9.001: return false
 			if edge_distance <= 2.001: neighbor = true
 		if not neighbor: return false
@@ -915,7 +930,7 @@ static func _coherent_preview(state: Dictionary, window: Dictionary) -> bool:
 		var current: int = frontier.pop_back()
 		for other: int in ids:
 			if reached.has(other): continue
-			var edge_distance: float = maxf(0.0, positions[current].distance_to(positions[other]) - float(state.units[current].radius) - float(state.units[other].radius))
+			var edge_distance: float = BaseGeometry.edge_distance(placed_by_id[current], placed_by_id[other])
 			if edge_distance <= 2.001:
 				reached[other] = true
 				frontier.append(other)
@@ -1209,7 +1224,10 @@ static func apply(state: Dictionary, player: int, selected: Dictionary, point: V
 				var nearest_edge := _nearest_emergency_edge(state, window, model)
 				if str(selected.get("value", "")) == "engaged": nearest_edge = _nearest_emergency_engaged_edge(state, window, model)
 				if is_inf(nearest_edge): return "No legal emergency position exists; declare this model unable to be set up."
-				var actual_edge := Geometry.edge({"position": point, "radius": state.units[model].radius}, state.units[int(window.transport)])
+				var placed_cand: Dictionary = state.units[model].duplicate(true)
+				placed_cand.position = point
+				placed_cand.elevation = float(state.units[int(window.transport)].get("elevation", 0.0))
+				var actual_edge := BaseGeometry.edge_distance(placed_cand, state.units[int(window.transport)])
 				if actual_edge > nearest_edge + 0.101: return "Emergency Disembark must set this model up as close as possible to the destroyed transport."
 			window.placements[model] = point
 		"transport-disembark-reset":

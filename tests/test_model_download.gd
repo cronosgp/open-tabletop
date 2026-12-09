@@ -126,5 +126,19 @@ func run() -> void:
 	downloader.busy = true
 	await downloader._response(HTTPRequest.RESULT_BODY_SIZE_LIMIT_EXCEEDED, 200, [], [], downloader.generation)
 	check(not result.error.is_empty() and not FileAccess.file_exists(partial), "Oversized transfer failure cleans its partial file")
+	var Installer := preload("res://scripts/bundle_converter_installer.gd")
+	var vpy_path := Installer.venv_python_path()
+	var marker_path := ProjectSettings.globalize_path(Installer.READY_MARKER)
+	var cleanup_vpy := not FileAccess.file_exists(vpy_path)
+	var cleanup_marker := not FileAccess.file_exists(marker_path)
+	if cleanup_vpy and cleanup_marker:
+		DirAccess.make_dir_recursive_absolute(vpy_path.get_base_dir())
+		write(vpy_path, "dummy-python")
+		write(marker_path, "{\"version\":1}")
+		var resolved_cmd := Download.converter_command()
+		check(not resolved_cmd.is_empty() and str(resolved_cmd.get("mode", "")) == "venv" and Download.has_bundle_converter(),
+			"Managed Python venv converter resolves when executable and ready marker are present")
+		DirAccess.remove_absolute(vpy_path)
+		DirAccess.remove_absolute(marker_path)
 	print("Model download checks: %d failures" % failures)
 	quit(0 if failures == 0 else 1)

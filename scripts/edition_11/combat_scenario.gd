@@ -1,4 +1,5 @@
 extends RefCounted
+const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
 const UnitPrevention = preload("res://scripts/edition_11/unit_prevention.gd")
 const RosterValidation = preload("res://scripts/edition_11/roster_validation.gd")
 const Mission = preload("res://scripts/edition_11/chapter_approved.gd")
@@ -83,10 +84,10 @@ const DIRECTORY := "res://data/imported/starter-11e-v1"
 const PHASES := PhaseProgression.PHASES
 const DISABLED := "Unlisted unit/faction abilities, official missions, stratagems, official mission actions, terrain beyond the bounded training surfaces and exact imported-mesh visibility are not implemented. Unproved approach exceptions remain restricted."
 
-static func initial_state(terrain_id: String = Terrain.DEFAULT_LAYOUT, mission_id: String = "elimination", squads_per_side: int = 1, manual_allocation: bool = false, varied_equipment: bool = false, current_marine_templates: bool = false) -> Dictionary:
+static func initial_state(terrain_id: String = Terrain.DEFAULT_LAYOUT, mission_id: String = "elimination", squads_per_side: int = 1, manual_allocation: bool = false, varied_equipment: bool = false, current_marine_templates: bool = false, custom_battlefield: Dictionary = {}) -> Dictionary:
 	if squads_per_side not in [1, 2]: return {"error": "Supported exercise size is one or two squads per player."}
 	if current_marine_templates and varied_equipment: return {"error": "Current-catalog match templates use fixed sourced loadouts."}
-	var terrain := Terrain.layout(terrain_id)
+	var terrain := Terrain.custom_layout(custom_battlefield) if (Terrain.is_custom_layout_id(terrain_id) and not custom_battlefield.is_empty()) else Terrain.layout(terrain_id)
 	if terrain.has("error"): return terrain
 	var mission := Objectives.setup(terrain, mission_id)
 	if mission.has("error"): return mission
@@ -102,7 +103,7 @@ static func initial_state(terrain_id: String = Terrain.DEFAULT_LAYOUT, mission_i
 		var gun_name := "bolt-rifle-intercessor-squad" if side == 1 else "gauss-flayer"
 		if current_marine_templates:
 			definition = {"id": "40kdc:11e:adeptus-astartes:intercessor-squad", "name": current_template.name, "faction": "Space Marines",
-				"stats": current_template.stats, "keywords": current_template.keywords, "base": {"radius_inches": current_template.base_radius_inches}, "unsupported_rules": []}
+				"stats": current_template.stats, "keywords": current_template.keywords, "base": BaseGeometry.resolve_profile_base("intercessor-squad", current_template), "unsupported_rules": []}
 			gun = current_template.ranged[0].profiles.values()[0].duplicate(true)
 			blade = current_template.melee[0].profiles.values()[0].duplicate(true)
 			hashes += CurrentMarineProfiles.digest()
@@ -141,6 +142,7 @@ static func initial_state(terrain_id: String = Terrain.DEFAULT_LAYOUT, mission_i
 				"keywords": definition.get("keywords", []).duplicate(), "sight_height": 1.3, "elevation": 0.0,
 				"moved": false, "movement": stats.movement_inches, "radius": definition.base.radius_inches,
 				"wounds": int(stats.wounds), "max_wounds": int(stats.wounds), "definition_id": definition.id}
+			BaseGeometry.apply_unit_base(units[id], definition.base)
 		if varied_equipment:
 			for index in range(count):
 				var model: Dictionary = units[side * 100 + index]
@@ -477,7 +479,7 @@ static func _finish_command_battle_shock_roll(state: Dictionary, player: int, sq
 	return ""
 
 static func _edge_distance(first: Dictionary, second: Dictionary) -> float:
-	return maxf(0.0, first.position.distance_to(second.position) - float(first.radius) - float(second.radius))
+	return BaseGeometry.edge_distance(first, second)
 
 static func _engaged(state: Dictionary, squad: int) -> bool:
 	for id: int in living(state, squad):
@@ -569,11 +571,13 @@ static func movement_choice_error_after_command(state: Dictionary, player: int, 
 static func _movement_draft(state: Dictionary, squad: int, move_type: String, take_to_skies: bool = false) -> Dictionary:
 	var origins: Dictionary = {}
 	var origin_elevations: Dictionary = {}
+	var origin_facings: Dictionary = {}
 	var prior_flags: Dictionary = {}
 	var paths: Dictionary = {}
 	for member: int in living(state, squad):
 		origins[member] = state.units[member].position
 		origin_elevations[member] = float(state.units[member].get("elevation", 0.0))
+		origin_facings[member] = float(state.units[member].get("facing", 0.0))
 		prior_flags[member] = state.units[member].moved
 		paths[member] = []
 	var take_to_skies_penalty := Terrain.take_to_skies_penalty(state, squad, take_to_skies)
@@ -581,7 +585,7 @@ static func _movement_draft(state: Dictionary, squad: int, move_type: String, ta
 	if move_type in ["ordered_retreat", "desperate_escape"]:
 		for reaction_squad: Variant in SwordBrethren.fall_back_reaction_squads(state, squad):
 			sword_brethren_reactions.append(int(reaction_squad))
-	return {"squad": squad, "move_type": move_type, "origins": origins, "origin_elevations": origin_elevations, "prior_flags": prior_flags, "paths": paths, "spent": {}, "bonus": 0, "hazard_remaining": 0, "hazard_rolls": [], "hazard_modifiers": [], "locked": move_type != "normal", "take_to_skies": take_to_skies, "take_to_skies_penalty": take_to_skies_penalty, "sword_brethren_reaction_squads": sword_brethren_reactions}
+	return {"squad": squad, "move_type": move_type, "origins": origins, "origin_elevations": origin_elevations, "origin_facings": origin_facings, "pivoted": {}, "prior_flags": prior_flags, "paths": paths, "spent": {}, "bonus": 0, "hazard_remaining": 0, "hazard_rolls": [], "hazard_modifiers": [], "locked": move_type != "normal", "take_to_skies": take_to_skies, "take_to_skies_penalty": take_to_skies_penalty, "sword_brethren_reaction_squads": sword_brethren_reactions}
 
 static func _movement_action_id(state: Dictionary, squad: int) -> String:
 	return "movement:%d:%d:%s" % [int(state.get("turn", 0)), squad, str(state.get("phase", ""))]
@@ -1033,7 +1037,7 @@ static func start_action(state: Dictionary, player: int, model: int, objective: 
 static func _movement_validation_result(code: String, reason: String = "", recovery: String = "", details: Array = [], primary_model: int = -1) -> Dictionary:
 	return {"valid": reason.is_empty(), "code": "valid" if reason.is_empty() else code, "reason": reason, "recovery": recovery, "details": details.duplicate(true), "primary_model": primary_model}
 
-static func validate_move_result(state: Dictionary, player: int, id: int, destination: Vector2, revision: int, destination_elevation: float = -1.0) -> Dictionary:
+static func validate_move_result(state: Dictionary, player: int, id: int, destination: Vector2, revision: int, destination_elevation: float = -1.0, destination_facing: float = NAN) -> Dictionary:
 	var continuation_action_id := _pending_movement_action_id(state)
 	var error := _command_error(state, player, revision, continuation_action_id)
 	if not error.is_empty(): return _movement_validation_result("command_blocked", error, "Resolve the current decision before moving.")
@@ -1050,30 +1054,41 @@ static func validate_move_result(state: Dictionary, player: int, id: int, destin
 	var target_elevation := float(unit.get("elevation", 0.0)) if destination_elevation < 0.0 else destination_elevation
 	if not is_finite(target_elevation) or target_elevation < 0.0: return _movement_validation_result("unsupported_elevation", "Choose a supported battlefield elevation.", "Select one of the listed battlefield heights.")
 	var current_elevation := float(unit.get("elevation", 0.0))
+	var current_facing := float(unit.get("facing", 0.0))
+	var target_facing := current_facing if is_nan(destination_facing) else wrapf(destination_facing, -PI, PI)
+	var facing_changed := absf(angle_difference(current_facing, target_facing)) > 0.001
 	var distance := Terrain.movement_distance(unit.position, current_elevation, destination, target_elevation, Terrain.ignores_vertical_movement(state, id))
-	if unit.position.is_equal_approx(destination) and absf(target_elevation - current_elevation) <= 0.001: return _movement_validation_result("unchanged_destination", "Choose a different destination.", "Choose a new position or height.")
+	if unit.position.is_equal_approx(destination) and absf(target_elevation - current_elevation) <= 0.001 and not facing_changed: return _movement_validation_result("unchanged_destination", "Choose a different destination.", "Choose a new position or height.")
 	var remaining := movement_remaining(state, id)
-	if distance > remaining + 0.001: return _movement_validation_result("exceeds_movement", "Exceeds movement: %.2f inches requested, %.2f remaining." % [distance, remaining], "Choose a destination within the remaining movement allowance.")
+	var already_pivoted: bool = not state.pending_move.is_empty() and bool(state.pending_move.get("pivoted", {}).get(id, false))
+	var pivot_fee := BaseGeometry.pivot_cost(unit, current_facing, target_facing) if (facing_changed and not already_pivoted) else 0.0
+	var total_cost := distance + pivot_fee
+	if total_cost > remaining + 0.001:
+		var pivot_note := " (incl. %.0f\" pivot)" % pivot_fee if pivot_fee > 0.0 else ""
+		return _movement_validation_result("exceeds_movement", "Exceeds movement: %.2f inches requested%s, %.2f remaining." % [total_cost, pivot_note, remaining], "Choose a destination within the remaining movement allowance.")
 	var move_type := str(state.pending_move.get("move_type", "normal"))
 	var through_enemies: bool = move_type == "desperate_escape"
 	var through_models: bool = bool(state.pending_move.get("transdimensional_displacement", false))
-	if not Contact.clear_path(state, id, destination, remaining, through_enemies, through_models, target_elevation, move_type):
-		var terrain_error := Terrain.path_error(state, id, destination, target_elevation)
+	if not Contact.clear_path(state, id, destination, remaining - pivot_fee, through_enemies, through_models, target_elevation, move_type, target_facing):
+		var terrain_error := Terrain.path_error(state, id, destination, target_elevation, target_facing)
 		if not terrain_error.is_empty(): return _movement_validation_result("terrain_blocked", terrain_error, "Choose a route around the terrain feature.")
 		return _movement_validation_result("path_blocked", "The base cannot cross terrain, a blocking model base, or the board edge.", "Choose a clear route that stays on the battlefield.")
+	var dest_unit := unit.duplicate(false)
+	dest_unit.position = destination
+	dest_unit.facing = target_facing
 	for other: int in state.units:
 		if other == id or state.units[other].wounds <= 0 or not state.units[other].get("on_battlefield", true): continue
 		if absf(target_elevation - float(state.units[other].get("elevation", 0.0))) > 0.001: continue
-		if destination.distance_to(state.units[other].position) < float(unit.radius) + float(state.units[other].radius) - 0.001:
+		if BaseGeometry.overlaps(dest_unit, state.units[other], 0.001):
 			return _movement_validation_result("destination_overlap", "Bases cannot overlap at the destination.", "Choose a free destination that leaves space between bases.")
 	# Engagement is checked after the entire unit move, not along its path.
 	return _movement_validation_result("valid")
 
-static func validate_move(state: Dictionary, player: int, id: int, destination: Vector2, revision: int, destination_elevation: float = -1.0) -> String:
-	return str(validate_move_result(state, player, id, destination, revision, destination_elevation).get("reason", "Movement validation failed."))
+static func validate_move(state: Dictionary, player: int, id: int, destination: Vector2, revision: int, destination_elevation: float = -1.0, destination_facing: float = NAN) -> String:
+	return str(validate_move_result(state, player, id, destination, revision, destination_elevation, destination_facing).get("reason", "Movement validation failed."))
 
-static func move_result(state: Dictionary, player: int, id: int, destination: Vector2, revision: int, destination_elevation: float = -1.0) -> Dictionary:
-	var validation := validate_move_result(state, player, id, destination, revision, destination_elevation)
+static func move_result(state: Dictionary, player: int, id: int, destination: Vector2, revision: int, destination_elevation: float = -1.0, destination_facing: float = NAN) -> Dictionary:
+	var validation := validate_move_result(state, player, id, destination, revision, destination_elevation, destination_facing)
 	if not bool(validation.get("valid", false)): return validation
 	var squad: int = state.units[id].squad
 	if state.pending_move.is_empty():
@@ -1081,23 +1096,34 @@ static func move_result(state: Dictionary, player: int, id: int, destination: Ve
 		state.pending_move = _movement_draft(state, squad, "normal")
 	var current_elevation := float(state.units[id].get("elevation", 0.0))
 	var target_elevation := current_elevation if destination_elevation < 0.0 else destination_elevation
+	var current_facing := float(state.units[id].get("facing", 0.0))
+	var target_facing := current_facing if is_nan(destination_facing) else wrapf(destination_facing, -PI, PI)
+	var facing_changed := absf(angle_difference(current_facing, target_facing)) > 0.001
 	var distance := Terrain.movement_distance(state.units[id].position, current_elevation, destination, target_elevation, Terrain.ignores_vertical_movement(state, id))
+	var pivoted_map: Dictionary = state.pending_move.get("pivoted", {})
+	var pivot_fee := BaseGeometry.pivot_cost(state.units[id], current_facing, target_facing) if (facing_changed and not bool(pivoted_map.get(id, false))) else 0.0
+	var total_cost := distance + pivot_fee
 	var pending_paths: Dictionary = state.pending_move.get("paths", {}).duplicate(true)
 	var path: Array = pending_paths.get(id, [])
-	path.append({"from": state.units[id].position, "to": destination, "from_elevation": current_elevation, "to_elevation": target_elevation})
+	path.append({"from": state.units[id].position, "to": destination, "from_elevation": current_elevation, "to_elevation": target_elevation, "from_facing": current_facing, "to_facing": target_facing})
 	pending_paths[id] = path
 	state.pending_move.paths = pending_paths
-	state.pending_move.spent[id] = float(state.pending_move.spent.get(id, 0.0)) + distance
+	state.pending_move.spent[id] = float(state.pending_move.spent.get(id, 0.0)) + total_cost
+	if facing_changed:
+		pivoted_map[id] = true
+		state.pending_move.pivoted = pivoted_map
 	state.units[id].position = destination
 	state.units[id].elevation = target_elevation
+	state.units[id].facing = target_facing
 	state.units[id].moved = true
 	var elevation_note := " to elevation %.2f inches" % target_elevation if absf(target_elevation - current_elevation) > 0.001 else ""
+	var pivot_note := " (incl. %.0f\" pivot)" % pivot_fee if pivot_fee > 0.0 else ""
 	var remaining_text := "no maximum distance" if state.pending_move.get("transdimensional_displacement", false) else "%.2f inches remaining" % movement_remaining(state, id)
-	_event(state, "Model %d: staged %.2f inches of movement%s; %s. Confirm squad when ready." % [id, distance, elevation_note, remaining_text])
+	_event(state, "Model %d: staged %.2f inches of movement%s%s; %s. Confirm squad when ready." % [id, total_cost, elevation_note, pivot_note, remaining_text])
 	return _movement_validation_result("valid")
 
-static func move(state: Dictionary, player: int, id: int, destination: Vector2, revision: int, destination_elevation: float = -1.0) -> String:
-	return str(move_result(state, player, id, destination, revision, destination_elevation).get("reason", "Movement could not be completed."))
+static func move(state: Dictionary, player: int, id: int, destination: Vector2, revision: int, destination_elevation: float = -1.0, destination_facing: float = NAN) -> String:
+	return str(move_result(state, player, id, destination, revision, destination_elevation, destination_facing).get("reason", "Movement could not be completed."))
 
 static func finish_movement(state: Dictionary, player: int, revision: int, cancel: bool = false, roller: Callable = Callable()) -> String:
 	return str(finish_movement_result(state, player, revision, cancel, roller).get("reason", "Movement confirmation failed."))
@@ -1110,12 +1136,15 @@ static func finish_movement_result(state: Dictionary, player: int, revision: int
 	var squad: int = state.pending_move.squad
 	if cancel:
 		var origin_elevations: Dictionary = state.pending_move.get("origin_elevations", {})
+		var origin_facings: Dictionary = state.pending_move.get("origin_facings", {})
 		for id: int in state.pending_move.origins:
 			state.units[id].position = state.pending_move.origins[id]
 			if origin_elevations.has(id): state.units[id].elevation = float(origin_elevations[id])
+			if origin_facings.has(id): state.units[id].facing = float(origin_facings[id])
 			state.units[id].moved = state.pending_move.prior_flags[id]
 		if state.pending_move.get("locked", false):
 			state.pending_move.spent = {}
+			state.pending_move.pivoted = {}
 			_event(state, "Placement reset; selected move, dice and casualties are retained.")
 		else:
 			state.pending_move = {}
@@ -1644,30 +1673,39 @@ static func begin_contact_move(state: Dictionary, player: int, model: int, kind:
 		_event(state, "%s: begin %s; %.0f inches per model." % [state.squads[squad].name, kind.replace("_", " "), maximum])
 	return ""
 
-static func stage_contact_move_result(state: Dictionary, player: int, model: int, destination: Vector2, revision: int, destination_elevation: float = -1.0) -> Dictionary:
+static func stage_contact_move_result(state: Dictionary, player: int, model: int, destination: Vector2, revision: int, destination_elevation: float = -1.0, destination_facing: float = NAN) -> Dictionary:
 	var pending_value: Variant = state.get("pending_contact", {})
 	var move: Dictionary = pending_value if typeof(pending_value) == TYPE_DICTIONARY else {}
 	var continuation_action_id := _pending_contact_action_id(state)
 	if continuation_action_id.is_empty(): continuation_action_id = _pending_charge_action_id(state)
 	var error := _command_error(state, player, revision, continuation_action_id)
 	if not error.is_empty(): return _movement_validation_result("command_blocked", error, "Resolve the current decision before placing a model.")
-	var validation := ContactActions.validate_segment_result(state, model, destination, destination_elevation)
+	var validation := ContactActions.validate_segment_result(state, model, destination, destination_elevation, destination_facing)
 	if not bool(validation.get("valid", false)): return validation
 	var resume_error := _resume_contact_frame(state, move)
 	if not resume_error.is_empty(): return _movement_validation_result("contact_frame_unavailable", resume_error, "Cancel and reopen the contact move.")
 	var origin_elevation := float(state.units[model].get("elevation", 0.0))
 	var target_elevation := origin_elevation if destination_elevation < 0.0 else destination_elevation
+	var current_facing := float(state.units[model].get("facing", 0.0))
+	var target_facing := current_facing if is_nan(destination_facing) else wrapf(destination_facing, -PI, PI)
+	var facing_changed := absf(angle_difference(current_facing, target_facing)) > 0.001
+	var pivoted_map: Dictionary = state.pending_contact.get("pivoted", {})
+	var pivot_fee := BaseGeometry.pivot_cost(state.units[model], current_facing, target_facing) if (facing_changed and not bool(pivoted_map.get(model, false))) else 0.0
 	var segment_distance := Terrain.movement_distance(state.units[model].position, origin_elevation, destination, target_elevation, Terrain.ignores_vertical_movement(state, model))
-	state.pending_contact.spent[model] = float(state.pending_contact.spent.get(model, 0.0)) + segment_distance
+	state.pending_contact.spent[model] = float(state.pending_contact.spent.get(model, 0.0)) + segment_distance + pivot_fee
+	if facing_changed:
+		pivoted_map[model] = true
+		state.pending_contact.pivoted = pivoted_map
 	state.units[model].position = destination
 	state.units[model].elevation = target_elevation
+	state.units[model].facing = target_facing
 	var suspend_error := _suspend_contact_frame(state, state.pending_contact)
 	if not suspend_error.is_empty(): return _movement_validation_result("contact_frame_unavailable", suspend_error, "Cancel and reopen the contact move.")
 	_event(state, "Model %d contact placement: %.2f inches remaining." % [model, ContactActions.remaining(state, model)])
 	return _movement_validation_result("valid")
 
-static func stage_contact_move(state: Dictionary, player: int, model: int, destination: Vector2, revision: int, destination_elevation: float = -1.0) -> String:
-	return str(stage_contact_move_result(state, player, model, destination, revision, destination_elevation).get("reason", "Contact movement could not be completed."))
+static func stage_contact_move(state: Dictionary, player: int, model: int, destination: Vector2, revision: int, destination_elevation: float = -1.0, destination_facing: float = NAN) -> String:
+	return str(stage_contact_move_result(state, player, model, destination, revision, destination_elevation, destination_facing).get("reason", "Contact movement could not be completed."))
 
 static func finish_contact_move(state: Dictionary, player: int, revision: int, cancel: bool = false, roller: Callable = Callable()) -> String:
 	return str(finish_contact_move_result(state, player, revision, cancel, roller).get("reason", "Contact movement could not be completed."))
@@ -2920,13 +2958,13 @@ static func select_awakened_attachment(state: Dictionary, player: int, bodyguard
 
 static func unit_choices(state: Dictionary, player: int) -> Array:
 	if Mission.actor(state) > 0: return Mission.choices(state, player)
-	return UnitActions.choices(state, player)
+	return UnitActions.choices(state, player) + Mission.optional_choices(state, player)
 
 static func unit_action(state: Dictionary, player: int, selected: Dictionary, point: Vector2, revision: int, roller: Callable = Callable(), destination_elevation: float = -1.0) -> String:
 	if revision != state.get("revision", -1): return "State changed; synchronize before choosing an ability."
 	if selected not in unit_choices(state, player): return "This unit ability choice is no longer legal."
 	var working := state.duplicate(true)
-	if Mission.actor(working) > 0:
+	if Mission.actor(working) > 0 or str(selected.get("action", "")).begins_with("mission-"):
 		var mission_error := Mission.apply(working, player, selected, roller)
 		if not mission_error.is_empty(): return mission_error
 		if selected.action == "mission-side": Deployment.begin(working)
@@ -2934,6 +2972,8 @@ static func unit_action(state: Dictionary, player: int, selected: Dictionary, po
 		if selected.action == "mission-force-disposition":
 			if str(working.mission.stage) in ["force-disposition-p1", "force-disposition-p2"]:
 				mission_event_label = "Player %d sealed a Force Disposition. Pass the device to Player %d." % [player, 3 - player]
+			elif str(working.mission.stage) == "force-disposition-sealed":
+				mission_event_label = "Player %d locked a Force Disposition. Waiting for Player %d." % [player, 3 - player]
 			else:
 				mission_event_label = "Both players sealed their Force Dispositions; the matchup is revealed."
 		_event(working, mission_event_label)

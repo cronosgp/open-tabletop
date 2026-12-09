@@ -102,12 +102,12 @@ func _test_cult_ambush_and_host_of_ascension_metadata() -> void:
 	check(Rules.resurgence_cost("purestrain-genestealers", 5) == 2 and Rules.resurgence_cost("purestrain-genestealers", 10) == 6, "Purestrain Genestealers Resurgence cost 2/6")
 	check(Rules.resurgence_cost("acolyte-hybrids-with-hand-flamers", 5) == 2 and Rules.resurgence_cost("acolyte-hybrids-with-hand-flamers", 10) == 4, "Acolyte Hybrids Resurgence cost 2/4")
 
-	check(Rules.ENHANCEMENTS.size() == 4, "Host of Ascension defines all 4 enhancements")
+	check(Rules.ENHANCEMENTS.size() == 8 and Rules.ENHANCEMENTS.values().filter(func(e: Dictionary) -> bool: return str(e.get("detachment", "")) == "host-of-ascension").size() == 4, "Host of Ascension defines 4 enhancements and Biosanctic Broodsurge adds 4 (total 8)")
 	check(Roster.enhancement_cost("prowling-agitant") == 15 and Roster.enhancement_cost("a-chink-in-their-armour") == 20 and Roster.enhancement_cost("our-time-is-nigh") == 20 and Roster.enhancement_cost("assassination-edict") == 15, "Roster.enhancement_cost returns exact Host of Ascension costs")
 	check(Rules.enhancement_allowed_for_unit("a-chink-in-their-armour", Equipment.PREFIX + "primus", ["GENESTEALER CULTS", "CHARACTER", "INFANTRY"]), "Primus can take A Chink in Their Armour")
 	check(not Rules.enhancement_allowed_for_unit("a-chink-in-their-armour", "40kdc:11e:emperors-children:lord-exultant", ["EMPEROR'S CHILDREN", "CHARACTER", "INFANTRY"]), "Non-GSC Character rejected for Host of Ascension enhancement")
 
-	check(Rules.STRATAGEMS.size() == 6, "Host of Ascension defines all 6 stratagems")
+	check(Rules.STRATAGEMS.size() == 12 and Rules.STRATAGEMS.values().filter(func(s: Dictionary) -> bool: return str(s.get("detachment", "")) == "host-of-ascension").size() == 6, "Host of Ascension defines 6 stratagems and Biosanctic Broodsurge adds 6 (total 12)")
 	for sid: String in ["coordinated-trap", "primed-and-readied", "tunnel-crawlers", "lying-in-wait", "return-to-the-shadows", "a-deadly-snare"]:
 		check(Rules.STRATAGEMS.has(sid), "Host of Ascension registers stratagem %s" % sid)
 

@@ -9,14 +9,31 @@ const Showcase = preload("res://scripts/ui/model_showcase.gd")
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	var apply := "--apply" in args
+	var report_only := "--report-only" in args
 	var settings_path := "user://local-models.cfg"
 	var output := ""
+	var faction_arg := ""
 	for index in range(args.size()):
-		if args[index] in ["--settings", "--output"]:
+		if args[index] in ["--settings", "--output", "--faction"]:
 			if index + 1 >= args.size():
 				push_error("Missing argument value."); quit(1); return
 			if args[index] == "--settings": settings_path = args[index + 1]
-			else: output = args[index + 1]
+			elif args[index] == "--output": output = args[index + 1]
+			else: faction_arg = args[index + 1]
+	var target_profiles: Array[Dictionary] = []
+	var scope_label := "standard-space-marines"
+	if faction_arg.is_empty():
+		target_profiles = Showcase.standard_profiles()
+	elif faction_arg.to_lower() == "all":
+		target_profiles = Showcase.admitted_profiles("")
+		scope_label = "all-admitted-factions"
+	else:
+		target_profiles = Showcase.admitted_profiles(faction_arg)
+		scope_label = faction_arg
+		if target_profiles.is_empty():
+			push_error("Unknown or empty faction for reconciliation: " + faction_arg)
+			quit(2)
+			return
 	var cfg := ConfigFile.new()
 	if cfg.load(settings_path) != OK or cfg.get_value("models", "version", 0) != 1 or not cfg.get_value("models", "mappings", {}) is Dictionary:
 		push_error("Cannot read version-1 local model settings."); quit(1); return
@@ -35,11 +52,18 @@ func _initialize() -> void:
 	var panel := ImportPanel.new()
 	var rows: Array[Dictionary] = []
 	var recovered := 0
-	for profile: Dictionary in Showcase.standard_profiles():
+	var by_faction: Dictionary = {}
+	for profile: Dictionary in target_profiles:
 		var definition := str(profile.definition)
+		var faction := str(profile.get("faction", "Space Marines"))
+		if not by_faction.has(faction):
+			by_faction[faction] = {"total": 0, "already_mapped": 0, "recoverable": 0, "unresolved": 0}
+		by_faction[faction].total += 1
 		# Preserve existing records, including malformed ones, for separate review.
-		if original.has(definition): continue
-		var row := {"definition": definition, "status": "unresolved", "failures": {}}
+		if original.has(definition):
+			by_faction[faction].already_mapped += 1
+			continue
+		var row := {"definition": definition, "faction": faction, "status": "unresolved", "failures": {}}
 		var options := Matcher.variants(definition, scanned.entries)
 		row["candidate_count"] = options.size()
 		for option: Dictionary in options:
@@ -52,11 +76,14 @@ func _initialize() -> void:
 				next[definition] = candidate.mapping
 				row.merge({"status": "recoverable", "name": option.get("name", ""), "source_path": option.get("path", ""), "guid": option.get("guid", ""), "cache": cache_index.path, "parts": candidate.mapping.parts.size(), "fingerprint": candidate.mapping.fingerprint, "reviewed_visual_alias": Matcher._is_reviewed_alias_entry(definition, option)}, true)
 				recovered += 1
+				by_faction[faction].recoverable += 1
 				break
 			if row.status == "recoverable": break
+		if row.status != "recoverable":
+			by_faction[faction].unresolved += 1
 		rows.append(row)
 		print("%s: %s" % [definition, row.status])
-	var report := {"settings": ProjectSettings.globalize_path(settings_path), "before_sha256": original_hash, "source_sha256": scanned.get("fingerprint", ""), "standard_profiles": Showcase.standard_profiles().size(), "missing_before": rows.size(), "recoverable": recovered, "missing_after": rows.size() - recovered, "applied": false, "network_used": false, "scope": "Local file, fingerprint and base-fit checks; no sculpt, visible equipment, facing or rules certification.", "profiles": rows}
+	var report := {"settings": ProjectSettings.globalize_path(settings_path), "before_sha256": original_hash, "source_sha256": scanned.get("fingerprint", ""), "target_scope": scope_label, "target_profiles": target_profiles.size(), "standard_profiles": target_profiles.size(), "missing_before": rows.size(), "recoverable": recovered, "missing_after": rows.size() - recovered, "by_faction": by_faction, "applied": false, "network_used": false, "scope": "Local file, fingerprint and base-fit checks; no sculpt, visible equipment, facing or rules certification.", "profiles": rows}
 	var issue := ""
 	if apply and recovered > 0:
 		issue = _save_recovery(cfg, settings_path, original_hash, next, report)
@@ -67,9 +94,9 @@ func _initialize() -> void:
 			push_error("Cannot write reconciliation report."); quit(1); return
 		file.store_string(JSON.stringify(report, "  "))
 		file.close()
-	print(JSON.stringify({"missing_before": rows.size(), "recoverable": recovered, "missing_after": rows.size() - recovered, "applied": report.applied, "error": issue}))
+	print(JSON.stringify({"missing_before": rows.size(), "recoverable": recovered, "missing_after": rows.size() - recovered, "applied": report.applied, "by_faction_count": by_faction.size(), "error": issue}))
 	if not issue.is_empty(): push_error(issue)
-	quit(0 if issue.is_empty() and recovered == rows.size() else 1)
+	quit(0 if issue.is_empty() and (report_only or recovered == rows.size()) else 1)
 
 func _candidate(panel: VBoxContainer, definition: String, option: Dictionary, cache_index: Dictionary, scanned: Dictionary) -> Dictionary:
 	var entry := option.duplicate(true)

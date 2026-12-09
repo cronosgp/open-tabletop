@@ -1,6 +1,10 @@
 extends VBoxContainer
 const ArmyBuilderWorkshop = preload("res://scripts/ui/army_builder_workshop.gd")
+const ArmyBuilderVisualGallery = preload("res://scripts/ui/army_builder_visual_gallery.gd")
+const LocalVisualVariants = preload("res://scripts/ui/local_visual_variants.gd")
+const ArmyBuilderEquipmentControls = preload("res://scripts/ui/army_builder_equipment_controls.gd")
 const SavedEquipment = preload("res://scripts/edition_11/saved_equipment_profiles.gd")
+const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
 const WorkspaceTheme = preload("res://scripts/ui/workspace_theme.gd")
 const Roster = preload("res://scripts/army_roster.gd")
 const Profiles = preload("res://scripts/army_profiles.gd")
@@ -14,6 +18,10 @@ const CanoptekTombCrawlers = preload("res://scripts/edition_11/canoptek_tomb_cra
 const NecronVehicleLoadouts = preload("res://scripts/edition_11/necron_vehicle_loadouts.gd")
 const ForceOrgMatcher = preload("res://scripts/forceorg_matcher.gd")
 const ArmyLegalityPresenter = preload("res://scripts/ui/army_legality_presenter.gd")
+const AllyRules = preload("res://scripts/edition_11/ally_rules.gd")
+const RosterExchangeDialog = preload("res://scripts/ui/roster_exchange_dialog.gd")
+const UiTokens = preload("res://scripts/ui/theme/ui_tokens.gd")
+const UiTheme = preload("res://scripts/ui/theme/ui_theme.gd")
 signal library_changed
 signal import_requested
 signal new_match_requested
@@ -27,7 +35,7 @@ var compact_nav_buttons: Array[Button] = []
 var left_pane_bar: HBoxContainer
 var left_roster_tab: Button
 var left_catalog_tab: Button
-var left_pane_mode := 1
+var left_pane_mode := 0
 var profile_create_row: HBoxContainer
 var unit_preview_column: VBoxContainer
 var unit_details_scroll: ScrollContainer
@@ -54,7 +62,10 @@ var palette_button: Button
 var palette_notice: Label
 var palette_prepare_button: Button
 var automatic_appearance_toggle: CheckBox
+var is_auto_download_enabled: Callable
 var pending_appearance_units: Dictionary = {}
+var pending_equipment_visual_request: Dictionary = {}
+var prepared_equipment_visual_keys: Dictionary = {}
 var preview_model_input: SpinBox
 var preview_slot := 0
 var save_status: Label
@@ -128,6 +139,9 @@ var visual_gallery_grid: GridContainer
 var visual_gallery_scroll: ScrollContainer
 var visual_gallery_search: LineEdit
 var visual_gallery_ready_only: CheckBox
+var visual_gallery_same_family: CheckBox
+var visual_gallery_collection: OptionButton
+var visual_gallery_converter_button: Button
 var visual_gallery_detail: Label
 var visual_gallery_unit_target: Button
 var visual_gallery_model_target: Button
@@ -137,6 +151,8 @@ var visual_gallery_variants: Array = []
 var visual_gallery_context: Dictionary = {}
 var visual_gallery_target := 0
 var visual_gallery_ready_only_preference := false
+var visual_gallery_same_family_preference := true
+var visual_gallery_collection_preference := ""
 var sergeant_loadout_copy_picker: OptionButton
 var sergeant_rifle_picker: OptionButton
 var sergeant_melee_picker: OptionButton
@@ -280,6 +296,11 @@ func _ready() -> void:
 	button("Edit selected", _edit_saved_list, library_actions)
 	button("Duplicate", _duplicate_saved_list, library_actions)
 	button("Delete…", _ask_delete, library_actions)
+	var exchange_actions := row()
+	button("Export .otlist", func(): RosterExchangeDialog.export_selected_otlist(self), exchange_actions)
+	button("Copy text", func(): RosterExchangeDialog.copy_selected_text(self), exchange_actions)
+	button("Import…", func(): RosterExchangeDialog.open_import_dialog(self), exchange_actions)
+	button("Capabilities…", func(): RosterExchangeDialog.open_capability_inspector_dialog(self), exchange_actions)
 	resume_draft_button = button("Resume unsaved draft", _resume_draft, overview)
 	resume_draft_button.visible = false
 	saved_lists_view = ItemList.new()
@@ -373,7 +394,8 @@ func _ready() -> void:
 	editor.add_child(faction_picker)
 	faction_picker.item_selected.connect(_faction_selected)
 	allies = CheckBox.new()
-	allies.text = "Allow other factions (custom list)"
+	allies.text = "Allow 11e allies (Freeblades / Dreadblades / custom)"
+	allies.tooltip_text = "Enable verified 11e allied detachments (Imperial Knights Freeblades for IMPERIUM, Chaos Knights Dreadblades for CHAOS) or 10e custom mixing."
 	editor.add_child(allies)
 	allies.toggled.connect(func(_value: bool): _changed(); _filter_units())
 	summary_label = label("")
@@ -413,7 +435,7 @@ func _ready() -> void:
 	button("Apply unit size", _apply_entry_size, entry_edits)
 	enhancement_picker = OptionButton.new()
 	enhancement_picker.fit_to_longest_item = false
-	enhancement_picker.tooltip_text = "Space Marine detachment enhancements from the local Wahapedia e11 export. Costs and eligible datasheets come from the local catalog; each selection applies to one unit. For model-only enhancements, the first model in that roster entry is the bearer."
+	enhancement_picker.tooltip_text = "Detachment enhancements from the local Wahapedia e11 export. Costs and eligible datasheets come from the local catalog; each selection applies to one unit. For model-only enhancements, the first model in that roster entry is the bearer."
 	editor.add_child(enhancement_picker)
 	enhancement_picker.item_selected.connect(_enhancement_selected)
 	button("Remove selected entry", _remove)
@@ -524,9 +546,18 @@ func _ready() -> void:
 	automatic_appearance_toggle.tooltip_text = "Prepare appearances for up to four unit copies when a unit entry is added. Every model inherits the unit appearance unless it has an explicit sculpt override. Existing army paint choices take priority."
 	editor.add_child(automatic_appearance_toggle)
 	if model_imports != null:
-		model_imports.automatic_finished.connect(func(_ready: int, _total: int, _summary: String): call_deferred("_prepare_added_units"))
-		model_imports.variants_changed.connect(func(_definition: String): call_deferred("_prepare_added_units"))
-		model_imports.downloader.finished.connect(func(_result: Dictionary): call_deferred("_prepare_added_units"))
+		model_imports.automatic_finished.connect(func(_ready: int, _total: int, _summary: String):
+			call_deferred("_prepare_added_units")
+			call_deferred("_flush_pending_equipment_visual_preparation")
+		)
+		model_imports.variants_changed.connect(func(_definition: String):
+			call_deferred("_prepare_added_units")
+			call_deferred("_flush_pending_equipment_visual_preparation")
+		)
+		model_imports.downloader.finished.connect(func(_result: Dictionary):
+			call_deferred("_prepare_added_units")
+			call_deferred("_flush_pending_equipment_visual_preparation")
+		)
 	palette_button = button("Add selected paint to army palette", _toggle_palette_choice)
 	palette_button.tooltip_text = "Choose and preview a ForceOrg variant, then add it to the palette for this unit type. Unit copies may cycle through palette choices. Models inherit their unit choice unless one has an explicit sculpt override. Manual unit choices take priority."
 	palette_notice = label("Army palette · No unit types configured.")
@@ -545,20 +576,20 @@ func _ready() -> void:
 
 func _organize_workshop() -> void:
 	# Reuse every existing control and callback. Only presentation ownership changes.
-	var workshop_theme := WorkspaceTheme.create()
+	var workshop_theme := UiTheme.build()
 	workshop_theme.set_constant("separation", "VBoxContainer", 8)
 	workshop_theme.set_constant("separation", "HBoxContainer", 8)
-	var compact_btn := WorkspaceTheme.box(WorkspaceTheme.ELEVATED, WorkspaceTheme.BORDER, 12, 1, 2, 7)
-	var compact_btn_hover := WorkspaceTheme.box(WorkspaceTheme.HOVER, WorkspaceTheme.GOLD_HIGHLIGHT, 12, 1, 2, 7)
-	var compact_btn_pressed := WorkspaceTheme.box(WorkspaceTheme.HOVER.darkened(0.08), WorkspaceTheme.GOLD, 12, 2, 2, 7)
-	var compact_btn_disabled := WorkspaceTheme.box(WorkspaceTheme.BASE, WorkspaceTheme.BORDER, 12, 1, 2, 7)
+	var compact_btn := UiTheme.make_box(UiTokens.SURFACE_RAISED, UiTokens.border_default(), UiTokens.RADIUS_MD, 1, 10, 6)
+	var compact_btn_hover := UiTheme.make_box(UiTokens.SURFACE_ACTIVE, UiTokens.GOLD_BRIGHT, UiTokens.RADIUS_MD, 1, 10, 6)
+	var compact_btn_pressed := UiTheme.make_box(UiTokens.SURFACE_ACTIVE.darkened(0.08), UiTokens.GOLD, UiTokens.RADIUS_MD, 2, 10, 6)
+	var compact_btn_disabled := UiTheme.make_box(UiTokens.SURFACE_WELL, UiTokens.BORDER_SUBTLE, UiTokens.RADIUS_MD, 1, 10, 6)
 	for control_type in ["Button", "OptionButton", "MenuButton"]:
 		workshop_theme.set_stylebox("normal", control_type, compact_btn)
 		workshop_theme.set_stylebox("hover", control_type, compact_btn_hover)
 		workshop_theme.set_stylebox("pressed", control_type, compact_btn_pressed)
 		workshop_theme.set_stylebox("disabled", control_type, compact_btn_disabled)
-	workshop_theme.set_stylebox("panel", "PanelContainer", WorkspaceTheme.box(WorkspaceTheme.SURFACE, WorkspaceTheme.BORDER, 8, 1, 2))
-	workshop_theme.set_stylebox("panel", "TabContainer", WorkspaceTheme.box(WorkspaceTheme.SURFACE, WorkspaceTheme.BORDER, 8, 1, 2))
+	workshop_theme.set_stylebox("panel", "PanelContainer", UiTheme.make_box(UiTokens.SURFACE_BASE, UiTokens.border_default(), UiTokens.RADIUS_MD, 1, 12, 8))
+	workshop_theme.set_stylebox("panel", "TabContainer", UiTheme.make_box(UiTokens.SURFACE_BASE, UiTokens.border_default(), UiTokens.RADIUS_MD, 1, 12, 8))
 	theme = workshop_theme
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -595,11 +626,25 @@ func _organize_workshop() -> void:
 	summary_label.reparent(budget)
 	summary_label.add_theme_font_size_override("font_size", 14)
 	points_meter = ProgressBar.new()
-	points_meter.custom_minimum_size.y = 5
+	points_meter.custom_minimum_size.y = 6
 	points_meter.show_percentage = false
-	points_meter.add_theme_stylebox_override("background", WorkspaceTheme.box(WorkspaceTheme.BASE, WorkspaceTheme.BORDER, 0))
-	points_meter.add_theme_stylebox_override("fill", WorkspaceTheme.box(WorkspaceTheme.GOLD, WorkspaceTheme.GOLD, 0))
+	points_meter.add_theme_stylebox_override("background", UiTheme.make_box(UiTokens.SURFACE_WELL, UiTokens.border_default(), UiTokens.RADIUS_PILL, 1, 0, 0))
+	points_meter.add_theme_stylebox_override("fill", UiTheme.make_box(UiTokens.GOLD, Color.TRANSPARENT, UiTokens.RADIUS_PILL, 0, 0, 0))
 	budget.add_child(points_meter)
+	var setup_bar := HBoxContainer.new()
+	setup_bar.add_theme_constant_override("separation", 8)
+	editor.add_child(setup_bar)
+	var faction_badge := label("Faction:", setup_bar)
+	faction_badge.add_theme_color_override("font_color", UiTokens.INK_SECONDARY)
+	faction_picker.reparent(setup_bar)
+	faction_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	faction_picker.custom_minimum_size.x = 180
+	var size_badge := label("Points:", setup_bar)
+	size_badge.add_theme_color_override("font_color", UiTokens.INK_SECONDARY)
+	category_picker.reparent(setup_bar)
+	category_picker.custom_minimum_size.x = 155
+	points_limit.reparent(setup_bar)
+	points_limit.custom_minimum_size.x = 90
 	var footer := HBoxContainer.new()
 	compact_navigation = OptionButton.new()
 	for title in ["Unit catalog", "Current roster", "Unit inspector"]: compact_navigation.add_item(title)
@@ -657,6 +702,7 @@ func _organize_workshop() -> void:
 	preview_model_input.max_value = 1
 	preview_model_input.step = 1
 	preview_model_input.tooltip_text = "Choose which miniature in this unit copy to preview (1 = Sergeant/leader). Preview only; does not change squad size, equipment or points."
+	preview_model_input.visible = false
 	inspector_region.add_child(preview_model_input)
 	preview_model_input.value_changed.connect(func(value: float):
 		if preview_entry.is_empty(): return
@@ -665,7 +711,8 @@ func _organize_workshop() -> void:
 		if visual_copy_picker != null and visual_copy_picker.selected >= 0:
 			copy_index = int(visual_copy_picker.get_item_metadata(visual_copy_picker.selected))
 		_preview_entry(preview_entry, copy_index * models + int(value) - 1)
-		if editor_tabs.current_tab == 2: _render_visual_slots()
+		if editor_tabs.current_tab == 2:
+			ArmyBuilderVisualGallery.refresh_for_inspected_model(self, copy_index, int(value) - 1)
 	)
 	editor_tabs = TabContainer.new()
 	editor_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -772,7 +819,10 @@ func _organize_workshop() -> void:
 	var roster_actions_row := HBoxContainer.new()
 	roster_actions_row.add_theme_constant_override("separation", 6)
 	for control in original:
-		if control in [name_input, summary_label]: continue
+		if control in [name_input, summary_label, faction_picker]: continue
+		if control is Label and control.text == "Army / faction":
+			control.hide()
+			continue
 		if control == save_status:
 			control.reparent(footer)
 			control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -831,7 +881,8 @@ func _organize_workshop() -> void:
 		visual_header.hide()
 		visual_header.reparent(appearance_gallery_column)
 	if visual_notice != null:
-		visual_notice.hide()
+		visual_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		visual_notice.visible = true
 		visual_notice.reparent(appearance_gallery_column)
 	if visual_models != null:
 		visual_models.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -905,7 +956,7 @@ Click + Add units to search the catalog and add units.", roster_region)
 		_layout_workspace()
 	)
 	editor.add_child(footer)
-	var next := button("New match →", func(): new_match_requested.emit(), footer)
+	var next := button("New match →", func(): _request_editor_action(func(): new_match_requested.emit()), footer)
 	next.tooltip_text = "Save this army, then choose saved armies in match setup."
 	WorkspaceTheme.decorate_button(save_button, "save", true)
 	WorkspaceTheme.decorate_button(add_button, "confirm", true)
@@ -1000,12 +1051,23 @@ func _show_catalog_preview() -> void:
 	miniature_preview.camera_controls.visible = false
 	preview_model_input.hide()
 	var visual: Node3D = null
-	if model_imports != null: visual = await model_imports.preview_visual_for_async(str(item.id), current)
+	if model_imports != null:
+		var definition := str(item.id)
+		var prefer_user_default := bool(model_imports.has_user_linked_mapping(definition)) if model_imports.has_method("has_user_linked_mapping") else false
+		var suppress_automatic := bool(model_imports.prefers_builtin(definition)) if model_imports.has_method("prefers_builtin") else false
+		if prefer_user_default:
+			visual = await model_imports.preview_visual_for_async(definition, current)
+		if visual == null and not suppress_automatic and model_imports.has_method("automatic_variants_for"):
+			for automatic_choice: String in model_imports.automatic_variants_for(definition, 0):
+				visual = await model_imports.preview_variant_for_async(automatic_choice, current)
+				if visual != null: break
+		if visual == null and not prefer_user_default and not suppress_automatic:
+			visual = await model_imports.preview_visual_for_async(definition, current)
 	if not current.call():
 		if visual != null: visual.free()
 		return
 	preview_busy = false
-	miniature_preview.show_model(item, visual, visual != null)
+	miniature_preview.show_model(ArmyBuilderVisualGallery._enrich_preview_item(self, item), visual, visual != null)
 	miniature_preview.title.text = "Catalog · " + str(item.name)
 
 func _inspector_tab_changed(index: int) -> void:
@@ -1018,429 +1080,13 @@ func _inspector_tab_changed(index: int) -> void:
 	if index == 2: _render_visual_slots()
 
 func _equipment_variant_for_preview(role_unit: Dictionary, source_family: String) -> String:
-	if model_imports == null: return ""
-	var chosen: String = model_imports.equipment_variant_for(role_unit, source_family)
-	if not chosen.is_empty(): return chosen
-	if source_family.is_empty() and model_imports.has_method("ordered_equipment_visual_variants_for"):
-		var ordered: Array[String] = model_imports.ordered_equipment_visual_variants_for(role_unit, "", true)
-		if not ordered.is_empty(): return ordered[0]
-	return ""
-
+	return ArmyBuilderVisualGallery.equipment_variant_for_preview(self, role_unit, source_family)
 func _preview_entry(item: Dictionary, slot: int = 0) -> void:
-	preview_generation += 1
-	var ticket := preview_generation
-	var current := _preview_request_current.bind(ticket)
-	candidate_preview = false
-	preview_entry = item.duplicate(true)
-	_update_inspector_mode()
-	var model_count := maxi(1, int(item.get("models", 0)))
-	var total := mini(20000, int(item.get("models", 0)) * int(item.get("copies", 0)))
-	slot = clampi(slot, 0, maxi(0, total - 1))
-	preview_slot = slot
-	var selected_copy_index := floori(float(slot) / float(model_count))
-	if visual_copy_picker != null and selected_copy_index >= 0 and selected_copy_index < visual_copy_picker.item_count:
-		visual_copy_picker.select(selected_copy_index)
-	if preview_model_input != null:
-		preview_model_input.set_block_signals(true)
-		preview_model_input.max_value = model_count
-		preview_model_input.value = posmod(slot, model_count) + 1
-		preview_model_input.visible = total > 0
-		preview_model_input.set_block_signals(false)
-	if miniature_preview == null: return
-	preview_busy = true
-	miniature_preview.show_model(item, null, false)
-	miniature_preview.title.text = "Roster · " + str(item.get("name", "Select a unit"))
-	miniature_preview.caption.text = "Loading local miniature…" if not item.is_empty() else "Select a roster unit to preview its appearance."
-	miniature_preview.surface.visible = false
-	miniature_preview.camera_controls.visible = false
-	var visual: Node3D = null
-	var missing_variant := false
-	var role_variant_missing := false
-	var role_loadout_fallback := false
-	var manual_override_blocks_equipment := false
-	if model_imports != null:
-		var models := maxi(1, int(item.get("models", 1)))
-		var copy_index := floori(float(slot) / float(models))
-		var model_index := posmod(slot, models)
-		var appearance_index := _appearance_index_for(item, copy_index)
-		var model_override := Roster.model_visual_override(item, copy_index, model_index)
-		var unit_choice := Roster.unit_visual_variant(item, copy_index)
-		var palette_choice := Roster.palette_variant(draft, str(item.get("unit_id", "")), appearance_index)
-		var appearance_choice := unit_choice if not unit_choice.is_empty() else palette_choice
-		var source_family: String = model_imports.visual_family_for(appearance_choice, str(item.get("unit_id", "")), appearance_index, appearance_choice.is_empty())
-		var role_choice := ""
-		var role_variant := ""
-		var unit_id := str(item.get("unit_id", ""))
-		var equipment_customized := false
-		if unit_id.ends_with(":intercessor-squad") and model_index == 0:
-			var loadout := Roster.intercessor_sergeant_loadout(item, copy_index)
-			var role_unit := {"definition_id": unit_id, "sergeant": true, "intercessor_rifle_choice": str(loadout.rifle_choice), "intercessor_melee_choice": str(loadout.melee_choice)}
-			role_choice = ForceOrgMatcher.intercessor_sergeant_visual_role(role_unit)
-			role_variant = model_imports.visual_role_variant_for(role_choice, source_family, appearance_choice.is_empty())
-			role_variant_missing = role_choice != ForceOrgMatcher.INTERCESSOR_SERGEANT_DEFAULT_ROLE and role_variant.is_empty()
-			role_loadout_fallback = role_choice == ForceOrgMatcher.INTERCESSOR_SERGEANT_DEFAULT_ROLE and (str(loadout.rifle_choice) != "bolt-rifle" or str(loadout.melee_choice) != "knives-and-fists")
-		elif unit_id.ends_with(":intercessor-squad") and model_index > 0:
-			var has_gl := bool(Roster.model_equipment(item, copy_index, model_index).get("intercessor_grenade_launcher", false))
-			if has_gl:
-				equipment_customized = true
-				var intercessor_profile := CurrentMarines.profile("intercessor-squad")
-				var ranged_weapons: Array = intercessor_profile.get("ranged", []).duplicate(true)
-				for extra: Variant in intercessor_profile.get("additional_weapon_profiles", {}).get("ranged", []):
-					if extra is Dictionary and "grenade" in str(extra.get("id", "")).to_lower():
-						ranged_weapons.append(extra.duplicate(true))
-				var role_unit := {"definition_id": unit_id, "sergeant": false, "ranged_weapons": ranged_weapons, "melee_weapons": intercessor_profile.get("melee", []).duplicate(true)}
-				role_variant = _equipment_variant_for_preview(role_unit, source_family)
-				if role_variant.is_empty():
-					role_variant = model_imports.visual_role_variant_for(ForceOrgMatcher.INTERCESSOR_GRENADIER_ROLE, source_family, appearance_choice.is_empty())
-				role_variant_missing = role_variant.is_empty()
-				role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":assault-intercessor-squad") and model_index == 0:
-			var equipment := Roster.model_equipment(item, copy_index, model_index)
-			var pistol_choice := str(equipment.get("assault_intercessor_sergeant_pistol", "heavy-bolt-pistol"))
-			var melee_choice := str(equipment.get("assault_intercessor_sergeant_melee", "chainsword"))
-			equipment_customized = pistol_choice != "heavy-bolt-pistol" or melee_choice != "chainsword"
-			var role_unit := {"definition_id": unit_id, "sergeant": true, "ranged_weapons": [CurrentMarines.assault_intercessor_sergeant_pistol(pistol_choice)], "melee_weapons": [CurrentMarines.assault_intercessor_sergeant_melee(melee_choice)]}
-			role_variant = _equipment_variant_for_preview(role_unit, source_family)
-			role_variant_missing = equipment_customized and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":heavy-intercessor-squad") and model_index > 0:
-			var equipped := bool(Roster.model_equipment(item, copy_index, model_index).get("heavy_intercessor_bolter", false))
-			equipment_customized = equipped
-			var profile := CurrentMarines.profile("heavy-intercessor-squad")
-			var ranged: Array = profile.get("ranged", []).duplicate(true)
-			if equipped:
-				var alternatives: Array = profile.get("additional_weapon_profiles", {}).get("ranged", [])
-				if alternatives.size() == 1 and str(alternatives[0].get("id", "")) == "heavy-bolter":
-					ranged = ranged.filter(func(weapon: Dictionary) -> bool: return str(weapon.get("id", "")) != "heavy-bolt-rifle")
-					ranged.append(alternatives[0].duplicate(true))
-			var role_unit := {"definition_id": unit_id, "sergeant": false, "ranged_weapons": ranged, "melee_weapons": profile.get("melee", []).duplicate(true)}
-			role_variant = _equipment_variant_for_preview(role_unit, source_family)
-			role_variant_missing = equipped and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":aggressor-squad"):
-			var boltstorm := bool(Roster.model_equipment(item, copy_index, model_index).get("aggressor_boltstorm", false))
-			equipment_customized = boltstorm
-			var profile := CurrentMarines.profile("aggressor-squad")
-			var ranged: Array = profile.get("additional_weapon_profiles", {}).get("ranged", []).duplicate(true) if boltstorm else profile.get("ranged", []).duplicate(true)
-			var role_unit := {"definition_id": unit_id, "sergeant": model_index == 0, "ranged_weapons": ranged, "melee_weapons": profile.get("melee", []).duplicate(true)}
-			role_variant = _equipment_variant_for_preview(role_unit, source_family)
-			role_variant_missing = boltstorm and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":hellblaster-squad") and model_index == 0:
-			var pistol_choice := str(Roster.model_equipment(item, copy_index, model_index).get("hellblaster_sergeant_pistol", "bolt-pistol"))
-			var hellblaster_profile := CurrentMarines.profile("hellblaster-squad")
-			var ranged_weapons: Array = hellblaster_profile.get("ranged", []).duplicate(true)
-			if ranged_weapons.size() == 2: ranged_weapons[1] = CurrentMarines.hellblaster_pistol(pistol_choice == "plasma-pistol")
-			var role_unit := {"definition_id": unit_id, "sergeant": true, "ranged_weapons": ranged_weapons, "melee_weapons": hellblaster_profile.get("melee", []).duplicate(true)}
-			role_variant = _equipment_variant_for_preview(role_unit, source_family)
-			role_variant_missing = pistol_choice == "plasma-pistol" and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":eliminator-squad"):
-			var equipment := Roster.model_equipment(item, copy_index, model_index)
-			var choice_id := str(equipment.get("eliminator_sergeant_ranged", "sniper")) if model_index == 0 else str(equipment.get("eliminator_trooper_ranged", "sniper"))
-			var role_unit := {"definition_id": unit_id, "sergeant": model_index == 0, "ranged_weapons": [CurrentMarines.eliminator_gun(choice_id)], "melee_weapons": []}
-			role_variant = _equipment_variant_for_preview(role_unit, source_family)
-			role_variant_missing = choice_id != "sniper" and role_variant.is_empty()
-			role_loadout_fallback = choice_id != "sniper" and role_variant.is_empty()
-		elif unit_id.ends_with(":outrider-squad"):
-			var equipment := Roster.model_equipment(item, copy_index, model_index)
-			var plasma_pistol := bool(equipment.get("outrider_plasma_pistol", false))
-			var melee_choice := str(equipment.get("outrider_sergeant_melee", "chainsword")) if model_index == 0 else "chainsword"
-			var weapons := CurrentMarines.outrider_weapons(plasma_pistol, melee_choice)
-			if not weapons.is_empty():
-				var role_unit := {"definition_id": unit_id, "sergeant": model_index == 0, "ranged_weapons": weapons.ranged, "melee_weapons": weapons.melee}
-				role_variant = _equipment_variant_for_preview(role_unit, source_family)
-			var customized := plasma_pistol or melee_choice != "chainsword"
-			role_variant_missing = customized and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":ravenwing-darkshroud"):
-			var cannon_choice := str(Roster.model_equipment(item, copy_index, model_index).get("ravenwing_darkshroud_cannon", "heavy-bolter"))
-			var darkshroud_profile := CurrentMarines.profile("ravenwing-darkshroud")
-			var ranged_weapons: Array = darkshroud_profile.get("ranged", []).duplicate(true)
-			if cannon_choice == "assault-cannon":
-				ranged_weapons = ranged_weapons.filter(func(weapon: Dictionary) -> bool: return str(weapon.get("id", "")) != "heavy-bolter")
-				var additional_ranged: Array = darkshroud_profile.get("additional_weapon_profiles", {}).get("ranged", [])
-				if not additional_ranged.is_empty(): ranged_weapons.append(additional_ranged[0].duplicate(true))
-			var role_unit := {"definition_id": unit_id, "model_role": "ravenwing-darkshroud", "ranged_weapons": ranged_weapons, "melee_weapons": darkshroud_profile.get("melee", []).duplicate(true)}
-			role_variant = _equipment_variant_for_preview(role_unit, source_family)
-			role_variant_missing = cannon_choice != "heavy-bolter" and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":land-speeder"):
-			var cannon_choice := str(Roster.model_equipment(item, copy_index, model_index).get("land_speeder_cannon", "onslaught"))
-			var land_speeder_profile := CurrentMarines.profile("land-speeder")
-			var ranged_weapons: Array = land_speeder_profile.get("ranged", []).duplicate(true)
-			if cannon_choice == "pyrecannon":
-				ranged_weapons = ranged_weapons.filter(func(weapon: Dictionary) -> bool: return str(weapon.get("id", "")) != "onslaught-gatling-cannon")
-				var additional_ranged: Array = land_speeder_profile.get("additional_weapon_profiles", {}).get("ranged", [])
-				if additional_ranged.size() == 1: ranged_weapons.append(additional_ranged[0].duplicate(true))
-			var role_unit := {"definition_id": unit_id, "model_role": "land-speeder", "ranged_weapons": ranged_weapons, "melee_weapons": land_speeder_profile.get("melee", []).duplicate(true)}
-			role_variant = _equipment_variant_for_preview(role_unit, source_family)
-			role_variant_missing = cannon_choice == "pyrecannon" and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif SavedEquipment.supports(unit_id):
-			var slug := unit_id.get_slice(":", 3)
-			var base_profile: Dictionary = CurrentNecrons.profile(slug) if ":necrons:" in unit_id else CurrentMarines.profile(slug)
-			var role_unit := {
-				"definition_id": unit_id,
-				"sergeant": model_index == 0,
-				"ranged_weapons": base_profile.get("ranged", []).duplicate(true),
-				"melee_weapons": base_profile.get("melee", []).duplicate(true)
-			}
-			var saved_eq := Roster.model_equipment(item, copy_index, model_index)
-			SavedEquipment.prepare(role_unit, unit_id, saved_eq, int(item.models), model_index)
-			role_variant = _equipment_variant_for_preview(role_unit, source_family)
-			equipment_customized = saved_eq != SavedEquipment.defaults(unit_id)
-			role_variant_missing = role_variant.is_empty()
-			role_loadout_fallback = equipment_customized and role_variant_missing
-		elif unit_id.ends_with(":land-speeder-vengeance"):
-			var cannon_choice := str(Roster.model_equipment(item, copy_index, model_index).get("land_speeder_vengeance_cannon", "heavy-bolter"))
-			var vengeance_profile := CurrentMarines.profile("land-speeder-vengeance")
-			var ranged_weapons: Array = vengeance_profile.get("ranged", []).duplicate(true)
-			if cannon_choice == "assault-cannon":
-				ranged_weapons = ranged_weapons.filter(func(weapon: Dictionary) -> bool: return str(weapon.get("id", "")) != "heavy-bolter")
-				var additional_ranged: Array = vengeance_profile.get("additional_weapon_profiles", {}).get("ranged", [])
-				if additional_ranged.size() == 1: ranged_weapons.append(additional_ranged[0].duplicate(true))
-			var role_unit := {"definition_id": unit_id, "model_role": "land-speeder-vengeance", "ranged_weapons": ranged_weapons, "melee_weapons": vengeance_profile.get("melee", []).duplicate(true)}
-			role_variant = _equipment_variant_for_preview(role_unit, source_family)
-			role_variant_missing = cannon_choice == "assault-cannon" and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":baal-predator"):
-			var baal_equipment := Roster.model_equipment(item, copy_index, model_index)
-			var primary := str(baal_equipment.get("baal_predator_primary_cannon", "twin-assault-cannon"))
-			var sponsons := str(baal_equipment.get("baal_predator_sponson_package", "none"))
-			var storm_bolter := bool(baal_equipment.get("baal_predator_storm_bolter", false))
-			var missile := bool(baal_equipment.get("baal_predator_hunter_killer_missile", false))
-			var baal_profile := CurrentMarines.profile("baal-predator")
-			var baal_ranged := CurrentMarines.baal_predator_weapons(primary, sponsons, storm_bolter, missile)
-			if not baal_ranged.is_empty():
-				var role_unit := {"definition_id": unit_id, "model_role": "baal-predator", "ranged_weapons": baal_ranged, "melee_weapons": baal_profile.get("melee", []).duplicate(true)}
-				role_variant = _equipment_variant_for_preview(role_unit, source_family)
-			var customized := primary != "twin-assault-cannon" or sponsons != "none" or storm_bolter or missile
-			role_variant_missing = customized and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":predator-destructor"):
-			var equipment := Roster.model_equipment(item, copy_index, model_index)
-			var heavy_bolters := bool(equipment.get("predator_destructor_heavy_bolters", false))
-			var missile := bool(equipment.get("predator_destructor_hunter_killer_missile", false))
-			var storm_bolter := bool(equipment.get("predator_destructor_storm_bolter", false))
-			var weapons := CurrentMarines.predator_destructor_weapons(heavy_bolters, missile, storm_bolter)
-			if not weapons.is_empty():
-				var role_unit := {"definition_id": unit_id, "model_role": "predator-destructor", "ranged_weapons": weapons.ranged, "melee_weapons": weapons.melee}
-				role_variant = _equipment_variant_for_preview(role_unit, source_family)
-			var customized := heavy_bolters or missile or storm_bolter
-			role_variant_missing = customized and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":predator-annihilator"):
-			var equipment := Roster.model_equipment(item, copy_index, model_index)
-			var heavy_bolters := bool(equipment.get("predator_annihilator_heavy_bolters", false))
-			var missile := bool(equipment.get("predator_annihilator_hunter_killer_missile", false))
-			var storm_bolter := bool(equipment.get("predator_annihilator_storm_bolter", false))
-			var annihilator_weapons := CurrentMarines.predator_annihilator_weapons(heavy_bolters, missile, storm_bolter)
-			if not annihilator_weapons.is_empty():
-				var role_unit := {"definition_id": unit_id, "model_role": "predator-annihilator", "ranged_weapons": annihilator_weapons.ranged, "melee_weapons": annihilator_weapons.melee}
-				role_variant = _equipment_variant_for_preview(role_unit, source_family)
-			var customized := heavy_bolters or missile or storm_bolter
-			role_variant_missing = customized and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":inceptor-squad"):
-			var weapon_choice := str(Roster.model_equipment(item, copy_index, model_index).get("inceptor_weapon", "assault-bolters"))
-			var inceptor_profile := CurrentMarines.profile("inceptor-squad")
-			var ranged_options: Array = inceptor_profile.get("ranged", []) if weapon_choice == "assault-bolters" else inceptor_profile.get("additional_weapon_profiles", {}).get("ranged", [])
-			if ranged_options.size() == 1:
-				var role_unit := {"definition_id": unit_id, "sergeant": model_index == 0, "ranged_weapons": [ranged_options[0].duplicate(true)], "melee_weapons": inceptor_profile.get("melee", []).duplicate(true)}
-				role_variant = _equipment_variant_for_preview(role_unit, source_family)
-			role_variant_missing = weapon_choice == "plasma-exterminators" and (ranged_options.size() != 1 or role_variant.is_empty())
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":invader-atvs"):
-			var multi_melta := bool(Roster.model_equipment(item, copy_index, model_index).get("invader_atv_multi_melta", false))
-			var atv_weapons := CurrentMarines.invader_atv_weapons(multi_melta)
-			var role_unit := {"definition_id": unit_id, "model_role": "invader-atv", "ranged_weapons": atv_weapons, "melee_weapons": []}
-			role_variant = _equipment_variant_for_preview(role_unit, source_family)
-			role_variant_missing = multi_melta and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":scout-squad"):
-			var equipment := Roster.model_equipment(item, copy_index, model_index)
-			var scout_gun := str(equipment.get("scout_gun", "boltgun"))
-			var scout_blade := str(equipment.get("scout_sergeant_blade", "combat-knife")) if model_index == 0 else "combat-knife"
-			var scout_ranged := CurrentMarines.scout_ranged(scout_gun)
-			var scout_melee := CurrentMarines.scout_melee(scout_blade)
-			var role_unit := {"definition_id": unit_id, "model_role": "scout-sergeant" if model_index == 0 else "scout", "sergeant": model_index == 0, "ranged_weapons": scout_ranged, "melee_weapons": scout_melee}
-			role_variant = _equipment_variant_for_preview(role_unit, source_family)
-			var customized := scout_gun != "boltgun" or (model_index == 0 and scout_blade != "combat-knife")
-			role_variant_missing = customized and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":necron-warriors") or unit_id.ends_with(":immortals"):
-			var is_warrior := unit_id.ends_with(":necron-warriors")
-			var source := "necron-warriors" if is_warrior else "immortals"
-			var equipment := Roster.model_equipment(item, copy_index, model_index)
-			var default_weapon := "gauss-flayer" if is_warrior else "gauss-blaster"
-			var choice_id := str(equipment.get("necron_ranged_weapon", default_weapon))
-			var weapon := _necron_visual_weapon(source, choice_id)
-			if not weapon.is_empty():
-				var role_id := "necron-warrior" if is_warrior else "immortal"
-				var role_unit := {"definition_id": unit_id, "model_role": role_id, "ranged_weapons": [weapon], "melee_weapons": []}
-				role_variant = _equipment_variant_for_preview(role_unit, source_family)
-			role_variant_missing = choice_id != default_weapon and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":canoptek-macrocytes"):
-			var loadout := str(Roster.model_equipment(item, copy_index, model_index).get("canoptek_macrocytes_loadout", CanoptekMacrocytes.GAUSS_SCALPEL))
-			var weapons := CanoptekMacrocytes.weapons(loadout)
-			if not weapons.is_empty():
-				var role_unit := {"definition_id": unit_id, "model_role": "canoptek-macrocyte", "ranged_weapons": weapons.ranged, "melee_weapons": weapons.melee}
-				role_variant = _equipment_variant_for_preview(role_unit, source_family)
-			role_variant_missing = loadout != CanoptekMacrocytes.GAUSS_SCALPEL and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":canoptek-spyders"):
-			var equipment := Roster.model_equipment(item, copy_index, model_index)
-			var weapons := CanoptekSpyders.weapon_inventory(equipment)
-			if not weapons.is_empty():
-				var role_unit := {"definition_id": unit_id, "model_role": "canoptek-spyder", "ranged_weapons": weapons.ranged, "melee_weapons": weapons.melee}
-				role_variant = _equipment_variant_for_preview(role_unit, source_family)
-			var customized := false
-			for field: String in CanoptekSpyders.EQUIPMENT_FIELDS:
-				customized = customized or bool(equipment.get(field, false))
-			role_variant_missing = customized and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":canoptek-tomb-crawlers"):
-			var loadout := str(Roster.model_equipment(item, copy_index, model_index).get("canoptek_tomb_crawlers_loadout", CanoptekTombCrawlers.GAUSS_REAPER))
-			var weapons := CanoptekTombCrawlers.weapons(loadout)
-			if not weapons.is_empty():
-				var role_unit := {"definition_id": unit_id, "model_role": "canoptek-tomb-crawler", "ranged_weapons": weapons.ranged, "melee_weapons": weapons.melee}
-				role_variant = _equipment_variant_for_preview(role_unit, source_family)
-			role_variant_missing = loadout == CanoptekTombCrawlers.ISOLATOR and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		elif unit_id.ends_with(":" + NecronVehicleLoadouts.ANNIHILATION_BARGE) or unit_id.ends_with(":" + NecronVehicleLoadouts.MONOLITH):
-			var definition_id := unit_id
-			var vehicle_loadouts := Roster.model_equipment(item, copy_index, model_index)
-			var vehicle_choice := str(vehicle_loadouts.get("necron_annihilation_barge_loadout", NecronVehicleLoadouts.default_choice(definition_id))) if definition_id.ends_with(":" + NecronVehicleLoadouts.ANNIHILATION_BARGE) else str(vehicle_loadouts.get("necron_monolith_loadout", NecronVehicleLoadouts.default_choice(definition_id)))
-			var profile_id := NecronVehicleLoadouts.ANNIHILATION_BARGE if definition_id.ends_with(":" + NecronVehicleLoadouts.ANNIHILATION_BARGE) else NecronVehicleLoadouts.MONOLITH
-			var source_profile := CurrentNecrons.profile(profile_id)
-			var ranged := NecronVehicleLoadouts.ranged_weapons(definition_id, vehicle_choice, source_profile)
-			if not ranged.is_empty():
-				var role_unit := {"definition_id": definition_id, "model_role": profile_id, "ranged_weapons": ranged, "melee_weapons": source_profile.get("melee", []).duplicate(true)}
-				role_variant = _equipment_variant_for_preview(role_unit, source_family)
-			role_variant_missing = vehicle_choice != NecronVehicleLoadouts.default_choice(definition_id) and role_variant.is_empty()
-			role_loadout_fallback = role_variant_missing
-		var candidates: Array[String] = []
-		if not model_override.is_empty():
-			candidates.append(model_override)
-			manual_override_blocks_equipment = not role_variant.is_empty() and role_variant != model_override
-		elif not role_variant.is_empty(): candidates.append(role_variant)
-		for identity: String in [unit_choice, palette_choice]:
-			if not identity.is_empty() and identity not in candidates: candidates.append(identity)
-		var explicit_choice := not model_override.is_empty() or not unit_choice.is_empty()
-		for identity: String in candidates:
-			visual = await model_imports.preview_variant_for_async(identity, current)
-			if visual != null: break
-		if visual == null and not role_variant.is_empty(): role_variant_missing = true
-		missing_variant = (explicit_choice or not palette_choice.is_empty()) and visual == null
-		if visual == null and candidates.is_empty() and model_imports.has_method("automatic_variant_for"):
-			var automatic_choice: String = model_imports.automatic_variant_for(str(item.get("unit_id", "")), appearance_index, source_family)
-			if not automatic_choice.is_empty(): visual = await model_imports.preview_variant_for_async(automatic_choice, current)
-		if visual == null and item.has("unit_id") and model_override.is_empty() and unit_choice.is_empty() and palette_choice.is_empty():
-			visual = await model_imports.preview_visual_for_async(str(item.unit_id), current)
-		if not current.call():
-			if visual != null: visual.free()
-			return
-		_update_palette_status(item, slot)
-	if not current.call():
-		if visual != null: visual.free()
-		return
-	preview_busy = false
-	miniature_preview.show_model(item, visual, visual != null)
-	if not item.is_empty(): miniature_preview.title.text = "Roster · " + str(item.name)
-	if total > 0:
-		var model_index := slot % int(item.models)
-		var role_copy_index := floori(float(slot) / float(maxi(1, int(item.models))))
-		miniature_preview.caption.text += "\nUnit %d · %s" % [role_copy_index + 1, _visual_model_role_label(item, model_index, role_copy_index)]
-		if str(item.get("unit_id", "")).ends_with(":intercessor-squad") and model_index == 0:
-			var loadout := Roster.intercessor_sergeant_loadout(item, floori(float(slot) / float(maxi(1, int(item.models)))))
-			miniature_preview.caption.text += "\nSergeant · %s + %s" % [str(Roster.INTERCESSOR_RIFLE_CHOICES[loadout.rifle_choice]), str(Roster.INTERCESSOR_MELEE_CHOICES[loadout.melee_choice])]
-			if role_variant_missing: miniature_preview.caption.text += "\nMatching weapon sculpt prepares before a local match; fallback shown for now."
-			elif role_loadout_fallback: miniature_preview.caption.text += "\nNo exact local sculpt for this combination; the default Sergeant sculpt will be used."
-		elif str(item.get("unit_id", "")).ends_with(":eliminator-squad"):
-			var copy_index := floori(float(slot) / float(maxi(1, int(item.models))))
-			var model_equipment := Roster.model_equipment(item, copy_index, model_index)
-			var choice_id := str(model_equipment.get("eliminator_sergeant_ranged", "sniper")) if model_index == 0 else str(model_equipment.get("eliminator_trooper_ranged", "sniper"))
-			var weapon_label := str(Roster.ELIMINATOR_SERGEANT_WEAPONS.get(choice_id, "Bolt Sniper Rifle"))
-			miniature_preview.caption.text += "\n%s · %s" % [_visual_model_role_label(item, model_index, copy_index), weapon_label]
-			if role_loadout_fallback: miniature_preview.caption.text += "\nNo exact local weapon sculpt is ready; the default miniature remains visible."
-		elif str(item.get("unit_id", "")).ends_with(":inceptor-squad"):
-			if role_variant_missing: miniature_preview.caption.text += "\nNo exact Plasma Exterminator sculpt is ready; the selected appearance remains visible."
-		elif str(item.get("unit_id", "")).ends_with(":invader-atvs"):
-			var copy_index := floori(float(slot) / float(maxi(1, int(item.models))))
-			var multi_melta := bool(Roster.model_equipment(item, copy_index, model_index).get("invader_atv_multi_melta", false))
-			if role_variant_missing and multi_melta: miniature_preview.caption.text += "\nNo exact Multi-melta sculpt is ready; the selected appearance remains visible."
-		elif str(item.get("unit_id", "")).ends_with(":scout-squad"):
-			if role_loadout_fallback: miniature_preview.caption.text += "\nNo exact local loadout sculpt is linked; the selected equipment remains saved."
-		elif str(item.get("unit_id", "")).ends_with(":necron-warriors") or str(item.get("unit_id", "")).ends_with(":immortals"):
-			var copy_index := floori(float(slot) / float(maxi(1, int(item.models))))
-			var equipment := Roster.model_equipment(item, copy_index, model_index)
-			var is_warrior := str(item.get("unit_id", "")).ends_with(":necron-warriors")
-			var default_weapon := "gauss-flayer" if is_warrior else "gauss-blaster"
-			var choice_id := str(equipment.get("necron_ranged_weapon", default_weapon))
-			var weapon_options := Roster.NECRON_WARRIOR_WEAPONS if is_warrior else Roster.IMMORTAL_WEAPONS
-			miniature_preview.caption.text += "\n%s · %s" % [_visual_model_role_label(item, model_index, copy_index), str(weapon_options.get(choice_id, "Unresolved ranged weapon"))]
-			if role_loadout_fallback: miniature_preview.caption.text += "\nNo exact local weapon sculpt is ready; the default miniature remains visible."
-		elif str(item.get("unit_id", "")).ends_with(":canoptek-macrocytes"):
-			var copy_index := floori(float(slot) / float(maxi(1, int(item.models))))
-			var equipment := Roster.model_equipment(item, copy_index, model_index)
-			var loadout := str(equipment.get("canoptek_macrocytes_loadout", CanoptekMacrocytes.GAUSS_SCALPEL))
-			miniature_preview.caption.text += "\n%s · %s" % [_visual_model_role_label(item, model_index, copy_index), CanoptekMacrocytes.loadout_label(loadout)]
-			if role_loadout_fallback: miniature_preview.caption.text += "\nNo exact local equipment sculpt is ready; the default miniature remains visible."
-		elif str(item.get("unit_id", "")).ends_with(":canoptek-spyders"):
-			var copy_index := floori(float(slot) / float(maxi(1, int(item.models))))
-			var equipment := Roster.model_equipment(item, copy_index, model_index)
-			var selected_options: Array[String] = []
-			for option: String in CanoptekSpyders.OPTIONS:
-				if bool(equipment.get(CanoptekSpyders.equipment_field(option), false)):
-					selected_options.append(CanoptekSpyders.equipment_label(option))
-			miniature_preview.caption.text += "\nCanoptek Spyder %d · %s" % [model_index + 1, ", ".join(selected_options) if not selected_options.is_empty() else "Automaton Claws"]
-			if role_loadout_fallback: miniature_preview.caption.text += "\nNo exact local equipment sculpt is ready; the default miniature remains visible."
-		elif str(item.get("unit_id", "")).ends_with(":canoptek-tomb-crawlers"):
-			var copy_index := floori(float(slot) / float(maxi(1, int(item.models))))
-			var loadout := str(Roster.model_equipment(item, copy_index, model_index).get("canoptek_tomb_crawlers_loadout", CanoptekTombCrawlers.GAUSS_REAPER))
-			var loadout_name := "Twin gauss reaper" if loadout == CanoptekTombCrawlers.GAUSS_REAPER else "Transdimensional isolator"
-			miniature_preview.caption.text += "\nCanoptek Tomb Crawler %d · %s" % [model_index + 1, loadout_name]
-			if role_loadout_fallback: miniature_preview.caption.text += "\nNo exact local equipment sculpt is ready; the default miniature remains visible."
-		elif str(item.get("unit_id", "")).ends_with(":" + NecronVehicleLoadouts.ANNIHILATION_BARGE) or str(item.get("unit_id", "")).ends_with(":" + NecronVehicleLoadouts.MONOLITH):
-			var copy_index := floori(float(slot) / float(maxi(1, int(item.models))))
-			var definition_id := str(item.unit_id)
-			var equipment := Roster.model_equipment(item, copy_index, model_index)
-			var field := "necron_annihilation_barge_loadout" if definition_id.ends_with(":" + NecronVehicleLoadouts.ANNIHILATION_BARGE) else "necron_monolith_loadout"
-			var loadout := str(equipment.get(field, NecronVehicleLoadouts.default_choice(definition_id)))
-			var unit_name := "Annihilation Barge" if definition_id.ends_with(":" + NecronVehicleLoadouts.ANNIHILATION_BARGE) else "Monolith"
-			miniature_preview.caption.text += "\n%s · %s" % [unit_name, NecronVehicleLoadouts.choice_label(definition_id, loadout)]
-			if role_loadout_fallback: miniature_preview.caption.text += "\nNo exact local weapon sculpt is ready; the default miniature remains visible."
-		elif role_loadout_fallback:
-			miniature_preview.caption.text += "\nEquipment saved · no matching local weapon sculpt is ready (showing base model)."
-		if manual_override_blocks_equipment:
-			miniature_preview.caption.text += "\nManual look override active · clear in Appearance to follow equipment."
-	elif not item.is_empty(): miniature_preview.caption.text += "\nComposition pending · representative visual"
-	if missing_variant: miniature_preview.caption.text += "\nAssigned variant unavailable · fallback shown"
-	miniature_preview.caption.tooltip_text = miniature_preview.caption.text
-
+	await ArmyBuilderVisualGallery.preview_entry(self, item, slot)
 func _necron_visual_weapon(source: String, weapon_id: String) -> Dictionary:
-	var profile := CurrentNecrons.profile(source)
-	for weapon: Variant in profile.get("ranged", []):
-		if weapon is Dictionary and str(weapon.get("id", "")) == weapon_id: return weapon.duplicate(true)
-	var alternatives: Variant = profile.get("additional_weapon_profiles", {}).get("ranged", [])
-	if alternatives is Array:
-		for weapon: Variant in alternatives:
-			if weapon is Dictionary and str(weapon.get("id", "")) == weapon_id: return weapon.duplicate(true)
-	return {}
-
+	return ArmyBuilderVisualGallery.necron_visual_weapon(self, source, weapon_id)
 func _update_palette_status(item: Dictionary, slot: int) -> void:
-	if palette_button == null: return
-	var palette: Dictionary = draft.get("visual_palette", {})
-	var choices: Array = palette.get(str(item.get("unit_id", "")), [])
-	var models := maxi(1, int(item.get("models", 1)))
-	var chosen := Roster.unit_visual_variant(item, floori(float(slot) / float(models)))
-	palette_button.disabled = chosen.is_empty() or (choices.size() >= 16 and chosen not in choices)
-	palette_button.text = "Remove from palette" if chosen in choices else "Add to palette"
-	palette_prepare_button.disabled = palette.is_empty() or model_imports == null
-	palette_notice.text = "Army palette · %d unit type(s) configured · %d choices for this type. Unit copies can use different choices; models inherit their unit choice unless given a sculpt override." % [palette.size(), choices.size()]
-
+	ArmyBuilderVisualGallery.update_palette_status(self, item, slot)
 func _prepare_added_units() -> void:
 	if pending_appearance_units.is_empty() or model_imports == null: return
 	if not automatic_appearance_toggle.button_pressed:
@@ -1450,15 +1096,61 @@ func _prepare_added_units() -> void:
 	var requests := {}
 	var definitions: Array[String] = []
 	var palette: Dictionary = draft.get("visual_palette", {})
+	var seen_equipped := {}
 	for item: Dictionary in draft.entries:
 		var definition := str(item.unit_id)
 		if definition not in pending_appearance_units: continue
 		if definition not in definitions:
 			definitions.append(definition)
-			requests[definition] = {"count": 0, "manual": palette.get(definition, [])}
+			requests[definition] = {"count": 0, "manual": palette.get(definition, []).duplicate(), "all_role_variants": true, "role_families": [], "equipped_units": []}
+		var request: Dictionary = requests[definition]
+		var copies := maxi(1, int(item.get("copies", 1)))
+		var models := maxi(1, int(item.get("models", 1)))
+		for copy_index in range(copies):
+			var shared_variant: String = Roster.unit_visual_variant(item, copy_index)
+			var palette_variant: String = Roster.palette_variant(draft, definition, _appearance_index_for(item, copy_index))
+			var family_id: String = shared_variant if not shared_variant.is_empty() else palette_variant
+			var family: String = model_imports.visual_family_for(family_id, definition, copy_index)
+			if not family.is_empty() and family not in request.role_families:
+				request.role_families.append(family)
+			for model_index in range(models):
+				if not Roster.model_visual_override(item, copy_index, model_index).is_empty(): continue
+				var role_unit := LocalVisualVariants.build_roster_model_role_unit(item, copy_index, model_index, definition)
+				if not role_unit.is_empty():
+					var sig := LocalVisualVariants.visual_loadout_signature(role_unit)
+					if not seen_equipped.has(sig):
+						seen_equipped[sig] = true
+						request.equipped_units.append(role_unit)
 		if not palette.has(definition): requests[definition].count = mini(int(requests[definition].count) + int(item.copies), 4)
 	pending_appearance_units.clear()
 	if not definitions.is_empty(): model_imports.prepare_armies(definitions, false, false, requests)
+
+func _auto_equipment_download_enabled() -> bool:
+	if automatic_appearance_toggle != null and automatic_appearance_toggle.button_pressed:
+		return true
+	return is_auto_download_enabled.is_valid() and bool(is_auto_download_enabled.call())
+
+func _queue_equipment_visual_preparation(role_unit: Dictionary, source_family: String) -> void:
+	if model_imports == null or role_unit.is_empty() or not _auto_equipment_download_enabled(): return
+	if model_imports.catalog.is_empty() and model_imports.source_path.text.strip_edges().is_empty(): return
+	var key := LocalVisualVariants.visual_loadout_signature(role_unit) + "|" + source_family.strip_edges().to_lower()
+	if prepared_equipment_visual_keys.has(key): return
+	if model_imports.automatic_running or model_imports.variant_download_active or (model_imports.downloader != null and model_imports.downloader.busy):
+		pending_equipment_visual_request = {"role_unit": role_unit.duplicate(true), "source_family": source_family, "key": key}
+		return
+	prepared_equipment_visual_keys[key] = true
+	if model_imports.has_method("prepare_equipment_variant_for"):
+		model_imports.prepare_equipment_variant_for(role_unit, source_family)
+
+func _flush_pending_equipment_visual_preparation() -> void:
+	if pending_equipment_visual_request.is_empty() or model_imports == null: return
+	if model_imports.automatic_running or model_imports.variant_download_active or (model_imports.downloader != null and model_imports.downloader.busy): return
+	var req := pending_equipment_visual_request.duplicate(true)
+	pending_equipment_visual_request.clear()
+	var key := str(req.get("key", ""))
+	if not key.is_empty(): prepared_equipment_visual_keys[key] = true
+	if model_imports.has_method("prepare_equipment_variant_for"):
+		model_imports.prepare_equipment_variant_for(req.get("role_unit", {}), str(req.get("source_family", "")))
 
 func _prepare_army_palette() -> void:
 	if model_imports == null: return
@@ -1520,6 +1212,8 @@ func _update_inspector_mode() -> void:
 func _open_entry_appearance() -> void:
 	if not editor.visible or selected_entry_index < 0 or selected_entry_index >= draft.entries.size(): return
 	reveal_appearance_when_ready = true
+	if size.x >= 1040:
+		_set_left_pane_mode(1)
 	if size.x < 1040:
 		compact_navigation.select(2)
 		_layout_workspace()
@@ -1828,6 +1522,7 @@ func _edit_saved_list() -> void:
 func _resume_draft() -> void:
 	editor.visible = true
 	overview.visible = false
+	_set_left_pane_mode(0 if draft.entries.is_empty() else 1)
 	_render_draft()
 	name_input.grab_focus()
 
@@ -1899,110 +1594,15 @@ func _sergeant_loadout_copy_selected(index: int) -> void:
 	ArmyBuilderWorkshop.sergeant_loadout_copy_selected(self, index)
 
 func _set_necron_model_weapon_from_controls(_selected_option: int, model_index: int, picker: OptionButton, is_warrior: bool) -> void:
-	if updating or selected_entry_index < 0 or selected_entry_index >= draft.entries.size() or sergeant_loadout_copy_picker.selected < 0 or picker.selected < 0: return
-	var item: Dictionary = draft.entries[selected_entry_index]
-	var unit_id := str(item.get("unit_id", ""))
-	if is_warrior != unit_id.ends_with(":necron-warriors") or (not is_warrior and not unit_id.ends_with(":immortals")): return
-	var copy_index := int(sergeant_loadout_copy_picker.get_selected_metadata())
-	var choice_id := str(picker.get_selected_metadata())
-	var default_weapon := "gauss-flayer" if is_warrior else "gauss-blaster"
-	var previous := str(Roster.model_equipment(item, copy_index, model_index).get("necron_ranged_weapon", default_weapon))
-	if previous == choice_id: return
-	Roster.set_model_equipment(item, copy_index, model_index, "necron_ranged_weapon", choice_id)
-	dirty = true
-	save_error = ""
-	var slot := copy_index * maxi(1, int(item.get("models", 1))) + model_index
-	_preview_entry(item, slot)
-	_render_visual_slots()
-	_render_summary()
-	if notice != null:
-		var weapon_name := str(Roster.NECRON_WARRIOR_WEAPONS.get(choice_id, "Gauss flayer")) if is_warrior else str(Roster.IMMORTAL_WEAPONS.get(choice_id, "Gauss blaster"))
-		notice.text = "%s %d · %s saved for this miniature and fixed for saved-list matches. Edit the saved list before starting another match." % ["Necron Warrior" if is_warrior else "Immortal", model_index + 1, weapon_name]
-
+	ArmyBuilderEquipmentControls.set_necron_model_weapon_from_controls(self, _selected_option, model_index, picker, is_warrior)
 func _set_canoptek_macrocyte_loadout(_selected_option: int, model_index: int, picker: OptionButton) -> void:
-	if updating or selected_entry_index < 0 or selected_entry_index >= draft.entries.size() or sergeant_loadout_copy_picker.selected < 0 or picker.selected < 0: return
-	var item: Dictionary = draft.entries[selected_entry_index]
-	if not str(item.get("unit_id", "")).ends_with(":canoptek-macrocytes"): return
-	var copy_index := int(sergeant_loadout_copy_picker.get_selected_metadata())
-	var choice_id := str(picker.get_selected_metadata())
-	var previous := str(Roster.model_equipment(item, copy_index, model_index).get("canoptek_macrocytes_loadout", CanoptekMacrocytes.GAUSS_SCALPEL))
-	if previous == choice_id: return
-	Roster.set_model_equipment(item, copy_index, model_index, "canoptek_macrocytes_loadout", choice_id)
-	dirty = true
-	save_error = ""
-	var slot := copy_index * maxi(1, int(item.get("models", 1))) + model_index
-	_preview_entry(item, slot)
-	_render_visual_slots()
-	_render_summary()
-	if notice != null:
-		notice.text = "Canoptek Macrocyte %d · %s saved for this miniature and fixed for saved-list matches. Specialist equipment limits are checked when the list is admitted." % [model_index + 1, CanoptekMacrocytes.loadout_label(choice_id)]
-
+	ArmyBuilderEquipmentControls.set_canoptek_macrocyte_loadout(self, _selected_option, model_index, picker)
 func _set_canoptek_spyder_equipment(toggled: bool, model_index: int, field: String, checkbox: CheckBox) -> void:
-	if updating or selected_entry_index < 0 or selected_entry_index >= draft.entries.size() or sergeant_loadout_copy_picker.selected < 0: return
-	var item: Dictionary = draft.entries[selected_entry_index]
-	if not str(item.get("unit_id", "")).ends_with(":canoptek-spyders"): return
-	var copy_index := int(sergeant_loadout_copy_picker.get_selected_metadata())
-	var previous := bool(Roster.model_equipment(item, copy_index, model_index).get(field, false))
-	if previous == toggled: return
-	Roster.set_model_equipment(item, copy_index, model_index, field, toggled)
-	dirty = true
-	save_error = ""
-	var slot := copy_index * maxi(1, int(item.get("models", 1))) + model_index
-	_preview_entry(item, slot)
-	_render_visual_slots()
-	_render_summary()
-	if notice != null:
-		var option_name := field.trim_prefix("canoptek_spyders_").replace("_", " ").capitalize()
-		notice.text = "Canoptek Spyder %d · %s %s. Saved-list matches use this equipment without asking again." % [model_index + 1, "Equipped" if checkbox.button_pressed else "Removed", option_name]
-
+	ArmyBuilderEquipmentControls.set_canoptek_spyder_equipment(self, toggled, model_index, field, checkbox)
 func _set_canoptek_tomb_crawler_loadout(_selected_option: int, model_index: int, picker: OptionButton) -> void:
-	if updating or selected_entry_index < 0 or selected_entry_index >= draft.entries.size() or sergeant_loadout_copy_picker.selected < 0 or picker.selected < 0: return
-	var item: Dictionary = draft.entries[selected_entry_index]
-	if not str(item.get("unit_id", "")).ends_with(":canoptek-tomb-crawlers"): return
-	var copy_index := int(sergeant_loadout_copy_picker.get_selected_metadata())
-	var choice_id := str(picker.get_selected_metadata())
-	if choice_id == CanoptekTombCrawlers.ISOLATOR:
-		for other_model in range(int(item.get("models", 0))):
-			if other_model == model_index: continue
-			var other_loadout := str(Roster.model_equipment(item, copy_index, other_model).get("canoptek_tomb_crawlers_loadout", CanoptekTombCrawlers.GAUSS_REAPER))
-			if other_loadout == CanoptekTombCrawlers.ISOLATOR:
-				_render_sergeant_loadout_controls(copy_index)
-				if notice != null: notice.text = "Only one Canoptek Tomb Crawler in this unit can take the transdimensional isolator."
-				return
-	var previous := str(Roster.model_equipment(item, copy_index, model_index).get("canoptek_tomb_crawlers_loadout", CanoptekTombCrawlers.GAUSS_REAPER))
-	if previous == choice_id: return
-	Roster.set_model_equipment(item, copy_index, model_index, "canoptek_tomb_crawlers_loadout", choice_id)
-	dirty = true
-	save_error = ""
-	var slot := copy_index * maxi(1, int(item.get("models", 1))) + model_index
-	_preview_entry(item, slot)
-	_render_visual_slots()
-	_render_summary()
-	if notice != null:
-		var loadout_name := "Twin gauss reaper" if choice_id == CanoptekTombCrawlers.GAUSS_REAPER else "Transdimensional isolator"
-		notice.text = "Canoptek Tomb Crawler %d · %s saved for this miniature and fixed for saved-list matches." % [model_index + 1, loadout_name]
-
+	ArmyBuilderEquipmentControls.set_canoptek_tomb_crawler_loadout(self, _selected_option, model_index, picker)
 func _set_necron_vehicle_loadout(_selected_option: int, model_index: int, picker: OptionButton) -> void:
-	if updating or selected_entry_index < 0 or selected_entry_index >= draft.entries.size() or sergeant_loadout_copy_picker.selected < 0 or picker.selected < 0: return
-	var item: Dictionary = draft.entries[selected_entry_index]
-	var definition_id := str(item.get("unit_id", ""))
-	if not definition_id.ends_with(":" + NecronVehicleLoadouts.ANNIHILATION_BARGE) and not definition_id.ends_with(":" + NecronVehicleLoadouts.MONOLITH): return
-	var copy_index := int(sergeant_loadout_copy_picker.get_selected_metadata())
-	var choice_id := str(picker.get_selected_metadata())
-	if not NecronVehicleLoadouts.valid_choice(definition_id, choice_id): return
-	var field := "necron_annihilation_barge_loadout" if definition_id.ends_with(":" + NecronVehicleLoadouts.ANNIHILATION_BARGE) else "necron_monolith_loadout"
-	if str(Roster.model_equipment(item, copy_index, model_index).get(field, "")) == choice_id: return
-	Roster.set_model_equipment(item, copy_index, model_index, field, choice_id)
-	dirty = true
-	save_error = ""
-	var slot := copy_index * maxi(1, int(item.get("models", 1))) + model_index
-	_preview_entry(item, slot)
-	_render_visual_slots()
-	_render_summary()
-	if notice != null:
-		var vehicle_name := "Annihilation Barge" if definition_id.ends_with(":" + NecronVehicleLoadouts.ANNIHILATION_BARGE) else "Monolith"
-		notice.text = "%s · %s saved for this miniature and fixed for saved-list matches." % [vehicle_name, NecronVehicleLoadouts.choice_label(definition_id, choice_id)]
-
+	ArmyBuilderEquipmentControls.set_necron_vehicle_loadout(self, _selected_option, model_index, picker)
 func _sergeant_loadout_summary(item: Dictionary) -> String:
 	return ArmyBuilderWorkshop.sergeant_loadout_summary(self, item)
 
@@ -2010,813 +1610,80 @@ func _render_sergeant_loadout_controls(preferred_copy: int = -1) -> void:
 	ArmyBuilderWorkshop.render_sergeant_loadout_controls(self, preferred_copy)
 
 func _set_intercessor_grenade_launcher_from_controls(equipped: bool, model_index: int) -> void:
-	if updating or selected_entry_index < 0 or selected_entry_index >= draft.entries.size() or sergeant_loadout_copy_picker.selected < 0: return
-	var item: Dictionary = draft.entries[selected_entry_index]
-	if not str(item.get("unit_id", "")).ends_with(":intercessor-squad"): return
-	var copy_index := int(sergeant_loadout_copy_picker.get_selected_metadata())
-	if not Roster.set_intercessor_grenade_launcher(item, copy_index, model_index, equipped):
-		if notice != null: notice.text = "The Intercessor Grenade Launcher choice was not changed. Check the squad's per-five-model limit."
-		_render_sergeant_loadout_controls(copy_index)
-		return
-	dirty = true
-	save_error = ""
-	_preview_entry(item, copy_index * maxi(1, int(item.get("models", 1))) + model_index)
-	_render_sergeant_loadout_controls(copy_index)
-	_render_visual_slots()
-	_render_summary()
-	if notice != null: notice.text = "Intercessor %d · Grenade Launcher %s for this miniature. Saved-list matches use this choice without asking again." % [model_index, "equipped" if equipped else "removed"]
-
+	ArmyBuilderEquipmentControls.set_intercessor_grenade_launcher_from_controls(self, equipped, model_index)
 func _set_heavy_intercessor_bolter_from_controls(equipped: bool, model_index: int) -> void:
-	if updating or selected_entry_index < 0 or selected_entry_index >= draft.entries.size() or sergeant_loadout_copy_picker.selected < 0: return
-	var item: Dictionary = draft.entries[selected_entry_index]
-	if not str(item.get("unit_id", "")).ends_with(":heavy-intercessor-squad"): return
-	var copy_index := int(sergeant_loadout_copy_picker.get_selected_metadata())
-	var loadouts := Roster.heavy_intercessor_bolter_loadouts(item, copy_index)
-	if model_index <= 0 or model_index >= loadouts.size() or loadouts[model_index] == equipped: return
-	if equipped:
-		var count := 0
-		for current: bool in loadouts:
-			if current: count += 1
-		if count >= int(int(item.get("models", 0)) / 5.0):
-			_render_sergeant_loadout_controls(copy_index)
-			if notice != null: notice.text = "This Heavy Intercessor unit has reached its one Heavy Bolter per five models limit."
-			return
-	Roster.set_model_equipment(item, copy_index, model_index, "heavy_intercessor_bolter", equipped)
-	dirty = true
-	save_error = ""
-	_preview_entry(item, copy_index * maxi(1, int(item.get("models", 1))) + model_index)
-	_render_sergeant_loadout_controls(copy_index)
-	_render_visual_slots()
-	_render_summary()
-	if notice != null: notice.text = "Heavy Intercessor %d · Heavy Bolter %s for this miniature. Saved-list matches use this choice without asking again." % [model_index + 1, "equipped" if equipped else "removed"]
-
+	ArmyBuilderEquipmentControls.set_heavy_intercessor_bolter_from_controls(self, equipped, model_index)
 func _set_invader_atv_multi_melta_from_controls(equipped: bool, model_index: int) -> void:
-	if updating or selected_entry_index < 0 or selected_entry_index >= draft.entries.size() or sergeant_loadout_copy_picker.selected < 0: return
-	var item: Dictionary = draft.entries[selected_entry_index]
-	if not str(item.get("unit_id", "")).ends_with(":invader-atvs"): return
-	var copy_index := int(sergeant_loadout_copy_picker.get_selected_metadata())
-	var current := bool(Roster.model_equipment(item, copy_index, model_index).get("invader_atv_multi_melta", false))
-	if current == equipped: return
-	Roster.set_model_equipment(item, copy_index, model_index, "invader_atv_multi_melta", equipped)
-	dirty = true
-	save_error = ""
-	_preview_entry(item, copy_index * maxi(1, int(item.get("models", 1))) + model_index)
-	_render_sergeant_loadout_controls(copy_index)
-	_render_visual_slots()
-	_render_summary()
-	if notice != null: notice.text = "Invader ATV %d · %s saved for this model. This choice adds 5 points; saved-list matches apply it before Deployment." % [model_index + 1, "Multi-melta" if equipped else "Onslaught Gatling Cannon"]
-
+	ArmyBuilderEquipmentControls.set_invader_atv_multi_melta_from_controls(self, equipped, model_index)
 func _set_reiver_equipment_from_controls(equipped: bool, field: String) -> void:
-	if updating or selected_entry_index < 0 or selected_entry_index >= draft.entries.size() or sergeant_loadout_copy_picker.selected < 0: return
-	var item: Dictionary = draft.entries[selected_entry_index]
-	if not str(item.get("unit_id", "")).ends_with(":reiver-squad"): return
-	var copy_index := int(sergeant_loadout_copy_picker.get_selected_metadata())
-	if not Roster.set_unit_equipment(item, copy_index, field, equipped): return
-	dirty = true
-	save_error = ""
-	var loadout := Roster.unit_equipment(item, copy_index)
-	_preview_entry(item, preview_slot)
-	_render_sergeant_loadout_controls(copy_index)
-	_render_visual_slots()
-	_render_summary()
-	if notice != null:
-		var gear: Array[String] = []
-		if bool(loadout.reiver_grav_chutes): gear.append("Grav-chutes")
-		if bool(loadout.reiver_grapnel_launchers): gear.append("Grapnel Launchers")
-		var selected_gear := " + ".join(gear)
-		notice.text = "Reiver Squad %d gear saved: %s. Saved-list matches apply it before Deployment." % [copy_index + 1, selected_gear if not selected_gear.is_empty() else "no optional gear"]
-
+	ArmyBuilderEquipmentControls.set_reiver_equipment_from_controls(self, equipped, field)
 func _set_aggressor_boltstorm_from_controls(equipped: bool, model_index: int) -> void:
-	if updating or selected_entry_index < 0 or selected_entry_index >= draft.entries.size() or sergeant_loadout_copy_picker.selected < 0: return
-	var item: Dictionary = draft.entries[selected_entry_index]
-	if not str(item.get("unit_id", "")).ends_with(":aggressor-squad"): return
-	var copy_index := int(sergeant_loadout_copy_picker.get_selected_metadata())
-	if bool(Roster.model_equipment(item, copy_index, model_index).get("aggressor_boltstorm", false)) == equipped: return
-	Roster.set_model_equipment(item, copy_index, model_index, "aggressor_boltstorm", equipped)
-	if bool(Roster.model_equipment(item, copy_index, model_index).get("aggressor_boltstorm", false)) != equipped: return
-	dirty = true
-	save_error = ""
-	_preview_entry(item, copy_index * maxi(1, int(item.get("models", 1))) + model_index)
-	_render_sergeant_loadout_controls(copy_index)
-	_render_visual_slots()
-	_render_summary()
-	if notice != null:
-		var package := "Auto Boltstorm Gauntlets + Fragstorm Grenade Launcher" if equipped else "Flamestorm Gauntlets"
-		notice.text = "Aggressor %d in unit %d saved: %s. Saved-list matches apply it before Deployment." % [model_index + 1, copy_index + 1, package]
-
+	ArmyBuilderEquipmentControls.set_aggressor_boltstorm_from_controls(self, equipped, model_index)
 func _set_scout_gun_from_controls(_selected_option: int, model_index: int, picker: OptionButton) -> void:
-	if updating or selected_entry_index < 0 or selected_entry_index >= draft.entries.size() or sergeant_loadout_copy_picker.selected < 0 or picker.selected < 0: return
-	var item: Dictionary = draft.entries[selected_entry_index]
-	if not str(item.get("unit_id", "")).ends_with(":scout-squad"): return
-	var copy_index := int(sergeant_loadout_copy_picker.get_selected_metadata())
-	var selected_label := picker.get_item_text(picker.selected)
-	var gun := str(picker.get_item_metadata(picker.selected))
-	if not Roster.set_scout_gun(item, copy_index, model_index, gun):
-		_render_sergeant_loadout_controls(copy_index)
-		if notice != null: notice.text = "The Scout weapon was not changed. Check the one-per-five-model specialist limits."
-		return
-	dirty = true
-	save_error = ""
-	_preview_entry(item, copy_index * maxi(1, int(item.get("models", 1))) + model_index)
-	_render_sergeant_loadout_controls(copy_index)
-	_render_visual_slots()
-	_render_summary()
-	if notice != null: notice.text = "Scout %d weapon saved as %s. Saved-list matches apply it before Deployment." % [model_index + 1, selected_label]
-
+	ArmyBuilderEquipmentControls.set_scout_gun_from_controls(self, _selected_option, model_index, picker)
 func _set_scout_blade_from_controls(_selected_option: int, picker: OptionButton) -> void:
-	if updating or selected_entry_index < 0 or selected_entry_index >= draft.entries.size() or sergeant_loadout_copy_picker.selected < 0 or picker.selected < 0: return
-	var item: Dictionary = draft.entries[selected_entry_index]
-	if not str(item.get("unit_id", "")).ends_with(":scout-squad"): return
-	var copy_index := int(sergeant_loadout_copy_picker.get_selected_metadata())
-	var selected_label := picker.get_item_text(picker.selected)
-	var blade := str(picker.get_item_metadata(picker.selected))
-	if not Roster.set_scout_sergeant_blade(item, copy_index, blade):
-		_render_sergeant_loadout_controls(copy_index)
-		return
-	dirty = true
-	save_error = ""
-	_preview_entry(item, copy_index * maxi(1, int(item.get("models", 1))))
-	_render_sergeant_loadout_controls(copy_index)
-	_render_visual_slots()
-	_render_summary()
-	if notice != null: notice.text = "Scout Sergeant melee weapon saved as %s. Saved-list matches apply it before Deployment." % selected_label
-
+	ArmyBuilderEquipmentControls.set_scout_blade_from_controls(self, _selected_option, picker)
 func _select_equipment_choice(picker: OptionButton, choice_id: String) -> void:
-	for option_index in range(picker.item_count):
-		if str(picker.get_item_metadata(option_index)) == choice_id:
-			picker.select(option_index)
-			return
-
+	ArmyBuilderEquipmentControls.select_equipment_choice(self, picker, choice_id)
 func _set_baal_predator_picker(_selected_option: int, field: String, picker: OptionButton) -> void:
-	if picker.selected < 0 or sergeant_loadout_copy_picker.selected < 0: return
-	var copy_index := int(sergeant_loadout_copy_picker.get_selected_metadata())
-	_save_baal_predator_equipment(field, picker.get_selected_metadata(), copy_index)
-
+	ArmyBuilderEquipmentControls.set_baal_predator_picker(self, _selected_option, field, picker)
 func _set_baal_predator_optional_weapon(equipped: bool, field: String) -> void:
-	if sergeant_loadout_copy_picker.selected < 0: return
-	_save_baal_predator_equipment(field, equipped, int(sergeant_loadout_copy_picker.get_selected_metadata()))
-
+	ArmyBuilderEquipmentControls.set_baal_predator_optional_weapon(self, equipped, field)
 func _save_baal_predator_equipment(field: String, value: Variant, copy_index: int) -> void:
-	if updating or selected_entry_index < 0 or selected_entry_index >= draft.entries.size(): return
-	var item: Dictionary = draft.entries[selected_entry_index]
-	if not str(item.get("unit_id", "")).ends_with(":baal-predator"): return
-	var current := Roster.model_equipment(item, copy_index, 0)
-	if current.get(field, null) == value: return
-	Roster.set_model_equipment(item, copy_index, 0, field, value)
-	var updated := Roster.model_equipment(item, copy_index, 0)
-	if updated.get(field, null) != value: return
-	dirty = true
-	save_error = ""
-	_preview_entry(item, copy_index)
-	_render_sergeant_loadout_controls(copy_index)
-	_render_visual_slots()
-	_render_summary()
-	if notice != null: notice.text = "Baal Predator equipment saved for this unit copy. Saved-list matches apply it before Deployment."
-
+	ArmyBuilderEquipmentControls.save_baal_predator_equipment(self, field, value, copy_index)
 func _render_predator_equipment(item: Dictionary, copy_index: int, identity: String) -> void:
 	ArmyBuilderWorkshop.render_predator_equipment(self, item, copy_index, identity)
 
 func _set_predator_equipment(equipped: bool, identity: String, field: String, copy_index: int) -> void:
-	if updating or selected_entry_index < 0 or selected_entry_index >= draft.entries.size(): return
-	if identity not in ["predator-destructor", "predator-annihilator"]: return
-	var item: Dictionary = draft.entries[selected_entry_index]
-	if not str(item.get("unit_id", "")).ends_with(":" + identity): return
-	var current := Roster.model_equipment(item, copy_index, 0)
-	if not current.has(field) or current[field] == equipped: return
-	Roster.set_model_equipment(item, copy_index, 0, field, equipped)
-	if Roster.model_equipment(item, copy_index, 0).get(field, null) != equipped: return
-	dirty = true
-	save_error = ""
-	_preview_entry(item, copy_index)
-	_render_sergeant_loadout_controls(copy_index)
-	_render_visual_slots()
-	_render_summary()
-	if notice != null: notice.text = "Equipment updated in this draft. Save the army list to keep these changes."
-
+	ArmyBuilderEquipmentControls.set_predator_equipment(self, equipped, identity, field, copy_index)
 func _set_sergeant_loadout_from_controls() -> void:
-	if updating or selected_entry_index < 0 or selected_entry_index >= draft.entries.size(): return
-	if sergeant_loadout_copy_picker.selected < 0 or sergeant_rifle_picker.selected < 0: return
-	var item: Dictionary = draft.entries[selected_entry_index]
-	var copy_index := int(sergeant_loadout_copy_picker.get_selected_metadata())
-	var rifle_choice := str(sergeant_rifle_picker.get_selected_metadata())
-	if str(item.get("unit_id", "")).ends_with(":ravenwing-darkshroud"):
-		var prior_cannon := Roster.ravenwing_darkshroud_loadout(item, copy_index)
-		if prior_cannon == rifle_choice: return
-		Roster.set_model_equipment(item, copy_index, 0, "ravenwing_darkshroud_cannon", rifle_choice)
-		dirty = true
-		save_error = ""
-		_preview_entry(item, copy_index * maxi(1, int(item.get("models", 1))))
-		_render_visual_slots()
-		_render_summary()
-		if notice != null: notice.text = "Darkshroud weapon saved for this unit copy and fixed for saved-list matches."
-		return
-	if str(item.get("unit_id", "")).ends_with(":land-speeder"):
-		var prior_cannon := str(Roster.model_equipment(item, copy_index, 0).get("land_speeder_cannon", "onslaught"))
-		if prior_cannon == rifle_choice: return
-		Roster.set_model_equipment(item, copy_index, 0, "land_speeder_cannon", rifle_choice)
-		dirty = true
-		save_error = ""
-		_preview_entry(item, copy_index)
-		_render_visual_slots()
-		_render_summary()
-		if notice != null: notice.text = "Land Speeder cannon saved for this unit copy. Saved-list matches use it without asking again."
-		return
-	if str(item.get("unit_id", "")).ends_with(":land-speeder-vengeance"):
-		var prior_cannon := str(Roster.model_equipment(item, copy_index, 0).get("land_speeder_vengeance_cannon", "heavy-bolter"))
-		if prior_cannon == rifle_choice: return
-		Roster.set_model_equipment(item, copy_index, 0, "land_speeder_vengeance_cannon", rifle_choice)
-		dirty = true
-		save_error = ""
-		_preview_entry(item, copy_index)
-		_render_visual_slots()
-		_render_summary()
-		if notice != null: notice.text = "Land Speeder Vengeance cannon saved for this unit copy. Saved-list matches use it without asking again."
-		return
-	if str(item.get("unit_id", "")).ends_with(":hellblaster-squad"):
-		var prior_pistol := str(Roster.model_equipment(item, copy_index, 0).get("hellblaster_sergeant_pistol", "bolt-pistol"))
-		if prior_pistol == rifle_choice: return
-		Roster.set_model_equipment(item, copy_index, 0, "hellblaster_sergeant_pistol", rifle_choice)
-		dirty = true
-		save_error = ""
-		_preview_entry(item, copy_index * maxi(1, int(item.get("models", 1))))
-		_render_visual_slots()
-		_render_summary()
-		if notice != null: notice.text = "Hellblaster Sergeant pistol saved for this unit copy. Saved-list matches use it without asking again."
-		return
-	if str(item.get("unit_id", "")).ends_with(":assault-intercessor-squad"):
-		if sergeant_melee_picker.selected < 0: return
-		var melee_choice := str(sergeant_melee_picker.get_selected_metadata())
-		var equipment := Roster.model_equipment(item, copy_index, 0)
-		if str(equipment.get("assault_intercessor_sergeant_pistol", "heavy-bolt-pistol")) == rifle_choice and str(equipment.get("assault_intercessor_sergeant_melee", "chainsword")) == melee_choice: return
-		Roster.set_model_equipment(item, copy_index, 0, "assault_intercessor_sergeant_pistol", rifle_choice)
-		Roster.set_model_equipment(item, copy_index, 0, "assault_intercessor_sergeant_melee", melee_choice)
-		dirty = true
-		save_error = ""
-		_preview_entry(item, copy_index * maxi(1, int(item.get("models", 1))))
-		_render_sergeant_loadout_controls(copy_index)
-		_render_visual_slots()
-		_render_summary()
-		if notice != null: notice.text = "Assault Intercessor Sergeant pistol and melee equipment saved for this unit copy. Saved-list matches use both choices without asking again."
-		return
-	if str(item.get("unit_id", "")).ends_with(":outrider-squad"):
-		var prior_melee := str(Roster.model_equipment(item, copy_index, 0).get("outrider_sergeant_melee", "chainsword"))
-		if prior_melee == rifle_choice: return
-		Roster.set_model_equipment(item, copy_index, 0, "outrider_sergeant_melee", rifle_choice)
-		dirty = true
-		save_error = ""
-		_preview_entry(item, copy_index * maxi(1, int(item.get("models", 1))))
-		_render_visual_slots()
-		_render_summary()
-		if notice != null: notice.text = "Outrider Sergeant melee weapon saved for this unit copy and fixed for saved-list matches."
-		return
-	if str(item.get("unit_id", "")).ends_with(":eliminator-squad"):
-		var prior_equipment := str(Roster.model_equipment(item, copy_index, 0).get("eliminator_sergeant_ranged", "sniper"))
-		if prior_equipment == rifle_choice: return
-		Roster.set_model_equipment(item, copy_index, 0, "eliminator_sergeant_ranged", rifle_choice)
-		dirty = true
-		save_error = ""
-		_preview_entry(item, copy_index * maxi(1, int(item.get("models", 1))))
-		_render_visual_slots()
-		_render_summary()
-		if notice != null: notice.text = "Eliminator Sergeant weapon saved for this miniature. Match preparation uses it without asking again."
-		return
-	if sergeant_melee_picker.selected < 0: return
-	var melee_choice := str(sergeant_melee_picker.get_selected_metadata())
-	var prior := Roster.intercessor_sergeant_loadout(item, copy_index)
-	if str(prior.rifle_choice) == rifle_choice and str(prior.melee_choice) == melee_choice: return
-	Roster.set_intercessor_sergeant_loadout(item, copy_index, rifle_choice, melee_choice)
-	dirty = true
-	save_error = ""
-	var slot := copy_index * maxi(1, int(item.get("models", 1)))
-	_preview_entry(item, slot)
-	_render_visual_slots()
-	_render_summary()
-	if notice != null: notice.text = "Sergeant equipment saved for this unit copy and used as its match loadout. Edit the saved list before starting another match."
-
+	ArmyBuilderEquipmentControls.set_sergeant_loadout_from_controls(self)
 func _set_outrider_plasma_pistol_from_controls(equipped: bool, model_index: int) -> void:
-	if updating or selected_entry_index < 0 or selected_entry_index >= draft.entries.size() or sergeant_loadout_copy_picker.selected < 0: return
-	var item: Dictionary = draft.entries[selected_entry_index]
-	if not str(item.get("unit_id", "")).ends_with(":outrider-squad"): return
-	var copy_index := int(sergeant_loadout_copy_picker.get_selected_metadata())
-	var current := Roster.model_equipment(item, copy_index, model_index)
-	if bool(current.get("outrider_plasma_pistol", false)) == equipped: return
-	if not Roster.set_outrider_plasma_pistol(item, copy_index, model_index, equipped):
-		_render_sergeant_loadout_controls(copy_index)
-		if notice != null: notice.text = "This Outrider unit has reached its one Plasma Pistol per three models limit."
-		return
-	dirty = true
-	save_error = ""
-	var slot := copy_index * maxi(1, int(item.get("models", 1))) + model_index
-	_preview_entry(item, slot)
-	_render_visual_slots()
-	_render_sergeant_loadout_controls(copy_index)
-	_render_summary()
-	if notice != null: notice.text = "Outrider %d · Plasma Pistol %s for this miniature. Saved-list matches use this choice without asking again." % [model_index + 1, "equipped" if equipped else "removed"]
-
+	ArmyBuilderEquipmentControls.set_outrider_plasma_pistol_from_controls(self, equipped, model_index)
 func _set_eliminator_trooper_from_controls(_selected_option: int, model_index: int, picker: OptionButton) -> void:
-	if updating or selected_entry_index < 0 or selected_entry_index >= draft.entries.size() or sergeant_loadout_copy_picker.selected < 0 or picker.selected < 0: return
-	var item: Dictionary = draft.entries[selected_entry_index]
-	var copy_index := int(sergeant_loadout_copy_picker.get_selected_metadata())
-	var choice_id := str(picker.get_selected_metadata())
-	var previous := str(Roster.model_equipment(item, copy_index, model_index).get("eliminator_trooper_ranged", "sniper"))
-	if previous == choice_id: return
-	Roster.set_model_equipment(item, copy_index, model_index, "eliminator_trooper_ranged", choice_id)
-	dirty = true
-	save_error = ""
-	_preview_entry(item, copy_index * maxi(1, int(item.get("models", 1))) + model_index)
-	_render_visual_slots()
-	_render_summary()
-	if notice != null: notice.text = "Eliminator trooper weapon saved for this miniature. Match preparation uses it without asking again."
-
+	ArmyBuilderEquipmentControls.set_eliminator_trooper_from_controls(self, _selected_option, model_index, picker)
 func _set_inceptor_weapon_from_controls(_selected_option: int, model_index: int, picker: OptionButton) -> void:
-	if updating or selected_entry_index < 0 or selected_entry_index >= draft.entries.size() or sergeant_loadout_copy_picker.selected < 0 or picker.selected < 0: return
-	var item: Dictionary = draft.entries[selected_entry_index]
-	if not str(item.get("unit_id", "")).ends_with(":inceptor-squad"): return
-	var copy_index := int(sergeant_loadout_copy_picker.get_selected_metadata())
-	var choice_id := str(picker.get_selected_metadata())
-	var previous := str(Roster.model_equipment(item, copy_index, model_index).get("inceptor_weapon", "assault-bolters"))
-	if previous == choice_id: return
-	Roster.set_model_equipment(item, copy_index, model_index, "inceptor_weapon", choice_id)
-	dirty = true
-	save_error = ""
-	var slot := copy_index * maxi(1, int(item.get("models", 1))) + model_index
-	_preview_entry(item, slot)
-	_render_sergeant_loadout_controls(copy_index)
-	_render_visual_slots()
-	_render_summary()
-	var weapon_name := "Plasma Exterminators" if choice_id == "plasma-exterminators" else "Assault Bolters"
-	if notice != null: notice.text = "Inceptor %d · %s saved for this miniature. Saved-list matches use it without asking again." % [model_index + 1, weapon_name]
-
+	ArmyBuilderEquipmentControls.set_inceptor_weapon_from_controls(self, _selected_option, model_index, picker)
 func _enhancement_name(identity: String) -> String:
-	for enhancement: Dictionary in source.catalog.get("enhancements", []):
-		if str(enhancement.get("id", "")) == identity: return str(enhancement.get("name", identity))
-	return identity
-
+	return ArmyBuilderEquipmentControls.enhancement_name(self, identity)
 func _refresh_enhancement_picker(item: Dictionary) -> void:
-	if enhancement_picker == null: return
-	updating = true
-	enhancement_picker.clear()
-	enhancement_picker.add_item("No enhancement")
-	enhancement_picker.set_item_metadata(0, "")
-	var identity := str(item.get("unit_id", "")).get_slice(":", 3)
-	for enhancement: Dictionary in source.catalog.get("enhancements", []):
-		if identity not in enhancement.get("datasheets", []): continue
-		var duplicate := false
-		for index in draft.entries.size():
-			if index != selected_entry_index and str(draft.entries[index].get("enhancement_id", "")) == str(enhancement.id): duplicate = true
-		var index := enhancement_picker.item_count
-		enhancement_picker.add_item("%s · %d pts · %s" % [enhancement.name, int(enhancement.cost), str(enhancement.detachment).capitalize()])
-		enhancement_picker.set_item_metadata(index, str(enhancement.id))
-		enhancement_picker.set_item_tooltip(index, str(enhancement.get("rule", "")))
-		enhancement_picker.set_item_disabled(index, duplicate)
-	var selected := 0
-	for index in enhancement_picker.item_count:
-		if str(enhancement_picker.get_item_metadata(index)) == str(item.get("enhancement_id", "")): selected = index
-	enhancement_picker.select(selected)
-	enhancement_picker.disabled = enhancement_picker.item_count == 1
-	updating = false
-
+	ArmyBuilderEquipmentControls.refresh_enhancement_picker(self, item)
 func _enhancement_selected(index: int) -> void:
-	if updating or selected_entry_index < 0 or selected_entry_index >= draft.entries.size(): return
-	var identity := str(enhancement_picker.get_item_metadata(index))
-	var item: Dictionary = draft.entries[selected_entry_index]
-	if identity == "": item.erase("enhancement_id")
-	else:
-		if int(item.copies) > 1:
-			var split := Roster.split_copy(item, 0)
-			if not str(split.get("error", "")).is_empty():
-				notice.text = str(split.error)
-				return
-			var assigned: Dictionary = split.selected
-			item = split.remaining
-			draft.entries[selected_entry_index] = item
-			draft.entries.insert(selected_entry_index + 1, assigned)
-			selected_entry_index += 1
-			item = assigned
-		item.enhancement_id = identity
-	dirty = true
-	_render_draft()
-	entries.select(selected_entry_index)
-	_select_entry(selected_entry_index)
-	if identity.is_empty():
-		notice.text = "Enhancement removed from this unit."
-	else:
-		var effect_text := ""
-		for enhancement: Dictionary in source.catalog.get("enhancements", []):
-			if str(enhancement.get("id", "")) == identity:
-				effect_text = str(enhancement.get("rule", ""))
-				break
-		notice.text = "Enhancement assigned to one unit. %s Verify the matching detachment when preparing the match." % effect_text
-
+	ArmyBuilderEquipmentControls.enhancement_selected(self, index)
 func _apply_entry_size() -> void:
-	if selected_entry_index < 0 or selected_entry_index >= draft.entries.size():
-		notice.text = "Select a unit entry first."
-		return
-	var item: Dictionary = draft.entries[selected_entry_index]
-	Roster.normalize_copy_instance_ids(item)
-	var next_models := int(entry_models_input.value)
-	var next_copies := int(entry_copies_input.value)
-	var prior_appearances: Array[String] = []
-	for copy_index in range(int(item.get("copies", 0))): prior_appearances.append(Roster.unit_visual_variant(item, copy_index))
-	var prior_models := int(item.get("models", 0))
-	var had_sergeant_loadouts := item.has("intercessor_sergeant_loadouts")
-	var prior_model_overrides: Array[String] = []
-	for copy_index in range(int(item.get("copies", 0))):
-		for model_index in range(prior_models): prior_model_overrides.append(Roster.model_visual_override(item, copy_index, model_index))
-	if source.contains(str(item.unit_id)) and not source.supports_size(str(item.unit_id), next_models):
-		notice.text = "This composition is outside the consolidated local profile. Choose an available model count from Add units."
-		return
-	if next_models != int(item.models): item.cost = null
-	item.models = next_models
-	if item.get("enhancement_id", "") != "" and next_copies > 1:
-		var unenhanced := item.duplicate(true)
-		unenhanced.copies = next_copies - 1
-		unenhanced.erase("enhancement_id")
-		unenhanced.erase("visual_variants")
-		unenhanced.copy_instance_ids = []
-		if had_sergeant_loadouts: Roster.normalize_intercessor_sergeant_loadouts(unenhanced)
-		Roster.normalize_unit_equipment(unenhanced)
-		item.copies = 1
-		draft.entries.insert(selected_entry_index + 1, unenhanced)
-	else: item.copies = next_copies
-	if had_sergeant_loadouts: Roster.normalize_intercessor_sergeant_loadouts(item)
-	Roster.normalize_unit_equipment(item)
-	item.visual_variants = []
-	for _slot in range(mini(maxi(0, int(item.models) * int(item.copies)), 20000)): item.visual_variants.append("")
-	item.visual_model_overrides = []
-	for _slot in range(mini(maxi(0, int(item.models) * int(item.copies)), 20000)): item.visual_model_overrides.append("")
-	_ensure_visual_slots(item)
-	for copy_index in range(mini(prior_appearances.size(), int(item.copies))):
-		Roster.set_unit_visual_variant(item, copy_index, prior_appearances[copy_index])
-	for copy_index in range(mini(int(item.copies), int(prior_appearances.size()))):
-		for model_index in range(mini(prior_models, int(item.models))):
-			var old_slot := copy_index * prior_models + model_index
-			var override_id := prior_model_overrides[old_slot] if old_slot < prior_model_overrides.size() else ""
-			if not override_id.is_empty(): Roster.set_model_visual_override(item, copy_index, model_index, override_id)
-	dirty = true
-	_render_draft()
-	entries.select(selected_entry_index)
-	_select_entry(selected_entry_index)
-	notice.text = "Unit size updated. Recalculate or confirm costs before relying on the points total." if next_models > 0 else "Composition is pending; this list may not pass a training check."
-
+	ArmyBuilderEquipmentControls.apply_entry_size(self)
 func _render_visual_slots() -> void:
-	if visual_models == null or editor_tabs == null or not editor.visible or editor_tabs.current_tab != 2: return
-	appearance_generation += 1
-	var ticket := appearance_generation
-	var wanted_copy := visual_copy_picker.selected
-	for child in visual_models.get_children():
-		visual_models.remove_child(child)
-		child.queue_free()
-	visual_gallery_buttons.clear()
-	visual_gallery_context.clear()
-	visual_gallery_variants.clear()
-	visual_gallery_grid = null
-	visual_gallery_scroll = null
-	visual_gallery_search = null
-	visual_gallery_ready_only = null
-	visual_gallery_detail = null
-	visual_gallery_unit_target = null
-	visual_gallery_model_target = null
-	visual_gallery_apply_similar_button = null
-	visual_copy_picker.clear()
-	visual_download_button.disabled = true
-	if selected_entry_index < 0 or selected_entry_index >= draft.entries.size(): return
-	var item: Dictionary = draft.entries[selected_entry_index]
-	for copy in range(int(item.copies)):
-		visual_copy_picker.add_item("Unit %d appearance" % (copy + 1))
-		visual_copy_picker.set_item_metadata(copy, copy)
-	var copy_index := clampi(wanted_copy, 0, maxi(0, int(item.copies) - 1))
-	visual_copy_picker.select(copy_index)
-	visual_copy_picker.visible = int(item.copies) > 1
-	var definition := str(item.unit_id)
-	var entry_index := selected_entry_index
-	var current := func() -> bool: return is_inside_tree() and ticket == appearance_generation and editor.visible and editor_tabs.current_tab == 2 and selected_entry_index == entry_index
-	var loading := Label.new()
-	loading.text = "Loading local appearances…"
-	visual_models.add_child(loading)
-	var variants: Array = []
-	if model_imports != null: variants = await model_imports.variants_for_async(definition, current)
-	if not current.call(): return
-	loading.queue_free()
-	visual_download_button.disabled = true
-	if model_imports != null: visual_download_button.disabled = not model_imports.has_method("download_variants_for")
-	var models := maxi(1, int(item.get("models", 1)))
-	var model_index := posmod(preview_slot, models)
-	var role_label := _visual_model_role_label(item, model_index, copy_index)
-	var is_intercessor_sergeant := str(item.get("unit_id", "")).ends_with(":intercessor-squad") and model_index == 0
-	visual_gallery_context = {"entry_index": selected_entry_index, "copy_index": copy_index, "model_index": model_index, "item": item}
-	visual_gallery_variants = variants.duplicate(true)
-	var target_row := HBoxContainer.new()
-	visual_models.add_child(target_row)
-	visual_gallery_unit_target = Button.new()
-	visual_gallery_unit_target.text = "Unit look"
-	visual_gallery_unit_target.toggle_mode = true
-	visual_gallery_unit_target.clip_text = true
-	visual_gallery_unit_target.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	visual_gallery_unit_target.custom_minimum_size.y = 32
-	visual_gallery_unit_target.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	visual_gallery_unit_target.tooltip_text = "Choose the shared appearance used by all models in this unit copy."
-	target_row.add_child(visual_gallery_unit_target)
-	visual_gallery_unit_target.pressed.connect(_set_visual_gallery_target.bind(0))
-	visual_gallery_model_target = Button.new()
-	visual_gallery_model_target.text = "Model %d" % (model_index + 1)
-	visual_gallery_model_target.toggle_mode = true
-	visual_gallery_model_target.clip_text = true
-	visual_gallery_model_target.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	visual_gallery_model_target.custom_minimum_size.y = 32
-	visual_gallery_model_target.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	visual_gallery_model_target.tooltip_text = "Choose an optional sculpt override for only %s. Rules equipment stays unchanged." % role_label
-	target_row.add_child(visual_gallery_model_target)
-	visual_gallery_model_target.pressed.connect(_set_visual_gallery_target.bind(1))
-	visual_gallery_apply_similar_button = Button.new()
-	visual_gallery_apply_similar_button.custom_minimum_size.y = 30
-	visual_gallery_apply_similar_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	visual_gallery_apply_similar_button.visible = false
-	visual_gallery_apply_similar_button.pressed.connect(_apply_visual_override_to_similar_models)
-	visual_models.add_child(visual_gallery_apply_similar_button)
-	visual_gallery_search = LineEdit.new()
-	visual_gallery_search.placeholder_text = "Search local looks"
-	visual_gallery_search.clear_button_enabled = true
-	visual_gallery_search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var gallery_controls := HBoxContainer.new()
-	gallery_controls.add_child(visual_gallery_search)
-	visual_gallery_ready_only = CheckBox.new()
-	visual_gallery_ready_only.text = "Ready only"
-	visual_gallery_ready_only.tooltip_text = "Show only local looks whose files are ready on this computer. Automatic and saved choices stay visible."
-	visual_gallery_ready_only.button_pressed = visual_gallery_ready_only_preference
-	gallery_controls.add_child(visual_gallery_ready_only)
-	visual_models.add_child(gallery_controls)
-	visual_gallery_detail = _appearance_detail_label()
-	visual_gallery_detail.max_lines_visible = 2
-	visual_gallery_detail.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	visual_models.add_child(visual_gallery_detail)
-	visual_gallery_scroll = ScrollContainer.new()
-	visual_gallery_scroll.custom_minimum_size.y = 160
-	visual_gallery_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	visual_gallery_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	visual_gallery_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	visual_models.add_child(visual_gallery_scroll)
-	visual_gallery_grid = GridContainer.new()
-	visual_gallery_grid.columns = 2
-	visual_gallery_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	visual_gallery_grid.add_theme_constant_override("h_separation", 8)
-	visual_gallery_grid.add_theme_constant_override("v_separation", 8)
-	visual_gallery_scroll.add_child(visual_gallery_grid)
-	visual_gallery_search.text_changed.connect(func(_text: String): _build_visual_gallery(entry_index, copy_index, model_index))
-	visual_gallery_ready_only.toggled.connect(func(pressed: bool): _toggle_visual_gallery_ready_only(pressed, entry_index, copy_index, model_index))
-	_build_visual_gallery(selected_entry_index, copy_index, model_index)
-	if variants.is_empty():
-		visual_notice.text = "No local variants are listed yet. The built-in miniature remains available; preparing models is optional."
-	elif is_intercessor_sergeant:
-		visual_notice.text = "%d catalog variants. Unit %d shares its base appearance; the Sergeant follows its saved equipment sculpt when available, then this fallback." % [variants.size(), copy_index + 1]
-	else:
-		visual_notice.text = "%d local variants. Unit %d shares a base appearance; %s can use an optional sculpt override." % [variants.size(), copy_index + 1, role_label]
-
-	reveal_appearance_when_ready = false
-
+	ArmyBuilderVisualGallery.render_visual_slots(self)
 func _build_visual_gallery(entry_index: int, copy_index: int, model_index: int) -> void:
-	if visual_gallery_grid == null or entry_index != selected_entry_index or visual_gallery_context.is_empty(): return
-	for child in visual_gallery_grid.get_children():
-		visual_gallery_grid.remove_child(child)
-		child.queue_free()
-	visual_gallery_buttons.clear()
-	var default_button := _visual_gallery_card("Automatic", "Local recommendation", "", entry_index, copy_index, model_index)
-	visual_gallery_grid.add_child(default_button)
-	visual_gallery_buttons.append(default_button)
-	var item: Dictionary = visual_gallery_context.get("item", {})
-	var saved_identities := [Roster.unit_visual_variant(item, copy_index), Roster.model_visual_override(item, copy_index, model_index)]
-	var listed_identities: Dictionary = {}
-	var ready_options: Array[Dictionary] = []
-	var pending_options: Array[Dictionary] = []
-	var ready_total := 0
-	var listed_total := 0
-	for variant_index in range(visual_gallery_variants.size()):
-		var raw_option: Variant = visual_gallery_variants[variant_index]
-		if not raw_option is Dictionary: continue
-		var option: Dictionary = raw_option
-		var identity := str(option.get("variant_id", ""))
-		if identity.is_empty(): continue
-		listed_identities[identity] = true
-		listed_total += 1
-		var is_ready := _visual_gallery_option_ready(option)
-		if is_ready: ready_total += 1
-		if not _visual_gallery_matches_search(option): continue
-		if is_ready: ready_options.append(option)
-		else: pending_options.append(option)
-	if visual_gallery_ready_only != null:
-		visual_gallery_ready_only.text = "Ready only · %d of %d" % [ready_total, listed_total]
-	var ready_only := _visual_gallery_ready_only_active()
-	var hidden_pending := 0
-	var visible_options: Array[Dictionary] = []
-	for option: Dictionary in ready_options: visible_options.append(option)
-	for option: Dictionary in pending_options:
-		if ready_only and not saved_identities.has(str(option.get("variant_id", ""))):
-			hidden_pending += 1
-			continue
-		visible_options.append(option)
-	for option: Dictionary in visible_options:
-		var identity := str(option.get("variant_id", ""))
-		var display_name := str(option.get("name", "Visual variant"))
-		if display_name.length() > 34: display_name = display_name.substr(0, 31) + "…"
-		if bool(option.get("paint_alternative", false)):
-			display_name += " · Texture %d" % int(option.get("paint_index", 0))
-		var availability_state := str(option.get("availability", "ready" if bool(option.get("ready", false)) else "download_pending"))
-		var availability := "✓ Ready locally"
-		match availability_state:
-			"downloading": availability = "Downloading now · fallback shown"
-			"download_pending": availability = "Click to download · fallback shown"
-			"conversion_failed": availability = "Click to retry download · fallback shown"
-			"missing": availability = "Click to download · fallback shown"
-		var availability_reason := str(option.get("availability_reason", ""))
-		var assessment := _appearance_model_match_assessment(option, item, copy_index, model_index)
-		var card := _visual_gallery_card(display_name, availability, identity, entry_index, copy_index, model_index, availability_reason, str(assessment.get("confidence", "unverified")), str(assessment.get("rationale", "")))
-		visual_gallery_grid.add_child(card)
-		visual_gallery_buttons.append(card)
-	for saved_identity: Variant in saved_identities:
-		var identity := str(saved_identity)
-		if identity.is_empty() or listed_identities.has(identity): continue
-		listed_identities[identity] = true
-		var unavailable := _visual_gallery_card("Saved appearance unavailable", "Preserved · fallback shown", identity, entry_index, copy_index, model_index, "This saved choice is preserved; its local asset is unavailable. Choose another look or prepare the asset again.", "unverified", "The saved candidate is missing from the local catalog.")
-		visual_gallery_grid.add_child(unavailable)
-		visual_gallery_buttons.append(unavailable)
-	_update_visual_gallery_selection()
-	var search_active := visual_gallery_search != null and not visual_gallery_search.text.strip_edges().is_empty()
-	if visible_options.is_empty() and (search_active or hidden_pending > 0):
-		var empty_result := Label.new()
-		if hidden_pending > 0:
-			empty_result.text = "%d candidate%s need local preparation and are hidden. Clear \"Ready only\" to browse them." % [hidden_pending, "s" if hidden_pending != 1 else ""]
-		else:
-			empty_result.text = "No local looks match this search. Clear the search to browse all candidates."
-		empty_result.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		visual_gallery_grid.add_child(empty_result)
-		visual_gallery_grid.columns = 1
-	else:
-		visual_gallery_grid.columns = 2
-
+	ArmyBuilderVisualGallery.build_visual_gallery(self, entry_index, copy_index, model_index)
 func _visual_gallery_option_ready(option: Dictionary) -> bool:
-	if bool(option.get("ready", false)): return true
-	return str(option.get("availability", "download_pending")) == "ready"
-
+	return ArmyBuilderVisualGallery.visual_gallery_option_ready(self, option)
 func _visual_gallery_ready_only_active() -> bool:
-	return visual_gallery_ready_only != null and visual_gallery_ready_only.button_pressed
-
+	return ArmyBuilderVisualGallery.visual_gallery_ready_only_active(self)
 func _toggle_visual_gallery_ready_only(pressed: bool, entry_index: int, copy_index: int, model_index: int) -> void:
-	visual_gallery_ready_only_preference = pressed
-	_build_visual_gallery(entry_index, copy_index, model_index)
-
+	ArmyBuilderVisualGallery.toggle_visual_gallery_ready_only(self, pressed, entry_index, copy_index, model_index)
 func _visual_gallery_matches_search(option: Dictionary) -> bool:
-	if visual_gallery_search == null: return true
-	var query_text := visual_gallery_search.text.strip_edges().to_lower()
-	if query_text.is_empty(): return true
-	var searchable := str(option.get("name", "")) + " " + str(option.get("visual_role", "")) + " " + str(option.get("visual_model_role", ""))
-	var weapons: Variant = option.get("visual_weapons", [])
-	if weapons is Array:
-		for weapon: Variant in weapons: searchable += " " + str(weapon)
-	return query_text in searchable.to_lower()
-
+	return ArmyBuilderVisualGallery.visual_gallery_matches_search(self, option)
 func _visual_gallery_card(title: String, status: String, identity: String, entry_index: int, copy_index: int, model_index: int, status_reason: String = "", confidence: String = "", confidence_reason: String = "") -> Button:
-	var card := Button.new()
-	card.toggle_mode = true
-	card.text = "%s\n%s" % [title, status]
-	if not confidence.is_empty(): card.text += "\nMatch: " + _appearance_confidence_label(confidence)
-	card.custom_minimum_size = Vector2(140, 68)
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	var tooltip_parts: Array[String] = [status_reason if not status_reason.is_empty() else status]
-	if not confidence_reason.is_empty():
-		tooltip_parts.append("Match confidence: %s — %s This rates local metadata, not exact sculpt parity." % [_appearance_confidence_label(confidence), confidence_reason])
-	card.tooltip_text = "\n".join(tooltip_parts)
-	card.set_meta("visual_variant_id", identity)
-	card.pressed.connect(_apply_visual_gallery_choice.bind(identity, entry_index, copy_index, model_index))
-	return card
-
+	return ArmyBuilderVisualGallery.visual_gallery_card(self, title, status, identity, entry_index, copy_index, model_index, status_reason, confidence, confidence_reason)
 func _set_visual_gallery_target(target: int) -> void:
-	visual_gallery_target = clampi(target, 0, 1)
-	_update_visual_gallery_selection()
-
+	ArmyBuilderVisualGallery.set_visual_gallery_target(self, target)
 func _visual_gallery_variant_ready(identity: String) -> bool:
-	if identity.is_empty(): return true
-	for raw_option: Variant in visual_gallery_variants:
-		if raw_option is Dictionary and str(raw_option.get("variant_id", "")) == identity:
-			return _visual_gallery_option_ready(raw_option)
-	if model_imports != null and model_imports.has_method("visual_variant_is_ready"):
-		return model_imports.visual_variant_is_ready(identity)
-	return false
-
+	return ArmyBuilderVisualGallery.visual_gallery_variant_ready(self, identity)
 func _apply_visual_gallery_choice(identity: String, entry_index: int, copy_index: int, model_index: int) -> void:
-	if selected_entry_index != entry_index or entry_index < 0 or entry_index >= draft.entries.size(): return
-	var item: Dictionary = draft.entries[entry_index]
-	var models := maxi(1, int(item.get("models", 1)))
-	if copy_index < 0 or copy_index >= int(item.get("copies", 0)) or model_index < 0 or model_index >= models: return
-	if visual_gallery_target == 0:
-		_set_visual_slot(copy_index * models, identity)
-	else:
-		_set_model_visual_override(copy_index * models + model_index, identity)
-	_update_visual_gallery_selection()
-	if not identity.is_empty() and not _visual_gallery_variant_ready(identity) and model_imports != null and model_imports.has_method("download_variants_for"):
-		model_imports.download_variants_for(str(item.unit_id), identity)
-		if visual_gallery_detail != null:
-			visual_gallery_detail.text = "Downloading selected miniature… preview refreshes automatically when ready."
-		if notice != null:
-			notice.text = "Downloading selected miniature for %s…" % str(item.get("name", "unit"))
-			notice.visible = true
-
+	ArmyBuilderVisualGallery.apply_visual_gallery_choice(self, identity, entry_index, copy_index, model_index)
 func _update_visual_gallery_selection() -> void:
-	if visual_gallery_context.is_empty() or visual_gallery_detail == null: return
-	var item: Dictionary = visual_gallery_context.get("item", {})
-	var copy_index := int(visual_gallery_context.get("copy_index", 0))
-	var model_index := int(visual_gallery_context.get("model_index", 0))
-	var mode := Roster.model_visual_selection_mode(item, copy_index, model_index)
-	if visual_gallery_unit_target != null: visual_gallery_unit_target.button_pressed = visual_gallery_target == 0
-	if visual_gallery_model_target != null:
-		visual_gallery_model_target.button_pressed = visual_gallery_target == 1
-		visual_gallery_model_target.text = "Model %d · %s" % [model_index + 1, "Manual" if mode == "manual" else "Auto"]
-		visual_gallery_model_target.tooltip_text = "Optional sculpt override for %s (%s). Rules equipment stays unchanged." % [_visual_model_role_label(item, model_index, copy_index), "Manual" if mode == "manual" else "Auto"]
-	var identity := Roster.unit_visual_variant(item, copy_index) if visual_gallery_target == 0 else Roster.model_visual_override(item, copy_index, model_index)
-	for card: Button in visual_gallery_buttons:
-		card.button_pressed = str(card.get_meta("visual_variant_id", "")) == identity
-	if visual_gallery_target == 0:
-		if not visual_gallery_buttons.is_empty(): visual_gallery_buttons[0].text = "Automatic\nLocal recommendation"
-		visual_gallery_detail.text = _appearance_rationale(visual_gallery_variants, identity, false, item, copy_index, model_index)
-	else:
-		if not visual_gallery_buttons.is_empty(): visual_gallery_buttons[0].text = "Use unit look\nAllow role match"
-		visual_gallery_detail.text = _appearance_rationale(visual_gallery_variants, identity, true, item, copy_index, model_index)
-	visual_gallery_detail.tooltip_text = _model_visual_mode_summary(item, copy_index, model_index) + "\n" + visual_gallery_detail.text + "\nAppearance does not change saved equipment, points, rules or match state."
-	_update_visual_gallery_apply_button()
-
+	ArmyBuilderVisualGallery.update_visual_gallery_selection(self)
 func _model_visual_mode_summary(item: Dictionary, copy_index: int, model_index: int) -> String:
-	if Roster.model_visual_selection_mode(item, copy_index, model_index) == "manual":
-		return "Manual model appearance is saved. If its local asset is unavailable, the game keeps this choice and shows a fallback."
-	return "Automatic model appearance is saved. The resolver follows the unit look, equipment/role matches and local fallback order."
-
+	return ArmyBuilderVisualGallery.model_visual_mode_summary(self, item, copy_index, model_index)
 func _update_visual_gallery_apply_button() -> void:
-	if visual_gallery_apply_similar_button == null: return
-	visual_gallery_apply_similar_button.visible = false
-	if visual_gallery_target != 1 or visual_gallery_context.is_empty(): return
-	var entry_index := int(visual_gallery_context.get("entry_index", -1))
-	if entry_index < 0 or entry_index >= draft.entries.size(): return
-	var item: Dictionary = draft.entries[entry_index]
-	var copy_index := int(visual_gallery_context.get("copy_index", -1))
-	var model_index := int(visual_gallery_context.get("model_index", -1))
-	var similar := _similar_visual_model_indices(item, copy_index, model_index)
-	if similar.is_empty(): return
-	var current_override := Roster.model_visual_override(item, copy_index, model_index)
-	var plural := "" if similar.size() == 1 else "s"
-	if current_override.is_empty():
-		visual_gallery_apply_similar_button.text = "Reset %d matching model%s in this copy to unit look" % [similar.size(), plural]
-	else:
-		visual_gallery_apply_similar_button.text = "Apply this look to %d matching model%s in this copy" % [similar.size(), plural]
-	visual_gallery_apply_similar_button.tooltip_text = "Matches the same model role and saved equipment; equipment stays unchanged."
-	visual_gallery_apply_similar_button.visible = true
-
+	ArmyBuilderVisualGallery.update_visual_gallery_apply_button(self)
 func _similar_visual_model_indices(item: Dictionary, copy_index: int, model_index: int) -> Array[int]:
-	var result: Array[int] = []
-	var models := int(item.get("models", 0))
-	if copy_index < 0 or copy_index >= int(item.get("copies", 0)) or model_index < 0 or model_index >= models: return result
-	var selected_key := _visual_similarity_key(item, copy_index, model_index)
-	if selected_key.is_empty(): return result
-	for candidate_index in range(models):
-		if candidate_index == model_index: continue
-		if _visual_similarity_key(item, copy_index, candidate_index) == selected_key:
-			result.append(candidate_index)
-	return result
-
+	return ArmyBuilderVisualGallery.similar_visual_model_indices(self, item, copy_index, model_index)
 func _visual_similarity_key(item: Dictionary, copy_index: int, model_index: int) -> String:
-	var definition := str(item.get("unit_id", ""))
-	var role := Roster.model_equipment_role(item, copy_index, model_index)
-	if role.is_empty(): return ""
-	var equipment := Roster.model_equipment(item, copy_index, model_index)
-	if equipment.is_empty(): return ""
-	var equipment_keys: Array = equipment.keys()
-	equipment_keys.sort()
-	var parts: Array[String] = [definition, role]
-	for key: Variant in equipment_keys:
-		parts.append("%s=%s" % [str(key), str(equipment[key])])
-	return "|".join(parts)
-
+	return ArmyBuilderVisualGallery.visual_similarity_key(self, item, copy_index, model_index)
 func _apply_visual_override_to_similar_models() -> void:
-	if visual_gallery_target != 1 or visual_gallery_context.is_empty(): return
-	var entry_index := int(visual_gallery_context.get("entry_index", -1))
-	if entry_index < 0 or entry_index >= draft.entries.size(): return
-	var item: Dictionary = draft.entries[entry_index]
-	var copy_index := int(visual_gallery_context.get("copy_index", -1))
-	var model_index := int(visual_gallery_context.get("model_index", -1))
-	var similar := _similar_visual_model_indices(item, copy_index, model_index)
-	if similar.is_empty(): return
-	var models := int(item.get("models", 0))
-	var visual_id := Roster.model_visual_override(item, copy_index, model_index)
-	var changed := false
-	for similar_model_index: int in similar:
-		if Roster.model_visual_override(item, copy_index, similar_model_index) == visual_id: continue
-		Roster.set_model_visual_override(item, copy_index, similar_model_index, visual_id)
-		changed = true
-	if not changed: return
-	save_error = ""
-	dirty = true
-	_preview_entry(item, copy_index * models + model_index)
-	_render_summary()
-	_update_visual_gallery_selection()
-
+	ArmyBuilderVisualGallery.apply_visual_override_to_similar_models(self)
 func _appearance_detail_label() -> Label:
 	return ArmyBuilderWorkshop.appearance_detail_label(self)
 
@@ -2827,651 +1694,81 @@ func _appearance_model_match_rationale(option: Dictionary, item: Dictionary, cop
 	return ArmyBuilderWorkshop.appearance_model_match_rationale(self, option, item, copy_index, model_index)
 
 func _appearance_model_match_assessment(option: Dictionary, item: Dictionary, copy_index: int, model_index: int) -> Dictionary:
-	if item.is_empty(): return _visual_match_assessment("unverified", "No saved unit and model context is available for comparison.")
-	var definition := str(item.get("unit_id", ""))
-	if SavedEquipment.supports(definition):
-		var role_unit := {"definition_id": definition}
-		SavedEquipment.prepare(role_unit, definition, Roster.model_equipment(item, copy_index, model_index), int(item.models), model_index)
-		return _equipment_match_assessment(option, definition, role_unit, "Saved equipment", "source-listed weapon package")
-	var catalog_role := str(option.get("visual_role", ""))
-	if catalog_role.is_empty(): catalog_role = str(option.get("visual_model_role", ""))
-	if definition.ends_with(":intercessor-squad") and model_index == 0:
-		var loadout := Roster.intercessor_sergeant_loadout(item, copy_index)
-		var role_unit := {"definition_id": definition, "sergeant": true, "intercessor_rifle_choice": str(loadout.get("rifle_choice", "bolt-rifle")), "intercessor_melee_choice": str(loadout.get("melee_choice", "knives-and-fists"))}
-		var expected_role := ForceOrgMatcher.intercessor_sergeant_visual_role(role_unit)
-		if catalog_role == expected_role:
-			return _visual_match_assessment("strong", "reviewed visual role matches this Sergeant's saved equipment")
-		if catalog_role.begins_with("intercessor-sergeant:"):
-			return _visual_match_assessment("conflict", "reviewed Sergeant visual mapping is for a different saved loadout")
-		return _visual_match_assessment("unverified", "this Sergeant's saved rifle and melee combination has no matching role recorded here")
-	if definition.ends_with(":hellblaster-squad") and model_index == 0:
-		var choice_id := str(Roster.model_equipment(item, copy_index, model_index).get("hellblaster_sergeant_pistol", "bolt-pistol"))
-		var weapon_name := "Plasma Pistol" if choice_id == "plasma-pistol" else "Bolt Pistol"
-		var profile := CurrentMarines.profile("hellblaster-squad")
-		var ranged: Array = profile.get("ranged", []).duplicate(true)
-		if ranged.size() == 2: ranged[1] = CurrentMarines.hellblaster_pistol(choice_id == "plasma-pistol")
-		var role_unit := {"definition_id": definition, "sergeant": true, "ranged_weapons": ranged, "melee_weapons": profile.get("melee", []).duplicate(true)}
-		return _equipment_match_assessment(option, definition, role_unit, "Hellblaster Sergeant", weapon_name)
-	if definition.ends_with(":assault-intercessor-squad") and model_index == 0:
-		var equipment := Roster.model_equipment(item, copy_index, model_index)
-		var pistol_choice := str(equipment.get("assault_intercessor_sergeant_pistol", "heavy-bolt-pistol"))
-		var melee_choice := str(equipment.get("assault_intercessor_sergeant_melee", "chainsword"))
-		var pistol_name: String = str({"heavy-bolt-pistol": "Heavy Bolt Pistol", "hand-flamer": "Hand Flamer", "plasma-pistol": "Plasma Pistol"}.get(pistol_choice, "Unresolved pistol"))
-		var melee_name: String = str({"chainsword": "Chainsword", "power-fist": "Power Fist", "power-weapon": "Power Weapon", "thunder-hammer": "Thunder Hammer"}.get(melee_choice, "Unresolved melee weapon"))
-		var role_unit := {"definition_id": definition, "sergeant": true, "ranged_weapons": [CurrentMarines.assault_intercessor_sergeant_pistol(pistol_choice)], "melee_weapons": [CurrentMarines.assault_intercessor_sergeant_melee(melee_choice)]}
-		return _equipment_match_assessment(option, definition, role_unit, "Assault Intercessor Sergeant", "%s and %s" % [pistol_name, melee_name])
-	if definition.ends_with(":heavy-intercessor-squad") and model_index > 0:
-		var equipment := Roster.model_equipment(item, copy_index, model_index)
-		var equipped := bool(equipment.get("heavy_intercessor_bolter", false))
-		var profile := CurrentMarines.profile("heavy-intercessor-squad")
-		var ranged: Array = profile.get("ranged", []).duplicate(true)
-		if equipped:
-			var alternatives: Array = profile.get("additional_weapon_profiles", {}).get("ranged", [])
-			if alternatives.size() == 1 and str(alternatives[0].get("id", "")) == "heavy-bolter":
-				ranged = ranged.filter(func(weapon: Dictionary) -> bool: return str(weapon.get("id", "")) != "heavy-bolt-rifle")
-				ranged.append(alternatives[0].duplicate(true))
-		var role_unit := {"definition_id": definition, "sergeant": false, "ranged_weapons": ranged, "melee_weapons": profile.get("melee", []).duplicate(true)}
-		var weapon_name := "Heavy Bolter" if equipped else "Heavy Bolt Rifle"
-		return _equipment_match_assessment(option, definition, role_unit, "Heavy Intercessor", weapon_name)
-	if definition.ends_with(":intercessor-squad") and model_index > 0:
-		var equipment := Roster.model_equipment(item, copy_index, model_index)
-		if not bool(equipment.get("intercessor_grenade_launcher", false)):
-			return _visual_match_assessment("unverified", "No supported model-specific equipment comparison is available for this Intercessor.")
-		if catalog_role == ForceOrgMatcher.INTERCESSOR_GRENADIER_ROLE:
-			return _visual_match_assessment("strong", "reviewed visual role matches this miniature's saved Grenade Launcher")
-		if catalog_role.begins_with("intercessor-model:"):
-			return _visual_match_assessment("conflict", "reviewed Intercessor role mapping does not match this miniature's saved Grenade Launcher")
-		return _visual_match_assessment("unverified", "this miniature's saved Grenade Launcher has no matching role recorded here")
-	if definition.ends_with(":eliminator-squad"):
-		var equipment := Roster.model_equipment(item, copy_index, model_index)
-		var choice_id := str(equipment.get("eliminator_sergeant_ranged", "sniper")) if model_index == 0 else str(equipment.get("eliminator_trooper_ranged", "sniper"))
-		var weapon_label := str(Roster.ELIMINATOR_SERGEANT_WEAPONS.get(choice_id, "Bolt Sniper Rifle"))
-		var role_unit := {"definition_id": definition, "sergeant": model_index == 0, "ranged_weapons": [CurrentMarines.eliminator_gun(choice_id)], "melee_weapons": []}
-		return _equipment_match_assessment(option, definition, role_unit, "Eliminator model", weapon_label)
-	if definition.ends_with(":outrider-squad"):
-		var equipment := Roster.model_equipment(item, copy_index, model_index)
-		var has_plasma := bool(equipment.get("outrider_plasma_pistol", false))
-		var melee_choice := str(equipment.get("outrider_sergeant_melee", "chainsword")) if model_index == 0 else "chainsword"
-		var weapons := CurrentMarines.outrider_weapons(has_plasma, melee_choice)
-		var role_unit := {"definition_id": definition, "sergeant": model_index == 0, "ranged_weapons": weapons.ranged, "melee_weapons": weapons.melee}
-		return _equipment_match_assessment(option, definition, role_unit, "Outrider", "saved weapon package")
-	if definition.ends_with(":ravenwing-darkshroud"):
-		var cannon_choice := Roster.ravenwing_darkshroud_loadout(item, copy_index)
-		var profile := CurrentMarines.profile("ravenwing-darkshroud")
-		var ranged: Array = profile.get("ranged", []).duplicate(true)
-		if cannon_choice == "assault-cannon":
-			ranged = ranged.filter(func(weapon: Dictionary) -> bool: return str(weapon.get("id", "")) != "heavy-bolter")
-			var additional: Array = profile.get("additional_weapon_profiles", {}).get("ranged", [])
-			if additional.size() == 1: ranged.append(additional[0].duplicate(true))
-		var role_unit := {"definition_id": definition, "ranged_weapons": ranged, "melee_weapons": profile.get("melee", []).duplicate(true)}
-		var weapon_name := "Assault Cannon" if cannon_choice == "assault-cannon" else "Heavy Bolter"
-		return _equipment_match_assessment(option, definition, role_unit, "Darkshroud", weapon_name)
-	if definition.ends_with(":land-speeder"):
-		var cannon_choice := str(Roster.model_equipment(item, copy_index, model_index).get("land_speeder_cannon", "onslaught"))
-		var profile := CurrentMarines.profile("land-speeder")
-		var ranged: Array = profile.get("ranged", []).duplicate(true)
-		if cannon_choice == "pyrecannon":
-			ranged = ranged.filter(func(weapon: Dictionary) -> bool: return str(weapon.get("id", "")) != "onslaught-gatling-cannon")
-			var additional: Array = profile.get("additional_weapon_profiles", {}).get("ranged", [])
-			if additional.size() == 1: ranged.append(additional[0].duplicate(true))
-		var role_unit := {"definition_id": definition, "model_role": "land-speeder", "ranged_weapons": ranged, "melee_weapons": profile.get("melee", []).duplicate(true)}
-		var weapon_name := "Pyrecannon" if cannon_choice == "pyrecannon" else "Onslaught Gatling Cannon"
-		return _equipment_match_assessment(option, definition, role_unit, "Land Speeder", weapon_name)
-	if definition.ends_with(":land-speeder-vengeance"):
-		var cannon_choice := str(Roster.model_equipment(item, copy_index, model_index).get("land_speeder_vengeance_cannon", "heavy-bolter"))
-		var profile := CurrentMarines.profile("land-speeder-vengeance")
-		var ranged: Array = profile.get("ranged", []).duplicate(true)
-		if cannon_choice == "assault-cannon":
-			ranged = ranged.filter(func(weapon: Dictionary) -> bool: return str(weapon.get("id", "")) != "heavy-bolter")
-			var additional: Array = profile.get("additional_weapon_profiles", {}).get("ranged", [])
-			if additional.size() == 1: ranged.append(additional[0].duplicate(true))
-		var role_unit := {"definition_id": definition, "model_role": "land-speeder-vengeance", "ranged_weapons": ranged, "melee_weapons": profile.get("melee", []).duplicate(true)}
-		var weapon_name := "Assault Cannon" if cannon_choice == "assault-cannon" else "Heavy Bolter"
-		return _equipment_match_assessment(option, definition, role_unit, "Land Speeder Vengeance", weapon_name)
-	if definition.ends_with(":baal-predator"):
-		var equipment := Roster.model_equipment(item, copy_index, model_index)
-		var primary := str(equipment.get("baal_predator_primary_cannon", "twin-assault-cannon"))
-		var sponsons := str(equipment.get("baal_predator_sponson_package", "none"))
-		var storm_bolter := bool(equipment.get("baal_predator_storm_bolter", false))
-		var missile := bool(equipment.get("baal_predator_hunter_killer_missile", false))
-		var profile := CurrentMarines.profile("baal-predator")
-		var ranged := CurrentMarines.baal_predator_weapons(primary, sponsons, storm_bolter, missile)
-		if ranged.is_empty(): return _visual_match_assessment("unverified", "The saved Baal Predator package does not resolve to the local weapon profiles.")
-		var role_unit := {"definition_id": definition, "model_role": "baal-predator", "ranged_weapons": ranged, "melee_weapons": profile.get("melee", []).duplicate(true)}
-		var loadout := "%s; %s%s%s" % [primary, sponsons, "; Storm Bolter" if storm_bolter else "", "; Hunter-killer Missile" if missile else ""]
-		return _equipment_match_assessment(option, definition, role_unit, "Baal Predator", loadout)
-	if definition.ends_with(":predator-destructor"):
-		var equipment := Roster.model_equipment(item, copy_index, model_index)
-		var heavy_bolters := bool(equipment.get("predator_destructor_heavy_bolters", false))
-		var missile := bool(equipment.get("predator_destructor_hunter_killer_missile", false))
-		var storm_bolter := bool(equipment.get("predator_destructor_storm_bolter", false))
-		var profile := CurrentMarines.profile("predator-destructor")
-		var weapons := CurrentMarines.predator_destructor_weapons(heavy_bolters, missile, storm_bolter)
-		if weapons.is_empty(): return _visual_match_assessment("unverified", "The saved Predator Destructor package does not resolve to the local weapon profiles.")
-		var role_unit := {"definition_id": definition, "model_role": "predator-destructor", "ranged_weapons": weapons.ranged, "melee_weapons": weapons.melee}
-		var loadout := "%s%s%s" % ["two Heavy Bolters" if heavy_bolters else "two Lascannons", "; Storm Bolter" if storm_bolter else "", "; Hunter-killer Missile" if missile else ""]
-		return _equipment_match_assessment(option, definition, role_unit, "Predator Destructor", loadout)
-	if definition.ends_with(":predator-annihilator"):
-		var equipment := Roster.model_equipment(item, copy_index, model_index)
-		var heavy_bolters := bool(equipment.get("predator_annihilator_heavy_bolters", false))
-		var missile := bool(equipment.get("predator_annihilator_hunter_killer_missile", false))
-		var storm_bolter := bool(equipment.get("predator_annihilator_storm_bolter", false))
-		var profile := CurrentMarines.profile("predator-annihilator")
-		var weapons := CurrentMarines.predator_annihilator_weapons(heavy_bolters, missile, storm_bolter)
-		if weapons.is_empty(): return _visual_match_assessment("unverified", "The saved Predator Annihilator package does not resolve to the local weapon profiles.")
-		var role_unit := {"definition_id": definition, "model_role": "predator-annihilator", "ranged_weapons": weapons.ranged, "melee_weapons": weapons.melee}
-		var loadout := "%s%s%s" % ["two Heavy Bolters" if heavy_bolters else "two Lascannons", "; Storm Bolter" if storm_bolter else "", "; Hunter-killer Missile" if missile else ""]
-		return _equipment_match_assessment(option, definition, role_unit, "Predator Annihilator", loadout)
-	if definition.ends_with(":invader-atvs"):
-		var multi_melta := bool(Roster.model_equipment(item, copy_index, model_index).get("invader_atv_multi_melta", false))
-		var weapons := CurrentMarines.invader_atv_weapons(multi_melta)
-		var role_unit := {"definition_id": definition, "model_role": "invader-atv", "ranged_weapons": weapons, "melee_weapons": []}
-		var weapon_name := "Multi-melta" if multi_melta else "Onslaught Gatling Cannon"
-		return _equipment_match_assessment(option, definition, role_unit, "Invader ATV", weapon_name)
-	if definition.ends_with(":inceptor-squad"):
-		var weapon_choice := str(Roster.model_equipment(item, copy_index, model_index).get("inceptor_weapon", "assault-bolters"))
-		var profile := CurrentMarines.profile("inceptor-squad")
-		var ranged: Array = profile.get("ranged", []).duplicate(true) if weapon_choice == "assault-bolters" else profile.get("additional_weapon_profiles", {}).get("ranged", []).duplicate(true)
-		var weapon_name := "Plasma Exterminators" if weapon_choice == "plasma-exterminators" else "Assault Bolters"
-		if ranged.is_empty(): return _visual_match_assessment("unverified", "The selected %s profile is not available in the local source." % weapon_name)
-		var role_unit := {"definition_id": definition, "sergeant": model_index == 0, "ranged_weapons": ranged, "melee_weapons": profile.get("melee", []).duplicate(true)}
-		return _equipment_match_assessment(option, definition, role_unit, "Inceptor", weapon_name)
-	return _visual_match_assessment("unverified", "No supported model/loadout comparison is available for this candidate.")
-
+	return ArmyBuilderVisualGallery.appearance_model_match_assessment(self, option, item, copy_index, model_index)
 func _equipment_match_assessment(option: Dictionary, definition: String, unit: Dictionary, subject: String, loadout: String) -> Dictionary:
-	var assessment := ForceOrgMatcher.equipment_visual_assessment(option, definition, unit)
-	var confidence := str(assessment.get("confidence", "unverified"))
-	var matched_list: Variant = assessment.get("matched_weapons", [])
-	var configured_list: Variant = assessment.get("configured_weapons", [])
-	var matched: int = matched_list.size() if matched_list is Array else 0
-	var configured: int = configured_list.size() if configured_list is Array else 0
-	var rationale := ""
-	match confidence:
-		"strong": rationale = "catalog equipment hints match this %s's saved %s (%d/%d configured weapon labels)" % [subject, loadout, matched, configured]
-		"partial": rationale = "catalog equipment hints match this %s's saved %s in part (%d/%d configured weapon labels)" % [subject, loadout, matched, configured]
-		"role_only": rationale = "model-role hint matches this %s; its saved %s is not confirmed by weapon hints" % [subject, loadout]
-		"conflict": rationale = "recorded role or equipment hints conflict with this %s's saved %s" % [subject, loadout]
-		_: rationale = "this %s's saved %s has no matching catalog hint" % [subject, loadout]
-	assessment.rationale = rationale
-	return assessment
-
+	return ArmyBuilderVisualGallery.equipment_match_assessment(self, option, definition, unit, subject, loadout)
 func _visual_match_assessment(confidence: String, rationale: String) -> Dictionary:
-	return {"confidence": confidence, "rationale": rationale, "coverage": 0.0, "matched_weapons": [], "configured_weapons": []}
-
+	return ArmyBuilderVisualGallery.visual_match_assessment(self, confidence, rationale)
 func _appearance_confidence_label(confidence: String) -> String:
 	return ArmyBuilderWorkshop.appearance_confidence_label(self, confidence)
 
 func _set_visual_slot(slot: int, variant_id: String) -> void:
-	if selected_entry_index < 0 or selected_entry_index >= draft.entries.size(): return
-	var item: Dictionary = draft.entries[selected_entry_index]
-	_ensure_visual_slots(item)
-	var models := int(item.get("models", 0))
-	if models <= 0 or slot < 0 or slot >= item.visual_variants.size(): return
-	Roster.set_unit_visual_variant(item, floori(float(slot) / float(models)), variant_id)
-	save_error = ""
-	_preview_entry(item, slot)
-	dirty = true
-	_render_summary()
-
+	ArmyBuilderVisualGallery.set_visual_slot(self, slot, variant_id)
 func _set_model_visual_override(slot: int, variant_id: String) -> void:
-	if selected_entry_index < 0 or selected_entry_index >= draft.entries.size(): return
-	var item: Dictionary = draft.entries[selected_entry_index]
-	_ensure_visual_slots(item)
-	if slot < 0 or slot >= item.visual_model_overrides.size(): return
-	var models := int(item.get("models", 0))
-	if models <= 0: return
-	Roster.set_model_visual_override(item, floori(float(slot) / float(models)), posmod(slot, models), variant_id)
-	save_error = ""
-	_preview_entry(item, slot)
-	dirty = true
-	_render_summary()
-
+	ArmyBuilderVisualGallery.set_model_visual_override(self, slot, variant_id)
 func _download_unit_variants() -> void:
-	if selected_entry_index < 0 or selected_entry_index >= draft.entries.size() or model_imports == null: return
-	var item: Dictionary = draft.entries[selected_entry_index]
-	var models := maxi(1, int(item.get("models", 1)))
-	var copy_index := floori(float(preview_slot) / float(models))
-	var model_index := posmod(preview_slot, models)
-	var selected := Roster.model_visual_override(item, copy_index, model_index)
-	if selected.is_empty(): selected = Roster.unit_visual_variant(item, copy_index)
-	if selected.is_empty():
-		selected = Roster.palette_variant(draft, str(item.unit_id), _appearance_index_for(item, copy_index))
-	model_imports.download_variants_for(str(item.unit_id), selected)
-
+	ArmyBuilderVisualGallery.download_unit_variants(self)
 func _appearance_index_for(item: Dictionary, copy_index: int) -> int:
 	return ArmyBuilderWorkshop.appearance_index_for(self, item, copy_index)
 
 func set_visual_status(message: String) -> void:
-	if visual_notice != null: visual_notice.text = message
+	if visual_notice != null:
+		visual_notice.text = message
+		visual_notice.visible = not message.strip_edges().is_empty()
 
 func _select_profile(index: int) -> void:
-	if source.busy:
-		library_notice.text = "Cancel the refresh before switching profiles."
-		_render_profiles()
-		return
-	_sync()
-	drafts[store.data.active] = draft.duplicate(true)
-	var error: String = store.select_profile(profile_picker.get_item_metadata(index))
-	if not error.is_empty():
-		library_notice.text = error
-		_render_profiles()
-		return
-	draft = drafts.get(store.data.active, Roster.new_list(source.edition, "")).duplicate(true)
-	dirty = true
-	_render_profiles()
-	if source.edition != draft.edition: source.select_edition(draft.edition)
-	_render_draft()
-	library_notice.text = "Active profile: " + store.active().name
-
+	ArmyBuilderEquipmentControls.select_profile(self, index)
 func _create_profile() -> void:
-	_sync()
-	drafts[store.data.active] = draft.duplicate(true)
-	var error: String = store.create_profile(profile_name.text)
-	if not error.is_empty():
-		library_notice.text = error
-		return
-	profile_name.clear()
-	if profile_create_row != null: profile_create_row.visible = false
-	draft = Roster.new_list(source.edition, "")
-	dirty = false
-	_render_profiles()
-	_render_draft()
-	overview.visible = false
-	editor.visible = true
-	library_notice.text = "Local profile created."
-
+	ArmyBuilderEquipmentControls.create_profile(self)
 func _load_list() -> void:
-	if source.busy:
-		notice.text = "Cancel the refresh before loading another list."
-		return
-	if saved_picker.item_count == 0: return
-	_request_editor_action(_load_list_by_id.bind(str(saved_picker.get_selected_metadata())))
-
+	ArmyBuilderEquipmentControls.load_list(self)
 func _load_list_by_id(id: String) -> void:
-	if source.busy:
-		library_notice.text = "Cancel the catalog refresh before loading another army."
-		return
-	var list := _find_saved_list(id)
-	if list.is_empty(): return
-	draft = list.duplicate(true)
-	selected_saved_id = id
-	dirty = false
-	selected_entry_index = -1
-	editor.visible = true
-	overview.visible = false
-	if source.edition != draft.edition: source.select_edition(draft.edition)
-	_render_draft()
-	_render_profiles()
-	notice.text = "Army loaded with its saved costs and local appearances."
-
+	ArmyBuilderEquipmentControls.load_list_by_id(self, id)
 func _save() -> bool:
-	_sync()
-	var inspected_slot := preview_slot
-	var saved: Dictionary = store.save_list(draft)
-	save_error = str(saved.error)
-	notice.text = saved.error
-	if not saved.error.is_empty():
-		_render_summary()
-		return false
-	draft = saved.list
-	dirty = false
-	selected_saved_id = draft.id
-	_render_profiles()
-	_render_summary()
-	if editor.visible and selected_entry_index >= 0 and selected_entry_index < draft.entries.size():
-		_select_entry(selected_entry_index)
-		_preview_entry(draft.entries[selected_entry_index], inspected_slot)
-		if editor_tabs.current_tab == 2: _open_entry_appearance()
-	notice.text = ""
-	library_changed.emit()
-	return true
-
+	return ArmyBuilderEquipmentControls.save(self)
 func _save_copy() -> void:
-	_sync()
-	var original_draft := draft.duplicate(true)
-	var original_dirty := dirty
-	var old_name := name_input.text
-	draft.id = ""
-	name_input.text = old_name.left(110) + " (copy)"
-	if not _save():
-		draft = original_draft
-		dirty = original_dirty
-		name_input.text = old_name
-		_render_summary()
-
+	ArmyBuilderEquipmentControls.save_copy(self)
 func _ask_delete() -> void:
-	if selected_saved_id.is_empty():
-		library_notice.text = "Select a saved army first."
-		return
-	deleting = selected_saved_id
-	var list := _find_saved_list(deleting)
-	delete_dialog.dialog_text = "Delete '%s' from profile %s?" % [list.get("name", "this army"), store.active().get("name", "Local Player")]
-	delete_dialog.popup_centered()
-
+	ArmyBuilderEquipmentControls.ask_delete(self)
 func _delete_list() -> void:
-	var error: String = store.delete_list(deleting)
-	if error.is_empty() and draft.id == deleting:
-		draft.id = ""
-		dirty = true
-	if error.is_empty(): selected_saved_id = ""
-	library_notice.text = "Army deleted; the open draft was kept." if error.is_empty() else error
-	if notice != null: notice.text = library_notice.text
-	_render_profiles()
-	_render_summary()
-	library_changed.emit()
-
+	ArmyBuilderEquipmentControls.delete_list(self)
 func _category_selected(_index: int) -> void:
-	if updating: return
-	var category: String = category_picker.get_selected_metadata()
-	if category != "custom": points_limit.value = Roster.LIMITS[category]
-	points_limit.editable = category == "custom"
-	_changed()
-
+	ArmyBuilderEquipmentControls.category_selected(self, _index)
 func _edition_selected(index: int) -> void:
-	if updating: return
-	if not draft.entries.is_empty():
-		edition_picker.select(Roster.EDITIONS.find(draft.edition))
-		notice.text = "Create an empty list before changing the edition."
-		return
-	draft.edition = Roster.EDITIONS[index]
-	draft.faction = ""
-	draft.catalog_digest = ""
-	dirty = true
-	source.select_edition(draft.edition)
-
+	ArmyBuilderEquipmentControls.edition_selected(self, index)
 func _faction_selected(index: int) -> void:
-	if updating: return
-	var faction := faction_picker.get_item_text(index)
-	for item: Dictionary in draft.entries:
-		if not Roster.faction_allowed(faction, item.faction, draft.allow_allies):
-			notice.text = "Remove incompatible units or allow other factions before changing the army."
-			_fill_factions()
-			return
-	draft.faction = faction
-	dirty = true
-	_filter_units()
-	_render_summary()
-
+	ArmyBuilderEquipmentControls.faction_selected(self, index)
 func _catalog_changed(message: String) -> void:
-	catalog_status.text = message
-	refresh_button.disabled = source.busy
-	cancel_button.disabled = not source.busy
-	edition_picker.disabled = source.busy
-	_fill_factions()
-	_render_summary()
-
+	ArmyBuilderEquipmentControls.catalog_changed(self, message)
 func _fill_factions() -> void:
-	var factions: Dictionary = {}
-	for unit: Dictionary in source.catalog.get("units", []): factions[unit.faction] = true
-	if not draft.faction.is_empty(): factions[draft.faction] = true
-	var names := factions.keys()
-	names.sort()
-	faction_picker.clear()
-	for faction: String in names: faction_picker.add_item(faction)
-	if draft.faction.is_empty() and not names.is_empty():
-		draft.faction = "Space Marines" if names.has("Space Marines") else names[0]
-	for index in range(faction_picker.item_count):
-		if faction_picker.get_item_text(index) == draft.faction: faction_picker.select(index)
-	_filter_units()
-
+	ArmyBuilderEquipmentControls.fill_factions(self)
 func _filter_units() -> void:
-	unit_picker.clear()
-	choice_picker.clear()
-	selected_unit = {}
-	if candidate_preview and miniature_preview != null:
-		miniature_preview.show_model({}, null, false)
-		miniature_preview.title.text = "Catalog · select a unit"
-		preview_model_input.hide()
-	_refresh_construction_scope_hint()
-	if composition_picker != null:
-		composition_picker.clear()
-		composition_picker.visible = false
-		composition_hint.visible = false
-	_refresh_addition_summary()
-	add_button.disabled = true
-	var chapter_state := _draft_chapter_state()
-	_refresh_chapter_status(chapter_state)
-	for unit: Dictionary in source.catalog.get("units", []):
-		if unit.edition != draft.edition or not Roster.faction_allowed(draft.faction, unit.faction, allies.button_pressed): continue
-		if draft.faction == "Space Marines":
-			var unit_chapters := CurrentMarines.chapter_keywords(str(unit.get("source_id", "")))
-			if unit_chapters.size() > 1: continue
-			if not unit_chapters.is_empty() and not chapter_state.chapters.is_empty():
-				if chapter_state.chapters.size() > 1 or unit_chapters[0] != chapter_state.chapters[0]: continue
-		if not query.text.strip_edges().is_empty() and query.text.strip_edges().to_lower() not in unit.name.to_lower(): continue
-		var roles := {1: ["Character", "Personagem"], 2: ["Battleline", "Linha de batalha"], 3: ["Dedicated transport", "Transporte dedicado"], 4: ["Other units"]}
-		if role_picker.selected > 0 and unit.role not in roles[role_picker.selected]: continue
-		var source_suffix := " • " + str(unit.source_scope) if str(unit.get("source_scope", "")) != "" else ""
-		unit_picker.add_item(unit.name + source_suffix + (" • " + unit.faction if unit.faction != draft.faction else ""))
-		unit_picker.set_item_metadata(unit_picker.item_count - 1, unit)
-		unit_picker.set_item_tooltip(unit_picker.item_count - 1, str(unit.name) + "\n" + str(unit.role) + " · select to inspect available sizes and costs")
-
+	ArmyBuilderEquipmentControls.filter_units(self)
 func _draft_chapter_state() -> Dictionary:
-	var chapters: Array[String] = []
-	var outside_catalog := false
-	if draft.get("edition", "") != "11e" or draft.get("faction", "") != "Space Marines":
-		return {"applies": false, "chapters": chapters, "outside_catalog": false}
-	for entry: Dictionary in draft.get("entries", []):
-		var unit: Dictionary = source.lookup(str(entry.get("unit_id", "")))
-		if unit.is_empty():
-			outside_catalog = true
-			continue
-		for chapter: String in CurrentMarines.chapter_keywords(str(unit.get("source_id", ""))):
-			if chapter not in chapters: chapters.append(chapter)
-	chapters.sort()
-	return {"applies": true, "chapters": chapters, "outside_catalog": outside_catalog}
-
+	return ArmyBuilderEquipmentControls.draft_chapter_state(self)
 func _refresh_chapter_status(chapter_state: Dictionary) -> void:
-	if chapter_status == null: return
-	chapter_status.visible = bool(chapter_state.get("applies", false))
-	if not chapter_status.visible: return
-	var chapters: Array = chapter_state.get("chapters", [])
-	if chapters.size() > 1:
-		var names: Array[String] = []
-		for chapter: String in chapters: names.append(CurrentMarines.chapter_name(chapter))
-		chapter_status.text = "Chapter conflict · %s. Remove entries until one Chapter remains; other Chapter-specific choices are hidden." % " and ".join(names)
-		chapter_status.add_theme_color_override("font_color", Color("f0b46a"))
-	elif chapters.size() == 1:
-		chapter_status.text = "Chapter · %s. Other Chapter-specific choices are hidden; generic Adeptus Astartes units remain available." % CurrentMarines.chapter_name(str(chapters[0]))
-		chapter_status.add_theme_color_override("font_color", Color("c4ced1"))
-	else:
-		chapter_status.text = "Chapter · None selected. Current profiles from any Chapter remain available."
-		chapter_status.add_theme_color_override("font_color", Color("c4ced1"))
-	if bool(chapter_state.get("outside_catalog", false)):
-		chapter_status.text += " Some draft entries are outside the current local catalog; this preview is partial."
-		chapter_status.add_theme_color_override("font_color", Color("f0b46a"))
-
+	ArmyBuilderEquipmentControls.refresh_chapter_status(self, chapter_state)
 func _select_unit(index: int) -> void:
-	selected_unit = unit_picker.get_item_metadata(index)
-	var current := Training.Capabilities.current_catalog_choice(selected_unit)
-	if not current.is_empty(): selected_unit = current
-	_refresh_construction_scope_hint()
-	choice_picker.clear()
-	for option: Dictionary in selected_unit.options:
-		var origin := "Wahapedia e11" if not current.is_empty() else "local"
-		var default_equipment_cost := Roster.default_equipment_points(str(selected_unit.id), int(option.models))
-		var price_text := "%d pts" % (int(option.cost) + default_equipment_cost) if option.cost != null else "cost unconfirmed"
-		if option.has("second_plus_cost") and option.cost != null and int(option.second_plus_cost) != int(option.cost): price_text += " · 2nd+ %d pts" % (int(option.second_plus_cost) + default_equipment_cost)
-		if option.has("third_plus_cost") and option.cost != null and int(option.third_plus_cost) != int(option.get("second_plus_cost", option.cost)): price_text += " · 3rd+ %d pts" % (int(option.third_plus_cost) + default_equipment_cost)
-		if option.has("fourth_plus_cost") and option.cost != null and int(option.fourth_plus_cost) != int(option.get("third_plus_cost", option.cost)): price_text += " · 4th+ %d pts" % (int(option.fourth_plus_cost) + default_equipment_cost)
-		choice_picker.add_item(("%s (%s)" % [_model_count_label(int(option.models)), origin] if option.models > 0 else "Composition not provided") + " • " + price_text)
-	add_button.disabled = false
-	_refresh_composition_options()
-
+	ArmyBuilderEquipmentControls.select_unit(self, index)
 func _refresh_construction_scope_hint() -> void:
-	if construction_scope_hint == null: return
-	var scope := str(selected_unit.get("construction_scope", ""))
-	construction_scope_hint.text = scope
-	construction_scope_hint.visible = not scope.is_empty()
-
+	ArmyBuilderEquipmentControls.refresh_construction_scope_hint(self)
 func _add() -> void:
-	_sync()
-	if selected_unit.is_empty() or choice_picker.selected < 0: return
-	var allowed: Dictionary = source.lookup(str(selected_unit.id))
-	if allowed.is_empty():
-		notice.text = "This datasheet is outside the consolidated local catalog. Reload the local catalog."
-		return
-	var current := Training.Capabilities.current_catalog_choice(allowed)
-	if not current.is_empty(): allowed = current
-	if draft.faction == "Space Marines":
-		var current_chapters: Array = _draft_chapter_state().chapters
-		var added_chapters := CurrentMarines.chapter_keywords(str(allowed.get("source_id", "")))
-		if added_chapters.size() > 1:
-			notice.text = "This current profile has conflicting Chapter keywords and cannot be added."
-			return
-		if not added_chapters.is_empty() and not current_chapters.is_empty():
-			if current_chapters.size() > 1:
-				notice.text = "Resolve the existing Chapter conflict before adding another Chapter-specific unit."
-				return
-			if added_chapters[0] != current_chapters[0]:
-				notice.text = "This list is set to %s. Remove its Chapter-specific units before adding %s." % [CurrentMarines.chapter_name(str(current_chapters[0])), CurrentMarines.chapter_name(added_chapters[0])]
-				return
-	var wanted: int = selected_unit.options[choice_picker.selected].models
-	var option_index := -1
-	for index in allowed.options.size():
-		if int(allowed.options[index].models) == wanted: option_index = index
-	if option_index < 0:
-		notice.text = "This composition is not available in the consolidated local catalog."
-		return
-	if draft.entries.size() >= 100:
-		notice.text = "The list has reached the 100-entry limit."
-		return
-	var selected_composition: Dictionary = composition_picker.get_item_metadata(composition_picker.selected) if composition_picker.visible and composition_picker.selected >= 0 else {}
-	draft.entries.append(Roster.entry(allowed, option_index, int(copies.value), selected_composition))
-	selected_entry_index = draft.entries.size() - 1
-	if draft.catalog_digest.is_empty(): draft.catalog_digest = source.catalog.digest
-	dirty = true
-	_render_draft()
-	if editor_tabs != null: editor_tabs.current_tab = 0
-	notice.text = "Added %s. Choose appearance or add another unit." % str(draft.entries[selected_entry_index].name)
-	if automatic_appearance_toggle.button_pressed and model_imports != null:
-		var added: Dictionary = draft.entries[selected_entry_index]
-		pending_appearance_units[str(added.unit_id)] = true
-		call_deferred("_prepare_added_units")
-
+	ArmyBuilderEquipmentControls.add(self)
 func _remove() -> void:
-	var selected := entries.get_selected_items()
-	if selected.is_empty(): return
-	draft.entries.remove_at(selected[0])
-	dirty = true
-	_render_draft()
-
+	ArmyBuilderEquipmentControls.remove(self)
 func _new_empty() -> void:
-	if editor_tabs != null: editor_tabs.current_tab = 0
-	_sync()
-	draft = Roster.new_list(source.edition, draft.faction, draft.category, int(draft.points_limit))
-	selected_saved_id = ""
-	dirty = true
-	selected_entry_index = -1
-	editor.visible = true
-	overview.visible = false
-	_render_draft()
-	notice.text = "New list created; saved lists were preserved."
-
+	ArmyBuilderEquipmentControls.new_empty(self)
 func _new_standard() -> void:
-	_sync()
-	if source.catalog.is_empty() or draft.faction.is_empty():
-		notice.text = "Load the catalog and choose an army first."
-		return
-	draft = Roster.standard(source.catalog, draft.faction, draft.category, int(draft.points_limit))
-	dirty = true
-	_render_draft()
-	notice.text = "Editable base created: %d units. Complete it to fit your match limit and rules." % Roster.summary(draft).units
-
+	ArmyBuilderEquipmentControls.new_standard(self)
 func _new_training() -> void:
-	_sync()
-	if draft.edition != "11e":
-		notice.text = "The implemented training mode uses the 11th edition pack."
-		return
-	var created := Training.template(draft.faction, draft.category, int(draft.points_limit))
-	if not created.error.is_empty():
-		notice.text = created.error
-		return
-	draft = created.list
-	dirty = true
-	_render_draft()
-	notice.text = "Training list ready. Save to use in a match."
-
+	ArmyBuilderEquipmentControls.new_training(self)
 func _check_training() -> void:
-	_sync()
-	var report := Training.inspect(draft)
-	notice.text = report.error if not report.error.is_empty() else "Compatible with partial training: %d/%d pts in the local pack. Default weapons are fixed; unit and faction abilities and equipment notes are not executed." % [report.total, draft.points_limit]
-
+	ArmyBuilderEquipmentControls.check_training(self)
 func _reprice() -> void:
-	_sync()
-	if draft.get("pricing_source", "") == "starter-training-v1":
-		var revised := Training.reprice(draft)
-		if not revised.error.is_empty():
-			notice.text = revised.error
-			return
-		draft = revised.list
-		dirty = true
-		_render_draft()
-		notice.text = "Training costs recalculated. Save to keep this revision."
-		return
-	if source.catalog.is_empty() or source.edition != draft.edition:
-		notice.text = "Load the catalog for the list's edition."
-		return
-	var pricing_catalog: Dictionary = source.catalog.duplicate(true)
-	for unit: Dictionary in source.catalog.units:
-		var current := Training.Capabilities.current_catalog_choice(unit)
-		if not current.is_empty(): pricing_catalog.units.append(current)
-	var updated := Roster.reprice(draft, pricing_catalog)
-	if not updated.error.is_empty():
-		notice.text = updated.error
-		return
-	draft = updated.list
-	dirty = true
-	_render_draft()
-	notice.text = "Draft costs recalculated. Save to replace the previous costs."
-
+	ArmyBuilderEquipmentControls.reprice(self)
 func _new_reference() -> void:
-	_sync()
-	if draft.edition != "11e":
-		notice.text = "Current reference construction is available only for the local Space Marine catalog."
-		return
-	if draft.faction != "Space Marines":
-		notice.text = "Current Necron profiles are not in the local construction catalog. Existing Necron lists remain legacy drafts."
-		return
-	var result := Training.Capabilities.reference_army(draft.faction)
-	if not result.error.is_empty():
-		notice.text = result.error
-		return
-	draft = result.list
-	draft.id = ""
-	dirty = true
-	_render_draft()
-	notice.text = "Space Marine reference created from the local Wahapedia profile catalog. This composition is not a complete army legality claim; save a copy to your profile."
-
+	ArmyBuilderEquipmentControls.new_reference(self)
 func _set_registered_equipment(_index: int, definition: String, field: String, copy_index: int, picker: OptionButton, model_index: int = 0) -> void:
-	if updating or selected_entry_index < 0 or selected_entry_index >= draft.entries.size(): return
-	var item: Dictionary = draft.entries[selected_entry_index]
-	if str(item.unit_id) != definition or not SavedEquipment.supports(definition): return
-	var value: Variant = picker.get_selected_metadata()
-	if definition == "40kdc:11e:adeptus-astartes:lieutenant" and field == "lieutenant_weapon_package" and str(value) != "neo-volkite":
-		Roster.set_model_equipment(item, copy_index, 0, "lieutenant_storm_shield", false)
-	var applied := Roster.set_model_equipment(item, copy_index, model_index, field, value)
-	if not applied:
-		_render_sergeant_loadout_controls(copy_index)
-		if notice != null: notice.text = "That equipment choice exceeds a source-listed limit or does not match this model."
-		return
-	dirty = true
-	var models := maxi(1, int(item.get("models", 1)))
-	_preview_entry(item, copy_index * models + model_index)
-	_render_sergeant_loadout_controls(copy_index)
-	_render_visual_slots()
-	_render_summary()
-	if notice != null: notice.text = "%s equipment updated in this draft. Save the army list to keep these changes." % str(item.get("name", "Unit"))
-
+	ArmyBuilderEquipmentControls.set_registered_equipment(self, _index, definition, field, copy_index, picker, model_index)
 func _set_registered_unit_equipment(equipped: bool, definition: String, field: String, copy_index: int) -> void:
-	if updating or selected_entry_index < 0 or selected_entry_index >= draft.entries.size(): return
-	var item: Dictionary = draft.entries[selected_entry_index]
-	if str(item.unit_id) != definition or not SavedEquipment.supports_unit(definition): return
-	if not Roster.set_unit_equipment(item, copy_index, field, equipped): return
-	dirty = true
-	save_error = ""
-	_preview_entry(item, preview_slot)
-	_render_sergeant_loadout_controls(copy_index)
-	_render_visual_slots()
-	_render_summary()
-	if notice != null: notice.text = "Unit equipment saved for this copy. Saved-list matches apply it before Deployment."
+	ArmyBuilderEquipmentControls.set_registered_unit_equipment(self, equipped, definition, field, copy_index)

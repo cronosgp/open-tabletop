@@ -125,7 +125,7 @@ func run() -> void:
 	game.army_panel.position = Vector2(16, 120)
 	game.army_panel.size = Vector2(248, 400)
 	game.command_panel.visible = true
-	game.command_panel.position = Vector2(496, 120)
+	game.command_panel.position = Vector2(640, 120)
 	game.command_panel.size = Vector2(360, 500)
 	game.combat_tray.visible = true
 	game._layout_combat_tray()

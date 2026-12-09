@@ -25,6 +25,7 @@ const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_childre
 const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
 const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd")
 const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
+const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
 const ID := "combat-doctrines-11e-fist-of-the-god-emperor-v2"
 const DETACHMENTS := ["none", "gladius", "stormlance", "ironclad-champions", "gauntlet-task-force", "assault-brethren", "tactical-brethren", "devastator-brethren", "terminator-storm-force", "tacticus-firestorm-force", "tacticus-attack-force", "gravis-linebreaker-force", "gravis-siege-force", "wrath-of-the-rock", "spearpoint-task-force", "ironstorm-spearhead", "phobos-shock-force", "phobos-shadow-force", "darkflight-pursuit", "inner-circle-task-force", "medusa-wrath", "blade-of-ultramar", "fist-of-the-god-emperor", "vow-sworn-crusaders"]
 const REFERENCE := "https://wahapedia.ru/wh40k11ed/factions/space-marines/#Combat-Doctrines"
@@ -48,7 +49,7 @@ static func enable(state: Dictionary, detachment: Variant = "gladius") -> void:
 	for selected: Variant in detachments.values():
 		if str(selected) not in selected_values: selected_values.append(str(selected))
 	var common_detachment := str(selected_values[0]) if selected_values.size() == 1 else ""
-	state.combat_doctrines = {"implementation": ID, "owners": owners, "detachment": common_detachment, "detachments": detachments, "gladius": "gladius" in selected_values, "stormlance": "stormlance" in selected_values, "ironclad_champions": "ironclad-champions" in selected_values, "gauntlet_task_force": "gauntlet-task-force" in selected_values, "ironstorm_spearhead": "ironstorm-spearhead" in selected_values, "extra_used": {}, "active": {}, "used": {}, "selected_turn": {}, "cp_pending_turn": -1, "templar_vows": {}, "templar_vow_passed": {}}
+	state.combat_doctrines = {"implementation": ID, "owners": owners, "detachment": common_detachment, "detachments": detachments, "gladius": "gladius" in selected_values, "stormlance": "stormlance" in selected_values, "ironclad_champions": "ironclad-champions" in selected_values, "gauntlet_task_force": "gauntlet-task-force" in selected_values, "ironstorm_spearhead": "ironstorm-spearhead" in selected_values, "extra_used": {}, "active": {}, "used": {}, "selected_turn": {}, "cp_pending_turn": -1, "templar_vows": {}, "templar_vow_passed": {}, "vanguard_ambushers": {}}
 	state.marine_enhancements = {"standard_used": {}, "standard_active": {}, "master_machine_war_targets": {}, "master_machine_war_used": {}}
 	Capabilities.admit(state, "combat-doctrines", ID)
 	for selected_detachment: String in selected_values:
@@ -293,13 +294,14 @@ static func shoot_after_fallback(state: Dictionary, squad: int) -> bool:
 	var detachment_implementation := str(state.get("detachment_stratagems", {}).get("implementation", ""))
 	var current_detachment_state := detachment_implementation.begins_with("gladius-awakened-stratagems-11e-v")
 	var mobile_lethality_active: bool = current_detachment_state and int(mobile_lethality.get("turn", -1)) == int(state.get("turn", -2))
-	return has_doctrine(state, squad, "tactical") or AbilityCatalog.has(state, squad, "adaptive-strategy") or AbilityCatalog.has(state, squad, "strategic-knowledge") or mobile_lethality_active or WarHorde.enhancement_shoot_and_charge_after_fallback(state, squad) or VotannRules.ordered_retreat_active(state, squad) or EmperorsChildrenRules.shoot_after_fallback(state, squad) or GreyKnightsRules.shoot_after_fallback(state, squad)
+	return has_doctrine(state, squad, "tactical") or AbilityCatalog.has(state, squad, "adaptive-strategy") or AbilityCatalog.has(state, squad, "strategic-knowledge") or mobile_lethality_active or WarHorde.enhancement_shoot_and_charge_after_fallback(state, squad) or VotannRules.ordered_retreat_active(state, squad) or EmperorsChildrenRules.shoot_after_fallback(state, squad) or GreyKnightsRules.shoot_after_fallback(state, squad) or FactionRegistry.hook_shoot_after_fallback(state, squad)
 
 static func charge_error(state: Dictionary, squad: int) -> String:
 	if GreyKnightsRules.charge_blocked(state, squad): return "This Grey Knights unit cannot declare a charge this turn."
 	if AdeptusCustodesRules.charge_blocked(state, squad): return "This Adeptus Custodes unit cannot declare a charge this turn."
-	if state.squads[squad].advanced and not has_doctrine(state, squad, "assault") and not AbilityCatalog.has(state, squad, "spear-of-chogoris") and not AbilityCatalog.has(state, squad, "remorseless-persecution") and not AbilityCatalog.has(state, squad, "berserk-charge") and not AbilityCatalog.has(state, squad, "strategic-knowledge") and not RagnarBlackmane.headtakers_war_howl_active(state, squad) and not OrksWaaagh.riled_up_charge_after_advance(state, squad) and not DrukhariRules.charge_after_advance(state, squad) and not EmperorsChildrenRules.charge_after_advance(state, squad) and not GenestealerCultsRules.charge_after_advance(state, squad) and not GreyKnightsRules.charge_after_advance(state, squad): return "A unit that Advanced needs Assault Doctrine to declare a charge."
-	if state.squads[squad].fell_back and not has_doctrine(state, squad, "tactical") and not AbilityCatalog.has(state, squad, "adaptive-strategy") and not AbilityCatalog.has(state, squad, "strategic-knowledge") and not AbilityCatalog.has(state, squad, "relentless-combatants") and not WarHorde.enhancement_shoot_and_charge_after_fallback(state, squad) and not VotannRules.ordered_retreat_active(state, squad) and not DrukhariRules.charge_after_fallback(state, squad) and not EmperorsChildrenRules.charge_after_fallback(state, squad) and not GreyKnightsRules.charge_after_fallback(state, squad): return "A unit that Fell Back needs Tactical Doctrine to declare a charge."
+	if FactionRegistry.hook_charge_blocked(state, squad): return "This unit cannot declare a charge this turn."
+	if state.squads[squad].advanced and not has_doctrine(state, squad, "assault") and not AbilityCatalog.has(state, squad, "spear-of-chogoris") and not AbilityCatalog.has(state, squad, "remorseless-persecution") and not AbilityCatalog.has(state, squad, "berserk-charge") and not AbilityCatalog.has(state, squad, "strategic-knowledge") and not RagnarBlackmane.headtakers_war_howl_active(state, squad) and not OrksWaaagh.riled_up_charge_after_advance(state, squad) and not DrukhariRules.charge_after_advance(state, squad) and not EmperorsChildrenRules.charge_after_advance(state, squad) and not GenestealerCultsRules.charge_after_advance(state, squad) and not GreyKnightsRules.charge_after_advance(state, squad) and not FactionRegistry.hook_charge_after_advance(state, squad): return "A unit that Advanced needs Assault Doctrine to declare a charge."
+	if state.squads[squad].fell_back and not has_doctrine(state, squad, "tactical") and not AbilityCatalog.has(state, squad, "adaptive-strategy") and not AbilityCatalog.has(state, squad, "strategic-knowledge") and not AbilityCatalog.has(state, squad, "relentless-combatants") and not WarHorde.enhancement_shoot_and_charge_after_fallback(state, squad) and not VotannRules.ordered_retreat_active(state, squad) and not DrukhariRules.charge_after_fallback(state, squad) and not EmperorsChildrenRules.charge_after_fallback(state, squad) and not GreyKnightsRules.charge_after_fallback(state, squad) and not FactionRegistry.hook_charge_after_fallback(state, squad): return "A unit that Fell Back needs Tactical Doctrine to declare a charge."
 	return ""
 
 static func advance_bonus(state: Dictionary, squad: int) -> int:
@@ -427,7 +429,7 @@ static func rapid_fire_active(state: Dictionary, squad: int, profile: Dictionary
 	return distance <= weapon_range / 2.0 or (codex_fire_patterns(state, squad) and distance <= weapon_range)
 
 static func movement_bonus(state: Dictionary, squad: int) -> float:
-	var ik_bonus := ImperialKnightsRules.move_bonus(state, squad) + float(DrukhariRules.nowhere_to_run_move_penalty(state, squad)) + EmperorsChildrenRules.move_penalty(state, squad) + GreyKnightsRules.move_penalty(state, squad) + AdeptusCustodesRules.move_bonus(state, squad)
+	var ik_bonus := ImperialKnightsRules.move_bonus(state, squad) + float(DrukhariRules.nowhere_to_run_move_penalty(state, squad)) + EmperorsChildrenRules.move_penalty(state, squad) + GreyKnightsRules.move_penalty(state, squad) + AdeptusCustodesRules.move_bonus(state, squad) + FactionRegistry.hook_move_bonus(state, squad) + FactionRegistry.hook_move_penalty(state, squad)
 	if not enabled(state) or not state.combat_doctrines.get("stormlance", false) or not state.squads.has(squad): return ik_bonus
 	var owner: int = state.squads[squad].owner
 	if owner not in state.combat_doctrines.owners or not Marines.marine_army(state, owner): return ik_bonus
@@ -471,3 +473,36 @@ static func ironstorm_auto_targeters(state: Dictionary, model: int) -> bool:
 	var normalized: Array[String] = []
 	for keyword: Variant in keywords: normalized.append(str(keyword).replace("_", " ").replace("-", " ").to_upper())
 	return "ADEPTUS ASTARTES" in normalized and "VEHICLE" in normalized and "WALKER" not in normalized
+
+## Phobos Shock Force — Vanguard Ambushers (000011195):
+## At the end of your Movement phase, if a friendly PHOBOS unit is hidden, it re-rolls Wound rolls of 1 until end of turn.
+static func end_movement_vanguard_ambushers(state: Dictionary, is_hidden_fn: Callable) -> void:
+	if not enabled(state) or not Capabilities.supported("vanguard-ambushers") or not is_hidden_fn.is_valid():
+		return
+	var active_player := int(state.get("active", -1))
+	if active_player not in [1, 2] or detachment_for(state, active_player) != "phobos-shock-force":
+		return
+	if not state.combat_doctrines.get("vanguard_ambushers", null) is Dictionary:
+		state.combat_doctrines.vanguard_ambushers = {}
+	var marks: Dictionary = state.combat_doctrines.vanguard_ambushers
+	for raw_squad: Variant in state.get("squads", {}):
+		var squad := int(raw_squad)
+		var sq: Dictionary = state.squads[raw_squad]
+		if int(sq.get("owner", -1)) != active_player:
+			continue
+		var has_living := false
+		var has_phobos := false
+		var all_hidden := true
+		for raw_model: Variant in state.get("units", {}):
+			var u: Dictionary = state.units[raw_model]
+			if int(u.get("squad", -1)) != squad or int(u.get("wounds", 0)) <= 0 or not bool(u.get("on_battlefield", true)):
+				continue
+			has_living = true
+			for kw: Variant in u.get("keywords", []):
+				if str(kw).replace("_", " ").replace("-", " ").to_upper() == "PHOBOS":
+					has_phobos = true
+			if not bool(is_hidden_fn.call(state, int(raw_model))):
+				all_hidden = false
+				break
+		if has_living and has_phobos and all_hidden:
+			marks[squad] = int(state.get("turn", 0))

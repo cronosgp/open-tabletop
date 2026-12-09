@@ -1,6 +1,7 @@
 extends RefCounted
 ## Equipment only for existing admitted mixed compositions; never prices new role mixes.
 const P = preload("res://scripts/edition_11/current_reference_marine_profiles.gd")
+const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
 const SCOUTS := "40kdc:11e:adeptus-astartes:wolf-scouts"
 const HEADTAKERS := "40kdc:11e:adeptus-astartes:wolf-guard-headtakers"
 
@@ -118,4 +119,6 @@ static func prepare(unit: Dictionary, definition: String, equipment: Dictionary,
 	unit.leadership_target = int(data.stats.leadership_target)
 	unit.defense = {"toughness": data.stats.toughness, "save_target": data.stats.save_target, "invulnerable_target": data.stats.invulnerable_target}
 	unit.radius = float(data.base_radius_inches)
+	if model_role == "hunting-wolf":
+		BaseGeometry.apply_unit_base(unit, BaseGeometry.resolve_profile_base(definition.get_slice(":", 3), {"keywords": unit.get("keywords", []), "base_radius_inches": float(data.base_radius_inches)}, model_role))
 	unit.mixed_space_wolves_loadout_locked = true

@@ -113,5 +113,26 @@ func run() -> void:
 	var complete_dependency := Assets.resolve_cache(dependent_entry, Assets.index_cache(bundle_dir))
 	check(complete_dependency.parts[0].bundle.status == "found" and complete_dependency.parts[0].bundle_parts.size() == 1,
 		"A converted bundle is admitted when its declared material dependency is identified and complete")
+	var bake_dir := ROOT.path_join("bake-cache-fixture")
+	DirAccess.make_dir_recursive_absolute(bake_dir)
+	var bake_obj := bake_dir.path_join("bake-test.obj")
+	var bake_png := bake_dir.path_join("bake-test.png")
+	write(bake_obj, "v 0 0 0\nv 1 0 0\nv 0 1 0\nvt 0 0\nvt 1 0\nvt 0 1\nf 1/1 2/2 3/3\n")
+	var bake_img := Image.create(4, 4, false, Image.FORMAT_RGBA8)
+	bake_img.fill(Color.ROYAL_BLUE)
+	bake_img.save_png(bake_png)
+	var parsed_bake := Assets.obj_mesh(bake_obj, bake_png)
+	var bake_mapping := {
+		"path": bake_obj,
+		"texture": bake_png,
+		"fingerprint": str(parsed_bake.get("fingerprint", "")),
+		"texture_fingerprint": str(parsed_bake.get("texture_fingerprint", "")),
+	}
+	check(Assets.save_baked_mapping_asset(bake_mapping, parsed_bake), "Native baked resource cache saves compressed PackedScene and manifest")
+	var baked_hit := Assets.load_baked_mapping_asset(bake_mapping)
+	check(not baked_hit.is_empty() and str(baked_hit.get("error", "")).is_empty() and baked_hit.get("mesh") is ArrayMesh and baked_hit.mesh.surface_get_material(0).albedo_texture != null,
+		"Native baked resource cache restores ArrayMesh and diffuse texture without re-parsing OBJ/PNG")
+	write(bake_obj, "v 0 0 0\nv 1 0 0\nv 0 1 0\nvt 0 0\nvt 1 0\nvt 0 1\nf 1/1 2/2 3/3\n# modified\n")
+	check(Assets.load_baked_mapping_asset(bake_mapping).is_empty(), "Modifying a source OBJ invalidates its native baked cache entry")
 	print("Local cache lookup checks: %d failures" % failures)
 	quit(0 if failures == 0 else 1)

@@ -196,7 +196,7 @@ func verify_builder(catalog: Node) -> void:
 	var heading := first_card.get_child(0) as Label
 	var fields: Control = first_card.get_child(1)
 	var field_stack: Control = fields.get_child(0)
-	var picker := field_stack.get_child(1) as OptionButton
+	var picker := field_stack.get_child(field_stack.get_child_count() - 1) as OptionButton
 	check(rows.get_child_count() == 10 and heading.text == "Sword Brethren 1" and picker.item_count == LOADOUT_IDS.size(), "Workshop shows ten labelled scrollable cards with all ten source packages")
 	var selected := picker_index(picker, "hand-flamer-thunder-hammer")
 	picker.select(selected)

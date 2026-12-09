@@ -52,15 +52,15 @@ func run() -> void:
 	for index in 513: catalog_entries.append({"visual_category": "base"})
 	importer.catalog = {"entries": catalog_entries}
 	builder._open_entry_appearance()
-	check(importer.visual_preparation_busy and builder.visual_slot_controls.is_empty(), "A large appearance catalog yields before matching and shows its loading state")
+	check(importer.visual_preparation_busy and builder.visual_gallery_grid == null, "A large appearance catalog yields before matching and shows its loading state")
 	builder.editor_tabs.current_tab = 0
 	await settle(importer)
 	await process_frame
-	check(builder.visual_slot_controls.is_empty(), "Late appearance matching does not repopulate a closed inspector tab")
+	check(builder.visual_gallery_grid == null, "Late appearance matching does not repopulate a closed inspector tab")
 	builder._open_entry_appearance()
 	await settle(importer)
 	await process_frame
-	check(builder.visual_slot_controls.size() == 2, "Reopening Appearance completes the current request and retains both assignment scopes")
+	check(builder.visual_gallery_grid != null and builder.visual_gallery_unit_target != null and builder.visual_gallery_model_target != null, "Reopening Appearance completes the current request and retains both assignment scopes")
 	builder.editor_tabs.current_tab = 0
 	importer.settings_path = "user://async-preview/local-models.cfg"
 	importer.mesh_path.text = small

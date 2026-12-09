@@ -2900,6 +2900,2254 @@
 			"take-wing",
 			"neutronium-cascade-mine",
 			"strike-from-the-skies"
+		],
+		"vindicare-assassin": [
+			"deadshot",
+			"shieldbreaker",
+			"shadow-assignment"
+		],
+		"callidus-assassin": [
+			"acrobatic-escape",
+			"reign-of-confusion",
+			"shadow-assignment"
+		],
+		"eversor-assassin": [
+			"frenzon",
+			"overkill",
+			"shadow-assignment"
+		],
+		"culexus-assassin": [
+			"etheric-emergence",
+			"abomination",
+			"soulless-horror",
+			"psychic-assassin",
+			"shadow-assignment"
+		],
+		"inquisitor-greyfax": [
+			"authority-of-the-inquisition",
+			"psyoculum",
+			"no-mercy"
+		],
+		"inquisitor-coteaz": [
+			"authority-of-the-inquisition",
+			"malefic-wardings",
+			"spy-network",
+			"glovodan-psyber-eagle"
+		],
+		"inquisitor": [
+			"authority-of-the-inquisition",
+			"power-of-the-rosette",
+			"blessed-wardings",
+			"psychic-gifts"
+		],
+		"inquisitor-draxus": [
+			"authority-of-the-inquisition",
+			"xenos-hunter",
+			"psychic-veil"
+		],
+		"voidsmen-at-arms": [
+			"masters-of-close-confines",
+			"navy-bodyguard"
+		],
+		"imperial-navy-breachers": [
+			"breaching-team",
+			"gheistskull",
+			"cat-unit",
+			"endurant-shield",
+			"one-shot"
+		],
+		"vigilant-squad": [
+			"merciless-judgement",
+			"nuncio-aquila"
+		],
+		"subductor-squad": [
+			"dedication-to-duty",
+			"nuncio-aquila"
+		],
+		"exaction-squad": [
+			"imperial-law",
+			"arbites-medi-kit",
+			"nuncio-aquila",
+			"soulguilt-scanner"
+		],
+		"rogue-trader-entourage": [
+			"backroom-deals",
+			"warrant-of-trade",
+			"healing-serum"
+		],
+		"navigator": [
+			"gaze-into-the-empyrean",
+			"third-eye"
+		],
+		"inquisitorial-agents": [
+			"loyal-henchmen",
+			"tome-skull",
+			"inquisitorial-henchmen"
+		],
+		"ministorum-priest": [
+			"holy-hatred",
+			"zealot"
+		],
+		"grey-knights-terminator-squad": [
+			"hammerhand",
+			"ancients-banner",
+			"narthecium",
+			"rites-of-teleportation"
+		],
+		"imperial-agents-watch-captain-artemis": [
+			"tactical-instinct",
+			"unstoppable-champion"
+		],
+		"imperial-agents-watch-master": [
+			"watch-master",
+			"strategic-acumen",
+			"purgatus-quarry"
+		],
+		"deathwatch-kill-team": [
+			"death-to-the-alien",
+			"astartes-shield"
+		],
+		"imperial-agents-corvus-blackstar": [
+			"blackstar-cluster-launcher",
+			"auspex-array"
+		],
+		"sisters-of-battle-squad": [
+			"defenders-of-the-faith",
+			"incensor-cherub",
+			"simulacrum-imperials"
+		],
+		"sisters-of-battle-immolator": [
+			"purge-and-cleanse",
+			"one-shot"
+		],
+		"inquisitorial-chimera": [
+			"rapid-deployment",
+			"one-shot"
+		],
+		"imperial-rhino": [
+			"self-repair",
+			"one-shot"
+		],
+		"sanctifiers": [
+			"one-shot",
+			"ministorum-sermon",
+			"cherub",
+			"attached-unit",
+			"salvationist-medikit",
+			"simulacrum-imperialis"
+		],
+		"aquila-kill-team": [
+			"death-to-the-alien",
+			"kill-team",
+			"astartes-shield",
+			"attached-unit"
+		],
+		"inquisitor-kroyle": [
+			"on-my-signal-fire",
+			"tox-cycler"
+		],
+		"karanak": [
+			"pack-leader",
+			"prey-of-the-blood-god",
+			"brass-collar-of-bloody-vengeance"
+		],
+		"skarbrand": [
+			"greater-daemon-of-khorne",
+			"rage-embodied",
+			"murderlust"
+		],
+		"skulltaker": [
+			"lord-of-decapitations",
+			"skulls-for-khorne"
+		],
+		"rendmaster-on-blood-throne": [
+			"blood-throne",
+			"champion-slayer"
+		],
+		"flesh-hounds": [
+			"collar-of-khorne",
+			"hunters-from-the-warp"
+		],
+		"bloodletters": [
+			"daemonic-icon",
+			"instrument-of-chaos",
+			"bane-of-cowards"
+		],
+		"bloodcrushers": [
+			"daemonic-icon",
+			"instrument-of-chaos",
+			"brass-stampede"
+		],
+		"skull-cannon": [
+			"skulls-of-the-fallen"
+		],
+		"kairos-fateweaver": [
+			"greater-daemon-of-tzeentch",
+			"one-head-looks-forward",
+			"one-head-looks-back"
+		],
+		"the-changeling": [
+			"formless-horror",
+			"mischief-and-confusion"
+		],
+		"the-blue-scribes": [
+			"ptarixs-sorcerous-syphon",
+			"xiratps-sorcerous-barrages"
+		],
+		"lord-of-change": [
+			"daemon-lord-of-tzeentch",
+			"master-of-magicks",
+			"greater-daemon-of-tzeentch"
+		],
+		"flamers": [
+			"bounding-leaps"
+		],
+		"exalted-flamer": [
+			"blazing-warpfire",
+			"flames-of-change",
+			"manifestation-of-destruction"
+		],
+		"screamers": [
+			"slashing-dive"
+		],
+		"burning-chariot": [
+			"eldritch-flames"
+		],
+		"epidemius": [
+			"blessed-by-the-plague-god",
+			"tally-of-pestilence"
+		],
+		"great-unclean-one": [
+			"greater-daemon-of-nurgle",
+			"daemon-lord-of-nurgle",
+			"nurgles-rot",
+			"reverberating-summons"
+		],
+		"plaguebearers": [
+			"daemonic-icon",
+			"instrument-of-chaos",
+			"infected-outbreak"
+		],
+		"nurglings": [
+			"mischief-makers"
+		],
+		"beasts-of-nurgle": [
+			"grotesque-regeneration"
+		],
+		"plague-drones": [
+			"daemonic-icon",
+			"instrument-of-chaos",
+			"deaths-heads"
+		],
+		"the-masque-of-slaanesh": [
+			"the-eternal-dance",
+			"dazzling-acrobatics"
+		],
+		"chaos-daemons-keeper-of-secrets": [
+			"shining-aegis",
+			"daemon-lord-of-slaanesh",
+			"mesmerising-form",
+			"greater-daemon-of-slaanesh"
+		],
+		"tranceweaver": [
+			"tranceweaver",
+			"symphony-of-pain"
+		],
+		"chaos-daemons-daemonettes": [
+			"horrifying-beauty",
+			"daemonic-icon",
+			"instrument-of-chaos"
+		],
+		"chaos-daemons-fiends": [
+			"soporific-musk"
+		],
+		"hellflayers": [
+			"cutting-down-the-foe"
+		],
+		"chaos-daemons-seekers": [
+			"daemonic-icon",
+			"instrument-of-chaos",
+			"unholy-speed"
+		],
+		"belakor": [
+			"the-dark-master",
+			"shadow-form-abilities",
+			"supreme-commander",
+			"wreathed-in-shadows",
+			"pall-of-despair",
+			"shadow-lord"
+		],
+		"daemon-prince-of-chaos": [
+			"daemonic-lord",
+			"prince-of-darkness",
+			"unholy-vigour",
+			"daemonic-allegiance",
+			"daemon-prince-of-khorne",
+			"daemon-prince-of-tzeentch",
+			"daemon-prince-of-nurgle",
+			"daemon-prince-of-slaanesh"
+		],
+		"soul-grinder": [
+			"scuttling-walker",
+			"daemonic-allegiance"
+		],
+		"bloodmaster": [
+			"bloodmaster",
+			"a-gory-path"
+		],
+		"skullmaster": [
+			"skullmasters-fury",
+			"devastating-charge"
+		],
+		"changecaster": [
+			"changecaster",
+			"storm-of-mutating-sorcery"
+		],
+		"fateskimmer": [
+			"fateskimmer",
+			"rider-of-the-immaterial-winds"
+		],
+		"fluxmaster": [
+			"fluxmaster",
+			"altered-reality"
+		],
+		"rotigus": [
+			"greater-daemon-of-nurgle",
+			"virulent-blessing",
+			"deluge-of-nurgle"
+		],
+		"horticulous-slimux": [
+			"beast-handler",
+			"seed-the-garden-of-nurgle"
+		],
+		"poxbringer": [
+			"poxbringer",
+			"feculent-despair"
+		],
+		"sloppity-bilepiper": [
+			"jolly-gutpipes",
+			"disease-of-mirth"
+		],
+		"spoilpox-scrivener": [
+			"keep-counting",
+			"meet-your-quota"
+		],
+		"feculent-gnarlmaw": [
+			"shroud-of-flies",
+			"diseased-cover",
+			"fortification"
+		],
+		"skull-altar": [
+			"shadow-of-khorne",
+			"cover",
+			"fortification"
+		],
+		"infernal-enrapturess": [
+			"harmonic-alignment",
+			"discordant-disruption"
+		],
+		"contorted-epitome": [
+			"swallow-energy",
+			"horrible-fascination"
+		],
+		"chaos-daemons-shalaxi-helbane": [
+			"greater-daemon-of-slaanesh",
+			"no-prey-can-evade",
+			"monarch-of-the-hunt"
+		],
+		"syllesske": [
+			"prince-of-slaanesh",
+			"delightful-agonies"
+		],
+		"bloodthirster": [
+			"daemon-lord-of-khorne",
+			"relentless-carnage",
+			"greater-daemon-of-khorne"
+		],
+		"blue-horrors": [
+			"split",
+			"sullen-malevolence",
+			"exploding-horrors"
+		],
+		"pink-horrors": [
+			"daemonic-icon",
+			"instrument-of-chaos",
+			"split",
+			"horrors-are-pink-horrors-are-blue-whereonce-there-was-one-now-there-are-two"
+		],
+		"daemon-prince-of-chaos-with-wings": [
+			"malefic-destruction",
+			"harbinger-of-death",
+			"daemonic-allegiance",
+			"daemon-prince-of-khorne",
+			"daemon-prince-of-tzeentch",
+			"daemon-prince-of-nurgle",
+			"daemon-prince-of-slaanesh"
+		],
+		"tormentbringer": [
+			"tormentbringer",
+			"hysterical-frenzy"
+		],
+		"angron": [
+			"reborn-in-blood",
+			"wrathful-presence",
+			"supreme-commander",
+			"the-blood-gods-favour",
+			"overwhelming-wrath",
+			"driven-by-ultimate-rage"
+		],
+		"kh-rn-the-betrayer": [
+			"legendary-killer",
+			"the-betrayer",
+			"berzerker-frenzy"
+		],
+		"lord-invocatus": [
+			"fire-riders",
+			"bloody-stampede"
+		],
+		"daemon-prince-of-khorne": [
+			"lord-of-murder",
+			"devastating-assault",
+			"direct-the-slaughter"
+		],
+		"lord-on-juggernaut": [
+			"aggressive-advance",
+			"crush-all-who-stand-before-us"
+		],
+		"master-of-executions": [
+			"forwards-for-blood",
+			"a-worthy-skull"
+		],
+		"khorne-berzerkers": [
+			"blood-surge",
+			"murderous-charge",
+			"icon-of-khorne"
+		],
+		"jakhals": [
+			"objective-ravaged",
+			"icon-of-khorne"
+		],
+		"world-eaters-chaos-terminators": [
+			"bloody-fury"
+		],
+		"eightbound": [
+			"beacons-of-rage"
+		],
+		"exalted-eightbound": [
+			"rend-and-tear"
+		],
+		"helbrute": [
+			"devoted-to-destruction",
+			"frenzy"
+		],
+		"world-eaters-chaos-spawn": [
+			"to-slake-its-rage"
+		],
+		"world-eaters-chaos-land-raider": [
+			"assault-ramp"
+		],
+		"chaos-predator-destructor": [
+			"punishing-suppression"
+		],
+		"chaos-predator-annihilator": [
+			"blood-hungry-annihilator"
+		],
+		"forgefiend": [
+			"furious-onslaught"
+		],
+		"world-eaters-maulerfiend": [
+			"the-scent-of-blood",
+			"savage-exaltation"
+		],
+		"world-eaters-chaos-rhino": [
+			"meet-any-challenge"
+		],
+		"world-eaters-heldrake": [
+			"airborne-predator"
+		],
+		"khorne-lord-of-skulls": [
+			"idol-of-blessed-blood",
+			"super-heavy-war-engine"
+		],
+		"daemon-prince-of-khorne-with-wings": [
+			"bloodied-terror",
+			"swooping-predator"
+		],
+		"goremongers": [
+			"loping-speed"
+		],
+		"slaughterbound": [
+			"rage-eternal",
+			"possessed-lord",
+			"lord-of-the-eightbound"
+		],
+		"world-eaters-skarbrand": [
+			"rage-embodied",
+			"murderlust"
+		],
+		"world-eaters-bloodthirster": [
+			"daemon-lord-of-khorne",
+			"relentless-carnage"
+		],
+		"world-eaters-bloodletters": [
+			"bane-of-cowards",
+			"daemonic-icon",
+			"instrument-of-chaos"
+		],
+		"world-eaters-bloodcrushers": [
+			"brass-stampede",
+			"daemonic-icon",
+			"instrument-of-chaos"
+		],
+		"world-eaters-flesh-hounds": [
+			"hunters-from-the-warp",
+			"collar-of-khorne"
+		],
+		"world-eaters-defiler": [
+			"scuttling-walker",
+			"unleash-wrath"
+		],
+		"thousand-sons-sorcerer": [
+			"empyric-guidance",
+			"twisted-sorceries"
+		],
+		"sorcerer-in-terminator-armour": [
+			"empyric-guidance",
+			"marked-by-fate"
+		],
+		"rubric-marines": [
+			"cabal-of-sorcerers",
+			"bringers-of-change",
+			"icon-of-flame"
+		],
+		"thousand-sons-helbrute": [
+			"terrifying-assault",
+			"devoted-to-destruction"
+		],
+		"thousand-sons-chaos-rhino": [
+			"sorcerous-support"
+		],
+		"thousand-sons-chaos-spawn": [
+			"regenerating-monstrosities"
+		],
+		"thousand-sons-heldrake": [
+			"flame-wreathed"
+		],
+		"thousand-sons-chaos-land-raider": [
+			"assault-ramp"
+		],
+		"thousand-sons-chaos-predator-destructor": [
+			"ensorcelled-destruction"
+		],
+		"chaos-vindicator": [
+			"siege-shield"
+		],
+		"thousand-sons-forgefiend": [
+			"blazing-salvoes"
+		],
+		"thousand-sons-maulerfiend": [
+			"snarling-protector"
+		],
+		"thousand-sons-defiler": [
+			"scuttling-walker",
+			"destroyer-of-futures"
+		],
+		"magnus-the-red": [
+			"unearthly-power",
+			"lord-of-the-planet-of-the-sorcerers",
+			"impossible-form",
+			"treason-of-tzeentch",
+			"time-flux",
+			"supreme-commander"
+		],
+		"ahriman": [
+			"scryer-of-fates",
+			"arch-sorcerer-of-tzeentch"
+		],
+		"exalted-sorcerer": [
+			"arcane-shield",
+			"rebind-rubricae"
+		],
+		"tzaangors": [
+			"ambushing-hunters",
+			"brayhorn",
+			"herd-banner"
+		],
+		"scarab-occult-terminators": [
+			"cabal-of-sorcerers",
+			"rites-of-coalescence"
+		],
+		"daemon-prince-of-tzeentch": [
+			"servile-pawns",
+			"spirit-snare",
+			"glamour-of-tzeentch"
+		],
+		"tzaangor-shaman": [
+			"bestial-prophet",
+			"sacrificial-blessing"
+		],
+		"tzaangor-enlightened": [
+			"prophesied-doom"
+		],
+		"mutalith-vortex-beast": [
+			"mutating-vortex",
+			"immaterial-flare"
+		],
+		"infernal-master": [
+			"malefic-maelstrom",
+			"glimpse-of-eternity"
+		],
+		"thousand-sons-chaos-predator-annihilator": [
+			"ensorcelled-annihilation"
+		],
+		"exalted-sorcerer-on-disc-of-tzeentch": [
+			"illusions-of-tzeentch",
+			"binding-tendrils"
+		],
+		"daemon-prince-of-tzeentch-with-wings": [
+			"hunter-of-souls",
+			"aetherstride"
+		],
+		"sekhetar-robots": [
+			"prophetic-sentinels"
+		],
+		"tzaangor-enlightened-with-fatecaster-greatbows": [
+			"malign-trickery"
+		],
+		"thousand-sons-kairos-fateweaver": [
+			"one-head-looks-forward",
+			"one-head-looks-back"
+		],
+		"thousand-sons-lord-of-change": [
+			"daemon-lord-of-tzeentch",
+			"master-of-magicks"
+		],
+		"thousand-sons-flamers": [
+			"bounding-leaps"
+		],
+		"thousand-sons-screamers": [
+			"slashing-dive"
+		],
+		"thousand-sons-pink-horrors": [
+			"split",
+			"daemonic-icon",
+			"instrument-of-chaos",
+			"horrors-are-pink-horrors-are-blue-whereonce-there-was-one-now-there-are-two"
+		],
+		"thousand-sons-blue-horrors": [
+			"split",
+			"sullen-malevolence",
+			"exploding-horrors"
+		],
+		"plague-marines": [
+			"infused-with-the-blessings-of-nurgle",
+			"icon-of-despair"
+		],
+		"death-guard-helbrute": [
+			"diseased-malice",
+			"froth-spattered-frenzy"
+		],
+		"death-guard-chaos-rhino": [
+			"fire-support"
+		],
+		"death-guard-chaos-spawn": [
+			"lethal-ichor"
+		],
+		"death-guard-chaos-land-raider": [
+			"assault-ramp"
+		],
+		"death-guard-chaos-predator-annihilator": [
+			"metalophagic-infection"
+		],
+		"daemon-prince-of-nurgle": [
+			"death-guard-defenders",
+			"fevered-strategist",
+			"miasma-of-pestilence"
+		],
+		"typhus": [
+			"the-destroyer-hive",
+			"eater-plague"
+		],
+		"lord-of-contagion": [
+			"vector-of-disease",
+			"unholy-resilience"
+		],
+		"malignant-plaguecaster": [
+			"gift-of-contagion",
+			"pestilent-fallout"
+		],
+		"poxwalkers": [
+			"curse-of-the-walking-pox"
+		],
+		"foetid-bloat-drone": [
+			"hovering-death"
+		],
+		"noxious-blightbringer": [
+			"sickening-vitality",
+			"tocsin-of-misery"
+		],
+		"foul-blightspawn": [
+			"blinding-spray",
+			"putrefying-stink"
+		],
+		"biologus-putrifier": [
+			"foul-infusion",
+			"extraction-of-fresh-disease"
+		],
+		"plague-surgeon": [
+			"tainted-narthecium",
+			"inflamed-infections"
+		],
+		"tallyman": [
+			"malicious-calculations",
+			"sevenfold-chant"
+		],
+		"deathshroud-terminators": [
+			"silent-bodyguard",
+			"death-approaches",
+			"icon-of-despair"
+		],
+		"blightlord-terminators": [
+			"blistering-fusillade"
+		],
+		"myphitic-blight-hauler": [
+			"tank-hunters"
+		],
+		"plagueburst-crawler": [
+			"spore-laced-shock-waves"
+		],
+		"mortarion": [
+			"lord-of-the-death-guard",
+			"host-of-plagues",
+			"diseased-influence",
+			"boon-of-death",
+			"inflamed-reprisal",
+			"supreme-commander"
+		],
+		"lord-of-virulence": [
+			"virulent-aura",
+			"blight-bombardment"
+		],
+		"death-guard-chaos-predator-destructor": [
+			"hail-of-corrosive-disease"
+		],
+		"miasmic-malignifier": [
+			"putrescent-fog",
+			"diseased-cover",
+			"fortification",
+			"deployment"
+		],
+		"daemon-prince-of-nurgle-with-wings": [
+			"horrifying-visage",
+			"enfeebling-miasma"
+		],
+		"icon-bearer": [
+			"unclean-icon",
+			"blessed-icon-of-disease"
+		],
+		"lord-of-poxes": [
+			"gift-of-poxes",
+			"shroud-of-disease"
+		],
+		"foetid-bloat-drone-with-heavy-blight-launcher": [
+			"explosive-blight"
+		],
+		"death-guard-rotigus": [
+			"virulent-blessing",
+			"deluge-of-nurgle"
+		],
+		"death-guard-great-unclean-one": [
+			"daemon-lord-of-nurgle",
+			"nurgles-rot",
+			"reverberating-summons"
+		],
+		"death-guard-plaguebearers": [
+			"infected-outbreak",
+			"daemonic-icon",
+			"instrument-of-chaos"
+		],
+		"death-guard-plague-drones": [
+			"deaths-heads",
+			"daemonic-icon",
+			"instrument-of-chaos"
+		],
+		"death-guard-beasts-of-nurgle": [
+			"grotesque-regeneration"
+		],
+		"death-guard-nurglings": [
+			"mischief-makers"
+		],
+		"death-guard-defiler": [
+			"scuttling-walker",
+			"barrage-of-filth"
+		],
+		"arco-flagellants": [
+			"extremis-trigger-word"
+		],
+		"penitent-engines": [
+			"endless-suffering"
+		],
+		"saint-celestine": [
+			"healing-tears",
+			"lifewards",
+			"miraculous-intervention"
+		],
+		"canoness": [
+			"sacred-command",
+			"the-emperors-grace",
+			"null-rod",
+			"rod-of-office",
+			"one-shot"
+		],
+		"imagifier": [
+			"litany-of-deeds",
+			"stanchion-of-holy-martyrs"
+		],
+		"hospitaller": [
+			"medicus-ministorum",
+			"sacred-healing"
+		],
+		"dialogus": [
+			"laud-hailer",
+			"stirring-rhetoric"
+		],
+		"battle-sisters-squad": [
+			"cherub",
+			"defenders-of-the-faith",
+			"simulacrum-imperialis"
+		],
+		"seraphim-squad": [
+			"angelic-ascent"
+		],
+		"repentia-squad": [
+			"overseer-of-redemption"
+		],
+		"retributor-squad": [
+			"cherubs",
+			"storm-of-retribution"
+		],
+		"dominion-squad": [
+			"cherub",
+			"righteous-awareness",
+			"holy-vanguard",
+			"simulacrum-imperialis"
+		],
+		"sororitas-rhino": [
+			"self-repair",
+			"one-shot"
+		],
+		"immolator": [
+			"purge-and-cleanse",
+			"one-shot"
+		],
+		"exorcist": [
+			"devastating-refrain",
+			"one-shot"
+		],
+		"adepta-sororitas-ministorum-priest": [
+			"righteous-smiting",
+			"zealot",
+			"holy-mission"
+		],
+		"triumph-of-saint-katherine": [
+			"relics-of-the-matriarchs",
+			"solemn-procession",
+			"the-fiery-heart",
+			"censer-of-the-sacred-rose",
+			"simulacrum-of-the-ebon-chalice",
+			"simulacrum-of-the-argent-shroud",
+			"icon-of-the-valorous-heart",
+			"petals-of-the-bloody-rose"
+		],
+		"junith-eruita": [
+			"the-pulpit-of-saint-hollines-basilica",
+			"fiery-conviction"
+		],
+		"zephyrim-squad": [
+			"embodied-prophecy",
+			"sacred-banner"
+		],
+		"mortifiers": [
+			"anguish-of-the-unredeemed",
+			"anchorite-sarcophagus"
+		],
+		"palatine": [
+			"fury-of-the-righteous",
+			"rapturous-blows"
+		],
+		"morvenn-vahl": [
+			"abbess-sanctorum",
+			"righteous-repugnance",
+			"supreme-commander"
+		],
+		"aestred-thurga-and-agathae-dolan": [
+			"auto-tapestry-of-the-emperors-judgement",
+			"recount-the-deeds-of-the-saints"
+		],
+		"celestian-sacresants": [
+			"sworn-protectors"
+		],
+		"dogmata": [
+			"executioner-of-heretics",
+			"unflinching-determination"
+		],
+		"paragon-warsuits": [
+			"righteous-paragons"
+		],
+		"castigator": [
+			"rites-of-castigation",
+			"one-shot"
+		],
+		"sisters-novitiate-squad": [
+			"impetuous-fervour",
+			"sacred-banner",
+			"simulacrum-imperialis"
+		],
+		"daemonifuge": [
+			"holy-judgement",
+			"mysterious-saviours"
+		],
+		"canoness-with-jump-pack": [
+			"sacred-command",
+			"divine-deliverance"
+		],
+		"adepta-sororitas-sanctifiers": [
+			"one-shot",
+			"ministorum-sermon",
+			"cherub",
+			"attached-unit",
+			"salvationist-medikit",
+			"simulacrum-imperialis"
+		],
+		"celestian-insidiants": [
+			"rituale-nullificatus",
+			"virtue-of-intolerance",
+			"simulacrum-imperialis",
+			"denuncia-oratory",
+			"attached-unit"
+		],
+		"intranzia-fraye": [
+			"righteous-denunciation",
+			"judged-for-execution"
+		],
+		"belisarius-cawl": [
+			"canticles-of-the-omnissiah",
+			"mechanicus-bodyguard",
+			"self-repair-mechanisms",
+			"supreme-commander",
+			"invocation-of-machine-vengeance",
+			"mantra-of-discipline",
+			"shroudpsalm"
+		],
+		"tech-priest-dominus": [
+			"lord-of-the-machine-cult",
+			"data-spike"
+		],
+		"tech-priest-enginseer": [
+			"enginseer",
+			"omnissiahs-blessing",
+			"vengeance-for-the-omnissiah"
+		],
+		"kataphron-breachers": [
+			"breaching-command"
+		],
+		"kataphron-destroyers": [
+			"sentinel-directives"
+		],
+		"fulgurite-electro-priests": [
+			"electro-infusion"
+		],
+		"corpuscarii-electro-priests": [
+			"electro-shock"
+		],
+		"kastelan-robots": [
+			"robotic-bodyguard",
+			"repulsor-grid"
+		],
+		"cybernetica-datasmith": [
+			"battle-protocols",
+			"data-severed"
+		],
+		"skitarii-rangers": [
+			"enhanced-data-tether",
+			"omnispex",
+			"objective-scouted"
+		],
+		"skitarii-vanguard": [
+			"enhanced-data-tether",
+			"omnispex",
+			"rad-saturation"
+		],
+		"sicarian-infiltrators": [
+			"voices-in-the-code",
+			"neurostatic-interference"
+		],
+		"sicarian-ruststalkers": [
+			"optimised-gait"
+		],
+		"ironstrider-ballistarii": [
+			"elevated-strider",
+			"broad-spectrum-data-tether"
+		],
+		"sydonian-dragoons-with-taser-lances": [
+			"dynamic-efficiency",
+			"broad-spectrum-data-tether"
+		],
+		"onager-dunecrawler": [
+			"broad-spectrum-data-tether",
+			"emanatus-force-field",
+			"scuttling-walker"
+		],
+		"tech-priest-manipulus": [
+			"galvanic-field",
+			"defend-the-divine-work"
+		],
+		"skorpius-dunerider": [
+			"broad-spectrum-data-tether",
+			"fire-support"
+		],
+		"skorpius-disintegrator": [
+			"broad-spectrum-data-tether",
+			"blistering-salvoes"
+		],
+		"serberys-sulphurhounds": [
+			"line-breakers"
+		],
+		"serberys-raiders": [
+			"enhanced-data-tether",
+			"tactica-obliqua"
+		],
+		"pteraxii-sterylizors": [
+			"searing-conflagration"
+		],
+		"pteraxii-skystalkers": [
+			"ride-the-thermals"
+		],
+		"archaeopter-transvector": [
+			"chaff-launcher",
+			"command-uplink",
+			"aerial-deployment"
+		],
+		"archaeopter-stratoraptor": [
+			"chaff-launcher",
+			"command-uplink",
+			"strafing-run"
+		],
+		"archaeopter-fusilave": [
+			"chaff-launcher",
+			"command-uplink",
+			"bomb-rack"
+		],
+		"technoarcheologist": [
+			"seekers-of-divine-arcana",
+			"cogitative-instincts"
+		],
+		"skitarii-marshal": [
+			"control-edict",
+			"servo-skull-uplink"
+		],
+		"sydonian-dragoons-with-radium-jezzails": [
+			"focused-hunters",
+			"broad-spectrum-data-tether"
+		],
+		"sydonian-skatros": [
+			"dread-snipers",
+			"achillan-eye",
+			"sydonian-sentinel"
+		],
+		"servitor-battleclade": [
+			"network-override",
+			"attached-unit"
+		],
+		"thulia-ghuld": [
+			"rod-of-the-war-forge",
+			"mechanicus-bodyguard",
+			"secutor-of-olympus",
+			"supreme-commander",
+			"fanatical-devotion",
+			"adaptive-tactics",
+			"the-fires-of-mars"
+		],
+		"hastarii-exterminators": [
+			"broad-spectrum-targeting-augurs",
+			"attached-unit"
+		],
+		"hastarii-fusiliers": [
+			"monocular-targeting-helms",
+			"attached-unit"
+		],
+		"commander-in-coldstar-battlesuit": [
+			"coldstar-commander",
+			"battlesuit-support-system",
+			"shield-generator",
+			"weapon-support-system"
+		],
+		"ethereal": [
+			"hover-drone",
+			"failure-is-not-an-option",
+			"coordinated-leadership"
+		],
+		"cadre-fireblade": [
+			"volley-fire",
+			"crack-shot"
+		],
+		"commander-farsight": [
+			"way-of-the-short-blade",
+			"puretides-teachings",
+			"independent-power"
+		],
+		"commander-shadowsun": [
+			"advanced-guardian-drone",
+			"agile-combatant",
+			"command-link-drone",
+			"hero-of-the-empire",
+			"supreme-commander"
+		],
+		"darkstrider": [
+			"structural-analyser",
+			"jammer-array"
+		],
+		"strike-team": [
+			"suppression-volley",
+			"ds8-support-turret"
+		],
+		"breacher-team": [
+			"breach-and-clear",
+			"ds8-support-turret"
+		],
+		"kroot-carnivores": [
+			"fieldcraft",
+			"bodyguard"
+		],
+		"krootox-riders": [
+			"kroot-packmates"
+		],
+		"kroot-hounds": [
+			"loping-pounce",
+			"hunting-hounds"
+		],
+		"stealth-battlesuits": [
+			"forward-observers",
+			"homing-beacon"
+		],
+		"ghostkeel-battlesuit": [
+			"battlesuit-support-system",
+			"stealth-drones"
+		],
+		"riptide-battlesuit": [
+			"battlesuit-support-system",
+			"nova-charge",
+			"weapon-support-system"
+		],
+		"pathfinder-team": [
+			"target-uploaded",
+			"grav-inhibitor-drone",
+			"pulse-accelerator-drone",
+			"recon-drone"
+		],
+		"piranhas": [
+			"drone-harassment-tactics",
+			"one-shot"
+		],
+		"devilfish": [
+			"rapid-deployment",
+			"one-shot"
+		],
+		"razorshark-strike-fighter": [
+			"ground-strike-fighter",
+			"one-shot"
+		],
+		"sun-shark-bomber": [
+			"pulse-bombs",
+			"one-shot"
+		],
+		"vespid-stingwings": [
+			"airborne-agility",
+			"oversight-drone"
+		],
+		"firesight-team": [
+			"precise-targeting"
+		],
+		"sky-ray-gunship": [
+			"velocity-tracker",
+			"targeting-array"
+		],
+		"hammerhead-gunship": [
+			"armour-hunter",
+			"targeting-array",
+			"one-shot"
+		],
+		"broadside-battlesuits": [
+			"advanced-armour",
+			"weapon-support-system",
+			"one-shot"
+		],
+		"stormsurge": [
+			"heavy-walker",
+			"support-system",
+			"titan-killer"
+		],
+		"tidewall-droneport": [
+			"droneport",
+			"fortification",
+			"tidewall-cover"
+		],
+		"tidewall-shieldline": [
+			"fortification",
+			"tidewall-cover",
+			"tidewall-defence-platform"
+		],
+		"tidewall-gunrig": [
+			"fortification",
+			"tidewall-cover"
+		],
+		"commander-in-enforcer-battlesuit": [
+			"enforcer-commander",
+			"battlesuit-support-system",
+			"shield-generator",
+			"weapon-support-system"
+		],
+		"kroot-farstalkers": [
+			"pechra",
+			"bounty-hunters"
+		],
+		"crisis-sunforge-battlesuits": [
+			"sunforge"
+		],
+		"crisis-fireknife-battlesuits": [
+			"fireknife",
+			"weapon-support-system"
+		],
+		"crisis-starscythe-battlesuits": [
+			"starscythe",
+			"battlesuit-support-system"
+		],
+		"kroot-trail-shaper": [
+			"trail-finding",
+			"kroot-ambush"
+		],
+		"kroot-war-shaper": [
+			"war-leader",
+			"root-of-honour"
+		],
+		"kroot-flesh-shaper": [
+			"ritual-butchery",
+			"rites-of-feasting"
+		],
+		"kroot-lone-spear": [
+			"advanced-scouting",
+			"fire-and-fade"
+		],
+		"krootox-rampagers": [
+			"kroot-linebreakers"
+		],
+		"the-twin-lance": [
+			"exemplars-of-montka",
+			"neocapacitor-shields",
+			"retro-thrusters",
+			"mv15-gun-drone"
+		],
+		"hive-tyrant": [
+			"will-of-the-hive-mind",
+			"onslaught"
+		],
+		"the-swarmlord": [
+			"hive-commander",
+			"malign-presence",
+			"domination-of-the-hive-mind"
+		],
+		"old-one-eye": [
+			"alpha-leader",
+			"unstoppable-monster"
+		],
+		"broodlord": [
+			"vicious-insight",
+			"hypnotic-gaze"
+		],
+		"tervigon": [
+			"spawn-termagants",
+			"brood-progenitor"
+		],
+		"genestealers": [
+			"vanguard-predator"
+		],
+		"termagants": [
+			"skulking-horrors"
+		],
+		"hormagaunts": [
+			"bounding-leap"
+		],
+		"ripper-swarms": [
+			"chitinous-horrors"
+		],
+		"tyrant-guard": [
+			"guardian-organism"
+		],
+		"hive-guard": [
+			"defensive-stance"
+		],
+		"lictor": [
+			"feeder-tendrils",
+			"pheromone-trail"
+		],
+		"maleceptor": [
+			"encephalic-diffusion"
+		],
+		"zoanthropes": [
+			"spirit-leech",
+			"warp-field"
+		],
+		"venomthropes": [
+			"foul-spores"
+		],
+		"pyrovores": [
+			"burning-spray"
+		],
+		"haruspex": [
+			"grisly-spectacle"
+		],
+		"deathleaper": [
+			"feeder-tendrils",
+			"fear-of-the-unseen",
+			"hunter-organism"
+		],
+		"raveners": [
+			"death-from-below"
+		],
+		"gargoyles": [
+			"winged-swarm"
+		],
+		"harpy": [
+			"spore-mine-cysts"
+		],
+		"hive-crone": [
+			"airborne-predator"
+		],
+		"mucolid-spores": [
+			"bio-minefield",
+			"floating-death"
+		],
+		"spore-mines": [
+			"bio-minefield",
+			"floating-death"
+		],
+		"tyrannocyte": [
+			"aerial-seeding"
+		],
+		"carnifexes": [
+			"blistering-assault"
+		],
+		"biovores": [
+			"seed-spore-mines"
+		],
+		"trygon": [
+			"subterranean-tunnels"
+		],
+		"mawloc": [
+			"terror-from-the-deep"
+		],
+		"exocrine": [
+			"symbiotic-targeting"
+		],
+		"tyrannofex": [
+			"resilient-organism"
+		],
+		"toxicrene": [
+			"grasping-tendrils",
+			"hypertoxic-miasma"
+		],
+		"sporocyst": [
+			"seed-mucolids",
+			"hive-defences"
+		],
+		"winged-hive-tyrant": [
+			"will-of-the-hive-mind",
+			"paroxysm"
+		],
+		"parasite-of-mortrex": [
+			"parasitic-infection",
+			"it-itches"
+		],
+		"barbgaunts": [
+			"disruption-bombardment"
+		],
+		"neurogaunts": [
+			"neurocytes"
+		],
+		"neurotyrant": [
+			"node-lash",
+			"psychic-terror",
+			"neuroloids"
+		],
+		"psychophage": [
+			"bio-stimulus",
+			"feeding-frenzy"
+		],
+		"screamer-killer": [
+			"death-scream"
+		],
+		"tyranid-warriors-with-melee-bio-weapons": [
+			"adaptive-instincts"
+		],
+		"tyranid-warriors-with-ranged-bio-weapons": [
+			"adaptable-predators"
+		],
+		"von-ryans-leapers": [
+			"pouncing-leap"
+		],
+		"winged-tyranid-prime": [
+			"alpha-warrior",
+			"death-blow"
+		],
+		"norn-emissary": [
+			"singular-purpose",
+			"unnatural-resilience"
+		],
+		"norn-assimilator": [
+			"singular-purpose",
+			"harpoon-barbs",
+			"harpooned"
+		],
+		"neurolictor": [
+			"feeder-tendrils",
+			"neural-disruption",
+			"psychological-saboteur"
+		],
+		"hyperadapted-raveners": [
+			"shadow-in-the-warp",
+			"alpha-invader",
+			"hypersensory-array"
+		],
+		"tyranid-prime-with-lash-whip": [
+			"alpha-warrior",
+			"aggressive-leader-beast"
+		],
+		"the-red-terror": [
+			"swallow-whole",
+			"subterranean-hunter"
+		],
+		"abaddon-the-despoiler": [
+			"the-warmaster",
+			"dark-destiny",
+			"supreme-commander",
+			"paragon-of-hatred",
+			"mark-of-chaos-ascendant",
+			"lord-of-the-traitor-legions"
+		],
+		"huron-blackheart": [
+			"lord-of-badab",
+			"hamadryas-knowledge"
+		],
+		"cypher": [
+			"agent-of-discord",
+			"guns-blazing"
+		],
+		"fabius-bile": [
+			"enhanced-warriors",
+			"surgeon-acolyte",
+			"chirurgeon"
+		],
+		"chaos-lord": [
+			"lord-of-chaos",
+			"chance-for-glory"
+		],
+		"chaos-lord-in-terminator-armour": [
+			"lord-of-chaos",
+			"formidably-resilient"
+		],
+		"dark-apostle": [
+			"dark-zealotry",
+			"demagogue",
+			"malign-sacrifice"
+		],
+		"heretic-astartes-daemon-prince": [
+			"dark-blessing",
+			"ascended-daemon",
+			"lord-of-chaos",
+			"daemonic-allegiance",
+			"khorne",
+			"tzeentch",
+			"nurgle",
+			"slaanesh"
+		],
+		"chaos-space-marines-sorcerer": [
+			"prescience",
+			"gift-of-chaos"
+		],
+		"chaos-space-marines-sorcerer-in-terminator-armour": [
+			"chaos-familiar",
+			"warptime",
+			"death-hex"
+		],
+		"warpsmith": [
+			"warpsmith",
+			"master-of-mechanisms",
+			"enrage-machine-spirits"
+		],
+		"cultist-mob": [
+			"for-the-dark-gods"
+		],
+		"chaos-terminator-squad": [
+			"despoilers"
+		],
+		"chosen": [
+			"chaos-icon",
+			"chosen-marauders"
+		],
+		"possessed": [
+			"unholy-bloodshed",
+			"chaos-icon"
+		],
+		"chaos-space-marines-helbrute": [
+			"dark-ascension",
+			"devoted-to-destruction"
+		],
+		"chaos-space-marines-chaos-rhino": [
+			"self-repair"
+		],
+		"chaos-bikers": [
+			"rapid-assault",
+			"chaos-icon"
+		],
+		"raptors": [
+			"fearsome",
+			"terrifying-assault"
+		],
+		"warp-talons": [
+			"warp-strike"
+		],
+		"chaos-space-marines-chaos-spawn": [
+			"mind-breaking-mutations"
+		],
+		"chaos-space-marines-heldrake": [
+			"airborne-predator"
+		],
+		"chaos-space-marines-chaos-land-raider": [
+			"assault-ramp"
+		],
+		"chaos-space-marines-chaos-predator-destructor": [
+			"destructor"
+		],
+		"chaos-space-marines-chaos-vindicator": [
+			"siege-shield"
+		],
+		"obliterators": [
+			"warp-rift-firepower"
+		],
+		"havocs": [
+			"stabilisation-talons"
+		],
+		"chaos-space-marines-forgefiend": [
+			"daemonic-ordnance"
+		],
+		"chaos-space-marines-maulerfiend": [
+			"siege-crawler"
+		],
+		"chaos-space-marines-defiler": [
+			"scuttling-walker",
+			"daemonforge"
+		],
+		"chaos-space-marines-khorne-lord-of-skulls": [
+			"plough-through-the-enemy"
+		],
+		"haarken-worldclaimer": [
+			"head-taker",
+			"herald-of-the-apocalypse"
+		],
+		"master-of-possession": [
+			"daemonkin",
+			"sacrificial-dagger"
+		],
+		"lord-discordant-on-helstalker": [
+			"corrupt-machine-spirits",
+			"spirit-thief"
+		],
+		"chaos-space-marines-master-of-executions": [
+			"warp-sighted-butcher",
+			"trophy-taker"
+		],
+		"venomcrawler": [
+			"soul-eater"
+		],
+		"noctilith-crown": [
+			"malevolent-locus",
+			"malign-cover",
+			"fortification"
+		],
+		"fellgor-beastmen": [
+			"bestial-raiders"
+		],
+		"dark-commune": [
+			"faithful-flock",
+			"dark-ritual",
+			"chaos-icon"
+		],
+		"legionaries": [
+			"veterans-of-the-long-war",
+			"chaos-icon"
+		],
+		"accursed-cultists": [
+			"howling-horde"
+		],
+		"chaos-space-marines-chaos-predator-annihilator": [
+			"annihilator"
+		],
+		"traitor-enforcer": [
+			"brutal-example",
+			"mutated-bodyguard"
+		],
+		"traitor-guardsmen-squad": [
+			"twisted-defence-force"
+		],
+		"vashtorr-the-arkifane": [
+			"unholy-mechanisms",
+			"reorder-reality",
+			"indentured-daemon-engines"
+		],
+		"heretic-astartes-daemon-prince-with-wings": [
+			"daemonic-destruction",
+			"flying-horror",
+			"daemonic-allegiance",
+			"khorne",
+			"tzeentch",
+			"nurgle",
+			"slaanesh"
+		],
+		"chaos-lord-with-jump-pack": [
+			"lord-of-chaos",
+			"cruel-hunter"
+		],
+		"cultist-firebrand": [
+			"fiery-faith",
+			"cursed-flames"
+		],
+		"nemesis-claw": [
+			"visions-of-suffering",
+			"voice-eater",
+			"attached-unit"
+		],
+		"masters-of-the-maelstrom": [
+			"choice-samples",
+			"fleet-command",
+			"plunder"
+		],
+		"red-corsairs-raiders": [
+			"trophy-takers",
+			"attached-unit"
+		],
+		"red-corsairs-reave-captain": [
+			"brutal-raider",
+			"raiders-due"
+		],
+		"kravek-morne": [
+			"headlong-destruction",
+			"architect-of-ruin"
+		],
+		"mutilators": [
+			"crushing-charge"
+		],
+		"eldrad-ulthran": [
+			"diviner-of-futures",
+			"doom"
+		],
+		"asurmen": [
+			"tactical-acumen",
+			"hand-of-asuryan"
+		],
+		"jain-zar": [
+			"whirling-death",
+			"storm-of-silence"
+		],
+		"fuegan": [
+			"burning-lance",
+			"unquenchable-resolve"
+		],
+		"baharroth": [
+			"cloudstrider",
+			"cry-of-the-wind"
+		],
+		"maugan-ra": [
+			"harvester-of-souls",
+			"face-of-death"
+		],
+		"autarch": [
+			"superlative-strategist",
+			"path-of-command",
+			"aspect-training"
+		],
+		"avatar-of-khaine": [
+			"molten-form",
+			"the-bloody-handed"
+		],
+		"farseer": [
+			"branching-fates",
+			"guide"
+		],
+		"farseer-skyrunner": [
+			"branching-fates",
+			"misfortune"
+		],
+		"warlock-conclave": [
+			"protect",
+			"psychic-communion"
+		],
+		"warlock": [
+			"runes-of-fortune",
+			"psychic-communion"
+		],
+		"warlock-skyrunners": [
+			"runes-of-battle",
+			"psychic-communion"
+		],
+		"spiritseer": [
+			"spiritseer",
+			"spirit-mark",
+			"tears-of-isha"
+		],
+		"guardian-defenders": [
+			"fleet-of-foot",
+			"crewed-platform"
+		],
+		"storm-guardians": [
+			"stormblades",
+			"crewed-platform",
+			"serpent-shield"
+		],
+		"windriders": [
+			"swift-demise"
+		],
+		"rangers": [
+			"path-of-the-outcast"
+		],
+		"dire-avengers": [
+			"bladestorm",
+			"shimmershield",
+			"aspect-shrine-token"
+		],
+		"howling-banshees": [
+			"acrobatic",
+			"aspect-shrine-token"
+		],
+		"striking-scorpions": [
+			"mandiblasters",
+			"aspect-shrine-token"
+		],
+		"fire-dragons": [
+			"assured-destruction",
+			"aspect-shrine-token"
+		],
+		"wraithguard": [
+			"war-construct",
+			"psychic-guidance"
+		],
+		"wraithblades": [
+			"malevolent-souls",
+			"psychic-guidance",
+			"forceshield"
+		],
+		"wave-serpent": [
+			"wave-serpent-shield"
+		],
+		"swooping-hawks": [
+			"grenade-pack-flyover",
+			"aspect-shrine-token"
+		],
+		"warp-spiders": [
+			"flickerjump",
+			"aspect-shrine-token"
+		],
+		"shining-spears": [
+			"extreme-mobility",
+			"shimmershield"
+		],
+		"crimson-hunter": [
+			"skyhunter"
+		],
+		"vypers": [
+			"harassment-fire"
+		],
+		"hemlock-wraithfighter": [
+			"mindshock-pod"
+		],
+		"dark-reapers": [
+			"inescapable-accuracy",
+			"aspect-shrine-token"
+		],
+		"falcon": [
+			"fire-support"
+		],
+		"fire-prism": [
+			"crystal-matrix",
+			"linked-fire"
+		],
+		"night-spinner": [
+			"monofilament-web"
+		],
+		"war-walkers": [
+			"crystalline-targeting"
+		],
+		"wraithlord": [
+			"fated-hero",
+			"psychic-guidance"
+		],
+		"wraithknight": [
+			"titanic-strides",
+			"point-blank-devastation",
+			"scattershield"
+		],
+		"corsair-voidreavers": [
+			"reavers-of-the-void",
+			"mistshield"
+		],
+		"corsair-voidscarred": [
+			"piratical-raiders",
+			"channeller-stones",
+			"faolch",
+			"mistshield"
+		],
+		"shroud-runners": [
+			"target-acquisition"
+		],
+		"troupe-master": [
+			"choreographer-of-war",
+			"cegorachs-favour",
+			"travelling-players",
+			"flip-belt"
+		],
+		"shadowseer": [
+			"fog-of-dreams",
+			"treacherous-illusion",
+			"flip-belt",
+			"travelling-players"
+		],
+		"troupe": [
+			"dance-of-death",
+			"flip-belt"
+		],
+		"death-jester": [
+			"death-is-not-enough",
+			"cruel-amusement",
+			"flip-belt",
+			"travelling-players"
+		],
+		"solitaire": [
+			"blitz",
+			"blur-of-movement",
+			"path-of-damnation",
+			"flip-belt"
+		],
+		"skyweavers": [
+			"acrobatic-grace"
+		],
+		"voidweaver": [
+			"polychromatic-camouflage"
+		],
+		"starweaver": [
+			"rapid-embarkation"
+		],
+		"yvraine": [
+			"word-of-the-phoenix",
+			"herald-of-ynnead",
+			"servant-of-the-whispering-god"
+		],
+		"the-visarch": [
+			"way-of-the-blade",
+			"yvraines-champion",
+			"servant-of-the-whispering-god"
+		],
+		"the-yncarne": [
+			"inevitable-death",
+			"ethereal-form",
+			"avatar-of-the-whispering-god"
+		],
+		"autarch-wayleaper": [
+			"indomitable-strength-of-will",
+			"path-of-command"
+		],
+		"lhykhis": [
+			"empyric-ambush",
+			"whispering-web"
+		],
+		"d-cannon-platform": [
+			"support-weapon",
+			"structural-collapse",
+			"support-artillery"
+		],
+		"shadow-weaver-platform": [
+			"support-weapon",
+			"monofilament-snare",
+			"support-artillery"
+		],
+		"vibro-cannon-platform": [
+			"support-weapon",
+			"sonic-destruction",
+			"support-artillery"
+		],
+		"wraithknight-with-ghostglaive": [
+			"titanic-agility",
+			"scattershield"
+		],
+		"ynnari-archon": [
+			"overlord",
+			"reborn-mastermind",
+			"shadow-field"
+		],
+		"ynnari-succubus": [
+			"storm-of-blades",
+			"empowered-by-death"
+		],
+		"ynnari-kabalite-warriors": [
+			"sadistic-raiders",
+			"phantasm-grenade-launcher"
+		],
+		"ynnari-wyches": [
+			"no-escape"
+		],
+		"ynnari-incubi": [
+			"tormentors"
+		],
+		"ynnari-reavers": [
+			"eviscerating-fly-by",
+			"cluster-caltrops",
+			"grav-talon"
+		],
+		"ynnari-raider": [
+			"aethersails"
+		],
+		"ynnari-venom": [
+			"lithe-embarkation"
+		],
+		"prince-yriel": [
+			"piratical-hero",
+			"prince-of-corsairs"
+		],
+		"kharseth": [
+			"aethersense",
+			"fury-of-the-void"
+		],
+		"starfangs": [
+			"hallucinogen-grenades"
+		],
+		"corsair-skyreavers": [
+			"raid-and-run"
+		],
+		"dragon-knights": [
+			"on-the-hunt",
+			"agile-reach",
+			"drakolithe"
+		],
+		"leystalker": [
+			"panicked-quarry",
+			"drakolithe"
+		],
+		"stonesinger": [
+			"elemental-ensnarement"
+		],
+		"clanblade": [
+			"blade-of-the-clans",
+			"cornered-prey"
+		],
+		"leman-russ-commander": [
+			"vox-net",
+			"death-befitting-an-officer",
+			"orders",
+			"one-shot"
+		],
+		"cadian-heavy-weapons-squad": [
+			"covering-fire",
+			"embarking"
+		],
+		"scout-sentinels": [
+			"daring-recon",
+			"one-shot"
+		],
+		"armoured-sentinels": [
+			"mobile-hunter-killers",
+			"one-shot"
+		],
+		"chimera": [
+			"mobile-command-vehicle",
+			"one-shot"
+		],
+		"taurox": [
+			"rapid-deployment"
+		],
+		"hellhound": [
+			"flush-them-out",
+			"one-shot"
+		],
+		"basilisk": [
+			"earthshaker-rounds",
+			"one-shot"
+		],
+		"hydra": [
+			"flak-battery",
+			"one-shot"
+		],
+		"wyvern": [
+			"suppression-bombardment",
+			"one-shot"
+		],
+		"manticore": [
+			"furious-barrage",
+			"one-shot"
+		],
+		"deathstrike": [
+			"deathstrike-missile",
+			"plasma-warhead",
+			"one-shot"
+		],
+		"leman-russ-battle-tank": [
+			"armoured-spearhead",
+			"one-shot"
+		],
+		"leman-russ-demolisher": [
+			"line-breaker",
+			"one-shot"
+		],
+		"baneblade": [
+			"rolling-fortress"
+		],
+		"banehammer": [
+			"tremor-quake"
+		],
+		"banesword": [
+			"armour-obliteration"
+		],
+		"doomhammer": [
+			"close-range-titan-killer"
+		],
+		"hellhammer": [
+			"close-quarters-warfare"
+		],
+		"shadowsword": [
+			"titan-killer"
+		],
+		"stormlord": [
+			"mount-up"
+		],
+		"stormsword": [
+			"concussive-wave"
+		],
+		"commissar": [
+			"summary-execution",
+			"political-overwatch",
+			"orders"
+		],
+		"militarum-tempestus-command-squad": [
+			"tempestor-prime",
+			"medi-pack",
+			"regimental-standard",
+			"command-rod",
+			"master-vox",
+			"orders"
+		],
+		"taurox-prime": [
+			"transport-support"
+		],
+		"ogryn-squad": [
+			"point-blank-barrage"
+		],
+		"bullgryn-squad": [
+			"wall-of-muscle",
+			"brute-shield",
+			"slabshield"
+		],
+		"ratlings": [
+			"shoot-sharp-and-scarper",
+			"ratling-battlemutt",
+			"demolition-gear"
+		],
+		"nork-deddog": [
+			"ogryn-bodyguard",
+			"thunderous-head-butt",
+			"loyal-protector"
+		],
+		"valkyrie": [
+			"airborne-insertion"
+		],
+		"primaris-psyker": [
+			"malign-wardings",
+			"psychic-barrier"
+		],
+		"astra-militarum-ministorum-priest": [
+			"war-hymns",
+			"holy-piety"
+		],
+		"astra-militarum-tech-priest-enginseer": [
+			"enginseer",
+			"omnissiahs-blessing",
+			"vengeance-for-the-omnissiah"
+		],
+		"ogryn-bodyguard": [
+			"ogryn-bodyguard",
+			"brute-shield",
+			"slabshield",
+			"loyal-protector"
+		],
+		"sly-marbo": [
+			"one-man-army",
+			"like-fighting-a-shadow",
+			"loner"
+		],
+		"gaunts-ghosts": [
+			"tanith-camo-cloaks",
+			"covert-stealth-team",
+			"orders"
+		],
+		"lord-solar-leontus": [
+			"the-lord-solar",
+			"the-collegiate-astrolex",
+			"supreme-commander",
+			"orders"
+		],
+		"ursula-creed": [
+			"lord-castellan",
+			"tactical-genius",
+			"orders"
+		],
+		"cadian-castellan": [
+			"senior-officer",
+			"get-back-in-the-fight",
+			"orders"
+		],
+		"cadian-command-squad": [
+			"cadia-stands",
+			"master-vox",
+			"medi-pack",
+			"regimental-standard",
+			"orders"
+		],
+		"cadian-shock-troops": [
+			"shock-troops",
+			"vox-caster"
+		],
+		"catachan-jungle-fighters": [
+			"jungle-fighters",
+			"vox-caster"
+		],
+		"kasrkin": [
+			"warrior-elite",
+			"vox-caster",
+			"melta-mine"
+		],
+		"attilan-rough-riders": [
+			"horsemasters"
+		],
+		"rogal-dorn-battle-tank": [
+			"ablative-plating"
+		],
+		"aegis-defence-line": [
+			"emplacement-platform",
+			"reinforced-cover",
+			"defence-line",
+			"fortification",
+			"deployment"
+		],
+		"leman-russ-eradicator": [
+			"urban-warfare",
+			"one-shot"
+		],
+		"leman-russ-executioner": [
+			"gung-ho-executioners",
+			"one-shot"
+		],
+		"leman-russ-exterminator": [
+			"withering-hail",
+			"one-shot"
+		],
+		"leman-russ-punisher": [
+			"mow-down-the-enemy",
+			"one-shot"
+		],
+		"leman-russ-vanquisher": [
+			"tank-killer",
+			"one-shot"
+		],
+		"tempestus-scions": [
+			"storm-troopers",
+			"vox-caster"
+		],
+		"tempestus-aquilons": [
+			"precision-drop",
+			"servo-sentry"
+		],
+		"krieg-command-squad": [
+			"grim-determination",
+			"master-vox",
+			"alchemyk-counteragents",
+			"regimental-standard",
+			"servo-scribes",
+			"orders"
+		],
+		"lord-marshal-dreir": [
+			"tough-to-kill",
+			"leading-the-charge",
+			"orders"
+		],
+		"catachan-command-squad": [
+			"gung-ho-command",
+			"master-vox",
+			"medi-pack",
+			"regimental-standard",
+			"orders"
+		],
+		"rogal-dorn-commander": [
+			"vox-net",
+			"called-shots",
+			"orders"
+		],
+		"krieg-combat-engineers": [
+			"grenadiers",
+			"remote-mine"
+		],
+		"catachan-heavy-weapons-squad": [
+			"bring-it-down",
+			"embarking"
+		],
+		"krieg-heavy-weapons-squad": [
+			"final-duty",
+			"embarking"
+		],
+		"artillery-team": [
+			"remorseless-barrage"
+		],
+		"field-ordnance-battery": [
+			"rearm-reload-fire"
+		],
+		"death-riders": [
+			"screening-line"
+		],
+		"commissar-yarrick": [
+			"will-of-iron",
+			"hero-of-hades-hive",
+			"orders",
+			"counterstrategist",
+			"decisive-command",
+			"inspiring-hero"
+		],
+		"commissar-graves": [
+			"mechanised-spearhead",
+			"brutal-disciplinarian",
+			"aquiline-prow",
+			"orders"
+		],
+		"commissar-graves-on-foot": [
+			"icon-of-discipline",
+			"brutal-disciplinarian",
+			"orders",
+			"using-commissar-graves"
+		],
+		"hippogriff-afv": [
+			"convoy-escort-vehicle"
+		],
+		"centaur-rsv": [
+			"rapid-strike-vehicle"
+		],
+		"cadian-recon-squad": [
+			"independent-operatives",
+			"vox-caster",
+			"vox-relay-beacon"
 		]
 	}
 }

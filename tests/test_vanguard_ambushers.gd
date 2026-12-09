@@ -22,8 +22,8 @@ func _initialize() -> void:
 			"vanguard_ambushers": {7: 5},
 		},
 	}
-	check(not original_supported, "Vanguard Ambushers is blocked pending local validation")
-	check(AttackPlan.vanguard_wound_reroll(state, 7, false) == "none", "Blocked capability cannot grant a Shooting reroll")
+	check(original_supported, "Vanguard Ambushers is supported and locally validated")
+	check(AttackPlan.vanguard_wound_reroll(state, 7, false) == "ones", "Supported Vanguard Ambushers grants a Shooting Wound reroll of 1")
 
 	check(AttackPlan._vanguard_wound_reroll(state, 7, false) == "ones", "A current-turn mark grants only Wound rerolls of 1 in Shooting")
 	state.phase = "fight"

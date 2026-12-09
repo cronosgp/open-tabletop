@@ -119,9 +119,9 @@ static func refresh(host) -> void:
 		host.setup_decisions_heading.text = "Optional declaration changes" if setup_ready else "Choose a required declaration"
 		var waiting_for_guest: Variant = host.mode == "host" and host.guest_id == 0
 		host.setup_readiness_progress.value = 1.0 if setup_ready else 0.0
-		host.setup_readiness_progress.add_theme_stylebox_override("fill", host._preparation_progress_style(Color("8ad9a7") if setup_ready else Color("d9aa4f")))
+		host.setup_readiness_progress.add_theme_stylebox_override("fill", host._preparation_progress_style(host.UiTokens.OK if setup_ready else host.UiTokens.GOLD))
 		host.setup_readiness_status.text = "DECLARATIONS CLEAR · WAITING FOR PLAYER 2" if setup_ready and waiting_for_guest else "REQUIRED CHECKS CLEAR · READY TO FINISH" if setup_ready else "REQUIRED DECLARATION · PENDING"
-		host.setup_readiness_status.add_theme_color_override("font_color", Color("8ad9a7") if setup_ready else Color("e3b75c"))
+		host.setup_readiness_status.add_theme_color_override("font_color", host.UiTokens.OK if setup_ready else host.UiTokens.GOLD_BRIGHT)
 		host.setup_finish_button.disabled = not finish_error.is_empty() or waiting_for_guest
 		host.setup_finish_button.text = "Waiting for Player 2" if waiting_for_guest else "Finish Player %d's army" % owner
 		host.setup_finish_button.tooltip_text = finish_error if not finish_error.is_empty() else ("Player 2 must join before the host can continue." if waiting_for_guest else "")
@@ -233,7 +233,18 @@ static func refresh(host) -> void:
 		host.unit_action_help.text = "Command: resolve available unit healing before finishing the phase. No CP cost."
 
 	host._update_unit_placement_controls()
-	if host.Combat.Mission.actor(host.state) > 0: host.unit_action_help.text = "CA 2026-27: mission preparation. Roll-offs are resolved for both players; ties require another roll. Declare Battle Ready only if applicable to your army."
+	var selected_choice_action := str(host.unit_action_picker.get_selected_metadata().get("action", "")) if host.unit_action_picker.selected >= 0 else ""
+	if host.Combat.Mission.actor(host.state) > 0:
+		if str(host.state.get("mission", {}).get("stage", "")) == "force-disposition-sealed":
+			host.unit_action_help.text = "CA 2026-27: simultaneous sealed Force Disposition. Both players lock privately; matchup cards stay hidden until both choices are locked."
+		elif selected_choice_action in ["mission-tactical-discard", "mission-tactical-keep"]:
+			host.unit_action_help.text = "End of turn (Tactical): discard one unscored active Secondary Mission card for +1 CP, or keep your active cards."
+		elif selected_choice_action == "mission-tactical-tempting-target":
+			host.unit_action_help.text = "A Tempting Target: choose one central or expansion objective for the active player's drawn card."
+		else:
+			host.unit_action_help.text = "CA 2026-27: mission preparation. Roll-offs are resolved for both players; ties require another roll. Declare Battle Ready only if applicable to your army."
+	elif selected_choice_action == "mission-new-orders":
+		host.unit_action_help.text = "New Orders (1 CP, once per battle in your Command phase): discard an active Tactical Secondary card and draw a replacement."
 	var full_help: Variant = host.unit_action_help.text
 	if not host.unit_action_help.tooltip_text.is_empty(): full_help += "\n" + host.unit_action_help.tooltip_text
 	host.unit_choice_reference.text = "CURRENT CHOICE\n" + str(host.unit_action_picker.get_selected_metadata().label) + "\n\n" + full_help
@@ -248,7 +259,7 @@ static func refresh(host) -> void:
 		# Repeat the live label in wrapping text before the player confirms it.
 		host.unit_action_help.text = selected_label
 		if tactical: host.unit_action_help.text += "\n" + full_help
-	host.unit_action_button.text = "Confirm mission choice" if host.Combat.Mission.actor(host.state) > 0 else "Confirm choice"
+	host.unit_action_button.text = "Confirm mission choice" if (host.Combat.Mission.actor(host.state) > 0 or str(selected_choice.get("action", "")).begins_with("mission-")) else "Confirm choice"
 	if opponent_reaction:
 		host.unit_action_button.text = "Confirm reaction"
 		if host.unit_decline_button.visible: host.unit_decline_button.text = "Decline reaction"

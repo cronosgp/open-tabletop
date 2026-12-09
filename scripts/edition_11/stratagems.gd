@@ -15,6 +15,7 @@ const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
 const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_children_rules.gd")
 const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd")
 const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
+const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
 const ID := "core-stratagem-windows-v1"
 const REROLL_ID := "command-reroll-movement-v1"
 const ATTACK_REROLL_ID := "command-reroll-hit-wound-v1"
@@ -284,8 +285,8 @@ static func open_roll(state: Dictionary, player: int, squad: int, kind: String, 
 	var dru_advance_reroll: bool = kind == "after_advance_roll" and DrukhariRules.can_reroll_advance(state, squad)
 	var dru_charge_reroll: bool = kind == "after_charge_roll" and DrukhariRules.can_reroll_charge(state, squad)
 	var gk_charge_reroll: bool = kind == "after_charge_roll" and GreyKnightsRules.can_reroll_charge(state, squad)
-	var ac_advance_reroll: bool = kind == "after_advance_roll" and AdeptusCustodesRules.can_reroll_advance(state, squad)
-	var ac_charge_reroll: bool = kind == "after_charge_roll" and AdeptusCustodesRules.can_reroll_charge(state, squad)
+	var ac_advance_reroll: bool = kind == "after_advance_roll" and (AdeptusCustodesRules.can_reroll_advance(state, squad) or FactionRegistry.hook_can_reroll_advance(state, squad))
+	var ac_charge_reroll: bool = kind == "after_charge_roll" and (AdeptusCustodesRules.can_reroll_charge(state, squad) or FactionRegistry.hook_can_reroll_charge(state, squad))
 	var phaeron_of_the_blades: bool = kind == "after_charge_roll" and SilentKing.charge_reroll_active(state, squad)
 	var overcharged_engines: bool = kind == "after_advance_roll" and UnitAbilities.has(state, squad, "overcharged-engines")
 	var waaagh_advance: bool = kind == "after_advance_roll" and OrksWaaagh.can_reroll_advance(state, squad)

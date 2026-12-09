@@ -1,6 +1,7 @@
 extends PanelContainer
 ## Pins the existing authoritative action controls. No new command or legality.
-const WorkspaceTheme = preload("res://scripts/ui/workspace_theme.gd")
+const UiTokens = preload("res://scripts/ui/theme/ui_tokens.gd")
+const UiTheme = preload("res://scripts/ui/theme/ui_theme.gd")
 var primary_slot := VBoxContainer.new()
 var secondary_slot := HFlowContainer.new()
 var choice := Label.new()
@@ -9,20 +10,21 @@ var sources: Array[Dictionary] = []
 var previous_focus: WeakRef
 
 func _ready() -> void:
-	theme = WorkspaceTheme.create()
+	theme = UiTheme.build()
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_SHRINK_END
-	add_theme_stylebox_override("panel", WorkspaceTheme.box(WorkspaceTheme.SURFACE, WorkspaceTheme.GOLD, 10, 2, 2))
+	add_theme_stylebox_override("panel", UiTheme.make_box(UiTokens.SURFACE_RAISED, UiTokens.border_emphasis(), UiTokens.RADIUS_MD, 1, 10.0, 10.0))
 	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 6)
 	add_child(column)
 	choice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	choice.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	choice.add_theme_color_override("font_color", WorkspaceTheme.TEXT)
+	choice.add_theme_color_override("font_color", UiTokens.INK_PRIMARY)
 	choice.visible = false
 	column.add_child(choice)
 	reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	reason.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	reason.add_theme_color_override("font_color", WorkspaceTheme.MUTED)
+	reason.add_theme_color_override("font_color", UiTokens.WARN)
 	column.add_child(reason)
 	column.add_child(primary_slot)
 	secondary_slot.add_theme_constant_override("h_separation", 8)
@@ -55,10 +57,11 @@ func restore() -> void:
 func _pin(source: Button, destination: Container, primary: bool) -> void:
 	sources.append({"source":source,"parent":source.get_parent(),"index":source.get_index(),"minimum":source.custom_minimum_size,"wrap":source.autowrap_mode,"variation":source.theme_type_variation,"horizontal":source.size_flags_horizontal})
 	source.reparent(destination, false)
-	source.custom_minimum_size = Vector2(0 if primary else 120, maxf(44, source.custom_minimum_size.y))
+	source.custom_minimum_size = Vector2(0 if primary else 120, maxf(40 if primary else 36, source.custom_minimum_size.y))
 	source.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	source.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if primary: source.theme_type_variation = &"MatchPrimaryAction"
+	if primary:
+		source.theme_type_variation = &"PhaseEndButton" if bool(source.get_meta("is_phase_end", false)) else &"MatchPrimaryAction"
 
 func present(primary: Button, secondary: Array[Button], disabled_reason: String, allow_focus: bool, choice_text: String = "") -> void:
 	if not sources.is_empty(): restore()

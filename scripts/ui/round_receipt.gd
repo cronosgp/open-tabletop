@@ -4,7 +4,9 @@ extends PanelContainer
 
 signal mission_requested
 
-const WorkspaceTheme = preload("res://scripts/ui/workspace_theme.gd")
+const UiTokens = preload("res://scripts/ui/theme/ui_tokens.gd")
+const UiTheme = preload("res://scripts/ui/theme/ui_theme.gd")
+const UiText = preload("res://scripts/ui/ui_text.gd")
 
 var summary_label := Label.new()
 var totals_label := Label.new()
@@ -15,33 +17,33 @@ var _dismissed_round := -1
 var _shown_signature := ""
 
 func _ready() -> void:
-	theme = WorkspaceTheme.create()
-	add_theme_stylebox_override("panel", WorkspaceTheme.box(WorkspaceTheme.ELEVATED, WorkspaceTheme.GOLD, 8, 1, 2))
+	theme = UiTheme.build()
+	add_theme_stylebox_override("panel", UiTheme.make_accent_bar_box(UiTokens.SURFACE_MODAL, UiTokens.OK, "left", 3, UiTokens.border_default(), UiTokens.RADIUS_MD, 10.0, 8.0))
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 4)
 	add_child(column)
 	summary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	summary_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	summary_label.add_theme_font_size_override("font_size", 13)
-	summary_label.add_theme_color_override("font_color", WorkspaceTheme.TEXT)
+	UiTheme.apply_text_style(summary_label, UiTokens.TEXT_BODY, "semibold", UiTokens.INK_PRIMARY)
 	column.add_child(summary_label)
 	totals_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	totals_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	totals_label.add_theme_font_size_override("font_size", 12)
-	totals_label.add_theme_color_override("font_color", WorkspaceTheme.MUTED)
+	UiTheme.apply_text_style(totals_label, UiTokens.TEXT_CAPTION, "regular", UiTokens.INK_SECONDARY)
 	column.add_child(totals_label)
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 8)
 	column.add_child(actions)
-	details_button.text = "Mission details"
+	details_button.text = UiText.t("UI_MISSION_DETAILS", "Mission details")
 	details_button.custom_minimum_size = Vector2(0, 32)
 	details_button.focus_mode = Control.FOCUS_ALL
 	details_button.tooltip_text = "Open the Mission overview screen. Read-only."
+	UiTheme.apply_action(details_button)
 	details_button.pressed.connect(func(): mission_requested.emit())
 	actions.add_child(details_button)
-	dismiss_button.text = "Dismiss"
+	dismiss_button.text = UiText.t("UI_COMMON_DISMISS", "Dismiss")
 	dismiss_button.custom_minimum_size = Vector2(0, 32)
 	dismiss_button.focus_mode = Control.FOCUS_ALL
+	UiTheme.apply_ghost(dismiss_button)
 	dismiss_button.pressed.connect(_dismiss)
 	actions.add_child(dismiss_button)
 	visible = false
@@ -75,3 +77,7 @@ func present(receipt: Dictionary) -> void:
 func _dismiss() -> void:
 	_dismissed_round = _current_round
 	visible = false
+
+func apply_localization() -> void:
+	details_button.text = UiText.t("UI_MISSION_DETAILS", "Mission details")
+	dismiss_button.text = UiText.t("UI_COMMON_DISMISS", "Dismiss")

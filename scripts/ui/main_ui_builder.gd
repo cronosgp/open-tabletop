@@ -10,20 +10,19 @@ static func build(host) -> void:
 	host.sidebar_panel = panel
 	panel.position = Vector2(16, 16)
 	panel.custom_minimum_size = Vector2(384, 0)
-	panel.theme = WorkspaceTheme.create()
-	panel.add_theme_stylebox_override("panel", WorkspaceTheme.box(Color(WorkspaceTheme.SURFACE.r, WorkspaceTheme.SURFACE.g, WorkspaceTheme.SURFACE.b, 0.96), WorkspaceTheme.GOLD, 12, 2, 2))
+	panel.theme = host.UiTheme.build()
+	panel.add_theme_stylebox_override("panel", host.UiTheme.make_box(host.UiTokens.SURFACE_BASE, host.UiTokens.border_default(), host.UiTokens.RADIUS_LG, 1, 14.0, 12.0, 12))
 	layer.add_child(panel)
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 12)
+		margin.add_theme_constant_override("margin_" + side, 10)
 	panel.add_child(margin)
 	var header := VBoxContainer.new()
 	header.add_theme_constant_override("separation", 8)
 	margin.add_child(header)
 	host.sidebar_title = Label.new()
 	host.sidebar_title.text = "MATCH CONTROLS"
-	host.sidebar_title.add_theme_font_size_override("font_size", 22)
-	host.sidebar_title.add_theme_color_override("font_color", WorkspaceTheme.GOLD_HIGHLIGHT)
+	host.UiTheme.apply_display_font(host.sidebar_title, 22, true)
 	header.add_child(host.sidebar_title)
 	host.home_nav_button = host._button(header, "Return to title screen", host._open_home, "menu")
 	host.home_nav_button.custom_minimum_size.y = 34
@@ -46,13 +45,43 @@ static func build(host) -> void:
 	host.combat_hud.history_requested.connect(host._open_history_screen)
 	host.combat_hud.mission_requested.connect(host._open_mission_overview)
 	host.combat_hud.command_panel_requested.connect(host._toggle_command_panel)
+	host.combat_hud.tape_toggled.connect(func():
+		host.tabletop_aids.tape_active = host.combat_hud.tape_active
+		if not host.tabletop_aids.tape_active: host.tabletop_aids.clear_tape()
+	)
+	host.combat_hud.screening_rings_toggled.connect(func():
+		host.tabletop_aids.show_screening_rings = host.combat_hud.screening_rings_active
+		host.tabletop_aids.sync_rings(host.state, host.selected)
+	)
+	host.combat_hud.threat_rings_toggled.connect(func():
+		host.tabletop_aids.show_threat_rings = host.combat_hud.threat_rings_active
+		host.tabletop_aids.sync_rings(host.state, host.selected)
+	)
+	host.combat_hud.los_checker_toggled.connect(func():
+		host.tabletop_aids.los_checker_active = host.combat_hud.los_checker_active
+		if not host.tabletop_aids.los_checker_active: host.tabletop_aids.clear_los()
+	)
+	host.combat_hud.chat_requested.connect(func():
+		if host.m11_session != null: host.m11_session.open_chat_screen(host)
+	)
+	host.combat_hud.ping_mode_toggled.connect(func():
+		if host.m11_session != null: host.m11_session.toggle_ping_mode(host)
+	)
 	host.match_tabs = TabContainer.new()
 	host.match_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	header.add_child(host.match_tabs)
 	host.match_tabs.tab_changed.connect(func(tab: int):
-		if tab == 2 and host.workshop_tabs != null:
-			host.match_tabs.current_tab = 3
-			host.workshop_tabs.current_tab = 1
+		var tab_ctrl: Control = host.match_tabs.get_tab_control(tab)
+		if (tab_ctrl != null and tab_ctrl == host.models_scroll) or (tab == 2 and tab_ctrl != null and tab_ctrl == host.workshop_scroll):
+			if host.workshop_scroll != null:
+				var w_idx: int = host.match_tabs.get_tab_idx_from_control(host.workshop_scroll)
+				if w_idx >= 0:
+					host.match_tabs.set_tab_hidden(w_idx, false)
+					if host.match_tabs.current_tab != w_idx:
+						host.match_tabs.current_tab = w_idx
+			if host.workshop_tabs != null:
+				host.workshop_tabs.current_tab = 1
+			host._layout_ui()
 			return
 		if tab != 1: host.attack_feedback.clear()
 		host._layout_ui()
@@ -69,20 +98,29 @@ static func build(host) -> void:
 	host.match_result_panel.rematch_requested.connect(func(): host._rematch_local())
 	host.match_result_panel.copy_requested.connect(host._copy_final_result)
 	host.match_result_panel.save_requested.connect(func(): host._save_final_result())
+	host.match_result_panel.export_replay_requested.connect(func(): host._export_match_replay())
 	host.match_result_panel.menu_requested.connect(host._open_home)
 	host.match_result_panel.folder_requested.connect(host._open_result_folder)
 	host.gameplay_scroll = column.get_parent() as ScrollContainer
 	var models: Variant = host._scroll_column(host.match_tabs, "Models")
+	host.models_scroll = models.get_parent() as ScrollContainer
 	host.match_tabs.set_tab_title(2, "Models / Import")
 	host.model_imports = host.ModelImports.new()
 	host.model_imports.preview_motion_enabled = host._board_motion_enabled
 	host.model_imports.selected_definition = func():
+		if host.combat_enabled and host.state.units.has(host.selected):
+			return str(host.state.units[host.selected].get("definition_id", ""))
 		if host.army_builder != null and not host.army_builder.preview_entry.is_empty(): return str(host.army_builder.preview_entry.unit_id)
 		return str(host.state.units[host.selected].get("definition_id", "")) if host.state.units.has(host.selected) else ""
 	host.model_imports.selected_radius = func():
+		if host.combat_enabled and host.state.units.has(host.selected):
+			return float(host.state.units[host.selected].radius)
 		if host.army_builder != null and not host.army_builder.preview_entry.is_empty(): return 0.0
 		return float(host.state.units[host.selected].radius) if host.state.units.has(host.selected) else 0.0
-	host.model_imports.selected_label = func(): return str(host.army_builder.preview_entry.name) if host.army_builder != null and not host.army_builder.preview_entry.is_empty() else host.model_imports._definition()
+	host.model_imports.selected_label = func():
+		if host.combat_enabled and host.state.units.has(host.selected):
+			return host._model_role_label(host.selected)
+		return str(host.army_builder.preview_entry.name) if host.army_builder != null and not host.army_builder.preview_entry.is_empty() else host.model_imports._definition()
 	host.model_imports.mappings_changed.connect(func():
 		host._spawn_pieces()
 		if host.army_builder != null and not host.army_builder.preview_entry.is_empty(): host.army_builder._preview_entry(host.army_builder.preview_entry, host.army_builder.preview_slot)
@@ -93,6 +131,8 @@ static func build(host) -> void:
 	host.workshop_scroll = armies.get_parent() as ScrollContainer
 	host.army_builder = host.ArmyBuilder.new()
 	host.army_builder.model_imports = host.model_imports
+	host.army_builder.is_auto_download_enabled = func() -> bool:
+		return host.auto_models != null and host.auto_models.button_pressed
 	host.model_imports.variants_changed.connect(func(_definition: String):
 		host.army_builder._render_visual_slots()
 		if not host.army_builder.preview_entry.is_empty(): host.army_builder._preview_entry(host.army_builder.preview_entry, host.army_builder.preview_slot)
@@ -114,20 +154,57 @@ static func build(host) -> void:
 	host.workshop_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	armies.add_child(host.workshop_tabs)
 	host.workshop_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	host.workshop_tabs.tab_changed.connect(func(index: int): host.workshop_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if index == 1 or not host.army_builder.editor.visible else ScrollContainer.SCROLL_MODE_DISABLED)
+	host.workshop_tabs.tab_changed.connect(func(index: int):
+		host.workshop_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if index == 1 or not host.army_builder.editor.visible else ScrollContainer.SCROLL_MODE_DISABLED
+		if index == 1 and host.model_imports != null and host.model_imports.has_method("refresh_browser_context"):
+			host.model_imports.refresh_browser_context()
+	)
 	host.army_builder.editor.visibility_changed.connect(func(): host.workshop_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if host.army_builder.editor.visible and host.workshop_tabs.current_tab == 0 else ScrollContainer.SCROLL_MODE_AUTO)
 	var roster_page := VBoxContainer.new()
 	roster_page.name = "Armies"
+	roster_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	roster_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	armies.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	armies.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	host.workshop_tabs.add_child(roster_page)
 	host.army_builder.reparent(roster_page)
 	var import_page := VBoxContainer.new()
 	import_page.name = "Miniatures & import"
+	import_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	import_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	host.workshop_tabs.add_child(import_page)
 	host.model_imports.reparent(import_page)
+	host.model_imports.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	host.model_imports.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	host.model_imports.custom_minimum_size.x = 0
 	host.model_imports.linked_unit_requested.connect(func(): host.workshop_tabs.current_tab = 0)
 	host.model_imports.has_roster_context = func(): return not host.army_builder.preview_entry.is_empty()
+	host.model_imports.saved_army_definitions = func() -> Array[String]:
+		var seen: Dictionary = {}
+		var defs: Array[String] = []
+		if host.army_builder != null and host.army_builder.store != null:
+			var profile: Dictionary = host.army_builder.store.active()
+			for list_val: Variant in profile.get("lists", []):
+				if not list_val is Dictionary: continue
+				for entry_val: Variant in (list_val as Dictionary).get("entries", []):
+					if not entry_val is Dictionary: continue
+					var uid := str((entry_val as Dictionary).get("unit_id", "")).strip_edges()
+					if not uid.is_empty() and not seen.has(uid):
+						seen[uid] = true
+						defs.append(uid)
+		if host.army_builder != null and host.army_builder.draft is Dictionary:
+			for draft_val: Variant in host.army_builder.draft.get("entries", []):
+				if not draft_val is Dictionary: continue
+				var uid := str((draft_val as Dictionary).get("unit_id", "")).strip_edges()
+				if not uid.is_empty() and not seen.has(uid):
+					seen[uid] = true
+					defs.append(uid)
+		return defs
+	host.army_builder.library_changed.connect(func():
+		if host.model_imports != null and host.model_imports.has_method("refresh_browser_context"):
+			host.model_imports.refresh_browser_context()
+	)
+	host.model_imports.refresh_browser_context()
 	host.army_builder.import_requested.connect(func(): host.workshop_tabs.current_tab = 1)
 	host.army_builder.new_match_requested.connect(host._open_new_match_workspace)
 	var history: Variant = host._scroll_column(host.match_tabs, "History")
@@ -149,6 +226,7 @@ static func build(host) -> void:
 	host.showcase_progress.min_value = 0.0
 	host.showcase_progress.max_value = 161.0
 	host.showcase_progress.show_percentage = true
+	host.showcase_progress.visible = false
 	showcase_card.add_child(host.showcase_progress)
 	host.showcase_status = Label.new()
 	host.showcase_status.text = "Models are prepared only after you press the button. Existing valid downloads are reused."
@@ -159,55 +237,70 @@ static func build(host) -> void:
 	host.history_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	history.add_child(host.history_panel)
 	host.history_panel.page_requested.connect(host._history_page)
+	host.history_panel.export_replay_requested.connect(func(): host._export_match_replay())
+	host.history_panel.watch_replay_requested.connect(func(): host._watch_latest_replay())
 	host.history_panel.visibility_changed.connect(func():
 		if host.history_panel.is_visible_in_tree() and host.tactical_overlay != null and host.tactical_overlay.visible: host._history_page(-1))
 	host.army_builder.library_changed.connect(host._refresh_army_choices)
-	var overview: Variant = host._setup_section(setup, "START PLAYING", "Choose a match and get to the table.")
+	var lobby_cols := HBoxContainer.new()
+	lobby_cols.name = "LobbyColumns"
+	lobby_cols.add_theme_constant_override(&"separation", 16)
+	lobby_cols.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	setup.add_child(lobby_cols)
+	var lobby_left := VBoxContainer.new()
+	lobby_left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lobby_left.add_theme_constant_override(&"separation", 12)
+	lobby_cols.add_child(lobby_left)
+	var lobby_right := VBoxContainer.new()
+	lobby_right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lobby_right.add_theme_constant_override(&"separation", 12)
+	lobby_cols.add_child(lobby_right)
+	var overview: Variant = host._setup_section(lobby_right, "TACTICAL TRAINING", "Jump into a guided tabletop training battle right away.")
 	host.scope_label = Label.new()
 	host.scope_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(host.scope_label)
 	var guided_intro := Label.new()
-	guided_intro.text = "Gladius tactical training • Captain, Intercessors and Hellblasters vs Chaplain, Assault Intercessors and Bladeguard. Local free play with tips; asymmetric forces, partial support. Selected visuals are prepared before play, including every matched Intercessor Sergeant weapon sculpt."
+	guided_intro.text = "Gladius tactical training • Captain, Intercessors & Hellblasters vs Chaplain, Assault Intercessors & Bladeguard. Contextual tips enabled; local ForceOrg sculpts prepare automatically."
 	guided_intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	overview.add_child(guided_intro)
 	host.training_swap_choice = CheckBox.new()
 	host.training_swap_choice.text = "Swap training sides (Player 1: Close Assault)"
 	overview.add_child(host.training_swap_choice)
 	host.training_swap_choice.toggled.connect(host._set_training_swap)
-	var guided_start: Variant = host._button(overview, "Start tactical training", host._start_guided_first_session, "start_training")
+	var guided_start: Button = host._button(overview, "Start tactical training", host._start_guided_first_session, "start_training")
 	host.tactical_start_button = guided_start
 	guided_start.custom_minimum_size.y = 42
 	guided_start.tooltip_text = "Free play with contextual tips, current unit abilities and Core/Gladius stratagems. Selected ForceOrg visuals, including matched Intercessor Sergeant loadouts, prepare locally before play. You control both players locally. Review list points below; full army legality and competitive balance are not certified."
-	guided_start.add_theme_color_override("font_color", Color("101820"))
-	var guided_style := StyleBoxFlat.new()
-	guided_style.bg_color = Color("d9aa4f")
-	guided_style.set_corner_radius_all(6)
-	guided_style.content_margin_left = 8
-	guided_style.content_margin_right = 8
-	guided_start.add_theme_stylebox_override("normal", guided_style)
-	var guided_hover := guided_style.duplicate() as StyleBoxFlat
-	guided_hover.bg_color = Color("f1c875")
-	guided_start.add_theme_stylebox_override("hover", guided_hover)
-	var local_match: Variant = host._setup_section(setup, "LOCAL MATCH • SAVED ARMIES", "Saved current-catalog lists • Quick Match or configured rules • partial support")
+	host.UiTheme.apply_primary(guided_start)
+	var local_match: Variant = host._setup_section(lobby_left, "LOCAL MATCH · SAVED ARMIES", "Choose both sides from your consolidated lists, then launch Quick or Configured rules.")
 	for owner in [1, 2]:
 		var owner_row := HBoxContainer.new()
 		owner_row.add_theme_constant_override("separation", 8)
 		local_match.add_child(owner_row)
+		var pal: Dictionary = host.UiTokens.player_theme(owner)
 		var owner_label := Label.new()
-		owner_label.text = "Side %d" % owner
-		owner_label.custom_minimum_size.x = 30
+		owner_label.text = "Player %d" % owner
+		owner_label.custom_minimum_size.x = 64
+		host.UiTheme.apply_text_style(owner_label, host.UiTokens.TEXT_CAPTION, "semibold", pal.bright)
 		owner_row.add_child(owner_label)
 		var picker := OptionButton.new()
 		picker.fit_to_longest_item = false
 		picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		picker.custom_minimum_size.x = 280
+		picker.custom_minimum_size.x = 220
 		owner_row.add_child(picker)
 		host.saved_army_pickers[owner] = picker
 		picker.item_selected.connect(func(_index: int): host._review_saved_armies())
+		var det_picker := OptionButton.new()
+		det_picker.fit_to_longest_item = false
+		det_picker.visible = false
+		det_picker.custom_minimum_size.x = 165
+		det_picker.tooltip_text = "Select the implemented detachment for this saved list's faction."
+		owner_row.add_child(det_picker)
+		host.faction_detachment_pickers[owner] = det_picker
+		det_picker.item_selected.connect(func(_index: int): host._review_saved_armies())
 		var model_status := Label.new()
 		model_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		model_status.add_theme_font_size_override("font_size", 13)
-		model_status.add_theme_color_override("font_color", Color("aab4bb"))
+		host.UiTheme.apply_text_style(model_status, host.UiTokens.TEXT_CAPTION, "regular", host.UiTokens.INK_SECONDARY)
 		model_status.tooltip_text = "Local links describe this computer only. Preview validates files; a saved link does not guarantee that the asset is still available. Missing visuals use placeholders."
 		local_match.add_child(model_status)
 		host.saved_army_model_status[owner] = model_status
@@ -215,15 +308,19 @@ static func build(host) -> void:
 	local_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	local_match.add_child(local_summary)
 	host.saved_army_review = local_summary
+	if host.m11_session != null:
+		host.m11_session.build_solo_ai_toggle(host, local_match)
 	var local_launch_buttons := HBoxContainer.new()
 	local_launch_buttons.add_theme_constant_override("separation", 8)
 	local_match.add_child(local_launch_buttons)
 	host.saved_army_quick_button = host._button(local_launch_buttons, "Quick Match", host._start_quick_match, "play")
+	host.saved_army_quick_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	host.saved_army_quick_button.custom_minimum_size.y = 42
 	host.saved_army_quick_button.tooltip_text = "Use the selected current-catalog armies, saved Warlords and attachments, implemented current unit abilities, default terrain, and no optional mission or training modules. Local partial-rules support; full army legality is not certified."
 	host.saved_army_start_button = host._button(local_launch_buttons, "Start configured match", host._start_saved_match, "play")
+	host.saved_army_start_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	host.saved_army_start_button.custom_minimum_size.y = 42
-	host.saved_army_start_button.add_theme_color_override("font_color", Color("f2df83"))
+	host.UiTheme.apply_primary(host.saved_army_start_button)
 	host.local_match_status = Label.new()
 	host.local_match_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	host.local_match_status.text = "Choose two current-catalog lists to review this match."
@@ -232,8 +329,7 @@ static func build(host) -> void:
 	host.saved_army_details_button.custom_minimum_size.y = 34
 	host.saved_army_details = Label.new()
 	host.saved_army_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	host.saved_army_details.add_theme_font_size_override("font_size", 13)
-	host.saved_army_details.add_theme_color_override("font_color", Color("b7c2c9"))
+	host.UiTheme.apply_text_style(host.saved_army_details, host.UiTokens.TEXT_CAPTION, "regular", host.UiTokens.INK_SECONDARY)
 	host.saved_army_details.visible = false
 	local_match.add_child(host.saved_army_details)
 	host.saved_army_review_button = host._button(local_match, "Open Army Workshop", host._open_saved_army_workshop, "edit")
@@ -241,39 +337,42 @@ static func build(host) -> void:
 	host.saved_army_review_button.tooltip_text = "Open the Army Workshop to correct the selected saved list, then return to this match setup."
 	host.local_match_preparation_caption = Label.new()
 	host.local_match_preparation_caption.text = "Selected miniatures · preparation starts before launch"
-	host.local_match_preparation_caption.add_theme_font_size_override("font_size", 13)
-	host.local_match_preparation_caption.add_theme_color_override("font_color", WorkspaceTheme.MUTED)
+	host.UiTheme.apply_text_style(host.local_match_preparation_caption, host.UiTokens.TEXT_CAPTION, "regular", host.UiTokens.INK_SECONDARY)
 	host.local_match_preparation_caption.visible = false
 	local_match.add_child(host.local_match_preparation_caption)
 	host.local_match_preparation_progress = ProgressBar.new()
 	host.local_match_preparation_progress.min_value = 0.0
 	host.local_match_preparation_progress.max_value = 1.0
 	host.local_match_preparation_progress.show_percentage = false
-	host.local_match_preparation_progress.custom_minimum_size.y = 12
-	host.local_match_preparation_progress.add_theme_stylebox_override("background", host._preparation_progress_style(Color("26333d")))
-	host.local_match_preparation_progress.add_theme_stylebox_override("fill", host._preparation_progress_style(Color("d9aa4f")))
+	host.local_match_preparation_progress.custom_minimum_size.y = 10
+	host.local_match_preparation_progress.add_theme_stylebox_override("background", host._preparation_progress_style(host.UiTokens.SURFACE_WELL))
+	host.local_match_preparation_progress.add_theme_stylebox_override("fill", host._preparation_progress_style(host.UiTokens.GOLD))
 	host.local_match_preparation_progress.visible = false
 	local_match.add_child(host.local_match_preparation_progress)
-	var launch: Variant = host._make_setup_foldout(setup, "More ways to play", "Local training modes with different levels of setup and rules scope.")
-	var network: Variant = host._make_setup_foldout(setup, "Play over LAN", "Use the lists selected above, accept the training scope, then Host or Join.")
-	var row := HBoxContainer.new()
-	network.add_child(row)
-	host.address = LineEdit.new()
-	host.address.text = "127.0.0.1"
-	host.address.placeholder_text = "Host IP address"
-	host.address.custom_minimum_size.x = 180
-	row.add_child(host.address)
-	host.host_button = host._button(row, "Host LAN", host._host, "host")
-	host.join_button = host._button(row, "Join", host._join, "join")
-	var recovery_help := Label.new()
-	recovery_help.text = "Joining reserves your seat on this computer. To return after the host restarts, choose the same exercise or army list, then select Join."
-	recovery_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	network.add_child(recovery_help)
-	var recovery: Variant = host._make_setup_foldout(setup, "Resume a match", "Save or continue a match on this computer.")
+	var launch: Variant = host._make_setup_foldout(lobby_right, "More ways to play", "Local training modes with different levels of setup and rules scope.")
+	var network: Variant = host._make_setup_foldout(lobby_left, "Play over LAN", "Use the lists selected above, accept the training scope, then Host or Join.")
+	var lan_panel: Control = preload("res://scripts/ui/lan_connection_panel.gd").new()
+	network.add_child(lan_panel)
+	host.lan_panel = lan_panel
+	host.address = lan_panel.address_input
+	host.host_button = lan_panel.host_button
+	host.join_button = lan_panel.join_button
+	lan_panel.host_requested.connect(host._host)
+	lan_panel.join_requested.connect(host._join)
+	lan_panel.spectate_requested.connect(func():
+		if host.m11_session != null: host.m11_session.join_as_spectator(host)
+	)
+	lan_panel.discovery_refresh_requested.connect(func():
+		if host.m11_session != null: host.m11_session.scan_lan_hosts(host)
+	)
+	lan_panel.clock_preset_changed.connect(func(minutes: float):
+		if host.m11_session != null: host.m11_session.set_clock_preset(host, minutes)
+	)
+	var recovery: Variant = host._make_setup_foldout(lobby_right, "Resume a match", "Save or continue a match on this computer.")
 	host._button(recovery, "Save match now", host._save_match, "save")
 	host._button(recovery, "Resume last match locally", host._load_match, "load")
 	host._button(recovery, "Resume last match as LAN host", func(): host._load_match(true), "host")
-	var advanced: Variant = host._make_setup_foldout(setup, "Advanced match options", "Optional rules for the next match. In LAN games, both players must choose the same options.")
+	var advanced: Variant = host._make_setup_foldout(lobby_right, "Advanced match options", "Optional rules for the next match. In LAN games, both players must choose the same options.")
 	host.defender_choice = CheckBox.new()
 	host.defender_choice.text = "Next match: defender chooses damage recipients"
 	advanced.add_child(host.defender_choice)
@@ -286,8 +385,8 @@ static func build(host) -> void:
 	advanced.add_child(host.checked_rosters_choice)
 	host.auto_advance_empty_phases_choice = CheckBox.new()
 	host.auto_advance_empty_phases_choice.button_pressed = true
-	host.auto_advance_empty_phases_choice.text = "Auto-advance strictly empty Charge / Fight phases"
-	host.auto_advance_empty_phases_choice.tooltip_text = "Automatically skip Charge when zero units can legally charge, and skip Fight when zero units can fight. Never skips reactions, Fight-start Battle-shock, or pending decisions."
+	host.auto_advance_empty_phases_choice.text = "Auto-advance empty Start of Turn / Charge / Fight phases"
+	host.auto_advance_empty_phases_choice.tooltip_text = "Automatically skip empty Start of Turn (straight into Command), Charge when zero units can legally charge, and Fight when zero units can fight. Never skips start-of-turn choices, reactions, Fight-start Battle-shock, or pending decisions."
 	advanced.add_child(host.auto_advance_empty_phases_choice)
 	host.checked_rosters_choice.toggled.connect(func(active: bool):
 		if active:
@@ -402,18 +501,86 @@ static func build(host) -> void:
 	host._refresh_primary_mission_help(1)
 	host._refresh_primary_mission_help(2)
 	host.official_secondary_heading = Label.new()
-	host.official_secondary_heading.text = "11e Fixed Secondary Pair (same pair for both players)"
+	host.official_secondary_heading.text = "11e Secondary Missions"
 	host.official_secondary_heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	advanced.add_child(host.official_secondary_heading)
+	var secondary_mode_choice := OptionButton.new()
+	secondary_mode_choice.add_item("Fixed Missions (2 chosen cards)")
+	secondary_mode_choice.set_item_metadata(0, "fixed")
+	secondary_mode_choice.add_item("Tactical Missions (Shuffled Deck)")
+	secondary_mode_choice.set_item_metadata(1, "tactical")
+	secondary_mode_choice.select(0)
+	secondary_mode_choice.item_selected.connect(func(_index: int):
+		host._refresh_secondary_mission_help()
+		host._refresh_official_layout_controls())
+	advanced.add_child(secondary_mode_choice)
+	host.official_mission_ui["secondary_mode_choice"] = secondary_mode_choice
 	host.official_secondary_choice = OptionButton.new()
 	for pair_id: String in host.Combat.Mission.SECONDARY_PAIRS:
 		host.official_secondary_choice.add_item(str(host.Combat.Mission.SECONDARY_PAIRS[pair_id].label))
 		host.official_secondary_choice.set_item_metadata(host.official_secondary_choice.item_count - 1, pair_id)
 	host.official_secondary_choice.item_selected.connect(func(_index: int): host._refresh_secondary_mission_help())
 	advanced.add_child(host.official_secondary_choice)
+	var custom_secondary_toggle := CheckBox.new()
+	custom_secondary_toggle.text = "Custom 2-card Fixed combination"
+	custom_secondary_toggle.toggled.connect(func(_pressed: bool):
+		host._refresh_secondary_mission_help()
+		host._refresh_official_layout_controls())
+	advanced.add_child(custom_secondary_toggle)
+	host.official_mission_ui["custom_secondary_toggle"] = custom_secondary_toggle
+	var secondary_card_a := OptionButton.new()
+	var secondary_card_b := OptionButton.new()
+	for card_id: String in host.Combat.Mission.MissionDeck.ALL_SECONDARY_CARDS:
+		var card_name := str(host.Combat.Mission.SECONDARY_CARD_NAMES.get(card_id, card_id))
+		secondary_card_a.add_item(card_name)
+		secondary_card_a.set_item_metadata(secondary_card_a.item_count - 1, card_id)
+		secondary_card_b.add_item(card_name)
+		secondary_card_b.set_item_metadata(secondary_card_b.item_count - 1, card_id)
+	secondary_card_a.select(8 if secondary_card_a.item_count > 8 else 0)
+	secondary_card_b.select(2 if secondary_card_b.item_count > 2 else 0)
+	secondary_card_a.item_selected.connect(func(_index: int): host._refresh_secondary_mission_help())
+	secondary_card_b.item_selected.connect(func(_index: int): host._refresh_secondary_mission_help())
+	advanced.add_child(secondary_card_a)
+	advanced.add_child(secondary_card_b)
+	host.official_mission_ui["secondary_card_a"] = secondary_card_a
+	host.official_mission_ui["secondary_card_b"] = secondary_card_b
+	var tactical_seed_label := Label.new()
+	tactical_seed_label.text = "Tactical Deck Seed (Host deterministic shuffle)"
+	advanced.add_child(tactical_seed_label)
+	host.official_mission_ui["tactical_seed_label"] = tactical_seed_label
+	var tactical_seed_input := SpinBox.new()
+	tactical_seed_input.min_value = 1
+	tactical_seed_input.max_value = 999999
+	tactical_seed_input.step = 1
+	tactical_seed_input.value = 1
+	advanced.add_child(tactical_seed_input)
+	host.official_mission_ui["tactical_seed_input"] = tactical_seed_input
 	host.official_secondary_help = Label.new()
 	host.official_secondary_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	advanced.add_child(host.official_secondary_help)
+	var twist_heading := Label.new()
+	twist_heading.text = "11e Mission Deck Twist & Catch-Up"
+	advanced.add_child(twist_heading)
+	host.official_mission_ui["twist_heading"] = twist_heading
+	var twist_choice := OptionButton.new()
+	for twist_id: String in host.Combat.Mission.MissionTwists.TWISTS:
+		twist_choice.add_item(str(host.Combat.Mission.MissionTwists.TWISTS[twist_id].name))
+		twist_choice.set_item_metadata(twist_choice.item_count - 1, twist_id)
+	twist_choice.item_selected.connect(func(_index: int): host._refresh_official_layout_controls())
+	advanced.add_child(twist_choice)
+	host.official_mission_ui["twist_choice"] = twist_choice
+	var twist_help := Label.new()
+	twist_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	advanced.add_child(twist_help)
+	host.official_mission_ui["twist_help"] = twist_help
+	var underdog_choice := CheckBox.new()
+	underdog_choice.text = "Enable Underdog bonus (+1 CP in Rounds 3–5 when trailing by 6+ VP)"
+	advanced.add_child(underdog_choice)
+	host.official_mission_ui["underdog_choice"] = underdog_choice
+	var sealed_simultaneous_choice := CheckBox.new()
+	sealed_simultaneous_choice.text = "Simultaneous sealed Force Disposition lock (LAN / split view)"
+	advanced.add_child(sealed_simultaneous_choice)
+	host.official_mission_ui["sealed_simultaneous_choice"] = sealed_simultaneous_choice
 	host._select_official_primary_missions({1: "battlefield-dominance", 2: "battlefield-dominance"})
 	host._select_official_secondary_pair(host.Combat.Mission.DEFAULT_SECONDARY_PAIR)
 	host.official_layout_heading = Label.new()
@@ -422,15 +589,15 @@ static func build(host) -> void:
 	host.official_layout_heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	advanced.add_child(host.official_layout_heading)
 	host.official_layout_choice = OptionButton.new()
-	for option: Dictionary in host.Combat.Terrain.event_layout_options():
-		host.official_layout_choice.add_item(str(option.label))
-		host.official_layout_choice.set_item_metadata(host.official_layout_choice.item_count - 1, str(option.id))
 	host.official_layout_choice.item_selected.connect(func(_index: int):
-		host.terrain_layout = host._selected_official_terrain_layout()
+		host.official_terrain_layout = host._selected_official_terrain_layout()
 		host._refresh_official_layout_preview()
 		host._review_saved_armies()
 	)
 	advanced.add_child(host.official_layout_choice)
+	host._refresh_official_terrain_choices()
+	var open_editor_btn: Button = host._button(advanced, "Open Battlefield Editor…", host._open_battlefield_editor, "tools")
+	open_editor_btn.tooltip_text = "Author, validate, save, and export custom 11e battlefields (.otmap)."
 	host.official_layout_preview = TextureRect.new()
 	host.official_layout_preview.custom_minimum_size = Vector2(300, 205)
 	host.official_layout_preview.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -683,17 +850,8 @@ static func build(host) -> void:
 	host.prepared_button = host._button(launch, "Prepare match • deployment + 5 rounds", host._start_prepared_match, "new_match")
 	for primary: Button in [host.combat_button, host.objective_button, multi_storey_button, host.prepared_button]:
 		primary.custom_minimum_size.y = 42
-		primary.add_theme_color_override("font_color", Color("101820"))
-		var button_style := StyleBoxFlat.new()
-		button_style.bg_color = Color("d9aa4f")
-		button_style.set_corner_radius_all(6)
-		button_style.content_margin_left = 8
-		button_style.content_margin_right = 8
-		primary.add_theme_stylebox_override("normal", button_style)
-		var hover_style := button_style.duplicate() as StyleBoxFlat
-		hover_style.bg_color = Color("f1c875")
-		primary.add_theme_stylebox_override("hover", hover_style)
-	var saved_lists: Variant = host._make_setup_foldout(setup, "Advanced · models and local preparation", "Choose saved lists for local or LAN training. This uses partial rules; official army legality is not certified.")
+		host.UiTheme.apply_primary(primary)
+	var saved_lists: Variant = host._make_setup_foldout(lobby_right, "Advanced · models and local preparation", "Choose saved lists for local or LAN training. This uses partial rules; official army legality is not certified.")
 	host._button(saved_lists, "Refresh profile lists", host._refresh_army_choices, "reload")
 	var saved_lists_help := Label.new()
 	saved_lists_help.text = "Choose lists on the New match screen. This section contains LAN consent and model-download options."
@@ -753,10 +911,7 @@ static func build(host) -> void:
 	var selected_card := PanelContainer.new()
 	selected_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	host.selection_panel = selected_card
-	var SelectedTheme := preload("res://scripts/ui/workspace_theme.gd")
-	var selected_style := SelectedTheme.box(SelectedTheme.BASE, SelectedTheme.BORDER, 7, 1, 2)
-	selected_style.content_margin_left = 0
-	selected_style.content_margin_right = 0
+	var selected_style: StyleBoxFlat = host.UiTheme.make_box(host.UiTokens.SURFACE_WELL, host.UiTokens.border_default(), host.UiTokens.RADIUS_MD, 1, 10.0, 8.0)
 	selected_card.add_theme_stylebox_override("panel", selected_style)
 	column.add_child(selected_card)
 	host.selection_home = column
@@ -769,14 +924,13 @@ static func build(host) -> void:
 	host.selection_card.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	host.selection_card.max_lines_visible = -1
 	host.selection_card.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	host.selection_card.add_theme_font_size_override("font_size", 16)
-	host.selection_card.add_theme_color_override("font_color", Color("e6edf0"))
+	host.UiTheme.apply_text_style(host.selection_card, host.UiTokens.TEXT_BODY, "semibold", host.UiTokens.INK_PRIMARY)
 	selected_content.add_child(host.selection_card)
 	host.selection_health = ProgressBar.new()
 	host.selection_health.show_percentage = false
 	host.selection_health.custom_minimum_size.y = 6
 	var health_fill := StyleBoxFlat.new()
-	health_fill.bg_color = Color("93cba8")
+	health_fill.bg_color = host.UiTokens.OK
 	health_fill.set_corner_radius_all(3)
 	host.selection_health.add_theme_stylebox_override("fill", health_fill)
 	host.selection_health.visible = false
@@ -784,6 +938,27 @@ static func build(host) -> void:
 	host.selection_stats = GridContainer.new()
 	host.selection_stats.visible = false
 	selected_content.add_child(host.selection_stats)
+	host.facing_controls = VBoxContainer.new()
+	host.facing_controls.visible = false
+	host.facing_controls.add_theme_constant_override("separation", 4)
+	selected_content.add_child(host.facing_controls)
+	host.facing_label = Label.new()
+	host.facing_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	host.facing_label.max_lines_visible = -1
+	host.facing_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	host.facing_label.add_theme_color_override("font_color", Color("d7e2e7"))
+	host.facing_controls.add_child(host.facing_label)
+	var facing_row := HBoxContainer.new()
+	facing_row.add_theme_constant_override("separation", 6)
+	host.facing_controls.add_child(facing_row)
+	host.rotate_left_button = host._button(facing_row, "Rotate -15° (Shift+Q)", func(): host._rotate_preview_facing(-15.0))
+	host.rotate_left_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	host.rotate_left_button.tooltip_text = "Rotate placement preview counter-clockwise by 15° (Shift+Q; plain Q spins camera). Right-click the board to place or pivot in place."
+	host.rotate_right_button = host._button(facing_row, "Rotate +15° (Shift+E)", func(): host._rotate_preview_facing(15.0))
+	host.rotate_right_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	host.rotate_right_button.tooltip_text = "Rotate placement preview clockwise by 15° (Shift+E; plain E spins camera). Non-circular bases pay their 11e Pivot Value once per move."
+	host.reset_facing_button = host._button(facing_row, "Reset", host._reset_preview_facing)
+	host.reset_facing_button.tooltip_text = "Reset preview facing to the model's current orientation."
 	host.datasheet_button = Button.new()
 	host.datasheet_button.text = "Datasheet"
 	host.datasheet_button.tooltip_text = "Inspect the selected match profile."
@@ -981,8 +1156,8 @@ static func build(host) -> void:
 	host.setup_readiness_progress.max_value = 1.0
 	host.setup_readiness_progress.show_percentage = false
 	host.setup_readiness_progress.custom_minimum_size.y = 9
-	host.setup_readiness_progress.add_theme_stylebox_override("background", host._preparation_progress_style(Color("26333d")))
-	host.setup_readiness_progress.add_theme_stylebox_override("fill", host._preparation_progress_style(Color("d9aa4f")))
+	host.setup_readiness_progress.add_theme_stylebox_override("background", host._preparation_progress_style(host.UiTokens.SURFACE_WELL))
+	host.setup_readiness_progress.add_theme_stylebox_override("fill", host._preparation_progress_style(host.UiTokens.GOLD))
 	column.add_child(host.setup_readiness_progress)
 	host.setup_required_status = Label.new()
 	host.setup_required_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -993,7 +1168,7 @@ static func build(host) -> void:
 	host.setup_saved_loadouts_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	host.setup_saved_loadouts_status.max_lines_visible = -1
 	host.setup_saved_loadouts_status.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	host.setup_saved_loadouts_status.add_theme_font_size_override("font_size", 12)
+	host.setup_saved_loadouts_status.add_theme_font_size_override("font_size", host.UiTokens.TEXT_CAPTION)
 	host.setup_saved_loadouts_status.add_theme_color_override("font_color", WorkspaceTheme.MUTED)
 	host.setup_saved_loadouts_status.visible = false
 	column.add_child(host.setup_saved_loadouts_status)
@@ -1186,7 +1361,9 @@ static func build(host) -> void:
 	host.action_objective = OptionButton.new()
 	column.add_child(host.action_objective)
 	host.action_button = host._button(column, "Start Secure Ground (custom action)", host._request_action)
-	host.end_button = host._button(column, "End turn", host._request_end)
+	host.end_button = host._button(column, "End turn", host._confirm_or_request_end)
+	host.end_button.set_meta("is_phase_end", true)
+	host.UiTheme.apply_phase_end(host.end_button)
 	host.charge_button = host._button(column, "Roll charge (2D6)", host._request_charge_roll)
 	host.charge_button.tooltip_text = host.KeywordGlossary.describe_charge_roll()
 	host.take_to_skies_charge_choice = CheckBox.new()
@@ -1459,6 +1636,29 @@ static func build(host) -> void:
 	field_guide.text = "[color=#e3b75c][b]TURN RAIL[/b][/color]\nThe gold phase is active. R# and P# show the round and active player; the decision line identifies who has priority now.\n\n[color=#e3b75c][b]CURRENT ACTION[/b][/color]\nThe banner below the rail names who acts and the next required task. Follow the available controls in the Command panel; phase progression stays gated while required choices remain.\n\n[color=#e3b75c][b]ARMY LIST[/b][/color]\nThe left panel keeps the selected model and the active player's units. Each model is named by its place in the unit, such as Intercessor Sergeant and Intercessor 1. Other squads use their unit names too; a Sergeant label appears only when that unit has a sergeant model. Rows show wounds or Destroyed/Reserves, and the unit row shows Steady or Battle-shocked. Choosing a row selects that model and frames it. The arrow beside a unit hides its models. Models folds or expands every unit. Hide closes the panel. Choose Army in Tools to reopen it.\n\n[color=#e3b75c][b]TABLE CONTROLS[/b][/color]\nLeft-click a miniature to select it. Right-click to place a move or choose a target. Use the wheel to zoom, middle-drag to orbit and the camera pan keys shown in Settings to pan. In Tools, Selected unit centers the selected unit. Player 1 side and Player 2 side return the camera to that player's table edge. The P1 and P2 marks stay on those edges.\n\n[color=#e3b75c][b]PANEL NAVIGATION[/b][/color]\nWhen a panel opens, focus moves to its first available control. Use Tab or the arrow keys to move between controls and Enter/Space to activate. Escape/Cancel closes a tactical overlay. From the match board or local-player handoff it opens the match menu; Escape in that menu returns to the match. The handoff prompt returns without revealing the pending decision.\n\n[color=#e3b75c][b]READ-ONLY PANELS[/b][/color]\nThe army list, Help, Settings and the battle log are local screens. Reading them does not submit a gameplay action. LAN matches continue while they are open."
 	reference.add_child(field_guide)
 	reference.add_child(host.WeaponKeywordHelp.new())
+	var inspector_btn: Button = host._button(reference, "Capability Provenance Inspector…", func():
+		var CapInspector := preload("res://scripts/ui/capability_inspector.gd")
+		var ThemeRes := preload("res://scripts/ui/workspace_theme.gd")
+		var cap_existing: AcceptDialog = host.get_node_or_null("HelpCapabilityInspectorDialog") as AcceptDialog
+		if cap_existing != null:
+			var body_panel: Node = cap_existing.get_node_or_null("CapabilityInspector")
+			if body_panel != null and body_panel.has_method("refresh"):
+				body_panel.call("refresh", host.state)
+			cap_existing.popup_centered(Vector2i(860, 560))
+			return
+		var cap_dlg := AcceptDialog.new()
+		cap_dlg.name = "HelpCapabilityInspectorDialog"
+		cap_dlg.title = "11e Capability Provenance Inspector"
+		cap_dlg.theme = ThemeRes.create()
+		var cap_panel := CapInspector.new()
+		cap_panel.name = "CapabilityInspector"
+		cap_panel.custom_minimum_size = Vector2(820, 480)
+		cap_panel.match_state = host.state
+		cap_dlg.add_child(cap_panel)
+		host.add_child(cap_dlg)
+		cap_dlg.popup_centered(Vector2i(860, 560))
+	)
+	inspector_btn.tooltip_text = "Inspect supported, blocked, source-checked, and runtime-enabled 11e capabilities."
 	host.blockers_reference = Label.new()
 	host.blockers_reference.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	host.blockers_reference.max_lines_visible = -1
@@ -1523,15 +1723,14 @@ static func build(host) -> void:
 	host.first_session_guide.custom_minimum_size.x = 0
 	host.first_session_guide.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# A required choice may be long; phase navigation must not scroll out of reach.
-	host.action_groups.phase.container.reparent(header)
-	host.end_button.custom_minimum_size.y = 44
-	host.end_button.add_theme_color_override("font_color", Color("f2df83"))
+	host.action_groups.phase.container.reparent(host.command_panel_phase_slot if host.command_panel_phase_slot != null else header)
+	host.end_button.custom_minimum_size.y = 40
+	host.UiTheme.apply_phase_end(host.end_button)
 	host.match_tabs.current_tab = 0
 	setup.get_parent().visible = true
 	host.guide_panel = PanelContainer.new()
-	var GuideTheme := preload("res://scripts/ui/workspace_theme.gd")
-	host.guide_panel.theme = GuideTheme.create()
-	host.guide_panel.add_theme_stylebox_override("panel", GuideTheme.box(Color(GuideTheme.SURFACE.r, GuideTheme.SURFACE.g, GuideTheme.SURFACE.b, 0.96), GuideTheme.GOLD, 12, 2, 2))
+	host.guide_panel.theme = host.UiTheme.build()
+	host.guide_panel.add_theme_stylebox_override("panel", host.UiTheme.make_box(host.UiTokens.SURFACE_BASE, host.UiTokens.border_default(), host.UiTokens.RADIUS_MD, 1, 10.0, 10.0, 8))
 	layer.add_child(host.guide_panel)
 	var guide_margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]: guide_margin.add_theme_constant_override("margin_" + side, 12)
@@ -1580,7 +1779,10 @@ static func build(host) -> void:
 	host.main_menu.saved_results_requested.connect(host._open_saved_results)
 	host.main_menu.history_requested.connect(host._open_history_screen)
 	host.main_menu.save_requested.connect(host._save_from_match_menu)
+	host.main_menu.battlefield_editor_requested.connect(host._open_battlefield_editor)
 	host._build_tactical_overlay()
+	if host.m11_session != null:
+		host.m11_session.build_chat_panel(host)
 	host.saved_matches_browser.load_requested.connect(host._load_saved_match_slot)
 	host.saved_matches_browser.save_requested.connect(host._save_current_match_to_slot)
 	host.main_menu.visible = true
@@ -1588,3 +1790,9 @@ static func build(host) -> void:
 	host.sidebar_panel.visible = false
 	host.guide_panel.visible = false
 	host.combat_hud.visible = false
+	var perf_layer := CanvasLayer.new()
+	perf_layer.layer = 30
+	host.add_child(perf_layer)
+	host.perf_overlay = host.PerfOverlay.new()
+	host.perf_overlay.metrics = host.perf_metrics
+	perf_layer.add_child(host.perf_overlay)

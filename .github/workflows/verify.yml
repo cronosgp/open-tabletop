@@ -12,7 +12,7 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,14 +27,21 @@ jobs:
           $engine = if ($IsWindows) { (Resolve-Path engine/Godot_v4.7.2-stable_win64_console.exe).Path } else { (Resolve-Path engine/Godot_v4.7.2-stable_linux.x86_64).Path }
           if (-not $IsWindows) { chmod +x $engine }
           "GODOT=$engine" >> $env:GITHUB_ENV
+      - name: Verify Python architecture, reference data schemas, and localization
+        run: |
+          python -m unittest discover -s tests -p "test_*.py" -v
+          python tools/localization_tool.py audit
+          python tools/localization_tool.py extract-keys
       - name: Verify demo and loopback
         run: python tools/verify.py --profile demo --network --timeout 300
-      - name: Verify current-catalog tactical training locally
-        run: python tools/verify.py --profile focused --only test_tactical_training --only test_tactical_combat_flow --timeout 300
-      - name: Verify Tier-1 catalog and 11-faction smoke gate
+      - name: Verify current-catalog tactical training and M5/M6 UI/parity suites locally
+        run: python tools/verify.py --profile focused --only test_tactical_training --only test_tactical_combat_flow --only test_m5_accessibility_ui --only test_forceorg_23_faction_parity --only test_ui_localization --only test_map_object_catalog --only test_battlefield_validator --only test_battlefield_library_io --only test_custom_battlefield_match --only test_battlefield_editor_ui --timeout 300
+      - name: Verify Tier-1 catalog, allies, and 23-faction smoke gate
         run: >
           python tools/verify.py --profile focused
           --only test_implemented_catalog
+          --only test_allies_legality
+          --only test_base_geometry
           --only test_necron_crypteks
           --only test_orks_batch1
           --only test_chaos_knights
@@ -45,6 +52,30 @@ jobs:
           --only test_genestealer_cults
           --only test_grey_knights
           --only test_adeptus_custodes
+          --only test_imperial_agents
+          --only test_chaos_daemons
+          --only test_world_eaters
+          --only test_thousand_sons
+          --only test_death_guard
+          --only test_adepta_sororitas
+          --only test_adeptus_mechanicus
+          --only test_tau_empire
+          --only test_tyranids
+          --only test_chaos_space_marines
+          --only test_aeldari
+          --only test_astra_militarum
+          --timeout 300
+      - name: Verify M2-C secondary detachments and M8-M12 systems
+        run: >
+          python tools/verify.py --profile focused
+          --only test_secondary_detachments
+          --only test_m8_deployment_maps_and_twists
+          --only test_m8_tactical_and_fixed_secondaries
+          --only test_m9_trigger_registry_and_vanguard
+          --only test_m9_all_factions_secondary_detachments
+          --only test_m10_tabletop_aids_audio_feel
+          --only test_m11_lan_social_rpc_and_ai
+          --only test_m12_roster_inspector_visuals
           --timeout 300
       - name: Export and start demo pack
         run: python tools/build_demo.py --timeout 300

@@ -74,6 +74,7 @@ static func apply(bindings: Dictionary, actions: Array[String], defaults: Dictio
 				InputMap.action_erase_event(action_name, input_event)
 		var keycode := int(bindings.get(action, defaults[action]))
 		var key_event := InputEventKey.new()
+		key_event.device = -1
 		key_event.physical_keycode = keycode
 		key_event.keycode = keycode
 		InputMap.action_add_event(action_name, key_event)

@@ -12,6 +12,9 @@ const SilentKing = preload("res://scripts/edition_11/silent_king.gd")
 const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_rules.gd")
 const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd")
 const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
+const LordsOfDread = preload("res://scripts/edition_11/lords_of_dread.gd")
+const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
+const MissionTwists = preload("res://scripts/edition_11/mission_twists.gd")
 
 static func living(state: Dictionary, squad: int) -> Array[int]:
 	var ids: Array[int] = []
@@ -59,7 +62,7 @@ static func nightmare_shroud_applies(state: Dictionary, squad: int) -> bool:
 	return false
 
 static func command_battle_shock_modifier(state: Dictionary, squad: int) -> int:
-	if AdeptusCustodesRules.ignores_leadership_modifiers(state, squad):
+	if AdeptusCustodesRules.ignores_leadership_modifiers(state, squad) or FactionRegistry.hook_ignores_leadership_modifiers(state, squad):
 		return 0
 	return -1 if nightmare_shroud_applies(state, squad) else 0
 
@@ -78,7 +81,7 @@ static func objective_control(state: Dictionary, id: int) -> int:
 	if Scarabs.cryptek_sets_unit_oc(state, int(state.units[id].squad)): value = 1
 	var chittering := Scarabs.chittering_penalty(state, id)
 	if chittering > 0 and value > 0: value = maxi(1, value - chittering)
-	value += Ancient.honour(state, state.units[id].squad) + AncientFury.objective_control_bonus(state, int(state.units[id].squad)) + ImperialKnightsRules.oc_bonus(state, id) + GreyKnightsRules.oc_bonus(state, id) + AdeptusCustodesRules.oc_bonus(state, id)
+	value += Ancient.honour(state, state.units[id].squad) + AncientFury.objective_control_bonus(state, int(state.units[id].squad)) + ImperialKnightsRules.oc_bonus(state, id) + GreyKnightsRules.oc_bonus(state, id) + AdeptusCustodesRules.oc_bonus(state, id) + LordsOfDread.oc_bonus(state, state.units[id]) + FactionRegistry.hook_oc_bonus(state, id)
 	if bool(state.units[id].get("drukhari_kabalite_icon", false)): value += 1
 	value += UnitAbilities.carrier_wave_oc_bonus(state, id)
 	value += FenrisianWolves.hunting_hounds_bonus(state, id)
@@ -92,6 +95,7 @@ static func objective_control(state: Dictionary, id: int) -> int:
 	if MarineEnhancements.standard_bearer(state, id): value += 1
 	if MarineEnhancements.active(state, int(state.units[id].squad), MarineEnhancements.IMMOVABLE_CONQUERORS): value += 1
 	if UnitAbilities.seeker_of_the_unfound_active(state, id): value += 9
+	value += MissionTwists.warlord_oc_bonus(state, id)
 	if terror_troops_applies(state, id): value -= 1
 	if lord_of_pyroclasts_applies(state, id): value -= 1
 	if UnitAbilities.black_rage_restricted(state, int(state.units[id].squad)): return 0

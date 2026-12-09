@@ -8,8 +8,15 @@ static func receive(host, snapshot: Dictionary) -> void:
 		host._offline("The host sent an invalid pending decision state.")
 		return
 	var expected: Dictionary = host.state
+	var is_spectator: bool = (host.network_extensions != null and host.network_extensions.spectator_mode) or (host.m11_session != null and host.m11_session.spectator_requested)
 	var setup_digest := JSON.stringify(snapshot.get("saved_army_setup", {})).sha256_text()
-	if host.saved_army_mode and snapshot.has("saved_army_setup") and (setup_digest != host.validated_saved_setup or snapshot.get("pack_hash") != host.state.get("pack_hash")):
+	if is_spectator and snapshot.has("saved_army_setup"):
+		host.saved_army_mode = true
+		expected = host.PreparedTraining.from_setup(snapshot.saved_army_setup)
+		if expected.has("error"):
+			host._offline("The received list configuration is incompatible with the local data pack.")
+			return
+	elif host.saved_army_mode and snapshot.has("saved_army_setup") and (setup_digest != host.validated_saved_setup or snapshot.get("pack_hash") != host.state.get("pack_hash")):
 		if snapshot.saved_army_setup.get("options", {}).get("checked_rosters", false) != host.checked_rosters:
 			host._offline("Players have different roster-validation settings.")
 			return
@@ -29,6 +36,18 @@ static func receive(host, snapshot: Dictionary) -> void:
 		if host.official_mission and str(snapshot.saved_army_setup.get("options", {}).get("secondary_pair", host.Combat.Mission.DEFAULT_SECONDARY_PAIR)) != host._selected_official_secondary_pair():
 			host._offline("Players have different fixed secondary pair settings.")
 			return
+		if host.official_mission:
+			var remote_m8: Dictionary = host.MainScreenFlow.selected_official_m8_options(host)
+			var remote_opts: Dictionary = snapshot.saved_army_setup.get("options", {})
+			if str(remote_opts.get("secondary_mode", "fixed")) != str(remote_m8.get("secondary_mode", "fixed")):
+				host._offline("Players have different secondary mission mode settings.")
+				return
+			if str(remote_opts.get("mission_twist", "none")) != str(remote_m8.get("mission_twist", "none")):
+				host._offline("Players have different Mission Twist settings.")
+				return
+			if bool(remote_opts.get("underdog_bonus", false)) != bool(remote_m8.get("underdog_bonus", false)):
+				host._offline("Players have different Underdog bonus settings.")
+				return
 		if snapshot.saved_army_setup.get("options", {}).get("unit_abilities", false) != host.unit_abilities:
 			host._offline("Players have different current unit ability settings.")
 			return
@@ -87,6 +106,10 @@ static func receive(host, snapshot: Dictionary) -> void:
 		if snapshot.saved_army_setup.get("options", {}).get("core_stratagems", false) != host.core_stratagems:
 			host._offline("The received stratagem option differs from the selected settings. Choose the same option as the host.")
 			return
+		var remote_layout := str(snapshot.saved_army_setup.get("options", {}).get("terrain_layout", ""))
+		if host.Combat.Terrain.is_custom_layout_id(remote_layout) and snapshot.saved_army_setup.get("options", {}).get("custom_battlefield", {}).is_empty():
+			host._offline("The host sent an incomplete custom battlefield configuration.")
+			return
 		expected = host.PreparedTraining.from_setup(snapshot.saved_army_setup)
 		if expected.has("error"):
 			host._offline("The received list configuration is incompatible with the local data pack.")
@@ -114,6 +137,8 @@ static func receive(host, snapshot: Dictionary) -> void:
 		host.board_presentation_state.clear()
 		host.awaiting_initial_authoritative_snapshot = false
 	host.state = snapshot
+	if host.reconnect_coordinator != null:
+		host.reconnect_coordinator.mark_snapshot_received(host.submitted_army, host.submitted_army_declaration)
 	if replace_pieces: host._spawn_pieces()
 	host.status.text = "State synchronized with host."
 	host._refresh()

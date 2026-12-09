@@ -79,7 +79,7 @@ func run() -> void:
 	var resolved := Catalog.resolve("Space Marines", UNIT_ID)
 	check(resolved.get("error", "").is_empty() and resolved.get("unit", {}).get("base", {}) == {"shape": "circle", "radius_inches": 20.0 / 25.4}, "Runtime construction resolves the exported 40 mm base")
 
-	var expected_targets: Array[String] = ["inner-circle-companions", "infernus-squad", "sternguard-veteran-squad", "intercessor-squad", "assault-intercessor-squad", "hellblaster-squad", "bladeguard-veteran-squad"]
+	var expected_targets: Array[String] = ["inner-circle-companions", "infernus-squad", "sternguard-veteran-squad", "intercessor-squad", "assault-intercessor-squad", "company-heroes", "bladeguard-veteran-squad"]
 	check(LeaderLinks.targets(UNIT).size() == expected_targets.size() and expected_targets.all(func(target: String) -> bool: return target in LeaderLinks.targets(UNIT)), "All seven source-listed Leader targets are available")
 	check(LeaderCatalog.ATTACHMENTS.get(UNIT_ID, []).size() == expected_targets.size(), "The current attachment catalog includes all Lazarus targets")
 

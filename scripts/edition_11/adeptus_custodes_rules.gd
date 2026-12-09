@@ -58,7 +58,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["purge-the-foe"],
 		"ability_id": "000008929",
 		"ability_name": "Assemblage of Might",
-		"supported": false,
+		"supported": true,
 	},
 	"might-of-the-moritoi": {
 		"id": "might-of-the-moritoi",
@@ -179,6 +179,27 @@ const ENHANCEMENTS := {
 		"detachment": "lions-of-the-emperor",
 		"cost": 20,
 	},
+	"shroud-of-the-hidden-blade": {
+		"id": "shroud-of-the-hidden-blade",
+		"source_id": "000008930002",
+		"name": "Shroud of the Hidden Blade",
+		"detachment": "auric-champions",
+		"cost": 20,
+	},
+	"superior-creation": {
+		"id": "superior-creation",
+		"source_id": "000008930003",
+		"name": "Superior Creation",
+		"detachment": "auric-champions",
+		"cost": 30,
+	},
+	"inspirational-exemplar": {
+		"id": "inspirational-exemplar",
+		"source_id": "000008930004",
+		"name": "Inspirational Exemplar",
+		"detachment": "auric-champions",
+		"cost": 10,
+	},
 }
 
 const ENHANCEMENT_ELIGIBLE_SLUGS := [
@@ -217,6 +238,26 @@ const STRATAGEMS := {
 		"turn": "either",
 		"phase": "shooting_or_fight",
 		"type": "Lions of the Emperor Stratagem",
+	},
+	"duty-unto-death": {
+		"id": "duty-unto-death",
+		"source_id": "000008931003",
+		"name": "DUTY UNTO DEATH",
+		"detachment": "auric-champions",
+		"cp": 1,
+		"turn": "either",
+		"phase": "fight",
+		"type": "Auric Champions Stratagem",
+	},
+	"gilded-champion": {
+		"id": "gilded-champion",
+		"source_id": "000008931002",
+		"name": "GILDED CHAMPION",
+		"detachment": "auric-champions",
+		"cp": 1,
+		"turn": "either",
+		"phase": "any",
+		"type": "Auric Champions Stratagem",
 	},
 }
 
@@ -276,13 +317,18 @@ static func detachment_for(state: Dictionary, owner: int) -> String:
 static func enhancement_allowed_for_unit(enhancement_id: String, identity: String, keywords: Array) -> bool:
 	if not ENHANCEMENTS.has(enhancement_id):
 		return false
-	var slug := identity.get_slice(":", 3) if identity.count(":") >= 3 else identity
-	if slug not in ENHANCEMENT_ELIGIBLE_SLUGS:
-		return false
 	var upper_kw: Array[String] = []
 	for keyword: Variant in keywords:
 		upper_kw.append(str(keyword).replace("’", "'").strip_edges().to_upper())
-	return "CHARACTER" in upper_kw and "EPIC HERO" not in upper_kw and "ADEPTUS CUSTODES" in upper_kw
+	if "CHARACTER" not in upper_kw or "EPIC HERO" in upper_kw or "ADEPTUS CUSTODES" not in upper_kw:
+		return false
+	var det := str(ENHANCEMENTS[enhancement_id].get("detachment", ""))
+	if det == "lions-of-the-emperor":
+		var slug := identity.get_slice(":", 3) if identity.count(":") >= 3 else identity
+		return slug in ENHANCEMENT_ELIGIBLE_SLUGS
+	if enhancement_id in ["superior-creation", "inspirational-exemplar"]:
+		return "INFANTRY" in upper_kw
+	return true
 
 static func enable(state: Dictionary, detachment: Variant = DETACHMENT_ID) -> void:
 	var requested: Dictionary = detachment.duplicate(true) if detachment is Dictionary else {}
@@ -324,6 +370,7 @@ static func enable(state: Dictionary, detachment: Variant = DETACHMENT_ID) -> vo
 		"detected_targets": {},
 		"leonine_ferocity_used": {},
 		"swift_ruin_used": {},
+		"dreadful_foe": {},
 	}
 	Capabilities.admit(state, "martial-katah", ID)
 	Capabilities.admit(state, "aegis-of-the-emperor", ID)
@@ -331,6 +378,15 @@ static func enable(state: Dictionary, detachment: Variant = DETACHMENT_ID) -> vo
 	Capabilities.admit(state, "aquila-commander", ID)
 	if DETACHMENT_ID in selected_values:
 		Capabilities.admit(state, "lions-of-the-emperor", ID)
+	if "auric-champions" in selected_values:
+		Capabilities.admit(state, "auric-champions", "000000863")
+
+static func set_dreadful_foe(state: Dictionary, owner: int, target_squad: int) -> void:
+	if not enabled(state):
+		return
+	var map: Dictionary = state.adeptus_custodes.get("dreadful_foe", {})
+	map[owner] = target_squad
+	state.adeptus_custodes["dreadful_foe"] = map
 
 static func _squad_units(state: Dictionary, squad: int, only_living: bool = true) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -991,6 +1047,11 @@ static func attacker_wound_modifier(state: Dictionary, squad: int, model: int, t
 			bonus += 1
 	if state.get("units", {}).has(model) and _unit_slug(state.units[model]) == "blade-champion":
 		if int(state.adeptus_custodes.get("blade_champion_mark", {}).get(model, -1)) == target_squad:
+			bonus += 1
+	var owner := _squad_owner(state, squad)
+	if detachment_for(state, owner) == "auric-champions" and int(state.adeptus_custodes.get("dreadful_foe", {}).get(owner, -1)) == target_squad and state.get("units", {}).has(model):
+		var atk_kws := _normalized_keywords(state.units[model])
+		if "ADEPTUS CUSTODES" in atk_kws and "CHARACTER" in atk_kws:
 			bonus += 1
 	return bonus
 

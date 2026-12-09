@@ -1,6 +1,7 @@
 extends RefCounted
 ## Core 15.10 coverage in the existing ground-level cylindrical proxy.
 const Abilities = preload("res://scripts/edition_11/detection_rules.gd")
+const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
 const IMPLEMENTATION_ID := "core-reaction-stratagems-2026-10-high-marshal-helbrecht-v3-defensive-array"
 const EPSILON := 0.001
 const SIGHT_RADIUS := 0.5 / 25.4
@@ -25,6 +26,11 @@ static func sources(state: Dictionary) -> Array[Dictionary]:
 	return result
 
 static func _intervenes(observer: Dictionary, target: Dictionary, blocker: Dictionary) -> bool:
+	if not BaseGeometry.is_circular(target) or not BaseGeometry.is_circular(blocker):
+		var ray_probe := {"position": observer.position, "radius": SIGHT_RADIUS, "base": {"shape": "circle", "radius_inches": SIGHT_RADIUS}}
+		for pt: Vector2 in BaseGeometry.visibility_sample_points(target):
+			if BaseGeometry.swept_overlaps_model(ray_probe, pt, 0.0, blocker, 0.0): return true
+		return false
 	var delta: Vector2 = target.position - observer.position
 	var length_squared := delta.length_squared()
 	if length_squared <= EPSILON: return false

@@ -9,7 +9,8 @@ from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from build_forceorg_model_weapon_catalog import enrich_variants, EXPECTED_RULES_MANIFEST, EXPECTED_RULES_SNAPSHOT
-from forceorg_model_database import classify, classify_source_object, object_inventory, search_objects, visual_weapons, source_weapon_aliases, abbreviated_label_weapon, model_role_links, relation_in_scope, literal_profile_index, literal_profile_matches, occurrence_inventory, SCHEMA, search, coverage
+from forceorg_model_database import clean_label_noise, classify, classify_source_object, object_inventory, search_objects, visual_weapons, source_weapon_aliases, abbreviated_label_weapon, model_role_links, relation_in_scope, literal_profile_index, literal_profile_matches, occurrence_inventory, SCHEMA, search, coverage
+from forceorg_bundle_to_obj import detect_unity_normal_packing, reconstruct_normal_rgb_bytes
 from build_forceorg_datasheet_review import build_wargear_pattern
 
 
@@ -240,6 +241,33 @@ class ModelCatalogTests(unittest.TestCase):
             self.assertTrue(all(r["visual_reference_status"] == "no_supported_visual_reference" for r in rows))
             args.category = "ignored"
             self.assertEqual(len(search_objects(args)), 1)
+
+    def test_clean_label_noise_strips_tts_counters_and_photoscan_tags(self):
+        self.assertEqual(
+            clean_label_noise("[FF0000]24/24 Wolf Guard #3 photoscan 2024-03-15[-]"),
+            "Wolf Guard",
+        )
+        category, _ = classify({"representative_label": "12/12 Intercessor #2 texturable topper 32mm", "source_occurrences": "[]"})
+        self.assertEqual(category, "miniature")
+
+    def test_unity_dxt5nm_normal_packing_detection_and_reconstruction(self):
+        self.assertEqual(
+            detect_unity_normal_packing([(255, 255), (64, 192), (255, 255), (64, 192)], "RGBA"),
+            "dxt5nm",
+        )
+        self.assertEqual(
+            detect_unity_normal_packing([(64, 192), (64, 192), (255, 255), (255, 255)], "RGBA"),
+            "rg_only",
+        )
+        self.assertEqual(
+            detect_unity_normal_packing([(40, 210), (40, 210), (128, 255), (255, 255)], "RGBA"),
+            "",
+        )
+        # Flat normal X=128, Y=128 should reconstruct Z=255 (tangent-space +Z).
+        rgb = reconstruct_normal_rgb_bytes(bytes([128, 255]), bytes([128, 128]))
+        self.assertEqual(list(rgb[:3]), [128, 128, 255])
+        self.assertEqual(rgb[3], 255)
+        self.assertLess(rgb[5], 160)
 
 
 if __name__ == "__main__":

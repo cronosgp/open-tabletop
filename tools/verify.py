@@ -132,6 +132,27 @@ CURRENT_CATALOG_MATCH_SUITES = {
     "test_genestealer_cults",
     "test_grey_knights",
     "test_adeptus_custodes",
+    "test_imperial_agents",
+    "test_chaos_daemons",
+    "test_world_eaters",
+    "test_thousand_sons",
+    "test_death_guard",
+    "test_adepta_sororitas",
+    "test_adeptus_mechanicus",
+    "test_tau_empire",
+    "test_tyranids",
+    "test_chaos_space_marines",
+    "test_aeldari",
+    "test_astra_militarum",
+    "test_allies_legality",
+    "test_secondary_detachments",
+    "test_m8_deployment_maps_and_twists",
+    "test_m8_tactical_and_fixed_secondaries",
+    "test_m9_trigger_registry_and_vanguard",
+    "test_m9_all_factions_secondary_detachments",
+    "test_m10_tabletop_aids_audio_feel",
+    "test_m11_lan_social_rpc_and_ai",
+    "test_m12_roster_inspector_visuals",
     "test_indomitor_kill_team",
     "test_terminator_squad_current",
     "test_terminator_assault_squad",
@@ -205,6 +226,10 @@ CURRENT_CATALOG_MATCH_SUITES = {
     "test_tactical_training",
     "test_local_match_vertical_slice",
     "test_current_reference_match_network",
+    "test_lan_reconnect_mid_decision_network",
+    "test_journal_compaction_slots",
+    "test_save_migration",
+    "test_match_replay",
     "test_roll_choice_ui",
     "test_doctrine_choice_ui",
     "test_save_outcome_ui",
@@ -304,6 +329,11 @@ CURRENT_CATALOG_MATCH_SUITES = {
     "test_terminator_saved_loadouts",
     "test_transport_saved_loadouts",
     "test_vanguard_saved_equipment",
+    "test_map_object_catalog",
+    "test_battlefield_validator",
+    "test_battlefield_library_io",
+    "test_custom_battlefield_match",
+    "test_battlefield_editor_ui",
 }
 
 # These regressions use synthetic identities directly and do not resolve the
@@ -350,12 +380,25 @@ def select_suites(profile, suites, requested, network):
         needs_data = [name for name in selected if needs_legacy_starter(name)]
         if needs_data:
             raise ValueError("Selected suite needs the legacy starter snapshot; use --profile targeted or full: " + ", ".join(needs_data))
+    elif profile == "nightly":
+        selected = [name for name in selected if not needs_legacy_starter(name)]
     network_suites = {name for name in selected if name == "test_network" or name.endswith("_network")}
     if network_suites and not network:
         if requested:
             raise ValueError("Selected network suite requires --network")
         selected = [name for name in selected if name not in network_suites]
     return [name for name in selected if profile != "demo" or name in DEMO]
+
+
+# Runtime test entry points that launch starter-11e-v1 fixtures without a static
+# preload() path to res://data/imported/starter-11e-v1.
+LEGACY_RUNTIME_LAUNCHERS = (
+    "_start_objectives",
+    "_start_allocation_practice",
+    "_toggle_combat",
+    "_start_prepared_match",
+    "scenes/attack_lab.tscn",
+)
 
 
 def needs_legacy_starter(suite):
@@ -372,7 +415,12 @@ def needs_legacy_starter(suite):
         return True
     if suite in CURRENT_CATALOG_MATCH_SUITES:
         return False
-    pending = [ROOT / "tests" / (suite + ".gd")]
+    suite_path = ROOT / "tests" / (suite + ".gd")
+    if suite_path.is_file():
+        suite_source = suite_path.read_text(encoding="utf-8")
+        if any(token in suite_source for token in LEGACY_RUNTIME_LAUNCHERS):
+            return True
+    pending = [suite_path]
     visited = set()
     while pending:
         path = pending.pop()
@@ -390,9 +438,9 @@ def needs_legacy_starter(suite):
 
 
 def requires_legacy_starter(profile, selected_suites):
-    # The allowlisted demo is the clean-checkout baseline; optional legacy
-    # fixtures belong only to targeted or full validation profiles.
-    if profile == "demo":
+    # The allowlisted demo and nightly data-free sweep are clean-checkout baselines;
+    # optional legacy fixtures belong only to targeted or full validation profiles.
+    if profile in ("demo", "nightly"):
         return False
     return profile == "full" or any(needs_legacy_starter(suite) for suite in selected_suites)
 
@@ -438,6 +486,12 @@ def stage(destination, profile, selected_suites=()):
     shutil.copytree(ROOT / "data/packs", project / "data/packs")
     if (ROOT / "data/edition_11").is_dir():
         shutil.copytree(ROOT / "data/edition_11", project / "data/edition_11")
+    if (ROOT / "data/battlefields").is_dir():
+        shutil.copytree(ROOT / "data/battlefields", project / "data/battlefields")
+    if (ROOT / "data/locales").is_dir():
+        shutil.copytree(ROOT / "data/locales", project / "data/locales")
+    if (ROOT / ".github/workflows").is_dir():
+        shutil.copytree(ROOT / ".github/workflows", project / ".github/workflows")
     if requires_legacy_starter(profile, selected_suites):
         source = ROOT / "data/imported/starter-11e-v1"
         lock = json.loads((ROOT / "data/starter.lock.json").read_text(encoding="utf-8"))
@@ -462,8 +516,9 @@ class Runner:
         profile = self.directory / "profiles" / label
         profile.mkdir(parents=True)
         env = os.environ.copy()
-        # Godot resolves user:// via APPDATA on Windows and XDG_DATA_HOME on Linux.
-        env.update(APPDATA=str(profile), XDG_DATA_HOME=str(profile),
+        # Godot resolves user:// via APPDATA/XDG_DATA_HOME and editor cache via LOCALAPPDATA/XDG_CACHE_HOME.
+        env.update(APPDATA=str(profile), LOCALAPPDATA=str(profile),
+                   XDG_DATA_HOME=str(profile), XDG_CACHE_HOME=str(profile),
                    TMP=str(profile), TEMP=str(profile), TMPDIR=str(profile))
         log = self.directory / (label + ".log")
         stream = log.open("w", encoding="utf-8")
@@ -544,7 +599,7 @@ class Runner:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--godot", default=os.environ.get("GODOT", "godot"))
-    parser.add_argument("--profile", choices=("demo", "focused", "targeted", "full"), default="demo")
+    parser.add_argument("--profile", choices=("demo", "focused", "targeted", "nightly", "full"), default="demo")
     parser.add_argument("--network", action="store_true", help="Run sequential host/client loopback pairs")
     parser.add_argument("--only", action="append", help="Exact Godot test stem; repeat to select several")
     parser.add_argument("--timeout", type=float, default=45, help="Seconds per process")

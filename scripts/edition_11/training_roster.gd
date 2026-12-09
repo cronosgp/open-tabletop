@@ -7,6 +7,7 @@ const Pack = preload("res://scripts/data_pack.gd")
 const Roster = preload("res://scripts/army_roster.gd")
 const CurrentMarines = preload("res://scripts/edition_11/current_reference_marine_profiles.gd")
 const Tactical = preload("res://scripts/edition_11/tactical_training.gd")
+const AllyRules = preload("res://scripts/edition_11/ally_rules.gd")
 const DIRECTORY := "res://data/imported/starter-11e-v1"
 const SPECS := {
 	"Space Marines": {"folder": "adeptus-astartes", "source": "intercessor-squad", "models": 5, "template": 1,
@@ -42,9 +43,11 @@ static func inspect(list: Variant, roster_context: Dictionary = {}, use_verified
 		if entry.unit_id not in spec.aliases or entry.get("enhancement_id", "") != "": mixed = true
 	if mixed or requested > 2 or verified_current:
 		var entries: Array[Dictionary] = []
+		var allow_allies := bool(list.get("allow_allies", false))
 		for entry: Dictionary in list.entries:
-			if entry.faction != list.faction: return {"error": "Mixed factions are unsupported in core-profile training."}
-			var selected := {"definition_id": Capabilities.canonical_id(list.faction, str(entry.unit_id)), "models": int(entry.models), "copies": int(entry.copies)}
+			var entry_faction := AllyRules.faction_for_definition(str(entry.get("unit_id", "")), str(entry.get("faction", list.faction)))
+			if entry_faction != list.faction and not allow_allies: return {"error": "Mixed factions are unsupported unless allow_allies is enabled."}
+			var selected := {"definition_id": Capabilities.canonical_id(entry_faction, str(entry.unit_id)), "models": int(entry.models), "copies": int(entry.copies)}
 			if SavedEquipment.supports(str(entry.unit_id)):
 				var saved_loadouts: Array = []
 				for copy_index in range(int(entry.copies)):
@@ -172,7 +175,9 @@ static func inspect(list: Variant, roster_context: Dictionary = {}, use_verified
 				for copy_index in range(int(entry.copies)): monolith_loadouts.append(Roster.necron_vehicle_loadouts(entry, copy_index))
 				selected.necron_monolith_loadouts = monolith_loadouts
 			entries.append(selected)
-		var report := Capabilities.admit({"schema_version": 2, "faction": list.faction, "entries": entries, "category": list.category, "points_limit": int(list.points_limit)}, Capabilities.MATCH_UNIT_CAP, roster_context)
+		var selection := {"schema_version": 2, "faction": list.faction, "entries": entries, "category": list.category, "points_limit": int(list.points_limit)}
+		if allow_allies: selection.allow_allies = true
+		var report := Capabilities.admit(selection, Capabilities.MATCH_UNIT_CAP, roster_context)
 		if report.error.is_empty(): report.saved_reference_points = Roster.summary(list).points
 		return report
 	var resolved := definition(list.faction)
@@ -278,8 +283,9 @@ static func _valid_match_model_ref(value: Variant) -> bool:
 	return value is Dictionary and value.size() == 2 and typeof(value.get("unit_index", null)) == TYPE_INT and typeof(value.get("model_index", null)) == TYPE_INT and int(value.unit_index) >= 0 and int(value.model_index) >= 0
 
 static func _canonical_entry_for_copy(list: Dictionary, item: Dictionary, copy_index: int) -> Dictionary:
+	var item_faction := AllyRules.faction_for_definition(str(item.get("unit_id", "")), str(item.get("faction", list.get("faction", ""))))
 	var selected := {
-		"definition_id": Capabilities.canonical_id(str(list.get("faction", "")), str(item.get("unit_id", ""))),
+		"definition_id": Capabilities.canonical_id(item_faction, str(item.get("unit_id", ""))),
 		"models": int(item.get("models", 0)), "copies": 1
 	}
 	if SavedEquipment.supports(str(item.unit_id)):

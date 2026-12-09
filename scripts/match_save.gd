@@ -1,10 +1,11 @@
 extends RefCounted
 
-const VERSION := 1
+const VERSION := 2
 const MAX_BYTES := 16 * 1024 * 1024
 const PATH := "user://matches/current.save"
 const SLOT_COUNT := 5
 const ArmyRoster = preload("res://scripts/army_roster.gd")
+const Migrations = preload("res://scripts/match_save_migrations.gd")
 
 static func slot_path(slot: int) -> String:
 	if slot < 1 or slot > SLOT_COUNT: return ""
@@ -179,6 +180,9 @@ static func _read_file(path: String) -> Dictionary:
 	if bytes.hex_encode().sha256_text() != digest: return {"error": "Match file is corrupted."}
 	var value: Variant = bytes_to_var(bytes)
 	if not value is Dictionary or not safe(value): return {"error": "Invalid match file."}
+	var migration := Migrations.migrate(value)
+	if not str(migration.get("error", "")).is_empty(): return {"error": str(migration.error)}
+	value = migration.payload
 	if value.get("version") != VERSION: return {"error": "Incompatible save version."}
 	for key in ["state", "config", "attack_draft"]:
 		if not value.get(key) is Dictionary: return {"error": "Saved match is incomplete."}

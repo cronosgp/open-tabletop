@@ -33,7 +33,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["priority-assets"],
 		"ability_id": "000010001",
 		"ability_name": "Exquisite Swordsmanship",
-		"supported": false,
+		"supported": true,
 	},
 	"rapid-evisceration": {
 		"id": "rapid-evisceration",
@@ -148,6 +148,34 @@ const ENHANCEMENTS := {
 		"detachment": "mercurial-host",
 		"cost": 10,
 	},
+	"faultless-opportunist": {
+		"id": "faultless-opportunist",
+		"source_id": "000010002002",
+		"name": "Faultless Opportunist",
+		"detachment": "peerless-bladesmen",
+		"cost": 15,
+	},
+	"blinding-speed": {
+		"id": "blinding-speed",
+		"source_id": "000010002003",
+		"name": "Blinding Speed",
+		"detachment": "peerless-bladesmen",
+		"cost": 25,
+	},
+	"distortion": {
+		"id": "distortion",
+		"source_id": "000010002004",
+		"name": "Distortion",
+		"detachment": "peerless-bladesmen",
+		"cost": 25,
+	},
+	"rise-to-the-challenge": {
+		"id": "rise-to-the-challenge",
+		"source_id": "000010002005",
+		"name": "Rise to the Challenge",
+		"detachment": "peerless-bladesmen",
+		"cost": 30,
+	},
 }
 
 ## Non-Epic-Hero Emperor's Children Character slugs eligible for Mercurial Host enhancements.
@@ -233,6 +261,66 @@ const STRATAGEMS := {
 		"cp": 1,
 		"turn": "opponent",
 		"phase": "fight",
+		"type": "Strategic Ploy",
+	},
+	"incessant-violence": {
+		"id": "incessant-violence",
+		"source_id": "000010003004",
+		"name": "INCESSANT VIOLENCE",
+		"detachment": "peerless-bladesmen",
+		"cp": 1,
+		"turn": "either",
+		"phase": "fight",
+		"type": "Strategic Ploy",
+	},
+	"cruel-bladesman": {
+		"id": "cruel-bladesman",
+		"source_id": "000010003005",
+		"name": "CRUEL BLADESMAN",
+		"detachment": "peerless-bladesmen",
+		"cp": 1,
+		"turn": "either",
+		"phase": "fight",
+		"type": "Battle Tactic",
+	},
+	"deft-parry": {
+		"id": "deft-parry",
+		"source_id": "000010003002",
+		"name": "DEFT PARRY",
+		"detachment": "peerless-bladesmen",
+		"cp": 1,
+		"turn": "either",
+		"phase": "fight",
+		"type": "Battle Tactic",
+	},
+	"death-ecstasy": {
+		"id": "death-ecstasy",
+		"source_id": "000010003003",
+		"name": "DEATH ECSTASY",
+		"detachment": "peerless-bladesmen",
+		"cp": 2,
+		"turn": "either",
+		"phase": "fight",
+		"type": "Strategic Ploy",
+	},
+	"terrifying-spectacle": {
+		"id": "terrifying-spectacle",
+		"source_id": "000010003006",
+		"name": "TERRIFYING SPECTACLE",
+		"detachment": "peerless-bladesmen",
+		"cp": 1,
+		"turn": "opponent",
+		"phase": "command",
+		"type": "Strategic Ploy",
+	},
+	"cut-down-the-weak": {
+		"id": "cut-down-the-weak",
+		"source_id": "000010003007",
+		"name": "CUT DOWN THE WEAK",
+		"detachment": "peerless-bladesmen",
+		"cp": 2,
+		"turn": "opponent",
+		"phase": "movement",
 		"type": "Strategic Ploy",
 	},
 }
@@ -370,11 +458,21 @@ static func enable(state: Dictionary, detachment: Variant = DETACHMENT_ID) -> vo
 		"daemonic_patrons_active": {},
 		"monarch_quarry": {},
 		"icon_of_excess_used": {},
+		"exquisite_swordsmanship_modes": {},
 	}
 	Capabilities.admit(state, "thrill-seekers", ID)
 	if DETACHMENT_ID in selected_values:
 		Capabilities.admit(state, "mercurial-host", ID)
+	if "peerless-bladesmen" in selected_values:
+		Capabilities.admit(state, "peerless-bladesmen", "000001034")
 	record_turn_start_engagement(state)
+
+static func set_exquisite_swordsmanship_mode(state: Dictionary, squad: int, mode: String) -> void:
+	if not enabled(state):
+		return
+	var modes: Dictionary = state.emperors_children.get("exquisite_swordsmanship_modes", {})
+	modes[squad] = "lethal-hits" if mode == "lethal-hits" else "sustained-hits"
+	state.emperors_children["exquisite_swordsmanship_modes"] = modes
 
 static func _squad_units(state: Dictionary, squad: int, only_living: bool = true) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -884,6 +982,14 @@ static func apply_weapon_bonuses(state: Dictionary, squad: int, model: int, _tar
 		kw["sustained-hits"] = maxi(1, int(kw.get("sustained-hits", 0)))
 	if melee and _stratagem_active_on_squad(state, "violent-excess", squad):
 		kw["sustained-hits"] = maxi(1, int(kw.get("sustained-hits", 0)))
+	if melee and state.get("squads", {}).has(squad) and bool(state.squads[squad].get("charged", false)) and _squad_has_ec_faction_keyword(state, squad):
+		var squad_owner := int(state.squads[squad].get("owner", -1))
+		if detachment_for(state, squad_owner) == "peerless-bladesmen":
+			var exq_mode := str(state.emperors_children.get("exquisite_swordsmanship_modes", {}).get(squad, "sustained-hits"))
+			if exq_mode == "lethal-hits":
+				kw["lethal-hits"] = true
+			else:
+				kw["sustained-hits"] = maxi(1, int(kw.get("sustained-hits", 0)))
 	if melee and state.get("units", {}).has(model):
 		var euphoric: Variant = state.emperors_children.get("euphoric_active", {}).get(model, {})
 		if euphoric is Dictionary and int(euphoric.get("turn", -1)) == int(state.get("turn", -2)) and str(state.get("phase", "")) == "fight":

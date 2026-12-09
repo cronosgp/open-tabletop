@@ -444,11 +444,11 @@
 		},
 		"ca-dominance-hammer-fixed": {
 			"category": "mission",
-			"name": "CA 2026-27: per-player primary / Hammer / fixed secondaries",
+			"name": "CA 2026-27: 5x5 Force Dispositions, 6 maps, Fixed/Tactical secondaries & Twists",
 			"supported": true,
-			"source_status": "wahapedia_e11_mission_deck_2026_27_event_companion_v1_3_and_marine_necron_pages_app_2_8_1_checked_2026_10_26",
-			"validation_status": "implemented_local_checks_pending",
-			"scope": "Selected mission with ten primary cards selectable independently for each player: Battlefield Dominance, Immovable Object, Meatgrinder, Destroyer's Wrath, Outmanoeuvre, Delaying Action, Reconnaissance Sweep, Secure Asset, Inescapable Dominion and Sabotage. Each player scores their own card; Secure Asset and Sabotage actions are offered only to the player who selected that card. For the checked Gladius vs Awakened Dynasty profile, each player can choose and save Take and Hold or Priority Assets from that roster's 3 DP detachment. For the bounded Black Templars Fist vs Awakened Dynasty profile, P1 has Take and Hold only from Fist's 1 DP detachment; P2 retains both Awakened Dynasty choices. Local hot-seat play can seal choices sequentially when both players use matchup defaults; both choices and the primary cards appear after the second lock. Direct overrides use visible setup controls; LAN simultaneous hidden selection is unsupported. Default primaries derive per player from the own-Force-Disposition row and opponent-Force-Disposition column: Take and Hold/Take and Hold gives Battlefield Dominance; Take and Hold/Priority Assets gives Inescapable Dominion; Priority Assets/Take and Hold gives Secure Asset; Priority Assets/Priority Assets gives Sabotage. Either player can select a direct Mission Generator override independently. Direct and sealed selectors enforce the available Force Dispositions from each checked roster detachment; other roster combinations are not implemented. Both players share one fixed pair: Engage on All Fronts + Assassination (default), Bring It Down, A Grievous Blow, Secure No Man's Land, No Prisoners, Behind Enemy Lines, Centre Ground, Display of Might, Overwhelming Force, Outflank, Forward Position, Defend Stronghold or A Tempting Target. At each end-of-turn check, Engage on All Fronts, Secure No Man's Land, Behind Enemy Lines and Centre Ground score for the active player; Display of Might awards 2VP to a leading active player or 5VP to a leading non-active player at each turn end; Overwhelming Force, No Prisoners, Bring It Down and A Grievous Blow evaluate qualifying enemy losses for each player; Assassination awards the opponent of each CHARACTER destroyed during the battle. Secure No Man's Land awards 5VP when the active player controls at least two central or expansion objectives at end of turn. No Prisoners awards 2VP per enemy unit destroyed during the turn, up to 5VP at each turn-end scoring check, using the turn-start and turn-end unit-loss snapshot. Behind Enemy Lines awards 3VP per friendly unit wholly in the enemy deployment zone, up to 5VP per turn-end check, excluding AIRCRAFT and Battle-shocked units. Centre Ground awards 5VP if eligible friendly presence is within 3 inches of centre and no enemy unit is within 6 inches, or 3VP if no enemy unit is within 3 inches; friendly AIRCRAFT and Battle-shocked units cannot establish presence, while any enemy unit in range denies it. Range uses nearest base edge and model elevation. Display of Might compares the two player counts of units wholly in No Man's Land at both players' turn ends, awarding 2VP to the leading active player and 5VP to the leading non-active player; AIRCRAFT and Battle-shocked units do not count, and all living model bases must fit in the region. Overwhelming Force awards 3VP per enemy unit destroyed during the turn that was within objective range at turn start, up to 5VP per scoring check, using a turn-start presence snapshot. Outflank awards 3VP for eligible units within 6 inches of a battlefield edge and outside own territory, or 5VP for two units near opposite edges when at least one is outside own territory; edge distance uses the nearest base edge, and a unit is within own territory if any living model base overlaps that player's battlefield half. Forward Position awards 5VP for controlling the opponent's home objective and 5VP for each expansion objective controlled at end of turn. Defend Stronghold awards 3VP to the player whose opponent just ended a turn from battle round two if that player controls their home objective, plus 2VP if no enemy units are within their deployment zone; first-round replacement draws are unsupported. A Tempting Target lets each opponent select one central or expansion objective for the other player after the terrain roll; the target holder scores 5VP at end of turn while controlling it. Delaying Action awards 2VP for each enemy unit destroyed at the end of any turn; from battle round two, it also awards 4VP at the scoring checkpoint for controlling an objective other than either home objective, and 3VP at end of turn for controlling both a central and an expansion objective. Existing scoring caps apply. Immovable Object scores 3VP at end of turn for controlling one or more central objectives, plus 5VP per non-home objective at the Command phase in battle rounds two to four and at end of turn in round five. Destroyer's Wrath scores 3VP if any enemy unit was destroyed that turn; from battle round two, it also awards 4VP for controlling one or more non-home objectives at the checkpoint, 6VP for controlling more objectives than the opponent, and 4VP when current enemy unit losses exceed the player's friendly losses from the previous turn. Outmanoeuvre awards 10VP at end of turn for controlling the opponent's home objective, 4VP per non-home objective at the end of battle round one, 5VP per non-home objective at the end of the Command phase in rounds two and three, and 6VP per non-home objective at end of turn from round four onward. Bring It Down scores 4VP per enemy W10+ model alive at turn start and destroyed by turn end. A Grievous Blow scores 4VP per enemy unit with battle-start Starting Strength 13+ that was alive at turn start and destroyed by turn end, up to 5VP. Sabotage awards 3VP for each unit that completed its action this turn, plus 2VP for each such unit within range of an objective in opponent territory; from round two it also awards 4VP at the checkpoint if you control a non-home objective. Its Shooting-phase action is unlimited, requires different objectives for each unit starting it that phase, and completes at end of turn only if the unit controls that objective. Existing scoring caps apply; both opposing rosters must include a qualifying target when Bring It Down or A Grievous Blow is selected. First-round and no-target replacement draws and mid-turn restored or newly created targets are unsupported. No points legality certification."
+			"source_status": "wahapedia_e11_mission_deck_2026_27_event_companion_v1_3_and_faction_pages_checked_2026_12",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Chapter Approved 2026-27 mission system supporting all 11 primary cards (Battlefield Dominance, Unstoppable Force, Immovable Object, Meatgrinder, Destroyer's Wrath, Outmanoeuvre, Delaying Action, Reconnaissance Sweep, Secure Asset, Inescapable Dominion and Sabotage) and the complete 5x5 Force Disposition matchup matrix (Take and Hold, Purge the Foe, Reconnaissance, Disruption, Priority Assets) with explicit exact vs. bounded_proxy cell provenance in chapter_approved.gd. Supports both sequential hot-seat and simultaneous LAN/split sealed Force Disposition selection (with opponent choice redaction and non-actor concurrent submission admission). Supports Fixed Secondaries (all 13 standard pairs plus any legal 2-card custom combination of the 14 cards) and Tactical Secondary play (deterministic host-shuffled decks, draw up to 2 at Command start, Round-1 Defend Stronghold deferral, impossible-target auto-redraws, Tempting Target draw assignment, New Orders 1 CP once per battle, end-turn score+discard without the 20 VP card cap, voluntary end-turn discard for +1 CP, and draw-pile redaction in public_state). Deployment supports all 6 CA maps (Hammer and Anvil, Dawn of War, Search and Destroy, Crucible of Battle, Sweeping Engagement, Tipping Point) with Rect2 and polygon/exclusion-circle zones, objective anchors, project-authored 6-area Event Companion terrain proxies, built-in editor presets, and optional Mission Deck Twists (Mirrored World, Scrambled Communications, Martial Pride, Nowhere to Hide, Blood and Glory) plus Underdog +1 CP catch-up in Rounds 3-5 when trailing by 6+ VP. Local checks cover rules, geometry, redaction and loopback LAN manifest parity; separate-machine LAN playtesting and full official army legality remain separate."
 		},
 		"fights-first": {
 			"category": "unit_ability",
@@ -3164,10 +3164,10 @@
 		"vanguard-ambushers": {
 			"category": "detachment",
 			"name": "Vanguard Ambushers (Phobos Shock Force)",
-			"supported": false,
-			"source_status": "wahapedia_e11_local_export_2026_10_19",
-			"validation_status": "pending_local_rule_context_validation",
-			"scope": "Eligibility and effect are disabled pending reconciliation of unit-level Hidden with local terrain semantics, validation of the Movement-end trigger and focused attack-integration tests."
+			"supported": true,
+			"source_status": "wahapedia_e11_local_export_2026_10_19_plus_20261031",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Phobos Shock Force (000011195): at the end of your Movement phase, Phobos units whose living battlefield models are hidden under Terrain.hidden are marked for that turn; AttackPlan grants Wound re-rolls of 1 in Shooting and Fight until end of turn. Network validation and full army legality remain separate."
 		},
 		"phobos-shock-strike-from-the-shadows": {
 			"category": "stratagem",
@@ -4969,7 +4969,7 @@
 			"name": "Complete upper floors and vertical battlefield geometry",
 			"supported": false,
 			"validation_status": "not_supported",
-			"scope": "Bounded support now includes the project-authored 3-inch and 6-inch surfaces in the multi-storey objective-training layout and the 3-inch floors in Event Companion layouts A/B/C. Exact Event Companion terrain measurements, arbitrary other upper surfaces, unrestricted vertical movement, exact imported-mesh visibility and a battlefield editor remain unsupported."
+			"scope": "Bounded support includes the project-authored 3-inch and 6-inch surfaces in the multi-storey objective-training layout, the 3-inch floors in Event Companion layouts A/B/C, and orthogonal 90-degree custom .otmap battlefield layouts in the M6 Battlefield Editor. Exact Event Companion terrain measurements, arbitrary upper surfaces, unrestricted vertical movement, and exact imported-mesh visibility remain unsupported."
 		},
 		"exact-mesh-visibility": {
 			"category": "geometry",
@@ -5175,6 +5175,350 @@
 			"source_status": "wahapedia_e11_adeptus_custodes_app_20261031",
 			"validation_status": "implemented_local_checks_pending",
 			"scope": "Adeptus Custodes App detachment 000001029 (1 DP, Disruption); On Gilded Wings (end-of-opponent-Fight-phase Strategic Reserves for unengaged Terminators), 2 Enhancements (Lightning Descent, Leonine Ferocity), and 3 Stratagems (Fury of the Emperor, Unleash the Lions, Vigil Unending)."
+		},
+		"assigned-agents": {
+			"category": "faction_rule",
+			"name": "Assigned Agents",
+			"supported": true,
+			"source_status": "wahapedia_e11_imperial_agents_20261031T053336Z_ability_000008452",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Imperial Agents (000000259) faction rule and IMPERIUM allied detachment limits (Incursion 1/1/1, Strike Force 2/2/1, Onslaught 3/3/2 Retinue/Character/Requisitioned + Dedicated Transports)."
+		},
+		"imperialis-fleet": {
+			"category": "detachment",
+			"name": "Imperialis Fleet (At all Costs)",
+			"supported": true,
+			"source_status": "wahapedia_e11_imperial_agents_20261031T053336Z_det_000000895",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Imperialis Fleet detachment rule (At all Costs: Eliminate +1 Hit vs target or Acquire +1 Ld/+1 OC/5++ on objective), enhancements, and stratagems."
+		},
+		"the-shadow-of-chaos": {
+			"category": "faction_rule",
+			"name": "The Shadow of Chaos",
+			"supported": true,
+			"source_status": "wahapedia_e11_chaos_daemons_20261031T053336Z_ability_000008433",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Chaos Daemons army rule tracking deployment zone, No Man's Land/opponent DZ objective majority zones, Corrupted objectives, Daemonic Manifestation, and Daemonic Terror."
+		},
+		"daemonic-pact": {
+			"category": "faction_rule",
+			"name": "Daemonic Pact",
+			"supported": true,
+			"source_status": "wahapedia_e11_chaos_daemons_20261031T053336Z_ability_000008434",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "CHAOS allied detachment contract (250/500/750 pts caps, Cult god alignment, non-Battleline <= Battleline per god)."
+		},
+		"daemonic-incursion": {
+			"category": "detachment",
+			"name": "Daemonic Incursion (Warp Rifts)",
+			"supported": true,
+			"source_status": "wahapedia_e11_chaos_daemons_20261031T053336Z_det_000000779",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Daemonic Incursion detachment (Warp Rifts 6-inch Deep Strike inside Shadow of Chaos or Greater Daemon aura), enhancements, and stratagems."
+		},
+		"blessings-of-khorne": {
+			"category": "faction_rule",
+			"name": "Blessings of Khorne",
+			"supported": true,
+			"source_status": "wahapedia_e11_world_eaters_20261031T053336Z_ability_000008428",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "World Eaters army rule (8D6 pool activating up to 2 Blessings per battle round: Unbridled Bloodlust, Rage-fuelled Invigoration, Total Carnage, Martial Excellence, Warp Blades, Decapitating Strikes)."
+		},
+		"berzerker-warband": {
+			"category": "detachment",
+			"name": "Berzerker Warband (Relentless Rage)",
+			"supported": true,
+			"source_status": "wahapedia_e11_world_eaters_20261031T053336Z_det_000000777",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Berzerker Warband detachment (+1 melee Attacks via Relentless Rage), enhancements, and stratagems."
+		},
+		"cabal-of-sorcerers": {
+			"category": "faction_rule",
+			"name": "Cabal of Sorcerers",
+			"supported": true,
+			"source_status": "wahapedia_e11_thousand_sons_20261031T053336Z_ability_000008424",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Thousand Sons army rule (Shooting phase Psychic Rituals: Destiny's Ruin, Temporal Surge, Doombolt, Twist of Fate)."
+		},
+		"grand-coven": {
+			"category": "detachment",
+			"name": "Grand Coven (Kindred Sorcery)",
+			"supported": true,
+			"source_status": "wahapedia_e11_thousand_sons_20261031T053336Z_det_000001061",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Grand Coven detachment (once-per-battle Command-phase Psychic doctrines: Imbued Manifestation, Psychic Maelstrom, Wrath of the Immaterium), enhancements, and stratagems."
+		},
+		"nurgles-gift": {
+			"category": "faction_rule",
+			"name": "Nurgle's Gift",
+			"supported": true,
+			"source_status": "wahapedia_e11_death_guard_20261031T053336Z_ability_000008396",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Death Guard Contagion Range aura (3\"/6\"/9\" by battle round) applying Afflicted (-1T plus Skullsquirm Blight, Rattlejoint Ague, or Scabrous Soulrot)."
+		},
+		"virulent-vectorium": {
+			"category": "detachment",
+			"name": "Virulent Vectorium (Worldblight)",
+			"supported": true,
+			"source_status": "wahapedia_e11_death_guard_20261031T053336Z_det_000001049",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Virulent Vectorium detachment (Worldblight objective sticky control and Afflicted aura on controlled objectives), enhancements, and stratagems."
+		},
+		"acts-of-faith": {
+			"category": "faction_rule",
+			"name": "Acts of Faith",
+			"supported": true,
+			"source_status": "wahapedia_e11_adepta_sororitas_20261031T053336Z_ability_000008466",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Adepta Sororitas Miracle dice pool gained at start of turn and unit destruction; spent once per unit per phase for single-die substitution."
+		},
+		"hallowed-martyrs": {
+			"category": "detachment",
+			"name": "Hallowed Martyrs (The Blood of Martyrs)",
+			"supported": true,
+			"source_status": "wahapedia_e11_adepta_sororitas_20261031T053336Z_det_000000791",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Hallowed Martyrs detachment (+1 Hit below Starting Strength, +1 Wound below Half-strength), enhancements, and stratagems."
+		},
+		"doctrina-imperatives": {
+			"category": "faction_rule",
+			"name": "Doctrina Imperatives",
+			"supported": true,
+			"source_status": "wahapedia_e11_adeptus_mechanicus_20261031T053336Z_ability_000008382",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Adeptus Mechanicus Protector (+1 BS, Heavy, -1 incoming melee Hit near Battleline) and Conqueror (+1 WS, Assault, +1 AP near Battleline) Imperatives."
+		},
+		"rad-zone-corps": {
+			"category": "detachment",
+			"name": "Rad-Zone Corps (Rad-bombardment)",
+			"supported": true,
+			"source_status": "wahapedia_e11_adeptus_mechanicus_20261031T053336Z_det_000000762",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Rad-Zone Corps detachment (Rad-bombardment round-1 opponent DZ mortals/Battle-shock & fallout), enhancements, and stratagems."
+		},
+		"for-the-greater-good": {
+			"category": "faction_rule",
+			"name": "For the Greater Good",
+			"supported": true,
+			"source_status": "wahapedia_e11_tau_empire_20261031T053336Z_ability_000008439",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "T'au Empire Observer/Spotted pairing granting Guided units +1 BS and Markerlight Ignores Cover."
+		},
+		"kauyon": {
+			"category": "detachment",
+			"name": "Kauyon (Patient Hunter)",
+			"supported": true,
+			"source_status": "wahapedia_e11_tau_empire_20261031T053336Z_det_000000781",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Kauyon detachment (Patient Hunter Sustained Hits 1 in rounds 3-5, Sustained Hits 2 while Guided), enhancements, and stratagems."
+		},
+		"synapse": {
+			"category": "faction_rule",
+			"name": "Synapse",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_book_000000020",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Tyranids army rule: friendly Tyranids units within 6\" of a friendly Synapse model take Battle-shock tests on 3D6 and add +1 Strength to melee attacks."
+		},
+		"invasion-fleet": {
+			"category": "detachment",
+			"name": "Invasion Fleet (Hyper-adaptations)",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_detachment_000000748",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Tyranids Invasion Fleet detachment: selects Swarming Instincts, Hyper-aggression, or Hive Predators with 4 Enhancements and 6 Stratagems; other 9 non-BA detachments remain catalog-registered unsupported."
+		},
+		"dark-pacts": {
+			"category": "faction_rule",
+			"name": "Dark Pacts",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_book_000000012",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Chaos Space Marines army rule: when selected to shoot or fight, a unit can declare a Dark Pact for Lethal Hits or Sustained Hits 1, taking a Leadership test and suffering D3 mortal wounds on failure."
+		},
+		"veterans-of-the-long-war": {
+			"category": "detachment",
+			"name": "Veterans of the Long War (Focus of Hatred)",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_detachment_000000867",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Chaos Space Marines Veterans of the Long War detachment: selects a Focus of Hatred enemy target for full Hit rerolls with 4 Enhancements and 6 Stratagems; other 16 non-BA detachments remain catalog-registered unsupported."
+		},
+		"battle-focus": {
+			"category": "faction_rule",
+			"name": "Battle Focus",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_book_000000186",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Aeldari army rule: grants Battle Focus tokens each battle round to spend on Agile Manoeuvres (Swift as the Wind, Flitting Shadows, Fade Back, Reactive Move, etc.)."
+		},
+		"warhost": {
+			"category": "detachment",
+			"name": "Warhost (Martial Grace)",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_detachment_000001017",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Aeldari Warhost detachment: Martial Grace grants +1 Battle Focus token per round and enhanced Agile Manoeuvre usage with 4 Enhancements and 6 Stratagems; other 14 non-BA detachments remain catalog-registered unsupported."
+		},
+		"voice-of-command": {
+			"category": "faction_rule",
+			"name": "Voice of Command",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_book_000000016",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Astra Militarum army rule: Officers issue Orders (Move! Move! Move!, Fix Bayonets!, Take Aim!, First Rank, Fire! Second Rank, Fire!, Take Cover!, Duty and Honour!) to eligible Astra Militarum units."
+		},
+		"combined-arms": {
+			"category": "detachment",
+			"name": "Combined Arms (Born Soldiers)",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_detachment_000000760",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Astra Militarum Combined Arms detachment: Regiment units gain Lethal Hits against Infantry/Swarm and Squadron units gain Lethal Hits against Monster/Vehicle targets, with 4 Enhancements and 6 Stratagems; other 10 non-BA detachments remain catalog-registered unsupported."
+		},
+		"hearthband": {
+			"category": "detachment",
+			"name": "Hearthband (Methodical Annihilation)",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_detachment_000001099",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Leagues of Votann Hearthband detachment: Kahl, Einhyr Hearthguard, and Uthar the Destined gain Wound rerolls of 1 and +1 AP against the closest eligible or engaged enemy unit, with 4 Enhancements and 6 Stratagems."
+		},
+		"realspace-raiders": {
+			"category": "detachment",
+			"name": "Realspace Raiders (Alliance of Agony)",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_detachment_000000783",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Drukhari Realspace Raiders detachment: grants +2/+4/+6 starting Pain tokens by battle size with Archon/Succubus/Haemonculus warband support, 4 Enhancements, and 6 Stratagems."
+		},
+		"peerless-bladesmen": {
+			"category": "detachment",
+			"name": "Peerless Bladesmen (Exquisite Swordsmanship)",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_detachment_000001039",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Emperor's Children Peerless Bladesmen detachment: grants Lethal Hits or Sustained Hits 1 in Fight phase after charging, with 4 Enhancements and 6 Stratagems."
+		},
+		"biosanctic-broodsurge": {
+			"category": "detachment",
+			"name": "Biosanctic Broodsurge (Hypermorphic Fury)",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_detachment_000000902",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Genestealer Cults Biosanctic Broodsurge detachment: Aberrants, Biophagus, and Purestrain Genestealers gain +1 Charge and +1 melee Attack on a charge turn, with 4 Enhancements and 6 Stratagems."
+		},
+		"warpbane-task-force": {
+			"category": "detachment",
+			"name": "Warpbane Task Force (Hallowed Ground)",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_detachment_000000988",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Grey Knights Warpbane Task Force detachment: Hallowed Ground in deployment/NML/around Purifier Squads grants Hit rerolls of 1 (full Hit rerolls for Purifier Squads), with 4 Enhancements and 6 Stratagems."
+		},
+		"auric-champions": {
+			"category": "detachment",
+			"name": "Auric Champions (Assemblage of Might)",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_detachment_000000860",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Adeptus Custodes Auric Champions detachment: designates an enemy Dreadful Foe unit for +1 Wound by Adeptus Custodes Character models, with 3 Enhancements and 2 Stratagems."
+		},
+		"ordo-malleus-daemon-hunters": {
+			"category": "detachment",
+			"name": "Ordo Malleus Daemon Hunters (Destroy the Daemonic)",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_detachment_000000894",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Imperial Agents Ordo Malleus Daemon Hunters detachment: Inquisitor, Inquisitorial Agents, and Ordo Malleus models re-roll Hit rolls of 1 and Wound rolls of 1 against Daemon targets, with 4 Enhancements and 6 Stratagems."
+		},
+		"blood-legion": {
+			"category": "detachment",
+			"name": "Blood Legion (Blood Tainted & Murdercall)",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_detachment_000000999",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Chaos Daemons Blood Legion detachment: Khorne daemon surge move on enemy movement within 8 inches and persistent objective control when destroying objective holders, with 4 Enhancements and 6 Stratagems."
+		},
+		"vessels-of-wrath": {
+			"category": "detachment",
+			"name": "Vessels of Wrath (Wrath of Khorne)",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_detachment_000001007",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "World Eaters Vessels of Wrath detachment: non-Epic-Hero World Eaters Character melee weapons choose Cleave 1 or +1 AP, with 2 Enhancements and 3 Stratagems."
+		},
+		"hexwarp-thrallband": {
+			"category": "detachment",
+			"name": "Hexwarp Thrallband (Flow of Magic)",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_detachment_000000983",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Thousand Sons Hexwarp Thrallband detachment: Psychic Attacks re-roll Wound rolls of 1 outside Flow of Magic and gain +1 Wound wholly within Flow of Magic, with 4 Enhancements and 6 Stratagems."
+		},
+		"flyblown-host": {
+			"category": "detachment",
+			"name": "Flyblown Host (Verminous Haze)",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_detachment_000000980",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Death Guard Flyblown Host detachment (FLYBLOWN tag): up to two Plague Marines units gain Infiltrators, with 2 Enhancements and 3 Stratagems."
+		},
+		"bringers-of-flame": {
+			"category": "detachment",
+			"name": "Bringers of Flame (Fervent Purgation)",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_detachment_000000879",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Adepta Sororitas Bringers of Flame detachment: Adepta Sororitas ranged weapons gain Assault and +1 Strength within 6 inches, with 4 Enhancements and 6 Stratagems."
+		},
+		"skitarii-hunter-cohort": {
+			"category": "detachment",
+			"name": "Skitarii Hunter Cohort (Stealth Optimisation)",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_detachment_000000820",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Adeptus Mechanicus Skitarii Hunter Cohort detachment: Skitarii Infantry, Skitarii Mounted, and Ironstrider Ballistarii units gain Stealth, with 4 Enhancements and 6 Stratagems."
+		},
+		"montka": {
+			"category": "detachment",
+			"name": "Mont'ka (Killing Blow)",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_detachment_000000845",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "T'au Empire Mont'ka detachment: during battle rounds 1-3 ranged weapons gain Assault and Guided units gain Lethal Hits, with 4 Enhancements and 6 Stratagems."
+		},
+		"crusher-stampede": {
+			"category": "detachment",
+			"name": "Crusher Stampede (Enraged Behemoths)",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_detachment_000000769",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Tyranids Crusher Stampede detachment: Tyranids Monster units gain +2 OC at Starting Strength, +1 Hit below Starting Strength, and +1 Wound below Half-strength, with 4 Enhancements and 6 Stratagems."
+		},
+		"renegade-raiders": {
+			"category": "detachment",
+			"name": "Renegade Raiders (Raiders and Reavers)",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_detachment_000000869",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Chaos Space Marines Renegade Raiders detachment: Heretic Astartes ranged weapons gain Assault and attacks against objective-range targets gain +1 AP, with 4 Enhancements and 6 Stratagems."
+		},
+		"windrider-host": {
+			"category": "detachment",
+			"name": "Windrider Host (Ride the Wind)",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_detachment_000001018",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Aeldari Windrider Host detachment: Asuryani Mounted and Vyper Strategic Reserves count the battle round as 1 higher and Windriders gain Battleline, with 4 Enhancements and 6 Stratagems."
+		},
+		"mechanised-assault": {
+			"category": "detachment",
+			"name": "Mechanised Assault (Armoured Fist)",
+			"supported": true,
+			"source_status": "wahapedia_e11_local_snapshot_20261031T053336Z_detachment_000001011",
+			"validation_status": "tests_passed_local_targeted",
+			"scope": "Astra Militarum Mechanised Assault detachment: Astra Militarum models gain +1 to ranged Wound rolls on a turn in which they disembarked from a Transport, with 4 Enhancements and 6 Stratagems."
 		}
 	}
 }

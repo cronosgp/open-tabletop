@@ -3,6 +3,7 @@ extends RefCounted
 ## Needgaârd Oathband Detachment (000001096 / Martial Leverage 000010434),
 ## Enhancements, Stratagems, and Datasheet Ability Helpers.
 
+const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
 const Objectives = preload("res://scripts/edition_11/objectives.gd")
 const Profiles = preload("res://scripts/edition_11/current_reference_votann_profiles.gd")
@@ -10,6 +11,7 @@ const Profiles = preload("res://scripts/edition_11/current_reference_votann_prof
 const FACTION_NAME := "Leagues of Votann"
 const PRIORITISED_EFFICIENCY_ID := "000010432"
 const DETACHMENT_ID := "needgaard-oathband"
+const HEARTHBAND_DETACHMENT_ID := "hearthband"
 const SOURCE_DETACHMENT_ID := "000001096"
 const DETACHMENT_RULE_ID := "martial-leverage"
 const SOURCE_DETACHMENT_RULE_ID := "000010434"
@@ -50,6 +52,38 @@ const ENHANCEMENTS := {
 		"cost": 15,
 		"detachment": DETACHMENT_ID,
 		"description": "Once per turn, when targeting bearer's unit with Command Re-roll, spend 1YP to reduce CP cost by 1CP.",
+	},
+	"bastion-shield": {
+		"id": "bastion-shield",
+		"source_id": "000009823002",
+		"name": "Bastion Shield",
+		"cost": 25,
+		"detachment": HEARTHBAND_DETACHMENT_ID,
+		"description": "LEAGUES OF VOTANN model only. Worsen incoming ranged AP by 1 within 12\" (or 18\" on 1YP spend).",
+	},
+	"quake-multigenerator": {
+		"id": "quake-multigenerator",
+		"source_id": "000009823003",
+		"name": "Quake Multigenerator",
+		"cost": 15,
+		"detachment": HEARTHBAND_DETACHMENT_ID,
+		"description": "Kahl model only. Suppresses one non-TITANIC enemy unit hit in Shooting until start of your next turn.",
+	},
+	"ironskein": {
+		"id": "ironskein",
+		"source_id": "000009823004",
+		"name": "Ironskein",
+		"cost": 10,
+		"detachment": HEARTHBAND_DETACHMENT_ID,
+		"description": "LEAGUES OF VOTANN model only. Add 2 to bearer's Wounds characteristic.",
+	},
+	"high-kahl": {
+		"id": "high-kahl",
+		"source_id": "000009823005",
+		"name": "High Kâhl",
+		"cost": 30,
+		"detachment": HEARTHBAND_DETACHMENT_ID,
+		"description": "Kahl model only. On 4+, destroyed models in bearer's unit fight on death before removal.",
 	},
 }
 
@@ -116,6 +150,66 @@ const STRATAGEMS := {
 		"requires_mode": MODE_FORTIFY,
 		"description": "Opponent's Shooting phase after enemy shoots, if army has Fortify Takeover, shoot back targeting only that enemy unit.",
 	},
+	"brekkeknots": {
+		"id": "brekkeknots",
+		"source_id": "000009824002",
+		"name": "Brêkkeknots",
+		"cost": 1,
+		"turn": "opponent",
+		"phase": "shooting_or_fight",
+		"detachment": HEARTHBAND_DETACHMENT_ID,
+		"description": "Kahl, Uthar the Destined or Einhyr Hearthguard unit gains 4+ invulnerable save for the phase.",
+	},
+	"fury-of-the-hearth": {
+		"id": "fury-of-the-hearth",
+		"source_id": "000009824007",
+		"name": "Fury of the Hearth",
+		"cost": 1,
+		"turn": "your",
+		"phase": "shooting",
+		"detachment": HEARTHBAND_DETACHMENT_ID,
+		"description": "Einhyr Hearthguard unit gains +1 ranged Strength, plus [SUSTAINED HITS 1] if 1YP is spent.",
+	},
+	"superior-craftsmanship": {
+		"id": "superior-craftsmanship",
+		"source_id": "000009824004",
+		"name": "Superior Craftsmanship",
+		"cost": 2,
+		"turn": "either",
+		"phase": "fight",
+		"detachment": HEARTHBAND_DETACHMENT_ID,
+		"description": "Add 1 Damage to melee attacks targeting MONSTER or VEHICLE units until end of phase.",
+	},
+	"materialisation-matrices": {
+		"id": "materialisation-matrices",
+		"source_id": "000009824006",
+		"name": "Materialisation Matrices",
+		"cost": 1,
+		"turn": "your",
+		"phase": "movement",
+		"detachment": HEARTHBAND_DETACHMENT_ID,
+		"description": "Deep Strike outside 6\" horizontally from all enemy units; cannot declare a charge this turn.",
+	},
+	"sure-of-purpose": {
+		"id": "sure-of-purpose",
+		"source_id": "000009824003",
+		"name": "Sure of Purpose",
+		"cost": 1,
+		"turn": "either",
+		"phase": "fight",
+		"detachment": HEARTHBAND_DETACHMENT_ID,
+		"description": "Pile-in and Consolidation moves up to 6\" until end of phase.",
+	},
+	"unyielding-aggression": {
+		"id": "unyielding-aggression",
+		"source_id": "000009824005",
+		"name": "Unyielding Aggression",
+		"cost": 1,
+		"turn": "your",
+		"phase": "movement",
+		"detachment": HEARTHBAND_DETACHMENT_ID,
+		"description": "Just after Leagues of Votann Infantry falls back, eligible to shoot and charge this turn.",
+	},
 }
 
 static func _slug(unit: Dictionary) -> String:
@@ -167,6 +261,8 @@ static func enable(state: Dictionary, detachment_by_owner: Dictionary = {}) -> v
 			votann.yield_points[owner_int] = 0
 		if not votann.efficiency_modes.has(owner_int):
 			votann.efficiency_modes[owner_int] = MODE_HOSTILE
+		if det == HEARTHBAND_DETACHMENT_ID:
+			Capabilities.admit(state, HEARTHBAND_DETACHMENT_ID, "000001001")
 
 static func ensure_state(state: Dictionary) -> void:
 	if not state.has("votann") or not state.votann is Dictionary:
@@ -214,6 +310,32 @@ static func is_needgaard_oathband(state: Dictionary, player: int) -> bool:
 		return false
 	var det := str(state.votann.detachments.get(player, DETACHMENT_ID))
 	return det == DETACHMENT_ID
+
+static func is_hearthband(state: Dictionary, player: int) -> bool:
+	ensure_state(state)
+	if not is_votann_player(state, player) and not state.votann.detachments.has(player):
+		return false
+	return str(state.votann.detachments.get(player, DETACHMENT_ID)) == HEARTHBAND_DETACHMENT_ID
+
+static func _is_engaged_with(state: Dictionary, attacker_squad: int, target_squad: int) -> bool:
+	if target_squad < 0:
+		return false
+	for m: int in _living_squad_models(state, attacker_squad):
+		if bool(state.units[m].get("on_battlefield", true)) and Geometry.distance_to_target(state, state.units[m], target_squad) <= 1.0 + Geometry.EPSILON:
+			return true
+	return false
+
+static func _is_methodical_annihilation_target(state: Dictionary, attacker_squad: int, attacker_model: int, target_squad: int) -> bool:
+	if target_squad < 0:
+		return false
+	if _is_engaged_with(state, attacker_squad, target_squad):
+		return true
+	var check_model := attacker_model
+	if check_model < 0:
+		var living := _living_squad_models(state, attacker_squad)
+		if not living.is_empty():
+			check_model = living[0]
+	return check_model >= 0 and _is_closest_eligible_target(state, attacker_squad, check_model, target_squad)
 
 static func yield_points(state: Dictionary, player: int) -> int:
 	ensure_state(state)
@@ -722,7 +844,7 @@ static func hit_reroll(state: Dictionary, attacker_squad: int, attacker_model: i
 		return "ones"
 	return "none"
 
-static func wound_reroll(state: Dictionary, attacker_squad: int, weapon_id: String, melee: bool) -> String:
+static func wound_reroll(state: Dictionary, attacker_squad: int, weapon_id: String, melee: bool, attacker_model: int = -1, target_squad: int = -1) -> String:
 	ensure_state(state)
 	var geo: Variant = state.votann.active_effects.geomantic_hunters.get(attacker_squad, {})
 	if not melee and weapon_id == "breacher-ordnance" and geo is Dictionary and not geo.is_empty() and str(geo.get("phase_key", "")) == _phase_key(state):
@@ -734,6 +856,10 @@ static func wound_reroll(state: Dictionary, attacker_squad: int, weapon_id: Stri
 		return "ones"
 	if not melee and _squad_has_slug(state, attacker_squad, "brokhyr-iron-master"):
 		return "ones"
+	if is_votann_squad(state, attacker_squad):
+		var owner := int(state.get("squads", {}).get(attacker_squad, {}).get("owner", 1))
+		if is_hearthband(state, owner) and _is_methodical_annihilation_target(state, attacker_squad, attacker_model, target_squad):
+			return "ones"
 	return "none"
 
 static func ignores_hit_modifiers(state: Dictionary, attacker_squad: int, _model_id: int, melee: bool) -> bool:
@@ -886,6 +1012,11 @@ static func multiwave_comms_trigger(state: Dictionary, squad: int, roller: Calla
 
 static func apply_weapon_bonuses(state: Dictionary, squad: int, model_id: int, target_squad: int, melee: bool, profile: Dictionary) -> void:
 	ensure_state(state)
+	if is_votann_squad(state, squad):
+		var owner := int(state.get("squads", {}).get(squad, {}).get("owner", 1))
+		if is_hearthband(state, owner) and _is_methodical_annihilation_target(state, squad, model_id, target_squad):
+			if _squad_has_slug(state, squad, "kahl") or _squad_has_slug(state, squad, "einhyr-hearthguard") or _squad_has_slug(state, squad, "uthar-the-destined"):
+				profile.ap = int(profile.get("ap", 0)) - 1
 	if bool(state.get("squads", {}).get(squad, {}).get("attached", false)) and _squad_has_slug(state, squad, "kahl"):
 		profile.keywords["lethal-hits"] = true
 	if melee and _squad_has_slug(state, squad, "berehk-stornbrow"):

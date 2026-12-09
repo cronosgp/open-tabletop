@@ -1,0 +1,301 @@
+{
+  "format": "opentabletop-map-object-catalog-v1",
+  "schema_version": 1,
+  "objects": [
+    {
+      "id": "ruin-l-medium",
+      "name": "Medium L-Ruin",
+      "palette_group": "ruins",
+      "category": "dense",
+      "description": "7x5\" dense ruin with 4\" L-shaped walls and a 3\" first-floor platform.",
+      "footprint": [7.0, 5.0],
+      "gameplay": {
+        "category": "dense",
+        "bounds": [-3.5, -2.5, 7.0, 5.0],
+        "features": [
+          {"bounds": [-3.5, -2.5, 5.5, 0.35], "height": 4.0, "blocks_end": true},
+          {"bounds": [-3.5, -2.5, 0.35, 4.0], "height": 4.0, "blocks_end": true}
+        ],
+        "surfaces": [
+          {
+            "id_suffix": "first-floor",
+            "name_suffix": "first floor",
+            "bounds": [-3.15, -2.15, 6.3, 4.3],
+            "elevation": 3.0,
+            "access_features": [0, 1],
+            "requires_keywords": ["infantry", "beasts", "swarm", "fly"]
+          }
+        ]
+      },
+      "visual_props": [
+        {"affects_rules": false, "kind": "buttress", "bounds": [-3.52, -2.52, 0.5, 0.5], "y_base": 0.0, "height": 4.25, "color_role": "stone_trim"},
+        {"affects_rules": false, "kind": "buttress", "bounds": [1.65, -2.52, 0.4, 0.4], "y_base": 0.0, "height": 4.15, "color_role": "stone_trim"},
+        {"affects_rules": false, "kind": "buttress", "bounds": [-3.52, 1.15, 0.4, 0.4], "y_base": 0.0, "height": 4.15, "color_role": "stone_trim"},
+        {"affects_rules": false, "kind": "floor_lip", "bounds": [-3.15, -2.15, 6.3, 0.12], "y_base": 3.0, "height": 0.14, "color_role": "metal_trim"}
+      ]
+    },
+    {
+      "id": "ruin-l-large",
+      "name": "Large Two-Storey L-Ruin",
+      "palette_group": "ruins",
+      "category": "dense",
+      "description": "10x6\" dense ruin with 6\" walls, a 3\" first floor, and a 6\" upper vantage deck.",
+      "footprint": [10.0, 6.0],
+      "gameplay": {
+        "category": "dense",
+        "bounds": [-5.0, -3.0, 10.0, 6.0],
+        "features": [
+          {"bounds": [-5.0, -3.0, 8.0, 0.35], "height": 6.0, "blocks_end": true},
+          {"bounds": [-5.0, -3.0, 0.35, 5.0], "height": 6.0, "blocks_end": true}
+        ],
+        "surfaces": [
+          {
+            "id_suffix": "first-floor",
+            "name_suffix": "first floor",
+            "bounds": [-4.65, -2.65, 9.3, 5.3],
+            "elevation": 3.0,
+            "access_features": [0, 1],
+            "requires_keywords": ["infantry", "beasts", "swarm", "fly"]
+          },
+          {
+            "id_suffix": "second-floor",
+            "name_suffix": "second floor",
+            "bounds": [-4.65, -2.65, 4.5, 2.5],
+            "elevation": 6.0,
+            "access_features": [0, 1],
+            "requires_keywords": ["infantry", "beasts", "swarm", "fly"]
+          }
+        ]
+      },
+      "visual_props": [
+        {"affects_rules": false, "kind": "pillar", "bounds": [-5.02, -3.02, 0.55, 0.55], "y_base": 0.0, "height": 6.3, "color_role": "stone_trim"},
+        {"affects_rules": false, "kind": "pillar", "bounds": [2.55, -3.02, 0.48, 0.48], "y_base": 0.0, "height": 6.2, "color_role": "stone_trim"},
+        {"affects_rules": false, "kind": "pillar", "bounds": [-5.02, 1.55, 0.48, 0.48], "y_base": 0.0, "height": 6.2, "color_role": "stone_trim"},
+        {"affects_rules": false, "kind": "gantry_rail", "bounds": [-4.65, -0.25, 4.5, 0.1], "y_base": 6.0, "height": 0.16, "color_role": "metal_trim"}
+      ]
+    },
+    {
+      "id": "ruin-u-bunker",
+      "name": "Fortified U-Ruin",
+      "palette_group": "ruins",
+      "category": "dense",
+      "description": "8x5\" three-walled dense ruin with 4\" walls and a 3\" first floor.",
+      "footprint": [8.0, 5.0],
+      "gameplay": {
+        "category": "dense",
+        "bounds": [-4.0, -2.5, 8.0, 5.0],
+        "features": [
+          {"bounds": [-4.0, -2.5, 8.0, 0.35], "height": 4.0, "blocks_end": true},
+          {"bounds": [-4.0, -2.5, 0.35, 3.8], "height": 4.0, "blocks_end": true},
+          {"bounds": [3.65, -2.5, 0.35, 3.8], "height": 4.0, "blocks_end": true}
+        ],
+        "surfaces": [
+          {
+            "id_suffix": "first-floor",
+            "name_suffix": "first floor",
+            "bounds": [-3.65, -2.15, 7.3, 4.3],
+            "elevation": 3.0,
+            "access_features": [0, 1, 2],
+            "requires_keywords": ["infantry", "beasts", "swarm", "fly"]
+          }
+        ]
+      },
+      "visual_props": [
+        {"affects_rules": false, "kind": "buttress", "bounds": [-4.02, -2.52, 0.5, 0.5], "y_base": 0.0, "height": 4.25, "color_role": "stone_trim"},
+        {"affects_rules": false, "kind": "buttress", "bounds": [3.52, -2.52, 0.5, 0.5], "y_base": 0.0, "height": 4.25, "color_role": "stone_trim"},
+        {"affects_rules": false, "kind": "aquila_beam", "bounds": [-1.2, -2.55, 2.4, 0.15], "y_base": 3.2, "height": 0.45, "color_role": "brass_accent"}
+      ]
+    },
+    {
+      "id": "ruin-corner-small",
+      "name": "Small Corner Ruin",
+      "palette_group": "ruins",
+      "category": "dense",
+      "description": "5x4\" ground-only dense corner ruin with 4\" obscuring walls.",
+      "footprint": [5.0, 4.0],
+      "gameplay": {
+        "category": "dense",
+        "bounds": [-2.5, -2.0, 5.0, 4.0],
+        "features": [
+          {"bounds": [-2.5, -2.0, 4.0, 0.35], "height": 4.0, "blocks_end": true},
+          {"bounds": [-2.5, -2.0, 0.35, 3.2], "height": 4.0, "blocks_end": true}
+        ],
+        "surfaces": []
+      },
+      "visual_props": [
+        {"affects_rules": false, "kind": "buttress", "bounds": [-2.52, -2.02, 0.45, 0.45], "y_base": 0.0, "height": 4.2, "color_role": "stone_trim"},
+        {"affects_rules": false, "kind": "debris_block", "bounds": [-1.7, -1.3, 0.6, 0.45], "y_base": 0.0, "height": 0.22, "color_role": "rubble"}
+      ]
+    },
+    {
+      "id": "ruin-central-hall",
+      "name": "Central Ruin Hall",
+      "palette_group": "ruins",
+      "category": "dense",
+      "description": "6x4\" dense ruin matching the standard 11e central hall with a 3\" first floor.",
+      "footprint": [6.0, 4.0],
+      "gameplay": {
+        "category": "dense",
+        "bounds": [-3.0, -2.0, 6.0, 4.0],
+        "features": [
+          {"bounds": [-3.0, -2.0, 6.0, 0.25], "height": 4.0, "blocks_end": true},
+          {"bounds": [-3.0, -2.0, 0.25, 4.0], "height": 4.0, "blocks_end": true}
+        ],
+        "surfaces": [
+          {
+            "id_suffix": "first-floor",
+            "name_suffix": "first floor",
+            "bounds": [-2.75, -1.75, 5.5, 3.5],
+            "elevation": 3.0,
+            "access_features": [0, 1],
+            "requires_keywords": ["infantry", "beasts", "swarm", "fly"]
+          }
+        ]
+      },
+      "visual_props": [
+        {"affects_rules": false, "kind": "buttress", "bounds": [-3.02, -2.02, 0.45, 0.45], "y_base": 0.0, "height": 4.25, "color_role": "stone_trim"},
+        {"affects_rules": false, "kind": "buttress", "bounds": [2.58, -2.02, 0.42, 0.42], "y_base": 0.0, "height": 4.15, "color_role": "stone_trim"}
+      ]
+    },
+    {
+      "id": "barricade-low-4x2",
+      "name": "Low Barricade (4x2\")",
+      "palette_group": "barricades",
+      "category": "light",
+      "description": "4x2\" light terrain area with a 1\" traversable low wall.",
+      "footprint": [4.0, 2.0],
+      "gameplay": {
+        "category": "light",
+        "bounds": [-2.0, -1.0, 4.0, 2.0],
+        "features": [
+          {"bounds": [-2.0, -0.1, 4.0, 0.2], "height": 1.0, "blocks_end": true}
+        ],
+        "surfaces": []
+      },
+      "visual_props": [
+        {"affects_rules": false, "kind": "post", "bounds": [-1.95, -0.14, 0.22, 0.28], "y_base": 0.0, "height": 1.12, "color_role": "metal_trim"},
+        {"affects_rules": false, "kind": "post", "bounds": [1.73, -0.14, 0.22, 0.28], "y_base": 0.0, "height": 1.12, "color_role": "metal_trim"}
+      ]
+    },
+    {
+      "id": "barricade-long-6x2",
+      "name": "Long Barricade (6x2\")",
+      "palette_group": "barricades",
+      "category": "light",
+      "description": "6x2\" light terrain area with a 1\" defensive wall matching Event Companion proxies.",
+      "footprint": [6.0, 2.0],
+      "gameplay": {
+        "category": "light",
+        "bounds": [-3.0, -1.0, 6.0, 2.0],
+        "features": [
+          {"bounds": [-3.0, -0.1, 6.0, 0.2], "height": 1.0, "blocks_end": true}
+        ],
+        "surfaces": []
+      },
+      "visual_props": [
+        {"affects_rules": false, "kind": "post", "bounds": [-2.95, -0.14, 0.24, 0.28], "y_base": 0.0, "height": 1.14, "color_role": "metal_trim"},
+        {"affects_rules": false, "kind": "post", "bounds": [-0.12, -0.14, 0.24, 0.28], "y_base": 0.0, "height": 1.14, "color_role": "metal_trim"},
+        {"affects_rules": false, "kind": "post", "bounds": [2.71, -0.14, 0.24, 0.28], "y_base": 0.0, "height": 1.14, "color_role": "metal_trim"}
+      ]
+    },
+    {
+      "id": "aegis-wall-6x2",
+      "name": "Aegis Defense Line",
+      "palette_group": "barricades",
+      "category": "light",
+      "description": "6x2.5\" light terrain area with a 1.5\" armored bastion wall.",
+      "footprint": [6.0, 2.5],
+      "gameplay": {
+        "category": "light",
+        "bounds": [-3.0, -1.25, 6.0, 2.5],
+        "features": [
+          {"bounds": [-3.0, -0.2, 6.0, 0.4], "height": 1.5, "blocks_end": true}
+        ],
+        "surfaces": []
+      },
+      "visual_props": [
+        {"affects_rules": false, "kind": "bastion_cap", "bounds": [-2.95, -0.24, 0.7, 0.48], "y_base": 0.0, "height": 1.68, "color_role": "brass_accent"},
+        {"affects_rules": false, "kind": "bastion_cap", "bounds": [2.25, -0.24, 0.7, 0.48], "y_base": 0.0, "height": 1.68, "color_role": "brass_accent"}
+      ]
+    },
+    {
+      "id": "rubble-crater-4x2",
+      "name": "Rubble & Crater Field",
+      "palette_group": "wreckage",
+      "category": "exposed",
+      "description": "4x2\" exposed rubble scatter providing area cover without blocking movement.",
+      "footprint": [4.0, 2.0],
+      "gameplay": {
+        "category": "exposed",
+        "bounds": [-2.0, -1.0, 4.0, 2.0],
+        "features": [
+          {"bounds": [-1.0, -0.12, 2.0, 0.25], "height": 0.2, "blocks_end": false}
+        ],
+        "surfaces": []
+      },
+      "visual_props": [
+        {"affects_rules": false, "kind": "scatter_stone", "bounds": [-1.5, -0.6, 0.55, 0.45], "y_base": 0.0, "height": 0.16, "color_role": "rubble"},
+        {"affects_rules": false, "kind": "scatter_stone", "bounds": [0.9, 0.25, 0.65, 0.4], "y_base": 0.0, "height": 0.18, "color_role": "rubble"}
+      ]
+    },
+    {
+      "id": "wrecked-transport-5x3",
+      "name": "Wrecked Hull (5x3\")",
+      "palette_group": "wreckage",
+      "category": "light",
+      "description": "5x3\" light terrain area containing a 1.8\" wrecked vehicle hull.",
+      "footprint": [5.0, 3.0],
+      "gameplay": {
+        "category": "light",
+        "bounds": [-2.5, -1.5, 5.0, 3.0],
+        "features": [
+          {"bounds": [-1.8, -0.9, 3.6, 1.8], "height": 1.8, "blocks_end": true}
+        ],
+        "surfaces": []
+      },
+      "visual_props": [
+        {"affects_rules": false, "kind": "hull_turret", "bounds": [-0.5, -0.45, 1.1, 0.9], "y_base": 1.8, "height": 0.38, "color_role": "rusted_steel"},
+        {"affects_rules": false, "kind": "hull_track", "bounds": [-1.85, -0.95, 3.7, 0.22], "y_base": 0.0, "height": 0.9, "color_role": "metal_trim"}
+      ]
+    },
+    {
+      "id": "industrial-pipes-6x2",
+      "name": "Promethium Conduit (6x2\")",
+      "palette_group": "wreckage",
+      "category": "light",
+      "description": "6x2\" light terrain area with a 1.2\" industrial pipeline obstacle.",
+      "footprint": [6.0, 2.0],
+      "gameplay": {
+        "category": "light",
+        "bounds": [-3.0, -1.0, 6.0, 2.0],
+        "features": [
+          {"bounds": [-2.8, -0.22, 5.6, 0.44], "height": 1.2, "blocks_end": true}
+        ],
+        "surfaces": []
+      },
+      "visual_props": [
+        {"affects_rules": false, "kind": "manifold", "bounds": [-2.7, -0.3, 0.55, 0.6], "y_base": 0.0, "height": 1.45, "color_role": "brass_accent"},
+        {"affects_rules": false, "kind": "manifold", "bounds": [2.15, -0.3, 0.55, 0.6], "y_base": 0.0, "height": 1.45, "color_role": "brass_accent"}
+      ]
+    },
+    {
+      "id": "objective-terrain-6x4",
+      "name": "Objective Sector (6x4\")",
+      "palette_group": "objectives",
+      "category": "light",
+      "description": "6x4\" light objective terrain pad matching Chapter Approved 2026-27 terrain objectives.",
+      "footprint": [6.0, 4.0],
+      "gameplay": {
+        "category": "light",
+        "bounds": [-3.0, -2.0, 6.0, 4.0],
+        "features": [
+          {"bounds": [-3.0, -1.2, 6.0, 0.2], "height": 1.0, "blocks_end": true}
+        ],
+        "surfaces": []
+      },
+      "visual_props": [
+        {"affects_rules": false, "kind": "beacon_plinth", "bounds": [-0.35, -0.35, 0.7, 0.7], "y_base": 0.0, "height": 0.22, "color_role": "brass_accent"}
+      ]
+    }
+  ]
+}

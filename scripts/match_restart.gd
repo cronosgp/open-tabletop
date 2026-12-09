@@ -33,4 +33,6 @@ static func build(config: Dictionary, finished: Dictionary) -> Dictionary:
 	if candidate.has("error"): return candidate
 	if candidate.get("pack") != finished.get("pack") or candidate.get("pack_hash") != finished.get("pack_hash"):
 		return {"error": "The finished match uses a different rules setup. Choose a new match from the menu."}
+	if finished.has("auto_advance_empty_phases"):
+		candidate.auto_advance_empty_phases = bool(finished.get("auto_advance_empty_phases", false))
 	return candidate

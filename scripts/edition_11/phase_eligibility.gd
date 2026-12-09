@@ -11,13 +11,15 @@ static func can_auto_skip(state: Dictionary, hooks: Dictionary = {}) -> Dictiona
 	if int(state.get("test_winner", 0)) != 0:
 		return {"skip": false}
 	var phase := str(state.get("phase", ""))
-	if phase not in ["charge", "fight"]:
+	if phase not in ["start_turn", "charge", "fight"]:
 		return {"skip": false}
 	var active_player := int(state.get("active", 0))
 	if active_player not in [1, 2]:
 		return {"skip": false}
 	if not PhaseCloseGate.close_request_error(state, active_player, int(state.get("revision", -1))).is_empty():
 		return {"skip": false}
+	if phase == "start_turn":
+		return _start_turn_skip(state, active_player)
 	if phase == "charge":
 		return _charge_skip(state, active_player, hooks)
 	return _fight_skip(state, active_player)
@@ -48,3 +50,10 @@ static func _fight_skip(state: Dictionary, active_player: int) -> Dictionary:
 	if not UnitActions.choices(state, active_player).is_empty():
 		return {"skip": false}
 	return {"skip": true, "reason": "Fight skipped (no eligible fighters)."}
+
+static func _start_turn_skip(state: Dictionary, active_player: int) -> Dictionary:
+	if UnitActions.battle_actor(state) > 0:
+		return {"skip": false}
+	if not UnitActions.choices(state, active_player).is_empty():
+		return {"skip": false}
+	return {"skip": true, "reason": "Start of Turn skipped (no Start of Turn abilities or decisions pending)."}

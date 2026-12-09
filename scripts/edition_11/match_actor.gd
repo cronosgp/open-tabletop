@@ -170,8 +170,8 @@ static func player(state: Dictionary) -> int:
 	if not doctrine_decision.is_empty(): return int(doctrine_decision.priority_player_id)
 	var phase_decision_actor := UnitActions.phase_decision_actor(state)
 	if phase_decision_actor > 0: return phase_decision_actor
-	var unit_decision := PendingDecisions.current(state, ["unit-actions"])
-	if not unit_decision.is_empty(): return int(unit_decision.priority_player_id)
+	var unit_decision_actor := UnitActions.decision_actor(state)
+	if unit_decision_actor > 0: return unit_decision_actor
 	var oath_decision := PendingDecisions.current(state, ["oath-of-moment"])
 	if not oath_decision.is_empty(): return int(oath_decision.priority_player_id)
 	var vowed_decision := PendingDecisions.current(state, ["vowed-target"])

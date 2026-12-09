@@ -159,11 +159,25 @@ def occurrence_inventory(paths: list[Path], source_hashes: set[str]) -> dict[tup
     return result
 
 
+def clean_label_noise(value: str) -> str:
+    cleaned = re.sub(r"\[[0-9a-fA-F]{6}\]|\[-\]", " ", value)
+    for pattern in (
+        r"\b\d+\s*/\s*\d+\b",
+        r"#\d+\b",
+        r"\bphotoscan(?:\s+\d{4}-\d{2}-\d{2})?\b",
+        r"\bpart\s+\d+\b",
+        r"\btexturable\s+topper\b",
+    ):
+        cleaned = re.sub(pattern, " ", cleaned, flags=re.IGNORECASE)
+    cleaned = " ".join(cleaned.split())
+    return re.sub(r"\s+\d+(?:\s*x\s*\d+)?\s*mm$", "", cleaned, flags=re.IGNORECASE).strip()
+
+
 def classify(row: dict) -> tuple[str, str]:
     """Conservative label classification, with evidence retained for correction."""
     # Pose/mount notes must not turn a named miniature into scenery (e.g.
     # "Kayvaan Shrike (without tactical wall)"). Preserve the original label.
-    label = normalized(re.sub(r"\([^)]*\)", "", row["representative_label"]))
+    label = normalized(clean_label_noise(re.sub(r"\([^)]*\)", "", row["representative_label"])))
     paths = json.loads(row.get("source_occurrences") or "[]")
     if paths and all("/ChildObjects/" in item["tts_path"] for item in paths):
         return "component", "all source occurrences are child parts"

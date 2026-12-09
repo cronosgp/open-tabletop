@@ -22,6 +22,7 @@ const Supports = preload("res://scripts/edition_11/support_attachments.gd")
 const A = preload("res://scripts/edition_11/unit_abilities.gd")
 const MarineLeaderLinks = preload("res://scripts/edition_11/marine_leader_links.gd")
 const G = preload("res://scripts/edition_11/contact_movement.gd")
+const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
 const R = preload("res://scripts/edition_11/reanimation_protocols.gd")
 const D = preload("res://scripts/edition_11/deployment.gd")
 const T = preload("res://scripts/edition_11/terrain.gd")
@@ -96,6 +97,7 @@ const Geomancer = preload("res://scripts/edition_11/geomancer.gd")
 const NekrosorAmmentar = preload("res://scripts/edition_11/nekrosor_ammentar.gd")
 const TrazynTheInfinite = preload("res://scripts/edition_11/trazyn_the_infinite.gd")
 const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
+const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
 
 static func key(state: Dictionary) -> String:
 	return "%d:%s" % [state.turn, state.phase]
@@ -2170,61 +2172,73 @@ static func choices(state: Dictionary, player: int) -> Array:
 	var setup := setup_actor(state)
 	if setup > 0:
 		if player != setup: return result
+		var present_identities: Dictionary = {}
+		var has_necron_identity := false
+		for model_val: Variant in state.get("units", {}).values():
+			var u: Dictionary = model_val
+			if int(u.get("owner", -1)) == player and int(u.get("wounds", 0)) > 0:
+				var slug := A.identity(u)
+				present_identities[slug] = true
+				if str(u.get("definition_id", "")).begins_with("40kdc:11e:necrons:"):
+					has_necron_identity = true
 		result.append(choice("Finish army preparations / optional declarations", "setup-done"))
 		result.append_array(grey_hunters_split_choices(state, player))
 		result.append_array(wolf_guard_headtakers_split_choices(state, player))
 		result.append_array(wolf_guard_headtaker_shield_choices(state, player))
 		result.append_array(TransportRules.start_embark_choices(state, player))
-		result.append_array(TransportRules.impulsor_loadout_choices(state, player))
+		if present_identities.has("impulsor"): result.append_array(TransportRules.impulsor_loadout_choices(state, player))
 		result.append_array(TransportRules.transport_weapon_loadout_choices(state, player))
-		result.append_array(baal_predator_loadout_choices(state, player))
-		result.append_array(death_company_dreadnought_loadout_choices(state, player))
+		if present_identities.has("baal-predator"): result.append_array(baal_predator_loadout_choices(state, player))
+		if present_identities.has("death-company-dreadnought"): result.append_array(death_company_dreadnought_loadout_choices(state, player))
 		result.append_array(space_wolves_walker_loadout_choices(state, player))
-		result.append_array(rapier_carrier_loadout_choices(state, player))
-		result.append_array(CanoptekMacrocytes.loadout_choices(state, player))
-		result.append_array(CanoptekSpyders.loadout_choices(state, player))
-		result.append_array(CanoptekTombCrawlers.loadout_choices(state, player))
-		result.append_array(CanoptekTombCrawlers.retinue_choices(state, player))
-		result.append_array(NecronCryptothralls.retinue_choices(state, player))
-		result.append_array(centurion_devastator_loadout_choices(state, player))
-		result.append_array(centurion_assault_loadout_choices(state, player))
-		result.append_array(vindicator_loadout_choices(state, player))
-		result.append_array(predator_annihilator_loadout_choices(state, player))
-		result.append_array(predator_destructor_loadout_choices(state, player))
-		result.append_array(whirlwind_loadout_choices(state, player))
-		result.append_array(hammerfall_loadout_choices(state, player))
-		result.append_array(stormhawk_interceptor_loadout_choices(state, player))
-		result.append_array(stormtalon_gunship_loadout_choices(state, player))
-		result.append_array(cerberus_loadout_choices(state, player))
-		result.append_array(dreadnought_loadout_choices(state, player))
-		result.append_array(venerable_dreadnought_legends_loadout_choices(state, player))
-		result.append_array(typhon_loadout_choices(state, player))
-		result.append_array(falchion_loadout_choices(state, player))
-		result.append_array(tarantula_sentry_battery_loadout_choices(state, player))
-		result.append_array(death_company_marines_loadout_choices(state, player))
-		result.append_array(deathwatch_veterans_loadout_choices(state, player))
-		result.append_array(deathwatch_terminator_loadout_choices(state, player))
-		result.append_array(wolf_guard_terminator_loadout_choices(state, player))
-		result.append_array(wolf_guard_battle_leader_loadout_choices(state, player))
-		result.append_array(thunderwolf_cavalry_loadout_choices(state, player))
-		result.append_array(wulfen_loadout_choices(state, player))
-		result.append_array(wolf_scouts_loadout_choices(state, player))
-		result.append_array(fortis_kill_team_loadout_choices(state, player))
-		result.append_array(talonstrike_kill_team_loadout_choices(state, player))
-		result.append_array(indomitor_kill_team_loadout_choices(state, player))
-		result.append_array(spectrus_kill_team_loadout_choices(state, player))
-		result.append_array(decimus_kill_team_loadout_choices(state, player))
-		result.append_array(necron_warrior_loadout_choices(state, player))
-		result.append_array(necron_immortal_loadout_choices(state, player))
-		result.append_array(necron_lokhust_heavy_loadout_choices(state, player))
-		result.append_array(necron_monolith_loadout_choices(state, player))
-		result.append_array(necron_annihilation_barge_loadout_choices(state, player))
-		result.append_array(necron_overlord_loadout_choices(state, player))
-		result.append_array(necron_lychguard_loadout_choices(state, player))
-		result.append_array(necron_lokhust_lord_loadout_choices(state, player))
-		result.append_array(necron_ccb_loadout_choices(state, player))
-		result.append_array(necron_wraiths_loadout_choices(state, player))
-		result.append_array(necron_tomb_blades_loadout_choices(state, player))
+		if present_identities.has("rapier-carrier"): result.append_array(rapier_carrier_loadout_choices(state, player))
+		if has_necron_identity:
+			if present_identities.has("canoptek-macrocytes"): result.append_array(CanoptekMacrocytes.loadout_choices(state, player))
+			if present_identities.has("canoptek-spyders"): result.append_array(CanoptekSpyders.loadout_choices(state, player))
+			if present_identities.has("canoptek-tomb-crawlers"):
+				result.append_array(CanoptekTombCrawlers.loadout_choices(state, player))
+				result.append_array(CanoptekTombCrawlers.retinue_choices(state, player))
+			if present_identities.has("cryptothralls"): result.append_array(NecronCryptothralls.retinue_choices(state, player))
+		if present_identities.has("centurion-devastator-squad"): result.append_array(centurion_devastator_loadout_choices(state, player))
+		if present_identities.has("centurion-assault-squad"): result.append_array(centurion_assault_loadout_choices(state, player))
+		if present_identities.has("vindicator"): result.append_array(vindicator_loadout_choices(state, player))
+		if present_identities.has("predator-annihilator"): result.append_array(predator_annihilator_loadout_choices(state, player))
+		if present_identities.has("predator-destructor"): result.append_array(predator_destructor_loadout_choices(state, player))
+		if present_identities.has("whirlwind"): result.append_array(whirlwind_loadout_choices(state, player))
+		if present_identities.has("hammerfall-bunker"): result.append_array(hammerfall_loadout_choices(state, player))
+		if present_identities.has("stormhawk-interceptor"): result.append_array(stormhawk_interceptor_loadout_choices(state, player))
+		if present_identities.has("stormtalon-gunship"): result.append_array(stormtalon_gunship_loadout_choices(state, player))
+		if present_identities.has("cerberus"): result.append_array(cerberus_loadout_choices(state, player))
+		if present_identities.has("dreadnought"): result.append_array(dreadnought_loadout_choices(state, player))
+		if present_identities.has("venerable-dreadnought"): result.append_array(venerable_dreadnought_legends_loadout_choices(state, player))
+		if present_identities.has("typhon"): result.append_array(typhon_loadout_choices(state, player))
+		if present_identities.has("falchion"): result.append_array(falchion_loadout_choices(state, player))
+		if present_identities.has("tarantula-sentry-battery"): result.append_array(tarantula_sentry_battery_loadout_choices(state, player))
+		if present_identities.has("death-company-marines"): result.append_array(death_company_marines_loadout_choices(state, player))
+		if present_identities.has("deathwatch-veterans"): result.append_array(deathwatch_veterans_loadout_choices(state, player))
+		if present_identities.has("deathwatch-terminator-squad"): result.append_array(deathwatch_terminator_loadout_choices(state, player))
+		if present_identities.has("wolf-guard-terminators"): result.append_array(wolf_guard_terminator_loadout_choices(state, player))
+		if present_identities.has("wolf-guard-battle-leader"): result.append_array(wolf_guard_battle_leader_loadout_choices(state, player))
+		if present_identities.has("thunderwolf-cavalry"): result.append_array(thunderwolf_cavalry_loadout_choices(state, player))
+		if present_identities.has("wulfen") or present_identities.has("wulfen-with-storm-shields"): result.append_array(wulfen_loadout_choices(state, player))
+		if present_identities.has("wolf-scouts"): result.append_array(wolf_scouts_loadout_choices(state, player))
+		if present_identities.has("fortis-kill-team"): result.append_array(fortis_kill_team_loadout_choices(state, player))
+		if present_identities.has("talonstrike-kill-team"): result.append_array(talonstrike_kill_team_loadout_choices(state, player))
+		if present_identities.has("indomitor-kill-team"): result.append_array(indomitor_kill_team_loadout_choices(state, player))
+		if present_identities.has("spectrus-kill-team"): result.append_array(spectrus_kill_team_loadout_choices(state, player))
+		if present_identities.has("decimus-kill-team"): result.append_array(decimus_kill_team_loadout_choices(state, player))
+		if has_necron_identity:
+			if present_identities.has("necron-warriors"): result.append_array(necron_warrior_loadout_choices(state, player))
+			if present_identities.has("immortals"): result.append_array(necron_immortal_loadout_choices(state, player))
+			if present_identities.has("lokhust-heavy-destroyers"): result.append_array(necron_lokhust_heavy_loadout_choices(state, player))
+			if present_identities.has("monolith"): result.append_array(necron_monolith_loadout_choices(state, player))
+			if present_identities.has("annihilation-barge"): result.append_array(necron_annihilation_barge_loadout_choices(state, player))
+			if present_identities.has("overlord"): result.append_array(necron_overlord_loadout_choices(state, player))
+			if present_identities.has("lychguard"): result.append_array(necron_lychguard_loadout_choices(state, player))
+			if present_identities.has("lokhust-lord"): result.append_array(necron_lokhust_lord_loadout_choices(state, player))
+			if present_identities.has("catacomb-command-barge"): result.append_array(necron_ccb_loadout_choices(state, player))
+			if present_identities.has("canoptek-wraiths"): result.append_array(necron_wraiths_loadout_choices(state, player))
+			if present_identities.has("tomb-blades"): result.append_array(necron_tomb_blades_loadout_choices(state, player))
 		for crusader_model: int in state.units:
 			var crusader_unit: Dictionary = state.units[crusader_model]
 			if int(crusader_unit.get("owner", -1)) != player or int(crusader_unit.get("wounds", 0)) <= 0 or A.identity(crusader_unit) != "crusader-squad": continue
@@ -3424,10 +3438,10 @@ static func rapid_ingress_squads(state: Dictionary, player: int) -> Array[int]:
 		var squad := int(squad_value)
 		if not state.get("squads", {}).has(squad) or int(state.squads[squad].get("owner", -1)) != player: continue
 		if AircraftRules.is_aircraft(state, squad): continue
-		var ac_bypass := AdeptusCustodesRules.rapid_ingress_bypasses_limit(state, player, squad)
+		var ac_bypass := AdeptusCustodesRules.rapid_ingress_bypasses_limit(state, player, squad) or FactionRegistry.hook_rapid_ingress_bypasses_limit(state, player, squad)
 		if (used.get("ingress:%d:%s" % [player, key(state)], false) and not ac_bypass) or state.squads[squad].get("battle_shocked", false): continue
 		if not ingress_round_allowed(state, squad): continue
-		var cp_cost := AdeptusCustodesRules.rapid_ingress_cp_cost(state, player, squad, 1)
+		var cp_cost := mini(AdeptusCustodesRules.rapid_ingress_cp_cost(state, player, squad, 1), FactionRegistry.hook_rapid_ingress_cp_cost(state, player, squad, 1))
 		if int(state.get("cp", {}).get(player, 0)) >= cp_cost or homers.has(squad): result.append(squad)
 	result.sort()
 	return result
@@ -3436,7 +3450,7 @@ static func first_movement_phase_ingress_enhancement(state: Dictionary, squad: i
 	if int(state.get("round", 0)) != 1 or str(state.get("phase", "")) != "movement": return ""
 	if not state.get("squads", {}).has(squad) or int(state.squads[squad].get("owner", -1)) != player: return ""
 	if int(state.get("active", -1)) != player: return ""
-	if AdeptusCustodesRules.allows_first_turn_ingress(state, squad): return "lightning-descent"
+	if AdeptusCustodesRules.allows_first_turn_ingress(state, squad) or FactionRegistry.hook_allows_first_turn_ingress(state, squad): return "lightning-descent"
 	var enhancement_id := StormlanceEnhancements.first_movement_ingress_enhancement(state, squad)
 	if enhancement_id.is_empty(): return ""
 	if enhancement_id == StormlanceEnhancements.CORPOREUM_RELIQUARY: return enhancement_id
@@ -3494,17 +3508,19 @@ static func ingress_position_error(state: Dictionary, model: int, point: Vector2
 	var unit: Dictionary = state.units[model]
 	if int(unit.get("wounds", 0)) <= 0 or int(unit.get("squad", -1)) != int(window.get("squad", -2)): return "Only a living model in the selected unit can make this ingress move."
 	var enemy_clearance := 6.0 if bool(window.get("relic_teleportarium", false)) else 8.0
-	var error := point_error(state, point, float(unit.radius))
-	if not error.is_empty(): return error
+	if not point.is_finite(): return "The whole base must fit on the battlefield."
+	var placed: Dictionary = unit.duplicate(true)
+	placed.position = point
+	if not BaseGeometry.fits_inside_rect(placed, Rect2(-state.board_size * 0.5, state.board_size), 0.0): return "The whole base must fit on the battlefield."
 	if bool(window.get("eternity_gate", false)):
 		var source: Dictionary = state.units.get(int(window.get("eternity_gate_source", -1)), {})
 		if source.is_empty() or int(source.get("wounds", 0)) <= 0 or not source.get("on_battlefield", true) or A.identity(source) != "monolith": return "The Monolith must remain alive and on the battlefield while using Eternity Gate."
-		var farthest_base_distance := point.distance_to(source.position) + float(unit.radius) - float(source.get("radius", 0.0))
-		if farthest_base_distance > 6.001: return "Every arriving model must be wholly within 6 inches of the Monolith."
+		if not BaseGeometry.wholly_within_distance(placed, source, 6.0, 0.001): return "Every arriving model must be wholly within 6 inches of the Monolith."
 	var uses_deep_strike := bool(window.get("deep_strike", false)) and not bool(window.get("relic_teleportarium", false))
 	if not uses_deep_strike:
 		var half: Vector2 = state.board_size / 2.0
-		var nearest_edge_gap := minf(half.x - absf(point.x), half.y - absf(point.y)) - float(unit.radius)
+		var extents := BaseGeometry.aabb_half_extents(placed)
+		var nearest_edge_gap := minf(half.x - absf(point.x) - extents.x, half.y - absf(point.y) - extents.y)
 		if nearest_edge_gap > 6.001: return "Ingress models must be set up wholly within 6 inches of a battlefield edge."
 	var ingress_round := int(state.get("round", 0))
 	if A.high_king_fenris_selected(state, int(window.get("squad", -1))): ingress_round += 1
@@ -3517,7 +3533,7 @@ static func ingress_position_error(state: Dictionary, model: int, point: Vector2
 		var enemy_zone_value: Variant = zones[enemy_owner]
 		if typeof(enemy_zone_value) != TYPE_RECT2: return "Cannot validate ingress without the opponent's deployment zone."
 		var enemy_zone: Rect2 = enemy_zone_value
-		if point.distance_to(point.clamp(enemy_zone.position, enemy_zone.end)) <= float(unit.radius) + 0.001:
+		if BaseGeometry.within_rect(placed, enemy_zone, 0.001):
 			return "Ingress models cannot be set up within the opponent's deployment zone before battle round 3."
 	for other: int in state.units:
 		if other == model: continue
@@ -3525,8 +3541,10 @@ static func ingress_position_error(state: Dictionary, model: int, point: Vector2
 		if bool(window.get("eternity_gate", false)) and int(enemy.get("squad", -1)) == int(window.get("squad", -2)) and not window.positions.has(other): continue
 		if enemy.wounds <= 0 or (not enemy.get("on_battlefield", true) and not window.positions.has(other)): continue
 		var position: Vector2 = window.positions.get(other, enemy.position)
-		var distance: float = point.distance_to(position) - float(unit.radius) - float(enemy.radius)
-		if distance < -0.001: return "Ingress bases cannot overlap."
+		var other_placed: Dictionary = enemy.duplicate(true)
+		other_placed.position = position
+		if BaseGeometry.overlaps(placed, other_placed, 0.001): return "Ingress bases cannot overlap."
+		var distance: float = BaseGeometry.edge_distance(placed, other_placed)
 		if enemy.owner != unit.owner and not bool(window.get("miraculous_saviour", false)) and distance <= enemy_clearance + 0.001: return "Ingress requires more than %d inches from every enemy unit." % int(enemy_clearance)
 	var reserve_exclusion := Geomancer.reserve_exclusion_error(state, unit, point)
 	if not reserve_exclusion.is_empty(): return reserve_exclusion
@@ -3621,6 +3639,24 @@ static func _enemy_mark_choices(state: Dictionary, player: int, source_squad: in
 		result.append(choice(pass_label, ability, source_model, source_squad, pass_value))
 	return result
 
+static func has_deployment_choice(state: Dictionary, player: int) -> bool:
+	if str(state.get("phase", "")) != "deployment" or int(state.get("test_winner", 0)) != 0:
+		return false
+	if state.get("mission", {}).get("objectives", []).is_empty():
+		return false
+	var placed: Dictionary = state.get("deployment", {}).get("placed", {})
+	var seeker_done: Dictionary = state.get("unit_abilities", {}).get("seeker_objectives", {})
+	for model: int in state.get("units", {}):
+		var vulkan: Dictionary = state.units[model]
+		if int(vulkan.get("owner", -1)) != player or A.identity(vulkan) != "vulkan-hestan":
+			continue
+		if not vulkan.get("on_battlefield", true) or not placed.get(model, false) or seeker_done.has(model):
+			continue
+		if _vulkan_placement_complete(state, int(vulkan.get("squad", -1))):
+			return true
+	return false
+
+
 static func battle_actor(state: Dictionary) -> int:
 	if not A.enabled(state) or state.phase != "start_turn" or state.turn != 1: return -1
 	for owner in [state.get("first_player", 1), 3 - int(state.get("first_player", 1))]:
@@ -3652,7 +3688,7 @@ static func end_move(state: Dictionary, moved_squad: int, move_type: String = ""
 		if state.squads[squad].owner == state.squads[moved_squad].owner: continue
 		for model: int in G.alive(state, moved_squad):
 			var unit: Dictionary = state.units[model]
-			if unit.position.distance_to(state.unit_abilities.homers[squad]) - float(unit.radius) <= 1.001:
+			if BaseGeometry.distance_to_point(unit, state.unit_abilities.homers[squad]) <= 1.001:
 				state.unit_abilities.homers.erase(squad)
 				break
 	CombiLieutenant.open_after_enemy_move(state, moved_squad)
@@ -6443,7 +6479,7 @@ static func dispatch(state: Dictionary, player: int, selected: Dictionary, point
 			if window.homer:
 				var in_range := false
 				for id: int in window.positions:
-					if window.positions[id].distance_to(a.homers[window.squad]) - float(state.units[id].radius) <= 3.001: in_range = true
+					if BaseGeometry.distance_to_point(projected.units[id], a.homers[window.squad]) <= 3.001: in_range = true
 				if not in_range: return {"error": "The arriving unit must be within 3 inches of its Teleport Homer."}
 			if not G.coherent(projected, window.squad): return {"error": "Ingress must leave the unit coherent."}
 			if bool(window.get("eternity_gate", false)) and FightQueue.engaged(projected, int(window.squad)): return {"error": "Eternity Gate must set up the unit unengaged."}
@@ -6467,7 +6503,7 @@ static func dispatch(state: Dictionary, player: int, selected: Dictionary, point
 			if a.has("high_king_fenris"): a.high_king_fenris.erase(window.squad)
 			end_move(state, window.squad)
 			if state.active != player and not bool(window.get("miraculous_saviour", false)):
-				var ac_rapid_override := AdeptusCustodesRules.consume_rapid_ingress_override(state, player, int(window.squad))
+				var ac_rapid_override := AdeptusCustodesRules.consume_rapid_ingress_override(state, player, int(window.squad)) or FactionRegistry.hook_consume_rapid_ingress_override(state, player, int(window.squad))
 				state.cp[player] -= 0 if (window.homer or ac_rapid_override) else 1
 				if not ac_rapid_override:
 					a.used["ingress:%d:%s" % [player, key(state)]] = true
@@ -6477,6 +6513,7 @@ static func dispatch(state: Dictionary, player: int, selected: Dictionary, point
 					if not orbital_error.is_empty(): return {"error": orbital_error}
 				if window.homer: a.homers.erase(window.squad)
 			AdeptusCustodesRules.record_ingress_setup(state, int(window.squad))
+			FactionRegistry.hook_record_ingress_setup(state, int(window.squad))
 			a.window = window.return_window
 			var arrived_squad := int(window.squad)
 			var drop_pod := TransportRules.is_drop_pod(state, arrived_squad)

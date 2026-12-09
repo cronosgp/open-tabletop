@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -236,7 +237,9 @@ def _export_material(material: Any) -> str:
     colors = _property_map(getattr(props, "m_Colors", []))
     floats = _property_map(getattr(props, "m_Floats", []))
     tex_envs = _property_map(getattr(props, "m_TexEnvs", []))
-    diffuse = _color(colors.get("_Color"), (0.8, 0.8, 0.8, 1.0))
+    has_main_tex = "_MainTex" in tex_envs and bool(getattr(tex_envs["_MainTex"], "m_Texture", None))
+    default_diffuse = (1.0, 1.0, 1.0, 1.0) if has_main_tex else (0.8, 0.8, 0.8, 1.0)
+    diffuse = _color(colors.get("_Color"), default_diffuse)
     ambient = _color(colors.get("_SColor"), (0.2, 0.2, 0.2, 1.0))
     specular = _color(colors.get("_SpecularColor"), (0.2, 0.2, 0.2, 1.0))
     shininess = float(floats.get("_Shininess", 20.0))
@@ -258,9 +261,86 @@ def _export_material(material: Any) -> str:
         normalized_key = key if isinstance(key, str) else getattr(key, "name", str(key))
         if normalized_key == "_MainTex":
             lines.append(f"map_Kd {texture_name}")
-        elif normalized_key in {"_BumpMap", "_NormalMap", "_BaseNormalMap"}:
+        elif normalized_key in {"_BumpMap", "_NormalMap", "_BaseNormalMap", "_DetailNormalMap"}:
             lines.append(f"map_Bump {texture_name}")
     return "\n".join(lines)
+
+
+NORMAL_PROPERTY_KEYS = {"_BumpMap", "_NormalMap", "_BaseNormalMap", "_DetailNormalMap"}
+_NORMAL_Z_LUT: bytes | None = None
+
+
+def _normal_z_lut() -> bytes:
+    global _NORMAL_Z_LUT
+    if _NORMAL_Z_LUT is None:
+        lut = bytearray(65536)
+        for idx in range(65536):
+            nx = (idx >> 8) / 127.5 - 1.0
+            ny = (idx & 255) / 127.5 - 1.0
+            nz = math.sqrt(max(0.0, 1.0 - nx * nx - ny * ny))
+            lut[idx] = max(0, min(255, int(round((nz * 0.5 + 0.5) * 255.0))))
+        _NORMAL_Z_LUT = bytes(lut)
+    return _NORMAL_Z_LUT
+
+
+def _is_normal_texture_slot(property_name: str, texture_name: str = "") -> bool:
+    if property_name in NORMAL_PROPERTY_KEYS:
+        return True
+    lowered_prop = property_name.lower()
+    lowered_name = texture_name.lower()
+    return ("bump" in lowered_prop or "normal" in lowered_prop) or (
+        lowered_name.endswith(("_n", "_normal", "_norm", "_bump"))
+        or "_n." in lowered_name
+        or "_normal." in lowered_name
+    )
+
+
+def detect_unity_normal_packing(extrema: Any, mode: str) -> str:
+    """Return 'dxt5nm', 'rg_only', or '' depending on channel packing."""
+    if mode not in {"RGBA", "RGB"} or not extrema or len(extrema) < 3:
+        return ""
+    if mode == "RGBA" and len(extrema) == 4:
+        (r_min, r_max), _g_ext, (b_min, b_max), (a_min, a_max) = extrema
+        if a_max - a_min >= 8 and (
+            (r_max - r_min <= 4 and (r_min >= 250 or r_min <= 5 or abs(r_min - 128) <= 4))
+            or (r_max - r_min <= 4 and b_max - b_min <= 4)
+        ):
+            return "dxt5nm"
+    (r_min, r_max), (g_min, g_max), (b_min, b_max) = extrema[:3]
+    if r_max - r_min >= 8 and g_max - g_min >= 8 and b_max - b_min <= 2 and (b_min >= 252 or b_min <= 3):
+        return "rg_only"
+    return ""
+
+
+def reconstruct_normal_rgb_bytes(x_bytes: bytes, y_bytes: bytes) -> bytes:
+    """Reconstruct interleaved RGB tangent-space normal bytes from X and Y channels."""
+    lut = _normal_z_lut()
+    out = bytearray(len(x_bytes) * 3)
+    for i, (x, y) in enumerate(zip(x_bytes, y_bytes)):
+        off = i * 3
+        out[off] = x
+        out[off + 1] = y
+        out[off + 2] = lut[(x << 8) | y]
+    return bytes(out)
+
+
+def reconstruct_unity_normal_map(image: Any) -> tuple[Any, bool]:
+    """Decode Unity DXT5nm (AG-packed) or RG-only normal maps to tangent-space RGB."""
+    from PIL import Image as PilImage
+
+    mode = getattr(image, "mode", "")
+    if image is None or mode not in {"RGBA", "RGB"}:
+        return image, False
+    packing = detect_unity_normal_packing(image.getextrema(), mode)
+    if packing == "dxt5nm":
+        _, g_band, _, a_band = image.split()
+        rgb_bytes = reconstruct_normal_rgb_bytes(a_band.tobytes(), g_band.tobytes())
+        return PilImage.frombytes("RGB", image.size, rgb_bytes), True
+    if packing == "rg_only":
+        bands = image.split()
+        rgb_bytes = reconstruct_normal_rgb_bytes(bands[0].tobytes(), bands[1].tobytes())
+        return PilImage.frombytes("RGB", image.size, rgb_bytes), True
+    return image, False
 
 
 def _export_mesh_renderer(renderer: Any, export_dir: str) -> None:
@@ -304,9 +384,13 @@ def _export_mesh_renderer(renderer: Any, export_dir: str) -> None:
                 continue
             texture = texture_pointer.deref_parse_as_object()
             property_name = key if isinstance(key, str) else getattr(key, "name", str(key))
-            filename = _texture_filename(str(texture.m_Name or property_name))
+            raw_tex_name = str(texture.m_Name or property_name)
+            filename = _texture_filename(raw_tex_name)
+            export_image = texture.image
+            if _is_normal_texture_slot(property_name, raw_tex_name):
+                export_image, _ = reconstruct_unity_normal_map(export_image)
             with env.fs.open(env.fs.sep.join([export_dir, filename]), "wb") as texture_file:
-                texture.image.save(texture_file)
+                export_image.save(texture_file, format="PNG")
 
     obj_path = env.fs.sep.join([export_dir, f"{safe_mesh_name}.obj"])
     mtl_path = env.fs.sep.join([export_dir, f"{safe_mesh_name}.mtl"])

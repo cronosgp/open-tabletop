@@ -12,9 +12,13 @@ func _ready() -> void:
 func _draw() -> void:
 	if value < 1: return
 	var bounds := Rect2(Vector2(1, 1), size - Vector2(2, 2))
-	var ink := Color("20272d")
-	draw_rect(bounds, Color("f2eee0"), true)
-	draw_rect(bounds, ink, false, 1.5, true)
+	var ink := Color("#101724")
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color("#F3EFE2")
+	box.border_color = Color("#8D99AD")
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(4)
+	draw_style_box(box, bounds)
 	var positions: Array[Vector2] = [
 		Vector2(0.25, 0.25), Vector2(0.5, 0.25), Vector2(0.75, 0.25),
 		Vector2(0.25, 0.5), Vector2(0.5, 0.5), Vector2(0.75, 0.5),

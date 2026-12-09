@@ -1,5 +1,6 @@
 extends RefCounted
 ## Pre-battle redeployment and Scout moves for admitted local e11 profiles.
+const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
 const G = preload("res://scripts/edition_11/contact_movement.gd")
 const A = preload("res://scripts/edition_11/unit_abilities.gd")
 const MarineEnhancements = preload("res://scripts/edition_11/stormlance_enhancements.gd")
@@ -129,23 +130,25 @@ static func position_error(s: Dictionary, model: int, point: Vector2) -> String:
 	var w: Dictionary = s.unit_abilities.window
 	if not point.is_finite() or not w.positions.has(model): return "Select a living model in the pending Scout unit."
 	var u: Dictionary = s.units[model]
-	var radius := float(u.radius)
 	var half: Vector2 = s.board_size / 2.0
-	if absf(point.x) + radius > half.x + EPS or absf(point.y) + radius > half.y + EPS: return "The whole base must remain on the battlefield."
-	if w.setup:
-		var zone: Rect2 = s.deployment.zones[u.owner]
-		if point.x - radius < zone.position.x - EPS or point.x + radius > zone.end.x + EPS or point.y - radius < zone.position.y - EPS or point.y + radius > zone.end.y + EPS: return "Scout set-up must be wholly within your deployment zone."
-	else:
-		if Vector2(w.origins[model]).distance_to(point) > float(A.scout_distance(s, u.squad)) + EPS: return "This model cannot move more than its Scouts distance."
 	var projected := s.duplicate(true)
 	projected.units[model].position = point
+	var placed_u: Dictionary = projected.units[model]
+	if not BaseGeometry.fits_inside_rect(placed_u, Rect2(-half, s.board_size), EPS): return "The whole base must remain on the battlefield."
+	if w.setup:
+		var zone: Rect2 = s.deployment.zones[u.owner]
+		if not BaseGeometry.fits_inside_rect(placed_u, zone, EPS): return "Scout set-up must be wholly within your deployment zone."
+	else:
+		if Vector2(w.origins[model]).distance_to(point) > float(A.scout_distance(s, u.squad)) + EPS: return "This model cannot move more than its Scouts distance."
 	for other: int in s.units:
 		if other == model or s.units[other].wounds <= 0: continue
 		var o: Dictionary = s.units[other]
 		var other_point: Vector2 = w.positions.get(other, o.position)
 		if o.owner != u.owner and not o.get("on_battlefield", true): continue
-		if other_point.distance_to(point) < radius + float(o.radius) - EPS: return "Scout positions cannot overlap another model."
-		if o.owner != u.owner and other_point.distance_to(point) - radius - float(o.radius) <= 8.0 + EPS: return "Scout moves and set-ups must finish more than 8 inches from every enemy unit."
+		var placed_o := o.duplicate(false)
+		placed_o.position = other_point
+		if BaseGeometry.overlaps(placed_u, placed_o, EPS): return "Scout positions cannot overlap another model."
+		if o.owner != u.owner and BaseGeometry.edge_distance(placed_u, placed_o) <= 8.0 + EPS: return "Scout moves and set-ups must finish more than 8 inches from every enemy unit."
 	if not w.setup:
 		var err := Terrain.path_error(projected, model, point)
 		if not err.is_empty(): return err
@@ -159,8 +162,7 @@ static func _wholly_in_zone(s: Dictionary, squad: int) -> bool:
 	for id: int in ids:
 		var u: Dictionary = s.units[id]
 		if not u.get("on_battlefield", true): return false
-		var r := float(u.radius)
-		if u.position.x - r < zone.position.x - EPS or u.position.x + r > zone.end.x + EPS or u.position.y - r < zone.position.y - EPS or u.position.y + r > zone.end.y + EPS: return false
+		if not BaseGeometry.fits_inside_rect(u, zone, EPS): return false
 	return true
 
 static func _next(s: Dictionary) -> void:
@@ -377,26 +379,28 @@ static func strategium_position_error(s: Dictionary, model: int, point: Vector2)
 	var w: Dictionary = s.unit_abilities.window
 	if not point.is_finite() or not w.get("positions", {}).has(model): return "Select a living model in the selected unit."
 	var unit: Dictionary = s.units[model]
-	var radius := float(unit.radius)
-	var half: Vector2 = s.board_size / 2.0
-	if absf(point.x) + radius > half.x + EPS or absf(point.y) + radius > half.y + EPS: return "The whole base must remain on the battlefield."
-	var zone: Rect2 = s.deployment.zones[unit.owner]
-	var infiltrator := Terrain.Detection.infiltrators(s, int(unit.squad))
-	if not infiltrator and (point.x - radius < zone.position.x - EPS or point.x + radius > zone.end.x + EPS or point.y - radius < zone.position.y - EPS or point.y + radius > zone.end.y + EPS): return "Redeployment must follow the normal deployment-zone restrictions."
 	var projected := s.duplicate(true)
 	projected.units[model].position = point
+	var placed: Dictionary = projected.units[model]
+	if not BaseGeometry.fits_inside_rect(placed, Rect2(-s.board_size * 0.5, s.board_size), EPS): return "The whole base must remain on the battlefield."
+	var zone: Rect2 = s.deployment.zones[unit.owner]
+	var infiltrator := Terrain.Detection.infiltrators(s, int(unit.squad))
+	if not infiltrator and not BaseGeometry.fits_inside_rect(placed, zone, EPS): return "Redeployment must follow the normal deployment-zone restrictions."
 	for other: int in s.units:
 		if other == model or s.units[other].wounds <= 0: continue
 		var other_model: Dictionary = s.units[other]
 		var other_point: Vector2 = w.get("positions", {}).get(other, other_model.position)
 		if other_model.squad == unit.squad: continue
 		if other_model.owner != unit.owner and not other_model.get("on_battlefield", true): continue
-		if point.distance_to(other_point) < radius + float(other_model.radius) - EPS: return "Redeployed models cannot overlap another model."
-		if other_model.owner != unit.owner and point.distance_to(other_point) - radius - float(other_model.radius) <= 2.0 + EPS: return "Redeployed units must be set up unengaged."
-		if infiltrator and other_model.owner != unit.owner and point.distance_to(other_point) - radius - float(other_model.radius) <= 8.0 + EPS: return "Infiltrators must remain more than 8 inches from every enemy unit."
+		var other_placed: Dictionary = other_model.duplicate(true)
+		other_placed.position = other_point
+		if BaseGeometry.overlaps(placed, other_placed, EPS): return "Redeployed models cannot overlap another model."
+		var edge_dist := BaseGeometry.edge_distance(placed, other_placed)
+		if other_model.owner != unit.owner and edge_dist <= 2.0 + EPS: return "Redeployed units must be set up unengaged."
+		if infiltrator and other_model.owner != unit.owner and edge_dist <= 8.0 + EPS: return "Infiltrators must remain more than 8 inches from every enemy unit."
 	if infiltrator:
 		var enemy_zone: Rect2 = s.deployment.zones[3 - int(unit.owner)]
-		if point.distance_to(point.clamp(enemy_zone.position, enemy_zone.end)) - radius <= 8.0 + EPS: return "Infiltrators must remain more than 8 inches from the enemy deployment zone."
+		if BaseGeometry.distance_to_rect(placed, enemy_zone) <= 8.0 + EPS: return "Infiltrators must remain more than 8 inches from the enemy deployment zone."
 	return Terrain.path_error(projected, model, point)
 
 static func _living_models(s: Dictionary, squad: int) -> Array[int]:

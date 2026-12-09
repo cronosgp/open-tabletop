@@ -1,5 +1,6 @@
 extends RefCounted
 const ReferenceData = preload("res://scripts/edition_11/reference_data.gd")
+const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
 const SavedEquipment = preload("res://scripts/edition_11/saved_equipment_profiles.gd")
 ## Explicit core-profile admission, independent of display names and API prices.
 const Pack = preload("res://scripts/data_pack.gd")
@@ -31,6 +32,12 @@ const NecronVehicleLoadouts = preload("res://scripts/edition_11/necron_vehicle_l
 const StormlanceEnhancements = preload("res://scripts/edition_11/stormlance_enhancements.gd")
 const WarHorde = preload("res://scripts/edition_11/war_horde.gd")
 const UnitAbilityCatalog = preload("res://scripts/edition_11/unit_ability_catalog.gd")
+const AllyRules = preload("res://scripts/edition_11/ally_rules.gd")
+const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
+const CanoptekCourt = preload("res://scripts/edition_11/canoptek_court.gd")
+const GreenTide = preload("res://scripts/edition_11/green_tide.gd")
+const SpearheadAtArms = preload("res://scripts/edition_11/spearhead_at_arms.gd")
+const LordsOfDread = preload("res://scripts/edition_11/lords_of_dread.gd")
 const ID := "mixed-core-profiles-v109-brutalis-saved-equipment"
 const DIRECTORY := "res://data/imported/starter-11e-v1"
 const MAX_SQUADS := 6
@@ -103,32 +110,10 @@ static func canonical_id(faction: String, identity: String) -> String:
 	return identity
 
 static func current_reference_profile(faction: String, source: String) -> Dictionary:
-	if faction == "Space Marines": return CurrentMarines.profile(source)
-	if faction == "Necrons": return CurrentNecrons.profile(source)
-	if faction == "Orks": return CurrentOrks.profile(source)
-	if faction == "Chaos Knights": return CurrentChaosKnights.profile(source)
-	if faction == "Imperial Knights": return CurrentImperialKnights.profile(source)
-	if faction == "Leagues of Votann": return CurrentVotann.profile(source)
-	if faction == "Drukhari": return CurrentDrukhari.profile(source)
-	if faction == "Emperor's Children": return CurrentEmperorsChildren.profile(source)
-	if faction == "Genestealer Cults": return CurrentGenestealerCults.profile(source)
-	if faction == "Grey Knights": return CurrentGreyKnights.profile(source)
-	if faction == "Adeptus Custodes": return CurrentAdeptusCustodes.profile(source)
-	return {}
+	return FactionRegistry.profile(faction, source)
 
 static func current_reference_digest(faction: String) -> String:
-	if faction == "Space Marines": return CurrentMarines.digest()
-	if faction == "Necrons": return CurrentNecrons.digest()
-	if faction == "Orks": return CurrentOrks.digest()
-	if faction == "Chaos Knights": return CurrentChaosKnights.digest()
-	if faction == "Imperial Knights": return CurrentImperialKnights.digest()
-	if faction == "Leagues of Votann": return CurrentVotann.digest()
-	if faction == "Drukhari": return CurrentDrukhari.digest()
-	if faction == "Emperor's Children": return CurrentEmperorsChildren.digest()
-	if faction == "Genestealer Cults": return CurrentGenestealerCults.digest()
-	if faction == "Grey Knights": return CurrentGreyKnights.digest()
-	if faction == "Adeptus Custodes": return CurrentAdeptusCustodes.digest()
-	return ""
+	return FactionRegistry.digest(faction)
 
 static func standard_unit_copy_limit(category: String, keywords: Array) -> int:
 	if not STANDARD_COPY_LIMITS.has(category): return 0
@@ -144,7 +129,7 @@ static func local_copy_limit(profile: Dictionary, spec: Dictionary) -> int:
 
 static func current_catalog_choice(unit: Dictionary) -> Dictionary:
 	var faction := str(unit.get("faction", ""))
-	if unit.get("edition", "") != "11e" or faction not in ["Space Marines", "Necrons", "Orks", "Chaos Knights", "Imperial Knights", "Leagues of Votann", "Drukhari", "Emperor's Children", "Genestealer Cults", "Grey Knights", "Adeptus Custodes"]: return {}
+	if unit.get("edition", "") != "11e" or not FactionRegistry.has_faction(faction): return {}
 	var identity := canonical_id(faction, str(unit.get("id", "")))
 	var source := identity.get_slice(":", 3)
 	if identity != "40kdc:11e:%s:%s" % [str(SPECS.get(source, {}).get("folder", "")), source]: return {}
@@ -289,6 +274,9 @@ static func construction_model_sizes(source: String, profile: Dictionary = {}) -
 	return result
 
 static func resolve(faction: String, identity: String, prefer_current_reference: bool = true) -> Dictionary:
+	if AllyRules.ALLY_CONTRACTS.has(faction) and not AllyRules.is_catalog_admitted(faction):
+		var contract := AllyRules.contract_for(faction)
+		return {"error": "%s (%s) is registered in the ally contract registry, but %s is not yet admitted in the local runtime catalog (planned for M3)." % [faction, str(contract.get("rule_name", "")), faction]}
 	identity = canonical_id(faction, identity)
 	for source: String in SPECS:
 		var spec: Dictionary = SPECS[source]
@@ -299,7 +287,7 @@ static func resolve(faction: String, identity: String, prefer_current_reference:
 			if spec.get("validation_status", "") in ["tests_written_not_run", "local_checks_pending", "implemented_local_checks_pending"]: return {"error": "Local validation pending for current profile: " + source}
 			var current := current_reference_profile(faction, source)
 			if current.is_empty(): return {"error": "Missing current %s profile: %s" % [faction, source]}
-			var unit := {"id": canonical, "name": current.name, "stats": current.stats.duplicate(true), "keywords": current.keywords.duplicate(), "base": {"shape": "circle", "radius_inches": current.base_radius_inches}}
+			var unit := {"id": canonical, "name": current.name, "stats": current.stats.duplicate(true), "keywords": current.keywords.duplicate(), "base": BaseGeometry.resolve_profile_base(source, current)}
 			var gun: Dictionary = current.ranged[0].profiles.values()[0].duplicate(true) if not current.ranged.is_empty() else {}
 			var blade: Dictionary = current.melee[0].profiles.values()[0].duplicate(true) if not current.melee.is_empty() else {}
 			if source in ["canoptek-doomstalker", "doomsday-ark", "doom-scythe", "monolith"]:
@@ -321,7 +309,7 @@ static func resolve(faction: String, identity: String, prefer_current_reference:
 		if not pack.error.is_empty(): return pack
 		for unit: Dictionary in pack.units:
 			if unit.id != canonical: continue
-			if not unit.get("base") is Dictionary or unit.base.get("shape") != "circle": return {"error": "Unresolved base geometry: " + source}
+			if not unit.get("base") is Dictionary or unit.base.get("shape") not in ["circle", "oval", "hull"]: return {"error": "Unresolved base geometry: " + source}
 			for key: String in ["movement_inches", "toughness", "save_target", "wounds", "leadership_target", "objective_control"]:
 				if not Roster.integer(unit.stats.get(key), 1): return {"error": "Unresolved characteristic: " + source + "/" + key}
 				unit.stats[key] = int(unit.stats[key])
@@ -346,11 +334,16 @@ static func resolve(faction: String, identity: String, prefer_current_reference:
 	return {"error": "Unit is not implemented for this faction: " + identity}
 
 static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context: Dictionary = {}, prefer_current_reference: bool = true) -> Dictionary:
-	if not selection is Dictionary or selection.size() != 5 or selection.get("schema_version") != 2: return {"error": "Invalid mixed army selection."}
-	if roster_context.size() > 1 or roster_context.has("marine_detachment") and not roster_context.get("marine_detachment") is String: return {"error": "Invalid current Space Marine roster context."}
+	if not selection is Dictionary or selection.size() < 5 or selection.size() > 6 or selection.get("schema_version") != 2: return {"error": "Invalid mixed army selection."}
+	for sel_key: Variant in selection.keys():
+		if str(sel_key) not in ["schema_version", "faction", "category", "points_limit", "entries", "allow_allies"]: return {"error": "Invalid mixed army selection field: " + str(sel_key)}
+	if selection.has("allow_allies") and not selection.get("allow_allies") is bool: return {"error": "Invalid mixed army allow_allies flag."}
+	var allow_allies := bool(selection.get("allow_allies", false))
+	if roster_context.size() > 3 or roster_context.has("marine_detachment") and not roster_context.get("marine_detachment") is String: return {"error": "Invalid current Space Marine roster context."}
 	for context_key: Variant in roster_context.keys():
-		if str(context_key) != "marine_detachment": return {"error": "Unsupported current Space Marine roster context: " + str(context_key)}
+		if str(context_key) not in ["marine_detachment", "detachment_id", "faction_detachments"]: return {"error": "Unsupported current roster context: " + str(context_key)}
 	var marine_detachment := str(roster_context.get("marine_detachment", "none"))
+	var active_detachment := str(roster_context.get("detachment_id", marine_detachment))
 	if not selection.get("faction") is String or not selection.get("category") is String or selection.category not in Roster.LIMITS: return {"error": "Invalid army identity or category."}
 	if not Roster.integer(selection.get("points_limit"), 100, 100000) or (selection.category != "custom" and selection.points_limit != Roster.LIMITS[selection.category]): return {"error": "Category and points limit do not match."}
 	if not Roster.integer(unit_cap, 1, 24): return {"error": "Invalid army unit cap."}
@@ -381,7 +374,11 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 		if entry.has("composition_choice_id") and (not entry.composition_choice_id is String or entry.composition_choice_id.is_empty() or entry.composition_choice_id.length() > 64): return {"error": "Invalid source-defined unit composition choice."}
 		var enhancement_id := str(entry.get("enhancement_id", ""))
 		if enhancement_id != "" and int(entry.copies) != 1: return {"error": "Assign an enhancement to one individual unit entry."}
-		var identity := canonical_id(selection.faction, entry.definition_id)
+		var entry_faction := AllyRules.faction_for_definition(str(entry.definition_id), str(selection.faction))
+		var is_allied_entry := entry_faction != str(selection.faction)
+		if is_allied_entry and not allow_allies: return {"error": "Mixed factions require allow_allies on the selection."}
+		var identity := canonical_id(entry_faction, entry.definition_id)
+		if is_allied_entry and enhancement_id != "": return {"error": "Allied units cannot be given Enhancements."}
 		if entry.has("intercessor_sergeant_loadouts"):
 			if identity != INTERCESSOR_SQUAD_ID or entry.has("intercessor_rifle_choice") or entry.has("intercessor_melee_choice") or not entry.intercessor_sergeant_loadouts is Array or entry.intercessor_sergeant_loadouts.size() != int(entry.copies): return {"error": "Sergeant equipment choices are supported only for each selected Intercessor Squad copy."}
 			for loadout: Variant in entry.intercessor_sergeant_loadouts:
@@ -528,10 +525,10 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 				if not Roster.valid_scout_loadout(identity, scout_loadout, int(entry.models)): return {"error": "Scout equipment must match the source-listed model choices and one-per-five-model specialist limits."}
 		if enhancement_id != "" and UnitAbilityCatalog.cannot_receive_enhancements(identity): return {"error": "This datasheet cannot be given Enhancements: " + identity}
 		var resolved: Dictionary = definitions.get(identity, {})
-		if resolved.is_empty(): resolved = resolve(selection.faction, identity, prefer_current_reference)
+		if resolved.is_empty(): resolved = resolve(entry_faction, identity, prefer_current_reference)
 		if not resolved.error.is_empty(): return resolved
 		definitions[identity] = resolved
-		if selection.faction == "Space Marines" and resolved.get("uses_current_reference", false):
+		if entry_faction == "Space Marines" and resolved.get("uses_current_reference", false):
 			var profile_chapters := CurrentMarines.chapter_keywords(identity.get_slice(":", 3))
 			if profile_chapters.size() > 1: return {"error": "Current Marine profile has multiple Chapter faction keywords: " + resolved.unit.name}
 			if not profile_chapters.is_empty():
@@ -547,11 +544,13 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 		if resolved.get("uses_current_reference", false):
 			if identity == "40kdc:11e:imperial-knights:sir-hekhtur":
 				return {"error": "Sir Hekhtur cannot be selected independently; include Canis Rex instead."}
-			current_profile_data = current_reference_profile(selection.faction, identity.get_slice(":", 3))
+			current_profile_data = current_reference_profile(entry_faction, identity.get_slice(":", 3))
 			if int(entry.models) not in construction_model_sizes(identity.get_slice(":", 3), current_profile_data):
 				return {"error": "This model-count configuration is blocked pending source reconciliation: %s (%d models)." % [resolved.unit.name, int(entry.models)]}
 			source_points = current_profile_data.get("source_roster_points", current_profile_data)
 			var costs: Dictionary = source_points.get("points_by_models", current_profile_data.get("points_by_models", {}))
+			if is_allied_entry and current_profile_data.has("assigned_agent_points_by_models"):
+				costs = current_profile_data.get("assigned_agent_points_by_models", costs)
 			if not costs.has(entry.models): return {"error": "Unsupported current squad size: " + resolved.unit.name}
 			variant.models = entry.models
 			variant.cost = costs[entry.models]
@@ -578,14 +577,26 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 					var u_keywords := str(resolved.unit.get("keywords", [])).to_upper()
 					enh_eligible = "CHARACTER" in u_keywords and "EPIC HERO" not in u_keywords
 					enh_cost = int(WarHorde.ENHANCEMENTS[enhancement_id].cost)
+				elif GreenTide.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Orks":
+					enh_eligible = GreenTide.enhancement_allowed_for_unit(enhancement_id, identity, resolved.unit.get("keywords", []))
+					enh_cost = int(GreenTide.ENHANCEMENTS[enhancement_id].cost)
+				elif CanoptekCourt.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Necrons":
+					enh_eligible = CanoptekCourt.enhancement_allowed_for_unit(enhancement_id, identity, resolved.unit.get("keywords", []))
+					enh_cost = int(CanoptekCourt.ENHANCEMENTS[enhancement_id].cost)
 				elif ChaosKnightsRules.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Chaos Knights":
 					var ck_keywords := str(resolved.unit.get("keywords", [])).to_upper()
 					enh_eligible = "CHARACTER" in ck_keywords and "EPIC HERO" not in ck_keywords
 					enh_cost = int(ChaosKnightsRules.ENHANCEMENTS[enhancement_id].cost)
+				elif LordsOfDread.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Chaos Knights":
+					enh_eligible = LordsOfDread.enhancement_allowed_for_unit(enhancement_id, identity, resolved.unit.get("keywords", []))
+					enh_cost = int(LordsOfDread.ENHANCEMENTS[enhancement_id].cost)
 				elif ImperialKnightsRules.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Imperial Knights":
 					var ik_keywords := str(resolved.unit.get("keywords", [])).to_upper()
 					enh_eligible = "CHARACTER" in ik_keywords and "EPIC HERO" not in ik_keywords
 					enh_cost = int(ImperialKnightsRules.ENHANCEMENTS[enhancement_id].cost)
+				elif SpearheadAtArms.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Imperial Knights":
+					enh_eligible = SpearheadAtArms.enhancement_allowed_for_unit(enhancement_id, identity, resolved.unit.get("keywords", []))
+					enh_cost = int(SpearheadAtArms.ENHANCEMENTS[enhancement_id].cost)
 				elif VotannRules.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Leagues of Votann":
 					var lov_keywords := str(resolved.unit.get("keywords", [])).to_upper()
 					enh_eligible = "CHARACTER" in lov_keywords and "EPIC HERO" not in lov_keywords
@@ -610,6 +621,11 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 				elif StormlanceEnhancements.valid_for(identity, enhancement_id, str(StormlanceEnhancements.RECORDS.get(enhancement_id, {}).get("detachment", ""))):
 					enh_eligible = true
 					enh_cost = int(StormlanceEnhancements.RECORDS[enhancement_id].cost)
+				else:
+					var reg_enh := FactionRegistry.enhancement_check(str(selection.get("faction", "")), enhancement_id, identity, resolved.unit.get("keywords", []))
+					if bool(reg_enh.get("known", false)):
+						enh_eligible = bool(reg_enh.get("eligible", false))
+						enh_cost = int(reg_enh.get("cost", 0))
 			if not enh_eligible: return {"error": "Enhancement is not eligible for this current datasheet in the local Wahapedia catalog."}
 			if enhancement_counts.has(enhancement_id): return {"error": "Each selected detachment enhancement can be assigned only once in this list."}
 			if enhancement_counts.size() >= 3: return {"error": "An army can include at most 3 Enhancements."}
@@ -695,7 +711,7 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 				var model_wargear_cost := 0
 				if copy_variant.has("saved_model_equipment"):
 					model_wargear_cost += SavedEquipment.points_for_loadout(identity, copy_variant.saved_model_equipment, int(entry.models))
-				elif (identity.begins_with("40kdc:11e:drukhari:") or identity.begins_with("40kdc:11e:emperors-children:") or identity.begins_with("40kdc:11e:genestealer-cults:") or identity.begins_with("40kdc:11e:grey-knights:") or identity.begins_with("40kdc:11e:adeptus-custodes:")) and SavedEquipment.supports(identity):
+				elif FactionRegistry.uses_default_equipment_points(entry_faction) and SavedEquipment.supports(identity):
 					var default_loadout: Variant = SavedEquipment.defaults(identity)
 					if SavedEquipment.is_model_scoped(identity):
 						var model_loadouts: Array = []
@@ -709,11 +725,17 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 					for equipped: bool in multi_melta_choices:
 						if equipped: multi_melta_count += 1
 					model_wargear_cost = multi_melta_count * int(current_profile_data.get("wargear_costs", {}).get("multi-melta", 0))
-				var standard_cost := int(source_points.get("points_by_models", current_profile_data.get("points_by_models", {})).get(entry.models, variant.cost - premium - banner_cost)) + premium + banner_cost + model_wargear_cost
+				var base_size_points: Dictionary = source_points.get("points_by_models", current_profile_data.get("points_by_models", {}))
+				var fourth_override_points: Dictionary = source_points.get("fourth_plus_points_by_models", current_profile_data.get("fourth_plus_points_by_models", {}))
+				if is_allied_entry and current_profile_data.has("assigned_agent_points_by_models"):
+					base_size_points = current_profile_data.get("assigned_agent_points_by_models", base_size_points)
+					if current_profile_data.has("assigned_agent_fourth_plus_points_by_models"):
+						fourth_override_points = current_profile_data.get("assigned_agent_fourth_plus_points_by_models", fourth_override_points)
+				var standard_cost := int(base_size_points.get(entry.models, variant.cost - premium - banner_cost)) + premium + banner_cost + model_wargear_cost
 				var second_sizes: Dictionary = source_points.get("second_plus_points_by_models", current_profile_data.get("second_plus_points_by_models", {}))
 				var second_base := int(second_sizes.get(entry.models, standard_cost - premium - banner_cost - model_wargear_cost))
 				var third_sizes: Dictionary = source_points.get("third_plus_points_by_models", current_profile_data.get("third_plus_points_by_models", {}))
-				var fourth_sizes: Dictionary = source_points.get("fourth_plus_points_by_models", current_profile_data.get("fourth_plus_points_by_models", third_sizes))
+				var fourth_sizes: Dictionary = fourth_override_points if not fourth_override_points.is_empty() else third_sizes
 				pricing[configuration] = {"standard": standard_cost,
 					"second_plus": second_base + premium + banner_cost + model_wargear_cost,
 					"third_plus": int(third_sizes.get(entry.models, second_base)) + premium + banner_cost + model_wargear_cost,
@@ -721,9 +743,11 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 			counts[configuration] = int(counts.get(configuration, 0)) + 1
 		if resolved.get("uses_current_reference", false):
 			var composed_keywords: Array = current_profile_data.get("keywords", []).duplicate()
-			if selection.faction == "Space Marines":
+			if entry_faction == "Space Marines":
 				sheet_repetition_keywords[identity] = CurrentMarines.roster_keywords(identity.get_slice(":", 3), current_profile_data, {}, marine_detachment)
 				composed_keywords = CurrentMarines.unit_keywords_for_composition(current_profile_data, composition_choice)
+			elif entry_faction == "Imperial Knights" and not is_allied_entry:
+				sheet_repetition_keywords[identity] = SpearheadAtArms.roster_keywords(composed_keywords, active_detachment)
 			else:
 				sheet_repetition_keywords[identity] = composed_keywords.duplicate()
 			if "EPIC HERO" in composed_keywords:
@@ -731,6 +755,8 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 		sheet_counts[identity] = int(sheet_counts.get(identity, 0)) + int(entry.copies)
 	var canonical: Array[Dictionary] = []
 	var warnings: Array[String] = []
+	var ally_eval_entries: Array[Dictionary] = []
+	var has_allies := false
 	var total := 0
 	var count := 0
 	var keys := counts.keys()
@@ -738,8 +764,11 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 	for configuration: String in keys:
 		var resolved: Dictionary = configurations[configuration]
 		var identity: String = resolved.unit.id
+		var entry_faction := AllyRules.faction_for_definition(identity, str(selection.faction))
+		if entry_faction != str(selection.faction):
+			has_allies = true
 		count += int(counts[configuration])
-		var current_profile: Dictionary = current_reference_profile(selection.faction, identity.get_slice(":", 3)) if resolved.get("uses_current_reference", false) else {}
+		var current_profile: Dictionary = current_reference_profile(entry_faction, identity.get_slice(":", 3)) if resolved.get("uses_current_reference", false) else {}
 		var effective_keywords: Array = sheet_repetition_keywords.get(identity, current_profile.get("keywords", []))
 		var source_limit := standard_unit_copy_limit(selection.category, effective_keywords) if not current_profile.is_empty() else 0
 		var repetition_limit := 0
@@ -756,7 +785,8 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 		var identity_pricing: Dictionary = pricing.get(configuration, {"standard": int(resolved.cost), "second_plus": int(resolved.cost), "third_plus": int(resolved.cost), "fourth_plus": int(resolved.cost)})
 		var already_counted := int(priced_counts.get(identity, 0))
 		var configuration_copies := int(counts[configuration])
-		total += int(Roster.tiered_cost(identity_pricing.standard, identity_pricing.third_plus, configuration_copies, already_counted, identity_pricing.fourth_plus, identity_pricing.second_plus))
+		var config_cost := int(Roster.tiered_cost(identity_pricing.standard, identity_pricing.third_plus, configuration_copies, already_counted, identity_pricing.fourth_plus, identity_pricing.second_plus))
+		total += config_cost
 		priced_counts[identity] = already_counted + configuration_copies
 		var canonical_entry := {"definition_id": identity, "models": int(resolved.models) if not resolved.get("uses_current_reference", false) else int(configurations[configuration].models), "copies": int(counts[configuration])}
 		if configurations[configuration].has("saved_unit_equipment"):
@@ -875,12 +905,30 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 			for _copy in range(int(counts[configuration])): monolith_loadouts.append(configurations[configuration].necron_monolith_model_choices.duplicate(true))
 			canonical_entry.necron_monolith_loadouts = monolith_loadouts
 		canonical.append(canonical_entry)
+		ally_eval_entries.append({
+			"definition_id": identity,
+			"entry_faction": entry_faction,
+			"unit_name": str(resolved.unit.get("name", identity)),
+			"keywords": resolved.unit.get("keywords", []),
+			"models": int(canonical_entry.models),
+			"copies": int(canonical_entry.copies),
+			"enhancement_id": str(canonical_entry.get("enhancement_id", "")),
+			"points": config_cost,
+		})
 		if not resolved.unsupported_abilities.is_empty(): warnings.append(resolved.unit.name + ": " + ", ".join(resolved.unsupported_abilities))
 		if not resolved.get("unsupported_weapon_rules", []).is_empty(): warnings.append(resolved.unit.name + " weapon rules: " + ", ".join(resolved.unsupported_weapon_rules))
 	if count > unit_cap: return {"error": "The core-profile mode supports at most %d units per player." % unit_cap}
 	if total > selection.points_limit: return {"error": "The list exceeds the training-pack budget: %d/%d." % [total, selection.points_limit]}
+	if has_allies or allow_allies:
+		var ally_eval := AllyRules.evaluate_allies(str(selection.faction), str(selection.category), int(selection.points_limit), allow_allies, ally_eval_entries, total)
+		if not bool(ally_eval.get("valid", false)):
+			return {"error": str(ally_eval.errors[0]) if not ally_eval.errors.is_empty() else "Allied rules validation failed."}
+		for ally_warn: String in ally_eval.get("warnings", []):
+			if ally_warn not in warnings: warnings.append(ally_warn)
 	var copy_limit_basis := "wahapedia-e11-core-rules-25.03" if STANDARD_COPY_LIMITS.has(selection.category) else "project-local-supported-copy-ceiling"
-	return {"error": "", "selection": {"schema_version": 2, "faction": selection.faction, "entries": canonical, "category": selection.category, "points_limit": int(selection.points_limit)},
+	var canonical_selection := {"schema_version": 2, "faction": selection.faction, "entries": canonical, "category": selection.category, "points_limit": int(selection.points_limit)}
+	if allow_allies: canonical_selection.allow_allies = true
+	return {"error": "", "selection": canonical_selection,
 		"total": total, "unit_count": count, "definitions": definitions, "configurations": configurations, "configuration_pricing": pricing, "warnings": warnings, "copy_limit_basis": copy_limit_basis,
 		"copy_limit_keyword_context": marine_detachment if roster_context.has("marine_detachment") else "datasheet-keywords"}
 
@@ -1046,4 +1094,48 @@ static func reference_army(faction: String) -> Dictionary:
 	return {"error": "", "list": list}
 
 static func identity_for_saved_entry(selection: Dictionary, entry: Dictionary) -> String:
-	return canonical_id(str(selection.faction), str(entry.definition_id))
+	var entry_faction := AllyRules.faction_for_definition(str(entry.definition_id), str(selection.faction))
+	return canonical_id(entry_faction, str(entry.definition_id))
+
+static func extra_catalog_enhancements(units: Array[Dictionary]) -> Array[Dictionary]:
+	var tables := [
+		{"faction": "Necrons", "detachment": CanoptekCourt.DETACHMENT_ID, "records": CanoptekCourt.ENHANCEMENTS, "check": Callable(CanoptekCourt, "enhancement_allowed_for_unit")},
+		{"faction": "Orks", "detachment": WarHorde.DETACHMENT_ID, "records": WarHorde.ENHANCEMENTS, "check": Callable()},
+		{"faction": "Orks", "detachment": GreenTide.DETACHMENT_ID, "records": GreenTide.ENHANCEMENTS, "check": Callable(GreenTide, "enhancement_allowed_for_unit")},
+		{"faction": "Imperial Knights", "detachment": ImperialKnightsRules.DETACHMENT_ID, "records": ImperialKnightsRules.ENHANCEMENTS, "check": Callable()},
+		{"faction": "Imperial Knights", "detachment": SpearheadAtArms.DETACHMENT_ID, "records": SpearheadAtArms.ENHANCEMENTS, "check": Callable(SpearheadAtArms, "enhancement_allowed_for_unit")},
+		{"faction": "Chaos Knights", "detachment": ChaosKnightsRules.DETACHMENT_ID, "records": ChaosKnightsRules.ENHANCEMENTS, "check": Callable()},
+		{"faction": "Chaos Knights", "detachment": LordsOfDread.DETACHMENT_ID, "records": LordsOfDread.ENHANCEMENTS, "check": Callable(LordsOfDread, "enhancement_allowed_for_unit")},
+	]
+	var out: Array[Dictionary] = []
+	for group: Dictionary in tables:
+		var faction := str(group.faction)
+		var records: Dictionary = group.records
+		var custom_check: Callable = group.check
+		for enh_id: Variant in records:
+			var rec: Dictionary = records[enh_id]
+			var datasheets: Array[String] = []
+			for u: Dictionary in units:
+				if str(u.get("faction", "")) != faction:
+					continue
+				var slug := str(u.get("source_id", ""))
+				var kws: Array = u.get("keywords", [])
+				var upper_kws := str(kws).to_upper()
+				var ok := false
+				if custom_check.is_valid():
+					ok = bool(custom_check.call(str(enh_id), str(u.get("id", "")), kws))
+				else:
+					ok = "CHARACTER" in upper_kws and "EPIC HERO" not in upper_kws
+				if ok:
+					datasheets.append(slug)
+			if not datasheets.is_empty():
+				out.append({
+					"id": str(enh_id),
+					"name": str(rec.get("name", str(enh_id))),
+					"cost": int(rec.get("cost", 0)),
+					"detachment": str(rec.get("detachment", group.detachment)),
+					"rule": "Wahapedia 11e Enhancement (%s)" % str(rec.get("detachment", group.detachment)),
+					"datasheets": datasheets,
+				})
+	out.append_array(FactionRegistry.extra_catalog_enhancements(units))
+	return out

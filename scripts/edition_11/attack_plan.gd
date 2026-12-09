@@ -53,6 +53,10 @@ const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_childre
 const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
 const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd")
 const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
+const CanoptekCourt = preload("res://scripts/edition_11/canoptek_court.gd")
+const GreenTide = preload("res://scripts/edition_11/green_tide.gd")
+const SpearheadAtArms = preload("res://scripts/edition_11/spearhead_at_arms.gd")
+const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
 
 static func _combine_rerolls(current: String, additional: String) -> String:
 	if current == "all" or additional == "all": return "all"
@@ -67,7 +71,9 @@ static func vanguard_wound_reroll(state: Dictionary, squad: int, melee: bool) ->
 static func _vanguard_wound_reroll(state: Dictionary, squad: int, melee: bool) -> String:
 	if str(state.get("phase", "")) != ("fight" if melee else "shooting"): return "none"
 	var doctrines: Dictionary = state.get("combat_doctrines", {})
-	if str(doctrines.get("detachment", "")) != "phobos-shock-force": return "none"
+	var owner := int(state.get("squads", {}).get(squad, {}).get("owner", -1))
+	var det := Doctrines.detachment_for(state, owner) if owner in [1, 2] and Doctrines.enabled(state) else str(doctrines.get("detachment", ""))
+	if det != "phobos-shock-force": return "none"
 	var ambush_marks: Dictionary = doctrines.get("vanguard_ambushers", {})
 	return "ones" if int(ambush_marks.get(squad, -1)) == int(state.get("turn", -2)) else "none"
 
@@ -154,6 +160,7 @@ static func legal_targets(state: Dictionary, model: int, melee: bool, weapon_id:
 		if state.squads[target].owner == unit.owner or Geometry.alive(state, target).is_empty(): continue
 		if not melee and EmperorsChildrenRules.thrill_seekers_target_blocked(state, unit.squad, target, state.phase): continue
 		if GenestealerCultsRules.coordinated_trap_target_blocked(state, unit.squad, target): continue
+		if FactionRegistry.hook_target_blocked(state, unit.squad, target, melee, str(state.get("phase", ""))): continue
 		if melee and not AircraftRules.may_fight_in_melee(state, int(unit.squad), target): continue
 		if _snap_shooting_attacker(state, unit.squad) and (MarineEnhancements.blocks_snap_shooting(state, target) or GenestealerCultsRules.blocks_snap_shooting(state, target)): continue
 		var target_weapon := UnitAbilities.weapon(state, model, target, weapon, melee)
@@ -283,7 +290,7 @@ static func prepare(state: Dictionary, squad: int, melee: bool, entries: Array, 
 		if MarineEnhancements.active(state, squad, MarineEnhancements.MASTER_FORGED_FIREARMS) or MarineEnhancements.honour_of_vigilance_active(state, squad) or MarineEnhancements.hunters_eye_active(state, squad) or MarineEnhancements.veteran_of_behemoth_active(state, squad): return _prepare_equipped(state, squad, melee, entries, lethal, hail_target, indirect_shooting)
 	for model: int in Geometry.alive(state, squad):
 		if TargetAuguryWeb.active(state, model): return _prepare_equipped(state, squad, melee, entries, lethal, hail_target, indirect_shooting)
-	if UnitAbilities.enabled(state) or DrukhariRules.enabled(state) or EmperorsChildrenRules.enabled(state) or GenestealerCultsRules.enabled(state) or GreyKnightsRules.enabled(state) or AdeptusCustodesRules.enabled(state): return _prepare_equipped(state, squad, melee, entries, lethal, hail_target, indirect_shooting)
+	if UnitAbilities.enabled(state) or DrukhariRules.enabled(state) or EmperorsChildrenRules.enabled(state) or GenestealerCultsRules.enabled(state) or GreyKnightsRules.enabled(state) or AdeptusCustodesRules.enabled(state) or FactionRegistry.any_rules_module_enabled(state): return _prepare_equipped(state, squad, melee, entries, lethal, hail_target, indirect_shooting)
 	if Doctrines.detachment_for(state, int(state.squads[squad].get("owner", -1))) == "ironstorm-spearhead": return _prepare_equipped(state, squad, melee, entries, lethal, hail_target, indirect_shooting)
 	var ability_error := Hail.choice_error(state, squad, hail_target, melee)
 	if not ability_error.is_empty(): return {"error": ability_error}
@@ -425,14 +432,19 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 		context.hit_modifier += ChaosKnightsRules.hit_bonus(state, squad, row.target)
 		context.hit_modifier += ImperialKnightsRules.hit_bonus(state, squad, row.target, melee)
 		context.hit_modifier += VotannRules.hit_bonus(state, squad, model, row.target, melee)
-		context.hit_modifier += DrukhariRules.hit_bonus(state, squad, model, row.target, melee) + EmperorsChildrenRules.hit_bonus(state, squad, model, row.target, melee) + GenestealerCultsRules.hit_bonus(state, squad, model, row.target, melee) + GreyKnightsRules.hit_bonus(state, squad, model, row.target, melee) + GreyKnightsRules.defender_hit_modifier(state, row.target, melee) + AdeptusCustodesRules.defender_hit_modifier(state, row.target, melee)
-		if not melee and (ChaosKnightsRules.unit_has_stealth(state, row.target) or ImperialKnightsRules.unit_has_stealth(state, row.target) or DrukhariRules.unit_has_stealth(state, row.target) or GreyKnightsRules.unit_has_stealth(state, row.target)):
+		context.hit_modifier += DrukhariRules.hit_bonus(state, squad, model, row.target, melee) + EmperorsChildrenRules.hit_bonus(state, squad, model, row.target, melee) + GenestealerCultsRules.hit_bonus(state, squad, model, row.target, melee) + GreyKnightsRules.hit_bonus(state, squad, model, row.target, melee) + GreyKnightsRules.defender_hit_modifier(state, row.target, melee) + AdeptusCustodesRules.defender_hit_modifier(state, row.target, melee) + FactionRegistry.hook_hit_bonus(state, squad, model, row.target, melee) + FactionRegistry.hook_defender_hit_modifier(state, row.target, melee)
+		if not melee and (ChaosKnightsRules.unit_has_stealth(state, row.target) or ImperialKnightsRules.unit_has_stealth(state, row.target) or DrukhariRules.unit_has_stealth(state, row.target) or GreyKnightsRules.unit_has_stealth(state, row.target) or FactionRegistry.hook_unit_has_stealth(state, row.target)):
 			context.hit_modifier -= 1
 		if ChaosKnightsRules.hit_reroll_ones_from_aura(state, squad, melee) and not context.get("snap_shooting", false) and not context.get("indirect_fire", false):
 			context.hit_reroll = _combine_rerolls(str(context.get("hit_reroll", "none")), "ones")
 		var ik_hit_reroll := ImperialKnightsRules.hit_reroll(state, squad, melee)
 		if ik_hit_reroll != "none" and not context.get("snap_shooting", false) and not context.get("indirect_fire", false):
 			context.hit_reroll = _combine_rerolls(str(context.get("hit_reroll", "none")), ik_hit_reroll)
+		if SpearheadAtArms.armiger_has_bonded_enhancement(state, squad, "mentors-pride") and not context.get("snap_shooting", false) and not context.get("indirect_fire", false):
+			context.hit_reroll = _combine_rerolls(str(context.get("hit_reroll", "none")), "ones")
+		var cc_hit_reroll := CanoptekCourt.hit_reroll_mode(state, squad)
+		if not cc_hit_reroll.is_empty() and not context.get("snap_shooting", false) and not context.get("indirect_fire", false):
+			context.hit_reroll = _combine_rerolls(str(context.get("hit_reroll", "none")), cc_hit_reroll)
 		var lov_hit_reroll := VotannRules.hit_reroll(state, squad, model, row.target, melee)
 		if lov_hit_reroll != "none" and not context.get("snap_shooting", false) and not context.get("indirect_fire", false):
 			context.hit_reroll = _combine_rerolls(str(context.get("hit_reroll", "none")), lov_hit_reroll)
@@ -441,10 +453,12 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 		var gsc_hit_reroll := GenestealerCultsRules.hit_reroll(state, squad, model, row.target, melee, weapon.get("keywords", {}))
 		var gk_hit_reroll := GreyKnightsRules.hit_reroll(state, squad, model, row.target, melee, weapon.get("keywords", {}))
 		var ac_hit_reroll := AdeptusCustodesRules.hit_reroll(state, squad, model, row.target, melee, weapon.get("keywords", {}))
+		var reg_hit_reroll := FactionRegistry.hook_hit_reroll(state, squad, model, row.target, melee, weapon.get("keywords", {}))
 		if ec_hit_reroll != "none" and dru_hit_reroll == "none": dru_hit_reroll = ec_hit_reroll
 		if gsc_hit_reroll != "none": dru_hit_reroll = _combine_rerolls(dru_hit_reroll, gsc_hit_reroll)
 		if gk_hit_reroll != "none": dru_hit_reroll = _combine_rerolls(dru_hit_reroll, gk_hit_reroll)
 		if ac_hit_reroll != "none": dru_hit_reroll = _combine_rerolls(dru_hit_reroll, ac_hit_reroll)
+		if reg_hit_reroll != "none": dru_hit_reroll = _combine_rerolls(dru_hit_reroll, reg_hit_reroll)
 		if dru_hit_reroll != "none" and not context.get("snap_shooting", false) and not context.get("indirect_fire", false):
 			context.hit_reroll = _combine_rerolls(str(context.get("hit_reroll", "none")), dru_hit_reroll)
 		var ck_wound_reroll := ChaosKnightsRules.wound_reroll(state, squad, row.target)
@@ -453,7 +467,9 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 		var ik_wound_reroll := ImperialKnightsRules.wound_reroll(state, squad, row.target)
 		if ik_wound_reroll != "none":
 			context.wound_reroll = _combine_wound_rerolls(str(context.get("wound_reroll", "none")), ik_wound_reroll)
-		var lov_wound_reroll := VotannRules.wound_reroll(state, squad, str(row.get("weapon", "")), melee)
+		if CanoptekCourt.hyperphasic_fulcrum_wound_reroll_ones(state, squad):
+			context.wound_reroll = _combine_wound_rerolls(str(context.get("wound_reroll", "none")), "ones")
+		var lov_wound_reroll := VotannRules.wound_reroll(state, squad, str(row.get("weapon", "")), melee, model, row.target)
 		if lov_wound_reroll != "none":
 			context.wound_reroll = _combine_wound_rerolls(str(context.get("wound_reroll", "none")), lov_wound_reroll)
 		var dru_wound_reroll := DrukhariRules.wound_reroll(state, squad, model, row.target, melee)
@@ -461,10 +477,12 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 		var gsc_wound_reroll := GenestealerCultsRules.wound_reroll(state, squad, model, row.target, melee)
 		var gk_wound_reroll := GreyKnightsRules.wound_reroll(state, squad, model, row.target, melee)
 		var ac_wound_reroll := AdeptusCustodesRules.wound_reroll(state, squad, model, row.target, melee)
+		var reg_wound_reroll := FactionRegistry.hook_wound_reroll(state, squad, model, row.target, melee)
 		if ec_wound_reroll != "none" and dru_wound_reroll == "none": dru_wound_reroll = ec_wound_reroll
 		if gsc_wound_reroll != "none": dru_wound_reroll = _combine_wound_rerolls(dru_wound_reroll, gsc_wound_reroll)
 		if gk_wound_reroll != "none": dru_wound_reroll = _combine_wound_rerolls(dru_wound_reroll, gk_wound_reroll)
 		if ac_wound_reroll != "none": dru_wound_reroll = _combine_wound_rerolls(dru_wound_reroll, ac_wound_reroll)
+		if reg_wound_reroll != "none": dru_wound_reroll = _combine_wound_rerolls(dru_wound_reroll, reg_wound_reroll)
 		if dru_wound_reroll != "none":
 			context.wound_reroll = _combine_wound_rerolls(str(context.get("wound_reroll", "none")), dru_wound_reroll)
 		if ImperialKnightsRules.martial_valour_active(state, model) and not context.get("machine_spirit_power", false):
@@ -479,6 +497,8 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 			if not context.get("machine_spirit_power", false):
 				context.machine_spirit_power = true
 				context.machine_spirit_source = "Advanced Firepower"
+			context.free_damage_reroll = true
+		if FactionRegistry.hook_free_damage_reroll(state, model, row.target, melee):
 			context.free_damage_reroll = true
 		if not melee and (ImperialKnightsRules.conversion_critical_applies(state, model, str(row.get("weapon", "")), float(sight.get("distance", 0.0)), melee) or VotannRules.conversion_critical_applies(state, str(row.get("weapon", "")), float(sight.get("distance", 0.0)), melee)):
 			context.critical_hit_threshold = mini(int(context.get("critical_hit_threshold", 6)), 4)
@@ -577,7 +597,7 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 		var target_defense := defender(state, row.target, melee)
 		if not target_defense.error.is_empty(): return target_defense
 		var defensive_modifier := UnitAbilities.defensive_wound_modifier(state, row.target, int(profile.strength), int(target_defense.toughness), melee)
-		defensive_modifier += VotannRules.defender_wound_modifier(state, row.target, int(profile.strength), int(target_defense.toughness)) + EmperorsChildrenRules.defender_wound_modifier(state, row.target, int(profile.strength), int(target_defense.toughness), melee) + GenestealerCultsRules.defender_wound_modifier(state, row.target, int(profile.strength), int(target_defense.toughness), melee) + AdeptusCustodesRules.defender_wound_modifier(state, row.target, int(profile.strength), int(target_defense.toughness), melee)
+		defensive_modifier += VotannRules.defender_wound_modifier(state, row.target, int(profile.strength), int(target_defense.toughness)) + EmperorsChildrenRules.defender_wound_modifier(state, row.target, int(profile.strength), int(target_defense.toughness), melee) + GenestealerCultsRules.defender_wound_modifier(state, row.target, int(profile.strength), int(target_defense.toughness), melee) + AdeptusCustodesRules.defender_wound_modifier(state, row.target, int(profile.strength), int(target_defense.toughness), melee) + FactionRegistry.hook_defender_wound_modifier(state, row.target, int(profile.strength), int(target_defense.toughness), melee)
 		defensive_modifier += OrksBatch3.hardy_bioniks_wound_modifier(state, row.target, int(profile.strength), int(target_defense.toughness))
 		var prophet_w_bonus := OrksBatch3.prophet_melee_bonus(state, squad, melee)
 		if prophet_w_bonus > 0: context.wound_modifier = clampi(int(context.get("wound_modifier", 0)) + prophet_w_bonus, -1, 1)
@@ -585,7 +605,7 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 		if wazbom_w_bonus > 0: context.wound_modifier = clampi(int(context.get("wound_modifier", 0)) + wazbom_w_bonus, -1, 1)
 		var lov_w_bonus := VotannRules.attacker_wound_modifier(state, squad)
 		if lov_w_bonus > 0: context.wound_modifier = clampi(int(context.get("wound_modifier", 0)) + lov_w_bonus, -1, 1)
-		var dru_w_bonus := DrukhariRules.attacker_wound_modifier(state, squad, melee) + EmperorsChildrenRules.attacker_wound_modifier(state, squad, model, row.target, melee) + GenestealerCultsRules.attacker_wound_modifier(state, squad, model, row.target, melee) + AdeptusCustodesRules.attacker_wound_modifier(state, squad, model, row.target, melee)
+		var dru_w_bonus := DrukhariRules.attacker_wound_modifier(state, squad, melee) + EmperorsChildrenRules.attacker_wound_modifier(state, squad, model, row.target, melee) + GenestealerCultsRules.attacker_wound_modifier(state, squad, model, row.target, melee) + AdeptusCustodesRules.attacker_wound_modifier(state, squad, model, row.target, melee) + FactionRegistry.hook_attacker_wound_modifier(state, squad, model, row.target, melee)
 		if dru_w_bonus > 0: context.wound_modifier = clampi(int(context.get("wound_modifier", 0)) + dru_w_bonus, -1, 1)
 		if defensive_modifier != 0: context.wound_modifier = clampi(int(context.get("wound_modifier", 0)) + defensive_modifier, -1, 1)
 		var tactical_foresight_modifier := DetachmentStratagems.tactical_foresight_wound_modifier(state, squad, row.target, int(profile.strength), int(target_defense.toughness))
@@ -628,7 +648,7 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 			var indirect_attack: bool = indirect_shooting and weapon.keywords.get("indirect-fire", false)
 			if indirect_attack:
 				indirect_assignments += 1
-				context.benefit_of_cover = not profile.keywords.get("ignores-cover", false) and not UnitAbilities.cover_denial_mark_active(state, state.squads[squad].owner, row.target) and not VotannRules.ignores_cover_for_target(state, row.target) and not DrukhariRules.ignores_cover_for_target(state, row.target) and not DrukhariRules.rain_of_cruelty_active(state, squad) and not GenestealerCultsRules.ignores_cover(state, squad, row.target, melee)
+				context.benefit_of_cover = not profile.keywords.get("ignores-cover", false) and not UnitAbilities.cover_denial_mark_active(state, state.squads[squad].owner, row.target) and not VotannRules.ignores_cover_for_target(state, row.target) and not DrukhariRules.ignores_cover_for_target(state, row.target) and not DrukhariRules.rain_of_cruelty_active(state, squad) and not GenestealerCultsRules.ignores_cover(state, squad, row.target, melee) and not FactionRegistry.hook_ignores_cover(state, squad, row.target, melee)
 				context.hit_reroll = "none"
 				context.indirect_fire = true
 				context.indirect_hit_cap = 3 if _stationary(state, squad) and _visible_to_friendly(state, squad, row.target) else 5
@@ -637,7 +657,7 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 			var policy := DetachmentStratagems.hit_policy(state, squad, sight.distance, float(weapon.range_inches))
 			if not policy.is_empty() and not context.get("snap_shooting", false) and not indirect_attack: context.hit_reroll = policy
 			if Incursors.scanned(state, state.squads[squad].owner, row.target) and not context.get("snap_shooting", false) and not indirect_attack: context.hit_reroll = _combine_rerolls(str(context.get("hit_reroll", "none")), "ones")
-			if not indirect_attack: context.benefit_of_cover = (sight.cover or ChaosKnightsRules.infernal_aegis_cover(state, row.target) or ImperialKnightsRules.ion_aegis_or_selfless_cover(state, row.target) or DrukhariRules.unit_has_cover(state, row.target) or EmperorsChildrenRules.unit_has_cover(state, row.target) or GenestealerCultsRules.unit_has_cover(state, row.target)) and not profile.keywords.get("ignores-cover", false) and not ChaosKnightsRules.ignores_cover(state, squad, row.target, melee) and not ImperialKnightsRules.ignores_cover(state, squad, melee) and not UnitAbilities.cover_denial_mark_active(state, state.squads[squad].owner, row.target) and not VotannRules.ignores_cover_for_target(state, row.target) and not DrukhariRules.ignores_cover_for_target(state, row.target) and not DrukhariRules.rain_of_cruelty_active(state, squad) and not GenestealerCultsRules.ignores_cover(state, squad, row.target, melee)
+			if not indirect_attack: context.benefit_of_cover = (sight.cover or ChaosKnightsRules.infernal_aegis_cover(state, row.target) or ImperialKnightsRules.ion_aegis_or_selfless_cover(state, row.target) or DrukhariRules.unit_has_cover(state, row.target) or EmperorsChildrenRules.unit_has_cover(state, row.target) or GenestealerCultsRules.unit_has_cover(state, row.target) or FactionRegistry.hook_unit_has_cover(state, row.target)) and not profile.keywords.get("ignores-cover", false) and not ChaosKnightsRules.ignores_cover(state, squad, row.target, melee) and not ImperialKnightsRules.ignores_cover(state, squad, melee) and not UnitAbilities.cover_denial_mark_active(state, state.squads[squad].owner, row.target) and not VotannRules.ignores_cover_for_target(state, row.target) and not DrukhariRules.ignores_cover_for_target(state, row.target) and not DrukhariRules.rain_of_cruelty_active(state, squad) and not GenestealerCultsRules.ignores_cover(state, squad, row.target, melee) and not FactionRegistry.hook_ignores_cover(state, squad, row.target, melee)
 			if Doctrines.rapid_fire_active(state, squad, profile, sight.distance):
 				var rf_val: Variant = profile.keywords["rapid-fire"]
 				if rf_val is int or (rf_val is float and rf_val == floor(rf_val)): bonus += int(rf_val)
@@ -671,7 +691,7 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 		if weapon_sentinels:
 			context.hit_modifier = 0
 			context.wound_modifier = 0
-		if ChaosKnightsRules.ignores_hit_wound_modifiers(state, squad, row.target, melee) or AdeptusCustodesRules.ignores_hit_wound_modifiers(state, squad, melee):
+		if ChaosKnightsRules.ignores_hit_wound_modifiers(state, squad, row.target, melee) or AdeptusCustodesRules.ignores_hit_wound_modifiers(state, squad, melee) or FactionRegistry.hook_ignores_hit_wound_modifiers(state, squad, melee):
 			context.hit_modifier = 0
 			context.wound_modifier = 0
 		if VotannRules.ignores_hit_modifiers(state, squad, model, melee):
@@ -777,6 +797,16 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 			profile.keywords["lethal-hits"] = true
 		if melee:
 			WarHorde.apply_melee_weapon_bonuses(state, squad, model, profile)
+			var gt_sus := GreenTide.boyz_sustained_hits(state, squad, true)
+			if gt_sus > 0:
+				profile.keywords["sustained-hits"] = maxi(gt_sus, int(profile.keywords.get("sustained-hits", 0)))
+			if GreenTide.infantry_charge_lethal_hits(state, squad, row.target, true):
+				profile.keywords["lethal-hits"] = true
+			if SpearheadAtArms.armiger_has_bonded_enhancement(state, squad, "fables-of-nightmare"):
+				profile.keywords["precision"] = true
+			var gt_atk := GreenTide.ferocious_show_off_attacks_bonus(state, model) + GreenTide.unbridled_carnage_attacks_bonus(state, squad, true)
+			if gt_atk > 0 and profile.get("attacks") is int:
+				profile.attacks = int(profile.attacks) + gt_atk
 			if OrksBatch1.tide_of_muscle_active(state, squad, true):
 				profile.keywords["lethal-hits"] = true
 			if OrksBatch1.might_is_right_active(state, squad, model, true):
@@ -798,7 +828,7 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 			profile.strength = int(profile.get("strength", 0)) + 1
 		if not melee and OrksBatch56.is_burna_bombed(state, row.target):
 			profile.keywords["ignores-cover"] = true
-		if ChaosKnightsRules.bloodlust_devastating_wounds(state, squad, melee):
+		if ChaosKnightsRules.bloodlust_devastating_wounds(state, squad, melee) or CanoptekCourt.cynosure_devastating_wounds(state, squad):
 			profile.keywords["devastating-wounds"] = true
 		var ck_ap_bonus := ChaosKnightsRules.close_range_killers_ap_bonus(state, squad, row.target)
 		if ck_ap_bonus > 0:
@@ -810,12 +840,14 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 		GenestealerCultsRules.apply_weapon_bonuses(state, squad, model, row.target, melee, profile)
 		GreyKnightsRules.apply_weapon_bonuses(state, squad, model, row.target, melee, profile)
 		AdeptusCustodesRules.apply_weapon_bonuses(state, squad, model, row.target, melee, profile)
+		FactionRegistry.hook_apply_weapon_bonuses(state, squad, model, row.target, melee, profile)
 		if not melee and profile.keywords.get("ignores-cover", false):
 			context.benefit_of_cover = false
 		if profile.keywords.get("hazardous", false):
 			hazardous_slots[slot] = true
 		profile.ap = OrksBatch1.arrogant_invulnerability_ap(state, row.target, int(profile.get("ap", 0)))
 		profile.ap = AdeptusCustodesRules.defender_ap_adjustment(state, row.target, int(profile.get("ap", 0)))
+		profile.ap = FactionRegistry.hook_defender_ap_adjustment(state, row.target, int(profile.get("ap", 0)))
 		var target_is_infantry: bool = "INFANTRY" in raw_context.target_keywords
 		var target_is_psyker: bool = "PSYKER" in raw_context.target_keywords
 		var target_is_monster_or_vehicle: bool = "MONSTER" in raw_context.target_keywords or "VEHICLE" in raw_context.target_keywords
@@ -835,11 +867,11 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 			profile.keywords["sustained-hits"] = maxi(int(profile.keywords.get("sustained-hits", 0)), int(profile.keywords["sustained-hits-non-monster-vehicle"]))
 		# Expand attack-count/eligibility mechanics before pooling identical attacks.
 		for keyword in ["rapid-fire", "assault", "heavy", "ignores-cover", "blast", "hazardous", "close-quarters", "hunter", "extra-attacks", "lance", "cleave", "melta", "devastating-wounds-infantry", "devastating-wounds-monster-vehicle", "devastating-wounds-psyker", "lethal-hits-non-monster-vehicle", "lethal-hits-monster-vehicle", "sustained-hits-monster-vehicle", "sustained-hits-non-monster-vehicle"]: profile.keywords.erase(keyword)
-		var dru_lethal := (DrukhariRules.enabled(state) and DrukhariRules.is_drukhari_model(state.units[model])) or (GenestealerCultsRules.enabled(state) and GenestealerCultsRules.is_genestealer_cults_model(state.units[model])) or (GreyKnightsRules.enabled(state) and GreyKnightsRules.is_grey_knights_model(state.units[model])) or (AdeptusCustodesRules.enabled(state) and AdeptusCustodesRules.is_adeptus_custodes_model(state.units[model]))
+		var dru_lethal := (DrukhariRules.enabled(state) and DrukhariRules.is_drukhari_model(state.units[model])) or (GenestealerCultsRules.enabled(state) and GenestealerCultsRules.is_genestealer_cults_model(state.units[model])) or (GreyKnightsRules.enabled(state) and GreyKnightsRules.is_grey_knights_model(state.units[model])) or (AdeptusCustodesRules.enabled(state) and AdeptusCustodesRules.is_adeptus_custodes_model(state.units[model])) or FactionRegistry.any_rules_module_enabled(state)
 		if UnitAbilities.enabled(state) or dru_lethal: context.use_lethal_hits = true
 		if not lethal and not UnitAbilities.enabled(state) and not dru_lethal: profile.keywords.erase("lethal-hits")
 		var skill_characteristic := "WS" if melee else "BS"
-		var ignore_skill_modifiers := DetachmentStratagems.might_ignore_active(state, squad) or DetachmentStratagems.unbowed_conviction_active(state, squad) or DetachmentStratagems.spoor_of_the_unholy_active(state, squad) or UnitAbilities.Techmarine.characteristic_modifier_ignore_active(state, model) or UnitAbilities.has(state, squad, "deathwing") or vindicator_siege_shield or weapon_sentinels or AdeptusCustodesRules.ignores_bs_modifiers(state, squad, melee)
+		var ignore_skill_modifiers := DetachmentStratagems.might_ignore_active(state, squad) or DetachmentStratagems.unbowed_conviction_active(state, squad) or DetachmentStratagems.spoor_of_the_unholy_active(state, squad) or UnitAbilities.Techmarine.characteristic_modifier_ignore_active(state, model) or UnitAbilities.has(state, squad, "deathwing") or vindicator_siege_shield or weapon_sentinels or AdeptusCustodesRules.ignores_bs_modifiers(state, squad, melee) or FactionRegistry.hook_ignores_bs_modifiers(state, squad, melee)
 		var skill_modifier := WeaponCharacteristics.modifier(state, squad, model, skill_characteristic)
 		if UnitAbilities.slayer_oath_active(state, squad, row.target) or VotannRules.ignores_bs_modifiers(state, squad, melee): skill_modifier = maxi(0, skill_modifier)
 		var plunging_fire := not melee and Terrain.plunging_fire_applies(state, model, row.target, sight)

@@ -1,5 +1,6 @@
 extends RefCounted
 ## Unit-wide grants are computed from living sources, not copied permanently to recipients.
+const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
 const Detection = preload("res://scripts/edition_11/detection_rules.gd")
 const MarineEnhancements = preload("res://scripts/edition_11/stormlance_enhancements.gd")
@@ -15,6 +16,7 @@ const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
 const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
 const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd")
 const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
+const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
 const GRANTS := {
 	"chaplain-grimaldus": [{"target": 5, "against": "any"}],
 	"death-company-dreadnought": [{"target": 6, "against": "any"}],
@@ -113,6 +115,8 @@ static func rules(state: Dictionary, model: int) -> Variant:
   if rule not in result: result.append(rule)
  for rule: Dictionary in AdeptusCustodesRules.feels_no_pain_for_unit(state, state.units[model]):
   if rule not in result: result.append(rule)
+ for rule: Dictionary in FactionRegistry.hook_feels_no_pain_for_unit(state, state.units[model]):
+  if rule not in result: result.append(rule)
  for rule: Dictionary in NecronCryptothralls.bound_creation_grants(state, model):
   if rule not in result: result.append(rule.duplicate())
  squad = int(state.units[model].squad)
@@ -156,5 +160,5 @@ static func _seeker_active(state: Dictionary, model: int) -> bool:
  var objective: Dictionary = objectives[selected]
  if objective.get("kind", "") == "terrain":
   var bounds: Rect2 = objective.bounds
-  return unit.position.distance_to(unit.position.clamp(bounds.position, bounds.end)) <= float(unit.radius) + 0.001
- return maxf(0.0, unit.position.distance_to(objective.position) - float(unit.radius) - 20.0 / 25.4) <= 3.001 and absf(float(unit.get("elevation", 0.0)) - float(objective.get("elevation", 0.0))) <= 5.0
+  return BaseGeometry.overlaps_rect(unit, bounds, 0.001)
+ return maxf(0.0, BaseGeometry.distance_to_point(unit, objective.position) - 20.0 / 25.4) <= 3.001 and absf(float(unit.get("elevation", 0.0)) - float(objective.get("elevation", 0.0))) <= 5.0

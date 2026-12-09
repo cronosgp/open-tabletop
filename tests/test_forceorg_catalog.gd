@@ -102,5 +102,47 @@ func run() -> void:
 	check("not the complete miniature" in panel.selected_description.text, "Component picker explains how to select the complete parent assembly")
 	check(panel._entry_title({"name": "32mm", "kind": "CustomMesh"}).begins_with("Base:"), "Named bases are identifiable")
 	check("Part 1" in panel._entry_title({"name": "Necron / component 1", "kind": "CustomMesh"}), "Child components have a readable label")
+	check(Assets.clean_display_name("[FF0200]Mystic Tenticles[-]") == "Mystic Tenticles", "clean_display_name strips TTS hex BBCode tags cleanly")
+	var raw_base_info := Assets.classify_browser_entry({"name": "32mm", "kind": "CustomMesh"}, false)
+	var raw_part_info := Assets.classify_browser_entry({"name": "Intercessor / component 1", "path": "ObjectStates/1/ChildObjects/0", "kind": "CustomMesh"}, false)
+	var raw_utility_info := Assets.classify_browser_entry({"name": "Sunlight", "kind": "CustomMesh"}, false)
+	var bundle_no_conv := Assets.classify_browser_entry({"name": "Tank", "kind": "CustomAssetbundle", "references": {"AssetbundleURL": "https://example.invalid/tank.unity3d"}}, false)
+	var usable_mini := Assets.classify_browser_entry({"name": "[0055ff]Intercessor[-]", "kind": "CustomMesh", "source_group_hint": "Ultramarines", "references": {"MeshURL": "https://example.invalid/i.obj"}}, false)
+	check(not bool(raw_base_info.get("usable", true)) and str(raw_base_info.get("category", "")) == "base", "classify_browser_entry hides raw base geometry by default")
+	check(not bool(raw_part_info.get("usable", true)) and str(raw_part_info.get("category", "")) == "component", "classify_browser_entry hides loose components by default")
+	check(not bool(raw_utility_info.get("usable", true)) and str(raw_utility_info.get("category", "")) == "utility", "classify_browser_entry hides TTS utility objects by default")
+	check(not bool(bundle_no_conv.get("usable", true)) and str(bundle_no_conv.get("category", "")) == "bundle_needs_converter", "classify_browser_entry flags unconvertible bundles when converter is unavailable")
+	check(bool(usable_mini.get("usable", false)) and str(usable_mini.get("clean_name", "")) == "Intercessor" and str(usable_mini.get("family_label", "")) == "Ultramarines", "classify_browser_entry exposes clean miniature name and paint family")
+	var buildable_ids: Array[String] = []
+	for b_unit: Dictionary in preload("res://scripts/ui/model_import_browser.gd").load_buildable_units():
+		buildable_ids.append(str(b_unit.get("id", "")))
+	check(not buildable_ids.is_empty() and not ("40kdc:11e:imperial-knights:sir-hekhtur" in buildable_ids), "Buildable unit picker includes 11e units and excludes unbuildable legacy profiles")
+	var Matcher := preload("res://scripts/forceorg_matcher.gd")
+	check(Matcher.clean_match_label("[FF0000]24/24 Wolf Guard Terminator #1 photoscan 2024-03-15[-]") == "Wolf Guard Terminator", "clean_match_label strips TTS tags, wound counters, hashes, and photoscan dates")
+	check(Matcher.clean_match_label("Captain 40mm") == "Captain", "clean_match_label strips trailing base sizes without mutating source entry names")
+	DirAccess.make_dir_recursive_absolute(variant_root.path_join("tiles"))
+	var tile_json := variant_root.path_join("tiles/ForceOrg-tiles.json")
+	var f_tile := FileAccess.open(tile_json, FileAccess.WRITE)
+	f_tile.store_string(JSON.stringify({"ObjectStates": [
+		{"GUID": "02b8b4", "Name": "Custom_Tile", "ContainedObjects": [
+			{"GUID": "nec001", "Nickname": "Necron Warriors", "CustomMesh": {"MeshURL": "https://example.invalid/nw1.obj"}, "States": {
+				"2": {"GUID": "nec002", "Nickname": "State 2 Loadout", "CustomMesh": {"MeshURL": "https://example.invalid/nw2.obj"}}
+			}}
+		]},
+		{"GUID": "cafe01", "Name": "Bag", "ContainedObjects": [
+			{"GUID": "unk001", "Nickname": "Custom Model", "CustomMesh": {"MeshURL": "https://example.invalid/unk.obj"}}
+		]}
+	]}))
+	f_tile.close()
+	var tile_scan := Assets.scan(tile_json)
+	check(tile_scan.error.is_empty() and tile_scan.entries.size() == 3, "Tile scan captures base state, alternate States, and bag containers")
+	var raw_tile_entries: Array = tile_scan.get("entries", [])
+	var state_entries: Array = raw_tile_entries.filter(func(e: Dictionary) -> bool: return str(e.get("guid", "")) in ["nec001", "nec002"])
+	check(state_entries.size() == 2 and str(state_entries[0].get("source_group_hint", "")) == "Necrons" and str(state_entries[1].get("source_group_hint", "")) == "Necrons", "Non-Lua ForceOrg tile GUID resolves exact collection name")
+	check(str(state_entries[0].get("family_root_path", "")) == str(state_entries[1].get("family_root_path", "")) and str(state_entries[0].get("state_key", "")) != str(state_entries[1].get("state_key", "")), "TTS States entries share family_root_path with distinct state_key")
+	var unk_entries: Array = raw_tile_entries.filter(func(e: Dictionary) -> bool: return str(e.get("guid", "")) == "unk001")
+	check(unk_entries.size() == 1 and str(unk_entries[0].get("source_group_hint", "")) == "Collection CAFE01", "Unnamed container bags fall back to Collection <GUID>")
+	var state_variants := Matcher.variants("40kdc:11e:necrons:necron-warriors", tile_scan.entries)
+	check(state_variants.size() >= 2, "Matcher groups TTS States siblings alongside base matched miniature")
 	print("Static ForceOrg catalog checks: %d failures" % failures)
 	quit(0 if failures == 0 else 1)

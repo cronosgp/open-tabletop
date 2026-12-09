@@ -48,15 +48,18 @@ const MARINE_DETACHMENTS := {
 }
 
 const NECRON_DETACHMENTS := {
-	"awakened-dynasty": {"id": "awakened-dynasty", "source_id": "000000756", "name": "Awakened Dynasty", "dp": 3, "force_dispositions": ["take-and-hold", "priority-assets"]},
+	"awakened-dynasty": {"id": "awakened-dynasty", "source_id": "000000756", "name": "Awakened Dynasty", "dp": 3, "force_dispositions": ["take-and-hold", "priority-assets"], "supported": true},
+	"canoptek-court": {"id": "canoptek-court", "source_id": "000000816", "name": "Canoptek Court", "dp": 2, "force_dispositions": ["take-and-hold"], "supported": true},
 }
 
 const ORK_DETACHMENTS := {
-	"war-horde": {"id": "war-horde", "source_id": "000000852", "name": "War Horde", "dp": 3, "force_dispositions": ["take-and-hold", "purge-the-foe"]},
+	"war-horde": {"id": "war-horde", "source_id": "000000852", "name": "War Horde", "dp": 3, "force_dispositions": ["take-and-hold", "purge-the-foe"], "supported": true},
+	"green-tide": {"id": "green-tide", "source_id": "000000856", "name": "Green Tide", "dp": 1, "force_dispositions": ["take-and-hold"], "supported": true},
 }
 
 const CHAOS_KNIGHTS_DETACHMENTS := {
-	"traitoris-lance": {"id": "traitoris-lance", "source_id": "000000806", "name": "Traitoris Lance", "dp": 2, "force_dispositions": ["purge-the-foe"]},
+	"traitoris-lance": {"id": "traitoris-lance", "source_id": "000000806", "name": "Traitoris Lance", "dp": 2, "force_dispositions": ["purge-the-foe"], "supported": true},
+	"lords-of-dread": {"id": "lords-of-dread", "source_id": "000001076", "name": "Lords of Dread", "dp": 2, "force_dispositions": ["take-and-hold"], "supported": true},
 }
 
 const IMPERIAL_KNIGHTS_DETACHMENTS := {
@@ -64,14 +67,14 @@ const IMPERIAL_KNIGHTS_DETACHMENTS := {
 	"valourstrike-lance": {"id": "valourstrike-lance", "source_id": "000001106", "name": "Valourstrike Lance", "dp": 2, "force_dispositions": ["purge-the-foe"], "supported": true},
 	"gate-warden-lance": {"id": "gate-warden-lance", "source_id": "000001107", "name": "Gate Warden Lance", "dp": 2, "force_dispositions": ["take-and-hold"]},
 	"questoris-companions": {"id": "questoris-companions", "source_id": "000001108", "name": "Questoris Companions", "dp": 3, "force_dispositions": ["take-and-hold", "reconnaissance"]},
-	"spearhead-at-arms": {"id": "spearhead-at-arms", "source_id": "000001109", "name": "Spearhead-At-Arms", "dp": 2, "force_dispositions": ["reconnaissance"]},
+	"spearhead-at-arms": {"id": "spearhead-at-arms", "source_id": "000001109", "name": "Spearhead-At-Arms", "dp": 2, "force_dispositions": ["reconnaissance"], "supported": true},
 	"freeblade-company": {"id": "freeblade-company", "source_id": "000001145", "name": "Freeblade Company", "dp": 3, "force_dispositions": ["priority-assets", "purge-the-foe"]},
 	"dominus-foebreakers": {"id": "dominus-foebreakers", "source_id": "000001219", "name": "Dominus Foebreakers", "dp": 1, "force_dispositions": ["priority-assets"]},
 	"throne-bonded-outriders": {"id": "throne-bonded-outriders", "source_id": "000001167", "name": "Throne-Bonded Outriders", "dp": 1, "force_dispositions": ["reconnaissance"]},
 }
 
 const VOTANN_DETACHMENTS := {
-	"hearthband": {"id": "hearthband", "source_id": "000001001", "name": "Hearthband", "dp": 3, "force_dispositions": ["reconnaissance", "priority-assets"]},
+	"hearthband": {"id": "hearthband", "source_id": "000001001", "name": "Hearthband", "dp": 3, "force_dispositions": ["reconnaissance", "priority-assets"], "supported": true},
 	"needgaard-oathband": {"id": "needgaard-oathband", "source_id": "000001096", "name": "Needgaârd Oathband", "dp": 2, "force_dispositions": ["purge-the-foe"], "supported": true},
 	"persecution-prospect": {"id": "persecution-prospect", "source_id": "000001097", "name": "Persecution Prospect", "dp": 2, "force_dispositions": ["disruption"]},
 	"delve-assault-shift": {"id": "delve-assault-shift", "source_id": "000001098", "name": "Dêlve Assault Shift", "dp": 2, "force_dispositions": ["purge-the-foe"]},
@@ -107,8 +110,13 @@ const DETACHMENT_TABLES := {
 static func dp_allowance(category: String) -> int:
 	return int(DP_ALLOWANCE.get(category, 2))
 
+static func _table_for(faction: String) -> Dictionary:
+	if DETACHMENT_TABLES.has(faction):
+		return DETACHMENT_TABLES[faction]
+	return FactionRegistry.detachments_for(faction)
+
 static func detachment_for(faction: String, selected_id: String = "") -> Dictionary:
-	var table: Dictionary = DETACHMENT_TABLES.get(faction, {})
+	var table: Dictionary = _table_for(faction)
 	if table.is_empty():
 		return {}
 	var key := selected_id.strip_edges().to_lower()
@@ -127,7 +135,7 @@ static func detachment_for(faction: String, selected_id: String = "") -> Diction
 static func all_for_faction(faction: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var seen: Dictionary = {}
-	var table: Dictionary = DETACHMENT_TABLES.get(faction, {})
+	var table: Dictionary = _table_for(faction)
 	for key: String in table:
 		var record: Dictionary = table[key]
 		var canonical_id := str(record.get("id", key))
@@ -135,6 +143,13 @@ static func all_for_faction(faction: String) -> Array[Dictionary]:
 			continue
 		seen[canonical_id] = true
 		result.append(detachment_for(faction, canonical_id))
+	return result
+
+static func supported_for_faction(faction: String) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for item: Dictionary in all_for_faction(faction):
+		if bool(item.get("supported", faction in ["Space Marines", "Necrons", "Orks", "Chaos Knights"])):
+			result.append(item)
 	return result
 
 static func dp_error(detachments: Array, category: String = "incursion") -> String:

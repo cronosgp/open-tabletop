@@ -407,6 +407,8 @@ static func prepare(unit: Dictionary, definition: String, equipment: Dictionary,
 			melee.append(_weapon(slug, "melee", "close-combat-weapon"))
 			unit.gsc_cult_icon = bool(equipment[NEOPHYTE_ICON_FIELD])
 			unit.radius = 32.0 / 50.8 if firearm in ["mining-laser", "seismic-cannon"] else float(source.base_radius_inches)
+			if firearm in ["mining-laser", "seismic-cannon"]:
+				unit.base = {"shape": "circle", "radius_inches": unit.radius}
 
 	elif definition == HYBRID_METAMORPHS:
 		var pistol_choice := str(equipment[METAMORPH_PISTOL_FIELD])

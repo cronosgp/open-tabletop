@@ -121,7 +121,9 @@ func _add_player(match_state: Dictionary, selected_id: int, owner: int, local_pl
 	heading.max_lines_visible = -1
 	heading.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	heading.add_theme_font_size_override("font_size", 13)
-	heading.add_theme_color_override("font_color", Color("f2df83") if owner == local_player else Color("c4ced1"))
+	var UiTokens := preload("res://scripts/ui/theme/ui_tokens.gd")
+	var pal: Dictionary = UiTokens.player_theme(owner)
+	heading.add_theme_color_override("font_color", pal.bright if owner == local_player else UiTokens.INK_SECONDARY)
 	heading.tooltip_text = "Living models on the battlefield, and units whose current Battle-shock result is failed."
 	add_child(heading)
 	for squad_id: int in squads:
@@ -261,16 +263,18 @@ func _row(text: String, model_id: int, selected: bool, color: Color) -> Button:
 	return button
 
 func _row_style(selected: bool, hover: bool) -> StyleBoxFlat:
+	var UiTokens := preload("res://scripts/ui/theme/ui_tokens.gd")
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color("243226") if selected else Color("1b2730") if hover else Color(0, 0, 0, 0)
-	style.set_corner_radius_all(4)
-	style.content_margin_left = 6
-	style.content_margin_right = 6
-	style.content_margin_top = 3
-	style.content_margin_bottom = 3
+	style.bg_color = UiTokens.SURFACE_ACTIVE if selected else (UiTokens.SURFACE_RAISED if hover else Color(0, 0, 0, 0))
+	style.set_corner_radius_all(6)
+	style.content_margin_left = 8
+	style.content_margin_right = 8
+	style.content_margin_top = 4
+	style.content_margin_bottom = 4
 	if selected:
-		style.border_color = Color("d9aa4f")
+		style.border_color = UiTokens.GOLD_BRIGHT
 		style.set_border_width_all(1)
+		style.border_width_left = 3
 	return style
 
 func _digest(match_state: Dictionary, local_player: int) -> String:

@@ -1,0 +1,253 @@
+keys,en,pt_BR
+UI_COMMON_CONFIRM,Confirm,Confirmar
+UI_COMMON_CANCEL,Cancel,Cancelar
+UI_COMMON_CLOSE,Close,Fechar
+UI_COMMON_APPLY,Apply,Aplicar
+UI_COMMON_REVERT,Revert,Reverter
+UI_COMMON_CONTINUE,Continue,Continuar
+UI_COMMON_DECLINE,Decline,Recusar
+UI_COMMON_BACK,Back,Voltar
+UI_COMMON_PREVIOUS,Previous,Anterior
+UI_COMMON_NEXT,Next,Próximo
+UI_COMMON_FOCUS,Focus,Focar
+UI_COMMON_DISMISS,Dismiss,Dispensar
+UI_MENU_EDITION,COMMAND BRIEFING  /  11TH EDITION,RESUMO DE COMANDO  /  11ª EDIÇÃO
+UI_MENU_TAGLINE,A GRIM DARK IMPERIAL TABLETOP EXPERIENCE,UMA EXPERIÊNCIA SOMBRIA DE TABULEIRO IMPERIAL
+UI_MENU_FLAVOR,"Command armies across a living battlefield.\nBuild your forces, then decide every action.\nOnly victory endures.","Comande exércitos em um campo de batalha vivo.\nMonte suas forças e decida cada ação.\nSomente a vitória permanece."
+UI_MENU_ENTER_BATTLEFIELD,ENTER THE BATTLEFIELD,ENTRAR NO CAMPO DE BATALHA
+UI_MENU_SAVED_MATCHES,Saved matches,Partidas salvas
+UI_MENU_SAVED_MATCHES_COUNT,Saved matches (%d),Partidas salvas (%d)
+UI_MENU_CONTINUE_SAVED,Continue saved match,Continuar partida salva
+UI_MENU_RETURN_MATCH,Return to current match,Voltar à partida atual
+UI_MENU_RESUME_RECOVERED,Resume recovered match,Retomar partida recuperada
+UI_MENU_NO_SAVED_MATCH,No compatible saved match found.,Nenhuma partida salva compatível encontrada.
+UI_MENU_BROWSE_SAVED,Browse saved matches,Explorar partidas salvas
+UI_MENU_DISMISS_RECOVERY,Dismiss recovery notice,Dispensar aviso de recuperação
+UI_MENU_START_TRAINING,Start tactical training,Iniciar treinamento tático
+UI_MENU_START_AVAILABLE,Start with available models,Iniciar com modelos disponíveis
+UI_MENU_SWAP_SIDES,Swap training sides,Trocar lados do treinamento
+UI_MENU_NEW_MATCH,New match,Nova partida
+UI_MENU_SETTINGS,Settings,Configurações
+UI_MENU_MATCH_TITLE,MATCH MENU,MENU DA PARTIDA
+UI_MENU_BATTLE_LOG,Battle log,Registro da batalha
+UI_MENU_SAVE_TO_SLOT,Save match to slot,Salvar partida em espaço
+UI_MENU_EXIT_MATCH,Exit match to title screen,Sair da partida para a tela inicial
+UI_MENU_ARMIES,Armies,Exércitos
+UI_MENU_MINIATURES,Miniatures,Miniaturas
+UI_MENU_TRAINING_TOOLS,Training Tools,Ferramentas de Treino
+UI_MENU_RESULTS,Results,Resultados
+UI_MENU_GUIDE,Guide,Guia
+UI_MENU_EXIT,Exit,Sair
+UI_HUD_ACTIONS,Actions,Ações
+UI_HUD_HIDE,Hide,Ocultar
+UI_HUD_HIDE_PANEL,Hide panel,Ocultar painel
+UI_HUD_SHOW_PANEL,Show panel,Mostrar painel
+UI_HUD_MENU,Menu,Menu
+UI_HUD_TOOLS,Tools,Ferramentas
+UI_HUD_BOARD_OVERVIEW,Board overview,Visão geral do tabuleiro
+UI_HUD_SELECTED_UNIT,Selected unit,Unidade selecionada
+UI_HUD_ACTIVE_ACTION,Active action,Ação ativa
+UI_HUD_PLAYER_SIDE,Player %d side,Lado do Jogador %d
+UI_HUD_SELECTED_DATASHEET,Selected datasheet,Datasheet selecionado
+UI_HUD_ARMY,Army,Exército
+UI_HUD_MISSION,Mission,Missão
+UI_HUD_GUIDE,Guide,Guia
+UI_HUD_LOG,Log,Registro
+UI_HUD_DIAGNOSTICS,Diagnostics,Diagnósticos
+UI_HUD_DIAGNOSTICS_WARNING,Diagnostics · Model warning,Diagnósticos · Aviso de modelo
+UI_HUD_RECORDED_RESULT,RECORDED RESULT,RESULTADO REGISTRADO
+UI_HUD_RESULT,Result,Resultado
+UI_HUD_WAITING,WAITING,AGUARDANDO
+UI_HUD_PLAYER_DECIDES,PLAYER %d DECIDES,JOGADOR %d DECIDE
+UI_HUD_SETUP_TURN,Setup · P%d turn,Preparação · Turno J%d
+UI_HUD_ROUND_TURN,R%d · P%d turn,R%d · Turno J%d
+UI_DECISION_OWNER_LINE,Round %d · %s · Player %d's turn · Player %d decides,Rodada %d · %s · Turno do Jogador %d · Jogador %d decide
+UI_DECISION_WAITING_PREFIX,Waiting · ,Aguardando · 
+UI_DECISION_RESOLVING,Resolving %s.,Resolvendo %s.
+UI_DECISION_PLACE_DEPLOY,Place the current unit in its deployment zone.,Posicione a unidade atual na sua zona de Deployment.
+UI_DECISION_ADVANCE_PHASE,Advance the phase.,Avançar a fase.
+UI_DECISION_USE_OPTIONS,Use the options below.,Use as opções abaixo.
+UI_DECISION_SETUP_PREP,Choose Warlord/Support and finish army preparations.,Escolha o Warlord/Support e conclua a preparação do exército.
+UI_MISSION_OBJECTIVES,OBJECTIVES,OBJETIVOS
+UI_MISSION_RECENT_EVENTS,RECENT SCORING EVENTS,EVENTOS DE PONTUAÇÃO RECENTES
+UI_MISSION_NO_EVENTS,No scoring event recorded yet.,Nenhum evento de pontuação registrado ainda.
+UI_MISSION_EMPTY_OBJECTIVES,This exercise does not use objective scoring.,Este exercício não usa pontuação por objetivos.
+UI_MISSION_TIMING_NOTE,Control and OC show the latest resolved phase result. Movement previews do not update these values; the next relevant phase boundary does.,Controle e OC exibem o último resultado de fase resolvido. Prévias de Movement não alteram esses valores; apenas o próximo limite de fase relevante.
+UI_MISSION_FOCUS_BOARD,Focus on board,Focar no tabuleiro
+UI_MISSION_DETAILS,Mission details,Detalhes da missão
+UI_GLOSSARY_SHOW,Show weapon ability glossary,Mostrar glossário de habilidades de armas
+UI_GLOSSARY_HIDE,Hide weapon ability glossary,Ocultar glossário de habilidades de armas
+UI_GLOSSARY_TOOLTIP,Browse Core Rules summaries for recognized weapon traits. Match support still determines which effects are resolved.,Consulte resumos das Core Rules para características de armas reconhecidas. O suporte da partida define quais efeitos são resolvidos.
+UI_SETTINGS_INTRO,Local preferences. Changing these settings does not alter match rules or state. An open LAN match continues.,Preferências locais. Alterar estas opções não muda regras nem estado da partida. Uma partida LAN aberta continua normalmente.
+UI_SETTINGS_DISPLAY,DISPLAY,EXIBIÇÃO
+UI_SETTINGS_WINDOWED,Windowed,Janela
+UI_SETTINGS_BORDERLESS,Borderless fullscreen,Tela cheia sem bordas
+UI_SETTINGS_FULLSCREEN,Exclusive fullscreen,Tela cheia exclusiva
+UI_SETTINGS_UI_SCALE,Interface size,Tamanho da interface
+UI_SETTINGS_LANGUAGE,Language,Idioma
+UI_SETTINGS_LANGUAGE_HINT,Changes UI labels and navigation; Warhammer 40k game rules terms stay in English.,Altera rótulos e navegação da interface; termos de regras de Warhammer 40k permanecem em inglês.
+UI_SETTINGS_CONTROLS,KEYBOARD CONTROLS,CONTROLES DE TECLADO
+UI_SETTINGS_RESET_CONTROLS,Reset controls,Redefinir controles
+UI_SETTINGS_PRESENTATION,BOARD + DICE PRESENTATION,APRESENTAÇÃO DE TABULEIRO + DADOS
+UI_SETTINGS_APPLIED_SAVED,Applied and saved on this computer.,Aplicado e salvo neste computador.
+UI_SETTINGS_REVERTED,Reverted to the last applied preferences.,Revertido para as últimas preferências aplicadas.
+UI_TRAY_SHOW_DICE,Show dice,Mostrar dados
+UI_TRAY_HIDE_DICE,Hide dice,Ocultar dados
+UI_TRAY_SKIP,Skip animation,Pular animação
+UI_TRAY_REPLAY,Replay dice,Rever dados
+UI_TRAY_RECORDED_RESULT,Recorded result,Resultado registrado
+UI_TRAY_SPEED_NORMAL,Normal,Normal
+UI_TRAY_SPEED_FAST,Fast,Rápido
+UI_TRAY_SPEED_REDUCED,Reduced motion,Movimento reduzido
+UI_DOCTRINE_NONE_BTN,Continue without a doctrine,Continuar sem Combat Doctrine
+UI_DOCTRINE_ACTIVATE_BTN,Activate %s Doctrine · 0 CP,Ativar %s Doctrine · 0 CP
+UI_RESULT_DRAW,DRAW,EMPATE
+UI_RESULT_PLAYER_WINS,PLAYER %d WINS,JOGADOR %d VENCE
+UI_RESULT_REMATCH,Rematch · same armies,Revanche · mesmos exércitos
+UI_RESULT_RESTART_LAB,Restart this lab,Reiniciar este laboratório
+UI_RESULT_COPY,Copy result,Copiar resultado
+UI_RESULT_SAVE,Save result,Salvar resultado
+UI_RESULT_EXPORT_REPLAY,Export replay,Exportar replay
+UI_RESULT_REVIEW_ARMIES,Review armies,Revisar exércitos
+UI_RESULT_MAIN_MENU,Main menu,Menu principal
+UI_RESULT_DETAILS,Result details,Detalhes do resultado
+UI_RESULT_OPEN_FOLDER,Open result folder,Abrir pasta do resultado
+UI_SHOWCASE_TITLE,TRAINING TOOLS  /  MODEL TABLE,FERRAMENTAS DE TREINO  /  MESA DE MODELOS
+UI_SHOWCASE_FACTION,FACTION,FACÇÃO
+UI_SHOWCASE_DATASHEET,DATASHEET,DATASHEET
+UI_SHOWCASE_BOTH_SIDES,Both sides,Ambos os lados
+UI_SHOWCASE_PLAYER,Player %d,Jogador %d
+UI_MENU_BATTLEFIELDS,Battlefields,Campos de batalha
+UI_EDITOR_TITLE,BATTLEFIELD EDITOR,EDITOR DE CAMPO DE BATALHA
+UI_EDITOR_NAME_PLACEHOLDER,Battlefield name,Nome do campo de batalha
+UI_EDITOR_SAVE,Save,Salvar
+UI_EDITOR_EXPORT,Export .otmap,Exportar .otmap
+UI_EDITOR_IMPORT,Import .otmap,Importar .otmap
+UI_EDITOR_SYMMETRY,Symmetry:,Simetria:
+UI_EDITOR_SNAP,Snap:,Grade:
+UI_EDITOR_UNDO,Undo,Desfazer
+UI_EDITOR_REDO,Redo,Refazer
+UI_EDITOR_RULES_OVERLAY,Rules Overlay,Sobreposição de regras
+UI_EDITOR_DECORATIONS,Decorations,Decorações
+UI_EDITOR_TAB_OBJECTS,Objects,Objetos
+UI_EDITOR_TAB_MAPS,My Maps,Meus mapas
+UI_EDITOR_PLACE_HINT,Select an object above then click the board to place. Q/E rotates 90°.,Selecione um objeto acima e clique no tabuleiro para posicionar. Q/E gira 90°.
+UI_EDITOR_CANCEL_PLACE,Cancel Placement,Cancelar posicionamento
+UI_EDITOR_NEW_BLANK,New Blank Battlefield,Novo campo em branco
+UI_EDITOR_CLONE_PRESET_LABEL,Clone built-in preset:,Clonar predefinição integrada:
+UI_EDITOR_CLONE_PRESET,Clone Selected Preset,Clonar predefinição selecionada
+UI_EDITOR_SAVED_MAPS,Saved .otmap Library:,Biblioteca .otmap salva:
+UI_EDITOR_LOAD,Load,Carregar
+UI_EDITOR_DELETE,Delete,Excluir
+UI_EDITOR_INSPECTOR,OBJECT INSPECTOR,INSPETOR DE OBJETO
+UI_EDITOR_NO_SELECTION,Click an object on the 3D board to edit its position rotation or cosmetic style. Drag to reposition; Q/E rotates 90°; Delete removes.,Clique em um objeto no tabuleiro 3D para editar posição rotação ou estilo cosmético. Arraste para mover; Q/E gira 90°; Delete remove.
+UI_EDITOR_VISUAL_STYLE,Visual style (cosmetic only — no rules effect):,Estilo visual (apenas cosmético — sem efeito nas regras):
+UI_EDITOR_DUPLICATE,Duplicate,Duplicar
+UI_EDITOR_REMOVE,Remove,Remover
+UI_EDITOR_VALIDATION,RULES VALIDATION,VALIDAÇÃO DE REGRAS
+UI_MISSION_SECONDARY_MODE,11e Secondary Missions,Secondary Missions da 11e
+UI_MISSION_FIXED,Fixed Missions,Fixed Missions
+UI_MISSION_TACTICAL,Tactical Missions,Tactical Missions
+UI_MISSION_TWIST,Mission Twist,Twist da Missão
+UI_MISSION_UNDERDOG,Underdog catch-up (+1 CP in Rounds 3-5 when trailing by 6+ VP),Bônus Underdog (+1 CP nos Rounds 3-5 ao perder por 6+ VP)
+UI_MISSION_SEALED_SIMULTANEOUS,Simultaneous sealed Force Disposition lock,Bloqueio simultâneo secreto de Force Disposition
+UI_SETTINGS_REDUCED_MOTION,Reduced motion (disable shake and impact flashes),Movimento reduzido (desativa tremor de câmera e flashes)
+UI_SETTINGS_AUDIO,AUDIO MIXER,MIXER DE ÁUDIO
+UI_SETTINGS_MUTE,Mute,Silenciar
+UI_HUD_TAPE_MEASURE,Measuring tape,Fita métrica
+UI_HUD_SCREENING_RINGS,9″ screening rings,Anéis de cobertura 9″
+UI_HUD_THREAT_RINGS,Move & charge rings,Anéis de movimento e carga
+UI_HUD_LOS_CHECKER,3D LOS checker,Verificador de LOS 3D
+UI_ROSTER_EXPORT_OTLIST,Export .otlist,Exportar .otlist
+UI_ROSTER_COPY_TEXT,Copy text,Copiar texto
+UI_ROSTER_IMPORT,Import…,Importar…
+UI_CAPABILITY_INSPECTOR,Capability Provenance Inspector,Inspetor de Proveniência de Capacidades
+UI_MATCH_SOLO_AI,Solo vs AI (Player 2),Solo contra IA (Jogador 2)
+UI_MATCH_SOLO_AI_TIP,Have a deterministic local AI opponent play Player 2 using legal match commands.,Um oponente de IA local determinístico controla o Jogador 2 usando comandos legais da partida.
+UI_CHAT_TITLE,MATCH CHAT & BOARD PINGS,CHAT DA PARTIDA E SINAIS NO TABULEIRO
+UI_CHAT_PLACEHOLDER,Message players or spectators…,Mensagem para jogadores ou espectadores…
+UI_CHAT_SEND,Send,Enviar
+UI_CHAT_EMPTY,No match messages yet.,Nenhuma mensagem na partida ainda.
+UI_PING_PLACE,Place 3D ping on board,Posicionar sinal 3D no tabuleiro
+UI_PING_ARMED,Click the 3D board to place a ping.,Clique no tabuleiro 3D para posicionar um sinal.
+UI_SPECTATOR_PING_BLOCKED,Spectators cannot place 3D board pings.,Espectadores não podem posicionar sinais 3D no tabuleiro.
+UI_HUD_CHAT,Match chat,Chat da partida
+UI_HUD_PING,Board ping,Sinal no tabuleiro
+UI_HUD_SPECTATOR,SPECTATOR · READ-ONLY,ESPECTADOR · SOMENTE LEITURA
+UI_LAN_SPECTATE,Spectate,Espectador
+UI_LAN_SCAN,Scan LAN,Buscar LAN
+UI_LAN_CHESS_CLOCK,Chess clock,Relógio de xadrez
+UI_LAN_CLOCK_OFF,Off,Desligado
+UI_LAN_DISCOVERED_GAMES,Discovered LAN games (%d),Partidas LAN encontradas (%d)
+UI_LAN_SPECTATING_CONNECT,Connecting as read-only Spectator…,Conectando como Espectador somente leitura…
+UI_LAN_PROTOCOL_OK,RPC protocol v%d negotiated.,Protocolo RPC v%d negociado.
+UI_SETTINGS_PLAYER_COLORS,Player colors,Cores dos jogadores
+UI_SETTINGS_TEXT_SIZE,Text size,Tamanho do texto
+UI_SETTINGS_CONFIRM_END_PHASE,Confirm End Phase when units remain unacted,Confirmar Fim de Fase com unidades pendentes
+UI_SETTINGS_HIGH_CONTRAST,High-contrast panel borders,Bordas de painel em alto contraste
+UI_MODEL_TAB_LIBRARY,Miniature library,Biblioteca de miniaturas
+UI_MODEL_TAB_SETUP,Setup & Advanced,Configuração e Avançado
+UI_MODEL_MATCHING_LABEL,Model matching,Combinação de modelos
+UI_MODEL_MODE_COHESIVE,Cohesive Squad (Recommended),Esquadrão Coeso (Recomendado)
+UI_MODEL_MODE_UNIT_ONLY,Unit Look Only,Apenas Visual da Unidade
+UI_MODEL_MODE_ALLOW_MIXED,Match Weapons Across Paint Schemes,Combinar Armas Entre Esquemas de Pintura
+UI_MODEL_MATCHING_TIP,"Controls how Sergeants and special-weapon models are chosen automatically.\n• Cohesive Squad (Recommended): swaps weapon models ONLY within the same paint/chapter family so unit colors never clash.\n• Unit Look Only: every model in the squad shares one sculpt (manual overrides still work).\n• Match Weapons Across Paint Schemes: allows swapping across different chapters/colors to show exact weapons.","Controla como Sargentos e modelos com armas especiais são escolhidos automaticamente.\n• Esquadrão Coeso (Recomendado): troca modelos de arma APENAS dentro da mesma família de pintura para manter as cores da unidade uniformes.\n• Apenas Visual da Unidade: todos os modelos usam o mesmo modelo base (substituições manuais continuam válidas).\n• Combinar Armas Entre Esquemas de Pintura: permite trocar modelos entre capítulos/cores diferentes para mostrar a arma exata."
+UI_MODEL_BASE_RIMS,Role base rims,Bordas de função na base
+UI_MODEL_BASE_RIMS_TIP,"Shows a subtle colored ring on the base edge for imported 3D miniatures:\n• Gold rim: Sergeant, Leader, Champion, or Ancient\n• Cyan rim: Special or Heavy weapon bearer\nPurely visual — never changes gameplay base size or rules.","Mostra um anel colorido sutil na borda da base para miniaturas 3D importadas:\n• Borda dourada: Sargento, Líder, Campeão ou Ancient\n• Borda ciano: Portador de arma especial ou pesada\nPuramente visual — não altera o tamanho de base nem as regras."
+UI_MODEL_STEP_UNIT,1. CHOOSE BUILDABLE UNIT,1. ESCOLHER UNIDADE MONTÁVEL
+UI_MODEL_STEP_MODEL,2. CHOOSE 3D MINIATURE,2. ESCOLHER MINIATURA 3D
+UI_MODEL_STEP_PREVIEW,3. PREVIEW & LINK,3. PRÉVIA E VÍNCULO
+UI_MODEL_SCOPE_MY_ARMIES,My Armies,Meus Exércitos
+UI_MODEL_SCOPE_MY_ARMIES_TIP,Show only buildable units currently present in your saved army lists or active draft.,Mostra apenas unidades montáveis presentes nos seus exércitos salvos ou rascunho atual.
+UI_MODEL_SCOPE_ALL,All Buildable,Todas Montáveis
+UI_MODEL_SCOPE_ALL_TIP,Browse all buildable 11th-edition units from the consolidated local catalog. Excluded/unreconciled profiles are hidden.,Navega por todas as unidades montáveis da 11ª edição no catálogo local consolidado. Perfis excluídos ficam ocultos.
+UI_MODEL_ALL_FACTIONS,All factions,Todas as facções
+UI_MODEL_FACTION_TIP,Filter the buildable unit list by faction.,Filtra a lista de unidades montáveis por facção.
+UI_MODEL_UNIT_FILTER_PLACEHOLDER,Filter unit name…,Filtrar nome da unidade…
+UI_MODEL_UNIT_FILTER_TIP,Type part of a unit name to narrow down buildable units.,Digite parte do nome da unidade para filtrar a lista.
+UI_MODEL_FOLLOW_ACTIVE,Following active unit,Seguindo unidade ativa
+UI_MODEL_FOLLOW_ACTIVE_TIP,Automatically follow the unit selected in Army Workshop or during a match.,Seguir automaticamente a unidade selecionada na Oficina de Exércitos ou na partida.
+UI_MODEL_FILTER_MATCHED,Matched to unit,Compatíveis com a unidade
+UI_MODEL_FILTER_MATCHED_TIP,Show only catalog miniatures matched to the selected unit. Uncheck to browse the entire catalog and assign any model as a proxy.,Mostra apenas miniaturas do catálogo compatíveis com a unidade selecionada. Desmarque para navegar todo o catálogo e usar qualquer modelo como proxy.
+UI_MODEL_FILTER_USABLE,Usable models only,Apenas modelos utilizáveis
+UI_MODEL_FILTER_USABLE_TIP,"Hide raw tabletop bases (32mm, 90mm), lights, unnamed placeholders, loose sub-parts, and Unity bundles that require an uninstalled converter.","Oculta bases soltas (32mm, 90mm), luzes, objetos sem nome, peças avulsas e pacotes Unity que exigem conversor não instalado."
+UI_MODEL_FILTER_READY,Ready locally,Prontos localmente
+UI_MODEL_FILTER_READY_TIP,Show only miniatures already downloaded or cached on this computer.,Mostra apenas miniaturas já baixadas ou em cache neste computador.
+UI_MODEL_DOWNLOAD_PREVIEW,Download & Preview,Baixar e Pré-visualizar
+UI_MODEL_DOWNLOAD_PREVIEW_TIP,Download only this miniature's 3D mesh and texture into your local folder and load its 3D preview.,Baixa apenas a malha 3D e textura desta miniatura para a pasta local e carrega a prévia.
+UI_MODEL_LINK_TO_UNIT,Link to %s,Vincular a %s
+UI_MODEL_LINK_TO_UNIT_TIP,"Save this 3D miniature as your local default for this unit type. Does not affect rules, stats, or other players.","Salva esta miniatura 3D como padrão local para este tipo de unidade. Não afeta regras, atributos nem outros jogadores."
+UI_MODEL_USE_BUILTIN,Use built-in silhouette,Usar silhueta padrão
+UI_MODEL_USE_BUILTIN_TIP,Remove the custom 3D model link and restore the built-in procedural 3D silhouette for this unit type.,Remove o vínculo do modelo 3D customizado e restaura a silhueta procedural padrão para este tipo de unidade.
+UI_MODEL_TECH_DETAILS,Technical details (TTS path / GUID),Detalhes técnicos (caminho TTS / GUID)
+UI_MODEL_TECH_DETAILS_TIP,"Show or hide raw Tabletop Simulator object paths, GUIDs, and asset URLs.","Mostra ou oculta caminhos brutos do Tabletop Simulator, GUIDs e URLs dos arquivos."
+UI_MODEL_SETUP_SOURCE_TITLE,CATALOG SOURCE & FOLDERS,FONTE DO CATÁLOGO E PASTAS
+UI_MODEL_SETUP_SOURCE_HELP,Choose ForceOrg.json once so Open Tabletop can search and download community 3D models on demand. Leave empty to play with built-in silhouettes.,Escolha o ForceOrg.json uma vez para buscar e baixar modelos 3D sob demanda. Deixe vazio para jogar com silhuetas padrão.
+UI_MODEL_SETUP_CACHE_HELP,Optional: point to an existing Tabletop Simulator Mods folder to reuse models you already have locally without downloading again.,Opcional: aponte para uma pasta Mods do Tabletop Simulator para reutilizar modelos já baixados localmente sem baixar novamente.
+UI_MODEL_SETUP_MANUAL_TITLE,MANUAL LOCAL MESH & TEXTURE,MALHA E TEXTURA LOCAIS MANUAIS
+UI_MODEL_SETUP_MANUAL_HELP,Assign any local .obj file and optional .png/.jpg texture directly from your computer instead of using ForceOrg.json.,Vincule qualquer arquivo .obj local e textura .png/.jpg opcional diretamente do seu computador sem usar o ForceOrg.json.
+UI_MODEL_SETUP_FIT_TITLE,VISUAL FIT & ALIGNMENT,AJUSTE VISUAL E ALINHAMENTO
+UI_MODEL_SETUP_FIT_HELP,"Fine-tune visual scale, facing rotation, or height offset. These settings never change gameplay base sizes or rules.","Ajuste fino de escala visual, rotação frontal ou altura. Essas opções nunca alteram o tamanho de base ou regras do jogo."
+UI_MODEL_RESET_FIT,Reset visual adjustments,Redefinir ajustes visuais
+UI_MODEL_RESET_FIT_TIP,"Restore scale (1.0), rotation (0°), and height offset (0 in) back to defaults.","Restaura escala (1.0), rotação (0°) e altura (0 in) para os valores padrão."
+UI_MODEL_SAME_FAMILY_GALLERY,Same paint family,Mesma família de pintura
+UI_MODEL_SAME_FAMILY_GALLERY_TIP,Show only variants whose paint/chapter family matches the unit copy's selected appearance so individual overrides stay color-consistent.,Mostra apenas variantes cuja família de pintura combina com a aparência escolhida da unidade para manter consistência de cores.
+UI_LAN_VISUAL_NOTE,3D models stay strictly local to each PC; only unit types and loadout IDs travel over LAN.,Os modelos 3D permanecem locais em cada PC; apenas tipos de unidade e IDs de loadout trafegam na rede local.
+UI_MODEL_ALL_COLLECTIONS,All Collections,Todas as coleções
+UI_MODEL_COLLECTION_FILTER_TIP,"Filter miniatures by their ForceOrg faction tile, TTS bag collection, or paint family.","Filtra miniaturas por bloco de facção do ForceOrg, coleção TTS ou família de pintura."
+UI_MODEL_CONVERTER_BANNER,Unity bundle models require optional UnityPy converter.,Modelos de pacote Unity exigem o conversor opcional UnityPy.
+UI_MODEL_CONVERTER_INSTALLING,Installing UnityPy bundle converter…,Instalando conversor de pacotes UnityPy…
+UI_MODEL_CONVERTER_READY,Unity Bundle Converter ready (%s).,Conversor de pacotes Unity pronto (%s).
+UI_MODEL_FAMILY_LABEL,Paint / army family,Família de pintura / exército
+UI_MODEL_INSTALL_CONVERTER_BTN,Install Converter,Instalar conversor
+UI_MODEL_INSTALL_CONVERTER_TIP,Create an isolated Python venv with UnityPy==1.25.4 in user://forceorg-converter so Unity AssetBundle models can be converted.,Cria um ambiente Python isolado com UnityPy==1.25.4 em user://forceorg-converter para converter modelos AssetBundle da Unity.
+UI_MODEL_LINKED_BADGE,Custom miniature linked,Miniatura personalizada vinculada
+UI_MODEL_LIST_COUNT,Showing %d miniature(s) (%d bases/parts hidden · %d unconvertible bundles hidden).,Exibindo %d miniatura(s) (%d bases/peças ocultas · %d pacotes não convertíveis ocultos).
+UI_MODEL_MINIATURE_SEARCH_TIP,"Search by model name, unit datasheet, weapon, or chapter.","Busque por nome do modelo, ficha da unidade, arma ou capítulo."
+UI_MODEL_NO_CATALOG,No catalog loaded yet. Click 'Setup & Catalog…' to select your ForceOrg/TTS file.,Nenhum catálogo carregado. Clique em 'Setup & Catalog…' para selecionar seu arquivo ForceOrg/TTS.
+UI_MODEL_REINSTALL_CONVERTER_BTN,Reinstall Converter,Reinstalar conversor
+UI_MODEL_SETUP_SECTION_FILES,Local Mesh & Texture Files,Arquivos locais de malha e textura
+UI_MODEL_SETUP_SECTION_FIT,"Scale, Pose & Base Fit","Escala, pose e ajuste de base"
+UI_MODEL_SETUP_SECTION_SOURCE,Catalog & Folders,Catálogo e pastas
+UI_MODEL_SETUP_SOURCE_INTRO,Configure your local ForceOrg or TTS save once. Only needed when adding or updating your catalog.,Configure seu arquivo local ForceOrg ou TTS uma vez. Necessário apenas ao adicionar ou atualizar seu catálogo.
+UI_MODEL_UNIT_SEARCH_PH,Search buildable unit…,Buscar unidade montável…
