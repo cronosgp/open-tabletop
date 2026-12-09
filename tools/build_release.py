@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
+import gzip
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -73,7 +75,9 @@ def write_deterministic_zip(source_files: list[tuple[Path, str]], archive_path: 
 
 def write_deterministic_targz(source_files: list[tuple[Path, str]], archive_path: Path) -> list[str]:
     entries: list[str] = []
-    with tarfile.open(archive_path, "w:gz", compresslevel=6, mtime=0) as tf:
+    with archive_path.open("wb") as raw_file, gzip.GzipFile(
+        filename="", mode="wb", compresslevel=6, fileobj=raw_file, mtime=0
+    ) as gz_file, tarfile.open(fileobj=gz_file, mode="w") as tf:
         for src, arcname in sorted(source_files, key=lambda item: item[1]):
             norm_name = arcname.replace("\\", "/")
             info = tarfile.TarInfo(norm_name)
@@ -85,7 +89,6 @@ def write_deterministic_targz(source_files: list[tuple[Path, str]], archive_path
             info.uname = "root"
             info.gname = "root"
             info.mode = 0o755 if norm_name.endswith(".x86_64") else 0o644
-            import io
             tf.addfile(info, io.BytesIO(data))
             entries.append(norm_name)
     return entries
@@ -187,8 +190,9 @@ def main() -> int:
         for line in configuration.read_text(encoding="utf-8").splitlines():
             if line.startswith("["):
                 current = line
-            if current == section and line.startswith("custom_template/release="):
-                line = "custom_template/release=" + json.dumps(template.as_posix())
+            if current == section and (line.startswith("custom_template/release=") or line.startswith("custom_template/debug=")):
+                key = line.split("=", 1)[0]
+                line = key + "=" + json.dumps(template.as_posix())
             lines.append(line)
         configuration.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
