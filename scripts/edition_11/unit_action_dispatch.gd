@@ -2210,7 +2210,7 @@ static func choices(state: Dictionary, player: int) -> Array:
 		if present_identities.has("stormtalon-gunship"): result.append_array(stormtalon_gunship_loadout_choices(state, player))
 		if present_identities.has("cerberus"): result.append_array(cerberus_loadout_choices(state, player))
 		if present_identities.has("dreadnought"): result.append_array(dreadnought_loadout_choices(state, player))
-		if present_identities.has("venerable-dreadnought"): result.append_array(venerable_dreadnought_legends_loadout_choices(state, player))
+		if present_identities.has("venerable-dreadnought-legends"): result.append_array(venerable_dreadnought_legends_loadout_choices(state, player))
 		if present_identities.has("typhon"): result.append_array(typhon_loadout_choices(state, player))
 		if present_identities.has("falchion"): result.append_array(falchion_loadout_choices(state, player))
 		if present_identities.has("tarantula-sentry-battery"): result.append_array(tarantula_sentry_battery_loadout_choices(state, player))

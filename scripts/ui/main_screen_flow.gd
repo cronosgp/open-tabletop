@@ -442,7 +442,9 @@ static func open_blockers_help(host) -> void:
 static func sync_gameplay_workspace(host) -> void:
 	if host.gameplay_scroll == null or host.command_panel_body == null or host.match_tabs == null: return
 	if host.combat_enabled:
-		if host.gameplay_scroll.get_parent() != host.command_panel_body: host.gameplay_scroll.reparent(host.command_panel_body, false)
+		if host.gameplay_scroll.get_parent() != host.command_panel_body:
+			host.LayoutController.sync_match_tabs_visibility(host, true)
+			host.gameplay_scroll.reparent(host.command_panel_body, false)
 		if host.tactical_opportunity_label != null and host.tactical_opportunity_label.get_parent() == host.command_panel_body:
 			host.command_panel_body.move_child(host.tactical_opportunity_label, 0)
 		if host.round_receipt_panel != null and host.round_receipt_panel.get_parent() == host.command_panel_body:
@@ -463,12 +465,7 @@ static func sync_gameplay_workspace(host) -> void:
 		var header: Variant = host.sidebar_panel.get_child(0).get_child(0)
 		if host.action_groups.has("phase") and host.action_groups.phase.container.get_parent() != header:
 			host.action_groups.phase.container.reparent(header, false)
-	var active_tab_ctrl: Control = host.match_tabs.get_current_tab_control()
-	for index: int in range(host.match_tabs.get_tab_count()):
-		var ctrl: Control = host.match_tabs.get_tab_control(index)
-		var is_primary: bool = ctrl == host.new_match_scroll or ctrl == host.gameplay_scroll
-		var keep_active_workspace: bool = ctrl != null and ctrl == active_tab_ctrl and (ctrl == host.workshop_scroll or ctrl == host.models_scroll)
-		host.match_tabs.set_tab_hidden(index, (not is_primary and not keep_active_workspace) or (host.combat_enabled and ctrl == host.new_match_scroll))
+	host.LayoutController.sync_match_tabs_visibility(host)
 
 static func open_home(host) -> void:
 	if host.main_menu == null: return
