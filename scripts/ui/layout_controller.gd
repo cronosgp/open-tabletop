@@ -8,6 +8,47 @@ const UiTokens = preload("res://scripts/ui/theme/ui_tokens.gd")
 const UiTheme = preload("res://scripts/ui/theme/ui_theme.gd")
 
 
+static func sync_match_tabs_visibility(host, keep_remaining_for_reparent: bool = false) -> void:
+	if host.match_tabs == null:
+		return
+	var tab_count: int = host.match_tabs.get_tab_count()
+	if tab_count <= 0:
+		return
+	var active_tab_ctrl: Control = host.match_tabs.get_current_tab_control()
+	var workspace_tab: bool = active_tab_ctrl != null and (active_tab_ctrl == host.workshop_scroll or active_tab_ctrl == host.models_scroll)
+	var hidden_flags: Array[bool] = []
+	var fallback_visible := -1
+	var first_visible := -1
+	for tab_index: int in range(tab_count):
+		var ctrl: Control = host.match_tabs.get_tab_control(tab_index)
+		var is_primary: bool = ctrl == host.new_match_scroll or ctrl == host.gameplay_scroll
+		var keep_active_workspace: bool = workspace_tab and ctrl == active_tab_ctrl
+		var hide_tab: bool = (not is_primary and not keep_active_workspace) or (host.combat_enabled and ctrl == host.new_match_scroll)
+		if keep_remaining_for_reparent and ctrl == host.gameplay_scroll:
+			hide_tab = true
+		hidden_flags.append(hide_tab)
+		if not hide_tab and first_visible < 0:
+			first_visible = tab_index
+		if fallback_visible < 0 and ctrl != host.gameplay_scroll:
+			fallback_visible = tab_index
+	if first_visible < 0:
+		var keep_index: int = fallback_visible if fallback_visible >= 0 else 0
+		hidden_flags[keep_index] = false
+		first_visible = keep_index
+	var was_blocked: bool = host.match_tabs.is_blocking_signals()
+	host.match_tabs.set_block_signals(true)
+	for tab_index: int in range(tab_count):
+		if not hidden_flags[tab_index]:
+			host.match_tabs.set_tab_hidden(tab_index, false)
+	var current_idx: int = host.match_tabs.current_tab
+	if current_idx < 0 or current_idx >= tab_count or hidden_flags[current_idx]:
+		host.match_tabs.current_tab = first_visible
+	for tab_index: int in range(tab_count):
+		if hidden_flags[tab_index]:
+			host.match_tabs.set_tab_hidden(tab_index, true)
+	host.match_tabs.set_block_signals(was_blocked)
+
+
 static func layout_ui(host) -> void:
 	var vp: Viewport = host.get_viewport()
 	if vp == null:
@@ -17,11 +58,7 @@ static func layout_ui(host) -> void:
 	var workspace_tab: bool = active_tab_ctrl != null and (active_tab_ctrl == host.workshop_scroll or active_tab_ctrl == host.models_scroll)
 	if host.match_tabs != null:
 		host.match_tabs.tabs_visible = not host.combat_enabled
-		for tab_index: int in range(host.match_tabs.get_tab_count()):
-			var ctrl: Control = host.match_tabs.get_tab_control(tab_index)
-			var is_primary: bool = ctrl == host.new_match_scroll or ctrl == host.gameplay_scroll
-			var keep_active_workspace: bool = workspace_tab and ctrl == active_tab_ctrl
-			host.match_tabs.set_tab_hidden(tab_index, (not is_primary and not keep_active_workspace) or (host.combat_enabled and ctrl == host.new_match_scroll))
+		sync_match_tabs_visibility(host)
 	var mission_preparation: bool = host.combat_enabled and host.Combat.Mission.actor(host.state) > 0
 	var army_preparation: bool = host.combat_enabled and not mission_preparation and host.Combat.UnitActions.setup_actor(host.state) > 0
 	var entering_army_preparation: bool = army_preparation and not host.army_preparation_layout_initialized
