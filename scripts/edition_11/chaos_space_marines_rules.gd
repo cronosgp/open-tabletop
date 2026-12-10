@@ -814,7 +814,6 @@ const STRATAGEM_EFFECTS := {
 	"let-the-galaxy-burn": {"keywords": ["ignores-cover"], "ranged_only": true},
 	"monstrous-visages": {"hit_modifier_against": -1},
 	"never-outgunned": {"keywords": ["lethal-hits", "sustained-hits:1"]},
-	"opportunistic-raiders": {"hit_modifier": 1, "wound_modifier": 1, "hit_reroll": "all", "strength_modifier": 1, "attacks_modifier": 1, "keywords": ["lethal-hits", "devastating-wounds", "sustained-hits:1", "sustained-hits:2", "sustained-hits:2", "ignores-cover", "precision", "assault", "pistol", "lance", "heavy"], "melee_only": true, "duration": "battle"},
 	"persistent-assailants": {"hit_reroll": "all", "wound_reroll": "all"},
 	"pick-them-off": {"hit_reroll": "all", "wound_reroll": "all"},
 	"pitiless-cannonade": {"crit_threshold": 5},
@@ -881,14 +880,23 @@ const STRATAGEM_FLAGS := {
 	"forge-fire-surge": {"shoot_after_advance": true, "duration": "turn"},
 	"horrific-incursion": {"shoot_after_fallback": true, "charge_after_fallback": true, "battleshock_enemy": true, "battleshock_range": 12, "duration": "turn"},
 	"malicious-surge": {"charge_after_advance": true},
-	"opportunistic-raiders": {"shoot_after_fallback": true, "charge_after_fallback": true, "charge_after_advance": true, "move_bonus": 2, "duration": "turn"},
 	"reavers-haste": {"charge_after_advance": true, "battleshock_enemy": true, "battleshock_range": 12},
 	"reckless-haste": {"charge_after_advance": true, "duration": "turn"},
-	"relentless-terror": {"shoot_after_fallback": true, "charge_after_fallback": true, "duration": "turn"},
+	"relentless-terror": {"charge_after_fallback": true, "duration": "turn"},
 	"sadistic-display": {"battleshock_enemy": true, "battleshock_range": 6},
 	"screaming-descent": {"battleshock_enemy": true, "battleshock_range": 9, "duration": "turn"},
 	"seize-the-prize": {"move_bonus": 6},
 	"specimens-for-the-spider": {"battleshock_enemy": true, "battleshock_range": 6},
 	"torpefying-refrain": {"charge_after_fallback": true, "duration": "turn"},
 	"warpcharged-engines": {"move_bonus": 6},
+}
+
+const STRATAGEM_IMMEDIATES := {
+	"autostimulants": {"redeploy_reserves": true},
+	"biomechanoid-regeneration": {"heal": "D3"},
+	"encircling-surge": {"redeploy_reserves": true},
+	"glut-of-souls": {"heal": "1"},
+	"reavers-haste": {"redeploy_reserves": true},
+	"reavers-reaction": {"redeploy_reserves": true},
+	"skinshift": {"heal": "3"},
 }

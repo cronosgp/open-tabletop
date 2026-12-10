@@ -246,6 +246,28 @@ windowed OpenGL captures for the HUD panel.
   Blessing). Gates re-run green: FIA suite (incl. Photon Grenades
   battle-shock and Feigned Retreat flag assertions), golden 6/6, soak
   46/46, Python 185 OK, visual 8/8.
+- **Immediate-effect consumption (follow-up 4).** Positional/immediate
+  cards now resolve in the dispatcher post-activation through per-module
+  `STRATAGEM_IMMEDIATES` tables (32 cards after audit): return a destroyed
+  unit to Strategic Reserves at full strength with a once-per-battle
+  ledger (*Reinforcements!*, *Unending Waves*, *Join the Hunt* class),
+  redeploy a living unit to Strategic Reserves (*Wall of Mirrors*,
+  *Invisible Hunter*, *Exit the Stage* class), return destroyed models
+  (*Blessed Transmutations*, *Endless Swarm* — the Tyranid activator's own
+  return takes precedence), heal lost wounds (*Rapacious Hunger*,
+  *Skinshift* class), and mortal-wound auras (*Litany of the
+  Electromancer*). A clean re-extraction audit (first EFFECT segment per
+  card, truncated at FAQ/errata/crusade tails) removed 12 false-positive
+  immediates caused by duplicated page sections overwriting clean
+  segments, and the same duplicate check removed polluted
+  `STRATAGEM_EFFECTS`/`STRATAGEM_FLAGS` entries for
+  *Synaptic Goading*, *Opportunistic Raiders*, *Kaleidoscopic Tempest*,
+  *Auto-divinatory Targeting* (now ignores-cover ranged only; its BS 3+
+  clause has no primitive), *Summoned by Slaughter*, and the false
+  shoot-after-fallback on *Relentless Terror*; *Touched by Tzeentch*
+  gained its missing advance flags. FIA suite now asserts all three
+  immediate classes end-to-end (return-unit reserves + once-per-battle
+  ledger, redeploy reserves, return-models).
 
 ## Boundaries
 
@@ -253,5 +275,8 @@ windowed OpenGL captures for the HUD panel.
   explicit external gates; nothing here claims them as passed.
 - Stratagems in non-default detachments of the ten activator modules record
   real CP-costed activations in their module buckets; combat effects apply
-  where a consuming hook exists (listed above) and remain to be wired per
-  card under golden coverage for the rest.
+  where a consuming hook exists (listed above). The remaining bucket-only
+  cards are setup-positioning effects (set up anywhere/near a destroyed
+  model, surge-move rerolls, redeploy-within-the-battlefield) that need
+  placement plumbing rather than a stat hook, plus clauses with no
+  primitive (e.g. set Ballistic Skill to 3+).

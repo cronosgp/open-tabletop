@@ -817,7 +817,7 @@ static func activate_stratagem(state: Dictionary, player: int, squad: int, strat
 const STRATAGEM_EFFECTS := {
 	"aggressive-impulse": {"duration": "turn"},
 	"analytic-reprisals": {"duration": "battle"},
-	"auto-divinatory-targeting": {"hit_modifier": 1, "wound_modifier": 1, "ap_improve": 1, "keywords": ["ignores-cover", "lethal-hits", "devastating-wounds", "heavy", "assault", "sustained-hits:2", "sustained-hits:2", "lance", "pistol", "precision"], "melee_only": true, "duration": "battle"},
+	"auto-divinatory-targeting": {"keywords": ["ignores-cover"], "ranged_only": true, "duration": "turn"},
 	"auto-oracular-retrieval": {"wound_modifier": 1},
 	"benevolence-of-the-omnissiah": {"fnp": 6, "fnp_mortal_only": true, "duration": "turn"},
 	"bionic-endurance": {"fnp": 5},
@@ -866,7 +866,6 @@ static func execute_interactive_action(state: Dictionary, player: int, action_id
 const STRATAGEM_FLAGS := {
 	"aggressor-imperative": {"move_bonus": 6},
 	"analytic-reprisals": {"charge_after_advance": true, "move_bonus": 2, "duration": "turn"},
-	"auto-divinatory-targeting": {"charge_after_advance": true, "move_bonus": 2, "battleshock_enemy": true, "battleshock_range": 24, "duration": "turn"},
 	"expedited-purge-protocol": {"charge_after_advance": true},
 	"extinction-order": {"battleshock_enemy": true, "battleshock_range": 12},
 	"machine-superiority": {"shoot_after_fallback": true, "duration": "turn"},
@@ -875,4 +874,9 @@ const STRATAGEM_FLAGS := {
 	"reactive-safeguard": {"move_bonus": 2},
 	"tribute-of-emphatic-veneration": {"battleshock_enemy": true, "battleshock_range": 12, "duration": "turn"},
 	"unrelenting-aggression": {"shoot_after_fallback": true, "charge_after_fallback": true, "duration": "turn"},
+}
+
+const STRATAGEM_IMMEDIATES := {
+	"litany-of-the-electromancer": {"mortal_aura_range": 6, "mortal_aura_save": 5, "mortal_aura_dice": "D3"},
+	"programmed-withdrawal": {"redeploy_reserves": true},
 }

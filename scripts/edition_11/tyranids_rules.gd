@@ -907,7 +907,6 @@ const STRATAGEM_EFFECTS := {
 	"swarm-guided-salvoes": {"keywords": ["ignores-cover"], "ranged_only": true},
 	"swarming-masses": {"crit_threshold": 5, "keywords": ["sustained-hits:1"]},
 	"synaptic-channelling": {"duration": "turn"},
-	"synaptic-goading": {"duration": "battle"},
 	"tanglestrike-rounds": {"duration": "turn"},
 	"teeming-masses": {"hit_modifier_against": -1},
 }
@@ -917,5 +916,13 @@ const STRATAGEM_FLAGS := {
 	"parasitic-payload": {"move_bonus": 2, "battleshock_enemy": true, "battleshock_range": 6, "duration": "turn"},
 	"savage-roar": {"battleshock_enemy": true, "battleshock_range": 12},
 	"surprise-assault": {"battleshock_enemy": true, "battleshock_range": 12},
-	"synaptic-goading": {"battleshock_enemy": true, "battleshock_range": 6, "battleshock_modifier": -1, "duration": "turn"},
+}
+
+const STRATAGEM_IMMEDIATES := {
+	"endless-swarm": {"return_models": "D3+3"},
+	"invisible-hunter": {"redeploy_reserves": true},
+	"rapacious-hunger": {"heal": "D3"},
+	"replenishing-swarms": {"return_models": "D3+1", "heal": "D3+1"},
+	"retreat-below": {"redeploy_reserves": true},
+	"unending-waves": {"return_unit_reserves": true, "once_per_battle": true},
 }

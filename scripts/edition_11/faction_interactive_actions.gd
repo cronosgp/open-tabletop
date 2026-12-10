@@ -330,12 +330,15 @@ static func execute(state: Dictionary, player: int, payload: Dictionary, roller:
 	var squad := int(payload.get("squad", descriptor.get("squad", -1)))
 	var target_squad := int(payload.get("target_squad", descriptor.get("target_squad", -1)))
 	var params: Dictionary = payload.get("params", {}) if payload.get("params", {}) is Dictionary else {}
+	var immediate: Dictionary = StratagemEffects.immediate_for_capability(str(descriptor.get("capability_id", action_id)))
+	if bool(immediate.get("once_per_battle", false)) and bool((state.get("faction_stratagem_once", {}) as Dictionary).get(str(descriptor.get("capability_id", action_id)), false)):
+		return {"error": "%s can only be used once per battle." % str(descriptor.get("label", action_id))}
 	var result: Dictionary
 	var kind := str(descriptor.get("source_kind", ""))
 	if kind == SOURCE_INTERACTIVE:
 		result = _execute_interactive(state, player, mod, descriptor, squad, target_squad, params, roller)
 	else:
-		result = _execute_stratagem(state, player, mod, descriptor, squad, target_squad, params, roller)
+		result = _execute_stratagem(state, player, mod, descriptor, squad, target_squad, params, roller, immediate)
 	if not str(result.get("error", "")).is_empty():
 		return result
 	# Modules that deduct CP themselves show it here; apply the descriptor
@@ -346,6 +349,7 @@ static func execute(state: Dictionary, player: int, payload: Dictionary, roller:
 		state.cp = cp_table
 	if kind == SOURCE_STRATAGEM:
 		_apply_battleshock_flag(state, player, squad, descriptor, payload, roller, result)
+		_apply_immediates(state, player, squad, descriptor, payload, roller, result, immediate)
 	_record_use(state, str(descriptor.get("capability_id", action_id)))
 	if int(state.get("revision", revision_before)) == revision_before:
 		state.revision = revision_before + 1
@@ -386,8 +390,131 @@ static func _apply_battleshock_flag(state: Dictionary, player: int, squad: int, 
 		result["message"] = str(result.get("message", "")) + " %s is Battle-shocked." % str(state.squads[target].get("name", "Enemy unit"))
 
 
-static func _execute_stratagem(state: Dictionary, player: int, mod: Script, descriptor: Dictionary, squad: int, target_squad: int, params: Dictionary, roller: Callable) -> Dictionary:
+static func _dice_amount(token: String, roller: Callable) -> int:
+	if token.begins_with("D3"):
+		var die := int(roller.call()) if roller.is_valid() else 1
+		var amount := (die - 1) % 3 + 1
+		var plus := token.trim_prefix("D3+")
+		if plus != token and plus.is_valid_int():
+			amount += int(plus)
+		return amount
+	return int(token) if token.is_valid_int() else 0
+
+
+static func _apply_immediates(state: Dictionary, player: int, squad: int, descriptor: Dictionary, payload: Dictionary, roller: Callable, result: Dictionary, immediate: Dictionary) -> void:
+	if immediate.is_empty() or squad < 0:
+		return
+	var capability_id := str(descriptor.get("capability_id", descriptor.get("action_id", "")))
+	if bool(immediate.get("return_unit_reserves", false)):
+		var target_squad := int(payload.get("squad", squad))
+		if target_squad < 0 or int(state.squads.get(target_squad, {}).get("owner", -1)) != player or not _living_squad_models(state, target_squad).is_empty():
+			target_squad = -1
+			var squad_ids: Array = state.get("squads", {}).keys()
+			squad_ids.sort()
+			for candidate: int in squad_ids:
+				if int(state.squads[candidate].get("owner", -1)) == player and _living_squad_models(state, candidate).is_empty():
+					target_squad = candidate
+					break
+		if target_squad >= 0:
+			for model: int in _squad_models_all(state, target_squad):
+				state.units[model].wounds = int(state.units[model].get("max_wounds", 1))
+				state.units[model].on_battlefield = false
+			state.squads[target_squad].battle_shocked = false
+			if not state.get("unit_abilities", null) is Dictionary:
+				state.unit_abilities = {}
+			if not state.unit_abilities.get("reserves", null) is Dictionary:
+				state.unit_abilities.reserves = {}
+			state.unit_abilities.reserves[target_squad] = {"cost": int(state.squads[target_squad].get("training_cost", 0)), "source": capability_id, "deep_strike": false}
+			if bool(immediate.get("once_per_battle", false)):
+				if not state.get("faction_stratagem_once", null) is Dictionary:
+					state.faction_stratagem_once = {}
+				var once_table: Dictionary = state.faction_stratagem_once
+				once_table[capability_id] = true
+				state.faction_stratagem_once = once_table
+			result["message"] = str(result.get("message", "")) + " %s returns in Strategic Reserves." % str(state.squads[target_squad].get("name", "Unit"))
+	if bool(immediate.get("redeploy_reserves", false)) and not _living_squad_models(state, squad).is_empty():
+		if not state.get("unit_abilities", null) is Dictionary:
+			state.unit_abilities = {}
+		if not state.unit_abilities.get("reserves", null) is Dictionary:
+			state.unit_abilities.reserves = {}
+		state.unit_abilities.reserves[squad] = {"cost": int(state.squads[squad].get("training_cost", 0)), "source": capability_id, "deep_strike": bool(state.squads[squad].get("deep_strike", false))}
+		for model2: int in _living_squad_models(state, squad):
+			state.units[model2].on_battlefield = false
+		result["message"] = str(result.get("message", "")) + " %s redeploys to Strategic Reserves." % str(state.squads[squad].get("name", "Unit"))
+	if immediate.has("return_models") and not result.has("returned_models"):
+		var count := _dice_amount(str(immediate.get("return_models", "0")), roller)
+		var restored := 0
+		for model3: int in _squad_models_all(state, squad):
+			if restored >= count:
+				break
+			var dead_unit: Dictionary = state.units[model3]
+			if int(dead_unit.get("wounds", 1)) > 0:
+				continue
+			if "CHARACTER" in str(dead_unit.get("keywords", [])).to_upper():
+				continue
+			dead_unit.wounds = int(dead_unit.get("max_wounds", 1))
+			dead_unit.on_battlefield = true
+			restored += 1
+		if restored > 0:
+			result["returned_models"] = restored
+			result["message"] = str(result.get("message", "")) + " %d destroyed model(s) returned." % restored
+	if immediate.has("heal"):
+		var heal_amount := _dice_amount(str(immediate.get("heal", "0")), roller)
+		for model4: int in _living_squad_models(state, squad):
+			if heal_amount <= 0:
+				break
+			var current_wounds := int(state.units[model4].get("wounds", 0))
+			var max_wounds := int(state.units[model4].get("max_wounds", current_wounds))
+			var healed := mini(heal_amount, max_wounds - current_wounds)
+			if healed > 0:
+				state.units[model4].wounds = current_wounds + healed
+				heal_amount -= healed
+	if immediate.has("mortal_aura_range"):
+		var reach := float(int(immediate.get("mortal_aura_range", 6)))
+		var save_target := int(immediate.get("mortal_aura_save", 5))
+		var enemy_ids: Array = state.get("squads", {}).keys()
+		enemy_ids.sort()
+		for enemy_var: Variant in enemy_ids:
+			var enemy_squad := int(enemy_var)
+			if int(state.squads[enemy_squad].get("owner", -1)) == player or _living_squad_models(state, enemy_squad).is_empty():
+				continue
+			var in_range := false
+			for model5: int in _living_squad_models(state, squad):
+				for enemy_model: int in _living_squad_models(state, enemy_squad):
+					if Vector2(state.units[model5].position).distance_to(Vector2(state.units[enemy_model].position)) <= reach + 2.0:
+						in_range = true
+						break
+				if in_range:
+					break
+			if not in_range or not roller.is_valid():
+				continue
+			var aura_roll := int(roller.call())
+			if aura_roll < save_target:
+				continue
+			var dice_token := str(immediate.get("mortal_aura_dice", "D3"))
+			var mortal := _dice_amount(dice_token, roller) if dice_token.begins_with("D3") else maxi(1, int(dice_token) if dice_token.is_valid_int() else 1)
+			var victim: int = _living_squad_models(state, enemy_squad)[0]
+			state.units[victim].wounds = int(state.units[victim].get("wounds", 0)) - mortal
+			if int(state.units[victim].get("wounds", 0)) <= 0:
+				SMStratagems.record_destroyed(state, victim)
+
+
+static func _squad_models_all(state: Dictionary, squad: int) -> Array[int]:
+	var out: Array[int] = []
+	for model_var: Variant in state.get("units", {}).keys():
+		var model := int(model_var)
+		if int(state.units[model].get("squad", -1)) == squad:
+			out.append(model)
+	out.sort()
+	return out
+
+
+static func _execute_stratagem(state: Dictionary, player: int, mod: Script, descriptor: Dictionary, squad: int, target_squad: int, params: Dictionary, roller: Callable, immediate: Dictionary = {}) -> Dictionary:
 	var stratagem_id := str(descriptor.get("stratagem_id", descriptor.get("action_id", "")))
+	if bool(immediate.get("return_unit_reserves", false)):
+		# Destroyed-unit target: no living-unit activator applies; the
+		# dispatcher records the activation and _apply_immediates revives.
+		return {"error": "", "message": "%s: return the destroyed unit to Strategic Reserves." % str(descriptor.get("label", stratagem_id)), "generic": true}
 	var activator := ""
 	for method: String in ACTIVATOR_METHODS:
 		if _has_hook(mod, method):

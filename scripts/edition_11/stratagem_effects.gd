@@ -273,6 +273,18 @@ static func has_battleshock_flag(state: Dictionary, squad: int, stratagem_id: St
 	return {}
 
 
+## Immediate-effect table lookup by capability id (any module), regardless
+## of bucket state — used by the dispatcher before/after activation.
+static func immediate_for_capability(capability_id: String) -> Dictionary:
+	for faction: String in MODULES:
+		var info: Array = MODULES[faction]
+		var table := _table_for(str(info[1]), "STRATAGEM_IMMEDIATES")
+		var entry: Variant = table.get(capability_id, null)
+		if entry is Dictionary:
+			return entry
+	return {}
+
+
 static func invuln_override(state: Dictionary, unit: Dictionary, melee: bool) -> int:
 	var squad := int(unit.get("squad", -1))
 	var best := 0

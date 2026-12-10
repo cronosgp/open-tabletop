@@ -768,3 +768,11 @@ const STRATAGEM_FLAGS := {
 	"striking-stride": {"charge_after_advance": true},
 	"time-to-strike": {"move_bonus": 6, "duration": "turn"},
 }
+
+const STRATAGEM_IMMEDIATES := {
+	"cost-of-victory": {"redeploy_reserves": true},
+	"exit-the-stage": {"redeploy_reserves": true},
+	"skyward-lunge": {"redeploy_reserves": true},
+	"webway-tunnel": {"redeploy_reserves": true},
+	"withdraw-and-reinforce": {"redeploy_reserves": true},
+}

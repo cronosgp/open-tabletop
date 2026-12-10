@@ -801,7 +801,6 @@ const STRATAGEM_EFFECTS := {
 	"in-the-shadow-of-brass-idols": {"fnp": 6},
 	"punish-the-craven": {"fnp": 4, "duration": "battle"},
 	"scorn-the-witch": {"fnp": 4, "fnp_mortal_only": true},
-	"summoned-by-slaughter": {"fnp": 5, "fnp_mortal_only": true, "duration": "battle"},
 	"wrath-beyond-reason": {"duration": "turn"},
 }
 
@@ -848,5 +847,9 @@ const STRATAGEM_FLAGS := {
 	"apoplectic-frenzy": {"charge_after_advance": true, "duration": "turn"},
 	"horrifying-violence": {"battleshock_enemy": true, "battleshock_range": 6, "battleshock_modifier": -1, "duration": "turn"},
 	"punish-the-craven": {"shoot_after_fallback": true, "charge_after_fallback": true, "move_bonus": 2, "battleshock_enemy": true, "battleshock_range": 3, "duration": "turn"},
-	"summoned-by-slaughter": {"move_bonus": 1, "duration": "turn"},
+}
+
+const STRATAGEM_IMMEDIATES := {
+	"drawn-to-the-slaughter": {"return_unit_reserves": true, "once_per_battle": true},
+	"murder-call": {"redeploy_reserves": true},
 }

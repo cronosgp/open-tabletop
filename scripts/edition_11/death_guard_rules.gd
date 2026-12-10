@@ -946,3 +946,9 @@ const STRATAGEM_FLAGS := {
 	"shock-and-horror": {"battleshock_enemy": true, "battleshock_range": 12, "battleshock_modifier": -1},
 	"simultaneous-contamination": {"move_bonus": 1, "duration": "turn"},
 }
+
+const STRATAGEM_IMMEDIATES := {
+	"leechspore-eruption": {"heal": "1"},
+	"persistent-pests": {"return_unit_reserves": true, "once_per_battle": true},
+	"shambling-wall": {"redeploy_reserves": true},
+}

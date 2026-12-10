@@ -223,5 +223,56 @@ func run() -> void:
 		check(str(retreat_result.get("error", "")).is_empty(), "Feigned Retreat executes: %s" % str(retreat_result.get("error", "")))
 		var effects_mod: Variant = load("res://scripts/edition_11/stratagem_effects.gd")
 		check(bool(effects_mod.call("allows_shoot_after_fallback", eld_state, 50)), "Feigned Retreat flag allows shooting after Fall Back")
+	# Reinforcements!: return-unit-to-reserves immediate (AM Combined Arms).
+	# The destroyed squad (60) revives into Strategic Reserves at full
+	# strength; squad 61 stays living so discovery can offer the card.
+	var am_ret_state: Dictionary = {
+		"phase": "shooting", "active": 2, "turn": 2, "round": 2, "revision": 0,
+		"test_winner": 0, "cp": {1: 5, 2: 5},
+		"detachments": {2: "combined-arms"},
+		"astra_militarum": {"enabled": true, "detachments": {2: "combined-arms"}, "active_stratagems": {}, "used_once": {}, "orders": {}},
+		"squads": {60: {"id": 60, "owner": 2, "faction": "Astra Militarum", "name": "Infantry Squad", "training_cost": 60}, 61: {"id": 61, "owner": 2, "faction": "Astra Militarum", "name": "Command Squad"}},
+		"units": {
+			600: {"squad": 60, "owner": 2, "wounds": 0, "max_wounds": 2, "on_battlefield": false, "definition_id": "40kdc:11e:astra-militarum:infantry-squad", "keywords": ["REGIMENT", "INFANTRY"]},
+			610: {"squad": 61, "owner": 2, "wounds": 3, "max_wounds": 3, "on_battlefield": true, "definition_id": "40kdc:11e:astra-militarum:command-squad", "keywords": ["REGIMENT", "INFANTRY"]},
+		},
+	}
+	check(not _find(FIA.available_actions(am_ret_state, 2), "reinforcements").is_empty(), "Reinforcements! offered")
+	var reinf_result := MCS.execute(am_ret_state, 2, {"kind": MCS.FACTION_INTERACTIVE_ACTION, "action_id": "reinforcements", "squad": 60, "revision": 0}, func(): return 6)
+	check(str(reinf_result.get("error", "")).is_empty(), "Reinforcements! executes: %s" % str(reinf_result.get("error", "")))
+	check(int(am_ret_state.units[600].get("wounds", 0)) == 2 and not bool(am_ret_state.units[600].get("on_battlefield", true)), "destroyed model restored to full wounds in Reserves")
+	check((am_ret_state.get("unit_abilities", {}).get("reserves", {}) as Dictionary).has(60), "returned squad recorded in Strategic Reserves")
+	check(bool((am_ret_state.get("faction_stratagem_once", {}) as Dictionary).get("reinforcements", false)), "once-per-battle ledger recorded for Reinforcements!")
+	# Wall of Mirrors: redeploy-to-reserves immediate (Tau Kauyon).
+	var tau_redeploy_state: Dictionary = {
+		"phase": "fight", "active": 1, "turn": 2, "round": 2, "revision": 0,
+		"test_winner": 0, "cp": {1: 5, 2: 5},
+		"detachments": {2: "kauyon"},
+		"tau_empire": {"enabled": true, "detachments": {2: "kauyon"}, "active_stratagems": {}, "used_once": {}},
+		"squads": {80: {"id": 80, "owner": 2, "faction": "Tau Empire", "name": "Stealth Team"}},
+		"units": {800: {"squad": 80, "owner": 2, "wounds": 2, "max_wounds": 2, "on_battlefield": true, "definition_id": "40kdc:11e:tau-empire:stealth-battlesuits", "keywords": ["STEALTH", "INFANTRY"]}},
+	}
+	check(not _find(FIA.available_actions(tau_redeploy_state, 2), "wall-of-mirrors").is_empty(), "Wall of Mirrors offered in opponent Fight phase")
+	var wall_result := MCS.execute(tau_redeploy_state, 2, {"kind": MCS.FACTION_INTERACTIVE_ACTION, "action_id": "wall-of-mirrors", "squad": 80, "revision": 0}, func(): return 6)
+	check(str(wall_result.get("error", "")).is_empty(), "Wall of Mirrors executes: %s" % str(wall_result.get("error", "")))
+	check((tau_redeploy_state.get("unit_abilities", {}).get("reserves", {}) as Dictionary).has(80) and not bool(tau_redeploy_state.units[800].get("on_battlefield", false)), "Wall of Mirrors redeploys the unit to Strategic Reserves")
+	# Blessed Transmutations: return-models immediate (TS Warpmeld Pact).
+	# D3+1 with a rolled 6 returns 3, capped by the 2 destroyed models.
+	var ts_ret_state: Dictionary = {
+		"phase": "command", "active": 2, "turn": 2, "round": 2, "revision": 0,
+		"test_winner": 0, "cp": {1: 5, 2: 5},
+		"detachments": {2: "warpmeld-pact"},
+		"thousand_sons": {"enabled": true, "detachments": {2: "warpmeld-pact"}, "active_stratagems": {}, "used_once": {}},
+		"squads": {70: {"id": 70, "owner": 2, "faction": "Thousand Sons", "name": "Tzaangors"}},
+		"units": {
+			700: {"squad": 70, "owner": 2, "wounds": 1, "max_wounds": 1, "on_battlefield": true, "definition_id": "40kdc:11e:thousand-sons:tzaangors", "keywords": ["TZAANGORS", "INFANTRY"]},
+			701: {"squad": 70, "owner": 2, "wounds": 0, "max_wounds": 1, "on_battlefield": false, "definition_id": "40kdc:11e:thousand-sons:tzaangors", "keywords": ["TZAANGORS", "INFANTRY"]},
+			702: {"squad": 70, "owner": 2, "wounds": 0, "max_wounds": 1, "on_battlefield": false, "definition_id": "40kdc:11e:thousand-sons:tzaangors", "keywords": ["TZAANGORS", "INFANTRY"]},
+		},
+	}
+	check(not _find(FIA.available_actions(ts_ret_state, 2), "blessed-transmutations").is_empty(), "Blessed Transmutations offered in Command phase")
+	var blessed_result := MCS.execute(ts_ret_state, 2, {"kind": MCS.FACTION_INTERACTIVE_ACTION, "action_id": "blessed-transmutations", "squad": 70, "revision": 0}, func(): return 6)
+	check(str(blessed_result.get("error", "")).is_empty(), "Blessed Transmutations executes: %s" % str(blessed_result.get("error", "")))
+	check(int(ts_ret_state.units[701].get("wounds", 0)) == 1 and int(ts_ret_state.units[702].get("wounds", 0)) == 1 and "2 destroyed model(s) returned" in str(blessed_result.get("message", "")), "both destroyed Tzaangor models returned to play")
 	print("Faction interactive actions: %d failures" % failures)
 	quit(0 if failures == 0 else 1)

@@ -799,3 +799,8 @@ const STRATAGEM_FLAGS := {
 	"tactical-withdrawal": {"shoot_after_fallback": true, "duration": "turn"},
 	"withering-firepower": {"battleshock_enemy": true, "battleshock_range": 12, "battleshock_modifier": -1},
 }
+
+const STRATAGEM_IMMEDIATES := {
+	"reinforcements": {"return_unit_reserves": true, "once_per_battle": true},
+	"scouting-outriders": {"redeploy_reserves": true},
+}

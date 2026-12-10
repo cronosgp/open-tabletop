@@ -751,3 +751,7 @@ const STRATAGEM_FLAGS := {
 	"rites-of-fire": {"battleshock_enemy": true, "battleshock_range": 6},
 	"unflinching-determination": {"shoot_after_advance": true, "battleshock_enemy": true, "battleshock_range": 6, "duration": "turn"},
 }
+
+const STRATAGEM_IMMEDIATES := {
+	"angelic-descent": {"redeploy_reserves": true},
+}

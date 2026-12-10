@@ -743,3 +743,8 @@ const STRATAGEM_FLAGS := {
 	"photon-grenades": {"battleshock_enemy": true, "battleshock_range": 12},
 	"the-grisly-feast": {"battleshock_enemy": true, "battleshock_range": 6, "battleshock_modifier": -1},
 }
+
+const STRATAGEM_IMMEDIATES := {
+	"join-the-hunt": {"return_unit_reserves": true, "once_per_battle": true},
+	"wall-of-mirrors": {"redeploy_reserves": true},
+}
