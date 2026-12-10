@@ -1,4 +1,5 @@
 """Static checks for rules-module dependency direction."""
+import json
 import re
 from pathlib import Path
 import unittest
@@ -61,6 +62,39 @@ class ArchitectureDependencyTests(unittest.TestCase):
     def test_edition_rules_preload_graph_has_no_cycles(self):
         graph = edition_11_graph()
         self.assertEqual(cyclic_components(graph), set())
+
+    def test_datasheet_capability_lists_reference_supported_registry_entries(self):
+        registry = json.loads(
+            (ROOT / "data/edition_11/capability_registry.json").read_text(encoding="utf-8")
+        )["capabilities"]
+        pattern = re.compile(
+            r"DATASHEET_CAPABILITIES[^=]*=\s*(\[.*?\]|DatasheetAbilities\.DATASHEET_CAPABILITIES)",
+            re.DOTALL,
+        )
+        modules = 0
+        for path in sorted((ROOT / "scripts/edition_11").glob("*_rules.gd")):
+            text = path.read_text(encoding="utf-8")
+            for block in pattern.findall(text):
+                modules += 1
+                if not block.startswith("["):
+                    preload = re.search(
+                        r'const DatasheetAbilities = preload\("res://scripts/edition_11/([^"]+)\.gd"\)',
+                        text,
+                    )
+                    self.assertIsNotNone(preload, f"{path.name} aliases an unknown abilities module")
+                    module_path = ROOT / "scripts/edition_11" / f"{preload.group(1)}.gd"
+                    module_text = module_path.read_text(encoding="utf-8")
+                    block_match = re.search(
+                        r"DATASHEET_CAPABILITIES[^=]*=\s*\[(.*?)\]", module_text, re.DOTALL
+                    )
+                    self.assertIsNotNone(block_match, f"{module_path.name} has no capability list")
+                    block = block_match.group(1)
+                for key in re.findall(r'"([a-z0-9-]+)"', block):
+                    with self.subTest(module=path.name, capability=key):
+                        self.assertIn(key, registry, f"{path.name} references an unknown capability")
+                        self.assertTrue(registry[key].get("supported", False),
+                                        f"{path.name} references an unsupported capability")
+        self.assertGreaterEqual(modules, 1, "no datasheet capability list was found")
 
     def test_doctrines_use_low_level_ability_catalog(self):
         graph = edition_11_graph()

@@ -27,7 +27,7 @@ func run() -> void:
 	check(cat.size() == 69, "All 69 Astra Militarum self-faction standard datasheets present (got %d)" % cat.size())
 	var dets := DetachmentCatalog.all_for_faction("Astra Militarum")
 	var sup := DetachmentCatalog.supported_for_faction("Astra Militarum")
-	check(dets.size() == 11 and sup.size() == 2, "All 11 non-BA Astra Militarum detachments registered and 2 supported")
+	check(dets.size() == 11 and sup.size() == 11, "All 11 non-BA Astra Militarum detachments registered and supported")
 
 	var checked := 0
 	for slug: String in cat:

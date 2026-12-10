@@ -249,3 +249,23 @@ Kaius Konorius's 27 October source-bounded scope passed 3/3 focused processes wi
 The clean focused run passed 4/4 processes at `.tools/verification/20261028T023439939543Z/results.json` (network disabled; optional legacy starter not staged). The suite now exposes a reversible Las Fusil choice for each ordinary model independently, verifies mixed and restored loadouts, and checks the Sergeant’s separate choices, source profiles, unit abilities, conditional traits, Incursion copy limit, current-catalog materialization, and the source-listed Leader/Support relations. The broader 7/7 behavior run passed at `.tools/verification/20261028T023543257357Z/results.json`; its verifier staged the optional legacy starter for one or more supplemental fixtures. See [the sheet audit](data/audits/space-marines/marine-eliminator-squad.md) and [machine audit](data/audits/space-marines/marine-eliminator-squad-audit.json). This closes only the shared-book local sheet scope.
 
 Sternguard Veteran Squad closed its shared-book scope on 28 October 2026. The suite checks both sizes and source cost tiers, all Artificer Firearm modes and every default/replacement weapon through Equipment and AttackPlan, public reversible Sergeant and per-five-model Veteran choices, Veteran Marksmen on ranged and attached-Leader attacks plus melee/Snap Shooting exclusions, the 14 common-book Leader/Support identities, both-player catalogs and the two-copy Incursion gate. Focused offline verification passed 4/4 processes at `.tools/verification/20261028T052655350303Z/results.json` (SHA-256 `1484ae1ece4357ca226379e80a3d08212f2cbed774b55198aa21d55e6fd80716`; `network: false`, no legacy starter staged, no cleanup diagnostics). See [the sheet audit](data/audits/space-marines/marine-sternguard-veteran-squad.md) and [machine audit](data/audits/space-marines/marine-sternguard-veteran-squad-audit.json). The conditional Deathwing keyword, Chapter links, Strike Force admission, full army legality and network validation remain outside this closure.
+
+
+## Chapter Detachment Catalogue ? 9 December 2026
+
+Audited the local Space Marines Codex and chapter slices against the shared `MARINE_DETACHMENTS` table. Twelve standard, non-Boarding-Actions chapter detachments were previously absent from the catalog and are now registered in `detachment_catalog.gd`, mapped to their required Chapter in `chapter_rules.gd`, admitted through `combat_doctrines.gd`, and given core-rule helpers in `marine_chapter_detachments.gd`:
+
+- **Black Spear Task Force** ? `Mission Tactics` (Kill Teams gain doctrine-based Furor, Malleus and Purgatus tactics).
+- **Deathwatch Support** ? `Mission Tactics` (Kill Teams and Deathwatch allies).
+- **Angelic Inheritors** ? `Legacy of the Angel` (Blood Angels Characters re-roll Hit and Wound 1s).
+- **Encarmine Speartip** ? `Wrath of Angels` (Sanguinary Guard always have the tactical doctrine).
+- **Wrath of the Doomed** ? `Sanguinius' Fury` (Death Company always has the assault doctrine).
+- **Champions of Fenris** ? `The Great Wolf Watches` (Astartes Characters gain Countercharge).
+- **Saga of the Great Wolf** ? `Master of Wolves` (doctrine-based Encircling Jaws, Hunter's Eye and Ferocious Strike).
+- **Saga of the Beastslayer** ? `Legendary Slayers` (Blood Claws, Thunderwolf Cavalry and Wulfen gain Lethal Hits against Characters, Monsters and Vehicles).
+- **Forgefather's Seekers** ? `Vulkan's Quest` (extra devastator doctrine and close-range ranged Strength).
+- **Shadowmark Talon** ? `Shadow Tactics` (Astartes Stealth and Phobos/Scout detection reduction).
+- **Ceramite Sentinels** ? `Adaptive Defence` (entrenched Astartes re-roll Wound 1s).
+- **Marshal's Household** ? `Faith-fuelled Resolve` (Sword Brethren near objectives gain +1 melee Attack).
+
+The core rules are exposed as state queries in `marine_chapter_detachments.gd` and covered by `test_space_marines_chapter_detachments.gd`. Their Enhancement records were added to `data/edition_11/stormlance_enhancement_records.json` (`93` records total) and their Stratagem capability keys are catalogued and admitted through `combat_doctrines.gd`; individual stratagem effects remain on the shared handler roadmap. The full Enhancement and Stratagem rosters for these chapter detachments are catalogued from the local slices but remain on the shared detachment-stratagem roadmap rather than being claimed as fully hook-wired. This closes the catalogue/admission gap; it does not certify full army legality, network validation or playtesting.

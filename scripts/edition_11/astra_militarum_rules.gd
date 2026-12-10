@@ -3,6 +3,7 @@ extends RefCounted
 ## Combined Arms (000000760: Born Soldiers 000008379), Enhancements, Stratagems.
 
 const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
+const DatasheetAbilities = preload("res://scripts/edition_11/astra_militarum_unit_abilities.gd")
 
 const ID := "astra-militarum-11e-combined-arms-v1"
 const DETACHMENT_ID := "combined-arms"
@@ -13,16 +14,16 @@ const VOICE_OF_COMMAND_ABILITY_ID := "000008378"
 
 const DETACHMENTS := {
 	"combined-arms": {"id": "combined-arms", "source_id": "000000760", "name": "Combined Arms", "dp": 2, "force_dispositions": ["take-and-hold"], "ability_id": "000008379", "ability_name": "Born Soldiers", "supported": true},
-	"bridgehead-strike": {"id": "bridgehead-strike", "source_id": "000000996", "name": "Bridgehead Strike", "dp": 1, "force_dispositions": ["priority-assets"], "ability_id": "000009800", "ability_name": "Fire From the Sky", "supported": false},
-	"siege-regiment": {"id": "siege-regiment", "source_id": "000001010", "name": "Siege Regiment", "dp": 2, "force_dispositions": ["disruption"], "ability_id": "000009856", "ability_name": "Artillery Support", "supported": false},
+	"bridgehead-strike": {"id": "bridgehead-strike", "source_id": "000000996", "name": "Bridgehead Strike", "dp": 1, "force_dispositions": ["priority-assets"], "ability_id": "000009800", "ability_name": "Fire From the Sky", "supported": true},
+	"siege-regiment": {"id": "siege-regiment", "source_id": "000001010", "name": "Siege Regiment", "dp": 2, "force_dispositions": ["disruption"], "ability_id": "000009856", "ability_name": "Artillery Support", "supported": true},
 	"mechanised-assault": {"id": "mechanised-assault", "source_id": "000001011", "name": "Mechanised Assault", "dp": 2, "force_dispositions": ["reconnaissance"], "ability_id": "000009860", "ability_name": "Armoured Fist", "supported": true},
-	"hammer-of-the-emperor": {"id": "hammer-of-the-emperor", "source_id": "000001012", "name": "Hammer of the Emperor", "dp": 2, "force_dispositions": ["purge-the-foe"], "ability_id": "000009864", "ability_name": "Iron Tread", "supported": false},
-	"recon-element": {"id": "recon-element", "source_id": "000001013", "name": "Recon Element", "dp": 2, "force_dispositions": ["reconnaissance"], "ability_id": "000009868", "ability_name": "masters of Camouflage", "supported": false},
-	"grizzled-company": {"id": "grizzled-company", "source_id": "000001121", "name": "Grizzled Company", "dp": 2, "force_dispositions": ["purge-the-foe", "priority-assets"], "ability_id": "000010636", "ability_name": "Battle-hardened Orders", "supported": false},
-	"steel-hammer": {"id": "steel-hammer", "source_id": "000001149", "name": "Steel Hammer", "dp": 1, "force_dispositions": ["purge-the-foe"], "ability_id": "000010786", "ability_name": "Armoured Might", "supported": false},
-	"armoured-infantry": {"id": "armoured-infantry", "source_id": "000001150", "name": "Armoured Infantry", "dp": 2, "force_dispositions": ["take-and-hold"], "ability_id": "000010790", "ability_name": "Enginseer Support", "supported": false},
-	"abhuman-auxiliaries": {"id": "abhuman-auxiliaries", "source_id": "000001161", "name": "Abhuman Auxiliaries", "dp": 1, "force_dispositions": ["take-and-hold"], "ability_id": "000010911", "ability_name": "Ogryn Bulwark", "supported": false},
-	"designation-force": {"id": "designation-force", "source_id": "000001163", "name": "Designation Force", "dp": 1, "force_dispositions": ["reconnaissance"], "ability_id": "000010915", "ability_name": "Target Spotters", "supported": false},
+	"hammer-of-the-emperor": {"id": "hammer-of-the-emperor", "source_id": "000001012", "name": "Hammer of the Emperor", "dp": 2, "force_dispositions": ["purge-the-foe"], "ability_id": "000009864", "ability_name": "Iron Tread", "supported": true},
+	"recon-element": {"id": "recon-element", "source_id": "000001013", "name": "Recon Element", "dp": 2, "force_dispositions": ["reconnaissance"], "ability_id": "000009868", "ability_name": "masters of Camouflage", "supported": true},
+	"grizzled-company": {"id": "grizzled-company", "source_id": "000001121", "name": "Grizzled Company", "dp": 2, "force_dispositions": ["purge-the-foe", "priority-assets"], "ability_id": "000010636", "ability_name": "Battle-hardened Orders", "supported": true},
+	"steel-hammer": {"id": "steel-hammer", "source_id": "000001149", "name": "Steel Hammer", "dp": 1, "force_dispositions": ["purge-the-foe"], "ability_id": "000010786", "ability_name": "Armoured Might", "supported": true},
+	"armoured-infantry": {"id": "armoured-infantry", "source_id": "000001150", "name": "Armoured Infantry", "dp": 2, "force_dispositions": ["take-and-hold"], "ability_id": "000010790", "ability_name": "Enginseer Support", "supported": true},
+	"abhuman-auxiliaries": {"id": "abhuman-auxiliaries", "source_id": "000001161", "name": "Abhuman Auxiliaries", "dp": 1, "force_dispositions": ["take-and-hold"], "ability_id": "000010911", "ability_name": "Ogryn Bulwark", "supported": true},
+	"designation-force": {"id": "designation-force", "source_id": "000001163", "name": "Designation Force", "dp": 1, "force_dispositions": ["reconnaissance"], "ability_id": "000010915", "ability_name": "Target Spotters", "supported": true},
 }
 
 const ENHANCEMENTS := {
@@ -34,9 +35,71 @@ const ENHANCEMENTS := {
 	"sacred-unguents": {"id": "000009861003", "name": "Sacred Unguents", "cost": 10, "detachment": "mechanised-assault", "requires_enginseer": true},
 	"smoke-grenades": {"id": "000009861004", "name": "Smoke Grenades", "cost": 10, "detachment": "mechanised-assault", "requires_infantry_officer": true},
 	"vanguard-honours": {"id": "000009861005", "name": "Vanguard Honours", "cost": 15, "detachment": "mechanised-assault", "requires_infantry_officer": true},
+	"bombast-class-vox-array": {"id": "000009801002", "name": "Bombast-class Vox-array", "cost": 15, "detachment": "bridgehead-strike", "target": "tempestus-officer"},
+	"priority-drop-beacon": {"id": "000009801003", "name": "Priority Drop Beacon", "cost": 25, "detachment": "bridgehead-strike", "target": "tempestus-officer"},
+	"eager-advance": {"id": "000009857002", "name": "Eager Advance", "cost": 20, "detachment": "siege-regiment", "target": "infantry-officer"},
+	"flash-grenades": {"id": "000009857003", "name": "Flash Grenades", "cost": 20, "detachment": "siege-regiment", "target": "infantry-officer"},
+	"legacy-sidearm": {"id": "000009857004", "name": "Legacy Sidearm", "cost": 10, "detachment": "siege-regiment", "target": "infantry-officer"},
+	"stalwarts-honours": {"id": "000009857005", "name": "Stalwart's Honours", "cost": 15, "detachment": "siege-regiment", "target": "officer"},
+	"calm-under-fire": {"id": "000009865002", "name": "Calm Under Fire", "cost": 15, "detachment": "hammer-of-the-emperor", "target": "vehicle-officer"},
+	"indomitable-steed": {"id": "000009865003", "name": "Indomitable Steed", "cost": 15, "detachment": "hammer-of-the-emperor", "target": "vehicle-officer"},
+	"regimental-banner": {"id": "000009865004", "name": "Regimental Banner", "cost": 20, "detachment": "hammer-of-the-emperor", "target": "vehicle-officer"},
+	"veteran-crew": {"id": "000009865005", "name": "Veteran Crew", "cost": 20, "detachment": "hammer-of-the-emperor", "target": "vehicle-officer"},
+	"guerrilla-honours": {"id": "000009869002", "name": "Guerrilla Honours", "cost": 25, "detachment": "recon-element", "target": "infantry-officer"},
+	"scare-gas-grenades": {"id": "000009869003", "name": "Scare Gas Grenades", "cost": 5, "detachment": "recon-element", "target": "am-infantry"},
+	"survival-gear": {"id": "000009869004", "name": "Survival Gear", "cost": 5, "detachment": "recon-element", "target": "am-infantry"},
+	"tripwires": {"id": "000009869005", "name": "Tripwires", "cost": 20, "detachment": "recon-element", "target": "am-infantry"},
+	"abhuman-detail": {"id": "000010637002", "name": "Abhuman Detail", "cost": 20, "detachment": "grizzled-company", "target": "commissar"},
+	"aquilan-eye": {"id": "000010637003", "name": "Aquilan Eye", "cost": 20, "detachment": "grizzled-company", "target": "am-officer"},
+	"spec-ops-veteran": {"id": "000010637004", "name": "Spec Ops Veteran", "cost": 15, "detachment": "grizzled-company", "target": "infantry-officer"},
+	"laud-hailer": {"id": "000010637005", "name": "Laud Hailer", "cost": 10, "detachment": "grizzled-company", "target": "am-officer"},
+	"battalion-commander": {"id": "000010787002", "name": "Battalion Commander", "cost": 30, "detachment": "steel-hammer", "target": "titanic-character"},
+	"titan-killer": {"id": "000010787003", "name": "Titan Killer", "cost": 20, "detachment": "steel-hammer", "target": "titanic-character"},
+	"engine-speaker": {"id": "000010787004", "name": "Engine Speaker", "cost": 15, "detachment": "steel-hammer", "target": "enginseer"},
+	"assault-hatches": {"id": "000010787005", "name": "Assault Hatches", "cost": 25, "detachment": "steel-hammer", "target": "titanic-character-transport"},
+	"exemplary-officer": {"id": "000010791002", "name": "Exemplary Officer", "cost": 20, "detachment": "armoured-infantry", "target": "infantry-officer"},
+	"master-manoeuvrist": {"id": "000010791003", "name": "Master Manoeuvrist", "cost": 15, "detachment": "armoured-infantry", "target": "infantry-officer"},
+	"omnissian-unguents": {"id": "000010791004", "name": "Omnissian Unguents (Aura)", "cost": 35, "detachment": "armoured-infantry", "target": "enginseer"},
+	"grand-strategist-armoured": {"id": "000010791005", "name": "Grand Strategist", "cost": 25, "detachment": "armoured-infantry", "target": "officer"},
+	"sharp-eyes": {"id": "000010912002", "name": "Sharp Eyes", "cost": 10, "detachment": "abhuman-auxiliaries", "target": "ratlings"},
+	"exemplar-of-duty": {"id": "000010912003", "name": "Exemplar of Duty", "cost": 10, "detachment": "abhuman-auxiliaries", "target": "commissar"},
+	"long-range-scout": {"id": "000010916002", "name": "Long-Range Scout", "cost": 10, "detachment": "designation-force", "target": "scout-sentinel"},
+	"recon-star": {"id": "000010916003", "name": "Recon Star", "cost": 10, "detachment": "designation-force", "target": "infantry-platoon"},
 }
 
 const ENHANCEMENT_ELIGIBLE_SLUGS: Array[String] = []
+
+## Datasheet unit abilities implemented by astra_militarum_unit_abilities.gd.
+const DATASHEET_CAPABILITIES: Array[String] = [
+	"vox-net", "death-befitting-an-officer", "covering-fire", "daring-recon",
+	"mobile-hunter-killers", "mobile-command-vehicle", "rapid-deployment", "flush-them-out",
+	"earthshaker-rounds", "flak-battery", "suppression-bombardment", "furious-barrage",
+	"deathstrike-missile", "plasma-warhead", "armoured-spearhead", "line-breaker",
+	"rolling-fortress", "tremor-quake", "armour-obliteration", "close-range-titan-killer",
+	"close-quarters-warfare", "titan-killer", "mount-up", "concussive-wave",
+	"summary-execution", "political-overwatch", "tempestor-prime", "medi-pack",
+	"regimental-standard", "command-rod", "master-vox", "transport-support",
+	"point-blank-barrage", "wall-of-muscle", "brute-shield", "slabshield",
+	"shoot-sharp-and-scarper", "ratling-battlemutt", "demolition-gear", "ogryn-bodyguard",
+	"thunderous-head-butt", "loyal-protector", "airborne-insertion", "malign-wardings",
+	"psychic-barrier", "war-hymns", "holy-piety", "enginseer",
+	"omnissiahs-blessing", "vengeance-for-the-omnissiah", "one-man-army",
+	"like-fighting-a-shadow", "loner", "tanith-camo-cloaks", "covert-stealth-team",
+	"the-lord-solar", "the-collegiate-astrolex", "supreme-commander", "lord-castellan",
+	"tactical-genius", "senior-officer", "get-back-in-the-fight", "cadia-stands",
+	"shock-troops", "vox-caster", "jungle-fighters", "warrior-elite", "melta-mine",
+	"horsemasters", "ablative-plating", "emplacement-platform", "reinforced-cover",
+	"defence-line", "fortification", "deployment", "urban-warfare",
+	"gung-ho-executioners", "withering-hail", "mow-down-the-enemy", "tank-killer",
+	"storm-troopers", "precision-drop", "servo-sentry", "grim-determination",
+	"alchemyk-counteragents", "servo-scribes", "tough-to-kill", "leading-the-charge",
+	"gung-ho-command", "called-shots", "grenadiers", "remote-mine",
+	"bring-it-down", "final-duty", "remorseless-barrage", "rearm-reload-fire",
+	"screening-line", "will-of-iron", "hero-of-hades-hive", "counterstrategist",
+	"decisive-command", "inspiring-hero", "mechanised-spearhead", "brutal-disciplinarian",
+	"aquiline-prow", "icon-of-discipline", "convoy-escort-vehicle", "rapid-strike-vehicle",
+	"independent-operatives", "vox-relay-beacon",
+]
 
 const STRATAGEMS := {
 	"coordinated-action": {"id": "000008381002", "name": "Coordinated Action", "cost": 1, "turn": "either", "phase": ["any"], "detachment": DETACHMENT_ID},
@@ -51,11 +114,66 @@ const STRATAGEMS := {
 	"swift-interception": {"id": "000009862005", "name": "Swift Interception", "cost": 1, "turn": "opponent", "phase": ["movement"], "detachment": "mechanised-assault"},
 	"hasty-extraction": {"id": "000009862006", "name": "Hasty Extraction", "cost": 1, "turn": "opponent", "phase": ["charge"], "detachment": "mechanised-assault"},
 	"move-out": {"id": "000009862007", "name": "Move Out", "cost": 1, "turn": "opponent", "phase": ["any"], "detachment": "mechanised-assault"},
+	"servo-designators": {"id": "000009802004", "name": "Servo-designators", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": "bridgehead-strike"},
+	"firing-hot": {"id": "000009802003", "name": "Firing Hot", "cost": 2, "turn": "own", "phase": ["shooting"], "detachment": "bridgehead-strike"},
+	"on-my-position": {"id": "000009802002", "name": "On My Position", "cost": 1, "turn": "opponent", "phase": ["charge"], "detachment": "bridgehead-strike"},
+	"trench-fighters": {"id": "000009858002", "name": "Trench Fighters", "cost": 1, "turn": "either", "phase": ["fight"], "detachment": "siege-regiment"},
+	"callous-sacrifice": {"id": "000009858005", "name": "Callous Sacrifice", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": "siege-regiment"},
+	"over-the-top": {"id": "000009858003", "name": "Over the Top", "cost": 2, "turn": "own", "phase": ["command"], "detachment": "siege-regiment"},
+	"furious-fusillade": {"id": "000009858006", "name": "Furious Fusillade", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": "siege-regiment"},
+	"flare-burst": {"id": "000009858004", "name": "Flare Burst", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": "siege-regiment"},
+	"minefield": {"id": "000009858007", "name": "Minefield", "cost": 1, "turn": "opponent", "phase": ["charge"], "detachment": "siege-regiment"},
+	"blazing-advance": {"id": "000009866003", "name": "Blazing Advance", "cost": 1, "turn": "own", "phase": ["movement"], "detachment": "hammer-of-the-emperor"},
+	"furious-cannonade": {"id": "000009866006", "name": "Furious Cannonade", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": "hammer-of-the-emperor"},
+	"final-hour": {"id": "000009866002", "name": "Final Hour", "cost": 1, "turn": "own", "phase": ["command"], "detachment": "hammer-of-the-emperor"},
+	"tactical-withdrawal": {"id": "000009866004", "name": "Tactical Withdrawal", "cost": 1, "turn": "own", "phase": ["movement"], "detachment": "hammer-of-the-emperor"},
+	"crash-through": {"id": "000009866005", "name": "Crash Through", "cost": 1, "turn": "own", "phase": ["movement", "charge"], "detachment": "hammer-of-the-emperor"},
+	"ablative-plating": {"id": "000009866007", "name": "Ablative Plating", "cost": 2, "turn": "opponent", "phase": ["shooting"], "detachment": "hammer-of-the-emperor"},
+	"scouting-outriders": {"id": "000009870007", "name": "Scouting Outriders", "cost": 1, "turn": "opponent", "phase": ["any"], "detachment": "recon-element"},
+	"crack-shots": {"id": "000009870002", "name": "Crack Shots", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": "recon-element"},
+	"draw-them-out": {"id": "000009870003", "name": "Draw Them Out", "cost": 1, "turn": "opponent", "phase": ["movement"], "detachment": "recon-element"},
+	"courageous-diversion": {"id": "000009870005", "name": "Courageous Diversion", "cost": 1, "turn": "opponent", "phase": ["shooting"], "detachment": "recon-element"},
+	"scramble-field": {"id": "000009870004", "name": "Scramble Field", "cost": 1, "turn": "opponent", "phase": ["movement"], "detachment": "recon-element"},
+	"tanglefoot-grenades": {"id": "000009870006", "name": "Tanglefoot Grenades", "cost": 1, "turn": "opponent", "phase": ["charge"], "detachment": "recon-element"},
+	"additional-armour": {"id": "000010638007", "name": "Additional Armour", "cost": 1, "turn": "opponent", "phase": ["shooting"], "detachment": "grizzled-company"},
+	"veteran-sharpshooters": {"id": "000010638004", "name": "Veteran Sharpshooters", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": "grizzled-company"},
+	"no-retreat": {"id": "000010638003", "name": "No Retreat!", "cost": 1, "turn": "own", "phase": ["command"], "detachment": "grizzled-company"},
+	"snap-to-it": {"id": "000010638002", "name": "Snap to It", "cost": 1, "turn": "either", "phase": ["any"], "detachment": "grizzled-company"},
+	"purging-fire": {"id": "000010638005", "name": "Purging Fire", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": "grizzled-company"},
+	"mordian-minute": {"id": "000010638006", "name": "Mordian Minute", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": "grizzled-company"},
+	"accuracy-under-pressure": {"id": "000010788007", "name": "Accuracy Under Pressure", "cost": 2, "turn": "own", "phase": ["shooting"], "detachment": "steel-hammer"},
+	"engine-of-wrath": {"id": "000010788002", "name": "Engine of Wrath", "cost": 1, "turn": "either", "phase": ["fight"], "detachment": "steel-hammer"},
+	"adamantine-behemoth": {"id": "000010788004", "name": "Adamantine Behemoth", "cost": 1, "turn": "own", "phase": ["movement", "charge"], "detachment": "steel-hammer"},
+	"imposing-arrival": {"id": "000010788003", "name": "Imposing Arrival", "cost": 1, "turn": "own", "phase": ["movement"], "detachment": "steel-hammer"},
+	"withering-firepower": {"id": "000010788006", "name": "Withering Firepower", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": "steel-hammer"},
+	"shattering-salvo": {"id": "000010788005", "name": "Shattering Salvo", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": "steel-hammer"},
+	"order-the-advance": {"id": "000010792002", "name": "Order the Advance", "cost": 1, "turn": "own", "phase": ["movement"], "detachment": "armoured-infantry"},
+	"opening-salvo": {"id": "000010792007", "name": "Opening Salvo", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": "armoured-infantry"},
+	"combined-fire": {"id": "000010792006", "name": "Combined Fire", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": "armoured-infantry"},
+	"supporting-ordnance": {"id": "000010792005", "name": "Supporting Ordnance", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": "armoured-infantry"},
+	"mobile-firebase": {"id": "000010792003", "name": "Mobile Firebase", "cost": 1, "turn": "own", "phase": ["movement"], "detachment": "armoured-infantry"},
+	"burst-of-speed": {"id": "000010792004", "name": "Burst of Speed", "cost": 1, "turn": "own", "phase": ["movement"], "detachment": "armoured-infantry"},
+	"stirred-to-action": {"id": "000010913004", "name": "Stirred to Action", "cost": 1, "turn": "opponent", "phase": ["shooting"], "detachment": "abhuman-auxiliaries"},
+	"low-profile": {"id": "000010913003", "name": "Low Profile", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": "abhuman-auxiliaries"},
+	"thick-skulled-obduracy": {"id": "000010913002", "name": "Thick-skulled Obduracy", "cost": 1, "turn": "either", "phase": ["shooting", "fight"], "detachment": "abhuman-auxiliaries"},
+	"triggered-alerts": {"id": "000010917003", "name": "Triggered Alerts", "cost": 1, "turn": "opponent", "phase": ["movement"], "detachment": "designation-force"},
+	"close-range-detection": {"id": "000010917002", "name": "Close-range Detection", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": "designation-force"},
+	"sump-smog-screen": {"id": "000010917004", "name": "Sump-smog Screen", "cost": 1, "turn": "opponent", "phase": ["shooting"], "detachment": "designation-force"},
 }
 
 const VALID_ORDERS := [
 	"move-move-move", "fix-bayonets", "take-aim",
 	"first-rank-fire-second-rank-fire", "take-cover", "duty-and-honour",
+]
+
+const SUPPORTED_DETACHMENT_CAPABILITIES: Array[String] = [
+	"combined-arms", "bridgehead-strike", "siege-regiment", "mechanised-assault",
+	"hammer-of-the-emperor", "recon-element", "grizzled-company", "steel-hammer",
+	"armoured-infantry", "abhuman-auxiliaries", "designation-force",
+]
+
+const ARTILLERY_SUPPORTS: Array[String] = [
+	"creeping-barrage", "incendiary-bombardment", "smoke-shells",
 ]
 
 static func _upper_keywords(keywords: Array) -> Array[String]:
@@ -67,15 +185,45 @@ static func _upper_keywords(keywords: Array) -> Array[String]:
 static func enhancement_allowed_for_unit(enhancement_id: String, identity: String, keywords: Array) -> bool:
 	if not ENHANCEMENTS.has(enhancement_id): return false
 	var upper_kw := _upper_keywords(keywords)
-	if "ASTRA MILITARUM" not in upper_kw or "CHARACTER" not in upper_kw or "EPIC HERO" in upper_kw:
-		return false
-	if enhancement_id in ["drill-commander", "grand-strategist", "reactive-command"] and "OFFICER" not in upper_kw:
+	if "ASTRA MILITARUM" not in upper_kw or "EPIC HERO" in upper_kw:
 		return false
 	var rec: Dictionary = ENHANCEMENTS[enhancement_id]
+	var slug := identity.get_slice(":", 3) if identity.count(":") >= 3 else identity
+	var target := str(rec.get("target", ""))
+	if target == "" and "CHARACTER" not in upper_kw:
+		return false
+	match target:
+		"tempestus-officer":
+			return "MILITARUM TEMPESTUS" in upper_kw and "OFFICER" in upper_kw
+		"infantry-officer":
+			return "INFANTRY" in upper_kw and "OFFICER" in upper_kw
+		"officer":
+			return "OFFICER" in upper_kw
+		"vehicle-officer":
+			return "VEHICLE" in upper_kw and "OFFICER" in upper_kw
+		"am-infantry":
+			return "INFANTRY" in upper_kw
+		"commissar":
+			return "COMMISSAR" in upper_kw or "commissar" in slug
+		"am-officer":
+			return "OFFICER" in upper_kw
+		"titanic-character":
+			return "TITANIC" in upper_kw and "CHARACTER" in upper_kw
+		"enginseer":
+			return "enginseer" in slug or "TECH-PRIEST ENGINSEER" in upper_kw
+		"titanic-character-transport":
+			return "TITANIC" in upper_kw and "CHARACTER" in upper_kw and "TRANSPORT" in upper_kw
+		"ratlings":
+			return "RATLINGS" in upper_kw or slug == "ratlings"
+		"scout-sentinel":
+			return "SCOUT SENTINELS" in upper_kw or slug == "scout-sentinels"
+		"infantry-platoon":
+			return "INFANTRY" in upper_kw and "PLATOON" in upper_kw
+	if enhancement_id in ["drill-commander", "grand-strategist", "reactive-command"] and "OFFICER" not in upper_kw:
+		return false
 	if bool(rec.get("requires_infantry_officer", false)):
 		return "INFANTRY" in upper_kw and "OFFICER" in upper_kw
 	if bool(rec.get("requires_enginseer", false)):
-		var slug := identity.get_slice(":", 3) if identity.count(":") >= 3 else identity
 		return "enginseer" in slug or "TECH-PRIEST ENGINSEER" in upper_kw
 	return true
 
@@ -101,6 +249,197 @@ static func _squad_is_guard(state: Dictionary, squad: int) -> bool:
 		if _unit_is_guard(u): return true
 	return false
 
+static func _slug_of(identity: String) -> String:
+	return identity.get_slice(":", 3) if identity.count(":") >= 3 else identity
+
+static func _unit_has_keyword(unit: Dictionary, keyword: String) -> bool:
+	return keyword.strip_edges().to_upper() in _upper_keywords(unit.get("keywords", []))
+
+static func _squad_has_keyword(state: Dictionary, squad: int, keyword: String) -> bool:
+	for unit: Dictionary in _squad_units(state, squad, true):
+		if _unit_has_keyword(unit, keyword): return true
+	return false
+
+static func _squad_has_slug(state: Dictionary, squad: int, slug: String) -> bool:
+	for unit: Dictionary in _squad_units(state, squad, true):
+		if _slug_of(str(unit.get("definition_id", ""))) == slug: return true
+	return false
+
+static func _squad_has_enhancement(state: Dictionary, squad: int, enhancement_id: String) -> bool:
+	for unit: Dictionary in _squad_units(state, squad, true):
+		if str(unit.get("enhancement_id", "")) == enhancement_id: return true
+	return false
+
+static func _battle_shocked(state: Dictionary, squad: int) -> bool:
+	return bool(state.get("squads", {}).get(squad, {}).get("battle_shocked", false))
+
+# ---------------------------------------------------------------------------
+# Secondary detachments (Track B)
+# ---------------------------------------------------------------------------
+
+# --- Bridgehead Strike: Fire Zone Purge --------------------------------
+
+static func fire_zone_purge_applies(state: Dictionary, squad: int) -> bool:
+	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "bridgehead-strike":
+		return false
+	return _squad_has_keyword(state, squad, "MILITARUM TEMPESTUS") \
+		and bool(state.get("squads", {}).get(squad, {}).get("set_up_this_turn", false))
+
+static func tempestus_battleline_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "bridgehead-strike" \
+		and _squad_has_keyword(state, squad, "MILITARUM TEMPESTUS")
+
+# --- Siege Regiment: Artillery Support ---------------------------------
+
+static func select_artillery_support(state: Dictionary, owner: int, support: String) -> Dictionary:
+	if not enabled(state) or detachment_for(state, owner) != "siege-regiment":
+		return {"error": "Artillery Support requires the Siege Regiment detachment."}
+	if support not in ARTILLERY_SUPPORTS:
+		return {"error": "Unknown Artillery Support: %s" % support}
+	state.astra_militarum.artillery[owner] = support
+	return {"ok": true, "support": support}
+
+static func artillery_support_active(state: Dictionary, owner: int, support: String) -> bool:
+	return str(state.get("astra_militarum", {}).get("artillery", {}).get(owner, "")) == support
+
+static func shaken_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and bool(state.get("squads", {}).get(squad, {}).get("shaken", false))
+
+static func scattered_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and bool(state.get("squads", {}).get(squad, {}).get("scattered", false))
+
+# --- Hammer of the Emperor: Iron Tread ---------------------------------
+
+static func iron_tread_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "hammer-of-the-emperor" \
+		and _squad_has_keyword(state, squad, "SQUADRON")
+
+static func iron_tread_advance_distance() -> float:
+	return 6.0
+
+# --- Recon Element: Masters of Camouflage ------------------------------
+
+static func masters_of_camouflage_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "recon-element" \
+		and _squad_is_guard(state, squad) and not _squad_has_keyword(state, squad, "TITANIC")
+
+# --- Grizzled Company: Ruthless Discipline -----------------------------
+
+static func ruthless_discipline_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "grizzled-company" \
+		and active_order(state, squad) != ""
+
+static func ruthless_discipline_orders_bonus(state: Dictionary, owner: int) -> int:
+	return 1 if enabled(state) and detachment_for(state, owner) == "grizzled-company" else 0
+
+# --- Steel Hammer: Ceaseless Cannonade ---------------------------------
+
+static func ceaseless_cannonade_applies(state: Dictionary, squad: int) -> bool:
+	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "steel-hammer":
+		return false
+	return _squad_has_keyword(state, squad, "TITANIC") or _squad_has_keyword(state, squad, "SQUADRON")
+
+static func titanic_character_eligible(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "steel-hammer" \
+		and _squad_has_keyword(state, squad, "TITANIC")
+
+# --- Armoured Infantry: Squadron Command -------------------------------
+
+static func armoured_skirmisher_applies(state: Dictionary, squad: int) -> bool:
+	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "armoured-infantry":
+		return false
+	if not _squad_has_keyword(state, squad, "SQUADRON") or _squad_has_keyword(state, squad, "ARTILLERY"):
+		return false
+	for unit: Dictionary in _squad_units(state, squad, true):
+		if int(unit.get("max_wounds", 1)) >= 13:
+			return false
+	return true
+
+static func on_my_signal_applies(state: Dictionary, squad: int) -> bool:
+	return armoured_skirmisher_applies(state, squad)
+
+# --- Abhuman Auxiliaries: Absolutist Principles ------------------------
+
+static func abhuman_applies(state: Dictionary, squad: int) -> bool:
+	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "abhuman-auxiliaries":
+		return false
+	return _squad_has_keyword(state, squad, "BULLGRYN SQUAD") or _squad_has_keyword(state, squad, "OGRYN SQUAD") \
+		or _squad_has_keyword(state, squad, "RATLINGS")
+
+static func commissar_can_order_abhuman(state: Dictionary, squad: int) -> bool:
+	return abhuman_applies(state, squad)
+
+# --- Designation Force: Designated Targets -----------------------------
+
+static func signal_flares_applies(state: Dictionary, squad: int) -> bool:
+	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "designation-force":
+		return false
+	return _squad_has_slug(state, squad, "scout-sentinels") or _squad_has_keyword(state, squad, "SCOUT SENTINELS") \
+		or (_squad_has_keyword(state, squad, "INFANTRY") and _squad_has_keyword(state, squad, "SMOKE"))
+
+static func designate_target(state: Dictionary, squad: int, enemy_squad: int) -> Dictionary:
+	if not enabled(state) or not signal_flares_applies(state, squad):
+		return {"error": "Signal Flares requires a Scout Sentinel or Astra Militarum Infantry Smoke unit."}
+	state.astra_militarum.designated[enemy_squad] = int(state.get("turn", 0))
+	return {"ok": true, "detection_range_bonus": 3.0}
+
+static func is_designated(state: Dictionary, enemy_squad: int) -> bool:
+	var record: Variant = state.get("astra_militarum", {}).get("designated", {}).get(enemy_squad, null)
+	return record != null and int(record) == int(state.get("turn", -1))
+
+# --- Enhancement helpers ------------------------------------------------
+
+static func regimental_banner_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and _squad_has_enhancement(state, squad, "regimental-banner")
+
+static func indomitable_steed_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and _squad_has_enhancement(state, squad, "indomitable-steed")
+
+static func veteran_crew_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and _squad_has_enhancement(state, squad, "veteran-crew")
+
+static func exemplar_of_duty_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and _squad_has_enhancement(state, squad, "exemplar-of-duty")
+
+static func survival_gear_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and _squad_has_enhancement(state, squad, "survival-gear")
+
+static func long_range_scout_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and _squad_has_enhancement(state, squad, "long-range-scout")
+
+static func priority_drop_beacon_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and _squad_has_enhancement(state, squad, "priority-drop-beacon")
+
+static func recon_star_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and _squad_has_enhancement(state, squad, "recon-star")
+
+static func assault_hatches_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and _squad_has_enhancement(state, squad, "assault-hatches")
+
+static func sharp_eyes_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and _squad_has_enhancement(state, squad, "sharp-eyes")
+
+static func bombast_vox_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and _squad_has_enhancement(state, squad, "bombast-class-vox-array")
+
+static func calm_under_fire_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and _squad_has_enhancement(state, squad, "calm-under-fire")
+
+static func omnissian_unguents_applies(state: Dictionary, squad: int) -> bool:
+	if not enabled(state) or not armoured_skirmisher_applies(state, squad):
+		return false
+	var owner := _squad_owner(state, squad)
+	for unit: Dictionary in _squad_units(state, squad, true):
+		for other_var: Variant in state.get("units", {}):
+			var other: Dictionary = state.units[other_var]
+			if int(other.get("owner", -1)) != owner or int(other.get("wounds", 0)) <= 0:
+				continue
+			if str(other.get("enhancement_id", "")) != "omnissian-unguents":
+				continue
+			if other.position.distance_to(unit.position) <= 3.0:
+				return true
+	return false
+
 static func is_faction_player(state: Dictionary, owner: int) -> bool:
 	for id_var: Variant in state.get("units", {}):
 		var u: Dictionary = state.units[id_var]
@@ -113,15 +452,23 @@ static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 
 		"enabled": true,
 		"detachments": det_map,
 		"orders": {},
+		"artillery": {},
+		"designated": {},
+		"used_once": {},
 	}
+	DatasheetAbilities.ensure_state(state)
 	Capabilities.admit(state, "voice-of-command", ID)
-	Capabilities.admit(state, "combined-arms", ID)
-	if "mechanised-assault" in det_map.values():
-		Capabilities.admit(state, "mechanised-assault", ID)
+	for capability: String in DATASHEET_CAPABILITIES:
+		Capabilities.admit(state, capability, DatasheetAbilities.ID)
+	for detachment_id: String in det_map.values():
+		if SUPPORTED_DETACHMENT_CAPABILITIES.has(detachment_id):
+			Capabilities.admit(state, detachment_id, ID)
 	for sq_var: Variant in state.get("squads", {}):
 		var sq := int(sq_var)
 		if _squad_is_guard(state, sq):
 			Capabilities.admit_squad(state, sq, "voice-of-command")
+			for capability: String in DATASHEET_CAPABILITIES:
+				Capabilities.admit_squad(state, sq, capability)
 
 static func enabled(state: Dictionary) -> bool:
 	return state.get("astra_militarum", {}).get("enabled", false)
@@ -135,6 +482,23 @@ static func start_command(state: Dictionary) -> void:
 	for sq: int in state.astra_militarum.orders.keys():
 		if _squad_owner(state, sq) == active:
 			state.astra_militarum.orders.erase(sq)
+	DatasheetAbilities.start_command(state)
+
+static func start_battle_round(state: Dictionary) -> void:
+	if not enabled(state): return
+	DatasheetAbilities.start_battle_round(state)
+
+static func start_shooting_phase(state: Dictionary, owner: int) -> void:
+	if not enabled(state): return
+	DatasheetAbilities.start_shooting_phase(state, owner)
+
+static func end_phase(state: Dictionary) -> void:
+	if not enabled(state): return
+	DatasheetAbilities.end_phase(state)
+
+static func end_turn(state: Dictionary) -> void:
+	if not enabled(state): return
+	DatasheetAbilities.end_turn(state)
 
 static func issue_order(state: Dictionary, owner: int, officer_id: int, target_squad: int, order: String) -> Dictionary:
 	if not enabled(state) or order not in VALID_ORDERS:
@@ -155,17 +519,19 @@ static func hit_bonus(state: Dictionary, squad: int, _model_id: int, _target_squ
 	var ord := active_order(state, squad)
 	if not melee and ord == "take-aim": return 1
 	if melee and ord == "fix-bayonets": return 1
+	if not melee and fire_zone_purge_applies(state, squad): return 1
 	return 0
 
-static func attacker_wound_modifier(state: Dictionary, squad: int, model_id: int, _target_squad: int, melee: bool) -> int:
-	if not enabled(state) or melee or not _squad_is_guard(state, squad):
+static func attacker_wound_modifier(state: Dictionary, squad: int, model_id: int, target_squad: int, melee: bool) -> int:
+	if not enabled(state) or not _squad_is_guard(state, squad):
 		return 0
-	if detachment_for(state, _squad_owner(state, squad)) != "mechanised-assault":
-		return 0
+	var modifier := DatasheetAbilities.attacker_wound_modifier(state, squad, model_id, target_squad, melee)
+	if melee or detachment_for(state, _squad_owner(state, squad)) != "mechanised-assault":
+		return modifier
 	var u: Dictionary = state.get("units", {}).get(model_id, {})
 	if bool(u.get("disembarked_this_turn", false)) or bool(state.get("squads", {}).get(squad, {}).get("disembarked_this_turn", false)):
-		return 1
-	return 0
+		return modifier + 1
+	return modifier
 
 static func _squad_has_any_keyword(state: Dictionary, squad: int, wanted: Array[String]) -> bool:
 	for u: Dictionary in _squad_units(state, squad, false):
@@ -191,3 +557,99 @@ static func apply_weapon_bonuses(state: Dictionary, squad: int, model_id: int, t
 	if not melee and str(u.get("enhancement_id", "")) == "drill-commander" and not bool(u.get("moved_this_turn", false)):
 		profile["critical_hit"] = mini(int(profile.get("critical_hit", 6)), 5)
 	profile["keywords"] = kws
+	DatasheetAbilities.apply_weapon_bonuses(state, squad, model_id, target_squad, melee, profile)
+
+# ---------------------------------------------------------------------------
+# Datasheet ability hooks (astra_militarum_unit_abilities.gd)
+# ---------------------------------------------------------------------------
+
+static func hit_reroll(state: Dictionary, squad: int, model_id: int, target_squad: int, melee: bool, weapon_keywords: Dictionary = {}) -> String:
+	var result: String = DatasheetAbilities.hit_reroll(state, squad, model_id, target_squad, melee, weapon_keywords)
+	if result == "none" and (ruthless_discipline_applies(state, squad) or veteran_crew_applies(state, squad)):
+		result = "ones"
+	return result
+
+static func wound_reroll(state: Dictionary, squad: int, model_id: int, target_squad: int, melee: bool) -> String:
+	return DatasheetAbilities.wound_reroll(state, squad, model_id, target_squad, melee)
+
+static func defender_hit_modifier(state: Dictionary, target_squad: int, melee: bool) -> int:
+	return DatasheetAbilities.defender_hit_modifier(state, target_squad, melee)
+
+static func free_damage_reroll(state: Dictionary, model_id: int, target_squad: int, melee: bool) -> bool:
+	return DatasheetAbilities.free_damage_reroll(state, model_id, target_squad, melee)
+
+static func damage_reduction(state: Dictionary, model_id: int, damage_kind: String) -> int:
+	return DatasheetAbilities.damage_reduction(state, model_id, damage_kind)
+
+static func invulnerable_save_override(state: Dictionary, unit: Dictionary, melee: bool) -> int:
+	return DatasheetAbilities.invulnerable_save_override(state, unit, melee)
+
+static func feels_no_pain_for_unit(state: Dictionary, unit: Dictionary) -> Array:
+	var result: Array = []
+	var squad := int(unit.get("squad", -1))
+	if indomitable_steed_applies(state, squad):
+		result.append({"target": 6, "against": "any"})
+	if exemplar_of_duty_applies(state, squad):
+		result.append({"target": 4, "against": "any"})
+	if omnissian_unguents_applies(state, squad):
+		result.append({"target": 5, "against": "any"})
+	for entry: Variant in DatasheetAbilities.feels_no_pain_for_unit(state, unit):
+		if entry not in result:
+			result.append(entry)
+	return result
+
+static func unit_has_stealth(state: Dictionary, target_squad: int) -> bool:
+	if masters_of_camouflage_applies(state, target_squad):
+		return true
+	if enabled(state) and artillery_support_active(state, _squad_owner(state, target_squad), "smoke-shells") \
+			and _squad_is_guard(state, target_squad):
+		return true
+	return false
+
+static func oc_bonus(state: Dictionary, model_id: int) -> int:
+	var bonus := DatasheetAbilities.oc_bonus(state, model_id)
+	var unit: Dictionary = state.get("units", {}).get(model_id, {})
+	var squad := int(unit.get("squad", -1))
+	if tempestus_battleline_applies(state, squad):
+		bonus += 1
+	if regimental_banner_applies(state, squad):
+		bonus += 3
+	return bonus
+
+static func move_penalty(state: Dictionary, squad: int) -> float:
+	var penalty := DatasheetAbilities.move_penalty(state, squad)
+	if shaken_applies(state, squad):
+		penalty -= 2.0
+	return penalty
+
+static func charge_modifier(state: Dictionary, squad: int) -> int:
+	var modifier := DatasheetAbilities.charge_modifier(state, squad)
+	if shaken_applies(state, squad):
+		modifier -= 2
+	return modifier
+
+static func ignores_cover(state: Dictionary, _squad: int, target_squad: int, melee: bool) -> bool:
+	if not melee and scattered_applies(state, target_squad):
+		return true
+	return false
+
+static func charge_blocked(state: Dictionary, squad: int) -> bool:
+	return DatasheetAbilities.charge_blocked(state, squad)
+
+static func shoot_after_fallback(state: Dictionary, squad: int) -> bool:
+	return DatasheetAbilities.shoot_after_fallback(state, squad)
+
+static func charge_after_fallback(state: Dictionary, squad: int) -> bool:
+	return DatasheetAbilities.charge_after_fallback(state, squad)
+
+static func unit_has_cover(state: Dictionary, target_squad: int) -> bool:
+	return DatasheetAbilities.unit_has_cover(state, target_squad)
+
+static func melee_attack_bonus(state: Dictionary, model_id: int, weapon: Variant) -> int:
+	return DatasheetAbilities.melee_attack_bonus(state, model_id, weapon)
+
+static func stratagem_cp_discount(state: Dictionary, player: int, squad: int, stratagem_id: String = "") -> int:
+	return DatasheetAbilities.stratagem_cp_discount(state, player, squad, stratagem_id)
+
+static func consume_stratagem_cp_discount(state: Dictionary, player: int, squad: int, stratagem_id: String = "") -> void:
+	DatasheetAbilities.consume_stratagem_cp_discount(state, player, squad, stratagem_id)

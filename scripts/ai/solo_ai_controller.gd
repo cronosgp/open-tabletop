@@ -145,7 +145,10 @@ func _handle_pending_decisions(state: Dictionary, ai_player: int, rev: int, roll
 			var raw_choices := Combat.unit_choices(state, ai_player)
 			var matched_choice := _match_unit_choice_in(raw_choices, chosen)
 			var u_env := {"_decision_type": MatchCommandService.UNIT_CHOICE_ENVELOPE, "decision_id": dec_id, "option_id": opt_id, "choice": matched_choice}
-			var u_res := _exec(state, ai_player, {"kind": MatchCommandService.SELECT_UNIT_CHOICE, "choice": u_env, "point": Vector2.ZERO, "revision": rev}, roller, options.size() <= 1)
+			var u_pt := Vector2.ZERO
+			if str(chosen.get("action", "")) == "ingress-place":
+				u_pt = _ingress_point(state, int(chosen.get("model", -1)))
+			var u_res := _exec(state, ai_player, {"kind": MatchCommandService.SELECT_UNIT_CHOICE, "choice": u_env, "point": u_pt, "revision": rev}, roller, options.size() <= 1)
 			if bool(u_res.get("acted", false)) or options.size() <= 1:
 				return u_res
 			var setup_err := str(u_res.get("error", ""))
@@ -258,6 +261,18 @@ func _step_deployment(state: Dictionary, ai_player: int, rev: int, roller: Calla
 	var sug := _exec(state, ai_player, {"kind": MatchCommandService.DEPLOYMENT_DEPLOY_SUGGESTED, "revision": rev}, roller, false)
 	if bool(sug.get("acted", false)):
 		return sug
+	# Suggested/preset can fail when a materialized formation overlaps or sits
+	# outside the zone; nudge one model to a validated nearby point instead.
+	var current_squad := Combat.Deployment.current(state)
+	if current_squad >= 0:
+		for mid: int in _living_squad_models(state, current_squad):
+			var mpos := Vector2(state.units[mid].position)
+			for step_idx: int in range(8):
+				var dest := mpos + Vector2.from_angle(TAU * float(step_idx) / 8.0) * 2.0
+				if Combat.Deployment.position_error(state, mid, dest).is_empty():
+					var placed := _exec(state, ai_player, {"kind": MatchCommandService.PLACE_MODEL, "model": mid, "destination": dest, "revision": int(state.get("revision", rev))}, roller, false)
+					if bool(placed.get("acted", false)):
+						return placed
 	var pre := _exec(state, ai_player, {"kind": MatchCommandService.DEPLOYMENT_PRESET, "revision": rev}, roller, false)
 	if bool(pre.get("acted", false)):
 		var conf := _exec(state, ai_player, {"kind": MatchCommandService.DEPLOYMENT_CONFIRM, "revision": int(state.get("revision", rev))}, roller, false)
@@ -312,7 +327,11 @@ func _step_shooting(state: Dictionary, ai_player: int, rev: int, roller: Callabl
 			_mark_tried(key)
 			var tgt := _nearest_target_squad(state, sq, enemies)
 			if tgt >= 0:
-				var res := _exec(state, ai_player, {"kind": MatchCommandService.SHOOT, "attacker": sq, "target": tgt, "use_lethal": false, "revision": rev}, roller, false)
+				var shooters := _living_squad_models(state, sq)
+				var targets := _living_squad_models(state, tgt)
+				if shooters.is_empty() or targets.is_empty():
+					continue
+				var res := _exec(state, ai_player, {"kind": MatchCommandService.SHOOT, "attacker": shooters[0], "target": targets[0], "use_lethal": false, "revision": rev}, roller, false)
 				if bool(res.get("acted", false)):
 					return res
 	return _exec(state, ai_player, {"kind": MatchCommandService.ADVANCE_PHASE, "revision": rev}, roller)
@@ -360,8 +379,14 @@ func _step_fight(state: Dictionary, ai_player: int, rev: int, roller: Callable) 
 		if _was_tried(key):
 			continue
 		_mark_tried(key)
+		var fighters := _living_squad_models(state, sq)
+		if fighters.is_empty():
+			continue
 		for tgt: int in enemies:
-			var f_res := _exec(state, ai_player, {"kind": MatchCommandService.FIGHT, "attacker": sq, "target": tgt, "revision": rev}, roller, false)
+			var targets := _living_squad_models(state, tgt)
+			if targets.is_empty():
+				continue
+			var f_res := _exec(state, ai_player, {"kind": MatchCommandService.FIGHT, "attacker": fighters[0], "target": targets[0], "revision": rev}, roller, false)
 			if bool(f_res.get("acted", false)):
 				return f_res
 	return _exec(state, ai_player, {"kind": MatchCommandService.ADVANCE_PHASE, "revision": rev}, roller)
@@ -420,6 +445,35 @@ func _movement_goal_for_squad(state: Dictionary, ai_player: int, sq: int) -> Vec
 	var enemy := 2 if ai_player == 1 else 1
 	var tgt := _nearest_target_squad(state, sq, _living_owner_squads(state, enemy))
 	return _squad_center(state, tgt) if tgt >= 0 else origin
+
+## First point satisfying the engine's own ingress validation, or ZERO.
+func _ingress_point(state: Dictionary, model: int) -> Vector2:
+	if model < 0 or not state.get("units", {}).has(model):
+		return Vector2.ZERO
+	var half := Vector2(state.get("board_size", Vector2(43, 43))) * 0.5
+	var candidates: Array[Vector2] = []
+	var t := -half.x + 2.0
+	while t <= half.x - 2.0:
+		candidates.append(Vector2(t, -half.y + 2.0))
+		candidates.append(Vector2(t, half.y - 2.0))
+		t += 3.0
+	var t2 := -half.y + 2.0
+	while t2 <= half.y - 2.0:
+		candidates.append(Vector2(-half.x + 2.0, t2))
+		candidates.append(Vector2(half.x - 2.0, t2))
+		t2 += 3.0
+	var gx := -half.x + 6.0
+	while gx <= half.x - 6.0:
+		var gy := -half.y + 6.0
+		while gy <= half.y - 6.0:
+			candidates.append(Vector2(gx, gy))
+			gy += 6.0
+		gx += 6.0
+	for pt: Vector2 in candidates:
+		if Combat.UnitActions.UnitActionDispatch.ingress_position_error(state, model, pt).is_empty():
+			return pt
+	return Vector2.ZERO
+
 
 func _was_tried(key: String) -> bool:
 	return bool(_attempted.get(key, false))

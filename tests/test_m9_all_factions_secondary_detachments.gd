@@ -22,6 +22,8 @@ const TyranidsRules = preload("res://scripts/edition_11/tyranids_rules.gd")
 const CSMRules = preload("res://scripts/edition_11/chaos_space_marines_rules.gd")
 const AeldariRules = preload("res://scripts/edition_11/aeldari_rules.gd")
 const GuardRules = preload("res://scripts/edition_11/astra_militarum_rules.gd")
+const ChaosKnightsSecondary = preload("res://scripts/edition_11/chaos_knights_secondary_detachments.gd")
+const ImperialKnightsSecondary = preload("res://scripts/edition_11/imperial_knights_secondary_detachments.gd")
 
 var failures := 0
 
@@ -55,6 +57,8 @@ func run() -> void:
 		check(sup.size() >= 2, "Faction %s has >= 2 supported detachments (got %d)" % [faction, sup.size()])
 
 	var specs := [
+		{"faction": "Chaos Knights", "id": "infernal-lance", "mod": ChaosKnightsSecondary, "enh": 4, "str": 6},
+		{"faction": "Imperial Knights", "id": "gate-warden-lance", "mod": ImperialKnightsSecondary, "enh": 4, "str": 6},
 		{"faction": "Leagues of Votann", "id": "hearthband", "mod": VotannRules, "enh": 4, "str": 6},
 		{"faction": "Drukhari", "id": "realspace-raiders", "mod": DrukhariRules, "enh": 4, "str": 6},
 		{"faction": "Emperor's Children", "id": "peerless-bladesmen", "mod": ECRules, "enh": 4, "str": 6},

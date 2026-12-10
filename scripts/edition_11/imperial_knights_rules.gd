@@ -7,9 +7,39 @@ const Terrain = preload("res://scripts/edition_11/terrain.gd")
 const Objectives = preload("res://scripts/edition_11/objectives.gd")
 const Profiles = preload("res://scripts/edition_11/current_reference_imperial_knights_profiles.gd")
 const SpearheadAtArms = preload("res://scripts/edition_11/spearhead_at_arms.gd")
+const Secondary = preload("res://scripts/edition_11/imperial_knights_secondary_detachments.gd")
+const DatasheetAbilities = preload("res://scripts/edition_11/imperial_knights_unit_abilities.gd")
+const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
 
 const DETACHMENT_ID := "valourstrike-lance"
 const SOURCE_DETACHMENT_ID := "000001106"
+
+const DETACHMENTS := Secondary.DETACHMENTS
+const ENHANCEMENTS := Secondary.ENHANCEMENTS
+const STRATAGEMS := Secondary.STRATAGEMS
+
+## Datasheet unit abilities implemented by imperial_knights_unit_abilities.gd and
+## the existing datasheet hooks in this file.
+const DATASHEET_CAPABILITIES: Array[String] = DatasheetAbilities.DATASHEET_CAPABILITIES
+
+static func is_faction_player(state: Dictionary, player: int) -> bool:
+	return Secondary.is_faction_player(state, player)
+
+static func enable(state: Dictionary, detachments_by_owner: Dictionary = {}) -> Dictionary:
+	var result := Secondary.enable(state, detachments_by_owner)
+	DatasheetAbilities.ensure_state(state)
+	for capability: String in DATASHEET_CAPABILITIES:
+		Capabilities.admit(state, capability, DatasheetAbilities.ID)
+	return result
+
+static func enabled(state: Dictionary) -> bool:
+	return Secondary.enabled(state)
+
+static func active_detachment(state: Dictionary) -> String:
+	return Secondary.active_detachment(state)
+
+static func enhancement_allowed_for_unit(enhancement_id: String, definition_id: String, keywords: Array = []) -> bool:
+	return Secondary.enhancement_allowed_for_unit(enhancement_id, definition_id, keywords)
 
 const DEEDS := {
 	"lay-low-the-tyrants": {
@@ -45,22 +75,6 @@ const QUALITIES := {
 		"dice": [5, 6],
 		"summary": "Improve Objective Control characteristic by 2 and Leadership characteristic by 1.",
 	},
-}
-
-const ENHANCEMENTS := {
-	"bearer-of-the-evanescent-ion": {"name": "Bearer of the Evanescent Ion", "cost": 15, "source_id": "000010493003"},
-	"bearer-of-the-iron-chalice": {"name": "Bearer of the Iron Chalice", "cost": 20, "source_id": "000010493002"},
-	"bearer-of-the-judicants-helm": {"name": "Bearer of the Judicant's Helm", "cost": 25, "source_id": "000010493004"},
-	"bearer-of-the-lancers-sigil": {"name": "Bearer of the Lancer's Sigil", "cost": 25, "source_id": "000010493005"},
-}
-
-const STRATAGEMS := {
-	"run-them-through": {"name": "RUN THEM THROUGH!", "cost": 1, "phase": "fight", "source_id": "000010494002"},
-	"thunderstomp": {"name": "THUNDERSTOMP", "cost": 1, "phase": "fight", "source_id": "000010494003"},
-	"full-tilt": {"name": "FULL TILT", "cost": 2, "phase": "movement", "source_id": "000010494004"},
-	"vow-of-retribution": {"name": "VOW OF RETRIBUTION", "cost": 1, "phase": "shooting", "source_id": "000010494005"},
-	"tactical-foil": {"name": "TACTICAL FOIL", "cost": 1, "phase": "movement", "source_id": "000010494006"},
-	"rotate-ion-shields": {"name": "ROTATE ION SHIELDS", "cost": 1, "phase": "shooting", "source_id": "000010494007"},
 }
 
 const BONDSMAN_BY_SLUG := {
@@ -263,7 +277,10 @@ static func _model_has_quality(state: Dictionary, model: int, quality_id: String
 	var unit: Dictionary = state.units[model]
 	if int(unit.get("wounds", 0)) <= 0 or not has_code_chivalric(unit):
 		return false
-	return str(oath_for(state, int(unit.get("owner", -1))).get("quality", "")) == quality_id
+	var owner := int(unit.get("owner", -1))
+	if Secondary.quality_active(state, owner, quality_id):
+		return true
+	return str(oath_for(state, owner).get("quality", "")) == quality_id
 
 static func _squad_has_quality(state: Dictionary, squad: int, quality_id: String) -> bool:
 	for m_id: int in Geometry.alive(state, squad):

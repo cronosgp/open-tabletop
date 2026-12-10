@@ -1,5 +1,6 @@
 extends RefCounted
 const Families = preload("res://scripts/edition_11/detachment_stratagem_families.gd")
+const ChapterStratagems = preload("res://scripts/edition_11/marine_chapter_stratagems.gd")
 const SpaceMarines = preload("res://scripts/edition_11/detachment_stratagem_space_marines.gd")
 const Reactions = preload("res://scripts/edition_11/detachment_stratagem_reactions.gd")
 ## Script object handed to the family module. A self-preload would create a graph cycle,
@@ -826,6 +827,8 @@ static func devout_push_roll(s: Dictionary, player: int, squad: int) -> Dictiona
 	return {}
 
 static func error(s: Dictionary, player: int, squad: int, rule: String, model: int = -1, objective: int = -1, enemy_squad: int = -1, enemy_target: int = -1, require_end_window: bool = true) -> String:
+	if ChapterStratagems.STRATAGEMS.has(rule):
+		return ChapterStratagems.error(_facade(), s, player, squad, rule)
 	return SpaceMarines.error(_facade(), s, player, squad, rule, model, objective, enemy_squad, enemy_target, require_end_window)
 
 
@@ -1058,7 +1061,9 @@ static func clear_expired_in_sacrifice(s: Dictionary) -> void:
 	Families.clear_expired_in_sacrifice(_facade(), s)
 
 static func choices(s: Dictionary, player: int) -> Array:
-	return SpaceMarines.choices(_facade(), s, player)
+	var result: Array = SpaceMarines.choices(_facade(), s, player)
+	result.append_array(ChapterStratagems.choices(_facade(), s, player))
+	return result
 
 static func transhuman_swiftness_choices(s: Dictionary, player: int) -> Array[Dictionary]:
 	return Families.transhuman_swiftness_choices(_facade(), s, player)
@@ -1079,6 +1084,9 @@ static func rule_of(value: String) -> String:
 	return value
 
 static func apply(s: Dictionary, player: int, selected: Dictionary, roller: Callable = Callable()) -> Dictionary:
+	var source_rule := str(selected.get("stratagem", selected.get("value", "")))
+	if ChapterStratagems.STRATAGEMS.has(source_rule):
+		return ChapterStratagems.apply(_facade(), s, player, selected, roller)
 	return SpaceMarines.apply(_facade(), s, player, selected, roller)
 
 

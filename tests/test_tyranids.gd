@@ -27,7 +27,7 @@ func run() -> void:
 	check(cat.size() == 50, "All 50 Tyranids self-faction standard datasheets present (got %d)" % cat.size())
 	var dets := DetachmentCatalog.all_for_faction("Tyranids")
 	var sup := DetachmentCatalog.supported_for_faction("Tyranids")
-	check(dets.size() == 10 and sup.size() == 2, "All 10 non-BA Tyranids detachments registered and 2 supported")
+	check(dets.size() == 10 and sup.size() == 10, "All 10 non-BA Tyranids detachments registered and supported")
 
 	for def_id: String in Equipment.ALL_SUPPORTED:
 		var slug: String = def_id.get_slice(":", 3)

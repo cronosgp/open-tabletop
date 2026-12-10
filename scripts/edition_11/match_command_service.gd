@@ -144,7 +144,14 @@ static func _select_unit_choice(state: Dictionary, player: int, command: Diction
 		selection = _projected_option(decision, player, decision_id, option_id)
 		if not selection.error.is_empty(): return selection
 		if decision.is_empty():
-			var admission_error := Combat.PhaseCloseGate.command_error(state, player, int(command.get("revision", -1)), "", "", true)
+			# Raw projected choices (e.g. declining Fire Overwatch, or a
+			# Heroic Intervention continuation) are the active frame's own
+			# decision, so admit them as that frame's continuation.
+			var frame: Dictionary = Combat.ResolutionFrames.current(state)
+			var continuation_id := ""
+			if not frame.is_empty() and Combat.unit_choices(state, player).has(choice):
+				continuation_id = str(frame.get("action_id", ""))
+			var admission_error := Combat.PhaseCloseGate.command_error(state, player, int(command.get("revision", -1)), continuation_id, "", true)
 			if not admission_error.is_empty(): return _failure(admission_error)
 			if player != Combat.MatchActor.player(state) and not allow_non_actor:
 				return _failure("Wait for your action window.")

@@ -21,6 +21,7 @@ const NecronVehicleLoadouts = preload("res://scripts/edition_11/necron_vehicle_l
 const ChapterRules = preload("res://scripts/edition_11/chapter_rules.gd")
 const StormlanceEnhancements = preload("res://scripts/edition_11/stormlance_enhancements.gd")
 const WarHorde = preload("res://scripts/edition_11/war_horde.gd")
+const OrksRules = preload("res://scripts/edition_11/orks_rules.gd")
 const ChaosKnightsRules = preload("res://scripts/edition_11/chaos_knights_rules.gd")
 const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_rules.gd")
 const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
@@ -32,6 +33,7 @@ const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_
 const ArmyLegality = preload("res://scripts/edition_11/army_legality.gd")
 const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
 const CanoptekCourt = preload("res://scripts/edition_11/canoptek_court.gd")
+const NecronRules = preload("res://scripts/edition_11/necron_rules.gd")
 const GreenTide = preload("res://scripts/edition_11/green_tide.gd")
 const SpearheadAtArms = preload("res://scripts/edition_11/spearhead_at_arms.gd")
 const LordsOfDread = preload("res://scripts/edition_11/lords_of_dread.gd")
@@ -503,23 +505,26 @@ static func initial_state(options: Dictionary = {}, selections: Dictionary = {},
 	if not ac_detachments.is_empty():
 		AdeptusCustodesRules.enable(state, ac_detachments)
 	var necron_det := str(options.get("necron_detachment", "awakened-dynasty"))
+	var necron_owners := {}
+	for owner: int in [1, 2]:
+		if Combat.Reanimation.necron_army(state, owner):
+			necron_owners[owner] = necron_det
+	if not necron_owners.is_empty():
+		NecronRules.enable(state, necron_owners)
 	if necron_det == CanoptekCourt.DETACHMENT_ID:
-		var necron_owners := {}
-		for owner: int in [1, 2]:
-			if Combat.Reanimation.necron_army(state, owner):
-				necron_owners[owner] = necron_det
 		if not necron_owners.is_empty():
 			CanoptekCourt.enable(state, necron_owners)
 	var ork_det := str(options.get("ork_detachment", "war-horde"))
-	if ork_det == GreenTide.DETACHMENT_ID:
-		var ork_owners := {}
-		for owner: int in [1, 2]:
-			for sq_id: Variant in state.get("squads", {}):
-				if int(state.squads[sq_id].get("owner", -1)) == owner and not bool(state.squads[sq_id].get("allied_unit", false)) and OrksWaaagh.is_ork_squad(state, int(sq_id)):
-					ork_owners[owner] = ork_det
-					break
-		if not ork_owners.is_empty():
-			GreenTide.enable(state, ork_owners)
+	var ork_owners := {}
+	for owner: int in [1, 2]:
+		for sq_id: Variant in state.get("squads", {}):
+			if int(state.squads[sq_id].get("owner", -1)) == owner and not bool(state.squads[sq_id].get("allied_unit", false)) and OrksWaaagh.is_ork_squad(state, int(sq_id)):
+				ork_owners[owner] = ork_det
+				break
+	if not ork_owners.is_empty():
+		OrksRules.enable(state, ork_owners)
+	if ork_det == GreenTide.DETACHMENT_ID and not ork_owners.is_empty():
+		GreenTide.enable(state, ork_owners)
 	var ik_det := str(options.get("imperial_knights_detachment", "valourstrike-lance"))
 	if ik_det == SpearheadAtArms.DETACHMENT_ID:
 		var ik_owners := {}

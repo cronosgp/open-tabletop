@@ -33,14 +33,25 @@ const CurrentChaosSpaceMarines = preload("res://scripts/edition_11/current_refer
 const CurrentAeldari = preload("res://scripts/edition_11/current_reference_aeldari_profiles.gd")
 const CurrentAstraMilitarum = preload("res://scripts/edition_11/current_reference_astra_militarum_profiles.gd")
 const WarHorde = preload("res://scripts/edition_11/war_horde.gd")
+const OrksRules = preload("res://scripts/edition_11/orks_rules.gd")
 const ChaosKnightsRules = preload("res://scripts/edition_11/chaos_knights_rules.gd")
 const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_rules.gd")
+const ChaosKnightsSecondaryDetachments = preload("res://scripts/edition_11/chaos_knights_secondary_detachments.gd")
+const ChaosKnightsUnitAbilities = preload("res://scripts/edition_11/chaos_knights_unit_abilities.gd")
+const ImperialKnightsSecondaryDetachments = preload("res://scripts/edition_11/imperial_knights_secondary_detachments.gd")
+const ImperialKnightsUnitAbilities = preload("res://scripts/edition_11/imperial_knights_unit_abilities.gd")
 const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
+const VotannUnitAbilities = preload("res://scripts/edition_11/votann_unit_abilities.gd")
 const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
+const DrukhariUnitAbilities = preload("res://scripts/edition_11/drukhari_unit_abilities.gd")
 const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_children_rules.gd")
+const EmperorsChildrenUnitAbilities = preload("res://scripts/edition_11/emperors_children_unit_abilities.gd")
 const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
+const GenestealerCultsUnitAbilities = preload("res://scripts/edition_11/genestealer_cults_unit_abilities.gd")
 const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd")
+const GreyKnightsUnitAbilities = preload("res://scripts/edition_11/grey_knights_unit_abilities.gd")
 const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
+const AdeptusCustodesUnitAbilities = preload("res://scripts/edition_11/adeptus_custodes_unit_abilities.gd")
 const ImperialAgentsRules = preload("res://scripts/edition_11/imperial_agents_rules.gd")
 const ChaosDaemonsRules = preload("res://scripts/edition_11/chaos_daemons_rules.gd")
 const WorldEatersRules = preload("res://scripts/edition_11/world_eaters_rules.gd")
@@ -53,7 +64,8 @@ const TyranidsRules = preload("res://scripts/edition_11/tyranids_rules.gd")
 const ChaosSpaceMarinesRules = preload("res://scripts/edition_11/chaos_space_marines_rules.gd")
 const AeldariRules = preload("res://scripts/edition_11/aeldari_rules.gd")
 const AstraMilitarumRules = preload("res://scripts/edition_11/astra_militarum_rules.gd")
-const CanoptekCourt = preload("res://scripts/edition_11/canoptek_court.gd")
+const NecronRules = preload("res://scripts/edition_11/necron_rules.gd")
+const VotannSecondaryDetachments = preload("res://scripts/edition_11/votann_secondary_detachments.gd")
 const GreenTide = preload("res://scripts/edition_11/green_tide.gd")
 const SpearheadAtArms = preload("res://scripts/edition_11/spearhead_at_arms.gd")
 const LordsOfDread = preload("res://scripts/edition_11/lords_of_dread.gd")
@@ -115,17 +127,20 @@ static var MODULES: Dictionary = {
 		"display_name": "Necrons",
 		"profile_loader": CurrentNecrons,
 		"rules_handler": "scripts/edition_11/necron_rules.gd",
+		"rules_module": NecronRules,
+		"detachments_table": NecronRules.DETACHMENTS,
 		"equipment_adapter": NecronEquipment,
 		"saved_equipment_lock_key": "necron_saved_equipment_locked",
-		"enhancement_records": CanoptekCourt.ENHANCEMENTS,
+		"publish_catalog_enhancements": true,
+		"enhancement_records": NecronRules.ENHANCEMENTS,
 		"detachment_id": "awakened-dynasty",
 		"detachment_option_key": "necron_detachment",
 		"default_detachment": "awakened-dynasty",
-		"enhancement_requires_character": true,
-		"enhancement_excludes_epic_hero": true,
+		"enhancement_requires_character": false,
+		"enhancement_excludes_epic_hero": false,
 		"enhancement_eligible_slugs": [],
 		"enhancement_ownership_error": "Enhancement %s is only available to Necrons.",
-		"enhancement_eligibility_error": "Enhancement %s requires an eligible non-Epic-Hero Necron Cryptek Character.",
+		"enhancement_eligibility_error": "Enhancement %s is not eligible for this Necron unit.",
 	},
 	"Orks": {
 		"id": "orks",
@@ -133,10 +148,13 @@ static var MODULES: Dictionary = {
 		"prefix": "40kdc:11e:orks:",
 		"display_name": "Orks",
 		"profile_loader": CurrentOrks,
-		"rules_handler": "scripts/edition_11/war_horde.gd",
+		"rules_handler": "scripts/edition_11/orks_rules.gd",
+		"rules_module": OrksRules,
+		"detachments_table": OrksRules.DETACHMENTS,
 		"equipment_adapter": OrkEquipment,
 		"saved_equipment_lock_key": "ork_saved_equipment_locked",
-		"enhancement_records": _merge_enhancements(WarHorde.ENHANCEMENTS, GreenTide.ENHANCEMENTS, WarHorde.DETACHMENT_ID),
+		"publish_catalog_enhancements": true,
+		"enhancement_records": OrksRules.ENHANCEMENTS,
 		"detachment_id": WarHorde.DETACHMENT_ID,
 		"detachment_option_key": "ork_detachment",
 		"default_detachment": "war-horde",
@@ -153,17 +171,21 @@ static var MODULES: Dictionary = {
 		"display_name": "Chaos Knights",
 		"profile_loader": CurrentChaosKnights,
 		"rules_handler": "scripts/edition_11/chaos_knights_rules.gd",
+		"rules_module": ChaosKnightsSecondaryDetachments,
+		"unit_abilities_module": ChaosKnightsUnitAbilities,
+		"detachments_table": ChaosKnightsRules.DETACHMENTS,
 		"equipment_adapter": ChaosKnightsEquipment,
 		"saved_equipment_lock_key": "chaos_knights_saved_equipment_locked",
-		"enhancement_records": _merge_enhancements(ChaosKnightsRules.ENHANCEMENTS, LordsOfDread.ENHANCEMENTS, ChaosKnightsRules.DETACHMENT_ID),
+		"publish_catalog_enhancements": true,
+		"enhancement_records": ChaosKnightsRules.ENHANCEMENTS,
 		"detachment_id": ChaosKnightsRules.DETACHMENT_ID,
 		"detachment_option_key": "chaos_knights_detachment",
 		"default_detachment": "traitoris-lance",
-		"enhancement_requires_character": true,
-		"enhancement_excludes_epic_hero": true,
+		"enhancement_requires_character": false,
+		"enhancement_excludes_epic_hero": false,
 		"enhancement_eligible_slugs": [],
 		"enhancement_ownership_error": "Enhancement %s is only available to Chaos Knights.",
-		"enhancement_eligibility_error": "Enhancement %s requires a non-Epic-Hero Chaos Knights Character model.",
+		"enhancement_eligibility_error": "Enhancement %s is not eligible for this Chaos Knights unit.",
 	},
 	"Imperial Knights": {
 		"id": "imperial-knights",
@@ -172,17 +194,21 @@ static var MODULES: Dictionary = {
 		"display_name": "Imperial Knights",
 		"profile_loader": CurrentImperialKnights,
 		"rules_handler": "scripts/edition_11/imperial_knights_rules.gd",
+		"rules_module": ImperialKnightsSecondaryDetachments,
+		"unit_abilities_module": ImperialKnightsUnitAbilities,
+		"detachments_table": ImperialKnightsRules.DETACHMENTS,
 		"equipment_adapter": ImperialKnightsEquipment,
 		"saved_equipment_lock_key": "imperial_knights_saved_equipment_locked",
-		"enhancement_records": _merge_enhancements(ImperialKnightsRules.ENHANCEMENTS, SpearheadAtArms.ENHANCEMENTS, ImperialKnightsRules.DETACHMENT_ID),
+		"publish_catalog_enhancements": true,
+		"enhancement_records": ImperialKnightsRules.ENHANCEMENTS,
 		"detachment_id": ImperialKnightsRules.DETACHMENT_ID,
 		"detachment_option_key": "imperial_knights_detachment",
 		"default_detachment": "valourstrike-lance",
-		"enhancement_requires_character": true,
-		"enhancement_excludes_epic_hero": true,
+		"enhancement_requires_character": false,
+		"enhancement_excludes_epic_hero": false,
 		"enhancement_eligible_slugs": [],
 		"enhancement_ownership_error": "Enhancement %s is only available to Imperial Knights.",
-		"enhancement_eligibility_error": "Enhancement %s requires a non-Epic-Hero Imperial Knights Character model.",
+		"enhancement_eligibility_error": "Enhancement %s is not eligible for this Imperial Knights unit.",
 	},
 	"Leagues of Votann": {
 		"id": "leagues-of-votann",
@@ -191,17 +217,21 @@ static var MODULES: Dictionary = {
 		"display_name": "Leagues of Votann",
 		"profile_loader": CurrentVotann,
 		"rules_handler": "scripts/edition_11/votann_rules.gd",
+		"rules_module": VotannSecondaryDetachments,
+		"unit_abilities_module": VotannUnitAbilities,
+		"detachments_table": VotannRules.DETACHMENTS,
 		"equipment_adapter": VotannEquipment,
 		"saved_equipment_lock_key": "votann_saved_equipment_locked",
+		"publish_catalog_enhancements": true,
 		"enhancement_records": VotannRules.ENHANCEMENTS,
 		"detachment_id": VotannRules.DETACHMENT_ID,
 		"detachment_option_key": "votann_detachment",
 		"default_detachment": "needgaard-oathband",
-		"enhancement_requires_character": true,
-		"enhancement_excludes_epic_hero": true,
+		"enhancement_requires_character": false,
+		"enhancement_excludes_epic_hero": false,
 		"enhancement_eligible_slugs": [],
 		"enhancement_ownership_error": "Enhancement %s is only available to Leagues of Votann.",
-		"enhancement_eligibility_error": "Enhancement %s requires a non-Epic-Hero Leagues of Votann Character model.",
+		"enhancement_eligibility_error": "Enhancement %s is not eligible for this Leagues of Votann unit.",
 	},
 	"Drukhari": {
 		"id": "drukhari",
@@ -210,6 +240,7 @@ static var MODULES: Dictionary = {
 		"display_name": "Drukhari",
 		"profile_loader": CurrentDrukhari,
 		"rules_handler": "scripts/edition_11/drukhari_rules.gd",
+		"unit_abilities_module": DrukhariUnitAbilities,
 		"equipment_adapter": DrukhariEquipment,
 		"saved_equipment_lock_key": "drukhari_saved_equipment_locked",
 		"default_equipment_points": true,
@@ -230,6 +261,7 @@ static var MODULES: Dictionary = {
 		"display_name": "Emperor's Children",
 		"profile_loader": CurrentEmperorsChildren,
 		"rules_handler": "scripts/edition_11/emperors_children_rules.gd",
+		"unit_abilities_module": EmperorsChildrenUnitAbilities,
 		"equipment_adapter": EmperorsChildrenEquipment,
 		"saved_equipment_lock_key": "emperors_children_saved_equipment_locked",
 		"default_equipment_points": true,
@@ -250,6 +282,7 @@ static var MODULES: Dictionary = {
 		"display_name": "Genestealer Cults",
 		"profile_loader": CurrentGenestealerCults,
 		"rules_handler": "scripts/edition_11/genestealer_cults_rules.gd",
+		"unit_abilities_module": GenestealerCultsUnitAbilities,
 		"equipment_adapter": GenestealerCultsEquipment,
 		"saved_equipment_lock_key": "genestealer_cults_saved_equipment_locked",
 		"default_equipment_points": true,
@@ -270,6 +303,7 @@ static var MODULES: Dictionary = {
 		"display_name": "Grey Knights",
 		"profile_loader": CurrentGreyKnights,
 		"rules_handler": "scripts/edition_11/grey_knights_rules.gd",
+		"unit_abilities_module": GreyKnightsUnitAbilities,
 		"equipment_adapter": GreyKnightsEquipment,
 		"saved_equipment_lock_key": "grey_knights_saved_equipment_locked",
 		"default_equipment_points": true,
@@ -290,6 +324,7 @@ static var MODULES: Dictionary = {
 		"display_name": "Adeptus Custodes",
 		"profile_loader": CurrentAdeptusCustodes,
 		"rules_handler": "scripts/edition_11/adeptus_custodes_rules.gd",
+		"unit_abilities_module": AdeptusCustodesUnitAbilities,
 		"equipment_adapter": AdeptusCustodesEquipment,
 		"saved_equipment_lock_key": "adeptus_custodes_saved_equipment_locked",
 		"default_equipment_points": true,
@@ -779,6 +814,17 @@ static func rules_modules() -> Array:
 			result.append(mod)
 	return result
 
+## Optional Track A datasheet-ability modules. These are separate from the
+## rules_module so a faction that already uses a secondary-detachment adapter can
+## still publish datasheet hooks without double-applying its direct-call rules.
+static func unit_abilities_modules() -> Array:
+	var result: Array = []
+	for faction: String in MODULES:
+		var mod: Variant = MODULES[faction].get("unit_abilities_module", null)
+		if mod != null and mod is Script and mod not in result:
+			result.append(mod)
+	return result
+
 static func enable_faction_rules(state: Dictionary, options: Dictionary) -> void:
 	for faction: String in MODULES:
 		var module := module_for(faction)
@@ -797,9 +843,17 @@ static func enable_faction_rules(state: Dictionary, options: Dictionary) -> void
 				detachments[owner] = requested
 		if not detachments.is_empty():
 			script_mod.call("enable", state, detachments)
+	for mod: Script in unit_abilities_modules():
+		if _has_hook(mod, "admit_all"):
+			mod.call("admit_all", state)
+		elif _has_hook(mod, "ensure_state"):
+			mod.call("ensure_state", state)
 
 static func any_rules_module_enabled(state: Dictionary) -> bool:
 	for mod: Script in rules_modules():
+		if _has_hook(mod, "enabled") and bool(mod.call("enabled", state)):
+			return true
+	for mod: Script in unit_abilities_modules():
 		if _has_hook(mod, "enabled") and bool(mod.call("enabled", state)):
 			return true
 	return false
@@ -807,6 +861,11 @@ static func any_rules_module_enabled(state: Dictionary) -> bool:
 static func _active_rules_modules(state: Dictionary) -> Array[Script]:
 	var active: Array[Script] = []
 	for mod: Script in rules_modules():
+		if _has_hook(mod, "enabled") and bool(mod.call("enabled", state)):
+			active.append(mod)
+	for mod: Script in unit_abilities_modules():
+		if mod in active:
+			continue
 		if _has_hook(mod, "enabled") and bool(mod.call("enabled", state)):
 			active.append(mod)
 	return active
@@ -861,6 +920,13 @@ static func hook_oc_bonus(state: Dictionary, model_id: int) -> int:
 	for mod: Script in _active_rules_modules(state):
 		if _has_hook(mod, "oc_bonus"):
 			total += int(mod.call("oc_bonus", state, model_id))
+	return total
+
+static func hook_toughness_bonus(state: Dictionary, squad: int) -> int:
+	var total := 0
+	for mod: Script in _active_rules_modules(state):
+		if _has_hook(mod, "toughness_bonus"):
+			total += int(mod.call("toughness_bonus", state, squad))
 	return total
 
 static func hook_ignores_leadership_modifiers(state: Dictionary, squad: int) -> bool:

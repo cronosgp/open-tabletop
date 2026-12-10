@@ -15,6 +15,8 @@ const Marines = preload("res://scripts/edition_11/oath_of_moment.gd")
 const MarineEnhancements = preload("res://scripts/edition_11/stormlance_enhancements.gd")
 const MarineProfiles = preload("res://scripts/edition_11/current_reference_marine_profiles.gd")
 const ChapterRules = preload("res://scripts/edition_11/chapter_rules.gd")
+const ChapterDetachments = preload("res://scripts/edition_11/marine_chapter_detachments.gd")
+const ChapterStratagems = preload("res://scripts/edition_11/marine_chapter_stratagems.gd")
 const Objectives = preload("res://scripts/edition_11/objectives.gd")
 const PendingDecision = preload("res://scripts/edition_11/pending_decision.gd")
 const TemplarVows = preload("res://scripts/edition_11/templar_vows.gd")
@@ -27,7 +29,7 @@ const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd
 const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
 const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
 const ID := "combat-doctrines-11e-fist-of-the-god-emperor-v2"
-const DETACHMENTS := ["none", "gladius", "stormlance", "ironclad-champions", "gauntlet-task-force", "assault-brethren", "tactical-brethren", "devastator-brethren", "terminator-storm-force", "tacticus-firestorm-force", "tacticus-attack-force", "gravis-linebreaker-force", "gravis-siege-force", "wrath-of-the-rock", "spearpoint-task-force", "ironstorm-spearhead", "phobos-shock-force", "phobos-shadow-force", "darkflight-pursuit", "inner-circle-task-force", "medusa-wrath", "blade-of-ultramar", "fist-of-the-god-emperor", "vow-sworn-crusaders"]
+const DETACHMENTS := ["none", "gladius", "stormlance", "ironclad-champions", "gauntlet-task-force", "assault-brethren", "tactical-brethren", "devastator-brethren", "terminator-storm-force", "tacticus-firestorm-force", "tacticus-attack-force", "gravis-linebreaker-force", "gravis-siege-force", "wrath-of-the-rock", "spearpoint-task-force", "ironstorm-spearhead", "phobos-shock-force", "phobos-shadow-force", "darkflight-pursuit", "inner-circle-task-force", "medusa-wrath", "blade-of-ultramar", "fist-of-the-god-emperor", "vow-sworn-crusaders", "black-spear-task-force", "deathwatch-support", "angelic-inheritors", "encarmine-speartip", "wrath-of-the-doomed", "champions-of-fenris", "saga-of-the-great-wolf", "saga-of-the-beastslayer", "forgefathers-seekers", "shadowmark-talon", "ceramite-sentinels", "marshals-household"]
 const REFERENCE := "https://wahapedia.ru/wh40k11ed/factions/space-marines/#Combat-Doctrines"
 const NAMES := {"none": "No doctrine this turn", "devastator": "Devastator: shoot after Advance", "tactical": "Tactical: shoot and charge after Fall Back", "assault": "Assault: charge after Advance"}
 const ORDER := ["devastator", "tactical", "assault"]
@@ -118,6 +120,20 @@ static func enable(state: Dictionary, detachment: Variant = "gladius") -> void:
 			Capabilities.admit(state, "deathwing-assault", ID)
 			Capabilities.admit(state, "ancient-weapons", ID)
 		if selected_detachment == "spearpoint-task-force": Capabilities.admit(state, "storm-swift-onslaught", ID)
+		if selected_detachment == "black-spear-task-force": Capabilities.admit(state, "black-spear-mission-tactics", ID)
+		if selected_detachment == "deathwatch-support": Capabilities.admit(state, "deathwatch-mission-tactics", ID)
+		if selected_detachment == "angelic-inheritors": Capabilities.admit(state, "legacy-of-the-angel", ID)
+		if selected_detachment == "encarmine-speartip": Capabilities.admit(state, "wrath-of-angels", ID)
+		if selected_detachment == "wrath-of-the-doomed": Capabilities.admit(state, "sanguinius-fury", ID)
+		if selected_detachment == "champions-of-fenris": Capabilities.admit(state, "the-great-wolf-watches", ID)
+		if selected_detachment == "saga-of-the-great-wolf": Capabilities.admit(state, "master-of-wolves", ID)
+		if selected_detachment == "saga-of-the-beastslayer": Capabilities.admit(state, "legendary-slayers", ID)
+		if selected_detachment == "forgefathers-seekers": Capabilities.admit(state, "vulkans-quest", ID)
+		if selected_detachment == "shadowmark-talon": Capabilities.admit(state, "shadow-tactics", ID)
+		if selected_detachment == "ceramite-sentinels": Capabilities.admit(state, "adaptive-defence", ID)
+		if selected_detachment == "marshals-household": Capabilities.admit(state, "faith-fuelled-resolve", ID)
+		if ChapterDetachments.ROSTER_KEYS.has(selected_detachment):
+			ChapterDetachments.admit_roster(state, selected_detachment)
 		if selected_detachment in DETACHMENT_EXTRA_DOCTRINES and selected_detachment != "spearpoint-task-force":
 			var capability := str(selected_detachment) + "-mastery"
 			Capabilities.admit(state, capability, ID)
@@ -294,14 +310,14 @@ static func shoot_after_fallback(state: Dictionary, squad: int) -> bool:
 	var detachment_implementation := str(state.get("detachment_stratagems", {}).get("implementation", ""))
 	var current_detachment_state := detachment_implementation.begins_with("gladius-awakened-stratagems-11e-v")
 	var mobile_lethality_active: bool = current_detachment_state and int(mobile_lethality.get("turn", -1)) == int(state.get("turn", -2))
-	return has_doctrine(state, squad, "tactical") or AbilityCatalog.has(state, squad, "adaptive-strategy") or AbilityCatalog.has(state, squad, "strategic-knowledge") or mobile_lethality_active or WarHorde.enhancement_shoot_and_charge_after_fallback(state, squad) or VotannRules.ordered_retreat_active(state, squad) or EmperorsChildrenRules.shoot_after_fallback(state, squad) or GreyKnightsRules.shoot_after_fallback(state, squad) or FactionRegistry.hook_shoot_after_fallback(state, squad)
+	return has_doctrine(state, squad, "tactical") or AbilityCatalog.has(state, squad, "adaptive-strategy") or AbilityCatalog.has(state, squad, "strategic-knowledge") or mobile_lethality_active or WarHorde.enhancement_shoot_and_charge_after_fallback(state, squad) or VotannRules.ordered_retreat_active(state, squad) or EmperorsChildrenRules.shoot_after_fallback(state, squad) or GreyKnightsRules.shoot_after_fallback(state, squad) or ChapterStratagems.fallback_override(state, squad, "fallback") or FactionRegistry.hook_shoot_after_fallback(state, squad)
 
 static func charge_error(state: Dictionary, squad: int) -> String:
 	if GreyKnightsRules.charge_blocked(state, squad): return "This Grey Knights unit cannot declare a charge this turn."
 	if AdeptusCustodesRules.charge_blocked(state, squad): return "This Adeptus Custodes unit cannot declare a charge this turn."
 	if FactionRegistry.hook_charge_blocked(state, squad): return "This unit cannot declare a charge this turn."
 	if state.squads[squad].advanced and not has_doctrine(state, squad, "assault") and not AbilityCatalog.has(state, squad, "spear-of-chogoris") and not AbilityCatalog.has(state, squad, "remorseless-persecution") and not AbilityCatalog.has(state, squad, "berserk-charge") and not AbilityCatalog.has(state, squad, "strategic-knowledge") and not RagnarBlackmane.headtakers_war_howl_active(state, squad) and not OrksWaaagh.riled_up_charge_after_advance(state, squad) and not DrukhariRules.charge_after_advance(state, squad) and not EmperorsChildrenRules.charge_after_advance(state, squad) and not GenestealerCultsRules.charge_after_advance(state, squad) and not GreyKnightsRules.charge_after_advance(state, squad) and not FactionRegistry.hook_charge_after_advance(state, squad): return "A unit that Advanced needs Assault Doctrine to declare a charge."
-	if state.squads[squad].fell_back and not has_doctrine(state, squad, "tactical") and not AbilityCatalog.has(state, squad, "adaptive-strategy") and not AbilityCatalog.has(state, squad, "strategic-knowledge") and not AbilityCatalog.has(state, squad, "relentless-combatants") and not WarHorde.enhancement_shoot_and_charge_after_fallback(state, squad) and not VotannRules.ordered_retreat_active(state, squad) and not DrukhariRules.charge_after_fallback(state, squad) and not EmperorsChildrenRules.charge_after_fallback(state, squad) and not GreyKnightsRules.charge_after_fallback(state, squad) and not FactionRegistry.hook_charge_after_fallback(state, squad): return "A unit that Fell Back needs Tactical Doctrine to declare a charge."
+	if state.squads[squad].fell_back and not has_doctrine(state, squad, "tactical") and not AbilityCatalog.has(state, squad, "adaptive-strategy") and not AbilityCatalog.has(state, squad, "strategic-knowledge") and not AbilityCatalog.has(state, squad, "relentless-combatants") and not WarHorde.enhancement_shoot_and_charge_after_fallback(state, squad) and not VotannRules.ordered_retreat_active(state, squad) and not DrukhariRules.charge_after_fallback(state, squad) and not EmperorsChildrenRules.charge_after_fallback(state, squad) and not GreyKnightsRules.charge_after_fallback(state, squad) and not ChapterStratagems.fallback_override(state, squad, "fallback") and not FactionRegistry.hook_charge_after_fallback(state, squad): return "A unit that Fell Back needs Tactical Doctrine to declare a charge."
 	return ""
 
 static func advance_bonus(state: Dictionary, squad: int) -> int:
@@ -328,6 +344,7 @@ static func charge_bonus(state: Dictionary, squad: int) -> int:
 	bonus += OrksBatch1.waaagh_banner_charge_bonus(state, squad)
 	bonus += OrksBatch2.trophy_hunters_charge_bonus(state, squad)
 	bonus += OrksBatch3.thundering_stampede_charge_bonus(state, squad)
+	bonus += ChapterStratagems.charge_modifier(state, squad)
 	return bonus
 
 ## Terminator Storm Force: friendly Adeptus Astartes Terminator units add 1 to Charge rolls.

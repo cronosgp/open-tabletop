@@ -7,6 +7,8 @@ const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
 const Objectives = preload("res://scripts/edition_11/objectives.gd")
 const Profiles = preload("res://scripts/edition_11/current_reference_votann_profiles.gd")
+const Secondary = preload("res://scripts/edition_11/votann_secondary_detachments.gd")
+const DatasheetAbilities = preload("res://scripts/edition_11/votann_unit_abilities.gd")
 
 const FACTION_NAME := "Leagues of Votann"
 const PRIORITISED_EFFICIENCY_ID := "000010432"
@@ -20,197 +22,13 @@ const MODE_HOSTILE := "hostile-acquisition"
 const MODE_FORTIFY := "fortify-takeover"
 const YP_THRESHOLD := 7
 
-const ENHANCEMENTS := {
-	"oathbound-speculator": {
-		"id": "oathbound-speculator",
-		"source_id": "000010435002",
-		"name": "Oathbound Speculator",
-		"cost": 30,
-		"detachment": DETACHMENT_ID,
-		"description": "Re-roll Wound rolls of 1 for bearer's unit; spend 3YP when selected to shoot or fight for +1 to Wound rolls until end of phase.",
-	},
-	"dead-reckoning": {
-		"id": "dead-reckoning",
-		"source_id": "000010435003",
-		"name": "Dead Reckoning",
-		"cost": 10,
-		"detachment": DETACHMENT_ID,
-		"description": "At end of turn, if bearer is on the battlefield and you spent 0YP that turn, gain 1YP.",
-	},
-	"iron-ambassador": {
-		"id": "iron-ambassador",
-		"source_id": "000010435004",
-		"name": "Iron Ambassador",
-		"cost": 5,
-		"detachment": DETACHMENT_ID,
-		"description": "Model with Autoch-pattern combi-bolter only; once per battle when selected to shoot, spend up to 3YP to add that amount to Damage of bearer's ranged weapons until end of phase.",
-	},
-	"ancestral-crest": {
-		"id": "ancestral-crest",
-		"source_id": "000010435005",
-		"name": "Ancestral Crest",
-		"cost": 15,
-		"detachment": DETACHMENT_ID,
-		"description": "Once per turn, when targeting bearer's unit with Command Re-roll, spend 1YP to reduce CP cost by 1CP.",
-	},
-	"bastion-shield": {
-		"id": "bastion-shield",
-		"source_id": "000009823002",
-		"name": "Bastion Shield",
-		"cost": 25,
-		"detachment": HEARTHBAND_DETACHMENT_ID,
-		"description": "LEAGUES OF VOTANN model only. Worsen incoming ranged AP by 1 within 12\" (or 18\" on 1YP spend).",
-	},
-	"quake-multigenerator": {
-		"id": "quake-multigenerator",
-		"source_id": "000009823003",
-		"name": "Quake Multigenerator",
-		"cost": 15,
-		"detachment": HEARTHBAND_DETACHMENT_ID,
-		"description": "Kahl model only. Suppresses one non-TITANIC enemy unit hit in Shooting until start of your next turn.",
-	},
-	"ironskein": {
-		"id": "ironskein",
-		"source_id": "000009823004",
-		"name": "Ironskein",
-		"cost": 10,
-		"detachment": HEARTHBAND_DETACHMENT_ID,
-		"description": "LEAGUES OF VOTANN model only. Add 2 to bearer's Wounds characteristic.",
-	},
-	"high-kahl": {
-		"id": "high-kahl",
-		"source_id": "000009823005",
-		"name": "High Kâhl",
-		"cost": 30,
-		"detachment": HEARTHBAND_DETACHMENT_ID,
-		"description": "Kahl model only. On 4+, destroyed models in bearer's unit fight on death before removal.",
-	},
-}
+const DETACHMENTS := Secondary.DETACHMENTS
+const ENHANCEMENTS := Secondary.ENHANCEMENTS
 
-const STRATAGEMS := {
-	"void-hardened": {
-		"id": "void-hardened",
-		"source_id": "000010436002",
-		"name": "Void Hardened",
-		"cost": 1,
-		"turn": "either",
-		"phase": "shooting_or_fight",
-		"detachment": DETACHMENT_ID,
-		"requires_mode": MODE_FORTIFY,
-		"description": "In opponent's Shooting or either Fight phase when targeted, if army has Fortify Takeover, worsen incoming attacks' AP by 1.",
-	},
-	"honour-of-the-hold": {
-		"id": "honour-of-the-hold",
-		"source_id": "000010436003",
-		"name": "Honour of the Hold",
-		"cost": 1,
-		"turn": "either",
-		"phase": "fight",
-		"detachment": DETACHMENT_ID,
-		"description": "Fight phase; improve melee AP vs selected engaged enemy by 1, or by 2 if you spend 3YP.",
-	},
-	"ordered-retreat": {
-		"id": "ordered-retreat",
-		"source_id": "000010436004",
-		"name": "Ordered Retreat",
-		"cost": 1,
-		"turn": "your",
-		"phase": "movement",
-		"detachment": DETACHMENT_ID,
-		"description": "Just after falling back, eligible to shoot and declare a charge this turn.",
-	},
-	"ancestral-sentence": {
-		"id": "ancestral-sentence",
-		"source_id": "000010436005",
-		"name": "Ancestral Sentence",
-		"cost": 1,
-		"turn": "your",
-		"phase": "shooting",
-		"detachment": DETACHMENT_ID,
-		"description": "Shooting phase; ranged weapons gain [SUSTAINED HITS 1], or [SUSTAINED HITS 2] if you spend 3YP.",
-	},
-	"huntrs-mark": {
-		"id": "huntrs-mark",
-		"source_id": "000010436006",
-		"name": "Huntr's Mark",
-		"cost": 1,
-		"turn": "your",
-		"phase": "shooting",
-		"detachment": DETACHMENT_ID,
-		"description": "Shooting phase; re-roll Hit rolls of 1 and Wound rolls of 1 until end of phase.",
-	},
-	"reactive-reprisal": {
-		"id": "reactive-reprisal",
-		"source_id": "000010436007",
-		"name": "Reactive Reprisal",
-		"cost": 2,
-		"turn": "opponent",
-		"phase": "shooting",
-		"detachment": DETACHMENT_ID,
-		"requires_mode": MODE_FORTIFY,
-		"description": "Opponent's Shooting phase after enemy shoots, if army has Fortify Takeover, shoot back targeting only that enemy unit.",
-	},
-	"brekkeknots": {
-		"id": "brekkeknots",
-		"source_id": "000009824002",
-		"name": "Brêkkeknots",
-		"cost": 1,
-		"turn": "opponent",
-		"phase": "shooting_or_fight",
-		"detachment": HEARTHBAND_DETACHMENT_ID,
-		"description": "Kahl, Uthar the Destined or Einhyr Hearthguard unit gains 4+ invulnerable save for the phase.",
-	},
-	"fury-of-the-hearth": {
-		"id": "fury-of-the-hearth",
-		"source_id": "000009824007",
-		"name": "Fury of the Hearth",
-		"cost": 1,
-		"turn": "your",
-		"phase": "shooting",
-		"detachment": HEARTHBAND_DETACHMENT_ID,
-		"description": "Einhyr Hearthguard unit gains +1 ranged Strength, plus [SUSTAINED HITS 1] if 1YP is spent.",
-	},
-	"superior-craftsmanship": {
-		"id": "superior-craftsmanship",
-		"source_id": "000009824004",
-		"name": "Superior Craftsmanship",
-		"cost": 2,
-		"turn": "either",
-		"phase": "fight",
-		"detachment": HEARTHBAND_DETACHMENT_ID,
-		"description": "Add 1 Damage to melee attacks targeting MONSTER or VEHICLE units until end of phase.",
-	},
-	"materialisation-matrices": {
-		"id": "materialisation-matrices",
-		"source_id": "000009824006",
-		"name": "Materialisation Matrices",
-		"cost": 1,
-		"turn": "your",
-		"phase": "movement",
-		"detachment": HEARTHBAND_DETACHMENT_ID,
-		"description": "Deep Strike outside 6\" horizontally from all enemy units; cannot declare a charge this turn.",
-	},
-	"sure-of-purpose": {
-		"id": "sure-of-purpose",
-		"source_id": "000009824003",
-		"name": "Sure of Purpose",
-		"cost": 1,
-		"turn": "either",
-		"phase": "fight",
-		"detachment": HEARTHBAND_DETACHMENT_ID,
-		"description": "Pile-in and Consolidation moves up to 6\" until end of phase.",
-	},
-	"unyielding-aggression": {
-		"id": "unyielding-aggression",
-		"source_id": "000009824005",
-		"name": "Unyielding Aggression",
-		"cost": 1,
-		"turn": "your",
-		"phase": "movement",
-		"detachment": HEARTHBAND_DETACHMENT_ID,
-		"description": "Just after Leagues of Votann Infantry falls back, eligible to shoot and charge this turn.",
-	},
-}
+## Datasheet unit abilities implemented by votann_unit_abilities.gd and the
+## existing datasheet hooks in this file.
+const DATASHEET_CAPABILITIES: Array[String] = DatasheetAbilities.DATASHEET_CAPABILITIES
+const STRATAGEMS := Secondary.STRATAGEMS
 
 static func _slug(unit: Dictionary) -> String:
 	var def_id := str(unit.get("definition_id", ""))
@@ -225,6 +43,15 @@ static func _has_keyword(unit: Dictionary, target_kw: String) -> bool:
 
 static func is_votann_model(unit: Dictionary) -> bool:
 	return str(unit.get("definition_id", "")).contains(":leagues-of-votann:") or _has_keyword(unit, "LEAGUES OF VOTANN")
+
+static func enhancement_allowed_for_unit(enhancement_id: String, definition_id: String, keywords: Array = []) -> bool:
+	return Secondary.enhancement_allowed_for_unit(enhancement_id, definition_id, keywords)
+
+static func grants_battleline_for_slug(detachment_id: String, slug: String) -> bool:
+	return Secondary.grants_battleline_for_slug(detachment_id, slug)
+
+static func scouts_inches(state: Dictionary, squad: int) -> int:
+	return Secondary.scouts_inches(state, squad)
 
 static func is_votann_squad(state: Dictionary, squad: int) -> bool:
 	if not state.get("squads", {}).has(squad):
@@ -261,8 +88,15 @@ static func enable(state: Dictionary, detachment_by_owner: Dictionary = {}) -> v
 			votann.yield_points[owner_int] = 0
 		if not votann.efficiency_modes.has(owner_int):
 			votann.efficiency_modes[owner_int] = MODE_HOSTILE
-		if det == HEARTHBAND_DETACHMENT_ID:
-			Capabilities.admit(state, HEARTHBAND_DETACHMENT_ID, "000001001")
+		if det == "mercenary-oathband" and not votann.get("mercenary_mode", {}).has(owner_int):
+			if not votann.has("mercenary_mode"):
+				votann.mercenary_mode = {}
+			votann.mercenary_mode[owner_int] = MODE_HOSTILE
+		if DETACHMENTS.has(det):
+			Capabilities.admit(state, det, str(DETACHMENTS[det].get("source_id", "")))
+	DatasheetAbilities.ensure_state(state)
+	for capability: String in DATASHEET_CAPABILITIES:
+		Capabilities.admit(state, capability, DatasheetAbilities.ID)
 
 static func ensure_state(state: Dictionary) -> void:
 	if not state.has("votann") or not state.votann is Dictionary:
@@ -277,6 +111,11 @@ static func ensure_state(state: Dictionary) -> void:
 	if not votann.has("used"): votann.used = {}
 	if not votann.has("active_effects"): votann.active_effects = {}
 	if not votann.has("counted_destroyed_squads"): votann.counted_destroyed_squads = {}
+	if not votann.has("mercenary_mode"): votann.mercenary_mode = {}
+	if not votann.has("secondary"): votann.secondary = {}
+	var secondary: Dictionary = votann.secondary
+	for key: String in ["buffs", "assailed", "pinned", "hf_gain", "move_bonus"]:
+		if not secondary.has(key): secondary[key] = {}
 	var active: Dictionary = votann.active_effects
 	for key: String in [
 		"oathbound_speculator", "iron_ambassador", "ancestral_sentence",
@@ -346,10 +185,18 @@ static func efficiency_mode(state: Dictionary, player: int) -> String:
 	return str(state.votann.efficiency_modes.get(player, MODE_HOSTILE))
 
 static func is_hostile_acquisition(state: Dictionary, player: int) -> bool:
-	return is_votann_player(state, player) and efficiency_mode(state, player) == MODE_HOSTILE
+	if is_votann_player(state, player) and efficiency_mode_for(state, player) == MODE_HOSTILE:
+		return true
+	return false
 
 static func is_fortify_takeover(state: Dictionary, player: int) -> bool:
-	return is_votann_player(state, player) and efficiency_mode(state, player) == MODE_FORTIFY
+	return is_votann_player(state, player) and efficiency_mode_for(state, player) == MODE_FORTIFY
+
+static func efficiency_mode_for(state: Dictionary, player: int) -> String:
+	ensure_state(state)
+	if str(state.votann.detachments.get(player, DETACHMENT_ID)) == "mercenary-oathband":
+		return str(state.votann.mercenary_mode.get(player, MODE_HOSTILE))
+	return efficiency_mode(state, player)
 
 static func gain_yield_points(state: Dictionary, player: int, amount: int, reason: String = "") -> Dictionary:
 	ensure_state(state)
@@ -416,7 +263,7 @@ static func resolve_command_yp(state: Dictionary, player: int, in_dz_controlled:
 	if gained > 0:
 		gain_yield_points(state, player, gained, "Prioritised Efficiency (Command phase)")
 	var total := yield_points(state, player)
-	if update_mode:
+	if update_mode and str(state.votann.detachments.get(player, DETACHMENT_ID)) != "mercenary-oathband":
 		state.votann.efficiency_modes[player] = MODE_FORTIFY if total >= YP_THRESHOLD else MODE_HOSTILE
 	return {
 		"error": "",
@@ -450,6 +297,7 @@ static func end_command(state: Dictionary) -> void:
 			elif ctrl == other:
 				opp_total += 1
 		resolve_command_yp(state, owner, in_dz, non_dz, own_total > opp_total, round_num, owner == active_player)
+	Secondary.end_command(state)
 
 static func apply_computational_mastermind(state: Dictionary, model_id: int, delta_yp: int) -> Dictionary:
 	## Memnyr Strategist: before mode evaluation at end of your Command phase, per objective
@@ -467,7 +315,7 @@ static func apply_computational_mastermind(state: Dictionary, model_id: int, del
 	if not res.get("ok", false):
 		return res
 	var total := yield_points(state, owner)
-	if int(state.get("active", 1)) == owner and str(state.get("phase", "")) == "command":
+	if int(state.get("active", 1)) == owner and str(state.get("phase", "")) == "command" and str(state.votann.detachments.get(owner, DETACHMENT_ID)) != "mercenary-oathband":
 		state.votann.efficiency_modes[owner] = MODE_FORTIFY if total >= YP_THRESHOLD else MODE_HOSTILE
 	return {"error": "", "yp": total, "mode": efficiency_mode(state, owner)}
 
@@ -502,6 +350,7 @@ static func end_turn(state: Dictionary) -> void:
 		if int(scanner_targets[target_id].get("expires_turn", 999999)) <= active_turn and int(scanner_targets[target_id].get("owner", -1)) == int(state.get("active", -1)):
 			scanner_targets.erase(target_id)
 	state.votann.yp_spent_this_turn = {}
+	Secondary.end_turn(state)
 
 static func start_round_reset(state: Dictionary) -> void:
 	ensure_state(state)
@@ -635,7 +484,7 @@ static func activate_stratagem(state: Dictionary, stratagem_id: String, squad: i
 		return {"error": "Target must be a living Leagues of Votann unit."}
 	var owner := int(state.squads[squad].get("owner", 1))
 	if not is_needgaard_oathband(state, owner):
-		return {"error": "%s requires the Needgaârd Oathband detachment." % STRATAGEMS[stratagem_id].name}
+		return Secondary.activate_stratagem(state, stratagem_id, squad, params)
 
 	var spec: Dictionary = STRATAGEMS[stratagem_id]
 	if str(spec.get("requires_mode", "")) == MODE_FORTIFY and not is_fortify_takeover(state, owner):
@@ -910,6 +759,8 @@ static func invulnerable_save_override(state: Dictionary, unit: Dictionary, _mel
 	return best
 
 static func unit_has_deep_strike(state: Dictionary, squad: int) -> bool:
+	if Secondary.unit_has_deep_strike(state, squad):
+		return true
 	for m: int in _living_squad_models(state, squad):
 		if str(state.units[m].get("votann_crest", "")) == "teleport-crest":
 			return true

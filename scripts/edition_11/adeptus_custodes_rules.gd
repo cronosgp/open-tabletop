@@ -10,6 +10,8 @@ const Objectives = preload("res://scripts/edition_11/objectives.gd")
 const RandomStat = preload("res://scripts/edition_11/random_characteristic.gd")
 const AbilityCatalog = preload("res://scripts/edition_11/unit_ability_catalog.gd")
 
+const DatasheetAbilities = preload("res://scripts/edition_11/adeptus_custodes_unit_abilities.gd")
+
 const ID := "adeptus-custodes-11e-lions-of-the-emperor-v1"
 const DETACHMENT_ID := "lions-of-the-emperor"
 const DEFINITION_PREFIX := "40kdc:11e:adeptus-custodes:"
@@ -48,7 +50,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["disruption"],
 		"ability_id": "000008924",
 		"ability_name": "Silent Sisterhood",
-		"supported": false,
+		"supported": true,
 	},
 	"auric-champions": {
 		"id": "auric-champions",
@@ -68,7 +70,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["take-and-hold"],
 		"ability_id": "000010991",
 		"ability_name": "Moritoi Ancients",
-		"supported": false,
+		"supported": true,
 	},
 	"shadowkeepers": {
 		"id": "shadowkeepers",
@@ -78,7 +80,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["purge-the-foe"],
 		"ability_id": "000011236",
 		"ability_name": "Wardens of the Dark Cells",
-		"supported": false,
+		"supported": true,
 	},
 	"guardians-of-the-throne": {
 		"id": "guardians-of-the-throne",
@@ -88,7 +90,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["priority-assets", "purge-the-foe"],
 		"ability_id": "000011240",
 		"ability_name": "Martial Mastery",
-		"supported": false,
+		"supported": true,
 	},
 	"honoured-companions": {
 		"id": "honoured-companions",
@@ -98,7 +100,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["take-and-hold"],
 		"ability_id": "000011244",
 		"ability_name": "Companion’s Watch",
-		"supported": false,
+		"supported": true,
 	},
 	"solar-watch": {
 		"id": "solar-watch",
@@ -108,7 +110,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["reconnaissance"],
 		"ability_id": "000011248",
 		"ability_name": "Talon Sortie",
-		"supported": false,
+		"supported": true,
 	},
 	"emperors-chosen": {
 		"id": "emperors-chosen",
@@ -118,7 +120,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["priority-assets"],
 		"ability_id": "000011252",
 		"ability_name": "Magna Imperator",
-		"supported": false,
+		"supported": true,
 	},
 	"emissaries-imperatus": {
 		"id": "emissaries-imperatus",
@@ -128,7 +130,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["priority-assets"],
 		"ability_id": "000011256",
 		"ability_name": "Heralds of the Throne",
-		"supported": false,
+		"supported": true,
 	},
 	"aquilan-shield": {
 		"id": "aquilan-shield",
@@ -138,7 +140,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["take-and-hold"],
 		"ability_id": "000011260",
 		"ability_name": "Gilded Guardians",
-		"supported": false,
+		"supported": true,
 	},
 	"grav-assault-force": {
 		"id": "grav-assault-force",
@@ -148,7 +150,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["reconnaissance"],
 		"ability_id": "000011264",
 		"ability_name": "Flare Shields",
-		"supported": false,
+		"supported": true,
 	},
 	"dread-host": {
 		"id": "dread-host",
@@ -158,7 +160,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["purge-the-foe"],
 		"ability_id": "000011268",
 		"ability_name": "Instruments of the Emperor’s Wrath",
-		"supported": false,
+		"supported": true,
 	},
 }
 
@@ -200,10 +202,217 @@ const ENHANCEMENTS := {
 		"detachment": "auric-champions",
 		"cost": 10,
 	},
+	"oblivion-knight": {
+		"id": "oblivion-knight",
+		"source_id": "000008926002",
+		"name": "Oblivion Knight",
+		"detachment": "null-maiden-vigil",
+		"cost": 15,
+		"allowed_slugs": ["knight-centura", "prosecutor-squad", "witchseeker-squad", "vigilator-squad"],
+	},
+	"huntress-eye": {
+		"id": "huntress-eye",
+		"source_id": "000008926003",
+		"name": "Huntress' Eye",
+		"detachment": "null-maiden-vigil",
+		"cost": 10,
+		"allowed_slugs": ["knight-centura", "prosecutor-squad", "witchseeker-squad", "vigilator-squad"],
+	},
+	"memento-moritoi": {
+		"id": "memento-moritoi",
+		"source_id": "000010992002",
+		"name": "Memento Moritoi (one per army)",
+		"detachment": "might-of-the-moritoi",
+		"cost": 30,
+		"allowed_slugs": ["contemptor-achillus-dreadnought", "telemon-heavy-dreadnought", "contemptor-galatus-dreadnought"],
+	},
+	"augury-uplink": {
+		"id": "augury-uplink",
+		"source_id": "000010992003",
+		"name": "Augury Uplink (one per army)",
+		"detachment": "might-of-the-moritoi",
+		"cost": 30,
+		"allowed_slugs": ["contemptor-achillus-dreadnought", "telemon-heavy-dreadnought", "contemptor-galatus-dreadnought"],
+	},
+	"unstoppable-destroyer": {
+		"id": "unstoppable-destroyer",
+		"source_id": "000011237002",
+		"name": "Unstoppable Destroyer",
+		"detachment": "shadowkeepers",
+		"cost": 25,
+		"allowed_slugs": CUSTODES_CHARACTER_SLUGS,
+	},
+	"genalchemic-warding": {
+		"id": "genalchemic-warding",
+		"source_id": "000011237003",
+		"name": "Genalchemic Warding",
+		"detachment": "shadowkeepers",
+		"cost": 30,
+		"allowed_slugs": CUSTODES_CHARACTER_SLUGS,
+	},
+	"bane-of-abominations": {
+		"id": "bane-of-abominations",
+		"source_id": "000011241002",
+		"name": "Bane of Abominations",
+		"detachment": "guardians-of-the-throne",
+		"cost": 20,
+		"allowed_slugs": CUSTODES_CHARACTER_SLUGS,
+	},
+	"emperors-light": {
+		"id": "emperors-light",
+		"source_id": "000011241003",
+		"name": "Emperor's Light",
+		"detachment": "guardians-of-the-throne",
+		"cost": 15,
+		"allowed_slugs": CUSTODES_CHARACTER_SLUGS,
+	},
+	"castellans-mark": {
+		"id": "castellans-mark",
+		"source_id": "000011241004",
+		"name": "Castellan's Mark",
+		"detachment": "guardians-of-the-throne",
+		"cost": 25,
+		"allowed_slugs": CUSTODES_CHARACTER_SLUGS,
+	},
+	"eagles-eye": {
+		"id": "eagles-eye",
+		"source_id": "000011241005",
+		"name": "Eagle's Eye",
+		"detachment": "guardians-of-the-throne",
+		"cost": 30,
+		"allowed_slugs": CUSTODES_CHARACTER_SLUGS,
+	},
+	"arae-shrike": {
+		"id": "arae-shrike",
+		"source_id": "000011245002",
+		"name": "Arae-Shrike",
+		"detachment": "honoured-companions",
+		"cost": 20,
+		"allowed_slugs": CUSTODES_CHARACTER_SLUGS,
+	},
+	"celeritous-sentries": {
+		"id": "celeritous-sentries",
+		"source_id": "000011245003",
+		"name": "Celeritous Sentries",
+		"detachment": "honoured-companions",
+		"cost": 15,
+		"allowed_slugs": ["custodian-guard-sodality", "sentinel-guard-sodality", "custodian-wardens"],
+	},
+	"sally-forth": {
+		"id": "sally-forth",
+		"source_id": "000011249002",
+		"name": "Sally Forth",
+		"detachment": "solar-watch",
+		"cost": 30,
+		"allowed_slugs": ["shield-captain", "shield-captain-in-allarus-terminator-armour", "shield-captain-on-dawneagle-jetbike"],
+	},
+	"auric-eagle": {
+		"id": "auric-eagle",
+		"source_id": "000011249003",
+		"name": "Auric Eagle",
+		"detachment": "solar-watch",
+		"cost": 15,
+		"allowed_slugs": CUSTODES_CHARACTER_SLUGS,
+	},
+	"from-the-hall-of-armouries": {
+		"id": "from-the-hall-of-armouries",
+		"source_id": "000011253002",
+		"name": "From the Hall of Armouries",
+		"detachment": "emperors-chosen",
+		"cost": 15,
+		"allowed_slugs": CUSTODES_CHARACTER_SLUGS,
+	},
+	"radiant-mantle": {
+		"id": "radiant-mantle",
+		"source_id": "000011253003",
+		"name": "Radiant Mantle",
+		"detachment": "emperors-chosen",
+		"cost": 40,
+		"allowed_slugs": CUSTODES_CHARACTER_SLUGS,
+	},
+	"edge-of-the-blade": {
+		"id": "edge-of-the-blade",
+		"source_id": "000011257002",
+		"name": "Edge of the Blade",
+		"detachment": "emissaries-imperatus",
+		"cost": 15,
+		"allowed_slugs": CUSTODES_CHARACTER_SLUGS,
+	},
+	"auriferous-orb": {
+		"id": "auriferous-orb",
+		"source_id": "000011257003",
+		"name": "Auriferous Orb",
+		"detachment": "emissaries-imperatus",
+		"cost": 20,
+		"allowed_slugs": CUSTODES_CHARACTER_SLUGS,
+	},
+	"not-a-shell-wasted": {
+		"id": "not-a-shell-wasted",
+		"source_id": "000011261002",
+		"name": "Not a Shell Wasted",
+		"detachment": "aquilan-shield",
+		"cost": 10,
+		"allowed_slugs": CUSTODES_CHARACTER_SLUGS,
+	},
+	"pareldors-caducatrix": {
+		"id": "pareldors-caducatrix",
+		"source_id": "000011261003",
+		"name": "Pareldor's Caducatrix",
+		"detachment": "aquilan-shield",
+		"cost": 30,
+		"allowed_slugs": CUSTODES_CHARACTER_SLUGS,
+	},
+	"anti-gravitic-mobility": {
+		"id": "anti-gravitic-mobility",
+		"source_id": "000011265002",
+		"name": "Anti-gravitic Mobility",
+		"detachment": "grav-assault-force",
+		"cost": 15,
+		"allowed_slugs": ["caladius-grav-tank", "caladius-annihilator-grav-tank", "coronus-grav-carrier", "pallas-grav-attack"],
+	},
+	"combat-deployment": {
+		"id": "combat-deployment",
+		"source_id": "000011265003",
+		"name": "Combat Deployment",
+		"detachment": "grav-assault-force",
+		"cost": 20,
+		"allowed_slugs": ["coronus-grav-carrier"],
+	},
+	"flawless-bladework": {
+		"id": "flawless-bladework",
+		"source_id": "000011269002",
+		"name": "Flawless Bladework",
+		"detachment": "dread-host",
+		"cost": 15,
+		"allowed_slugs": CUSTODES_CHARACTER_SLUGS,
+	},
+	"auric-exemplar": {
+		"id": "auric-exemplar",
+		"source_id": "000011269003",
+		"name": "Auric Exemplar",
+		"detachment": "dread-host",
+		"cost": 15,
+		"allowed_slugs": CUSTODES_CHARACTER_SLUGS,
+	},
 }
 
 const ENHANCEMENT_ELIGIBLE_SLUGS := [
 	"shield-captain-in-allarus-terminator-armour",
+]
+
+const CUSTODES_CHARACTER_SLUGS := [
+	"shield-captain",
+	"shield-captain-in-allarus-terminator-armour",
+	"shield-captain-on-dawneagle-jetbike",
+	"blade-champion",
+	"knight-centura",
+]
+
+const SUPPORTED_DETACHMENT_CAPABILITIES := [
+	"lions-of-the-emperor", "auric-champions", "null-maiden-vigil", "might-of-the-moritoi",
+	"shadowkeepers", "guardians-of-the-throne", "honoured-companions", "solar-watch",
+	"emperors-chosen", "emissaries-imperatus", "aquilan-shield", "grav-assault-force",
+	"dread-host",
 ]
 
 ## Exact Stratagems from Stratagems.csv for Lions of the Emperor (000001029).
@@ -258,6 +467,330 @@ const STRATAGEMS := {
 		"turn": "either",
 		"phase": "any",
 		"type": "Auric Champions Stratagem",
+	},
+	"psy-chaff-volley": {
+		"id": "psy-chaff-volley",
+		"source_id": "000008927003",
+		"name": "PSY-CHAFF VOLLEY",
+		"detachment": "null-maiden-vigil",
+		"cp": 1,
+		"turn": "own",
+		"phase": "shooting",
+	},
+	"purgation-sweep": {
+		"id": "purgation-sweep",
+		"source_id": "000008927004",
+		"name": "PURGATION SWEEP",
+		"detachment": "null-maiden-vigil",
+		"cp": 1,
+		"turn": "own",
+		"phase": "shooting",
+	},
+	"anathema-blademastery": {
+		"id": "anathema-blademastery",
+		"source_id": "000008927002",
+		"name": "ANATHEMA BLADEMASTERY",
+		"detachment": "null-maiden-vigil",
+		"cp": 1,
+		"turn": "either",
+		"phase": "fight",
+	},
+	"unstoppable-momentum": {
+		"id": "unstoppable-momentum",
+		"source_id": "000010993004",
+		"name": "UNSTOPPABLE MOMENTUM",
+		"detachment": "might-of-the-moritoi",
+		"cp": 1,
+		"turn": "own",
+		"phase": "movement",
+	},
+	"honoured-interred": {
+		"id": "honoured-interred",
+		"source_id": "000010993002",
+		"name": "HONOURED INTERRED",
+		"detachment": "might-of-the-moritoi",
+		"cp": 1,
+		"turn": "either",
+		"phase": "shooting",
+	},
+	"unceasing-onslaught": {
+		"id": "unceasing-onslaught",
+		"source_id": "000010993003",
+		"name": "UNCEASING ONSLAUGHT",
+		"detachment": "might-of-the-moritoi",
+		"cp": 1,
+		"turn": "own",
+		"phase": "movement",
+	},
+	"indomitable-guardians": {
+		"id": "indomitable-guardians",
+		"source_id": "000011238004",
+		"name": "INDOMITABLE GUARDIANS",
+		"detachment": "shadowkeepers",
+		"cp": 1,
+		"turn": "opponent",
+		"phase": "fight",
+	},
+	"no-escape": {
+		"id": "no-escape",
+		"source_id": "000011238003",
+		"name": "NO ESCAPE",
+		"detachment": "shadowkeepers",
+		"cp": 2,
+		"turn": "opponent",
+		"phase": "movement",
+	},
+	"grim-responsibility": {
+		"id": "grim-responsibility",
+		"source_id": "000011238002",
+		"name": "GRIM RESPONSIBILITY",
+		"detachment": "shadowkeepers",
+		"cp": 1,
+		"turn": "either",
+		"phase": "fight",
+	},
+	"superhuman-focus": {
+		"id": "superhuman-focus",
+		"source_id": "000011242003",
+		"name": "SUPERHUMAN FOCUS",
+		"detachment": "guardians-of-the-throne",
+		"cp": 1,
+		"turn": "either",
+		"phase": "any",
+	},
+	"shield-of-honour": {
+		"id": "shield-of-honour",
+		"source_id": "000011242002",
+		"name": "SHIELD OF HONOUR",
+		"detachment": "guardians-of-the-throne",
+		"cp": 1,
+		"turn": "either",
+		"phase": "fight",
+	},
+	"unlimited-endurance": {
+		"id": "unlimited-endurance",
+		"source_id": "000011242006",
+		"name": "UNLIMITED ENDURANCE",
+		"detachment": "guardians-of-the-throne",
+		"cp": 1,
+		"turn": "own",
+		"phase": "movement",
+	},
+	"swift-as-the-eagle": {
+		"id": "swift-as-the-eagle",
+		"source_id": "000011242007",
+		"name": "SWIFT AS THE EAGLE",
+		"detachment": "guardians-of-the-throne",
+		"cp": 1,
+		"turn": "opponent",
+		"phase": "movement",
+	},
+	"in-auramite-clad": {
+		"id": "in-auramite-clad",
+		"source_id": "000011242004",
+		"name": "IN AURAMITE CLAD",
+		"detachment": "guardians-of-the-throne",
+		"cp": 1,
+		"turn": "either",
+		"phase": "shooting",
+	},
+	"prime-target": {
+		"id": "prime-target",
+		"source_id": "000011242005",
+		"name": "PRIME TARGET",
+		"detachment": "guardians-of-the-throne",
+		"cp": 1,
+		"turn": "own",
+		"phase": "shooting",
+	},
+	"avenge-the-fallen": {
+		"id": "avenge-the-fallen",
+		"source_id": "000011246003",
+		"name": "AVENGE THE FALLEN",
+		"detachment": "honoured-companions",
+		"cp": 1,
+		"turn": "either",
+		"phase": "fight",
+	},
+	"emperors-domain": {
+		"id": "emperors-domain",
+		"source_id": "000011246002",
+		"name": "EMPEROR'S DOMAIN",
+		"detachment": "honoured-companions",
+		"cp": 1,
+		"turn": "either",
+		"phase": "fight",
+	},
+	"swift-as-the-eagle-honoured-companions": {
+		"id": "swift-as-the-eagle-honoured-companions",
+		"source_id": "000011246004",
+		"name": "SWIFT AS THE EAGLE",
+		"detachment": "honoured-companions",
+		"cp": 1,
+		"turn": "opponent",
+		"phase": "movement",
+	},
+	"at-spears-length": {
+		"id": "at-spears-length",
+		"source_id": "000011250003",
+		"name": "AT SPEAR'S LENGTH",
+		"detachment": "solar-watch",
+		"cp": 1,
+		"turn": "own",
+		"phase": "movement",
+	},
+	"gravimetric-grenade": {
+		"id": "gravimetric-grenade",
+		"source_id": "000011250004",
+		"name": "GRAVIMETRIC GRENADE",
+		"detachment": "solar-watch",
+		"cp": 1,
+		"turn": "opponent",
+		"phase": "charge",
+	},
+	"inexorable": {
+		"id": "inexorable",
+		"source_id": "000011250002",
+		"name": "INEXORABLE",
+		"detachment": "solar-watch",
+		"cp": 1,
+		"turn": "own",
+		"phase": "movement",
+	},
+	"impenetrable-bastion": {
+		"id": "impenetrable-bastion",
+		"source_id": "000011254004",
+		"name": "IMPENETRABLE BASTION",
+		"detachment": "emperors-chosen",
+		"cp": 1,
+		"turn": "own",
+		"phase": "movement",
+	},
+	"in-auramite-clad-emperors-chosen": {
+		"id": "in-auramite-clad-emperors-chosen",
+		"source_id": "000011254002",
+		"name": "IN AURAMITE CLAD",
+		"detachment": "emperors-chosen",
+		"cp": 1,
+		"turn": "either",
+		"phase": "shooting",
+	},
+	"superhuman-focus-emperors-chosen": {
+		"id": "superhuman-focus-emperors-chosen",
+		"source_id": "000011254003",
+		"name": "SUPERHUMAN FOCUS",
+		"detachment": "emperors-chosen",
+		"cp": 1,
+		"turn": "either",
+		"phase": "any",
+	},
+	"bearers-of-his-light": {
+		"id": "bearers-of-his-light",
+		"source_id": "000011258002",
+		"name": "BEARERS OF HIS LIGHT",
+		"detachment": "emissaries-imperatus",
+		"cp": 1,
+		"turn": "either",
+		"phase": "fight",
+	},
+	"slayers-of-nightmares": {
+		"id": "slayers-of-nightmares",
+		"source_id": "000011258003",
+		"name": "SLAYERS OF NIGHTMARES",
+		"detachment": "emissaries-imperatus",
+		"cp": 1,
+		"turn": "either",
+		"phase": "fight",
+	},
+	"selfless-service": {
+		"id": "selfless-service",
+		"source_id": "000011258004",
+		"name": "SELFLESS SERVICE",
+		"detachment": "emissaries-imperatus",
+		"cp": 1,
+		"turn": "opponent",
+		"phase": "charge",
+	},
+	"rapid-reactions": {
+		"id": "rapid-reactions",
+		"source_id": "000011262004",
+		"name": "RAPID REACTIONS",
+		"detachment": "aquilan-shield",
+		"cp": 1,
+		"turn": "opponent",
+		"phase": "movement",
+	},
+	"manoeuvre-and-fire": {
+		"id": "manoeuvre-and-fire",
+		"source_id": "000011262002",
+		"name": "MANOEUVRE AND FIRE",
+		"detachment": "aquilan-shield",
+		"cp": 1,
+		"turn": "own",
+		"phase": "movement",
+	},
+	"tip-of-the-talon": {
+		"id": "tip-of-the-talon",
+		"source_id": "000011262003",
+		"name": "TIP OF THE TALON",
+		"detachment": "aquilan-shield",
+		"cp": 1,
+		"turn": "own",
+		"phase": "shooting",
+	},
+	"advanced-stabilisers": {
+		"id": "advanced-stabilisers",
+		"source_id": "000011266003",
+		"name": "ADVANCED STABILISERS",
+		"detachment": "grav-assault-force",
+		"cp": 1,
+		"turn": "own",
+		"phase": "shooting",
+	},
+	"victory-before-death": {
+		"id": "victory-before-death",
+		"source_id": "000011266002",
+		"name": "VICTORY BEFORE DEATH",
+		"detachment": "grav-assault-force",
+		"cp": 1,
+		"turn": "either",
+		"phase": "any",
+	},
+	"inevitable-annihilation": {
+		"id": "inevitable-annihilation",
+		"source_id": "000011266004",
+		"name": "INEVITABLE ANNIHILATION",
+		"detachment": "grav-assault-force",
+		"cp": 1,
+		"turn": "own",
+		"phase": "shooting",
+	},
+	"golden-light-of-the-moiraides": {
+		"id": "golden-light-of-the-moiraides",
+		"source_id": "000011270003",
+		"name": "GOLDEN LIGHT OF THE MOIRAIDES",
+		"detachment": "dread-host",
+		"cp": 2,
+		"turn": "own",
+		"phase": "movement",
+	},
+	"preternatural-rapidity": {
+		"id": "preternatural-rapidity",
+		"source_id": "000011270004",
+		"name": "PRETERNATURAL RAPIDITY",
+		"detachment": "dread-host",
+		"cp": 1,
+		"turn": "own",
+		"phase": "movement",
+	},
+	"lightning-wrath": {
+		"id": "lightning-wrath",
+		"source_id": "000011270002",
+		"name": "LIGHTNING WRATH",
+		"detachment": "dread-host",
+		"cp": 1,
+		"turn": "either",
+		"phase": "fight",
 	},
 }
 
@@ -320,11 +853,17 @@ static func enhancement_allowed_for_unit(enhancement_id: String, identity: Strin
 	var upper_kw: Array[String] = []
 	for keyword: Variant in keywords:
 		upper_kw.append(str(keyword).replace("’", "'").strip_edges().to_upper())
-	if "CHARACTER" not in upper_kw or "EPIC HERO" in upper_kw or "ADEPTUS CUSTODES" not in upper_kw:
+	if "EPIC HERO" in upper_kw or "ADEPTUS CUSTODES" not in upper_kw:
 		return false
-	var det := str(ENHANCEMENTS[enhancement_id].get("detachment", ""))
+	var slug := identity.get_slice(":", 3) if identity.count(":") >= 3 else identity
+	var rec: Dictionary = ENHANCEMENTS[enhancement_id]
+	var allowed: Variant = rec.get("allowed_slugs", [])
+	if allowed is Array and not allowed.is_empty():
+		return slug in allowed
+	if "CHARACTER" not in upper_kw:
+		return false
+	var det := str(rec.get("detachment", ""))
 	if det == "lions-of-the-emperor":
-		var slug := identity.get_slice(":", 3) if identity.count(":") >= 3 else identity
 		return slug in ENHANCEMENT_ELIGIBLE_SLUGS
 	if enhancement_id in ["superior-creation", "inspirational-exemplar"]:
 		return "INFANTRY" in upper_kw
@@ -376,10 +915,10 @@ static func enable(state: Dictionary, detachment: Variant = DETACHMENT_ID) -> vo
 	Capabilities.admit(state, "aegis-of-the-emperor", ID)
 	Capabilities.admit(state, "daughters-of-the-abyss", ID)
 	Capabilities.admit(state, "aquila-commander", ID)
-	if DETACHMENT_ID in selected_values:
-		Capabilities.admit(state, "lions-of-the-emperor", ID)
-	if "auric-champions" in selected_values:
-		Capabilities.admit(state, "auric-champions", "000000863")
+	for selected: String in selected_values:
+		if SUPPORTED_DETACHMENT_CAPABILITIES.has(selected):
+			Capabilities.admit(state, selected, str(DETACHMENTS[selected].get("source_id", ID)))
+	DatasheetAbilities.admit_all(state)
 
 static func set_dreadful_foe(state: Dictionary, owner: int, target_squad: int) -> void:
 	if not enabled(state):
@@ -428,6 +967,62 @@ static func _squad_has_slug(state: Dictionary, squad: int, slug: String) -> bool
 		if _unit_slug(unit) == slug:
 			return true
 	return false
+
+static func _squad_has_enhancement(state: Dictionary, squad: int, enhancement_id: String) -> bool:
+	for unit: Dictionary in _squad_units(state, squad, true):
+		if str(unit.get("enhancement_id", "")) == enhancement_id:
+			return true
+	return false
+
+# ---------------------------------------------------------------------------
+# Secondary detachments (Track B)
+# ---------------------------------------------------------------------------
+
+static func silent_sisterhood_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "null-maiden-vigil" \
+		and _squad_has_keyword(state, squad, "ANATHEMA PSYKANA")
+
+static func moritoi_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "might-of-the-moritoi" \
+		and _squad_has_keyword(state, squad, "DREADNOUGHT")
+
+static func wardens_of_dark_cells_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "shadowkeepers" \
+		and _squad_has_keyword(state, squad, "ADEPTUS CUSTODES") \
+		and not _squad_has_keyword(state, squad, "MONSTER") and not _squad_has_keyword(state, squad, "VEHICLE")
+
+static func martial_mastery_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "guardians-of-the-throne" \
+		and _squad_has_keyword(state, squad, "ADEPTUS CUSTODES")
+
+static func companions_watch_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "honoured-companions" \
+		and _squad_has_keyword(state, squad, "TRUSTED SENTINEL")
+
+static func talon_sortie_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "solar-watch" \
+		and _squad_has_keyword(state, squad, "ADEPTUS CUSTODES")
+
+static func magna_imperator_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "emperors-chosen" \
+		and _squad_has_keyword(state, squad, "ADEPTUS CUSTODES")
+
+static func heralds_of_the_throne_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "emissaries-imperatus" \
+		and _squad_has_keyword(state, squad, "ADEPTUS CUSTODES")
+
+static func gilded_guardians_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "aquilan-shield" \
+		and _squad_has_keyword(state, squad, "ADEPTUS CUSTODES") \
+		and not _squad_has_keyword(state, squad, "MONSTER") and not _squad_has_keyword(state, squad, "VEHICLE")
+
+static func flare_shields_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "grav-assault-force" \
+		and _squad_has_keyword(state, squad, "GRAV ASSAULT")
+
+static func instruments_of_wrath_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "dread-host" \
+		and _squad_has_keyword(state, squad, "ADEPTUS CUSTODES")
 
 static func _squad_has_ability(state: Dictionary, squad: int, rule_slug: String) -> bool:
 	var units := _squad_units(state, squad, true)
@@ -635,6 +1230,9 @@ static func feels_no_pain_for_unit(state: Dictionary, unit: Dictionary) -> Array
 			if Geometry.edge(unit, source) <= 6.001:
 				result.append({"target": 5, "against": "psychic"})
 				break
+	var squad := int(unit.get("squad", -1))
+	if _squad_has_enhancement(state, squad, "augury-uplink") or _squad_has_enhancement(state, squad, "genalchemic-warding"):
+		result.append({"target": 5, "against": "any"})
 	return result
 
 ## Lions of the Emperor (000001029): On Gilded Wings (000009986), Lightning Descent, Leonine Ferocity, Stratagems
@@ -807,7 +1405,12 @@ static func activate_moment_shackle(state: Dictionary, model_id: int, mode: Stri
 	return {"ok": true, "model": model_id, "mode": mode}
 
 static func invulnerable_save_override(state: Dictionary, unit: Dictionary, _melee: bool) -> int:
-	if not enabled(state) or _unit_slug(unit) != "trajann-valoris":
+	if not enabled(state):
+		return 0
+	var squad := int(unit.get("squad", -1))
+	if not _melee and flare_shields_applies(state, squad):
+		return 4
+	if _unit_slug(unit) != "trajann-valoris":
 		return 0
 	for uid: Variant in state.adeptus_custodes.get("moment_shackle_active", {}):
 		if state.get("units", {}).get(int(uid)) == unit:
@@ -960,9 +1563,18 @@ static func charge_blocked(state: Dictionary, squad: int) -> bool:
 static func charge_modifier(state: Dictionary, squad: int) -> int:
 	if not enabled(state):
 		return 0
+	var modifier := 0
 	if _stratagem_active_on_squad(state, "fury-of-the-emperor", squad):
-		return 2
-	return 0
+		modifier = 2
+	if _squad_has_enhancement(state, squad, "auric-eagle"):
+		modifier += 1
+	return modifier
+
+static func fights_first(state: Dictionary, squad: int) -> bool:
+	return heralds_of_the_throne_applies(state, squad)
+
+static func charge_after_fallback(state: Dictionary, squad: int) -> bool:
+	return talon_sortie_applies(state, squad)
 
 static func can_reroll_advance(state: Dictionary, squad: int) -> bool:
 	if not enabled(state):
@@ -990,6 +1602,11 @@ static func oc_bonus(state: Dictionary, model_id: int) -> int:
 	for u: Dictionary in _squad_units(state, squad, true):
 		if bool(u.get("ac_vexilla", false)):
 			return 1
+	if moritoi_applies(state, squad):
+		var alive := _squad_units(state, squad, true).size()
+		var start := int(state.get("squads", {}).get(squad, {}).get("starting_strength", alive))
+		if alive >= start:
+			return 2
 	return 0
 
 static func ignores_leadership_modifiers(state: Dictionary, squad: int) -> bool:
@@ -1029,10 +1646,14 @@ static func defender_hit_modifier(state: Dictionary, target_squad: int, melee: b
 		return -1
 	return 0
 
-static func defender_wound_modifier(state: Dictionary, target_squad: int, attack_strength: int, target_toughness: int, _melee: bool) -> int:
+static func defender_wound_modifier(state: Dictionary, target_squad: int, attack_strength: int, target_toughness: int, melee: bool) -> int:
 	if not enabled(state) or attack_strength <= target_toughness:
 		return 0
 	if _squad_has_ability(state, target_squad, "unyielding-ancient") or _squad_has_slug(state, target_squad, "sentinel-guard-sodality"):
+		return -1
+	if melee and wardens_of_dark_cells_applies(state, target_squad):
+		return -1
+	if not melee and gilded_guardians_applies(state, target_squad):
 		return -1
 	return 0
 
@@ -1086,6 +1707,13 @@ static func hit_reroll(state: Dictionary, squad: int, _model: int, target_squad:
 		ones = true
 	if _squad_has_ability(state, squad, "reap-a-terrible-tally") and _squad_has_keyword(state, target_squad, "INFANTRY"):
 		ones = true
+	if moritoi_applies(state, squad):
+		var alive := _squad_units(state, squad, true).size()
+		var start := int(state.get("squads", {}).get(squad, {}).get("starting_strength", alive))
+		if alive < start:
+			ones = true
+	if magna_imperator_applies(state, squad):
+		ones = true
 	return "ones" if ones else "none"
 
 static func wound_reroll(state: Dictionary, squad: int, _model: int, target_squad: int, _melee: bool) -> String:
@@ -1136,6 +1764,14 @@ static func apply_weapon_bonuses(state: Dictionary, squad: int, model: int, targ
 		profile.ap = int(profile.get("ap", 0)) - 1
 	if melee and _squad_has_ability(state, squad, "death-blow") and bool(state.get("squads", {}).get(squad, {}).get("charged", false)):
 		profile.ap = int(profile.get("ap", 0)) - 1
+	if melee and martial_mastery_applies(state, squad):
+		kw["sustained-hits"] = maxi(1, int(kw.get("sustained-hits", 0)))
+	if melee and _squad_has_enhancement(state, squad, "from-the-hall-of-armouries"):
+		kw["devastating-wounds"] = true
+	if melee and _squad_has_enhancement(state, squad, "flawless-bladework"):
+		kw["sustained-hits"] = maxi(1, int(kw.get("sustained-hits", 0)))
+	if not melee and _squad_has_enhancement(state, squad, "not-a-shell-wasted"):
+		profile["attacks"] = int(profile.get("attacks", 1)) + 1
 
 static func end_command(state: Dictionary) -> void:
 	if not enabled(state):

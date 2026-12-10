@@ -8,6 +8,11 @@ const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_childre
 const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
 const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd")
 const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
+const OrksRules = preload("res://scripts/edition_11/orks_rules.gd")
+const NecronRules = preload("res://scripts/edition_11/necron_rules.gd")
+const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
+const ChaosKnightsRules = preload("res://scripts/edition_11/chaos_knights_rules.gd")
+const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_rules.gd")
 
 const SOURCE_FILE := "Detachments.csv"
 const SOURCE_SHA256 := "d323c5cc7e025ba8c3c004805fedf1adfbf0126305a770e448287d6280b4c536"
@@ -45,46 +50,29 @@ const MARINE_DETACHMENTS := {
 	"tactical-brethren": {"id": "tactical-brethren", "source_id": "000001242", "name": "Tactical Brethren", "dp": 1, "force_dispositions": ["priority-assets"]},
 	"ironclad-champions": {"id": "ironclad-champions", "source_id": "000001243", "name": "Ironclad Champions", "dp": 1, "force_dispositions": ["priority-assets"]},
 	"tacticus-firestorm-force": {"id": "tacticus-firestorm-force", "source_id": "000001244", "name": "Tacticus Firestorm Force", "dp": 1, "force_dispositions": ["priority-assets"]},
+	"black-spear-task-force": {"id": "black-spear-task-force", "source_id": "000000808", "name": "Black Spear Task Force", "dp": 3, "force_dispositions": ["priority-assets", "take-and-hold"]},
+	"angelic-inheritors": {"id": "angelic-inheritors", "source_id": "000001004", "name": "Angelic Inheritors", "dp": 3, "force_dispositions": ["priority-assets", "take-and-hold"]},
+	"champions-of-fenris": {"id": "champions-of-fenris", "source_id": "000001008", "name": "Champions of Fenris", "dp": 1, "force_dispositions": ["purge-the-foe"]},
+	"forgefathers-seekers": {"id": "forgefathers-seekers", "source_id": "000001086", "name": "Forgefather's Seekers", "dp": 2, "force_dispositions": ["priority-assets"]},
+	"shadowmark-talon": {"id": "shadowmark-talon", "source_id": "000001104", "name": "Shadowmark Talon", "dp": 2, "force_dispositions": ["reconnaissance"]},
+	"saga-of-the-great-wolf": {"id": "saga-of-the-great-wolf", "source_id": "000001126", "name": "Saga of the Great Wolf", "dp": 2, "force_dispositions": ["take-and-hold"]},
+	"ceramite-sentinels": {"id": "ceramite-sentinels", "source_id": "000001146", "name": "Ceramite Sentinels", "dp": 2, "force_dispositions": ["take-and-hold"]},
+	"saga-of-the-beastslayer": {"id": "saga-of-the-beastslayer", "source_id": "000001070", "name": "Saga of the Beastslayer", "dp": 1, "force_dispositions": ["purge-the-foe"]},
+	"marshals-household": {"id": "marshals-household", "source_id": "000001209", "name": "Marshal's Household", "dp": 1, "force_dispositions": ["priority-assets"]},
+	"encarmine-speartip": {"id": "encarmine-speartip", "source_id": "000001214", "name": "Encarmine Speartip", "dp": 1, "force_dispositions": ["purge-the-foe"]},
+	"wrath-of-the-doomed": {"id": "wrath-of-the-doomed", "source_id": "000001215", "name": "Wrath of the Doomed", "dp": 1, "force_dispositions": ["purge-the-foe"]},
+	"deathwatch-support": {"id": "deathwatch-support", "source_id": "000001229", "name": "Deathwatch Support", "dp": 1, "force_dispositions": ["priority-assets"]},
 }
 
-const NECRON_DETACHMENTS := {
-	"awakened-dynasty": {"id": "awakened-dynasty", "source_id": "000000756", "name": "Awakened Dynasty", "dp": 3, "force_dispositions": ["take-and-hold", "priority-assets"], "supported": true},
-	"canoptek-court": {"id": "canoptek-court", "source_id": "000000816", "name": "Canoptek Court", "dp": 2, "force_dispositions": ["take-and-hold"], "supported": true},
-}
+const NECRON_DETACHMENTS := NecronRules.DETACHMENTS
 
-const ORK_DETACHMENTS := {
-	"war-horde": {"id": "war-horde", "source_id": "000000852", "name": "War Horde", "dp": 3, "force_dispositions": ["take-and-hold", "purge-the-foe"], "supported": true},
-	"green-tide": {"id": "green-tide", "source_id": "000000856", "name": "Green Tide", "dp": 1, "force_dispositions": ["take-and-hold"], "supported": true},
-}
+const ORK_DETACHMENTS := OrksRules.DETACHMENTS
 
-const CHAOS_KNIGHTS_DETACHMENTS := {
-	"traitoris-lance": {"id": "traitoris-lance", "source_id": "000000806", "name": "Traitoris Lance", "dp": 2, "force_dispositions": ["purge-the-foe"], "supported": true},
-	"lords-of-dread": {"id": "lords-of-dread", "source_id": "000001076", "name": "Lords of Dread", "dp": 2, "force_dispositions": ["take-and-hold"], "supported": true},
-}
+const CHAOS_KNIGHTS_DETACHMENTS := ChaosKnightsRules.DETACHMENTS
 
-const IMPERIAL_KNIGHTS_DETACHMENTS := {
-	"questor-forgepact": {"id": "questor-forgepact", "source_id": "000000988", "name": "Questor Forgepact", "dp": 1, "force_dispositions": ["disruption"]},
-	"valourstrike-lance": {"id": "valourstrike-lance", "source_id": "000001106", "name": "Valourstrike Lance", "dp": 2, "force_dispositions": ["purge-the-foe"], "supported": true},
-	"gate-warden-lance": {"id": "gate-warden-lance", "source_id": "000001107", "name": "Gate Warden Lance", "dp": 2, "force_dispositions": ["take-and-hold"]},
-	"questoris-companions": {"id": "questoris-companions", "source_id": "000001108", "name": "Questoris Companions", "dp": 3, "force_dispositions": ["take-and-hold", "reconnaissance"]},
-	"spearhead-at-arms": {"id": "spearhead-at-arms", "source_id": "000001109", "name": "Spearhead-At-Arms", "dp": 2, "force_dispositions": ["reconnaissance"], "supported": true},
-	"freeblade-company": {"id": "freeblade-company", "source_id": "000001145", "name": "Freeblade Company", "dp": 3, "force_dispositions": ["priority-assets", "purge-the-foe"]},
-	"dominus-foebreakers": {"id": "dominus-foebreakers", "source_id": "000001219", "name": "Dominus Foebreakers", "dp": 1, "force_dispositions": ["priority-assets"]},
-	"throne-bonded-outriders": {"id": "throne-bonded-outriders", "source_id": "000001167", "name": "Throne-Bonded Outriders", "dp": 1, "force_dispositions": ["reconnaissance"]},
-}
+const IMPERIAL_KNIGHTS_DETACHMENTS := ImperialKnightsRules.DETACHMENTS
 
-const VOTANN_DETACHMENTS := {
-	"hearthband": {"id": "hearthband", "source_id": "000001001", "name": "Hearthband", "dp": 3, "force_dispositions": ["reconnaissance", "priority-assets"], "supported": true},
-	"needgaard-oathband": {"id": "needgaard-oathband", "source_id": "000001096", "name": "Needgaârd Oathband", "dp": 2, "force_dispositions": ["purge-the-foe"], "supported": true},
-	"persecution-prospect": {"id": "persecution-prospect", "source_id": "000001097", "name": "Persecution Prospect", "dp": 2, "force_dispositions": ["disruption"]},
-	"delve-assault-shift": {"id": "delve-assault-shift", "source_id": "000001098", "name": "Dêlve Assault Shift", "dp": 2, "force_dispositions": ["purge-the-foe"]},
-	"brandfast-oathband": {"id": "brandfast-oathband", "source_id": "000001099", "name": "Brandfast Oathband", "dp": 2, "force_dispositions": ["take-and-hold"]},
-	"hearthfyre-arsenal": {"id": "hearthfyre-arsenal", "source_id": "000001100", "name": "Hearthfyre Arsenal", "dp": 2, "force_dispositions": ["priority-assets"]},
-	"mercenary-oathband": {"id": "mercenary-oathband", "source_id": "000001137", "name": "Mercenary Oathband", "dp": 2, "force_dispositions": ["take-and-hold"]},
-	"armoured-trailblazers": {"id": "armoured-trailblazers", "source_id": "000001194", "name": "Armoured Trailblazers", "dp": 1, "force_dispositions": ["disruption"]},
-	"farseekers": {"id": "farseekers", "source_id": "000001195", "name": "Farseekers", "dp": 1, "force_dispositions": ["reconnaissance"]},
-	"hearthguard-covenant": {"id": "hearthguard-covenant", "source_id": "000001196", "name": "Hearthguard Covenant", "dp": 1, "force_dispositions": ["priority-assets"]},
-}
+const VOTANN_DETACHMENTS := VotannRules.DETACHMENTS
 
 const DRUKHARI_DETACHMENTS := DrukhariRules.DETACHMENTS
 const EC_DETACHMENTS := EmperorsChildrenRules.DETACHMENTS

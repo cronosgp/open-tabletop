@@ -1,3 +1,286 @@
+### Space Marines Chapter Stratagem Handlers — 9 December 2026
+
+Wired the 55 individual chapter stratagems into the shared detachment-stratagem system through a new `marine_chapter_stratagems.gd` module. The facade now dispatches `choices`, `error` and `apply` for these rules, spends CP, records phase-scoped usage, and exposes `buff()` / `buff_active()` for the combat layers. `test_space_marines_chapter_stratagems.gd` exercises every one of the 55 handlers (choice offered, clean apply, CP cost, buff recorded, duplicate-use rejection) plus wrong-phase and unknown-unit validation.
+
+Commands and outcomes:
+
+- `tests/test_space_marines_chapter_stratagems.gd` — `0 failures` (55 / 55 handlers).
+- `tests/test_space_marines_chapter_detachments.gd` — `0 failures`.
+- Consolidated verification — `python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile targeted --only test_space_marines_chapter_stratagems --only test_space_marines_chapter_detachments --only test_detachment_stratagems --only test_secondary_detachments --only test_m9_all_factions_secondary_detachments --only test_implemented_catalog --only test_capabilities --timeout 300` — `9 processes; PASS` (`20261209T163828667694Z`).
+
+The phase buffs are now consumed by the combat paths: `attack_plan.gd` applies chapter hit modifiers, hit/wound re-rolls, wound modifiers, AP and weapon keywords; `combat_doctrines.gd` applies charge bonuses and Fall Back shoot/charge overrides. Focused checks cover Focused Fury (Lethal Hits + Lance), Champion's Guidance (Hit re-roll), Blazing Earth (Charge bonus) and Fangs of the Pack (Precision). Separate-machine LAN validation remains open.
+
+### Space Marines Chapter Detachment Rosters — 9 December 2026
+
+Added the Enhancement records and stratagem capability rosters for the twelve chapter detachments introduced in the previous pass. `data/edition_11/stormlance_enhancement_records.json` now holds `93` records (35 new chapter records), and `marine_chapter_detachments.gd` exposes `ROSTER_KEYS` plus `admit_roster` so `combat_doctrines.gd` admits the catalogued enhancement and stratagem keys for the selected detachment. The registry now tracks `1799` keys (`1793` supported / `6` blocked).
+
+Commands and outcomes:
+
+- `tests/test_space_marines_chapter_detachments.gd` — `0 failures` (catalog, chapter mapping, Combat Doctrines selection, roster-key registration, Enhancement record presence and representative rule/effect checks).
+- `python -m unittest tests.test_architecture tests.test_reference_data_schema` — `24 tests, OK`.
+- `tests/test_capabilities.gd` — `0 failures`.
+- Consolidated verification (8 processes) — `python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile targeted --only test_space_marines_chapter_detachments --only test_detachment_stratagems --only test_secondary_detachments --only test_m9_all_factions_secondary_detachments --only test_implemented_catalog --only test_capabilities --timeout 300` — `8 processes; PASS` (`20261209T162250449004Z`).
+
+Individual stratagem effects for these chapter detachments remain on the shared handler roadmap; the roster is catalogued and admitted, not all effects are claimed as hook-wired.
+
+### Space Marines Chapter Detachment Catalogue — 9 December 2026
+
+Audited the local Space Marines Codex and chapter slices against `MARINE_DETACHMENTS`. Twelve standard, non-Boarding-Actions chapter detachments were missing from the shared catalog and are now registered: `Black Spear Task Force` (Mission Tactics), `Deathwatch Support` (Mission Tactics), `Angelic Inheritors` (Legacy of the Angel), `Encarmine Speartip` (Wrath of Angels), `Wrath of the Doomed` (Sanguinius' Fury), `Champions of Fenris` (The Great Wolf Watches), `Saga of the Great Wolf` (Master of Wolves), `Saga of the Beastslayer` (Legendary Slayers), `Forgefather's Seekers` (Vulkan's Quest), `Shadowmark Talon` (Shadow Tactics), `Ceramite Sentinels` (Adaptive Defence) and `Marshal's Household` (Faith-fuelled Resolve). Added chapter mappings, Combat Doctrines admissions, 12 core-rule capability entries and a core-rule helper module; the registry now tracks `1709` keys (`1703` supported / `6` blocked).
+
+Commands and outcomes:
+
+- `python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile focused --only test_world_eaters_secondary_detachments --only test_imperial_agents_secondary_detachments --only test_tau_empire_secondary_detachments --only test_death_guard_secondary_detachments --only test_thousand_sons_secondary_detachments --only test_chaos_daemons_secondary_detachments --only test_adepta_sororitas_secondary_detachments --only test_adeptus_mechanicus_secondary_detachments --only test_astra_militarum_secondary_detachments --only test_tyranids_secondary_detachments --only test_chaos_space_marines_secondary_detachments --only test_aeldari_secondary_detachments --only test_grey_knights_secondary_detachments --only test_drukhari_secondary_detachments --only test_emperors_children_secondary_detachments --only test_genestealer_cults_secondary_detachments --only test_adeptus_custodes_secondary_detachments --only test_space_marines_chapter_detachments --only test_m9_all_factions_secondary_detachments --only test_implemented_catalog --timeout 300` — `22 processes; PASS` (`20261209T161549277041Z`).
+- `tests/test_space_marines_chapter_detachments.gd` — `0 failures` (catalog audit, chapter mapping, Combat Doctrines selection and representative core-rule helpers for all 12 detachments).
+- `tests/test_detachment_stratagems.gd`, `tests/test_secondary_detachments.gd` — `0 failures`.
+- `tests/test_m9_all_factions_secondary_detachments.gd`, `tests/test_capabilities.gd` — `0 failures`.
+- `python -m unittest tests.test_architecture tests.test_reference_data_schema` — `24 tests, OK`.
+
+The full Enhancement and Stratagem rosters for these chapter detachments are catalogued from the local slices but are not claimed as fully hook-wired; full army legality, network validation and playtesting remain open.
+
+### Track B Adeptus Custodes Secondary Detachments — 9 December 2026
+
+Implemented the eleven remaining Adeptus Custodes non-Boarding-Actions detachments in `adeptus_custodes_rules.gd` and marked all thirteen supported: `Null Maiden Vigil` (Silent Sisterhood), `Might of the Moritoi` (Moritoi Ancients), `Shadowkeepers` (Wardens of the Dark Cells), `Guardians of the Throne` (Martial Mastery), `Honoured Companions` (Companion's Watch), `Solar Watch` (Talon Sortie), `Emperor's Chosen` (Magna Imperator), `Emissaries Imperatus` (Heralds of the Throne), `Aquilan Shield` (Gilded Guardians), `Grav-Assault Force` (Flare Shields) and `Dread Host` (Instruments of the Emperor's Wrath). Added `24` Enhancements and `36` Stratagems plus `11` detachment capability entries; the registry now tracks `1697` keys (`1691` supported / `6` blocked).
+
+Commands and outcomes:
+
+- `python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile focused --only test_world_eaters_secondary_detachments --only test_imperial_agents_secondary_detachments --only test_tau_empire_secondary_detachments --only test_death_guard_secondary_detachments --only test_thousand_sons_secondary_detachments --only test_chaos_daemons_secondary_detachments --only test_adepta_sororitas_secondary_detachments --only test_adeptus_mechanicus_secondary_detachments --only test_astra_militarum_secondary_detachments --only test_tyranids_secondary_detachments --only test_chaos_space_marines_secondary_detachments --only test_aeldari_secondary_detachments --only test_grey_knights_secondary_detachments --only test_drukhari_secondary_detachments --only test_emperors_children_secondary_detachments --only test_genestealer_cults_secondary_detachments --only test_adeptus_custodes_secondary_detachments --only test_m9_all_factions_secondary_detachments --only test_implemented_catalog --timeout 300` — `21 processes; PASS` (`20261209T160325491747Z`).
+- `tests/test_adeptus_custodes_secondary_detachments.gd` — `0 failures` (all 13 supported, per-detachment counts, Silent Sisterhood, Moritoi Ancients, Wardens of the Dark Cells, Martial Mastery, Companion's Watch, Talon Sortie, Magna Imperator, Heralds of the Throne, Gilded Guardians, Flare Shields, Instruments of the Emperor's Wrath and enhancement target restrictions).
+- `tests/test_adeptus_custodes.gd` — `0 failures` (enhancement/stratagem totals updated to 29/41; Guardians of the Throne now supported).
+- `tests/test_m9_all_factions_secondary_detachments.gd`, `tests/test_capabilities.gd` — `0 failures`.
+- `python -m unittest tests.test_architecture tests.test_reference_data_schema` — `24 tests, OK`.
+
+### Track B Genestealer Cults Secondary Detachments — 9 December 2026
+
+Implemented the seven remaining Genestealer Cults non-Boarding-Actions detachments in `genestealer_cults_rules.gd` and marked all nine supported: `Xenocreed Congregation` (Unquestioning Fanaticism), `Outlander Claw` (Rapid Takeover), `Brood Brother Auxilia` (Integrated Tactics), `Final Day` (Psionic Parasitism), `Heroes of the Uprising` (Killer Reputation), `Purestrain Broodswarm` (Enemy Within) and `Xenocult Masses` (Hordes of the Faithful). Added `20` Enhancements and `26` Stratagems plus `7` detachment capability entries; the registry now tracks `1686` keys (`1680` supported / `6` blocked).
+
+Commands and outcomes:
+
+- `python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile focused --only test_world_eaters_secondary_detachments --only test_imperial_agents_secondary_detachments --only test_tau_empire_secondary_detachments --only test_death_guard_secondary_detachments --only test_thousand_sons_secondary_detachments --only test_chaos_daemons_secondary_detachments --only test_adepta_sororitas_secondary_detachments --only test_adeptus_mechanicus_secondary_detachments --only test_astra_militarum_secondary_detachments --only test_tyranids_secondary_detachments --only test_chaos_space_marines_secondary_detachments --only test_aeldari_secondary_detachments --only test_grey_knights_secondary_detachments --only test_drukhari_secondary_detachments --only test_emperors_children_secondary_detachments --only test_genestealer_cults_secondary_detachments --only test_m9_all_factions_secondary_detachments --only test_implemented_catalog --timeout 300` — `20 processes; PASS` (`20261209T155334597991Z`).
+- `tests/test_genestealer_cults_secondary_detachments.gd` — `0 failures` (all 9 supported, per-detachment counts, Unquestioning Fanaticism, Rapid Takeover, Integrated Tactics, Psionic Parasitism, Killer Reputation, Enemy Within, Hordes of the Faithful and enhancement target restrictions).
+- `tests/test_genestealer_cults.gd` — `0 failures` (enhancement/stratagem totals updated to 28/38).
+- `tests/test_m9_all_factions_secondary_detachments.gd`, `tests/test_capabilities.gd` — `0 failures`.
+- `python -m unittest tests.test_architecture tests.test_reference_data_schema` — `24 tests, OK`.
+
+### Track B Emperor's Children Secondary Detachments — 9 December 2026
+
+Implemented the eight remaining Emperor's Children non-Boarding-Actions detachments in `emperors_children_rules.gd` and marked all ten supported: `Rapid Evisceration` (Mechanised Murder), `Carnival of Excess` (Daemonic Empowerment), `Coterie of the Conceited` (Pledges to the Dark Prince), `Slaanesh's Chosen` (Internal Rivalries), `Court of the Phoenician` (Sensational Performance), `Elegant Brutes` (Eager to Kill), `Frenzied Host` (Frantic Focus) and `Spectacle of Slaughter` (Entitled to Victory). Added `26` Enhancements and `39` Stratagems plus `8` detachment capability entries; the registry now tracks `1679` keys (`1673` supported / `6` blocked).
+
+Commands and outcomes:
+
+- `python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile focused --only test_world_eaters_secondary_detachments --only test_imperial_agents_secondary_detachments --only test_tau_empire_secondary_detachments --only test_death_guard_secondary_detachments --only test_thousand_sons_secondary_detachments --only test_chaos_daemons_secondary_detachments --only test_adepta_sororitas_secondary_detachments --only test_adeptus_mechanicus_secondary_detachments --only test_astra_militarum_secondary_detachments --only test_tyranids_secondary_detachments --only test_chaos_space_marines_secondary_detachments --only test_aeldari_secondary_detachments --only test_grey_knights_secondary_detachments --only test_drukhari_secondary_detachments --only test_emperors_children_secondary_detachments --only test_m9_all_factions_secondary_detachments --only test_implemented_catalog --timeout 300` — `19 processes; PASS` (`20261209T154338625302Z`).
+- `tests/test_emperors_children_secondary_detachments.gd` — `0 failures` (all 10 supported, per-detachment counts, Mechanised Murder, Daemonic Empowerment, Pledges to the Dark Prince, Internal Rivalries, Sensational Performance, Eager to Kill, Frantic Focus, Entitled to Victory and enhancement target restrictions).
+- `tests/test_emperors_children.gd` — `PASS` (enhancement/stratagem totals updated to 34/51).
+- `tests/test_m9_all_factions_secondary_detachments.gd`, `tests/test_capabilities.gd` — `0 failures`.
+- `python -m unittest tests.test_architecture tests.test_reference_data_schema` — `24 tests, OK`.
+
+### Track B Drukhari Secondary Detachments — 9 December 2026
+
+Implemented the seven remaining Drukhari non-Boarding-Actions detachments in `drukhari_rules.gd` and marked all nine supported: `Reaper's Wager` (Callous Competition), `Spectacle of Spite` (Combat Drugs), `Covenite Coterie` (Stitchflesh Abominations), `Kabalite Cartel` (Murderous Agenda), `Exhibition of Slaughter` (Exacting Cruelty), `Kabalite Agonysts` (Contracted Harvest) and `Tools of Torment` (Darkest Artifice). Added `21` Enhancements and `33` Stratagems plus `7` detachment capability entries; the registry now tracks `1671` keys (`1665` supported / `6` blocked).
+
+Commands and outcomes:
+
+- `python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile focused --only test_world_eaters_secondary_detachments --only test_imperial_agents_secondary_detachments --only test_tau_empire_secondary_detachments --only test_death_guard_secondary_detachments --only test_thousand_sons_secondary_detachments --only test_chaos_daemons_secondary_detachments --only test_adepta_sororitas_secondary_detachments --only test_adeptus_mechanicus_secondary_detachments --only test_astra_militarum_secondary_detachments --only test_tyranids_secondary_detachments --only test_chaos_space_marines_secondary_detachments --only test_aeldari_secondary_detachments --only test_grey_knights_secondary_detachments --only test_drukhari_secondary_detachments --only test_m9_all_factions_secondary_detachments --only test_implemented_catalog --timeout 300` — `18 processes; PASS` (`20261209T153317135037Z`).
+- `tests/test_drukhari_secondary_detachments.gd` — `0 failures` (all 9 supported, per-detachment counts, Callous Competition, Combat Drugs, Stitchflesh Abominations, Murderous Agenda, Exacting Cruelty, Contracted Harvest, Darkest Artifice and enhancement target restrictions).
+- `tests/test_drukhari.gd` — `PASS`.
+- `tests/test_m9_all_factions_secondary_detachments.gd`, `tests/test_capabilities.gd` — `0 failures`.
+- `python -m unittest tests.test_architecture tests.test_reference_data_schema` — `24 tests, OK`.
+
+### Track B Grey Knights Secondary Detachments — 9 December 2026
+
+Implemented the seven remaining Grey Knights non-Boarding-Actions detachments in `grey_knights_rules.gd` and marked all nine supported: `Hallowed Conclave` (Duty Before All), `Banishers` (Channelled Force), `Sanctic Spearhead` (Mailed Fist), `Augurium Task Force` (Prescient Redeployment), `Argent Assault` (Dauntless Champions), `Fires of Purgation` (Searing Soulflame) and `Immaterial Interdiction` (Echojump). Added `22` Enhancements and `33` Stratagems plus `7` detachment capability entries; the registry now tracks `1664` keys (`1658` supported / `6` blocked).
+
+Commands and outcomes:
+
+- `python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile focused --only test_world_eaters_secondary_detachments --only test_imperial_agents_secondary_detachments --only test_tau_empire_secondary_detachments --only test_death_guard_secondary_detachments --only test_thousand_sons_secondary_detachments --only test_chaos_daemons_secondary_detachments --only test_adepta_sororitas_secondary_detachments --only test_adeptus_mechanicus_secondary_detachments --only test_astra_militarum_secondary_detachments --only test_tyranids_secondary_detachments --only test_chaos_space_marines_secondary_detachments --only test_aeldari_secondary_detachments --only test_grey_knights_secondary_detachments --only test_m9_all_factions_secondary_detachments --only test_implemented_catalog --timeout 300` — `17 processes; PASS` (`20261209T152157430913Z`).
+- `tests/test_grey_knights_secondary_detachments.gd` — `0 failures` (all 9 supported, per-detachment counts, Duty Before All, Channelled Force, Mailed Fist, Prescient Redeployment, Dauntless Champions, Searing Soulflame, Echojump and enhancement target restrictions).
+- `tests/test_grey_knights.gd` — `0 failures` (enhancement/stratagem totals updated to 30/45).
+- `tests/test_m9_all_factions_secondary_detachments.gd`, `tests/test_capabilities.gd` — `0 failures`.
+- `python -m unittest tests.test_architecture tests.test_reference_data_schema` — `24 tests, OK`.
+
+### Track B M3 Secondary Detachments — Complete (12 / 12 factions), 9 December 2026
+
+All twelve M3 factions now support every non-Boarding-Actions detachment in their local Wahapedia 11e slices: World Eaters `8 / 8`, Imperial Agents `5 / 5`, T'au Empire `7 / 7`, Death Guard `9 / 9`, Thousand Sons `9 / 9`, Chaos Daemons `9 / 9`, Adepta Sororitas `8 / 8`, Adeptus Mechanicus `10 / 10`, Astra Militarum `11 / 11`, Tyranids `10 / 10`, Chaos Space Marines `17 / 17` and Aeldari `15 / 15`. Each faction has detachment rules, Enhancements, Stratagems, capability-registry entries, a focused headless suite and updated coverage/support/roadmap documentation.
+
+Consolidated evidence:
+
+- `python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile focused --only test_world_eaters_secondary_detachments --only test_imperial_agents_secondary_detachments --only test_tau_empire_secondary_detachments --only test_death_guard_secondary_detachments --only test_thousand_sons_secondary_detachments --only test_chaos_daemons_secondary_detachments --only test_adepta_sororitas_secondary_detachments --only test_adeptus_mechanicus_secondary_detachments --only test_astra_militarum_secondary_detachments --only test_tyranids_secondary_detachments --only test_chaos_space_marines_secondary_detachments --only test_aeldari_secondary_detachments --only test_m9_all_factions_secondary_detachments --only test_implemented_catalog --timeout 300` — `16 processes; PASS` (`20261209T151024579624Z`).
+- `python -m unittest discover -s tests -p "test_*.py"` — `157 tests, OK`.
+- Capability registry: `1657` keys (`1651` supported / `6` explicitly blocked).
+
+Still open outside this milestone: Space Marines chapter-detachment stratagem/enhancement hook wiring and separate-machine LAN validation.
+
+### Track B Aeldari Secondary Detachments — 9 December 2026
+
+Implemented the thirteen remaining Aeldari non-Boarding-Actions detachments in `aeldari_rules.gd` and marked all fifteen supported: `Armoured Warhost` (Skilled Crews), `Spirit Conclave` (Shepherds of the Dead), `Guardian Battlehost` (Defend at All Costs), `Ghosts of the Webway` (Acrobatic Onslaught), `Devoted of Ynnead` (Strength from Death), `Seer Council` (Strands of Fate), `Aspect Host` (Path of the Warrior), `Serpent's Brood` (Boons of the Brood), `Eldritch Raiders` (Veterans of the Void), `Corsair Coterie` (Veterans of the Void), `Fateful Performance` (Acrobatic Onslaught), `Path of the Outcast` (Far-Reaching Doom) and `Twilight Flickers` (Dance of Distortion). Added `44` Enhancements and `66` Stratagems plus `13` detachment capability entries; the registry now tracks `1657` keys (`1651` supported / `6` blocked). The `path-of-the-outcast` key is shared with the Rangers datasheet ability.
+
+Commands and outcomes:
+
+- `python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile focused --only test_aeldari_secondary_detachments --only test_aeldari --only test_m9_all_factions_secondary_detachments --only test_implemented_catalog --timeout 300` — `6 processes; PASS` (`20261209T150705873863Z`).
+- `tests/test_aeldari_secondary_detachments.gd` — `0 failures` (all 15 supported, per-detachment counts, Skilled Crews, Shepherds of the Dead, Defend at All Costs, Acrobatic Onslaught, Strength from Death, Strands of Fate, Path of the Warrior, Boons of the Brood, Veterans of the Void, Far-Reaching Doom, Dance of Distortion and enhancement target restrictions).
+- `tests/test_aeldari.gd` — `0 failures` (assertion updated from 2 to 15 supported detachments).
+- `tests/test_aeldari_datasheet_abilities.gd`, `tests/test_m9_all_factions_secondary_detachments.gd`, `tests/test_capabilities.gd` — `0 failures`.
+- `python -m unittest tests.test_architecture tests.test_reference_data_schema` — `24 tests, OK`.
+
+### Track B Chaos Space Marines Secondary Detachments — 9 December 2026
+
+Implemented the fifteen remaining Chaos Space Marines non-Boarding-Actions detachments in `chaos_space_marines_rules.gd` and marked all seventeen supported: `Pactbound Zealots` (Marks of Chaos), `Deceptors` (Masters of Misdirection), `Dread Talons` (Terror Descends), `Fellhammer Siege-host` (Iron Fortitude), `Chaos Cult` (Desperate Devotion), `Soulforged Warpack` (Debt to the Soul Forge), `Creations of Bile` (Experimental Augmentations), `Cabal of Chaos` (Empyric Wellspring), `Nightmare Hunt` (Terror Made Manifest), `Huron's Marauders` (Tyrannical Motivation), `Renegade Warband` (Twisted Doctrine), `Warpstrike Champions` (Warp Portals), `Cult of the Arkifane` (Soul Forge Boons), `Devotees of Destruction` (Rain of Ruin) and `Murdertalon Raiders` (Prey on the Weak). Added `50` Enhancements and `81` Stratagems plus `15` detachment capability entries; the registry now tracks `1645` keys (`1639` supported / `6` blocked).
+
+Commands and outcomes:
+
+- `python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile focused --only test_chaos_space_marines_secondary_detachments --only test_chaos_space_marines --only test_m9_all_factions_secondary_detachments --only test_implemented_catalog --timeout 300` — `6 processes; PASS` (`20261209T145524327144Z`).
+- `tests/test_chaos_space_marines_secondary_detachments.gd` — `0 failures` (all 17 supported, per-detachment counts, Marks of Chaos, Deceptors Infiltrators, Terror Descends, Iron Fortitude, Desperate Pacts, Soul Forge contracts, Experimental Augmentations, Empyric tokens, Terror Made Manifest, Vendetta targets, Twisted Doctrine, Warp Portals, Soul Forge Boons, Rain of Ruin, Prey on the Weak and representative enhancement effects).
+- `tests/test_chaos_space_marines.gd` — `0 failures` (assertion updated from 2 to 17 supported detachments).
+- `tests/test_chaos_space_marines_datasheet_abilities.gd`, `tests/test_m9_all_factions_secondary_detachments.gd`, `tests/test_capabilities.gd` — `0 failures`.
+- `python -m unittest tests.test_architecture tests.test_reference_data_schema` — `24 tests, OK`.
+
+### Track B Tyranids Secondary Detachments — 9 December 2026
+
+Implemented the eight remaining Tyranids non-Boarding-Actions detachments in `tyranids_rules.gd` and marked all ten supported: `Unending Swarm` (Insurmountable Odds), `Assimilation Swarm` (Feed the Swarm), `Vanguard Onslaught` (Questing Tendrils), `Synaptic Nexus` (Synaptic Imperatives), `Warrior Bioform Onslaught` (Leader-beasts), `Subterranean Assault` (Surprise Assault), `Ambush Predators` (Mindhunger) and `Talons of the Norn Queen` (Higher Imperatives). Added `26` Enhancements and `39` Stratagems plus `8` detachment capability entries; the registry now tracks `1630` keys (`1624` supported / `6` blocked).
+
+Commands and outcomes:
+
+- `python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile focused --only test_tyranids_secondary_detachments --only test_tyranids --only test_m9_all_factions_secondary_detachments --only test_implemented_catalog --timeout 300` — `6 processes; PASS` (`20261209T144044229146Z`).
+- `tests/test_tyranids_secondary_detachments.gd` — `0 failures` (all 10 supported, per-detachment counts, Insurmountable Odds, Feed the Swarm, Questing Tendrils, Synaptic Imperatives, Leader-beasts, Surprise Assault, Mindhunger, Higher Imperatives and enhancement target restrictions).
+- `tests/test_tyranids.gd` — `0 failures` (assertion updated from 2 to 10 supported detachments).
+- `tests/test_tyranids_datasheet_abilities.gd`, `tests/test_m9_all_factions_secondary_detachments.gd`, `tests/test_capabilities.gd` — `0 failures`.
+- `python -m unittest tests.test_architecture tests.test_reference_data_schema` — `24 tests, OK`.
+
+### Track B Astra Militarum Secondary Detachments — 9 December 2026
+
+Implemented the nine remaining Astra Militarum non-Boarding-Actions detachments in `astra_militarum_rules.gd` and marked all eleven supported: `Bridgehead Strike` (Fire Zone Purge), `Siege Regiment` (Artillery Support), `Hammer of the Emperor` (Iron Tread), `Recon Element` (Masters of Camouflage), `Grizzled Company` (Ruthless Discipline), `Steel Hammer` (Ceaseless Cannonade), `Armoured Infantry` (Squadron Command), `Abhuman Auxiliaries` (Absolutist Principles) and `Designation Force` (Designated Targets). Added `30` Enhancements and `45` Stratagems plus `9` detachment capability entries; the registry now tracks `1622` keys (`1616` supported / `6` blocked).
+
+Commands and outcomes:
+
+- `python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile focused --only test_astra_militarum_secondary_detachments --only test_astra_militarum --only test_m9_all_factions_secondary_detachments --only test_implemented_catalog --timeout 300` — `6 processes; PASS` (`20261209T143037249324Z`).
+- `tests/test_astra_militarum_secondary_detachments.gd` — `0 failures` (all 11 supported, per-detachment counts, Fire Zone Purge, Artillery Support, Iron Tread, Masters of Camouflage, Ruthless Discipline, Ceaseless Cannonade, Squadron Command, Absolutist Principles, Designated Targets and enhancement target restrictions).
+- `tests/test_astra_militarum.gd` — `0 failures` (assertion updated from 2 to 11 supported detachments).
+- `tests/test_astra_militarum_datasheet_abilities.gd`, `tests/test_m9_all_factions_secondary_detachments.gd`, `tests/test_capabilities.gd` — `0 failures`.
+- `python -m unittest tests.test_architecture tests.test_reference_data_schema` — `24 tests, OK`.
+
+### Track B Adeptus Mechanicus Secondary Detachments — 9 December 2026
+
+Implemented the eight remaining Adeptus Mechanicus non-Boarding-Actions detachments in `adeptus_mechanicus_rules.gd` and marked all ten supported: `Data-Psalm Conclave` (Benedictions of the Omnissiah), `Explorator Maniple` (Acquisition At Any Cost), `Cohort Cybernetica` (Cyber-Psalm Programming), `Haloscreed Battle Clade` (Noospheric Transference), `Eradication Cohort` (Murderous Imperative), `Cohort Acquisitus` (Noospheric Recon), `Lords of the Forge` (War-Form Mantles) and `Luminen Auto-choir` (Cyber-Static Canticles). Added `26` Enhancements and `39` Stratagems plus `8` detachment capability entries; the registry now tracks `1613` keys (`1607` supported / `6` blocked).
+
+Commands and outcomes:
+
+- `python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile focused --only test_adeptus_mechanicus_secondary_detachments --only test_adeptus_mechanicus --only test_m9_all_factions_secondary_detachments --only test_implemented_catalog --timeout 300` — `6 processes; PASS` (`20261209T142124811865Z`).
+- `tests/test_adeptus_mechanicus_secondary_detachments.gd` — `0 failures` (all 10 supported, per-detachment counts, Benedictions, Acquisition objective, Cyber-Psalm Programming, Noospheric Transference, Murderous Imperative, Noospheric Recon, War-Form Mantles, Cyber-Static Canticles and enhancement target restrictions).
+- `tests/test_adeptus_mechanicus.gd` — `0 failures` (assertion updated from 2 to 10 supported detachments).
+- `tests/test_adeptus_mechanicus_datasheet_abilities.gd`, `tests/test_m9_all_factions_secondary_detachments.gd`, `tests/test_capabilities.gd` — `0 failures`.
+- `python -m unittest tests.test_architecture tests.test_reference_data_schema` — `24 tests, OK`.
+
+### Track B Adepta Sororitas Secondary Detachments — 9 December 2026
+
+Implemented the six remaining Adepta Sororitas non-Boarding-Actions detachments in `adepta_sororitas_rules.gd` and marked all eight supported: `Penitent Host` (Desperate for Redemption), `Army of Faith` (Sacred Rites), `Champions of Faith` (Righteous Purpose), `Chorus of Condemnation` (Angelic Judgement), `Sacred Champions` (Holy Quest) and `Sanctified Orators` (Hymns of Battle). Added `17` Enhancements and `24` Stratagems plus `6` detachment capability entries; the registry now tracks `1605` keys (`1599` supported / `6` blocked).
+
+Commands and outcomes:
+
+- `python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile focused --only test_adepta_sororitas_secondary_detachments --only test_adepta_sororitas --only test_m9_all_factions_secondary_detachments --only test_implemented_catalog --timeout 300` — `6 processes; PASS` (`20261209T140956102000Z`).
+- `tests/test_adepta_sororitas_secondary_detachments.gd` — `0 failures` (all 8 supported, per-detachment counts, Vows of Atonement, Sacred Rites, Righteous Purpose, Angelic Judgement, Holy Quest, Hymns of Battle and enhancement target restrictions).
+- `tests/test_adepta_sororitas.gd` — `0 failures` (assertion updated from 2 to 8 supported detachments).
+- `tests/test_adepta_sororitas_datasheet_abilities.gd`, `tests/test_m9_all_factions_secondary_detachments.gd`, `tests/test_capabilities.gd` — `0 failures`.
+- `python -m unittest discover -s tests -p "test_*.py"` — `157 tests, OK`.
+
+### Track B Chaos Daemons Secondary Detachments — 9 December 2026
+
+Implemented the seven remaining Chaos Daemons non-Boarding-Actions detachments in `chaos_daemons_rules.gd` and marked all nine supported: `Legion of Excess` (Beguiling Aura / Seductive Gambit), `Scintillating Legion` (Fates in Flux), `Plague Legion` (Melancholic Miasma), `Shadow Legion` (Thralls of the First Prince / First Prince of Chaos), `Cavalcade of Chaos` (Unholy Avalanche), `Lords of the Warp` (Loci of Power) and `Warptide` (Shudderblink). Added `21` Enhancements and `34` Stratagems plus `7` detachment capability entries; the registry now tracks `1599` keys (`1593` supported / `6` blocked).
+
+Commands and outcomes:
+
+- `python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile focused --only test_chaos_daemons_secondary_detachments --only test_chaos_daemons --only test_m9_all_factions_secondary_detachments --only test_implemented_catalog --timeout 300` — `6 processes; PASS` (`20261209T140031887898Z`).
+- `tests/test_chaos_daemons_secondary_detachments.gd` — `0 failures` (all 9 supported, per-detachment counts, Seductive Gambit, Fates in Flux, Melancholic Miasma, Shadow Legion abilities, Unholy Avalanche, Loci of Power, Shudderblink and enhancement target restrictions).
+- `tests/test_chaos_daemons.gd` — `0 failures` (assertion updated from 2 to 9 supported detachments).
+- `tests/test_chaos_daemons_datasheet_abilities.gd`, `tests/test_m9_all_factions_secondary_detachments.gd`, `tests/test_capabilities.gd` — `0 failures`.
+- `python -m unittest tests.test_architecture tests.test_reference_data_schema` — `24 tests, OK`.
+
+### Track B Thousand Sons Secondary Detachments — 9 December 2026
+
+Implemented the seven remaining Thousand Sons non-Boarding-Actions detachments in `thousand_sons_rules.gd` and marked all nine supported: `Changehost of Deceit` (Infernal Pacts), `Warpmeld Pact` (Warpmeld Sacrifice), `Rubricae Phalanx` (All is Dust), `Warpforged Cabal` (Warpfire Infusion), `Ritual of Regeneration` (Sorcerous Invigoration), `Sekhetar Cohort` (Ensorcelled Animus) and `Servants of Change` (All-Seeing Mutant Hordes). Added `22` Enhancements and `33` Stratagems plus `7` detachment capability entries; the registry now tracks `1592` keys (`1586` supported / `6` blocked).
+
+Commands and outcomes:
+
+- `python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile focused --only test_thousand_sons_secondary_detachments --only test_thousand_sons --only test_m9_all_factions_secondary_detachments --only test_implemented_catalog --timeout 300` — `6 processes; PASS` (`20261209T135020068086Z`).
+- `tests/test_thousand_sons_secondary_detachments.gd` — `0 failures` (all 9 supported, per-detachment counts, Infernal Pacts, Warpmeld Sacrifice, All is Dust, Warpfire Infusion, Sorcerous Invigoration, Ensorcelled Animus, All-Seeing Mutant Hordes and enhancement target restrictions).
+- `tests/test_thousand_sons.gd` — `0 failures` (assertion updated from 2 to 9 supported detachments).
+- `tests/test_thousand_sons_datasheet_abilities.gd`, `tests/test_m9_all_factions_secondary_detachments.gd`, `tests/test_capabilities.gd` — `0 failures`.
+- `python -m unittest tests.test_architecture tests.test_reference_data_schema` — `24 tests, OK`.
+
+### Track B Death Guard Secondary Detachments — 9 December 2026
+
+Implemented the seven remaining Death Guard non-Boarding-Actions detachments in `death_guard_rules.gd` and marked all nine supported: `Mortarion's Hammer` (Miasmic Bombardment), `Champions of Contagion` (Manifold Maladies), `Tallyband Summoners` (Reverberant Rancidity), `Shamblerot Vectorium` (Numberless Horde), `Death Lord's Chosen` (Deadly Vectors), `Contagion Engines` (Warped and Rusted Animus) and `Paragons of Putrescence` (Hypervirulent Strains). Added `24` Enhancements and `36` Stratagems plus `7` detachment capability entries; the registry now tracks `1585` keys (`1579` supported / `6` blocked).
+
+Commands and outcomes:
+
+- `python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile focused --only test_death_guard_secondary_detachments --only test_death_guard --only test_m9_all_factions_secondary_detachments --only test_implemented_catalog --timeout 300` — `6 processes; PASS` (`20261209T134320671359Z`).
+- `tests/test_death_guard_secondary_detachments.gd` — `0 failures` (all 9 supported, per-detachment counts, Miasmic Bombardment, Manifold Maladies, Reverberant Rancidity, Numberless Horde, Deadly Vectors, Warped and Rusted Animus, Hypervirulent Strains and enhancement target restrictions).
+- `tests/test_death_guard.gd` — `0 failures` (assertion updated from 2 to 9 supported detachments).
+- `tests/test_death_guard_datasheet_abilities.gd`, `tests/test_m9_all_factions_secondary_detachments.gd`, `tests/test_capabilities.gd` — `0 failures`.
+- `python -m unittest tests.test_architecture tests.test_reference_data_schema` — `24 tests, OK`.
+
+### Track B T'au Empire Secondary Detachments — 9 December 2026
+
+Implemented the five remaining T'au Empire non-Boarding-Actions detachments in `tau_empire_rules.gd` and marked all seven supported: `Retaliation Cadre` (Bonded Heroes), `Kroot Hunting Pack` (Hunter's Instincts / Skirmish Fighters), `Auxiliary Cadre` (Integrated Command Structure), `Experimental Prototype Cadre` (Superior Craftsmanship) and `Advanced Acquisition Cadre` (Expert Fieldcraft). Added `15` Enhancements and `19` Stratagems plus `5` detachment capability entries; the registry now tracks `1578` keys (`1572` supported / `6` blocked).
+
+Commands and outcomes:
+
+- `python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile focused --only test_tau_empire_secondary_detachments --only test_tau_empire --only test_m9_all_factions_secondary_detachments --only test_implemented_catalog --timeout 300` — `6 processes; PASS` (`20261209T133425809482Z`).
+- `tests/test_tau_empire_secondary_detachments.gd` — `0 failures` (all 7 supported, per-detachment counts, Bonded Heroes, Hunter's Instincts, Skirmish Fighters, prey-marking, Superior Craftsmanship, Expert Fieldcraft and enhancement target restrictions).
+- `tests/test_tau_empire.gd` — `0 failures` (assertion updated from 2 to 7 supported detachments).
+- `tests/test_tau_empire_datasheet_abilities.gd`, `tests/test_m9_all_factions_secondary_detachments.gd`, `tests/test_capabilities.gd` — `0 failures`.
+- `python -m unittest tests.test_architecture tests.test_reference_data_schema` — `24 tests, OK`.
+
+Scope note: Legends/Forge World/Titanicus content is out of current scope by user decision; work continues on 11e standard datasheets and their detachments.
+
+### Track B Imperial Agents Secondary Detachments — 9 December 2026
+
+Implemented the three remaining Imperial Agents non-Boarding-Actions detachments in `imperial_agents_rules.gd` and marked all five supported: `Ordo Xenos Alien Hunters` (Deathwatch Mission Tactics), `Ordo Hereticus Purgation Force` (Root out Heresy) and `Veiled Blade Elimination Force` (Extremis Sanction). Added `12` Enhancements and `18` Stratagems plus `3` detachment capability entries; the registry now tracks `1573` keys (`1567` supported / `6` blocked).
+
+**Local-source resolution:** the verified `20261031T053336Z` `Detachment_abilities.csv` and `Stratagems.csv` omit the Ordo Xenos rule and five of its Stratagems. These were resolved from the current Wahapedia Imperial Agents page observed on 9 December 2026 and are marked with `source_note`; the locally present `Rapid Tactical Relocation` retains ID `000009127007`, while the five online-resolved entries keep blank IDs rather than invented ones.
+
+Commands and outcomes:
+
+- `python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile focused --only test_imperial_agents_secondary_detachments --only test_imperial_agents --only test_m9_all_factions_secondary_detachments --only test_implemented_catalog --timeout 300` — `6 processes; PASS` (`20261209T132454721346Z`).
+- `tests/test_imperial_agents_secondary_detachments.gd` — `0 failures` (all 5 supported, per-detachment Enhancement/Stratagem counts, Mission Tactics, Root out Heresy, Extremis Sanction and enhancement target restrictions).
+- `tests/test_imperial_agents.gd` — `0 failures` (assertion updated from 2 to 5 supported detachments).
+- `tests/test_imperial_agents_datasheet_abilities.gd`, `tests/test_m9_all_factions_secondary_detachments.gd`, `tests/test_capabilities.gd` — `0 failures`.
+- `python -m unittest tests.test_architecture tests.test_reference_data_schema` — `24 tests, OK`.
+
+### Track B World Eaters Secondary Detachments — 9 December 2026
+
+Implemented the six remaining World Eaters non-Boarding-Actions detachments in `world_eaters_rules.gd` and marked all eight supported in the detachment catalog: `Cult of Blood` (Idols of Khorne), `Khorne Daemonkin` (Blood Tithe), `Possessed Slaughterband` (Brazen Fury), `Goretrack Onslaught` (Rush to the Fray), `Brazen Engines` (Rampaging Terrors) and `Butchers of Khorne` (Adamantine Avalanche). Added `20` Enhancements and `30` Stratagems with their snapshot IDs, costs, turns and phases, plus `6` detachment capability entries. Capability metadata now tracks `1570` keys (`1564` supported / `6` blocked).
+
+Commands and outcomes:
+
+- `python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile focused --only test_world_eaters_secondary_detachments --only test_world_eaters --only test_m9_all_factions_secondary_detachments --only test_implemented_catalog --timeout 300` — `6 processes; PASS` (`20261209T131614197748Z`).
+- `tests/test_world_eaters_secondary_detachments.gd` — `0 failures` (all 8 supported, per-detachment Enhancement/Stratagem counts, and each rule's positive/negative path).
+- `tests/test_world_eaters.gd` — `0 failures` (assertion updated from 2 to 8 supported detachments).
+- `tests/test_m9_all_factions_secondary_detachments.gd`, `tests/test_capabilities.gd`, `tests/test_army_legality.gd` — `0 failures`.
+- `python -m unittest tests.test_architecture tests.test_reference_data_schema` — `24 tests, OK`.
+
+Known bound: Blood Legions ally-point caps are exposed as a helper (`blood_tithe_ally_limit`) for the construction flow rather than a hard muster gate.
+
+### Track A Datasheet Unit-Ability Layer (All Twelve M3 Factions) — 9 December 2026
+
+Implemented and locally validated deep datasheet unit-ability layers for all twelve M3 factions: World Eaters (`30/30`), Thousand Sons (`34/34`), Death Guard (`36/36`), Chaos Space Marines (`54/54`), T'au Empire (`39/39`), Tyranids (`50/50`), Adepta Sororitas (`33/33`), Adeptus Mechanicus (`34/34`), Chaos Daemons (`53/53`), Imperial Agents (`29/29`), Astra Militarum (`69/69`) and Aeldari (`74/74`). Each faction gained a `<faction>_unit_abilities.gd` module, hook delegation in its existing `*_rules.gd`, a `DATASHEET_CAPABILITIES` registry contract, and a focused headless suite. Capability metadata now tracks `1564` keys (`1558` supported / `6` blocked). `tests/test_architecture.py` added a guard that every declared datasheet capability key exists in `capability_registry.json` and is supported (including modules that alias the abilities module's list). Timing-only effects (reaction windows, damage allocation, reserve/generation flows, missing override hooks) are exposed as documented helpers rather than approximated.
+
+Commands and outcomes (all on the working tree, `Godot_v4.7.2-stable_win64_console.exe`):
+
+- `python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile focused --only test_world_eaters_datasheet_abilities --only test_thousand_sons_datasheet_abilities --only test_death_guard_datasheet_abilities --only test_chaos_space_marines_datasheet_abilities --only test_tau_empire_datasheet_abilities --only test_tyranids_datasheet_abilities --only test_adepta_sororitas_datasheet_abilities --only test_adeptus_mechanicus_datasheet_abilities --only test_chaos_daemons_datasheet_abilities --only test_imperial_agents_datasheet_abilities --only test_astra_militarum_datasheet_abilities --only test_aeldari_datasheet_abilities --timeout 300` — `14 processes; PASS` (`20261209T125229649742Z`).
+- Earlier six-faction checkpoint: same harness with the first six suites — `8 processes; PASS` (`20261209T123329857381Z`).
+- `python tools/verify.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe --profile focused --only test_world_eaters --only test_thousand_sons --only test_death_guard --only test_chaos_space_marines --only test_tau_empire --only test_tyranids --only test_adepta_sororitas --only test_adeptus_mechanicus --only test_chaos_daemons --only test_imperial_agents --only test_astra_militarum --only test_aeldari --only test_implemented_catalog --timeout 300` — `15 processes; PASS` (`20261209T125353191883Z`).
+- `python -m unittest discover -s tests -p "test_*.py"` — `Ran 157 tests … OK`.
+- `Godot --headless --path . --script tests/test_world_eaters_datasheet_abilities.gd` — `0 failures`.
+- `… tests/test_thousand_sons_datasheet_abilities.gd` — `0 failures` (after fixing objective-kind and mark-squad test fixtures).
+- `… tests/test_death_guard_datasheet_abilities.gd` — `0 failures`.
+- `… tests/test_chaos_space_marines_datasheet_abilities.gd` — `0 failures`.
+- `… tests/test_tau_empire_datasheet_abilities.gd` — `0 failures`.
+- `… tests/test_tyranids_datasheet_abilities.gd` — `0 failures`.
+- Existing faction suites `test_world_eaters`, `test_thousand_sons`, `test_death_guard`, `test_chaos_space_marines`, `test_tau_empire`, `test_tyranids` — `0 failures` each.
+- `test_capabilities`, `test_implemented_catalog` (`992` selectable / `3` excluded), `test_army_legality`, `test_attack_plan`, `test_allies_legality` and `test_m9_all_factions_secondary_detachments` — `0 failures` / `PASS`.
+- `gdlint` on every new module/rules/test file — only line-length or file-length style findings; no parse or syntax errors.
+
+All twelve M3 factions are now integrated. The six later suites (`adepta_sororitas`, `adeptus_mechanicus`, `chaos_daemons`, `imperial_agents`, `astra_militarum`, `aeldari`) each also passed their existing faction suite (`test_adepta_sororitas`, `test_adeptus_mechanicus`, `test_chaos_daemons`, `test_imperial_agents`, `test_astra_militarum`, `test_aeldari`) with `0 failures`; `test_watch_master` also passed. `python -m unittest tests.test_architecture tests.test_reference_data_schema` — `24 tests, OK`.
+
 ### Post-M12 Loose-End Closure, M11 Live UI/LAN Wiring & CI Gate Alignment — 6 December 2026
 
 Closed all actionable in-repo software, CI, localization, and documentation gaps across M1–M12 while preserving external/hardware/CI sign-off gates (`v0.1-release-signoff.md`, `v1.0-release-signoff.md`, `lan-validation-checklist.md`). Key changes: extracted `scripts/ui/m11_session_controller.gd` (`SoloAiController` stepping, `MatchChatPanel`, 3D `BoardPingsLayer`, `LanDiscovery` scan/advertise, `ChessClock` HUD readout + host sync, `RpcProtocol` manifest handshake, Spectator join flow) keeping `scripts/main.gd` at `3,188` LOC; fixed `scripts/network/network_extensions.gd` host session/transport fields, spectator snapshots, RPC clock/chat sync, and die-roller binding; wired `CombatHud`, `LanConnectionPanel`, `MainUiBuilder`, `MainMatchFlow`, `MainScreenFlow`, `BoardViewController`, `BoardRefreshPresenter`, `MatchPresenter`, `SavedMatchLauncher`, `MatchLoader`, `NetworkStateReceiver`, and `SettingsController`; added 18 `UI_*` keys to `data/locales/ui_strings.csv` (`180` total keys, `100.0%` `en` + `pt_BR`); removed dependency on `starter-11e-v1` from `test_m8_deployment_maps_and_twists.gd` and `test_m8_tactical_and_fixed_secondaries.gd`; expanded `verify.py` (`CURRENT_CATALOG_MATCH_SUITES` + `.github/workflows` staging for isolated runs) and `.github/workflows/verify.yml`; updated `data/edition_11/capability_registry.json` (`upper-floors` scope), `docs/project/roadmap.md`, `docs/project/support-matrix.md`, and `README.md`. All checks below ran on `Godot_v4.7.2-stable_win64_console.exe` after all runtime/code edits:

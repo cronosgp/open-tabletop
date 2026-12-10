@@ -1,0 +1,248 @@
+"""Parallel headless rules-soak orchestrator (Tool 1).
+
+Partitions deterministic bot-vs-bot match jobs across headless Godot batch
+workers (`tools/rules_soak_runner.gd`), merges their JSON results into
+`.tools/soak-reports/<run-id>/summary.json`, prints a pass/fail table, and
+exits non-zero when any match does not pass. Stdlib-only.
+
+Example:
+    python tools/run_rules_soak.py --godot /path/to/godot --matches 12 \
+        --workers 2 --mode mixed --determinism
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+RUNNER = "res://tools/rules_soak_runner.gd"
+
+
+def reports_dir() -> Path:
+    return ROOT / ".tools" / "soak-reports"
+
+
+def failures_dir() -> Path:
+    return ROOT / ".tools" / "soak-failures"
+
+
+def run_id_now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+
+
+def load_catalog(godot: str, cache_path: Path, timeout: int = 300) -> dict:
+    """Ask the Godot runner for the authoritative faction/detachment list."""
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    proc = subprocess.run(
+        [godot, "--headless", "--path", str(ROOT), "--script", RUNNER, "--",
+         "--list-catalog", str(cache_path)],
+        capture_output=True, text=True, timeout=timeout,
+    )
+    if proc.returncode != 0 or not cache_path.is_file():
+        raise RuntimeError(
+            "catalog dump failed (exit %s): %s%s" % (proc.returncode, proc.stdout[-2000:], proc.stderr[-2000:]))
+    data = json.loads(cache_path.read_text(encoding="utf-8"))
+    factions = data.get("factions", {})
+    if not factions:
+        raise RuntimeError("catalog dump returned no factions")
+    return factions
+
+
+def _bot_pair(mode: str, index: int) -> tuple[str, str]:
+    if mode == "heuristic":
+        return "heuristic", "heuristic"
+    if mode == "chaos":
+        return "chaos", "chaos"
+    # mixed: rotate heuristic/heuristic, heuristic/chaos, chaos/chaos,
+    # chaos/heuristic so every controller pairing is exercised.
+    return [( "heuristic", "heuristic"), ("heuristic", "chaos"),
+            ("chaos", "chaos"), ("chaos", "heuristic")][index % 4]
+
+
+def build_jobs(matches: int, pool: list[str], catalog: dict, mode: str,
+               seed_start: int, determinism: bool, max_steps: int,
+               detachment_filter: list[str] | None = None) -> list[dict]:
+    """Deterministic job rotation (same inputs -> same jobs)."""
+    if not pool:
+        raise ValueError("faction pool is empty")
+    jobs: list[dict] = []
+    for i in range(matches):
+        seed = seed_start + i
+        a_idx = i % len(pool)
+        b_idx = (a_idx + 1 + (i // len(pool))) % len(pool)
+        if b_idx == a_idx:
+            b_idx = (a_idx + 1) % len(pool)
+        fa, fb = pool[a_idx], pool[b_idx]
+
+        def pick(faction: str, salt: int) -> str:
+            dets = list(catalog.get(faction, []))
+            if detachment_filter:
+                dets = [d for d in dets if d in detachment_filter] or dets
+            if not dets:
+                return ""
+            return dets[(i // len(pool) + salt) % len(dets)]
+
+        bot_a, bot_b = _bot_pair(mode, i)
+        jobs.append({
+            "match_id": "match-%04d-seed%d" % (i, seed),
+            "seed": seed,
+            "faction_a": fa, "detachment_a": pick(fa, 0),
+            "faction_b": fb, "detachment_b": pick(fb, 1),
+            "bot_a": bot_a, "bot_b": bot_b,
+            "determinism_check": bool(determinism),
+            "max_steps": int(max_steps),
+        })
+    return jobs
+
+
+def partition_jobs(jobs: list[dict], workers: int) -> list[list[dict]]:
+    """Round-robin partition into at most `workers` non-empty buckets."""
+    workers = max(1, min(workers, len(jobs) or 1))
+    buckets: list[list[dict]] = [[] for _ in range(workers)]
+    for i, job in enumerate(jobs):
+        buckets[i % workers].append(job)
+    return [b for b in buckets if b]
+
+
+def _run_worker(task: dict) -> dict:
+    godot = task["godot"]
+    run_dir = Path(task["run_dir"])
+    index = task["index"]
+    job_path = run_dir / "jobs" / ("worker-%d-job.json" % index)
+    out_path = run_dir / "jobs" / ("worker-%d-results.json" % index)
+    log_path = run_dir / "jobs" / ("worker-%d.log" % index)
+    job_path.parent.mkdir(parents=True, exist_ok=True)
+    job_path.write_text(json.dumps(
+        {"matches": task["jobs"], "failures_dir": str(task["failures_dir"])}, indent=2),
+        encoding="utf-8")
+    started = time.time()
+    try:
+        proc = subprocess.run(
+            [godot, "--headless", "--path", str(ROOT), "--script", RUNNER, "--",
+             "--job", str(job_path), "--out", str(out_path)],
+            capture_output=True, text=True, timeout=task["timeout"],
+        )
+        log_path.write_text(
+            "exit=%s elapsed=%.1fs\n--- stdout ---\n%s\n--- stderr ---\n%s"
+            % (proc.returncode, time.time() - started, proc.stdout, proc.stderr),
+            encoding="utf-8")
+        if proc.returncode != 0 or not out_path.is_file():
+            return {"worker": index, "error": "godot exit %s (see %s)" % (proc.returncode, log_path),
+                    "matches": [], "log": str(log_path)}
+    except subprocess.TimeoutExpired:
+        log_path.write_text("worker timed out after %ss" % task["timeout"], encoding="utf-8")
+        return {"worker": index, "error": "timeout", "matches": [], "log": str(log_path)}
+    data = json.loads(out_path.read_text(encoding="utf-8"))
+    return {"worker": index, "error": "", "matches": data.get("matches", []),
+            "log": str(log_path)}
+
+
+def merge_results(worker_results: list[dict]) -> dict:
+    matches: list[dict] = []
+    errors: list[str] = []
+    for wr in worker_results:
+        matches.extend(wr.get("matches", []))
+        if wr.get("error"):
+            errors.append("worker %s: %s" % (wr.get("worker"), wr["error"]))
+    matches.sort(key=lambda m: (m.get("seed", 0), m.get("match_id", "")))
+    totals: dict[str, int] = {}
+    for m in matches:
+        totals[m.get("status", "unknown")] = totals.get(m.get("status", "unknown"), 0) + 1
+    return {"matches": matches, "totals": totals, "worker_errors": errors}
+
+
+def print_table(summary: dict) -> None:
+    for m in summary["matches"]:
+        print("%-28s %-8s %s vs %s (%s/%s) steps=%s %s" % (
+            m.get("match_id", "?"), m.get("status", "?"),
+            m.get("faction_a", "?"), m.get("faction_b", "?"),
+            m.get("bot_a", "?"), m.get("bot_b", "?"),
+            m.get("steps", "?"),
+            ("violations=%s" % m["violations"][0][:110]) if m.get("violations") else
+            (("error=%s" % str(m.get("error", ""))[:110]) if m.get("error") else "")))
+    for err in summary.get("worker_errors", []):
+        print("WORKER ERROR: %s" % err)
+    print("totals: %s" % json.dumps(summary["totals"], sort_keys=True))
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--godot", default=os.environ.get("GODOT", "godot"),
+                        help="Path to Godot 4.7.2 console binary")
+    parser.add_argument("--matches", type=int, default=20)
+    parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--mode", choices=["heuristic", "chaos", "mixed"], default="mixed")
+    parser.add_argument("--factions", default="all",
+                        help="'all' or comma-separated exact faction names")
+    parser.add_argument("--detachments", default="",
+                        help="optional comma-separated detachment-id filter")
+    parser.add_argument("--seed-start", type=int, default=1000)
+    parser.add_argument("--determinism", action="store_true")
+    parser.add_argument("--max-steps", type=int, default=1500)
+    parser.add_argument("--timeout", type=int, default=1800, help="per-worker timeout seconds")
+    parser.add_argument("--run-id", default="")
+    args = parser.parse_args(argv)
+
+    if args.matches < 1:
+        print("--matches must be >= 1", file=sys.stderr)
+        return 2
+    run_id = args.run_id or run_id_now()
+    run_dir = reports_dir() / run_id
+    run_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        catalog = load_catalog(args.godot, run_dir / "catalog.json")
+    except (RuntimeError, subprocess.SubprocessError, OSError) as exc:
+        print("catalog dump failed: %s\npass --godot /path/to/godot" % exc, file=sys.stderr)
+        return 2
+    if args.factions.strip().lower() == "all":
+        pool = sorted(catalog.keys())
+    else:
+        pool = [f.strip() for f in args.factions.split(",") if f.strip()]
+        unknown = [f for f in pool if f not in catalog]
+        if unknown:
+            print("unknown factions: %s\nknown: %s" % (unknown, sorted(catalog)), file=sys.stderr)
+            return 2
+    det_filter = [d.strip() for d in args.detachments.split(",") if d.strip()] or None
+    jobs = build_jobs(args.matches, pool, catalog, args.mode, args.seed_start,
+                      args.determinism, args.max_steps, det_filter)
+    buckets = partition_jobs(jobs, args.workers)
+    tasks = [{"godot": args.godot, "run_dir": str(run_dir), "index": i, "jobs": b,
+              "failures_dir": str(failures_dir()), "timeout": args.timeout}
+             for i, b in enumerate(buckets)]
+    started = time.time()
+    with ThreadPoolExecutor(max_workers=max(1, len(tasks))) as pool_ex:
+        worker_results = list(pool_ex.map(_run_worker, tasks))
+    merged = merge_results(worker_results)
+    summary = {
+        "run_id": run_id,
+        "generated_utc": datetime.now(timezone.utc).isoformat(),
+        "elapsed_seconds": round(time.time() - started, 2),
+        "config": {"matches": args.matches, "workers": args.workers, "mode": args.mode,
+                   "factions": pool, "detachments_filter": det_filter,
+                   "seed_start": args.seed_start, "determinism": args.determinism,
+                   "max_steps": args.max_steps, "godot": args.godot},
+        "catalog": {"factions": catalog},
+        "totals": merged["totals"],
+        "worker_errors": merged["worker_errors"],
+        "matches": merged["matches"],
+    }
+    summary_path = run_dir / "summary.json"
+    summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    print_table(summary)
+    print("summary: %s" % summary_path)
+    failed = any(m.get("status") != "pass" for m in merged["matches"]) or merged["worker_errors"]
+    if len(merged["matches"]) != args.matches:
+        print("expected %d match results, got %d" % (args.matches, len(merged["matches"])), file=sys.stderr)
+        failed = True
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

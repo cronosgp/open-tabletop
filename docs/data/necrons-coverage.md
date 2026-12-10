@@ -78,6 +78,12 @@ The runtime record keeps these identifiers and hashes in [current_reference_necr
 | `Datasheets_enhancements.csv` | `97cd4bf6aac2064a7555dd04a067095e106ff263d57bf13b9d8e79fbe903158f` |
 | `Datasheets_detachment_abilities.csv` | `c0011f8310f137969e0943059638587efb1b1821d78717340c831c05c80f87dc` |
 
+## Detachment coverage
+
+All `12 / 12` standard (non-Boarding-Actions) Necron detachments are implemented in [necron_rules.gd](../../scripts/edition_11/necron_rules.gd), with `42` Enhancements and `63` Stratagems transcribed from `Detachments.csv`, `Detachment_abilities.csv`, `Enhancements.csv`, `Datasheets_enhancements.csv` and `Stratagems.csv` in the verified local slice. `Awakened Dynasty` (`000000756`) continues to use `awakened_dynasty.gd`; `Canoptek Court` (`000000816`) continues to use `canoptek_court.gd`. The ten newly implemented detachments are `Annihilation Legion` (`000000815`), `Obeisance Phalanx` (`000000817`), `Hypercrypt Legion` (`000000818`), `Starshatter Arsenal` (`000000985`), `Cryptek Conclave` (`000001127`), `Cursed Legion` (`000001128`), `Pantheon of Woe` (`000001129`), `Hand of the Dynasty` (`000001191`), `Skyshroud Spearhead` (`000001192`) and `The Phaeron's Armoury` (`000001193`). The four Boarding Actions detachments `Tomb Ship Complement` (`000000959`), `Deranged Outcasts` (`000000960`), `Canoptek Harvesters` (`000000961`) and `Harbinger Cabal` (`000001140`) are excluded, matching every other standard faction.
+
+`Datasheets_enhancements.csv` supplies the exact datasheet eligibility for every Enhancement, including the non-Character 1-DP grants (`Enlivened Sentinels` on Necron Warriors, `Tools of Dominion` on Immortals, `Recursive Reanimation` on Tomb Blades, `Deepening Madness` on Lokhust units and `Mortality Shroud` on the Obelisk). `Pantheon of Woe`'s four C'tan Shard Enhancements are explicitly admitted on `ctan-shard-of-the-deceiver`, `ctan-shard-of-the-nightbringer`, `ctan-shard-of-the-void-dragon` and `transcendent-ctan`; all other Enhancements remain blocked on Epic Heroes and C'tan Shards. Detachment-exclusive tags are preserved (`dynasty` for Hand of the Dynasty, `hypercrypt` for The Phaeron's Armoury). Stratagem effects that cannot be resolved without a target or a player choice are represented as bounded phase/turn buffs rather than full rules certification. Verified locally by `test_necrons_secondary_detachments.gd`; full roster legality and separate-machine LAN validation remain separate gates.
+
 ## Current progress
 
 | Scope | Status |

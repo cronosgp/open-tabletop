@@ -92,7 +92,30 @@ All `50` `TYR` standard Tyranids datasheets from book `000000020` (`0` scoped st
 | `winged-tyranid-prime` | `000002694` | 50mm | 1: 65 | `fixed_equipment_no_options` |
 | `zoanthropes` | `000000475` | 40mm | 3: 90; 6: 190 | `fixed_equipment_no_options` |
 
+## Datasheet Unit-Ability Runtime (`50 / 50` sheets)
+
+[tyranids_unit_abilities.gd](../../scripts/edition_11/tyranids_unit_abilities.gd) implements the non-core datasheet layer for every Tyranid sheet through [tyranids_rules.gd](../../scripts/edition_11/tyranids_rules.gd). Synapse and Shadow in the Warp remain in the faction module; the datasheet layer adds combat, movement, defence and CP hooks plus explicit timing helpers for spawning, reserves, surges, Overwatch thresholds, Toughness/OC overrides and interactive psychic effects. Where the registry has no matching hook (enemy Stratagem cost, multiplier OC, defender Toughness, critical-wound conversion) the exact value is exposed as a helper instead of being approximated.
+
+All 72 ability keys are registered in `capability_registry.json` with the `20261031T053336Z` source provenance; [test_tyranids_datasheet_abilities.gd](../../tests/test_tyranids_datasheet_abilities.gd) covers representative positive/negative cases.
+
+## Secondary Detachment Runtime (`10 / 10` non-Boarding-Actions detachments)
+
+[tyranids_rules.gd](../../scripts/edition_11/tyranids_rules.gd) now marks all ten detachments supported and implements their rules, Enhancements and Stratagems:
+
+- **Invasion Fleet** — `Hyper-adaptations` (existing primary detachment).
+- **Crusher Stampede** — `Enraged Behemoths` (existing).
+- **Unending Swarm** — `Insurmountable Odds` (Endless Multitude units can surge after an enemy shoots and a model is destroyed), 4 Enhancements and 6 Stratagems.
+- **Assimilation Swarm** — `Feed the Swarm` (Harvester units regenerate a friendly Tyranids unit each Command phase), 4 Enhancements and 6 Stratagems.
+- **Vanguard Onslaught** — `Questing Tendrils` (Tyranids can charge after Fall Back and Vanguard Invaders after Advance), 4 Enhancements and 6 Stratagems.
+- **Synaptic Nexus** — `Synaptic Imperatives` (one Imperative per battle round: Synaptic Augmentation, Surging Vitality or Goaded to Slaughter within Synapse Range), 4 Enhancements and 6 Stratagems.
+- **Warrior Bioform Onslaught** — `Leader-beasts` (Tyrannid Warriors gain TYRANID WARRIORS and BATTLELINE; Primes gain a 5+ invulnerable save), 2 Enhancements and 3 Stratagems.
+- **Subterranean Assault** — `Surprise Assault` (Tyranids re-roll Hit 1s and Burrowers place Tunnel Markers for ingress), 4 Enhancements and 6 Stratagems.
+- **Ambush Predators** — `Mindhunger` (Deathleaper, Lictor and Neuroloctor units gain Deep Strike and re-roll Hit 1s against Characters), 2 Enhancements and 3 Stratagems.
+- **Talons of the Norn Queen** — `Higher Imperatives` (Norn units can use Protean Purpose once per battle to reselect Singular Purpose), 2 Enhancements and 3 Stratagems.
+
+All eight new detachment capabilities are registered in `capability_registry.json` with the `20261031T053336Z` source provenance and `tests_passed_local_targeted` validation status. [test_tyranids_secondary_detachments.gd](../../tests/test_tyranids_secondary_detachments.gd) covers the new rules and enhancement target restrictions; `test_tyranids.gd` and `test_m9_all_factions_secondary_detachments.gd` remain green. Effects that depend on placement, reserve arrival or per-attack allocation flows (for example Tunnel Marker placement, Spore Mine seeding and the Stratagem-specific redeployment windows) are exposed as documented stateful helpers rather than approximations.
+
 ## Rules & Verification Scope
 
-- **Army & Detachment Support**: [tyranids_rules.gd](../../scripts/edition_11/tyranids_rules.gd) records all `10` non-Boarding Actions detachments in [detachment_catalog.gd](../../scripts/edition_11/detachment_catalog.gd) and implements the primary detachment, enhancements, stratagems, faction rules, intra-slice leader bindings in [leader_catalog.gd](../../scripts/edition_11/leader_catalog.gd), and data-free `PreparedTraining` materialization verified by [test_tyranids.gd](../../tests/test_tyranids.gd).
-- **Exclusions & Known Limitations**: Non-primary detachments remain deferred, `external_identity_only_datasheet_ids` (`1`) stay excluded from selectable profiles, non-circular `Use model` / oval bases use exact/curated footprints in `data/edition_11/base_footprint_overrides.json`, and separate-machine LAN validation remains deferred.
+- **Army & Detachment Support**: [tyranids_rules.gd](../../scripts/edition_11/tyranids_rules.gd) records all `10` non-Boarding Actions detachments in [detachment_catalog.gd](../../scripts/edition_11/detachment_catalog.gd) and implements all ten detachments, their Enhancements and Stratagems, faction rules, intra-slice leader bindings in [leader_catalog.gd](../../scripts/edition_11/leader_catalog.gd), and data-free `PreparedTraining` materialization verified by [test_tyranids.gd](../../tests/test_tyranids.gd).
+- **Exclusions & Known Limitations**: `external_identity_only_datasheet_ids` (`1`) stay excluded from selectable profiles, non-circular `Use model` / oval bases use exact/curated footprints in `data/edition_11/base_footprint_overrides.json`, and separate-machine LAN validation remains deferred.

@@ -76,7 +76,29 @@ All `34` `TS` standard Thousand Sons datasheets from book `000000027` (`0` scope
 | `tzaangor-shaman` | `000001472` | 40mm | 1: 65 | `fixed_equipment_no_options` |
 | `tzaangors` | `000001034` | 32mm | 10: 75; 20: 145 | `saved_equipment_options_reviewed` |
 
+## Datasheet Unit-Ability Runtime (`34 / 34` sheets)
+
+[thousand_sons_unit_abilities.gd](../../scripts/edition_11/thousand_sons_unit_abilities.gd) implements the non-core datasheet abilities for every standard Thousand Sons sheet. Combat/aura effects are wired through `FactionRegistry` hooks (`hit_bonus`, `defender_hit_modifier`, `hit_reroll`, `wound_reroll`, `defender_wound_modifier`, `free_damage_reroll`, `apply_weapon_bonuses`, `damage_reduction`, `invulnerable_save_override`, `unit_has_stealth`, `leadership_override`, `charge_modifier`, reroll/move hooks, `ignores_cover`, `stratagem_cp_discount`). Phase-specific effects expose explicit helpers: Marked by Fate, Sorcerous Support, Blazing Salvoes suppression, Binding Tendrils, Flame-wreathed, Treason of Tzeentch, Rebind Rubricae, Sacrificial Blessing, Prophesied Doom, Mutating Vortex, Slashing Dive, Split/Exploding Horrors, Regenerating Monstrosities, Aetherstride, Glimpse of Eternity, Master of Magicks, Unearthly Power, Scryer of Fates and Ambushing Hunters.
+
+The datasheet ability keys are registered in `capability_registry.json` with the `20261031T053336Z` source provenance and `tests_passed_local_targeted` validation status. [test_thousand_sons_datasheet_abilities.gd](../../tests/test_thousand_sons_datasheet_abilities.gd) covers the representative positive/negative hook behaviour and stateful helpers.
+
+## Secondary Detachment Runtime (`9 / 9` non-Boarding-Actions detachments)
+
+[thousand_sons_rules.gd](../../scripts/edition_11/thousand_sons_rules.gd) now marks all nine detachments supported and implements their rules, Enhancements and Stratagems:
+
+- **Grand Coven** — `Kindred Sorcery`.
+- **Hexwarp Thrallband** — `Flow of Magic`.
+- **Changehost of Deceit** — `Infernal Pacts` (Daemonic Illusions 4+ ranged invulnerable near a Thousand Sons Psyker; Mortal Sorcery grants Cabal of Sorcerers; 500/1000/1500 Scintillating Legions ally caps), 4 Enhancements and 6 Stratagems.
+- **Warpmeld Pact** — `Warpmeld Sacrifice` (defensive −1 Wound or offensive bonus, D3 mortal wounds at end of phase), 4 Enhancements and 6 Stratagems.
+- **Rubricae Phalanx** — `All is Dust` (+1 armour save against Damage 1 for Rubricae), 4 Enhancements and 6 Stratagems.
+- **Warpforged Cabal** — `Warpfire Infusion` (Vehicle re-rolls one Hit/Wound/Damage, two near a Psyker; Deadly Demise 5+ near a Psyker), 4 Enhancements and 6 Stratagems.
+- **Ritual of Regeneration** — `Sorcerous Invigoration` (Psyker heals D3 after a Ritual, once per turn per unit), 2 Enhancements and 3 Stratagems.
+- **Sekhetar Cohort** — `Ensorcelled Animus` (Sekhetar Robots attacks are Psychic; nearby Psykers grant +1 WS), 2 Enhancements and 3 Stratagems.
+- **Servants of Change** — `All-Seeing Mutant Hordes` (Tzaangors gain Battleline; Mutant shooting gives +6" detection), 2 Enhancements and 3 Stratagems.
+
+[test_thousand_sons_secondary_detachments.gd](../../tests/test_thousand_sons_secondary_detachments.gd) covers the new rules and enhancement target restrictions; `test_thousand_sons.gd` and `test_m9_all_factions_secondary_detachments.gd` remain green.
+
 ## Rules & Verification Scope
 
-- **Army & Detachment Support**: [thousand_sons_rules.gd](../../scripts/edition_11/thousand_sons_rules.gd) records all `9` non-Boarding Actions detachments in [detachment_catalog.gd](../../scripts/edition_11/detachment_catalog.gd) and implements the primary detachment, enhancements, stratagems, faction rules, intra-slice leader bindings in [leader_catalog.gd](../../scripts/edition_11/leader_catalog.gd), and data-free `PreparedTraining` materialization verified by [test_thousand_sons.gd](../../tests/test_thousand_sons.gd).
-- **Exclusions & Known Limitations**: Non-primary detachments remain deferred, `external_identity_only_datasheet_ids` (`0`) stay excluded from selectable profiles, non-circular `Use model` / oval bases use exact/curated footprints in `data/edition_11/base_footprint_overrides.json`, and separate-machine LAN validation remains deferred.
+- **Army & Detachment Support**: [thousand_sons_rules.gd](../../scripts/edition_11/thousand_sons_rules.gd) records all `9` non-Boarding Actions detachments in [detachment_catalog.gd](../../scripts/edition_11/detachment_catalog.gd) and implements all nine detachments, their Enhancements and Stratagems, faction rules, intra-slice leader bindings in [leader_catalog.gd](../../scripts/edition_11/leader_catalog.gd), and data-free `PreparedTraining` materialization verified by [test_thousand_sons.gd](../../tests/test_thousand_sons.gd).
+- **Exclusions & Known Limitations**: `external_identity_only_datasheet_ids` (`0`) stay excluded from selectable profiles, non-circular `Use model` / oval bases use exact/curated footprints in `data/edition_11/base_footprint_overrides.json`, and separate-machine LAN validation remains deferred. Scintillating Legions ally-point enforcement is exposed as a helper for the construction flow; it is not yet a hard muster gate.

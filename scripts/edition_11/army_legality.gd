@@ -15,8 +15,9 @@ const UnitAbilities = preload("res://scripts/edition_11/unit_abilities.gd")
 const UnitAbilityCatalog = preload("res://scripts/edition_11/unit_ability_catalog.gd")
 const SavedEquipment = preload("res://scripts/edition_11/saved_equipment_profiles.gd")
 const AllyRules = preload("res://scripts/edition_11/ally_rules.gd")
-const CanoptekCourt = preload("res://scripts/edition_11/canoptek_court.gd")
+const NecronRules = preload("res://scripts/edition_11/necron_rules.gd")
 const GreenTide = preload("res://scripts/edition_11/green_tide.gd")
+const OrksRules = preload("res://scripts/edition_11/orks_rules.gd")
 const SpearheadAtArms = preload("res://scripts/edition_11/spearhead_at_arms.gd")
 const LordsOfDread = preload("res://scripts/edition_11/lords_of_dread.gd")
 
@@ -70,6 +71,7 @@ static func evaluate_selection(selection_or_report: Dictionary, context: Diction
 	# 3. Per-entry checks: Warlord eligibility, Supreme Commander, Enhancements, Chapter, Legends, Transports
 	var warlord_eligible_count := 0
 	var supreme_commanders: Array[String] = []
+	var war_dog_copies := 0
 	var enhancement_count := 0
 	var seen_enhancements: Dictionary = {}
 	var seen_chapters: Array[String] = []
@@ -90,6 +92,8 @@ static func evaluate_selection(selection_or_report: Dictionary, context: Diction
 		var profile := current_profile_for_entry(entry_faction, slug)
 		var keywords: Array = profile.get("keywords", resolved.get("unit", {}).get("keywords", []))
 		var upper_keywords := str(keywords).to_upper()
+		if "WAR DOG" in upper_keywords and not is_allied:
+			war_dog_copies += copies
 
 		if "CHARACTER" in upper_keywords:
 			if slug not in LEGACY_CANNOT_BE_WARLORD_SLUGS and not is_allied:
@@ -104,7 +108,9 @@ static func evaluate_selection(selection_or_report: Dictionary, context: Diction
 			if is_allied:
 				errors.append("Allied units (%s) cannot be given Enhancements." % str(resolved.get("unit", {}).get("name", slug)))
 			if "EPIC HERO" in upper_keywords:
-				errors.append("Epic Hero %s cannot be given an Enhancement." % slug)
+				var necron_exception := NecronRules.ENHANCEMENTS.has(enhancement_id) and NecronRules.enhancement_allowed_for_unit(enhancement_id, slug, keywords)
+				if not necron_exception:
+					errors.append("Epic Hero %s cannot be given an Enhancement." % slug)
 			if seen_enhancements.has(enhancement_id):
 				errors.append("Duplicate Enhancement selected: %s." % enhancement_id)
 			seen_enhancements[enhancement_id] = true
@@ -113,11 +119,11 @@ static func evaluate_selection(selection_or_report: Dictionary, context: Diction
 			if not enh_owner.is_empty():
 				if faction != enh_owner:
 					errors.append(FactionRegistry.enhancement_ownership_error(enh_owner, enhancement_id))
-				elif CanoptekCourt.ENHANCEMENTS.has(enhancement_id):
-					if not CanoptekCourt.enhancement_allowed_for_unit(enhancement_id, slug, keywords):
+				elif faction == "Necrons" and NecronRules.ENHANCEMENTS.has(enhancement_id):
+					if not NecronRules.enhancement_allowed_for_unit(enhancement_id, slug, keywords):
 						errors.append(FactionRegistry.enhancement_eligibility_error(faction, enhancement_id))
-				elif GreenTide.ENHANCEMENTS.has(enhancement_id):
-					if not GreenTide.enhancement_allowed_for_unit(enhancement_id, slug, keywords):
+				elif faction == "Orks" and OrksRules.ENHANCEMENTS.has(enhancement_id):
+					if not OrksRules.enhancement_allowed_for_unit(enhancement_id, slug, keywords):
 						errors.append(FactionRegistry.enhancement_eligibility_error(faction, enhancement_id))
 				elif SpearheadAtArms.ENHANCEMENTS.has(enhancement_id):
 					if not SpearheadAtArms.enhancement_allowed_for_unit(enhancement_id, slug, keywords):
@@ -179,6 +185,9 @@ static func evaluate_selection(selection_or_report: Dictionary, context: Diction
 		if slug in ["decimus-kill-team", "crusader-squad"]:
 			warnings.append("%s retains Wahapedia runtime points (which differ from MFM v1.0)." % str(resolved.get("unit", {}).get("name", slug)))
 
+	for det: Dictionary in detachments:
+		if str(det.get("id", "")) == "houndpack-lance" and war_dog_copies < 3:
+			errors.append("Houndpack Lance requires at least three WAR DOG units.")
 	if warlord_eligible_count == 0:
 		errors.append("Army must include at least one Warlord-eligible Character.")
 	checks.append({"id": "WARLORD_ELIGIBLE_CHARACTER", "label": "Warlord-eligible Character", "ok": warlord_eligible_count > 0})
@@ -322,6 +331,8 @@ static func seal_formations(state: Dictionary, player: int, options: Dictionary 
 	for squad_id: Variant in reserves_map:
 		var squad_dict: Dictionary = state.get("squads", {}).get(int(squad_id), {})
 		if int(squad_dict.get("owner", -1)) != player:
+			continue
+		if OrksRules.aircraft_reserves_exempt(state, player, int(squad_id)):
 			continue
 		var rec: Dictionary = reserves_map[squad_id]
 		var cost := int(rec.get("cost", 0))

@@ -72,7 +72,33 @@ All `30` `WE` standard World Eaters datasheets from book `000000210` (`0` scoped
 | `world-eaters-maulerfiend` | `000002639` | 120 x 92mm | 1: 140 | 3rd+: 1: 150 | `saved_equipment_options_reviewed` |
 | `world-eaters-skarbrand` | `000004104` | 100mm | 1: 315 | `fixed_equipment_no_options` |
 
+## Datasheet Unit-Ability Runtime (`30 / 30` sheets)
+
+[world_eaters_unit_abilities.gd](../../scripts/edition_11/world_eaters_unit_abilities.gd) implements the non-core datasheet abilities for every standard World Eaters sheet in the verified snapshot. Combat/movement effects are wired through `FactionRegistry` hooks; timing-specific effects expose explicit helpers owned by their phase flow:
+
+- **Combat hooks**: `hit_bonus`, `defender_hit_modifier`, `hit_reroll`, `wound_reroll`, `attacker_wound_modifier`, `free_damage_reroll`, `apply_weapon_bonuses` (Angron auras, Beacons of Rage, Savage Exaltation, Rend and Tear, Murderous Charge, Airborne Predator, Bloody Fury, Furious Onslaught, Blood-hungry Annihilator, A Worthy Skull, Punishing Suppression, Devoted to Destruction, Devastating Assault, Possessed Lord, Rage Embodied).
+- **Movement/charge hooks**: `charge_modifier`, `can_reroll_advance`, `can_reroll_charge`, `charge_after_advance`, `move_bonus`, plus movement predicates (`can_move_through_enemies` equivalents) for Fire Riders, Aggressive Advance, To Slake its Rage, Murderlust, Scuttling Walker and Super-heavy War Engine.
+- **Defence/aura hooks**: `feels_no_pain_for_unit` (Collar of Khorne), `leadership_override` (Daemonic Icon), `stratagem_cp_discount` / `consume_stratagem_cp_discount` (Direct the Slaughter), and Lone Operative / fight-eligibility helpers.
+- **Interactive helpers**: Blessings extras (Idol of Blessed Blood, Icon of Khorne Bloodshed points, The Blood God's Favour), Reborn in Blood, Wrathful Presence, The Betrayer, Berzerker Frenzy, Rage Eternal, Possessed Lord, Frenzy, Blood Surge, Loping Speed, Bloody Stampede, Brass Stampede, Relentless Carnage, Swooping Predator, Hunters from the Warp, Unleash Wrath, Objective Ravaged and Meet Any Challenge.
+
+All 55 datasheet ability keys are registered in `capability_registry.json` with the `20261031T053336Z` source provenance and `tests_passed_local_targeted` validation status. [test_world_eaters_datasheet_abilities.gd](../../tests/test_world_eaters_datasheet_abilities.gd) covers the positive/negative hook behavior and stateful helpers.
+
+## Secondary Detachment Runtime (`8 / 8` non-Boarding-Actions detachments)
+
+[world_eaters_rules.gd](../../scripts/edition_11/world_eaters_rules.gd) now marks all eight detachments supported and implements their rules, Enhancements and Stratagems:
+
+- **Berzerker Warband** — `Relentless Rage` (+1 melee Attacks).
+- **Vessels of Wrath** — `Wrath of Khorne` (Cleave 1 or +1 AP for non-Epic-Hero Characters).
+- **Cult of Blood** — `Idols of Khorne`: one of Infinite Rage, Burning Wrath or Blessed Blood selected at the start of each Command phase, each once per battle; Jakhals and Goremongers gain Battleline.
+- **Khorne Daemonkin** — `Blood Tithe`: gain points on 3+, spend 2/3/4/5 for Enraged Abjuration, Daemonic Rage, Boon of Blood or Might of Khorne; Blood Legions ally caps (`500`/`1000`/`1500`) and no Blood Legions Warlord.
+- **Possessed Slaughterband** — `Brazen Fury`: Possessed units make a D6" surge move after an enemy Shooting phase destroys a model.
+- **Goretrack Onslaught** — `Rush to the Fray`: a unit that disembarked gains +1 Charge and Lance until end of turn.
+- **Brazen Engines** — `Rampaging Terrors`: Daemon Vehicles gain Terror of Khorne (engaged enemy Battle-shock at -1, once per phase).
+- **Butchers of Khorne** — `Adamantine Avalanche`: start of Fight phase, one Blessing of Khorne is active for friendly Terminator Squads until end of phase.
+
+All `20` Enhancements and `30` Stratagems for these detachments are registered with their snapshot IDs, costs, turns and phases. [test_world_eaters_secondary_detachments.gd](../../tests/test_world_eaters_secondary_detachments.gd) covers each rule and the target restrictions; `test_world_eaters.gd` and `test_m9_all_factions_secondary_detachments.gd` remain green.
+
 ## Rules & Verification Scope
 
-- **Army & Detachment Support**: [world_eaters_rules.gd](../../scripts/edition_11/world_eaters_rules.gd) records all `8` non-Boarding Actions detachments in [detachment_catalog.gd](../../scripts/edition_11/detachment_catalog.gd) and implements the primary detachment, enhancements, stratagems, faction rules, intra-slice leader bindings in [leader_catalog.gd](../../scripts/edition_11/leader_catalog.gd), and data-free `PreparedTraining` materialization verified by [test_world_eaters.gd](../../tests/test_world_eaters.gd).
-- **Exclusions & Known Limitations**: Non-primary detachments remain deferred, `external_identity_only_datasheet_ids` (`0`) stay excluded from selectable profiles, non-circular `Use model` / oval bases use exact/curated footprints in `data/edition_11/base_footprint_overrides.json`, and separate-machine LAN validation remains deferred.
+- **Army & Detachment Support**: [world_eaters_rules.gd](../../scripts/edition_11/world_eaters_rules.gd) records all `8` non-Boarding Actions detachments in [detachment_catalog.gd](../../scripts/edition_11/detachment_catalog.gd) and implements all eight detachments, their Enhancements and Stratagems, faction rules, intra-slice leader bindings in [leader_catalog.gd](../../scripts/edition_11/leader_catalog.gd), and data-free `PreparedTraining` materialization verified by [test_world_eaters.gd](../../tests/test_world_eaters.gd).
+- **Exclusions & Known Limitations**: `external_identity_only_datasheet_ids` (`0`) stay excluded from selectable profiles, non-circular `Use model` / oval bases use exact/curated footprints in `data/edition_11/base_footprint_overrides.json`, and separate-machine LAN validation remains deferred. Blood Legions ally-point enforcement is exposed as a helper for the army-construction flow; it is not yet a hard muster gate.

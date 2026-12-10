@@ -1,5 +1,6 @@
 extends RefCounted
 const DetachmentStratagems = preload("res://scripts/edition_11/detachment_stratagems.gd")
+const ChapterStratagems = preload("res://scripts/edition_11/marine_chapter_stratagems.gd")
 const CoreReactions = preload("res://scripts/edition_11/core_reactions.gd")
 const UnitAbilities = preload("res://scripts/edition_11/unit_abilities.gd")
 const FortisDoctrines = preload("res://scripts/edition_11/fortis_doctrines.gd")
@@ -388,6 +389,7 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 			context.armoured_wrath_full = bool(armoured_wrath.get("full_rerolls", false))
 		context.nightforged_attack_count = UnitAbilities.enabled(state) and RandomStat.random(weapon.attacks) and MarineEnhancements.active(state, squad, MarineEnhancements.NIGHTFORGED_BATTERY)
 		context.hit_modifier += DetachmentStratagems.suppression_hit_modifier(state, squad)
+		context.hit_modifier += ChapterStratagems.hit_modifier(state, squad)
 		context.merge(Oath.context(state, squad, row.target), true)
 		if RazorbackFireSupport.applies_to_attack(state, squad, row.target):
 			context.free_wound_reroll = true
@@ -454,6 +456,9 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 		var gk_hit_reroll := GreyKnightsRules.hit_reroll(state, squad, model, row.target, melee, weapon.get("keywords", {}))
 		var ac_hit_reroll := AdeptusCustodesRules.hit_reroll(state, squad, model, row.target, melee, weapon.get("keywords", {}))
 		var reg_hit_reroll := FactionRegistry.hook_hit_reroll(state, squad, model, row.target, melee, weapon.get("keywords", {}))
+		var chapter_hit_reroll := ChapterStratagems.hit_reroll(state, squad)
+		if chapter_hit_reroll != "none" and not context.get("snap_shooting", false) and not context.get("indirect_fire", false):
+			context.hit_reroll = _combine_rerolls(str(context.get("hit_reroll", "none")), chapter_hit_reroll)
 		if ec_hit_reroll != "none" and dru_hit_reroll == "none": dru_hit_reroll = ec_hit_reroll
 		if gsc_hit_reroll != "none": dru_hit_reroll = _combine_rerolls(dru_hit_reroll, gsc_hit_reroll)
 		if gk_hit_reroll != "none": dru_hit_reroll = _combine_rerolls(dru_hit_reroll, gk_hit_reroll)
@@ -478,6 +483,9 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 		var gk_wound_reroll := GreyKnightsRules.wound_reroll(state, squad, model, row.target, melee)
 		var ac_wound_reroll := AdeptusCustodesRules.wound_reroll(state, squad, model, row.target, melee)
 		var reg_wound_reroll := FactionRegistry.hook_wound_reroll(state, squad, model, row.target, melee)
+		var chapter_wound_reroll := ChapterStratagems.wound_reroll(state, squad)
+		if chapter_wound_reroll != "none":
+			context.wound_reroll = _combine_wound_rerolls(str(context.get("wound_reroll", "none")), chapter_wound_reroll)
 		if ec_wound_reroll != "none" and dru_wound_reroll == "none": dru_wound_reroll = ec_wound_reroll
 		if gsc_wound_reroll != "none": dru_wound_reroll = _combine_wound_rerolls(dru_wound_reroll, gsc_wound_reroll)
 		if gk_wound_reroll != "none": dru_wound_reroll = _combine_wound_rerolls(dru_wound_reroll, gk_wound_reroll)
@@ -560,6 +568,8 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 		bonus += OrksBatch4.blitz_dem_gitz_bonus(state, squad, row.target, str(weapon.get("name", "")), melee)
 		var attacks: int = Attacks.RandomStat.spec(expression).maximum
 		var profile := UnitAbilities.defend(state, squad, row.target, DetachmentStratagems.defend(state, squad, row.target, CoreReactions.weapon(state, model, DetachmentStratagems.weapon(state, squad, weapon, datasheet_weapon, melee, row.target), melee)))
+		ChapterStratagems.weapon_keywords(state, squad, profile)
+		profile.ap = int(profile.ap) + ChapterStratagems.ap_modifier(state, squad)
 		if UnitAbilities.headhunter_quarry(state, squad) == row.target:
 			profile.keywords["devastating-wounds"] = true
 			profile.keywords["precision"] = true
@@ -623,6 +633,8 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 			context.wound_modifier = clampi(int(context.get("wound_modifier", 0)) + 1, -1, 1)
 		var methodical_wound_bonus := DetachmentStratagems.methodical_brutality_wound_bonus(state, squad)
 		if methodical_wound_bonus > 0: context.wound_modifier = clampi(int(context.get("wound_modifier", 0)) + methodical_wound_bonus, -1, 1)
+		var chapter_wound_bonus := ChapterStratagems.wound_modifier(state, squad)
+		if chapter_wound_bonus != 0: context.wound_modifier = clampi(int(context.get("wound_modifier", 0)) + chapter_wound_bonus, -1, 1)
 		var deadly_stalkers_bonus := UnitAbilities.deadly_stalkers_wound_bonus(state, squad, row.target)
 		if deadly_stalkers_bonus > 0: context.wound_modifier = clampi(int(context.get("wound_modifier", 0)) + deadly_stalkers_bonus, -1, 1)
 		var ck_wound_bonus := ChaosKnightsRules.wound_bonus(state, squad, row.target)

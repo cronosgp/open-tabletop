@@ -1656,6 +1656,446 @@
 				"CAPTAIN"
 			],
 			"rule": "Captain model only. In your Movement phase, if this unit is embarked within a Transport unit, select one friendly Adeptus Astartes Infantry unit within 6 inches of that Transport and select one Combat Doctrine. That doctrine is active for that Infantry unit."
+		},
+		"000008522002": {
+			"id": "000008522002",
+			"name": "The Thief of Secrets",
+			"cost": 10,
+			"detachment": "black-spear-task-force",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES",
+				"WATCH MASTER"
+			],
+			"rule": "WATCH MASTER/CAPTAIN model only. This model has the following weapon:"
+		},
+		"000010269002": {
+			"id": "000010269002",
+			"name": "Hunter's Guile",
+			"cost": 20,
+			"detachment": "saga-of-the-beastslayer",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "ADEPTUS ASTARTES model only. When both players have deployed their armies, you can redeploy up to three friendly Blood Claws/Thunderwolf Cavalry/Wulfen units. When doing so, you can set those units up in strategic reserves, regardless of how many units are already in strategic reserves."
+		},
+		"000010466002": {
+			"id": "000010466002",
+			"name": "Blackwing Shroud",
+			"cost": 25,
+			"detachment": "shadowmark-talon",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES",
+				"INFANTRY"
+			],
+			"rule": "Adeptus Astartes Infantry model only. This unit has Infiltrators."
+		},
+		"000009851002": {
+			"id": "000009851002",
+			"name": "Preyslayer",
+			"cost": 15,
+			"detachment": "champions-of-fenris",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES",
+				"INFANTRY"
+			],
+			"rule": "Adeptus Astartes Infantry model only. This unit can re-roll charge rolls."
+		},
+		"000009835002": {
+			"id": "000009835002",
+			"name": "Prescient Flash",
+			"cost": 25,
+			"detachment": "angelic-inheritors",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "ADEPTUS ASTARTES model only. This unit has Scouts 6\"."
+		},
+		"000009851003": {
+			"id": "000009851003",
+			"name": "A Giant Amongst Giants",
+			"cost": 15,
+			"detachment": "champions-of-fenris",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES",
+				"INFANTRY"
+			],
+			"rule": "Adeptus Astartes Infantry model only. This model has +2 W.This model’s melee attacks have +1 S."
+		},
+		"000010466003": {
+			"id": "000010466003",
+			"name": "Umbral Raptor",
+			"cost": 15,
+			"detachment": "shadowmark-talon",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES",
+				"INFANTRY"
+			],
+			"rule": "Adeptus Astartes infantry model only. This model has: Fights First.Lone Operative."
+		},
+		"000009835003": {
+			"id": "000009835003",
+			"name": "Blazing Icon",
+			"cost": 20,
+			"detachment": "angelic-inheritors",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "ADEPTUS ASTARTES model only. Enemy units cannot target this unit with snap shooting attacks."
+		},
+		"000010269003": {
+			"id": "000010269003",
+			"name": "Wolf-Touched",
+			"cost": 15,
+			"detachment": "saga-of-the-beastslayer",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "ADEPTUS ASTARTES model only. This unit has: Wulfen.+2\" M."
+		},
+		"000010759003": {
+			"id": "000010759003",
+			"name": "Castellum Omnivox",
+			"cost": 10,
+			"detachment": "ceramite-sentinels",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "ADEPTUS ASTARTES unit only. When this unit makes a advance/fall-back move, that move does not prevent this unit from being eligible to start an action."
+		},
+		"000010466004": {
+			"id": "000010466004",
+			"name": "Hunter's Instincts",
+			"cost": 25,
+			"detachment": "shadowmark-talon",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "ADEPTUS ASTARTES model only. In your first Movement phase, this unit can make an ingress move."
+		},
+		"000010660004": {
+			"id": "000010660004",
+			"name": "Chariots of the Storm",
+			"cost": 25,
+			"detachment": "saga-of-the-great-wolf",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "ADEPTUS ASTARTES model only. When both players have deployed their armies, you can redeploy up to three friendly ADEPTUS ASTARTES units. When doing so, you can set those units up in strategic reserves, regardless of how many units are already in strategic reserves."
+		},
+		"000010759004": {
+			"id": "000010759004",
+			"name": "Defensive Mastery",
+			"cost": 10,
+			"detachment": "ceramite-sentinels",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES",
+				"INFANTRY"
+			],
+			"rule": "ADEPTUS ASTARTES model only. When both players have deployed their armies, you can redeploy up to three friendly Adeptus Astartes Infantry units. When doing so, you can set those units up in strategic reserves, regardless of how many units are already in strategic reserves."
+		},
+		"000008522004": {
+			"id": "000008522004",
+			"name": "The Tome of Ectoclades",
+			"cost": 15,
+			"detachment": "black-spear-task-force",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES",
+				"WATCH MASTER"
+			],
+			"rule": "WATCH MASTER/CAPTAIN model only. (Once per battle, per army) In your Command phase, you can use this ability. If you do, the assault doctrine, devastator doctrine and tactical doctrine are active for this unit until the start of your next Command phase."
+		},
+		"000009835004": {
+			"id": "000009835004",
+			"name": "Ordained Sacrifice",
+			"cost": 25,
+			"detachment": "angelic-inheritors",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "ADEPTUS ASTARTES model only. (Once per battle, per army) At the end of a phase in which this model is destroyed, roll one D6: On a 2+, set this model back up on the battlefield as close as possible to where it was destroyed, unengaged, with 3 wounds remaining."
+		},
+		"000010759005": {
+			"id": "000010759005",
+			"name": "Spy-skull Data Link",
+			"cost": 10,
+			"detachment": "ceramite-sentinels",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "ADEPTUS ASTARTES unit only. This unit’s ranged weapons have [IGNORES COVER]."
+		},
+		"000009835005": {
+			"id": "000009835005",
+			"name": "Unto Death",
+			"cost": 15,
+			"detachment": "angelic-inheritors",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "ADEPTUS ASTARTES model only. (Once per battle, per army) In your Command phase you can use this ability. If you do, until the end of the turn this unit can: Re-roll advance rolls.Re-roll charge rolls."
+		},
+		"000011087002": {
+			"id": "000011087002",
+			"name": "Instinctive Interception",
+			"cost": 10,
+			"detachment": "wrath-of-the-doomed",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES",
+				"DEATH COMPANY"
+			],
+			"rule": "Death Company model only. When you target this unit with the Heroic Intervention stratagem, that use is -1 CP."
+		},
+		"000011083002": {
+			"id": "000011083002",
+			"name": "Shadow of Abomination",
+			"cost": 15,
+			"detachment": "encarmine-speartip",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "Adeptus Astartes Jump Pack model only. (once per battle, per army) When this unit is selected to fight you can use this ability. If you do, this model’s melee attacks have +1 D."
+		},
+		"000011083003": {
+			"id": "000011083003",
+			"name": "Angelic Executioner",
+			"cost": 20,
+			"detachment": "encarmine-speartip",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "Adeptus Astartes Jump Pack model only. When this unit is selected to fight, this unit’s melee attacks have: [LETHAL HITS].Or: [SUSTAINED HITS 1]"
+		},
+		"000011087003": {
+			"id": "000011087003",
+			"name": "On the Archtraitor's Bridge",
+			"cost": 20,
+			"detachment": "wrath-of-the-doomed",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES",
+				"DEATH COMPANY"
+			],
+			"rule": "Death Company model only. This model’s melee attacks have +2 A."
+		},
+		"000011168002": {
+			"id": "000011168002",
+			"name": "Beacon Angelis",
+			"cost": 25,
+			"detachment": "deathwatch-support",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES",
+				"KILL TEAM"
+			],
+			"rule": "ADEPTUS ASTARTES model only. If this unit is a Kill Team unit, this unit has: Deep Strike.When you target this unit with the Rapid Ingress Stratagem, that use is -1CP."
+		},
+		"000008522003": {
+			"id": "000008522003",
+			"name": "Beacon Angelis",
+			"cost": 25,
+			"detachment": "black-spear-task-force",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES",
+				"KILL TEAM"
+			],
+			"rule": "ADEPTUS ASTARTES model only. If this unit is a Kill Team unit, this unit has: Deep Strike.When you target this unit with the Rapid Ingress Stratagem, that use is -1CP."
+		},
+		"000008522005": {
+			"id": "000008522005",
+			"name": "Osseus Key (Aura)",
+			"cost": 20,
+			"detachment": "black-spear-task-force",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES",
+				"WATCH MASTER"
+			],
+			"rule": "WATCH MASTER/TECHMARINE model only. While an enemy VEHICLE unit is within 6\" of this model, that enemy unit’s attacks have -1 A."
+		},
+		"000010660002": {
+			"id": "000010660002",
+			"name": "Howlmaw",
+			"cost": 15,
+			"detachment": "saga-of-the-great-wolf",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES",
+				"WOLF PRIEST"
+			],
+			"rule": "Wolf Priest model only. (Once per turn, per unit) At the start of the fight phase, you can select one enemy unit within 6\" of this model. That unit makes a battle-shock roll with -1 to that battle-shock roll."
+		},
+		"000010660005": {
+			"id": "000010660005",
+			"name": "Skjald's Foretelling",
+			"cost": 20,
+			"detachment": "saga-of-the-great-wolf",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES",
+				"WOLF GUARD BATTLE LEADER"
+			],
+			"rule": "Wolf Guard Battle Leader model only. This unit’s melee attacks have [Lance]."
+		},
+		"000010759002": {
+			"id": "000010759002",
+			"name": "Honour Indefatigable",
+			"cost": 10,
+			"detachment": "ceramite-sentinels",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES",
+				"GRAVIS"
+			],
+			"rule": "Gravis model only. (Once per battle, per army) At the end of a phase in which this model is destroyed, roll one D6: On a 2+, set this model back up on the battlefield as close as possible to where it was destroyed, unengaged, with 3 wounds remaining."
+		},
+		"000010660003": {
+			"id": "000010660003",
+			"name": "Grimnar's Mark",
+			"cost": 15,
+			"detachment": "saga-of-the-great-wolf",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES",
+				"CAPTAIN",
+				"TERMINATOR"
+			],
+			"rule": "Adeptus Astartes Terminator Captain model only. (Once per battle round, per army) You can target this unit with the Rapid Ingress/Heroic Intervention stratagem, regardless of any other uses of that stratagem this phase. If you do: That use is -1CP.That use does not prevent any uses of that stratagem on other units this phase."
+		},
+		"000010466005": {
+			"id": "000010466005",
+			"name": "Coronal Susurrant",
+			"cost": 30,
+			"detachment": "shadowmark-talon",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES",
+				"PHOBOS"
+			],
+			"rule": "Phobos model only. Each enemy unit (excluding MONSTER/VEHICLE units) engaged with this unit cannot be targeted by controlling player stratagems."
+		},
+		"000010368002": {
+			"id": "000010368002",
+			"name": "Forged in Battle",
+			"cost": 25,
+			"detachment": "forgefathers-seekers",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "Adeptus Astartes model only. This unit can ignore modifiers to: BS.WS.Hit rolls."
+		},
+		"000011075002": {
+			"id": "000011075002",
+			"name": "Fervent Exemplars",
+			"cost": 10,
+			"detachment": "marshals-household",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES",
+				"SWORD BRETHREN SQUAD"
+			],
+			"rule": "Sword Brethren Squad unit only. This unit has +1 to charge rolls."
+		},
+		"000011075003": {
+			"id": "000011075003",
+			"name": "Inheritors of Sigismund",
+			"cost": 15,
+			"detachment": "marshals-household",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES",
+				"SWORD BRETHREN SQUAD"
+			],
+			"rule": "Sword Brethren Squad unit only. This unit has Fights First."
+		},
+		"000010368003": {
+			"id": "000010368003",
+			"name": "Adamantine Mantle",
+			"cost": 20,
+			"detachment": "forgefathers-seekers",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "ADEPTUS ASTARTES model only. Attacks allocated to this model have -1 D."
+		},
+		"000010368004": {
+			"id": "000010368004",
+			"name": "War Tempered Artifice",
+			"cost": 25,
+			"detachment": "forgefathers-seekers",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "ADEPTUS ASTARTES model only. This model’s melee attacks have: +1 S.+1 D."
+		},
+		"000010368005": {
+			"id": "000010368005",
+			"name": "Immolator",
+			"cost": 20,
+			"detachment": "forgefathers-seekers",
+			"source_datasheet_ids": [],
+			"datasheets": [],
+			"required_keywords": [
+				"ADEPTUS ASTARTES"
+			],
+			"rule": "ADEPTUS ASTARTES model only. This unit’s [TORRENT] weapons have +1 A."
 		}
 	}
 }

@@ -146,6 +146,8 @@ CURRENT_CATALOG_MATCH_SUITES = {
     "test_astra_militarum",
     "test_allies_legality",
     "test_secondary_detachments",
+    "test_chaos_knights_secondary_detachments",
+    "test_imperial_knights_secondary_detachments",
     "test_m8_deployment_maps_and_twists",
     "test_m8_tactical_and_fixed_secondaries",
     "test_m9_trigger_registry_and_vanguard",

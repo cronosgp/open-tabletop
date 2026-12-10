@@ -162,7 +162,7 @@ class ReferenceDataSchemaTests(unittest.TestCase):
         self.assertEqual(str(data.get("source_scope", "")), "capability-registry")
         capabilities = data.get("capabilities")
         self.assertIsInstance(capabilities, dict)
-        self.assertEqual(len(capabilities), 690, "the registry tracks 690 capabilities")
+        self.assertEqual(len(capabilities), 2144, "the registry tracks 2144 capabilities")
         categories = {
             "unit_ability", "faction_rule", "detachment", "stratagem",
             "enhancement", "mission", "roster", "geometry", "movement_rule",
@@ -198,7 +198,7 @@ class ReferenceDataSchemaTests(unittest.TestCase):
         self.assertEqual(str(data.get("reference_id", "")), "stormlance-enhancements-e11")
         records = data.get("records")
         self.assertIsInstance(records, dict)
-        self.assertEqual(len(records), 58, "the Space Marine enhancement set has 58 records")
+        self.assertEqual(len(records), 93, "the Space Marine enhancement set has 93 records")
         for identity, record in records.items():
             with self.subTest(identity=identity):
                 self.assertIsInstance(record, dict, identity)
