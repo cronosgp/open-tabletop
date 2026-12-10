@@ -1020,22 +1020,27 @@ static func apply(state: Dictionary, player: int, selected: Dictionary, point: V
 	if str(selected.get("action", "")) == "standard-exhortation":
 		var exhortation_error := StormlanceEnhancements.apply_standard_exhortation(state, player, selected)
 		return {"error": exhortation_error} if not exhortation_error.is_empty() else {"message": "Ancient Exhortation: the unit’s melee attacks gain +1 Attack until the end of the phase."}
-	if str(selected.get("action", "")) == "mission-secure-asset":
-		var asset_model: Dictionary = state.units.get(int(selected.get("model", -1)), {})
-		if not Actions.has_mission_action(state, player, Actions.SECURE_ASSET) or asset_model.is_empty() or int(asset_model.get("owner", -1)) != player:
-			return {"error": "Secure Asset requires the selected current mission and one of your units."}
-		var asset_error := Actions.start_error(state, int(asset_model.squad), int(selected.get("target", -1)))
-		if not asset_error.is_empty(): return {"error": asset_error}
-		Actions.start(state, int(asset_model.squad), int(selected.get("target", -1)))
-		return {"message": "%s started Secure Asset on %s; complete it at end of turn while controlling the objective." % [state.squads[int(asset_model.squad)].name, state.mission.objectives[int(selected.target)].name]}
-	if str(selected.get("action", "")) == "mission-sabotage":
-		var sabotage_model: Dictionary = state.units.get(int(selected.get("model", -1)), {})
-		if not Actions.has_mission_action(state, player, Actions.SABOTAGE) or sabotage_model.is_empty() or int(sabotage_model.get("owner", -1)) != player:
-			return {"error": "Sabotage requires the selected current mission and one of your units."}
-		var sabotage_error := Actions.start_error(state, int(sabotage_model.squad), int(selected.get("target", -1)))
-		if not sabotage_error.is_empty(): return {"error": sabotage_error}
-		Actions.start(state, int(sabotage_model.squad), int(selected.get("target", -1)))
-		return {"message": "%s started Sabotage at %s; complete it at end of turn while controlling that objective." % [state.squads[int(sabotage_model.squad)].name, state.mission.objectives[int(selected.target)].name]}
+	if str(selected.get("action", "")).begins_with("mission-"):
+		var mission_action_id := str(selected.get("action", "")).trim_prefix("mission-")
+		var mission_model: Dictionary = state.units.get(int(selected.get("model", -1)), {})
+		if mission_model.is_empty() or int(mission_model.get("owner", -1)) != player:
+			return {"error": "Mission actions require one of your units."}
+		var mission_squad := int(mission_model.squad)
+		if mission_action_id == Actions.SURVEIL:
+			var surveil_error := Actions.surveil_error(state, player, mission_squad, int(selected.get("target", -1)))
+			if not surveil_error.is_empty(): return {"error": surveil_error}
+			Actions.record_surveil(state, player, mission_squad, int(selected.target))
+			return {"message": "%s surveilled %s." % [state.squads[mission_squad].name, state.squads[int(selected.target)].name]}
+		if mission_action_id in Actions.MISSION_ACTION_IDS:
+			if not Actions.has_mission_action(state, player, mission_action_id):
+				return {"error": "%s requires the selected current mission and one of your units." % str(Actions.MISSION_ACTION_NAMES.get(mission_action_id, mission_action_id))}
+			var mission_error := Actions.start_error(state, mission_squad, int(selected.get("target", -1)))
+			if not mission_error.is_empty(): return {"error": mission_error}
+			Actions.start(state, mission_squad, int(selected.get("target", -1)))
+			var display_name: String = Actions.MISSION_ACTION_NAMES.get(mission_action_id, mission_action_id)
+			if mission_action_id == Actions.BOOBY_TRAP:
+				return {"message": "%s trapped %s." % [state.squads[mission_squad].name, state.mission.objectives[int(selected.target)].name]}
+			return {"message": "%s started %s on %s; complete it at end of turn while controlling the objective." % [state.squads[mission_squad].name, display_name, state.mission.objectives[int(selected.target)].name]}
 	var a: Dictionary = state.unit_abilities
 	var model: int = selected.model
 	var target: int = selected.target

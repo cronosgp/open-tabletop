@@ -69,7 +69,7 @@ func run() -> void:
 	await create_timer(0.15).timeout
 	assert(game.state.revision == 0 and A.needs_setup(game.state))
 	game.awakened_target.select(game.awakened_target.get_item_index(4))
-	game._request_awakened_attachment()
+	game.MainCommandActions.submit_awakened_attachment(game)
 	if not await wait_for(func(): return game.state.phase == "shooting" and game.state.revision == 1, "prepared combat"): quit(1); return
 	game.selected = 400
 	game._begin_attack_plan()

@@ -468,7 +468,7 @@ static func build_command_panel(host, layer: CanvasLayer) -> void:
 	gameplay_column.move_child(host.placement_details_label, host.placement_details_toggle.get_index() + 1)
 
 static func build_action_groups(host, column: VBoxContainer) -> void:
-	host.unit_decline_button = host._button(column, "Continue without this ability · 0 CP", host._request_decline_unit_choice)
+	host.unit_decline_button = host._button(column, "Continue without this ability · 0 CP", func(): host.MainCommandActions.request_decline_unit_choice(host))
 	host.unit_decline_button.custom_minimum_size.y = 44
 	host.unit_decline_button.visible = false
 	host.recipient_scroll = ScrollContainer.new()
@@ -668,7 +668,7 @@ static func fit_board_annotation(host, label: Label3D, board_area: Rect2, occupi
 	label.hide()
 
 static func build_setup_equipment_rows(host, choices: Array[Dictionary]) -> void:
-	host._setup_clear_equipment_rows()
+	host.MainScreenFlow.setup_clear_equipment_rows(host)
 	if not host.setup_equipment_open: return
 	var WorkspaceTheme := preload("res://scripts/ui/workspace_theme.gd")
 	if choices.is_empty():
@@ -702,8 +702,8 @@ static func build_setup_equipment_rows(host, choices: Array[Dictionary]) -> void
 			if options.is_empty(): continue
 			var first: Dictionary = options[0]
 			var model_id := int(first.get("model", -1))
-			var slot: Variant = host._setup_equipment_slot(str(first.get("action", "")))
-			var current: Variant = host._setup_current_equipment(first)
+			var slot: Variant = host.MainScreenFlow.setup_equipment_slot(host, str(first.get("action", "")))
+			var current: Variant = host.MainScreenFlow.setup_current_equipment(host, first)
 			var card := PanelContainer.new()
 			card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			card.custom_minimum_size.x = 0
@@ -714,7 +714,7 @@ static func build_setup_equipment_rows(host, choices: Array[Dictionary]) -> void
 			content.add_theme_constant_override("separation", 6)
 			card.add_child(content)
 			var title := Label.new()
-			title.text = "%s · %s" % [host._setup_equipment_model_name(model_id), slot]
+			title.text = "%s · %s" % [host.MainScreenFlow.setup_equipment_model_name(host, model_id), slot]
 			title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			title.add_theme_color_override("font_color", WorkspaceTheme.GOLD_HIGHLIGHT)
 			content.add_child(title)
@@ -731,7 +731,7 @@ static func build_setup_equipment_rows(host, choices: Array[Dictionary]) -> void
 			picker.clip_text = true
 			picker.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			for option: Dictionary in options:
-				picker.add_item(host._setup_equipment_choice_short_label(option))
+				picker.add_item(host.MainScreenFlow.setup_equipment_choice_short_label(host, option))
 				picker.set_item_metadata(picker.item_count - 1, option)
 				picker.set_item_tooltip(picker.item_count - 1, str(option.get("label", "")))
 			content.add_child(picker)
@@ -739,5 +739,5 @@ static func build_setup_equipment_rows(host, choices: Array[Dictionary]) -> void
 			confirm.text = "Apply change"
 			confirm.custom_minimum_size.y = 40
 			confirm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			confirm.pressed.connect(func(): host._submit_setup_equipment(picker.get_selected_metadata()))
+			confirm.pressed.connect(func(): host.MainCommandActions.submit_setup_equipment(host, picker.get_selected_metadata()))
 			content.add_child(confirm)

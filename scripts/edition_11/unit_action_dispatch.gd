@@ -2151,15 +2151,23 @@ static func choices(state: Dictionary, player: int) -> Array:
 					result.append(choice("Embark %s in %s" % [state.squads[squad].name, state.squads[state.units[transport_model].squad].name], "transport-embark", passenger_models[0], transport_model))
 	if state.phase == "shooting" and state.active == player:
 		result.append_array(auspex_triangulation_choices(state, player))
-		if Actions.has_mission_action(state, player, Actions.SECURE_ASSET) or Actions.has_mission_action(state, player, Actions.SABOTAGE):
-			var mission_action := Actions.SABOTAGE if Actions.has_mission_action(state, player, Actions.SABOTAGE) else Actions.SECURE_ASSET
-			var action_name := "Sabotage" if mission_action == Actions.SABOTAGE else "Secure Asset"
+		for mission_action_var: Variant in Actions.mission_actions(state, player):
+			var mission_action := str(mission_action_var)
+			if mission_action == Actions.SURVEIL:
+				for squad2: int in state.squads:
+					if int(state.squads[squad2].owner) != player or G.alive(state, squad2).is_empty(): continue
+					for enemy_squad: int in state.squads:
+						if int(state.squads[enemy_squad].owner) == player or G.alive(state, enemy_squad).is_empty(): continue
+						if not Actions.surveil_error(state, player, squad2, enemy_squad).is_empty(): continue
+						result.append(choice("Surveil the Foe: %s surveils %s" % [state.squads[squad2].name, state.squads[enemy_squad].name], "mission-surveil-the-foe", G.alive(state, squad2)[0], enemy_squad))
+				continue
+			if mission_action not in Actions.MISSION_ACTION_IDS: continue
+			var action_name: String = Actions.MISSION_ACTION_NAMES.get(mission_action, mission_action)
 			for squad: int in state.squads:
 				if int(state.squads[squad].owner) != player or G.alive(state, squad).is_empty(): continue
 				for objective_index in Actions.action_targets(state, squad):
 					if not Actions.start_error(state, squad, objective_index).is_empty(): continue
-					var action_id := "mission-sabotage" if mission_action == Actions.SABOTAGE else "mission-secure-asset"
-					result.append(choice("%s: %s targets %s" % [action_name, state.squads[squad].name, state.mission.objectives[objective_index].name], action_id, G.alive(state, squad)[0], objective_index))
+					result.append(choice("%s: %s targets %s" % [action_name, state.squads[squad].name, state.mission.objectives[objective_index].name], "mission-" + mission_action, G.alive(state, squad)[0], objective_index))
 		for model: int in state.units:
 			var vulkan: Dictionary = state.units[model]
 			if vulkan.owner != player or vulkan.wounds <= 0 or not vulkan.get("on_battlefield", true) or A.identity(vulkan) != "vulkan-hestan": continue

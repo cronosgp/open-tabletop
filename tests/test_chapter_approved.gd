@@ -7,11 +7,26 @@ const G = preload("res://scripts/edition_11/contact_movement.gd")
 const Actions = preload("res://scripts/edition_11/actions.gd")
 const MatchCommandService = preload("res://scripts/edition_11/match_command_service.gd")
 const PendingDecisions = preload("res://scripts/edition_11/pending_decision_registry.gd")
+const MatchSave = preload("res://scripts/match_save.gd")
+const TEST_SAVE_ROOT := "user://test-isolated/chapter-approved"
 var failures := 0
 var dice: Array[int] = []
 var calls := 0
 func check(ok: bool, message: String) -> void:
 	if not ok: push_error(message); failures += 1
+func _remove_tree(path: String) -> void:
+	var dir := DirAccess.open(path)
+	if dir == null: return
+	dir.list_dir_begin()
+	var entry := dir.get_next()
+	while entry != "":
+		var full := path.path_join(entry)
+		if dir.current_is_dir(): _remove_tree(full)
+		else: DirAccess.remove_absolute(full)
+		entry = dir.get_next()
+	dir.list_dir_end()
+	DirAccess.remove_absolute(path)
+
 func _initialize() -> void: call_deferred("run")
 func die() -> int:
 	calls += 1
@@ -294,6 +309,8 @@ func run() -> void:
 	check(not C.advance_phase(s, 1, s.revision, die).is_empty() and var_to_bytes(s) == before, "Finished battle cannot score or gain CP again")
 	var game = load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
+	MatchSave.set_storage_dir_override(TEST_SAVE_ROOT)
+	game.match_save_path = MatchSave.current_path()
 	game.auto_models.button_pressed = false
 	game.unit_abilities_choice.button_pressed = true
 	game.combat_doctrines_choice.button_pressed = true
@@ -328,4 +345,6 @@ func run() -> void:
 	print("Chapter Approved checks: %d failures" % failures)
 	game.free()
 	for frame in range(5): await process_frame
+	MatchSave.clear_storage_dir_override()
+	_remove_tree(ProjectSettings.globalize_path(TEST_SAVE_ROOT))
 	quit(0 if failures == 0 else 1)

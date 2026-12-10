@@ -140,6 +140,41 @@ static func supported_for_faction(faction: String) -> Array[Dictionary]:
 			result.append(item)
 	return result
 
+static func normalized_tags(detachment: Dictionary) -> Array[String]:
+	var result: Array[String] = []
+	var raw: Variant = detachment.get("tags", [])
+	if raw is Array:
+		for item: Variant in raw:
+			var tag := str(item).strip_edges().to_upper().replace("-", " ")
+			if not tag.is_empty() and tag not in result:
+				result.append(tag)
+	return result
+
+
+static func total_dp(detachments: Array) -> int:
+	var total := 0
+	for item: Variant in detachments:
+		if item is Dictionary:
+			total += int(item.get("dp", 0))
+	return total
+
+
+## Exclusivity: two selected detachments sharing any tag (DYNASTY,
+## HYPERCRYPT, HEARTHGUARD, WAR DOGS, ARMIGERS, ...) cannot coexist in one
+## army. Returns a player-facing error or "" when compatible.
+static func exclusivity_error(detachments: Array) -> String:
+	var seen: Dictionary = {}
+	for item: Variant in detachments:
+		if not item is Dictionary:
+			continue
+		var det: Dictionary = item
+		for tag: String in normalized_tags(det):
+			if seen.has(tag):
+				return "%s and %s share the %s exclusivity tag and cannot be selected together." % [str(seen[tag]), str(det.get("name", det.get("id", "Detachment"))), tag]
+			seen[tag] = str(det.get("name", det.get("id", "Detachment")))
+	return ""
+
+
 static func dp_error(detachments: Array, category: String = "incursion") -> String:
 	if detachments.is_empty():
 		return "Select a detachment."

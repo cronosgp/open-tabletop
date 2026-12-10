@@ -7,13 +7,30 @@ const Save = preload("res://scripts/match_save.gd")
 const PendingDecisions = preload("res://scripts/edition_11/pending_decision_registry.gd")
 const MatchCommands = preload("res://scripts/edition_11/match_command_service.gd")
 var failures := 0
+const TEST_SAVE_ROOT := "user://test-isolated/awakened-dynasty"
 func check(ok: bool, message: String) -> void:
 	if not ok:
 		push_error(message)
 		failures += 1
 func six() -> int: return 6
+func _remove_tree(path: String) -> void:
+	var dir := DirAccess.open(path)
+	if dir == null: return
+	dir.list_dir_begin()
+	var entry := dir.get_next()
+	while entry != "":
+		var full := path.path_join(entry)
+		if dir.current_is_dir(): _remove_tree(full)
+		else: DirAccess.remove_absolute(full)
+		entry = dir.get_next()
+	dir.list_dir_end()
+	DirAccess.remove_absolute(path)
+func _cleanup_saves() -> void:
+	Save.clear_storage_dir_override()
+	_remove_tree(ProjectSettings.globalize_path(TEST_SAVE_ROOT))
 func _initialize() -> void: call_deferred("run")
 func run() -> void:
+	Save.set_storage_dir_override(TEST_SAVE_ROOT)
 	check(P.initial_state().pack_hash == P.initial_state({"awakened_dynasty": false}).pack_hash, "Disabled identity remains unchanged")
 	check(P.initial_state().pack_hash != P.initial_state({"awakened_dynasty": true}).pack_hash and P.initial_state({"awakened_dynasty": 1}).has("error"), "Explicit flag freezes the current detachment effect")
 	var state := F.fresh()
@@ -89,6 +106,7 @@ func run() -> void:
 	# Real UI and saves use real inspected lists, not injected client stats.
 	var game = load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
+	game.match_save_path = Save.current_path()
 	game.auto_models.button_pressed = false
 	game.awakened_dynasty_choice.button_pressed = true
 	game.unit_abilities_choice.button_pressed = true
@@ -96,11 +114,14 @@ func run() -> void:
 	F.populate(game, 2)
 	game.saved_training_consent.button_pressed = true
 	game._start_saved_match(true)
-	check(not A.needs_setup(game.state) and "historical training profile" in game.status.text, "Legacy Necron lists remain blocked from new construction matches")
+	# The fixture lists now resolve through the consolidated current catalog,
+	# so they start a match (legacy drafts remain blocked separately by
+	# TrainingRoster.admit_current_catalog).
+	check(A.needs_setup(game.state) and "Saved lists accepted" in game.status.text, "Current-catalog Necron lists start a saved match")
 	game.state = F.fresh()
 	game.combat_enabled = true
 	game.awakened_dynasty = true
-	var ui_identity: Dictionary = game._awakened_attachment_identity(4)
+	var ui_identity: Dictionary = game.MainScreenFlow.awakened_attachment_identity(game, 4)
 	check(A.needs_setup(game.state) and not str(ui_identity.get("decision_id", "")).is_empty() and not str(ui_identity.get("option_id", "")).is_empty(), "UI maps the selected Overlord bodyguard to the current decision and option IDs")
 	var pending_attachment_decision := PendingDecisions.current(game.state, ["awakened-attachment"])
 	var saved: Dictionary = game.state.duplicate(true)
@@ -111,7 +132,7 @@ func run() -> void:
 	var restored_attachment_decision := PendingDecisions.current(game.state, ["awakened-attachment"])
 	check(restored_attachment_decision.get("decision_id", "") == pending_attachment_decision.get("decision_id", "") and restored_attachment_decision.get("legal_options", []) == pending_attachment_decision.get("legal_options", []) and restored_attachment_decision.get("priority_player_id", -1) == 2, "Saved attachment decision restores its identity, options and owner")
 	check("Overlord attachment declarations" in C.PhaseCloseGate.close_request_error(game.state, 2, game.state.revision), "The restored attachment declaration still blocks phase close")
-	ui_identity = game._awakened_attachment_identity(4)
+	ui_identity = game.MainScreenFlow.awakened_attachment_identity(game, 4)
 	var ui_command_result: Dictionary = MatchCommands.execute(game.state, 2, {"kind": MatchCommands.SELECT_AWAKENED_ATTACHMENT, "bodyguard": 4, "revision": game.state.revision, "decision_id": ui_identity.decision_id, "option_id": ui_identity.option_id})
 	check(ui_command_result.error.is_empty() and game.state.units[600].squad == 4 and A.hit_bonus(game.state, 4) == 1 and game.rng.state == rng, "UI-selected decision IDs preserve models and RNG through the command service")
 	game._save_match()
@@ -120,17 +141,19 @@ func run() -> void:
 	check(game.state == saved and game.state.deployment.order == [1, 2, 4], "Completed assignment restores with rebuilt deployment and led effect")
 	game._start_objectives()
 	game._save_match()
-	var old := Save.read()
+	var objectives_save_path := str(game.match_save_path)
+	var old := Save.read(objectives_save_path)
 	old.config.erase("awakened_dynasty")
-	Save.write(old.state, old.config, old.rng_state, old.attack_draft, Save.PATH, old.session, old.journal)
+	Save.write(old.state, old.config, old.rng_state, old.attack_draft, objectives_save_path, old.session, old.journal)
 	game._load_match()
 	check(not game.awakened_dynasty and not game.state.has("awakened_dynasty"), "Historical saves default to disabled")
 	old.config.awakened_dynasty = true
-	Save.write(old.state, old.config, old.rng_state, old.attack_draft, Save.PATH, old.session, old.journal)
+	Save.write(old.state, old.config, old.rng_state, old.attack_draft, objectives_save_path, old.session, old.journal)
 	before = var_to_bytes(game.state)
 	game._load_match()
 	check(before == var_to_bytes(game.state) and "Awakened" in game.status.text, "Conflicting saved option rejected")
 	game.queue_free()
 	await process_frame
+	_cleanup_saves()
 	print("11E AWAKENED DYNASTY: %d failures" % failures)
 	quit(0 if failures == 0 else 1)

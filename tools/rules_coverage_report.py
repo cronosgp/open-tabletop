@@ -39,6 +39,9 @@ def build_coverage(summary: dict, registry: dict) -> dict:
     command_kinds: Counter = Counter()
     phases: Counter = Counter()
     triggered: set[str] = set()
+    admitted: set[str] = set()
+    interactive: set[str] = set()
+    passive: set[str] = set()
     statuses: Counter = Counter()
     for m in summary.get("matches", []):
         statuses[m.get("status", "unknown")] += 1
@@ -52,6 +55,9 @@ def build_coverage(summary: dict, registry: dict) -> dict:
         command_kinds.update(m.get("command_kinds", {}))
         phases.update(m.get("phases", {}))
         triggered.update(m.get("triggered_capabilities", []))
+        admitted.update(m.get("admitted_capabilities", []))
+        interactive.update(m.get("interactive_capabilities", []))
+        passive.update(m.get("passive_capabilities", []))
 
     caps = registry.get("capabilities", {})
     supported = {k for k, v in caps.items() if v.get("supported")}
@@ -77,6 +83,15 @@ def build_coverage(summary: dict, registry: dict) -> dict:
         "capabilities_hit_count": len(hit),
         "capabilities_zero_hit_count": len(zero_hit),
         "capabilities_zero_hit_gaps": zero_hit,
+        # Milestone B tiers: admitted (enabled for the match) vs passively
+        # triggered by hooks vs interactively activated through
+        # FactionInteractiveActions. Older summaries lack the new fields.
+        "capabilities_admitted": sorted(supported & admitted),
+        "capabilities_admitted_count": len(supported & admitted),
+        "capabilities_interactive": sorted(supported & interactive),
+        "capabilities_interactive_count": len(supported & interactive),
+        "capabilities_passive": sorted(supported & passive),
+        "capabilities_passive_count": len(supported & passive),
     }
 
 
@@ -92,6 +107,10 @@ def render_markdown(coverage: dict) -> str:
         "- Registry capabilities hit: **%d / %d supported** (%d tracked, %d blocked)"
         % (coverage["capabilities_hit_count"], coverage["capabilities_supported"],
            coverage["capabilities_tracked"], coverage["capabilities_blocked"]),
+        "- Capability tiers: admitted **%d**, passively triggered **%d**, interactively activated **%d** (supported only)"
+        % (coverage.get("capabilities_admitted_count", 0),
+           coverage.get("capabilities_passive_count", 0),
+           coverage.get("capabilities_interactive_count", 0)),
         "",
         "## Command kinds exercised",
         "",
@@ -104,6 +123,8 @@ def render_markdown(coverage: dict) -> str:
     lines += ["- %s" % f for f in coverage["factions"]] or ["- none"]
     lines += ["", "## Capabilities with hits", ""]
     lines += ["- `%s`" % c for c in coverage["capabilities_hit"]] or ["- none"]
+    lines += ["", "## Interactively activated capabilities (%d)" % coverage.get("capabilities_interactive_count", 0), ""]
+    lines += ["- `%s`" % c for c in coverage.get("capabilities_interactive", [])] or ["- none"]
     lines += ["", "## Zero-hit capability gaps (%d)" % coverage["capabilities_zero_hit_count"], "",
               "Supported registry capabilities never triggered by this soak. "
               "Close gaps with targeted micro-arenas or larger chaos soaks; "

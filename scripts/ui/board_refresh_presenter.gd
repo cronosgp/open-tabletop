@@ -108,7 +108,7 @@ static func refresh_unit_choices(host) -> void:
 		var sq_id := int(unit.squad)
 		if unit.owner != player or unit.wounds <= 0 or not unit.get("on_battlefield", true) or seen.has(sq_id): continue
 		seen[sq_id] = true
-		var error: Variant = host._unit_choice_error(model)
+		var error: Variant = host.MainScreenFlow.unit_choice_error(host, model)
 		var name: String = "%s · #%d" % [host.state.squads[unit.squad].name, sq_id]
 		host.action_unit_picker.add_item(name + (" · unavailable" if not error.is_empty() else ""), model)
 		var index: Variant = host.action_unit_picker.item_count - 1
@@ -993,3 +993,29 @@ static func refresh_awakened(host) -> void:
 
 static func refresh_unit_actions(host) -> void:
 	host.UnitActionPresenter.refresh(host)
+	if host.get("faction_actions_panel") != null:
+		var selected_squad := -1
+		var selected_model := int(host.get("selected"))
+		var units: Dictionary = host.state.get("units", {}) if host.get("state") is Dictionary else {}
+		if units.has(selected_model):
+			selected_squad = int(units[selected_model].get("squad", -1))
+		host.faction_actions_panel.refresh_actions(host.state, host._local_player(), selected_squad)
+
+
+static func has_no_enabled_unit_choices(host) -> bool:
+	for index in range(1, host.action_unit_picker.item_count):
+		if not host.action_unit_picker.is_item_disabled(index):
+			return false
+	return true
+
+
+static func choose_action_unit(host, index: int) -> void:
+	if host.action_unit_picker.disabled or not host.action_unit_picker.visible or index <= 0: return
+	if index >= host.action_unit_picker.item_count or host.action_unit_picker.is_item_disabled(index): return
+	var model: int = host.action_unit_picker.get_item_id(index)
+	if not host.MainScreenFlow.unit_choice_error(host, model).is_empty():
+		host._refresh()
+		return
+	host.selected = model
+	host._set_command_panel_open(true)
+	host._refresh_for_selection()

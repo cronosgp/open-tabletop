@@ -155,8 +155,11 @@ class ArchitectureDependencyTests(unittest.TestCase):
         self.assertIn("match_command_service", graph)
         self.assertIn('MatchCommandService = preload("res://scripts/edition_11/match_command_service.gd")', main_source)
         self.assertIn("MatchCommandService.execute(", command_source)
-        self.assertIn("func _unit_choice_payload(choice: Dictionary)", main_source)
-        self.assertIn("MatchCommandService.UNIT_CHOICE_ENVELOPE", main_source)
+        # _unit_choice_payload moved to MainScreenFlow during the main.gd trim;
+        # the envelope construction lives with it now.
+        screen_flow_source = (ROOT / "scripts/ui/main_screen_flow.gd").read_text(encoding="utf-8")
+        self.assertIn("static func unit_choice_payload(host, choice: Dictionary)", screen_flow_source)
+        self.assertIn("MatchCommandService.UNIT_CHOICE_ENVELOPE", screen_flow_source)
         self.assertIn("decision_id: String, option_id: String", function_block(main_source, "request_combat_doctrine"))
         self.assertIn('"decision_id": decision_id, "option_id": option_id', function_block(command_source, "apply_combat_doctrine"))
         registry_source = (ROOT / "scripts/edition_11/pending_decision_registry.gd").read_text(encoding="utf-8")
@@ -178,7 +181,6 @@ class ArchitectureDependencyTests(unittest.TestCase):
             "_apply_coherency_removal": "MatchCommandService.REMOVE_COHERENCY",
             "_apply_oath_target": "MatchCommandService.SELECT_OATH_TARGET",
             "_apply_reanimation": "MatchCommandService.RESOLVE_REANIMATION",
-            "_apply_awakened_attachment": "MatchCommandService.SELECT_AWAKENED_ATTACHMENT",
             "_apply_begin_movement": "Combat.begin_movement",
             "_apply_abandon_fall_back": "Combat.abandon_fall_back",
             "_apply_escape_wound": "Combat.allocate_escape_wound",

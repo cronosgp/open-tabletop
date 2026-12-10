@@ -8,12 +8,12 @@ static func refresh(host) -> void:
 	var selecting_saved_army: bool = host.combat_enabled and host.saved_army_mode and host.state.get("phase", "") == "army_selection"
 	if selecting_saved_army:
 		for control in [host.setup_preparation_status, host.setup_readiness_status, host.setup_readiness_progress, host.setup_required_status, host.setup_saved_loadouts_status, host.setup_feedback_status, host.setup_finish_button, host.setup_required_divider, host.setup_decisions_heading, host.setup_optional_divider, host.setup_equipment_toggle, host.setup_equipment_list, host.setup_finish_divider, host.unit_details_button, host.unit_choice_reference, host.unit_action_help, host.unit_action_picker, host.unit_action_x, host.unit_action_z, host.unit_action_button]: control.visible = false
-		host._setup_clear_equipment_rows()
+		host.MainScreenFlow.setup_clear_equipment_rows(host)
 		host._refresh_network_army_selection()
 		return
 	host._refresh_network_army_selection()
 	var choices: Array = host._available_unit_choices(host._local_player()) if host.combat_enabled else []
-	host._refresh_unit_decline_choice(choices)
+	host.MainScreenFlow.refresh_unit_decline_choice(host, choices)
 	var mission_preparation: Variant = host.combat_enabled and host.Combat.Mission.actor(host.state) > 0
 	var preparing: Variant = host.combat_enabled and not mission_preparation and host.Combat.UnitActions.setup_actor(host.state) > 0
 	var battle_start_setup: Variant = host.combat_enabled and not mission_preparation and host.Combat.UnitActions.battle_actor(host.state) > 0
@@ -29,7 +29,7 @@ static func refresh(host) -> void:
 	host.setup_readiness_progress.visible = preparing
 	host.setup_required_status.visible = preparing
 	var preparation_owner: Variant = host.Combat.UnitActions.setup_actor(host.state) if preparing else 0
-	host.setup_saved_loadouts_status.text = host._saved_roster_equipment_status(preparation_owner)
+	host.setup_saved_loadouts_status.text = host.SavedRosterEquipmentStatus.for_state(host.state, preparation_owner)
 	host.setup_saved_loadouts_status.visible = preparing and not host.setup_saved_loadouts_status.text.is_empty()
 	host.setup_feedback_status.visible = preparing and not host.setup_feedback_status.text.is_empty()
 	host.setup_finish_button.visible = preparing
@@ -47,7 +47,7 @@ static func refresh(host) -> void:
 	if choices.is_empty():
 		host.unit_action_picker.clear()
 		host.setup_decisions_heading.visible = false
-		host._setup_clear_equipment_rows()
+		host.MainScreenFlow.setup_clear_equipment_rows(host)
 		return
 	var previous: int = host.unit_action_picker.selected
 	var previous_choice: Variant = host.unit_action_picker.get_item_metadata(previous) if previous >= 0 and previous < host.unit_action_picker.item_count else null
@@ -55,7 +55,7 @@ static func refresh(host) -> void:
 	host.setup_decision_choices.clear()
 	var equipment_choices: Array[Dictionary] = []
 	for choice: Dictionary in choices:
-		if preparing and host._is_setup_equipment_choice(choice): equipment_choices.append(choice)
+		if preparing and host.MainScreenFlow.is_setup_equipment_choice(choice): equipment_choices.append(choice)
 		elif preparing and str(choice.get("action", "")) == "warlord" and int(choice.get("model", -2)) == int(host.state.get("unit_abilities", {}).get("warlords", {}).get(preparation_owner, -1)):
 			# The current Warlord is already applied; only alternative declarations need a control.
 			continue
@@ -83,7 +83,7 @@ static func refresh(host) -> void:
 					model_name = str(squad.get("name", "Unit")) + " · " + model_name
 				display_label = "Warlord · " + model_name
 		elif preparing:
-			display_label = host._setup_decision_short_label(choice)
+			display_label = host.MainScreenFlow.setup_decision_short_label(host, choice)
 		elif action == "armour-use":
 			# Keep the closed picker short; cost and effect stay in the wrapping help and footer.
 			display_label = display_label.get_slice(":", 0).strip_edges()
@@ -107,12 +107,12 @@ static func refresh(host) -> void:
 	else:
 		host.unit_action_picker.select(selected_index)
 	if preparing:
-		host._build_setup_equipment_rows(equipment_choices)
+		host.MainControlBuilder.build_setup_equipment_rows(host, equipment_choices)
 		var owner: Variant = host.Combat.UnitActions.setup_actor(host.state)
 		host.setup_preparation_status.text = "PLAYER %d · BATTLE READINESS" % owner
 		host.setup_preparation_status.tooltip_text = "Finish this army once its required declarations are complete. Other changes are optional."
-		host.setup_required_status.text = host._setup_required_summary(owner)
-		var finish_choice: Variant = host._setup_finish_choice(owner)
+		host.setup_required_status.text = host.MainScreenFlow.setup_required_summary(host, owner)
+		var finish_choice: Variant = host.MainScreenFlow.setup_finish_choice(host, owner)
 		var finish_probe: Variant = host.Combat.UnitActions.apply(host.state.duplicate(true), owner, finish_choice, Vector2.ZERO, func() -> int: return 1) if not finish_choice.is_empty() else {"error": "Army preparation is not available right now."}
 		var finish_error := str(finish_probe.get("error", ""))
 		var setup_ready := finish_error.is_empty()
@@ -137,7 +137,7 @@ static func refresh(host) -> void:
 		host.setup_decisions_heading.visible = not picker_choices.is_empty()
 		host.setup_equipment_toggle.text = "OPTIONAL EQUIPMENT  ▾" if host.setup_equipment_open else "OPTIONAL EQUIPMENT  ▸"
 		return
-	host._setup_clear_equipment_rows()
+	host.MainScreenFlow.setup_clear_equipment_rows(host)
 	if picker_choices.is_empty():
 		host.unit_action_picker.visible = false
 		host.unit_action_button.visible = false
@@ -232,7 +232,7 @@ static func refresh(host) -> void:
 	elif host.Combat.UnitActions.pending(host.state).get("kind", "") == "healing-order":
 		host.unit_action_help.text = "Command: resolve available unit healing before finishing the phase. No CP cost."
 
-	host._update_unit_placement_controls()
+	host.MainScreenFlow.update_unit_placement_controls(host)
 	var selected_choice_action := str(host.unit_action_picker.get_selected_metadata().get("action", "")) if host.unit_action_picker.selected >= 0 else ""
 	if host.Combat.Mission.actor(host.state) > 0:
 		if str(host.state.get("mission", {}).get("stage", "")) == "force-disposition-sealed":

@@ -1,0 +1,172 @@
+# Three-Points Roadmap — Stabilization, Live Interactive Rules & 11e Polish
+
+Implemented in dependency order on top of the automated rules soak
+([automated-rules-soak.md](automated-rules-soak.md)) and the industry quality
+suite ([industry-quality-and-ux-tools.md](industry-quality-and-ux-tools.md)).
+All evidence below is from headless Godot 4.7.2 runs on this machine plus
+windowed OpenGL captures for the HUD panel.
+
+## Milestone A — Stabilization & debt
+
+- **Chaos bot movement loop (`match-0034-seed1034`) fixed.**
+  `ChaosAiController` tracks placements per movement window
+  (round/turn/squad + first-seen revision): a model placed once in a window
+  is never offered another `PLACE_MODEL` in that window; once placements
+  reach `maxi(3, living)` only `FINISH_MOVEMENT (cancel: false)` is offered,
+  with `cancel: true` as the step-level fallback if finishing errors.
+  Evidence: `tools/soak_repro.py` on the preserved failure bundle now
+  reports `expected=max_steps actual=pass reproduced=False`.
+- **Necrons heuristic loop fixed.** `SoloAiController` gained a no-progress
+  guard (identical turn/phase/revision three steps running forces clean
+  progression), turn-scoped tried-option keys that do not depend on
+  regenerating decision IDs (projected option IDs hash the list index and
+  shift between resolutions), a Reanimation resolution fallback that tries
+  nearby return points then same-model `unplaceable`/confirm/pass instead of
+  stalling or re-placing previewed models forever, raw `CoreReactions`
+  choices when `unit_choices` projects none (Fire Overwatch windows), and
+  Heroic Intervention chargers rolling charge regardless of the heuristic
+  9" gate. The Necrons golden scenario is back on the heuristic bot for both
+  players and completes in 218 steps.
+- **Full soak:** 46/46 pass (all 23 factions ×2, mixed bots, determinism
+  branching on); coverage factions 23/23.
+- **Pre-existing test debt cleared:**
+  - `tests/test_stratagems.gd`: bare `assert()` replaced with `check()` +
+    explicit quit codes and isolated save storage (it previously hung
+    headless on failure).
+  - `tests/test_guided_attacks.gd`: fixed at the source — Votann read-only
+    queries (`_read_state`) no longer materialise a lazy `state.votann`
+    block during preview refresh; `ensure_state` only creates the block
+    when a Votann player is actually present, and phase hooks
+    (`end_command`/`end_turn`) plus `consume_stratagem_cp_discount` and
+    `ordered_retreat_active` are guarded accordingly.
+  - Save isolation via `MatchSave.set_storage_dir_override(...)` applied to
+    `test_stratagems`, `test_awakened_dynasty`, `test_tactical_training`,
+    `test_saved_match_interruption`, `test_saved_mission_pair_resume`, and
+    `test_chapter_approved` (the last also failed on developer machines with
+    all five real save slots occupied).
+  - `test_configuration_workspaces` (2 failures): profile store isolated to
+    a per-process temp file instead of the developer's real profile store.
+  - `test_workshop_ui` (1 failure): placeholder-caption assertion made
+    environment-independent (machines with downloaded local models correctly
+    say "Imported local model" — the labeling logic itself was correct).
+  - Two latent bugs found and fixed along the way:
+    `Main._offline` set `status.text` before `_refresh()` overwrote it, and
+    `match_loader` dereferenced `recovery_offer.pid` on an empty offer when
+    the active slot was 0.
+- **`scripts/main.gd` trimmed 3,361 → 3,193 LOC (< 3,200)** by moving the
+  `_setup_*` / `_unit_choice_*` / `_awakened_*` wrapper clusters into
+  `MainScreenFlow` / `MainCommandActions` / `BoardRefreshPresenter` and
+  rewriting callers (including tests). All root `@rpc` paths unchanged.
+
+## Milestone B — Live interactive Track A/B wiring (all 23 factions)
+
+- **New `scripts/edition_11/faction_interactive_actions.gd`** —
+  `available_actions(state, player)` auto-discovers detachment stratagems
+  from every active faction module's `STRATAGEMS` table (filtered by
+  detachment, phase, turn ownership, CP, once-per-phase ledger, eligible
+  friendly squad) and surfaces `interactive_actions(state, player)` hooks;
+  `execute(...)` validates revision/CP/availability, dispatches through the
+  module's own `activate_stratagem` / `apply_stratagem` / `use_stratagem`
+  entry point (argument shapes adapted by parameter name/type), charges CP
+  exactly once, records `state["capability_activations"]` + ledger, and
+  advances `state.revision` deterministically. Modules with catalog data
+  but no activator yet (e.g. Tyranids, T'au) execute through a generic
+  CP-costed recorded path with a visible squad marker until their hook lands.
+- **`MatchCommandService.FACTION_INTERACTIVE_ACTION`** routes strictly
+  through the dispatcher, giving Hot-Seat, Solo AI, Chaos AI, save/load,
+  `.otreplay`, and LAN parity (client submits via the new
+  `request_faction_interactive_action` rpc).
+- **`FactionRegistry.interactive_actions_for_player`** (lazy-loaded to keep
+  the preload graph acyclic) and `faction_for_module` helpers added.
+- **Bots:** Chaos AI offers up to two faction actions per step with high
+  exploration weight (rotated by revision for coverage diversity); Solo AI
+  makes one selective affordable activation per (turn, phase) before its
+  phase handler.
+- **Coverage reporting:** soak runner records admitted / passive /
+  interactive capability tiers per match; `tools/rules_coverage_report.py`
+  reports all three tiers (46-match run: admitted 1,323, interactive
+  activations via `faction-interactive-action` commands: 389 executions
+  covering 65 distinct stratagems; only 2 of those slugs intersect the
+  registry's supported set, whose stratagem coverage is Space-Marine-centric).
+- **HUD:** new collapsible `scripts/ui/faction_actions_panel.gd` in the
+  command column (Detachment Stratagems / Faction Abilities sections with
+  CP costs), refreshed from `BoardRefreshPresenter.refresh_unit_actions`,
+  submitting through `MainCommandActions.apply_faction_interactive_action`;
+  `en`/`pt_BR` strings added (localization audit clean). Windowed captures
+  at 1280×720/1920×1080 × 100%/120% are in the visual-regression set
+  (`match-hud` screen) and compared 0.000% against refreshed baselines.
+
+## Milestone C — Standard 11e rules polish
+
+- **C1 Chapter Approved 25/25 exact.** The full Force Disposition matrix was
+  verified against the live Wahapedia 11e Mission Deck 2026-27 page
+  (retrieved 2026-12-10; opponent column order cross-checked against the
+  previously verified exact cells). All 25 cells are now `exact`; the 14
+  remaining primary cards (Determined Acquisition → Vanguard Operation) are
+  implemented with scoring checkpoints and their objective actions
+  (Booby Trap, Decoy, Sensor Sweep, Triangulate, Surveil the Foe, Extract
+  Intelligence, Maintain Control, Vanguard Operation) through the generic
+  mission-action plumbing in `actions.gd` / `unit_action_dispatch.gd`.
+  Bounded approximations (documented in
+  [chapter-approved-mission.md](../rules/chapter-approved-mission.md)):
+  Purge and Secure's within-range destruction attribution and Consecrate's
+  consecrating-unit selection use deterministic end-of-turn proxies, and
+  terrain-area markers map onto objective terrain areas.
+- **C2 Multi-detachment DP composition.** `detachments: Array[String]`
+  supported backward-compatibly alongside legacy `detachment_id: String` in
+  `ArmyLegality` (context → selection array → legacy string), MatchSave
+  (list-form saves gain derived `detachments_all`; legacy saves load
+  byte-identical), and PreparedTraining (options recorded into saved setup
+  and enabled for all selected detachments via
+  `FactionRegistry.enable_faction_rules`, accumulating capability
+  admission). DP budget + duplicate rejection via
+  `DetachmentCatalog.dp_error`; exclusivity tags (DYNASTY, HYPERCRYPT,
+  HEARTHGUARD, WAR DOGS, ARMIGERS — all present in catalog data) reject
+  armies whose detachments share a tag. Enhancements validate against the
+  union of selected detachments. Army Builder gained a multi-select
+  detachment checklist with live DP counter and tag-conflict warnings
+  (`army_builder_panel.gd`), persisted on the draft.
+- **C3 Detachment-scoped ally pools.** `DETACHMENT_ALLY_CONTRACTS` in
+  `ally_rules.gd` for iconoclast-fiefdom (DAMNED ≤500), questor-forgepact
+  (Adeptus Mechanicus ≤500), khorne-daemonkin / carnival-of-excess /
+  tallyband-summoners / changehost-of-deceit / shadow-legion
+  (god-aligned pools, 500/1000/1500 by battle size), final-day
+  (VANGUARD INVADER Tyranids excl. AIRCRAFT/BROODLORD/GENESTEALERS,
+  500/1000/1500, verified on the live Genestealer Cults page), and
+  devoted-of-ynnead (YNNARI Drukhari, uncapped, Yvraine/Yncarne must be
+  included — verified on the live Aeldari page). Detachment contracts take
+  precedence over core contracts when their detachment is selected; all
+  prohibit allied Warlords/Enhancements. Caps are enforced in both
+  `AllyRules.evaluate_allies` (new optional `detachments` argument) and
+  `ArmyLegality` (passes selected detachment ids).
+
+## Verification evidence
+
+- `test_stratagems`, `test_guided_attacks`, `test_awakened_dynasty`,
+  `test_tactical_training`, `test_saved_match_interruption`,
+  `test_saved_mission_pair_resume`, `test_configuration_workspaces`,
+  `test_workshop_ui`, `test_faction_interactive_actions`,
+  `test_multi_detachment_legality`, `test_allies_legality`,
+  `test_army_legality`, `test_chapter_approved`,
+  `test_m8_force_disposition_matrix`, `test_fist_force_dispositions`,
+  `test_eliminators`, `test_battle_readiness_ui`,
+  `test_unit_choice_help_ui`: **0 failures**.
+- Golden masters verify **6/6 pass** (Necrons on heuristic bots, 218 steps).
+- Soak repro `match-0034-seed1034`: **actual=pass** (fixed).
+- 46-match mixed soak with determinism: **46/46 pass**; factions 23/23.
+- Visual regression: 8 captures compared (main-menu + match-hud × 4
+  size/scale combos), 0 failures; other screens honestly reported skipped.
+- `python -m unittest tests.test_architecture`: OK (0 preload cycles).
+- `python tools/localization_tool.py audit`: clean.
+
+## Boundaries
+
+- Separate-machine two-PC LAN validation and human 5-round playtests remain
+  explicit external gates; nothing here claims them as passed.
+- Generic-path stratagem activations for modules without an activator hook
+  record the activation and squad marker but do not yet apply the card's
+  combat effect — migrate those modules to real activators under golden
+  coverage.
+- Space Marines' live stratagems continue through the existing
+  DetachmentStratagems/unit-choice path; the dispatcher's table discovery
+  covers the other 22 factions' `STRATAGEMS` catalogs uniformly.

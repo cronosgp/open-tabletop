@@ -3,6 +3,7 @@ extends RefCounted
 ## Never mutates state directly; submits every action strictly through MatchCommandService.
 
 const Combat = preload("res://scripts/edition_11/combat_scenario.gd")
+const FactionInteractiveActions = preload("res://scripts/edition_11/faction_interactive_actions.gd")
 const MatchCommandService = preload("res://scripts/edition_11/match_command_service.gd")
 const PendingDecisions = preload("res://scripts/edition_11/pending_decision_registry.gd")
 
@@ -10,12 +11,19 @@ var _attempted: Dictionary = {}
 var illegal_commands := 0
 var last_error := ""
 var last_command: Dictionary = {}
+## No-progress stall tracking (Milestone A): identical (turn, phase,
+## revision) seen repeatedly means commands are not advancing the match
+## (e.g. the Necrons round-2 command-phase loop); force clean progression.
+var _stall_key := ""
+var _stall_count := 0
 
 func reset() -> void:
 	_attempted.clear()
 	illegal_commands = 0
 	last_error = ""
 	last_command = {}
+	_stall_key = ""
+	_stall_count = 0
 
 func step(state: Dictionary, ai_player: int, roller: Callable = Callable()) -> Dictionary:
 	if int(state.get("test_winner", 0)) != 0 or int(state.get("round", 1)) > 5:
@@ -25,10 +33,31 @@ func step(state: Dictionary, ai_player: int, roller: Callable = Callable()) -> D
 		return {"acted": false, "reason": "not_actor", "error": ""}
 	var rev := int(state.get("revision", 0))
 
+	# 0. No-progress guard: same turn/phase/revision three steps running
+	# means the chosen commands are not advancing the match. Force clean
+	# phase progression instead of looping.
+	var stall_key := "%d:%s:%d:%d" % [int(state.get("turn", 1)), str(state.get("phase", "")), rev, ai_player]
+	if stall_key == _stall_key:
+		_stall_count += 1
+	else:
+		_stall_key = stall_key
+		_stall_count = 1
+	if _stall_count >= 3:
+		_stall_count = 0
+		_stall_key = ""
+		return _force_progression(state, ai_player, roller)
+
 	# 1. Projected decision windows in MatchActor precedence order
 	var win := _handle_pending_decisions(state, ai_player, rev, roller)
 	if not win.is_empty():
 		return win
+
+	# 1b. Selective live faction stratagem/interactive use (Milestone B):
+	# at most one affordable activation per (turn, phase), preferring the
+	# cheapest descriptor; failures fall through to the phase handler.
+	var faction_win := _try_faction_action(state, ai_player, rev, roller)
+	if not faction_win.is_empty():
+		return faction_win
 
 	# 2. Phase progression handlers
 	var phase := str(state.get("phase", ""))
@@ -69,6 +98,53 @@ func play_full_match(state: Dictionary, roller: Callable = Callable(), max_steps
 		"last_error": last_error,
 	}
 
+## Clean progression escape hatch used by the no-progress guard: finish any
+## pending movement, otherwise advance the phase. Never synthesizes a
+## decision choice; if a decision window blocks progression the advance
+## error surfaces through the normal _exec path.
+func _try_faction_action(state: Dictionary, ai_player: int, rev: int, roller: Callable) -> Dictionary:
+	var phase := str(state.get("phase", ""))
+	if phase == "deployment":
+		return {}
+	var key := "faction-action:%d:%s:%d" % [int(state.get("turn", 1)), phase, ai_player]
+	if _was_tried(key):
+		return {}
+	var cp := int(state.get("cp", {}).get(ai_player, state.get("cp", {}).get(str(ai_player), 0)))
+	if cp < 1:
+		return {}
+	var options := FactionInteractiveActions.available_actions(state, ai_player)
+	if options.is_empty():
+		return {}
+	# Cheapest descriptor first (stable order from the dispatcher).
+	var best: Dictionary = options[0]
+	for row: Dictionary in options:
+		if int(row.get("cp_cost", 0)) < int(best.get("cp_cost", 0)):
+			best = row
+	_mark_tried(key)
+	var command := {"kind": MatchCommandService.FACTION_INTERACTIVE_ACTION, "action_id": str(best.get("action_id", "")), "squad": int(best.get("squad", -1)), "target_squad": int(best.get("target_squad", -1)), "option": str(best.get("option", "")), "capability_id": str(best.get("capability_id", "")), "faction_id": str(best.get("faction_id", "")), "revision": rev}
+	var res := _exec(state, ai_player, command, roller, false)
+	if bool(res.get("acted", false)):
+		return res
+	return {}
+
+
+func _force_progression(state: Dictionary, ai_player: int, roller: Callable) -> Dictionary:
+	var rev := int(state.get("revision", 0))
+	if not state.get("pending_move", {}).is_empty():
+		var fin := _exec(state, ai_player, {"kind": MatchCommandService.FINISH_MOVEMENT, "cancel": false, "revision": rev}, roller, false)
+		if bool(fin.get("acted", false)):
+			return fin
+		return _exec(state, ai_player, {"kind": MatchCommandService.FINISH_MOVEMENT, "cancel": true, "revision": int(state.get("revision", rev))}, roller, false)
+	if not state.get("pending_contact", {}).is_empty():
+		var fin2 := _exec(state, ai_player, {"kind": MatchCommandService.FINISH_CONTACT, "cancel": false, "revision": rev}, roller, false)
+		if bool(fin2.get("acted", false)):
+			return fin2
+		return _exec(state, ai_player, {"kind": MatchCommandService.FINISH_CONTACT, "cancel": true, "revision": int(state.get("revision", rev))}, roller, false)
+	if str(state.get("phase", "")) == "deployment":
+		return _step_deployment(state, ai_player, rev, roller)
+	return _exec(state, ai_player, {"kind": MatchCommandService.ADVANCE_PHASE, "revision": rev}, roller, false)
+
+
 func _exec(state: Dictionary, ai_player: int, command: Dictionary, roller: Callable, count_failure_as_illegal: bool = true) -> Dictionary:
 	last_command = command.duplicate(true)
 	var out := MatchCommandService.execute(state, ai_player, command, roller)
@@ -100,8 +176,13 @@ func _handle_pending_decisions(state: Dictionary, ai_player: int, rev: int, roll
 			or Combat.CoreReactions.actor(state) == ai_player
 		):
 			var raw_choices: Array = Combat.unit_choices(state, ai_player)
+			if raw_choices.is_empty() and Combat.CoreReactions.actor(state) == ai_player:
+				# Core reaction windows (Fire Overwatch / Heroic Intervention)
+				# are not always projected through unit_choices; query the
+				# reaction module directly so the window cannot stall play.
+				raw_choices = Combat.CoreReactions.choices(state, ai_player)
 			if not raw_choices.is_empty():
-				var picked_raw: Dictionary = _pick_raw_choice(raw_choices)
+				var picked_raw: Dictionary = _pick_raw_choice(raw_choices, int(state.get("turn", 1)))
 				return _exec(state, ai_player, {"kind": MatchCommandService.SELECT_UNIT_CHOICE, "choice": picked_raw, "point": Vector2.ZERO, "revision": rev}, roller)
 		return {}
 	if int(decision.get("priority_player_id", -1)) != ai_player:
@@ -111,9 +192,10 @@ func _handle_pending_decisions(state: Dictionary, ai_player: int, rev: int, roll
 		return {}
 	var source := str(decision.get("source", ""))
 	var dec_id := str(decision.get("decision_id", ""))
-	var chosen: Dictionary = _pick_option(source, options, dec_id)
+	var turn_now := int(state.get("turn", 1))
+	var chosen: Dictionary = _pick_option(source, options, dec_id, turn_now)
 	var opt_id := str(chosen.get("id", ""))
-	_mark_tried("opt:%s:%s" % [dec_id, opt_id])
+	_mark_tried(_opt_key(turn_now, source, chosen))
 
 	match source:
 		"combat-doctrines":
@@ -135,12 +217,7 @@ func _handle_pending_decisions(state: Dictionary, ai_player: int, rev: int, roll
 			var st_env := {"_decision_type": MatchCommandService.STRATAGEM_DECISION_ENVELOPE, "decision_id": dec_id, "option_id": opt_id, "choice": _option_to_choice(chosen)}
 			return _exec(state, ai_player, {"kind": MatchCommandService.COMMAND_REACTION, "choice": st_env, "revision": rev}, roller)
 		"reanimation":
-			var re_env := {"_decision_type": MatchCommandService.REANIMATION_DECISION_ENVELOPE, "decision_id": dec_id, "option_id": opt_id, "choice": _option_to_choice(chosen)}
-			var re_pt := Vector2.ZERO
-			var re_sq := int(chosen.get("target", -1))
-			if re_sq >= 0 and state.get("squads", {}).has(re_sq) and not _living_squad_models(state, re_sq).is_empty():
-				re_pt = _squad_center(state, re_sq) + Vector2(1.0, 0.0)
-			return _exec(state, ai_player, {"kind": MatchCommandService.RESOLVE_REANIMATION, "choice": re_env, "point": re_pt, "revision": rev}, roller)
+			return _exec_reanimation_options(state, ai_player, options, dec_id, chosen, turn_now, rev, roller)
 		"mission-preparation", "unit-actions":
 			var raw_choices := Combat.unit_choices(state, ai_player)
 			var matched_choice := _match_unit_choice_in(raw_choices, chosen)
@@ -152,10 +229,10 @@ func _handle_pending_decisions(state: Dictionary, ai_player: int, rev: int, roll
 			if bool(u_res.get("acted", false)) or options.size() <= 1:
 				return u_res
 			var setup_err := str(u_res.get("error", ""))
-			var candidates := _ordered_setup_fallbacks(state, ai_player, options, dec_id, setup_err)
+			var candidates := _ordered_setup_fallbacks(state, ai_player, options, dec_id, setup_err, source)
 			for alt: Dictionary in candidates:
 				var alt_id := str(alt.get("id", ""))
-				_mark_tried("opt:%s:%s" % [dec_id, alt_id])
+				_mark_tried(_opt_key(turn_now, source, alt))
 				if str(alt.get("action", "")) == "attach":
 					_mark_tried("attach:%d:%d" % [ai_player, int(alt.get("model", -1))])
 				var alt_choice := _match_unit_choice_in(raw_choices, alt)
@@ -167,7 +244,60 @@ func _handle_pending_decisions(state: Dictionary, ai_player: int, rev: int, roll
 			return u_res
 	return {}
 
-func _ordered_setup_fallbacks(state: Dictionary, ai_player: int, options: Array, dec_id: String, setup_err: String) -> Array:
+## Reanimation resolution with fallbacks: a return placement that overlaps
+## is rejected without mutating state, so try nearby free points and then
+## the remaining options (pass first) instead of stalling the match.
+func _exec_reanimation_options(state: Dictionary, ai_player: int, options: Array, dec_id: String, chosen: Dictionary, turn_now: int, rev: int, roller: Callable) -> Dictionary:
+	# Fallbacks must make progress: same-model "unplaceable", then confirm,
+	# then pass-like options. Never fall back to another model's "place"
+	# option — re-placing an already-previewed model always succeeds as a
+	# preview move and loops forever without consuming the decision.
+	var ordered: Array = [chosen]
+	var same_model_unplaceable: Array = []
+	var confirm_options: Array = []
+	var pass_options: Array = []
+	for opt_var: Variant in options:
+		var opt: Dictionary = opt_var
+		if opt == chosen:
+			continue
+		var val := str(opt.get("value", ""))
+		var act := str(opt.get("action", ""))
+		if val == "unplaceable" and int(opt.get("model", -2)) == int(chosen.get("model", -1)) and int(opt.get("target", -2)) == int(chosen.get("target", -1)):
+			same_model_unplaceable.append(opt)
+		elif val == "confirm":
+			confirm_options.append(opt)
+		elif val in ["pass", "none", "decline", "skip"] or act.ends_with("-pass"):
+			pass_options.append(opt)
+	ordered.append_array(same_model_unplaceable)
+	ordered.append_array(confirm_options)
+	ordered.append_array(pass_options)
+	var last_res: Dictionary = {"acted": false, "error": "Reanimation option unavailable."}
+	for opt_var2: Variant in ordered:
+		var opt: Dictionary = opt_var2
+		_mark_tried(_opt_key(turn_now, "reanimation", opt))
+		var env := {"_decision_type": MatchCommandService.REANIMATION_DECISION_ENVELOPE, "decision_id": dec_id, "option_id": str(opt.get("id", "")), "choice": _option_to_choice(opt)}
+		for pt: Vector2 in _reanimation_points(state, opt):
+			var res := _exec(state, ai_player, {"kind": MatchCommandService.RESOLVE_REANIMATION, "choice": env, "point": pt, "revision": int(state.get("revision", rev))}, roller, false)
+			last_res = res
+			if bool(res.get("acted", false)):
+				return res
+	return last_res
+
+
+func _reanimation_points(state: Dictionary, opt: Dictionary) -> Array[Vector2]:
+	var points: Array[Vector2] = [Vector2.ZERO]
+	var re_sq := int(opt.get("target", -1))
+	if re_sq >= 0 and state.get("squads", {}).has(re_sq) and not _living_squad_models(state, re_sq).is_empty():
+		var center := _squad_center(state, re_sq)
+		for step_idx: int in range(8):
+			var dir := Vector2.from_angle(TAU * float(step_idx) / 8.0)
+			points.append(center + dir * 1.0)
+			points.append(center + dir * 2.0)
+			points.append(center + dir * 3.0)
+	return points
+
+
+func _ordered_setup_fallbacks(state: Dictionary, ai_player: int, options: Array, dec_id: String, setup_err: String, source: String = "") -> Array:
 	var prioritized: Array = []
 	var remainder: Array = []
 	var need_warlord := "Warlord" in setup_err
@@ -177,7 +307,7 @@ func _ordered_setup_fallbacks(state: Dictionary, ai_player: int, options: Array,
 		var alt: Dictionary = alt_var
 		var alt_id := str(alt.get("id", ""))
 		var alt_act := str(alt.get("action", ""))
-		var alt_key := "attach:%d:%d" % [ai_player, int(alt.get("model", -1))] if alt_act == "attach" else "opt:%s:%s" % [dec_id, alt_id]
+		var alt_key := "attach:%d:%d" % [ai_player, int(alt.get("model", -1))] if alt_act == "attach" else _opt_key(int(state.get("turn", 1)), source, alt)
 		if _was_tried(alt_key):
 			continue
 		if need_warlord and alt_act == "warlord":
@@ -196,12 +326,23 @@ func _ordered_setup_fallbacks(state: Dictionary, ai_player: int, options: Array,
 	prioritized.append_array(remainder)
 	return prioritized
 
-func _pick_option(source: String, options: Array, dec_id: String) -> Dictionary:
+## Tried-option key scoped by turn + option identity fields rather than the
+## decision_id: regeneration of decision IDs between resolutions (e.g.
+## Reanimation protocols in the Command phase) otherwise defeats tried
+## tracking and the bot re-picks the same failing/no-progress option forever.
+func _opt_key(turn: int, source: String, opt: Dictionary) -> String:
+	# NOTE: projected option ids hash the option's list index, which shifts
+	# as options appear/disappear between resolutions — never key on id.
+	# Stable identity fields plus the option details (e.g. stratagem die
+	# choices) distinguish genuinely different options.
+	return "opt:%d:%s:%s:%d:%d:%s:%s" % [turn, source, str(opt.get("action", "")), int(opt.get("target", -1)), int(opt.get("model", -1)), str(opt.get("value", "")), var_to_str(opt.get("details", {}))]
+
+
+func _pick_option(source: String, options: Array, dec_id: String, turn: int = 0) -> Dictionary:
 	var fallback: Dictionary = options[0]
 	for opt_var: Variant in options:
 		var opt: Dictionary = opt_var
-		var oid := str(opt.get("id", ""))
-		if _was_tried("opt:%s:%s" % [dec_id, oid]):
+		if _was_tried(_opt_key(turn, source, opt)):
 			continue
 		var act := str(opt.get("action", ""))
 		var val := str(opt.get("value", ""))
@@ -209,23 +350,40 @@ func _pick_option(source: String, options: Array, dec_id: String) -> Dictionary:
 			return opt
 		if source == "reanimation" and ("heal" in val or act.ends_with("-pass") or val == "pass"):
 			return opt
-		if fallback == options[0] and _was_tried("opt:%s:%s" % [dec_id, str(fallback.get("id", ""))]):
+		if fallback == options[0] and _was_tried(_opt_key(turn, source, fallback)):
 			fallback = opt
 	for opt_var: Variant in options:
 		var opt: Dictionary = opt_var
-		if not _was_tried("opt:%s:%s" % [dec_id, str(opt.get("id", ""))]):
+		if not _was_tried(_opt_key(turn, source, opt)):
 			return opt
 	return fallback
 
-func _pick_raw_choice(choices: Array) -> Dictionary:
+func _raw_choice_key(c: Dictionary, turn: int) -> String:
+	return "raw:%d:%s:%d:%d:%s" % [turn, str(c.get("action", "")), int(c.get("model", -1)), int(c.get("target", -1)), str(c.get("value", ""))]
+
+
+func _pick_raw_choice(choices: Array, turn: int = 1) -> Dictionary:
+	# Prefer pass/decline choices, but never re-pick one already tried this
+	# turn: a repeatedly failing pass choice is a no-progress loop, so fall
+	# through to untried alternatives.
 	for c_var: Variant in choices:
 		if not c_var is Dictionary:
 			continue
 		var c: Dictionary = c_var
+		if _was_tried(_raw_choice_key(c, turn)):
+			continue
 		var act := str(c.get("action", ""))
 		var val := str(c.get("value", ""))
 		if act.ends_with("-pass") or act.ends_with("-decline") or act.ends_with("-skip") or act == "pass" or act == "setup-done" or val in ["decline", "none", "skip", "setup-done"]:
+			_mark_tried(_raw_choice_key(c, turn))
 			return c
+	for c_var2: Variant in choices:
+		if not c_var2 is Dictionary:
+			continue
+		var c2: Dictionary = c_var2
+		if not _was_tried(_raw_choice_key(c2, turn)):
+			_mark_tried(_raw_choice_key(c2, turn))
+			return c2
 	return choices[0] if choices[0] is Dictionary else {}
 
 func _match_unit_choice_in(raw_choices: Array, opt: Dictionary) -> Dictionary:
@@ -359,7 +517,8 @@ func _step_charge(state: Dictionary, ai_player: int, rev: int, roller: Callable)
 			continue
 		_mark_tried(key)
 		var tgt := _nearest_target_squad(state, sq, enemies)
-		if tgt >= 0 and _squad_center(state, sq).distance_to(_squad_center(state, tgt)) <= 9.0:
+		var heroic := Combat.CoreReactions.heroic_charger(state, ai_player, sq)
+		if tgt >= 0 and (heroic or _squad_center(state, sq).distance_to(_squad_center(state, tgt)) <= 9.0):
 			var ch := _exec(state, ai_player, {"kind": MatchCommandService.CHARGE_ROLL, "model": _living_squad_models(state, sq)[0], "decline": false, "revision": rev}, roller, false)
 			if bool(ch.get("acted", false)):
 				return ch

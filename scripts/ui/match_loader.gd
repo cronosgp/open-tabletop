@@ -351,7 +351,7 @@ static func load(host, as_host: bool = false, validate_only: bool = false, saved
 	if recovered_from_backup: host.status.text += " Restored from the previous backup because the primary save could not be used."
 	host.resume_succeeded = true
 	if not as_host:
-		if int(host.recovery_offer.get("slot", 0)) == host.active_save_slot:
+		if host.recovery_offer.has("pid") and int(host.recovery_offer.get("slot", 0)) == host.active_save_slot:
 			host.MatchRecovery.dismiss(int(host.recovery_offer.pid))
 			host.recovery_offer = {}
 			host.main_menu.set_recovery_notice("")

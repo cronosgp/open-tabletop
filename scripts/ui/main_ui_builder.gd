@@ -211,7 +211,7 @@ static func build(host) -> void:
 	history.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var tools: Variant = host._scroll_column(host.match_tabs, "Tools")
 	host.tools_scroll = tools.get_parent() as ScrollContainer
-	var showcase_card: Variant = host._setup_section(tools, "MODEL SHOWCASE", "Review the current Space Marine miniature catalog on two sides of a table.")
+	var showcase_card: Variant = host.MainScreenFlow.setup_section(host, tools, "MODEL SHOWCASE", "Review the current Space Marine miniature catalog on two sides of a table.")
 	var showcase_description := Label.new()
 	showcase_description.text = "Prepare all 161 standard Space Marine datasheets, then inspect one representative miniature per datasheet for Player 1 and Player 2. Visual preview only; this does not create a playable or rules-legal army."
 	showcase_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -255,7 +255,7 @@ static func build(host) -> void:
 	lobby_right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lobby_right.add_theme_constant_override(&"separation", 12)
 	lobby_cols.add_child(lobby_right)
-	var overview: Variant = host._setup_section(lobby_right, "TACTICAL TRAINING", "Jump into a guided tabletop training battle right away.")
+	var overview: Variant = host.MainScreenFlow.setup_section(host, lobby_right, "TACTICAL TRAINING", "Jump into a guided tabletop training battle right away.")
 	host.scope_label = Label.new()
 	host.scope_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(host.scope_label)
@@ -272,7 +272,7 @@ static func build(host) -> void:
 	guided_start.custom_minimum_size.y = 42
 	guided_start.tooltip_text = "Free play with contextual tips, current unit abilities and Core/Gladius stratagems. Selected ForceOrg visuals, including matched Intercessor Sergeant loadouts, prepare locally before play. You control both players locally. Review list points below; full army legality and competitive balance are not certified."
 	host.UiTheme.apply_primary(guided_start)
-	var local_match: Variant = host._setup_section(lobby_left, "LOCAL MATCH · SAVED ARMIES", "Choose both sides from your consolidated lists, then launch Quick or Configured rules.")
+	var local_match: Variant = host.MainScreenFlow.setup_section(host, lobby_left, "LOCAL MATCH · SAVED ARMIES", "Choose both sides from your consolidated lists, then launch Quick or Configured rules.")
 	for owner in [1, 2]:
 		var owner_row := HBoxContainer.new()
 		owner_row.add_theme_constant_override("separation", 8)
@@ -349,8 +349,8 @@ static func build(host) -> void:
 	host.local_match_preparation_progress.add_theme_stylebox_override("fill", host._preparation_progress_style(host.UiTokens.GOLD))
 	host.local_match_preparation_progress.visible = false
 	local_match.add_child(host.local_match_preparation_progress)
-	var launch: Variant = host._make_setup_foldout(lobby_right, "More ways to play", "Local training modes with different levels of setup and rules scope.")
-	var network: Variant = host._make_setup_foldout(lobby_left, "Play over LAN", "Use the lists selected above, accept the training scope, then Host or Join.")
+	var launch: Variant = host.MainScreenFlow.make_setup_foldout(host, lobby_right, "More ways to play", "Local training modes with different levels of setup and rules scope.")
+	var network: Variant = host.MainScreenFlow.make_setup_foldout(host, lobby_left, "Play over LAN", "Use the lists selected above, accept the training scope, then Host or Join.")
 	var lan_panel: Control = preload("res://scripts/ui/lan_connection_panel.gd").new()
 	network.add_child(lan_panel)
 	host.lan_panel = lan_panel
@@ -368,11 +368,11 @@ static func build(host) -> void:
 	lan_panel.clock_preset_changed.connect(func(minutes: float):
 		if host.m11_session != null: host.m11_session.set_clock_preset(host, minutes)
 	)
-	var recovery: Variant = host._make_setup_foldout(lobby_right, "Resume a match", "Save or continue a match on this computer.")
+	var recovery: Variant = host.MainScreenFlow.make_setup_foldout(host, lobby_right, "Resume a match", "Save or continue a match on this computer.")
 	host._button(recovery, "Save match now", host._save_match, "save")
 	host._button(recovery, "Resume last match locally", host._load_match, "load")
 	host._button(recovery, "Resume last match as LAN host", func(): host._load_match(true), "host")
-	var advanced: Variant = host._make_setup_foldout(lobby_right, "Advanced match options", "Optional rules for the next match. In LAN games, both players must choose the same options.")
+	var advanced: Variant = host.MainScreenFlow.make_setup_foldout(host, lobby_right, "Advanced match options", "Optional rules for the next match. In LAN games, both players must choose the same options.")
 	host.defender_choice = CheckBox.new()
 	host.defender_choice.text = "Next match: defender chooses damage recipients"
 	advanced.add_child(host.defender_choice)
@@ -851,7 +851,7 @@ static func build(host) -> void:
 	for primary: Button in [host.combat_button, host.objective_button, multi_storey_button, host.prepared_button]:
 		primary.custom_minimum_size.y = 42
 		host.UiTheme.apply_primary(primary)
-	var saved_lists: Variant = host._make_setup_foldout(lobby_right, "Advanced · models and local preparation", "Choose saved lists for local or LAN training. This uses partial rules; official army legality is not certified.")
+	var saved_lists: Variant = host.MainScreenFlow.make_setup_foldout(host, lobby_right, "Advanced · models and local preparation", "Choose saved lists for local or LAN training. This uses partial rules; official army legality is not certified.")
 	host._button(saved_lists, "Refresh profile lists", host._refresh_army_choices, "reload")
 	var saved_lists_help := Label.new()
 	saved_lists_help.text = "Choose lists on the New match screen. This section contains LAN consent and model-download options."
@@ -893,10 +893,10 @@ static func build(host) -> void:
 	host.unit_abilities_choice.button_pressed = true
 	host._refresh_army_choices()
 	host.match_tabs.set_tab_title(5, "Tools")
-	var practice: Variant = host._setup_section(tools, "TACTICAL TRAINING", "Practice with two local forces, contextual tips and the currently supported rules. You control both sides.")
+	var practice: Variant = host.MainScreenFlow.setup_section(host, tools, "TACTICAL TRAINING", "Practice with two local forces, contextual tips and the currently supported rules. You control both sides.")
 	tools.move_child(practice.get_parent(), 0)
 	host._button(practice, "Start tactical training", host._start_guided_first_session, "start_training")
-	var labs: Variant = host._make_setup_foldout(tools, "Advanced practice labs", "Optional rules exercises and local development tools.")
+	var labs: Variant = host.MainScreenFlow.make_setup_foldout(host, tools, "Advanced practice labs", "Optional rules exercises and local development tools.")
 	host._button(labs, "Rules lab • mixed defense / Precision", host._start_allocation_practice, "lab")
 	host._button(labs, "Local preview / disconnect", func(): host._offline("Local preview: control both sides."), "connection")
 	host._button(labs, "11th edition attack sequence lab", func():
@@ -906,7 +906,7 @@ static func build(host) -> void:
 	host.action_unit_picker = OptionButton.new()
 	host.action_unit_picker.fit_to_longest_item = false
 	host.action_unit_picker.custom_minimum_size.y = 36
-	host.action_unit_picker.item_selected.connect(host._choose_action_unit)
+	host.action_unit_picker.item_selected.connect(func(index: int): host.BoardRefreshPresenter.choose_action_unit(host, index))
 	column.add_child(host.action_unit_picker)
 	var selected_card := PanelContainer.new()
 	selected_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1079,7 +1079,7 @@ static func build(host) -> void:
 	host.unit_action_help.max_lines_visible = -1
 	host.unit_action_help.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	column.add_child(host.unit_action_help)
-	host.unit_details_button = host._button(column, "Details for this choice", host._open_unit_choice_help)
+	host.unit_details_button = host._button(column, "Details for this choice", func(): host.MainScreenFlow.open_unit_choice_help(host))
 	host.unit_action_picker = OptionButton.new()
 	host.unit_action_picker.fit_to_longest_item = false
 	host.unit_action_picker.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1088,7 +1088,7 @@ static func build(host) -> void:
 	host.unit_action_picker.custom_minimum_size.x = 0
 	host.unit_action_picker.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	host.unit_action_picker.item_selected.connect(func(_index: int):
-		host._refresh_unit_actions()
+		host.BoardRefreshPresenter.refresh_unit_actions(host)
 		host.call_deferred("_refresh_decision_camera")
 	)
 	column.add_child(host.unit_action_picker)
@@ -1103,7 +1103,7 @@ static func build(host) -> void:
 		for index in range(host.unit_action_picker.item_count):
 			if host.unit_action_picker.get_item_metadata(index) == choice:
 				host.unit_action_picker.select(index)
-				host._refresh_unit_actions()
+				host.BoardRefreshPresenter.refresh_unit_actions(host)
 				break
 	)
 	host.unit_action_x = SpinBox.new()
@@ -1118,7 +1118,7 @@ static func build(host) -> void:
 	host.unit_action_z.step = 0.1
 	host.unit_action_z.prefix = "Ability Z: "
 	column.add_child(host.unit_action_z)
-	host.unit_action_button = host._button(column, "Use ability / confirm choice", host._request_unit_action)
+	host.unit_action_button = host._button(column, "Use ability / confirm choice", func(): host.MainCommandActions.request_unit_action(host))
 	host.unit_action_button.custom_minimum_size.y = 44
 	preload("res://scripts/ui/workspace_theme.gd").decorate_button(host.unit_action_button, "confirm", true)
 	host.network_army_status = Label.new()
@@ -1180,7 +1180,7 @@ static func build(host) -> void:
 	host.setup_feedback_status.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	host.setup_feedback_status.add_theme_color_override("font_color", Color("8ad9a7"))
 	column.add_child(host.setup_feedback_status)
-	host.setup_finish_button = host._button(column, "Finish army preparations", host._request_setup_finish)
+	host.setup_finish_button = host._button(column, "Finish army preparations", func(): host.MainScreenFlow.request_setup_finish(host))
 	host.setup_finish_button.custom_minimum_size.y = 44
 	preload("res://scripts/ui/workspace_theme.gd").decorate_button(host.setup_finish_button, "confirm", true)
 	host.setup_decisions_heading = Label.new()
@@ -1198,7 +1198,7 @@ static func build(host) -> void:
 	host.setup_equipment_toggle.pressed.connect(func():
 		host.setup_equipment_open = not host.setup_equipment_open
 		host.setup_equipment_toggle.text = "OPTIONAL EQUIPMENT  ▾" if host.setup_equipment_open else "OPTIONAL EQUIPMENT  ▸"
-		host._refresh_unit_actions()
+		host.BoardRefreshPresenter.refresh_unit_actions(host)
 		host._layout_ui()
 	)
 	preload("res://scripts/ui/workspace_theme.gd").decorate_button(host.setup_equipment_toggle, "settings")
@@ -1208,7 +1208,7 @@ static func build(host) -> void:
 	column.add_child(host.setup_equipment_list)
 	host.setup_finish_divider = host._new_setup_divider()
 	column.add_child(host.setup_finish_divider)
-	host.awakened_confirm = host._button(column, "Confirm Overlord attachment / standalone", host._request_awakened_attachment)
+	host.awakened_confirm = host._button(column, "Confirm Overlord attachment / standalone", func(): host.MainCommandActions.submit_awakened_attachment(host))
 	host.vowed_help = Label.new()
 	host.vowed_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	host.vowed_help.max_lines_visible = -1
@@ -1623,6 +1623,10 @@ static func build(host) -> void:
 	host.waiting_activity.add_child(host.waiting_activity_text)
 	host._button(host.waiting_activity, "View history", host._open_waiting_history)
 	host._build_action_groups(column)
+	var FactionActionsPanel := preload("res://scripts/ui/faction_actions_panel.gd")
+	host.faction_actions_panel = FactionActionsPanel.new()
+	host.faction_actions_panel.action_requested.connect(func(descriptor: Dictionary): host.MainCommandActions.apply_faction_interactive_action(host, descriptor))
+	column.add_child(host.faction_actions_panel)
 	column.move_child(host.status, 0)
 	# Keep the current decision separate from reference material and preferences.
 	var reference: Variant = host._scroll_column(host.match_tabs, "Help")
@@ -1630,7 +1634,7 @@ static func build(host) -> void:
 	host.first_session_panel.reparent(reference)
 	var diagnostics: Variant = host._scroll_column(host.match_tabs, "Diagnostics")
 	host.diagnostics_scroll = diagnostics.get_parent() as ScrollContainer
-	var asset_status: Variant = host._setup_section(diagnostics, "Asset status", "Local miniature preparation and technical details.")
+	var asset_status: Variant = host.MainScreenFlow.setup_section(host, diagnostics, "Asset status", "Local miniature preparation and technical details.")
 	host.model_play_notice.reparent(asset_status)
 	var field_guide := RichTextLabel.new()
 	field_guide.bbcode_enabled = true

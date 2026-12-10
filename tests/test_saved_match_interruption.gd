@@ -8,7 +8,26 @@ const MatchRecovery = preload("res://scripts/match_recovery.gd")
 const Deployment = preload("res://scripts/edition_11/deployment.gd")
 const UnitActions = preload("res://scripts/edition_11/unit_actions.gd")
 const MainScene = preload("res://scenes/main.tscn")
+const TEST_SAVE_ROOT := "user://test-isolated/saved-match-interruption"
 var failures := 0
+
+func _remove_tree(path: String) -> void:
+	var dir := DirAccess.open(path)
+	if dir == null: return
+	dir.list_dir_begin()
+	var entry := dir.get_next()
+	while entry != "":
+		var full := path.path_join(entry)
+		if dir.current_is_dir(): _remove_tree(full)
+		else: DirAccess.remove_absolute(full)
+		entry = dir.get_next()
+	dir.list_dir_end()
+	DirAccess.remove_absolute(path)
+
+func _cleanup_saves(keep: bool = false) -> void:
+	MatchSave.clear_storage_dir_override()
+	if not keep:
+		_remove_tree(ProjectSettings.globalize_path(TEST_SAVE_ROOT))
 
 func check(condition: bool, message: String) -> void:
 	if not condition:
@@ -19,6 +38,7 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
+	MatchSave.set_storage_dir_override(TEST_SAVE_ROOT)
 	var args := OS.get_cmdline_user_args()
 	if args.size() == 3 and args[0] in ["--reopen", "--reopen-readiness"]:
 		if args[0] == "--reopen": _reopen_match(int(args[1]), args[2])
@@ -27,6 +47,7 @@ func run() -> void:
 
 	var game = MainScene.instantiate()
 	root.add_child(game)
+	game.match_save_path = MatchSave.current_path()
 	game.auto_models.button_pressed = false
 	game.unit_abilities_choice.button_pressed = true
 	var profile_path := ProjectSettings.globalize_path("user://interruption-profiles-%d.json" % OS.get_process_id())
@@ -206,6 +227,7 @@ func _reopen_match(slot: int, expected_path: String) -> void:
 
 	var game = MainScene.instantiate()
 	root.add_child(game)
+	game.match_save_path = MatchSave.current_path()
 	game.auto_models.button_pressed = false
 	var slot_selected: bool = game._set_active_save_slot(slot)
 	if slot_selected:
@@ -248,6 +270,7 @@ func _reopen_readiness_match(slot: int, expected_path: String) -> void:
 		return
 	var game = MainScene.instantiate()
 	root.add_child(game)
+	game.match_save_path = MatchSave.current_path()
 	game.auto_models.button_pressed = false
 	var slot_selected: bool = game._set_active_save_slot(slot)
 	if slot_selected: game._load_match()
@@ -295,7 +318,7 @@ func _select_saved_list(game: Node, owner: int, list_id: String) -> bool:
 func _complete_setup(game: Node, owner: int) -> bool:
 	for choice: Dictionary in UnitActions.choices(game.state, owner):
 		if str(choice.get("action", "")) != "setup-done": continue
-		var submitted: Dictionary = game._unit_choice_payload(choice)
+		var submitted: Dictionary = game.MainScreenFlow.unit_choice_payload(game, choice)
 		game._apply_unit_action(owner, submitted, Vector2.ZERO, int(game.state.revision))
 		return game.state.get("unit_abilities", {}).get("setup_players", []).has(owner)
 	return false
@@ -332,5 +355,6 @@ func _remove_file(path: String) -> void:
 
 func _finish(game: Node) -> void:
 	game.free()
+	_cleanup_saves()
 	print("Saved match interruption checks: %d failures" % failures)
 	quit(1 if failures > 0 else 0)

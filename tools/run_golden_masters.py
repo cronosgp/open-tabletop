@@ -30,7 +30,7 @@ SCENARIOS = [
     {"scenario_id": "necrons_awakened_vs_custodes_lions", "seed": 4102,
      "faction_a": "Necrons", "detachment_a": "awakened-dynasty",
      "faction_b": "Adeptus Custodes", "detachment_b": "lions-of-the-emperor",
-     "bot_a": "chaos", "bot_b": "heuristic"},
+     "bot_a": "heuristic", "bot_b": "heuristic"},
     {"scenario_id": "tyranids_invasion_vs_astra_combined", "seed": 4103,
      "faction_a": "Tyranids", "detachment_a": "invasion-fleet",
      "faction_b": "Astra Militarum", "detachment_b": "combined-arms"},

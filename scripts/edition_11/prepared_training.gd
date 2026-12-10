@@ -329,6 +329,7 @@ static func initial_state(options: Dictionary = {}, selections: Dictionary = {},
 		if options.get("legacy_necron_reference", false): state.saved_army_setup.options.legacy_necron_reference = true
 		state.saved_army_setup.options.marine_detachments = marine_detachments.duplicate(true)
 		if marine_detachments.get(1, "") == marine_detachments.get(2, "") and marine_detachments.get(1, "") != "none": state.saved_army_setup.options.marine_detachment = marine_detachment
+		if options.get("detachments", null) is Dictionary: state.saved_army_setup.options.detachments = (options.detachments as Dictionary).duplicate(true)
 		if options.get("unit_abilities", false) and options.has("marine_chapters"): state.saved_army_setup.options.marine_chapters = marine_chapter_selections.duplicate(true)
 		if core: state.saved_army_setup.options.core_stratagems = true
 		if movement_rerolls: state.saved_army_setup.options.movement_rerolls = true

@@ -64,9 +64,14 @@ static func evaluate_selection(selection_or_report: Dictionary, context: Diction
 	var dp_err := DetachmentCatalog.dp_error(detachments, category)
 	if not dp_err.is_empty():
 		errors.append(dp_err)
-	if detachments.size() > 1 and bool(context.get("require_single_detachment_runtime", true)):
-		errors.append("Match execution currently supports one detachment per army.")
+	# Multi-detachment composition (11e): duplicates and the DP budget are
+	# enforced by DetachmentCatalog.dp_error above; exclusivity tags shared
+	# between any two selected detachments are rejected here.
+	var excl_err := DetachmentCatalog.exclusivity_error(detachments)
+	if not excl_err.is_empty():
+		errors.append(excl_err)
 	checks.append({"id": "DETACHMENT_DP_BUDGET", "label": "Detachment DP budget", "ok": dp_err.is_empty()})
+	checks.append({"id": "DETACHMENT_EXCLUSIVITY", "label": "Detachment exclusivity tags", "ok": excl_err.is_empty()})
 
 	# 3. Per-entry checks: Warlord eligibility, Supreme Commander, Enhancements, Chapter, Legends, Transports
 	var warlord_eligible_count := 0
@@ -236,7 +241,10 @@ static func evaluate_selection(selection_or_report: Dictionary, context: Diction
 
 	# 7. Allied units contract gate
 	var allow_allies := bool(selection.get("allow_allies", false))
-	var ally_result := AllyRules.evaluate_allies(faction, category, points_limit, allow_allies, ally_eval_entries, total)
+	var selected_detachment_ids: Array = []
+	for det_record: Dictionary in detachments:
+		selected_detachment_ids.append(str(det_record.get("id", "")))
+	var ally_result := AllyRules.evaluate_allies(faction, category, points_limit, allow_allies, ally_eval_entries, total, selected_detachment_ids)
 	if bool(ally_result.get("has_allies", false)) or allow_allies:
 		for ally_err: String in ally_result.get("errors", []):
 			if ally_err not in errors:
@@ -275,6 +283,10 @@ static func evaluate_draft(list: Variant, context: Dictionary = {}) -> Dictionar
 			selected.saved_model_loadouts = saved_loadouts
 		entries.append(selected)
 	var selection := {"schema_version": 2, "faction": faction, "category": str(list.get("category", "incursion")), "points_limit": int(list.get("points_limit", 1000)), "entries": entries}
+	if list.get("detachments", null) is Array:
+		selection.detachments = (list.detachments as Array).duplicate()
+	elif str(list.get("detachment_id", "")) != "":
+		selection.detachment_id = str(list.detachment_id)
 	if allow_allies:
 		selection.allow_allies = true
 	return evaluate_selection(selection, context)
@@ -348,9 +360,18 @@ static func seal_formations(state: Dictionary, player: int, options: Dictionary 
 
 static func _resolve_detachments(selection_or_report: Dictionary, context: Dictionary) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	var faction := str(selection_or_report.get("selection", selection_or_report).get("faction", context.get("faction", "")))
+	var selection: Dictionary = selection_or_report.get("selection", selection_or_report)
+	var faction := str(selection.get("faction", context.get("faction", "")))
+	# Normalized multi-detachment sources, in precedence order:
+	# context detachments -> selection detachments -> selection detachment_id
+	# (legacy single String) -> context detachment_id/marine_detachment.
+	var sources: Array = []
 	if context.has("detachments") and context.detachments is Array:
-		for item: Variant in context.detachments:
+		sources = context.detachments
+	elif selection.get("detachments", null) is Array:
+		sources = selection.detachments
+	if not sources.is_empty():
+		for item: Variant in sources:
 			if item is Dictionary:
 				result.append(item)
 			elif item is String:
@@ -358,7 +379,7 @@ static func _resolve_detachments(selection_or_report: Dictionary, context: Dicti
 				if not det.is_empty():
 					result.append(det)
 		return result
-	var det_id := str(context.get("detachment_id", context.get("marine_detachment", "")))
+	var det_id := str(selection.get("detachment_id", context.get("detachment_id", context.get("marine_detachment", ""))))
 	var det := DetachmentCatalog.detachment_for(faction, det_id)
 	if not det.is_empty():
 		result.append(det)

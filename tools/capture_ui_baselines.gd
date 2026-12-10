@@ -15,6 +15,9 @@ const SCREEN_METHODS := {
 	"army-builder": ["show_army_builder", "open_army_builder", "toggle_army_builder", "_show_army_builder"],
 	"combat-hud": ["show_combat_hud", "open_combat_hud", "show_match_hud", "_show_combat_hud"],
 	"mission-overview": ["show_mission_overview", "open_mission_overview", "show_objectives", "_show_mission_overview"],
+	# In-match HUD with the Faction Actions panel: entered by starting a
+	# prepared match (navigation is a start method, not a show method).
+	"match-hud": ["_start_match_hud_capture"],
 }
 
 
@@ -68,6 +71,24 @@ func run() -> void:
 			await process_frame
 		var methods: Array = SCREEN_METHODS.get(screen, [])
 		var navigated := methods.is_empty()
+		if screen == "match-hud":
+			# Start a real prepared match so the in-match HUD (including the
+			# Faction Actions panel in the command column) is on screen.
+			if instance.get("stratagem_choice") != null:
+				instance.stratagem_choice.button_pressed = true
+			if instance.has_method("_start_prepared_match"):
+				instance.call("_start_prepared_match")
+				navigated = true
+				for _frame4: int in range(8):
+					await process_frame
+				if instance.has_method("_dismiss_home"):
+					instance.call("_dismiss_home", 1)
+				if instance.has_method("_set_command_panel_open"):
+					instance.call("_set_command_panel_open", true)
+				for _frame5: int in range(8):
+					await process_frame
+				if instance.has_method("_refresh"):
+					instance.call("_refresh")
 		for method_var: Variant in methods:
 			var method_name := str(method_var)
 			if instance.has_method(method_name):

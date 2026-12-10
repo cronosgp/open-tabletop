@@ -116,6 +116,7 @@ Use the root [README](../README.md) for a project overview and clean-checkout st
 - [`v1.0` release sign-off & cross-platform checklist](verification/v1.0-release-signoff.md) — M12-C local release pack certification, Windows/Linux/macOS matrix, localization audit, and deferred external signing/hardware gates.
 - [Automated rules soak, invariant oracle & fuzzing](verification/automated-rules-soak.md) — headless bot-vs-bot soak (`tools/run_rules_soak.py`), per-step invariant oracle, determinism branching, coverage heatmap, failure repro bundles, nightly `soak.yml`.
 - [Industry quality & UX tools](verification/industry-quality-and-ux-tools.md) — layered modifier pipeline, declarative effect descriptors, golden masters, visual regression, UDP fault proxy, combat preview UI, playtest telemetry and bug bundles.
+- [Three-points roadmap](verification/three-points-roadmap.md) — stabilization (bot loops, test debt, main.gd trim), live faction interactive wiring for all 23 factions, and Chapter Approved 25/25 exact + multi-detachment DP + detachment ally pools.
 - [Verification guide](verification/verification.md)
 - [Latest recorded verification results](verification/verification-results.md)
 - [Runtime performance telemetry and benchmark guide](verification/performance-benchmark.md) — `F3` live overlay, `PerfMetrics`, `tools/run_perf_benchmark.py` budgets, and Windows OpenGL before/after measurements.

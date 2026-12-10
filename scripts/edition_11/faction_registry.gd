@@ -628,6 +628,25 @@ static func has_faction(faction: String) -> bool:
 static func module_for(faction: String) -> Dictionary:
 	return MODULES.get(faction, {})
 
+## Reverse lookup used by interactive-action dispatch: which registered
+## faction owns this rules/unit-abilities script ("" when unregistered).
+static func faction_for_module(mod: Script) -> String:
+	for faction: String in MODULES:
+		var entry: Dictionary = MODULES[faction]
+		if entry.get("rules_module", null) == mod or entry.get("unit_abilities_module", null) == mod:
+			return faction
+	return ""
+
+## Live interactive actions (detachment stratagems + interactive abilities)
+## for a player, via the unified dispatcher. Loaded lazily so the registry
+## stays a leaf for preload-graph purposes (the dispatcher preloads this
+## registry, not the other way round).
+static func interactive_actions_for_player(state: Dictionary, player: int) -> Array:
+	var dispatcher: Variant = load("res://scripts/edition_11/faction_interactive_actions.gd")
+	if dispatcher == null:
+		return []
+	return dispatcher.call("available_actions", state, player)
+
 static func equipment_adapters() -> Array:
 	var adapters: Array = []
 	for faction: String in MODULES:
@@ -836,11 +855,45 @@ static func enable_faction_rules(state: Dictionary, options: Dictionary) -> void
 			continue
 		var det_key := str(module.get("detachment_option_key", ""))
 		var default_det := str(module.get("default_detachment", ""))
-		var requested := str(options.get(det_key, default_det))
+		# Multi-detachment (11e): options["detachments"] may carry the full
+		# per-owner list; the legacy single detachment_option_key String (or
+		# Array) remains supported and normalizes to a one-element list.
+		var multi: Dictionary = options.get("detachments", {}) if options.get("detachments", {}) is Dictionary else {}
 		var detachments: Dictionary = {}
 		for owner: int in [1, 2]:
-			if bool(script_mod.call("is_faction_player", state, owner)):
-				detachments[owner] = requested
+			if not bool(script_mod.call("is_faction_player", state, owner)):
+				continue
+			var ids: Array[String] = []
+			var raw_multi: Variant = multi.get(owner, multi.get(str(owner), null))
+			if raw_multi is Array:
+				for item: Variant in raw_multi:
+					if item is String and not str(item).is_empty() and str(item) not in ids:
+						ids.append(str(item))
+			elif raw_multi is String and not str(raw_multi).is_empty():
+				ids.append(str(raw_multi))
+			if ids.is_empty():
+				var legacy: Variant = options.get(det_key, default_det)
+				if legacy is Array:
+					for item2: Variant in legacy:
+						if item2 is String and not str(item2).is_empty() and str(item2) not in ids:
+							ids.append(str(item2))
+				elif legacy is String and not str(legacy).is_empty():
+					ids.append(str(legacy))
+			if ids.is_empty():
+				ids.append(default_det)
+			detachments[owner] = ids[0]
+			if ids.size() > 1:
+				if not state.get("detachments_all", null) is Dictionary:
+					state.detachments_all = {}
+				var all_by_owner: Dictionary = state.detachments_all
+				all_by_owner[owner] = ids.duplicate()
+				state.detachments_all = all_by_owner
+				# Enable every selected detachment so capability admission
+				# accumulates; module-internal single-detachment state ends
+				# on the primary (first) selection via the call below.
+				for extra_id: String in ids:
+					var extra: Dictionary = {owner: extra_id}
+					script_mod.call("enable", state, extra)
 		if not detachments.is_empty():
 			script_mod.call("enable", state, detachments)
 	for mod: Script in unit_abilities_modules():

@@ -82,7 +82,7 @@ func _submit_unit_action_choice(owner: int, action_name: String, revision: int) 
 		var val := str(choice.get("value", ""))
 		if act != action_name and not (action_name == "pass" and (act.ends_with("-pass") or val == "pass")):
 			continue
-		var payload: Dictionary = game._unit_choice_payload(choice)
+		var payload: Dictionary = game.MainScreenFlow.unit_choice_payload(game, choice)
 		if game.mode == "client":
 			game.request_unit_action.rpc_id(1, payload, Vector2.ZERO, revision)
 		else:
@@ -113,7 +113,7 @@ func _complete_setup(owner: int) -> bool:
 			push_error("Cannot find tactical setup choice %s for P%d" % [action, owner])
 			return false
 		var revision: int = int(game.state.revision)
-		var payload: Dictionary = game._unit_choice_payload(selected)
+		var payload: Dictionary = game.MainScreenFlow.unit_choice_payload(game, selected)
 		if game.mode == "client":
 			game.request_unit_action.rpc_id(1, payload, Vector2.ZERO, revision)
 		else:

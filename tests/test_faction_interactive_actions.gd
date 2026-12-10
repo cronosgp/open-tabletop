@@ -1,0 +1,108 @@
+extends SceneTree
+## Milestone B: unified faction interactive actions dispatcher.
+const Prepared = preload("res://scripts/edition_11/prepared_training.gd")
+const FIA = preload("res://scripts/edition_11/faction_interactive_actions.gd")
+const MCS = preload("res://scripts/edition_11/match_command_service.gd")
+const Chaos = preload("res://scripts/ai/chaos_ai_controller.gd")
+var failures := 0
+
+func check(ok: bool, message: String) -> void:
+	if not ok:
+		push_error(message)
+		failures += 1
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func _selection(roster: Resource, faction: String) -> Dictionary:
+	var template: Dictionary = roster.template(faction, "training", 500)
+	if template.has("error") and not str(template.get("error", "")).is_empty():
+		return {}
+	if not template.get("list", null) is Dictionary:
+		return {}
+	var report: Dictionary = roster.inspect(template.list)
+	return report.get("selection", {})
+
+func _find(rows: Array, action_id: String) -> Dictionary:
+	for row_var: Variant in rows:
+		var row: Dictionary = row_var
+		if str(row.get("action_id", "")) == action_id:
+			return row
+	return {}
+
+func run() -> void:
+	var roster: Resource = load("res://scripts/edition_11/training_roster.gd")
+	var marine := _selection(roster, "Space Marines")
+	var necron := _selection(roster, "Necrons")
+	check(not marine.is_empty() and not necron.is_empty(), "training selections build")
+	var options := {"unit_abilities": true, "core_stratagems": true, "awakened_dynasty": true, "reanimation_protocols": true, "combat_doctrines": true}
+	var state: Dictionary = Prepared.initial_state(options, {1: marine, 2: necron})
+	check(not state.has("error"), "prepared state builds: %s" % str(state.get("error", "")))
+	if state.has("error"):
+		quit(1)
+		return
+	state.phase = "shooting"
+	state.active = 2
+	state.turn = 2
+	state.round = 2
+	state.cp = {1: 5, 2: 5}
+	var rows := FIA.available_actions(state, 2)
+	var tyrant := _find(rows, "protocol-of-the-conquering-tyrant")
+	check(not tyrant.is_empty(), "Necron shooting stratagem discovered for active player")
+	check(str(tyrant.get("source_kind", "")) == FIA.SOURCE_STRATAGEM and int(tyrant.get("cp_cost", -1)) == 1, "descriptor normalized with cost")
+	# Turn ownership: same stratagem is not offered on the opponent's turn.
+	state.active = 1
+	check(_find(FIA.available_actions(state, 2), "protocol-of-the-conquering-tyrant").is_empty(), "your-turn stratagem hidden on opponent turn")
+	state.active = 2
+	# Stale revision is rejected without CP changes.
+	var cp_before := int(state.cp[2])
+	var rev_before := int(state.revision)
+	var stale := MCS.execute(state, 2, {"kind": MCS.FACTION_INTERACTIVE_ACTION, "action_id": "protocol-of-the-conquering-tyrant", "squad": int(tyrant.get("squad", -1)), "revision": rev_before + 99}, func(): return 6)
+	check(not str(stale.get("error", "")).is_empty() and int(state.cp[2]) == cp_before, "stale revision rejected without spending CP")
+	# Live execution through MatchCommandService.
+	var result := MCS.execute(state, 2, {"kind": MCS.FACTION_INTERACTIVE_ACTION, "action_id": "protocol-of-the-conquering-tyrant", "squad": int(tyrant.get("squad", -1)), "revision": rev_before}, func(): return 6)
+	check(str(result.get("error", "")).is_empty(), "faction action executes: %s" % str(result.get("error", "")))
+	check(int(state.cp[2]) == cp_before - 1, "CP deducted exactly once")
+	check(int(state.get("capability_activations", {}).get("protocol-of-the-conquering-tyrant", 0)) == 1, "activation recorded")
+	check(int(state.revision) > rev_before, "revision advanced deterministically")
+	# Once-per-phase ledger blocks a second use.
+	check(_find(FIA.available_actions(state, 2), "protocol-of-the-conquering-tyrant").is_empty(), "once-per-phase ledger hides reuse")
+	var second := MCS.execute(state, 2, {"kind": MCS.FACTION_INTERACTIVE_ACTION, "action_id": "protocol-of-the-conquering-tyrant", "squad": int(tyrant.get("squad", -1)), "revision": int(state.revision)}, func(): return 6)
+	check(not str(second.get("error", "")).is_empty(), "second use rejected by ledger")
+	# Chaos bot surfaces faction actions as legal explorable commands.
+	state.phase = "shooting"
+	state.active = 2
+	state.cp = {1: 5, 2: 5}
+	state.faction_action_uses = {}
+	state.capability_activations = {}
+	var chaos = Chaos.new()
+	chaos.configure(7)
+	var legal := chaos.legal_actions(state, 2)
+	var offered := false
+	for row_var2: Variant in legal:
+		var row2: Dictionary = row_var2
+		if str(row2.get("tag", "")) == "faction-action":
+			offered = true
+	check(offered, "chaos bot offers faction-action commands")
+	# Generic catalog path: Tyranids expose STRATAGEMS without an activator
+	# hook, so discovery/execution run on a minimal hand-built state (the
+	# training templates only cover Space Marines/Necrons).
+	var tstate: Dictionary = {
+		"phase": "shooting", "active": 2, "turn": 2, "round": 2, "revision": 0,
+		"test_winner": 0, "cp": {1: 5, 2: 5},
+		"detachments": {2: "invasion-fleet"},
+		"squads": {10: {"id": 10, "owner": 2, "faction": "Tyranids"}},
+		"units": {100: {"squad": 10, "wounds": 5, "on_battlefield": true, "definition_id": "40kdc:11e:tyranids:termagants"}},
+	}
+	var trows := FIA.available_actions(tstate, 2)
+	var rapid := _find(trows, "rapid-regeneration")
+	check(not rapid.is_empty(), "Tyranid catalog stratagem discovered without activator hook")
+	if not rapid.is_empty():
+		var tcp := int(tstate.cp[2])
+		var tres := MCS.execute(tstate, 2, {"kind": MCS.FACTION_INTERACTIVE_ACTION, "action_id": "rapid-regeneration", "squad": 10, "revision": 0}, func(): return 6)
+		check(str(tres.get("error", "")).is_empty(), "generic stratagem activation executes: %s" % str(tres.get("error", "")))
+		check(int(tstate.cp[2]) == tcp - 1, "generic path deducts CP in dispatcher")
+		check(int(tstate.get("capability_activations", {}).get("rapid-regeneration", 0)) == 1, "generic activation recorded")
+		check(not tstate.squads[10].get("faction_stratagem_buffs", []).is_empty(), "generic activation marks the squad")
+	print("Faction interactive actions: %d failures" % failures)
+	quit(0 if failures == 0 else 1)

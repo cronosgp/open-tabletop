@@ -81,7 +81,7 @@ static func refresh_contact_flow(host) -> void:
 		var title: String = titles.get(str(host.state.fight_step), "Fight")
 		host.action_groups.contact.container.get_child(0).text = title
 		stage = {"pile_in": 1, "attacks": 2, "consolidation_reaction": 2, "consolidate": 3, "complete": 4}.get(str(host.state.fight_step), 0)
-		if host.state.fight_step != "complete" and not pending and host.attack_draft.is_empty() and not host._unit_choice_error(host.selected).is_empty(): stage = 0
+		if host.state.fight_step != "complete" and not pending and host.attack_draft.is_empty() and not host.MainScreenFlow.unit_choice_error(host, host.selected).is_empty(): stage = 0
 		message = title + ": choose a unit in the current priority queue."
 		if host.state.fight_step in ["pile_in", "consolidate"]: message = "Choose a unit and begin placement, or decline this optional step."
 		elif host.state.fight_step in ["attacks", "consolidation_reaction"]: message = "Choose a unit, then Plan attacks."

@@ -8,6 +8,7 @@ extends RefCounted
 ## Never mutates state directly; execution is strictly MatchCommandService.
 
 const Combat = preload("res://scripts/edition_11/combat_scenario.gd")
+const FactionInteractiveActions = preload("res://scripts/edition_11/faction_interactive_actions.gd")
 const MatchCommandService = preload("res://scripts/edition_11/match_command_service.gd")
 const PendingDecisions = preload("res://scripts/edition_11/pending_decision_registry.gd")
 const Deployment = preload("res://scripts/edition_11/deployment.gd")
@@ -25,6 +26,14 @@ var legal_attempts := 0
 var last_error := ""
 var last_command: Dictionary = {}
 var last_tag := ""
+## Movement-window placement tracking (Milestone A bot-loop fix): keyed by
+## round/turn/squad plus the revision at which the window was first seen, so
+## a model placed once in a window is never offered another PLACE_MODEL in
+## the same window. Prevents the match-0034 movement-cycling max_steps stall.
+var _move_window_id := ""
+var _move_window_rev := -1
+var _move_placed_models: Dictionary = {}
+var _move_total_placements := 0
 
 
 func configure(seed_value: int) -> void:
@@ -37,6 +46,10 @@ func reset() -> void:
 	last_error = ""
 	last_command = {}
 	last_tag = ""
+	_move_window_id = ""
+	_move_window_rev = -1
+	_move_placed_models = {}
+	_move_total_placements = 0
 
 
 func legal_actions(state: Dictionary, ai_player: int) -> Array[Dictionary]:
@@ -66,11 +79,26 @@ func legal_actions(state: Dictionary, ai_player: int) -> Array[Dictionary]:
 		or Combat.DetachmentStratagems.shooting_reaction_actor(state) == ai_player
 		or Combat.CoreReactions.actor(state) == ai_player
 	):
-		for choice_var: Variant in Combat.unit_choices(state, ai_player):
+		var raw_choices: Array = Combat.unit_choices(state, ai_player)
+		if raw_choices.is_empty() and Combat.CoreReactions.actor(state) == ai_player:
+			raw_choices = Combat.CoreReactions.choices(state, ai_player)
+		for choice_var: Variant in raw_choices:
 			if choice_var is Dictionary:
 				out.append({"command": {"kind": MatchCommandService.SELECT_UNIT_CHOICE, "choice": choice_var, "point": Vector2.ZERO, "revision": rev}, "weight": 2, "tag": "raw-unit-choice"})
 	if not out.is_empty():
 		return _dedupe(out)
+	# Live faction stratagems / interactive abilities (Milestone B): high
+	# exploration weight, capped at two offers per step; the dispatcher's
+	# once-per-phase ledger prevents repeat cycling.
+	var interactive := FactionInteractiveActions.available_actions(state, ai_player)
+	# Rotate the two offered descriptors by revision so exploration covers
+	# different stratagems over time instead of the same first entries.
+	var offer_start := 0
+	if interactive.size() > 2:
+		offer_start = rev % interactive.size()
+	for offer_i: int in range(mini(2, interactive.size())):
+		var descriptor: Dictionary = interactive[(offer_start + offer_i) % interactive.size()]
+		out.append({"command": {"kind": MatchCommandService.FACTION_INTERACTIVE_ACTION, "action_id": str(descriptor.get("action_id", "")), "squad": int(descriptor.get("squad", -1)), "target_squad": int(descriptor.get("target_squad", -1)), "option": str(descriptor.get("option", "")), "capability_id": str(descriptor.get("capability_id", "")), "faction_id": str(descriptor.get("faction_id", "")), "revision": rev}, "weight": 4, "tag": "faction-action"})
 	var phase := str(state.get("phase", ""))
 	match phase:
 		"deployment":
@@ -137,9 +165,26 @@ func step(state: Dictionary, ai_player: int, roller: Callable = Callable()) -> D
 		var out := MatchCommandService.execute(state, ai_player, command, roller)
 		var err := str(out.get("error", ""))
 		if err.is_empty():
+			if str(command.get("kind", "")) == MatchCommandService.PLACE_MODEL and not state.get("pending_move", {}).is_empty():
+				var placed_mid := int(command.get("model", -1))
+				_move_placed_models[placed_mid] = int(_move_placed_models.get(placed_mid, 0)) + 1
+				_move_total_placements += 1
 			return {"acted": true, "error": "", "command": command, "tag": last_tag, "attempts": attempts, "message": str(out.get("message", ""))}
 		illegal_attempts += 1
 		last_error = err
+	# Movement-window fallback: if finish-movement (cancel:false) errors,
+	# cancel the pending move cleanly so the window cannot cycle forever.
+	if not state.get("pending_move", {}).is_empty():
+		legal_attempts += 1
+		attempts += 1
+		var cancel_cmd := {"kind": MatchCommandService.FINISH_MOVEMENT, "cancel": true, "revision": int(state.get("revision", 0))}
+		last_command = cancel_cmd.duplicate(true)
+		last_tag = "cancel-movement-fallback"
+		var cancel_out := MatchCommandService.execute(state, ai_player, cancel_cmd, roller)
+		if str(cancel_out.get("error", "")).is_empty():
+			return {"acted": true, "error": "", "command": cancel_cmd, "tag": last_tag, "attempts": attempts, "message": str(cancel_out.get("message", ""))}
+		illegal_attempts += 1
+		last_error = str(cancel_out.get("error", ""))
 	# Guaranteed progress fallback: advancing the phase is legal whenever no
 	# decision window blocks it, so a stall here means a real gate exists.
 	if str(state.get("phase", "")) != "deployment":
@@ -215,13 +260,32 @@ func _decision_command(state: Dictionary, ai_player: int, rev: int, decision: Di
 	return {"command": command, "weight": weight, "tag": "decision:%s:%s" % [source, opt_id]}
 
 
+## Returns true when the current movement window is exhausted for `mid`:
+## the model was already placed once in this window, or total placements
+## reached maxi(3, living squad count).
+func _movement_window_exhausted(state: Dictionary, sq: int, mid: int) -> bool:
+	var window_id := "%d:%d:%d" % [int(state.get("round", 1)), int(state.get("turn", 1)), sq]
+	if window_id != _move_window_id:
+		_move_window_id = window_id
+		_move_window_rev = int(state.get("revision", 0))
+		_move_placed_models = {}
+		_move_total_placements = 0
+	var living := _living_squad_models(state, sq).size()
+	if int(_move_placed_models.get(mid, 0)) > 0:
+		return true
+	return _move_total_placements >= maxi(3, living)
+
+
 func _movement_actions(state: Dictionary, ai_player: int, rev: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var pm: Dictionary = state.get("pending_move", {})
 	if not pm.is_empty():
 		var sq := int(pm.get("squad", -1))
 		var goal := _movement_goal_for_squad(state, ai_player, sq)
+		var any_place_offered := false
 		for mid: int in _living_squad_models(state, sq):
+			if _movement_window_exhausted(state, sq, mid):
+				continue
 			var pos := Vector2(state.units[mid].position)
 			var delta := goal - pos
 			if delta.length() > 0.5:
@@ -229,12 +293,17 @@ func _movement_actions(state: Dictionary, ai_player: int, rev: int) -> Array[Dic
 				if step_len > 0.25:
 					var dest := pos + delta.normalized() * step_len
 					out.append({"command": {"kind": MatchCommandService.PLACE_MODEL, "model": mid, "destination": dest, "revision": rev}, "weight": 1, "tag": "place-model"})
+					any_place_offered = true
 					# Reserves/Deep-Strike ingress must set up within 6" of a
 					# battlefield edge; offer an edge-snapped variant too.
 					var edge := _edge_point(state, dest)
 					if edge.distance_to(dest) > 0.01:
 						out.append({"command": {"kind": MatchCommandService.PLACE_MODEL, "model": mid, "destination": edge, "revision": rev}, "weight": 2, "tag": "place-model-ingress"})
 		out.append({"command": {"kind": MatchCommandService.FINISH_MOVEMENT, "cancel": false, "revision": rev}, "weight": 3, "tag": "finish-movement"})
+		if not any_place_offered:
+			# Window exhausted: offer only the clean finish. step() falls
+			# back to cancel:true only if finish-movement errors.
+			return out
 		out.append({"command": {"kind": MatchCommandService.FINISH_MOVEMENT, "cancel": true, "revision": rev}, "weight": 1, "tag": "cancel-movement"})
 		return out
 	for sq2: int in _living_owner_squads(state, ai_player):

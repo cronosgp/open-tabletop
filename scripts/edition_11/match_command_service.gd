@@ -32,6 +32,8 @@ const SELECT_OATH_TARGET := "select-oath-target"
 const SELECT_VOWED_OBJECTIVE := "select-vowed-objective"
 const RESOLVE_REANIMATION := "resolve-reanimation"
 const SELECT_AWAKENED_ATTACHMENT := "select-awakened-attachment"
+const FACTION_INTERACTIVE_ACTION := "faction-interactive-action"
+const FactionInteractiveActions = preload("res://scripts/edition_11/faction_interactive_actions.gd")
 const STRATAGEM_DECISION_ENVELOPE := "stratagem-decision-v1"
 const REANIMATION_DECISION_ENVELOPE := "reanimation-decision-v1"
 const COHERENCY_DECISION_ENVELOPE := "coherency-decision-v1"
@@ -68,6 +70,7 @@ static func execute(state: Dictionary, player: int, command: Dictionary, roller:
 		SELECT_VOWED_OBJECTIVE: return _select_vowed_objective(state, player, command)
 		RESOLVE_REANIMATION: return _resolve_reanimation(state, player, command, roller)
 		SELECT_AWAKENED_ATTACHMENT: return _select_awakened_attachment(state, player, command)
+		FACTION_INTERACTIVE_ACTION: return _faction_interactive_action(state, player, command, roller)
 		_: return _failure("Unsupported phase command.")
 
 static func _advance_phase(state: Dictionary, player: int, command: Dictionary, roller: Callable) -> Dictionary:
@@ -484,6 +487,19 @@ static func _select_awakened_attachment(state: Dictionary, player: int, command:
 	if not error.is_empty(): return _failure(error)
 	var message := "Overlord assignment saved. " + ("Declare the next Overlord." if Combat.Awakened.needs_setup(state) else ("Finish army preparations, then deploy." if Combat.UnitAbilities.enabled(state) else "Review and confirm deployment for every model."))
 	return _success(message)
+
+static func _faction_interactive_action(state: Dictionary, player: int, command: Dictionary, roller: Callable) -> Dictionary:
+	var payload: Dictionary = command.get("payload", {}) if command.get("payload", {}) is Dictionary else {}
+	for key: String in ["action_id", "stratagem_id", "squad", "target_squad", "option", "params", "capability_id", "faction_id"]:
+		if command.has(key) and not payload.has(key):
+			payload[key] = command[key]
+	if not payload.has("revision"):
+		payload.revision = int(command.get("revision", int(state.get("revision", 0))))
+	var result: Dictionary = FactionInteractiveActions.execute(state, player, payload, roller)
+	if not str(result.get("error", "")).is_empty():
+		return _failure(str(result.error))
+	return _success(str(result.get("message", "Faction action resolved.")))
+
 
 static func _apply_string_action(error: String, message: String) -> Dictionary:
 	return _failure(error) if not error.is_empty() else _success(message)

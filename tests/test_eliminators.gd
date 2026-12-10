@@ -228,8 +228,8 @@ func run() -> void:
  game.state = fixture()
  game.combat_enabled = true
  game.state.units[301].ranged_weapons[0] = Profiles.eliminator_gun("las")
- check(game._setup_current_equipment({"action": "eliminator-troopers", "model": 301}) == "Las Fusil" and game._setup_current_equipment({"action": "eliminator-troopers", "model": 302}) == "Bolt Sniper Rifle", "Preparation help identifies each trooper's current weapon separately")
- check(game._setup_equipment_model_name(301) == "Eliminator 1" and game._setup_equipment_model_name(302) == "Eliminator 2" and game._setup_equipment_model_name(300) == "Eliminator Sergeant", "Preparation equipment captions use player-facing model names")
+ check(game.MainScreenFlow.setup_current_equipment(game, {"action": "eliminator-troopers", "model": 301}) == "Las Fusil" and game.MainScreenFlow.setup_current_equipment(game, {"action": "eliminator-troopers", "model": 302}) == "Bolt Sniper Rifle", "Preparation help identifies each trooper's current weapon separately")
+ check(game.MainScreenFlow.setup_equipment_model_name(game, 301) == "Eliminator 1" and game.MainScreenFlow.setup_equipment_model_name(game, 302) == "Eliminator 2" and game.MainScreenFlow.setup_equipment_model_name(game, 300) == "Eliminator Sergeant", "Preparation equipment captions use player-facing model names")
  game.unit_abilities = true
  game.selected = -1
  game._spawn_pieces()
@@ -239,7 +239,7 @@ func run() -> void:
   if row.action == "optics" and row.model == 300 and row.value == "cover":
    game.unit_action_picker.select(index)
    break
- game._request_unit_action()
+ game.MainCommandActions.request_unit_action(game)
  check(C.UnitAbilities.Detection.selection(game.state).get("squad", -1) == 3 and "selected Eliminator" in game.decision_label.text and "other units wait" in game.unit_action_help.text and "Ignores Cover" in game.unit_action_help.text and game.unit_action_picker.get_selected_metadata().value == "cover", "Actual ability control failed to communicate selected shooting")
  print("Eliminator checks: %d failures" % failures)
  quit(1 if failures else 0)

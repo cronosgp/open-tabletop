@@ -32,7 +32,7 @@ CAPTURES_DIR = ROOT / ".tools" / "visual-captures"
 DIFFS_DIR = ROOT / ".tools" / "visual-diffs"
 
 CAPTURE_MATRIX = [(1280, 720, 1.0), (1280, 720, 1.2), (1920, 1080, 1.0), (1920, 1080, 1.2)]
-DEFAULT_SCREENS = "main-menu,army-builder,combat-hud,mission-overview"
+DEFAULT_SCREENS = "main-menu,army-builder,combat-hud,mission-overview,match-hud"
 CHANNEL_TOLERANCE = 8
 
 

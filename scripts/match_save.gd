@@ -7,15 +7,37 @@ const SLOT_COUNT := 5
 const ArmyRoster = preload("res://scripts/army_roster.gd")
 const Migrations = preload("res://scripts/match_save_migrations.gd")
 
+## Test-only storage root override. Empty (normal play) keeps every path
+## under user:// exactly as before; unit tests set an isolated temp root so
+## they can never collide with occupied developer save slots.
+static var _storage_dir_override: String = ""
+
+static func set_storage_dir_override(path: String) -> void:
+	_storage_dir_override = path.strip_edges().trim_suffix("/")
+
+static func clear_storage_dir_override() -> void:
+	_storage_dir_override = ""
+
+static func storage_dir_override() -> String:
+	return _storage_dir_override
+
+static func _storage_root() -> String:
+	if _storage_dir_override.is_empty():
+		return "user://"
+	return _storage_dir_override.trim_suffix("/") + "/"
+
+static func current_path() -> String:
+	return _storage_root() + "matches/current.save"
+
 static func slot_path(slot: int) -> String:
 	if slot < 1 or slot > SLOT_COUNT: return ""
-	if slot == 1: return PATH
-	return "user://matches/slots/slot-%02d.save" % slot
+	if slot == 1: return current_path()
+	return "%smatches/slots/slot-%02d.save" % [_storage_root(), slot]
 
 static func journal_directory(slot: int) -> String:
 	if slot < 1 or slot > SLOT_COUNT: return ""
-	if slot == 1: return "user://matches/journals"
-	return "user://matches/journals/slot-%02d" % slot
+	if slot == 1: return _storage_root() + "matches/journals"
+	return "%smatches/journals/slot-%02d" % [_storage_root(), slot]
 
 static func slot_has_file(slot: int) -> bool:
 	var path := slot_path(slot)
@@ -120,7 +142,8 @@ static func valid_presentation(value: Variant) -> bool:
 		if typeof(owner) != TYPE_INT or int(owner) not in [1, 2] or not ArmyRoster.valid_visual_snapshot(value.visual_armies[owner]): return false
 	return true
 
-static func write(snapshot: Dictionary, config: Dictionary, random_state: int, draft: Dictionary, path: String = PATH, session: Dictionary = {}, journal: Dictionary = {}, previous_save: Dictionary = {}, decision_player: int = -1, presentation: Dictionary = {}) -> String:
+static func write(snapshot: Dictionary, config: Dictionary, random_state: int, draft: Dictionary, path: String = "", session: Dictionary = {}, journal: Dictionary = {}, previous_save: Dictionary = {}, decision_player: int = -1, presentation: Dictionary = {}) -> String:
+	if path.is_empty(): path = current_path()
 	var payload := {"version": VERSION, "state": snapshot, "config": config, "rng_state": random_state, "attack_draft": draft, "session": session, "journal": journal}
 	if decision_player in [1, 2]: payload.decision_player = decision_player
 	if not presentation.is_empty():
@@ -152,7 +175,8 @@ static func write(snapshot: Dictionary, config: Dictionary, random_state: int, d
 	error = DirAccess.rename_absolute(ProjectSettings.globalize_path(temporary_path), ProjectSettings.globalize_path(path))
 	return "" if error == OK else error_string(error)
 
-static func read(path: String = PATH) -> Dictionary:
+static func read(path: String = "") -> Dictionary:
+	if path.is_empty(): path = current_path()
 	var primary := read_snapshot_file(path)
 	if not primary.has("error"): return primary
 	# A save from a newer build is valid data that this build cannot interpret;
@@ -189,5 +213,24 @@ static func _read_file(path: String) -> Dictionary:
 	if not value.get("rng_state") is int: return {"error": "Invalid random-number generator state."}
 	if value.has("decision_player") and (not value.decision_player is int or int(value.decision_player) not in [1, 2]): return {"error": "Invalid saved decision owner."}
 	if value.has("presentation") and not valid_presentation(value.presentation): return {"error": "Invalid local appearance snapshot."}
+	# Backward-compatible multi-detachment normalization: legacy saves carry
+	# state.detachments {owner: String} and load unchanged (exact-resume
+	# equality is preserved); only saves whose detachments already use the
+	# list form gain a derived detachments_all when it is missing.
+	var loaded_state: Variant = value.get("state", null)
+	if loaded_state is Dictionary:
+		var st: Dictionary = loaded_state
+		if st.get("detachments", null) is Dictionary and not st.has("detachments_all"):
+			var needs_derived := false
+			for owner_key2: Variant in (st.detachments as Dictionary).values():
+				if owner_key2 is Array:
+					needs_derived = true
+					break
+			if needs_derived:
+				var derived: Dictionary = {}
+				for owner_key: Variant in (st.detachments as Dictionary).keys():
+					var only: Variant = (st.detachments as Dictionary)[owner_key]
+					derived[owner_key] = [str(only)] if only is String else only
+				st["detachments_all"] = derived
 	return value
 

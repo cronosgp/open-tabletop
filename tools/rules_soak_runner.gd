@@ -245,6 +245,7 @@ func _run_match(spec: Dictionary, catalog_node, failures_dir: String) -> Diction
 		"status": "setup_error", "steps": 0, "winner": 0, "round": 0,
 		"illegal_attempts": 0, "illegal_commands": 0,
 		"command_kinds": {}, "phases": {}, "triggered_capabilities": [],
+		"admitted_capabilities": [], "interactive_capabilities": [], "passive_capabilities": [],
 		"violations": [], "determinism": {}, "error": "", "repro_path": "", "final_hash": "",
 	}
 	var sel_a := _selection_for(catalog_node, result.faction_a, result.detachment_a)
@@ -327,6 +328,18 @@ func _run_match(spec: Dictionary, catalog_node, failures_dir: String) -> Diction
 	result.round = int(state.get("round", 1))
 	result.violations = violations
 	result.triggered_capabilities = triggered.keys()
+	# Coverage tiers (Milestone B): admitted = registry capabilities enabled
+	# for this match; interactive = fired through FactionInteractiveActions;
+	# passive = triggered by hooks/uses without an interactive activation.
+	var admitted: Dictionary = state.get("capabilities", {}) if state.get("capabilities", {}) is Dictionary else {}
+	result.admitted_capabilities = admitted.keys()
+	var activations: Dictionary = state.get("capability_activations", {}) if state.get("capability_activations", {}) is Dictionary else {}
+	result.interactive_capabilities = activations.keys()
+	var passive: Array = []
+	for cap_name: String in triggered.keys():
+		if not activations.has(cap_name):
+			passive.append(cap_name)
+	result.passive_capabilities = passive
 	result.final_hash = Determinism.canonical_hash(state)
 	for p: int in [1, 2]:
 		var b: RefCounted = bots[p]

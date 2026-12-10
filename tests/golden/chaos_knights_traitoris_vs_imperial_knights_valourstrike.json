@@ -6,7 +6,7 @@
   "error": "",
   "faction_a": "Chaos Knights",
   "faction_b": "Imperial Knights",
-  "final_hash": "ea887e14baf79c85abc7c70bcec3e0145874dc656af2f8e94b4f7b0f953e58b6",
+  "final_hash": "63feaa7588f22fba85948b01b84fa7dcefe6fcedb40e43e6ddfe8244e135fe0e",
   "rounds": [
     {
       "breakdown_trace": {},
@@ -32,10 +32,10 @@
         "wound_target": 4
       },
       "cp": {
-        "1": 2,
-        "2": 2
+        "1": 1,
+        "2": 0
       },
-      "hash": "4280bea2ad01af7872f291784cb07bd1d29f96a46fb24d0b7c8921a216296d28",
+      "hash": "0500c23a3ed209943f4a1b2a95145487e27f08719073bd06ae1983e61aeaa77e",
       "label": "round-2",
       "living": {
         "1": 3,
@@ -53,10 +53,10 @@
         "wound_target": 3
       },
       "cp": {
-        "1": 4,
-        "2": 4
+        "1": 1,
+        "2": 0
       },
-      "hash": "9eaba3c3c8fdddfdc20f30f49d0f797e7b1edecd4942e6a43b82cebc854e5e85",
+      "hash": "c7ad5df2aa39804c0eac44ce80946e9859be37b47f39503fc1de0bb45569d1fb",
       "label": "round-3",
       "living": {
         "1": 3,
@@ -74,10 +74,10 @@
         "wound_target": 3
       },
       "cp": {
-        "1": 6,
-        "2": 6
+        "1": 1,
+        "2": 0
       },
-      "hash": "2cbc6b16356052c5cbb34e41b307080607a3a3449f3fab4140ae2b2354c22821",
+      "hash": "33f5f3b429c5f580360e84b8a102a03ed5419b14110161dd2fbac8f6c46a1779",
       "label": "round-4",
       "living": {
         "1": 3,
@@ -95,10 +95,10 @@
         "wound_target": 3
       },
       "cp": {
-        "1": 8,
-        "2": 8
+        "1": 1,
+        "2": 0
       },
-      "hash": "20285ec9abd3184a81c44667327fa1b8c6d87d16948276171472281cabd86f91",
+      "hash": "b49912134947254761ad24f346428af9a88c7bf98ff4b25340a7a0a7e8fd7f3c",
       "label": "round-5",
       "living": {
         "1": 3,
@@ -116,10 +116,10 @@
         "wound_target": 3
       },
       "cp": {
-        "1": 10,
-        "2": 10
+        "1": 1,
+        "2": 0
       },
-      "hash": "ea887e14baf79c85abc7c70bcec3e0145874dc656af2f8e94b4f7b0f953e58b6",
+      "hash": "63feaa7588f22fba85948b01b84fa7dcefe6fcedb40e43e6ddfe8244e135fe0e",
       "label": "final",
       "living": {
         "1": 3,
@@ -133,6 +133,6 @@
   "scenario_id": "chaos_knights_traitoris_vs_imperial_knights_valourstrike",
   "seed": 4104,
   "status": "pass",
-  "steps": 161,
+  "steps": 172,
   "winner": -1
 }

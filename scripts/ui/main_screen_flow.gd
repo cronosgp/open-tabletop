@@ -1717,7 +1717,7 @@ static func open_unit_choice_help(host) -> void:
 	if scroll != null: scroll.call_deferred("ensure_control_visible", host.unit_choice_reference)
 
 static func setup_required_summary(host, owner: int) -> String:
-	var finish_choice: Variant = host._setup_finish_choice(owner)
+	var finish_choice: Variant = host.MainScreenFlow.setup_finish_choice(host, owner)
 	if not finish_choice.is_empty():
 		var probe: Dictionary = host.Combat.UnitActions.apply(host.state.duplicate(true), owner, finish_choice, Vector2.ZERO, func() -> int: return 1)
 		var validator_error := str(probe.get("error", ""))
@@ -2175,3 +2175,75 @@ static func _cycle_friendly_unit(host, step: int) -> bool:
 	host._refresh_for_selection()
 	host._focus_selected_unit()
 	return true
+
+
+static func make_setup_foldout(host, parent: VBoxContainer, title_text: String, description: String = "") -> VBoxContainer:
+	var header := Button.new()
+	header.text = "＋  " + title_text
+	header.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	header.toggle_mode = true
+	header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.custom_minimum_size.y = 38
+	parent.add_child(header)
+	var body := setup_section(host, parent, title_text, description)
+	var card := body.get_parent() as PanelContainer
+	card.visible = false
+	body.get_child(0).queue_free()
+	header.toggled.connect(func(open: bool):
+		card.visible = open
+		header.text = ("－  " if open else "＋  ") + title_text
+	)
+	return body
+
+
+static func unit_choice_error(host, model: int) -> String:
+	if host.state.phase == "charge": return host.Combat.charge_declaration_error(host.state, host._local_player(), model, host.state.revision)
+	if host.state.phase == "fight":
+		if not host.state.units.has(model): return "Select a living model in your unit."
+		if int(host.state.units[model].squad) not in host.Combat.FightQueue.choices(host.state, host._local_player()): return "Select a unit in the current fight priority or reaction queue."
+		if host.state.fight_step in ["attacks", "consolidation_reaction"]: return host.Combat.attack_window_error(host.state, host._local_player(), model, host.state.revision, true)
+		return ""
+	if host.state.phase == "movement":
+		var first_error := ""
+		for move_type: String in host.MOVE_TYPES:
+			var error: String = host.Combat.movement_choice_error_after_command(host.state, host._local_player(), model, move_type, host._ui_command_error(host._local_player()))
+			if error.is_empty(): return ""
+			if first_error.is_empty(): first_error = error
+		return first_error
+	return host.Combat.attack_window_error(host.state, host._local_player(), model, host.state.revision, false)
+
+
+static func awakened_attachment_identity(host, bodyguard: int) -> Dictionary:
+	var decision: Dictionary = host._pending_ui_decision(["awakened-attachment"])
+	for option: Dictionary in decision.get("legal_options", []):
+		if str(option.get("action", "")) == "awakened-attachment" and int(option.get("target", -2)) == bodyguard:
+			return {"decision_id": str(decision.get("decision_id", "")), "option_id": str(option.get("id", ""))}
+	return {"decision_id": "", "option_id": ""}
+
+
+static func unit_choice_payload(host, choice: Dictionary) -> Dictionary:
+	var decision: Dictionary = host._pending_ui_decision(["mission-preparation", "unit-actions"])
+	if decision.is_empty(): return choice
+	var option_id := ""
+	for option: Dictionary in decision.legal_options:
+		if str(choice.get("action", "")) != str(option.get("action", "")): continue
+		if int(choice.get("model", -1)) != int(option.get("model", -1)): continue
+		if int(choice.get("target", -1)) != int(option.get("target", -1)): continue
+		if str(choice.get("value", "")) != str(option.get("value", "")): continue
+		if int(choice.get("enemy_target", -1)) != int(option.get("enemy_target", -1)): continue
+		option_id = str(option.get("id", ""))
+		break
+	return {"_decision_type": host.MatchCommandService.UNIT_CHOICE_ENVELOPE, "decision_id": str(decision.decision_id), "option_id": option_id, "choice": choice.duplicate(true)}
+
+
+static func request_setup_finish(host) -> void:
+	if not host.combat_enabled:
+		host._feedback(host._local_player(), "Army preparation is unavailable outside a match.")
+		return
+	var choice := setup_finish_choice(host, host.Combat.UnitActions.setup_actor(host.state))
+	if choice.is_empty():
+		host._feedback(host._local_player(), "Army preparation is not available right now. Refresh the current match state and try again.")
+		return
+	var submitted: Dictionary = host.MainScreenFlow.unit_choice_payload(host, choice)
+	if host.mode == "client": host.request_unit_action.rpc_id(1, submitted, Vector2.ZERO, host.state.revision)
+	else: host._apply_unit_action(host._local_player(), submitted, Vector2.ZERO, host.state.revision)
