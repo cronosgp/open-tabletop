@@ -52,6 +52,7 @@ const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
 const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
 const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_children_rules.gd")
 const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
+const TyranidsRules = preload("res://scripts/edition_11/tyranids_rules.gd")
 const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd")
 const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
 const CanoptekCourt = preload("res://scripts/edition_11/canoptek_court.gd")
@@ -797,6 +798,8 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 		var gsc_crit := GenestealerCultsRules.critical_hit_target(state, squad)
 		if gsc_crit < 6:
 			context.critical_hit_threshold = mini(int(context.get("critical_hit_threshold", 6)), gsc_crit)
+		if melee and TyranidsRules.adrenal_surge_active(state, squad):
+			context.critical_hit_threshold = mini(int(context.get("critical_hit_threshold", 6)), 5)
 		if UnitAbilities.has(state, squad, "fortis-doctrines") and FortisDoctrines.target_strength_tier(state, row.target) > 0:
 			context.hit_modifier += 1
 		if not melee and DetachmentStratagems.hurtling_active(state, row.target): context.hit_modifier -= 1

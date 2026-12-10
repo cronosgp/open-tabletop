@@ -107,11 +107,11 @@ windowed OpenGL captures for the HUD panel.
   (Booby Trap, Decoy, Sensor Sweep, Triangulate, Surveil the Foe, Extract
   Intelligence, Maintain Control, Vanguard Operation) through the generic
   mission-action plumbing in `actions.gd` / `unit_action_dispatch.gd`.
-  Bounded approximations (documented in
-  [chapter-approved-mission.md](../rules/chapter-approved-mission.md)):
-  Purge and Secure's within-range destruction attribution and Consecrate's
-  consecrating-unit selection use deterministic end-of-turn proxies, and
-  terrain-area markers map onto objective terrain areas.
+  Kill attribution is exact via the engine destruction ledger
+  (`state.destruction_ledger` at attack commit); remaining bounds
+  (documented in [chapter-approved-mission.md](../rules/chapter-approved-mission.md)):
+  non-attack deaths are not ledgered, and terrain-area markers map onto
+  objective terrain areas.
 - **C2 Multi-detachment DP composition.** `detachments: Array[String]`
   supported backward-compatibly alongside legacy `detachment_id: String` in
   `ArmyLegality` (context → selection array → legacy string), MatchSave
@@ -159,14 +159,47 @@ windowed OpenGL captures for the HUD panel.
 - `python -m unittest tests.test_architecture`: OK (0 preload cycles).
 - `python tools/localization_tool.py audit`: clean.
 
+## Follow-up completion (activators, exact attribution, populated panel)
+
+- **Real activators for all generic-path factions.** Tyranids, T'au,
+  Chaos Space Marines, Thousand Sons, Adepta Sororitas, Adeptus
+  Mechanicus, Aeldari, Astra Militarum, Death Guard, and World Eaters now
+  expose `activate_stratagem` mirroring the established pattern: detachment/
+  squad/CP validation (with each module's own CP-discount hook), exactly-once
+  CP deduction, and recording into the module bucket
+  (`state.<faction>.active_stratagems`) that existing combat hooks consume —
+  e.g. Death Guard *Disgustingly Resilient* damage reduction and World
+  Eaters *Hack and Slash* AP are live through their pre-existing hooks.
+  Tyranids' Invasion Fleet cards are wired from the verified live texts:
+  *Rapid Regeneration* Feel No Pain 6+/5+ in Synapse Range, *Adrenal Surge*
+  Critical Hits on 5+ in the Fight phase (AttackPlan crit threshold), and
+  *Endless Swarm* returning D3+3 destroyed models immediately. Cards in
+  other detachments whose effects have no consuming hook yet still record a
+  real CP-costed activation in the bucket.
+- **Explicit interactive hooks.** Tyranids expose Shadow in the Warp and
+  Protean Purpose; Thousand Sons expose Warpmeld Sacrifice (offence/
+  defence) — both through `interactive_actions` /
+  `execute_interactive_action` on the unified dispatcher.
+- **Space Marines in the dispatcher.** `DetachmentStratagems` gained
+  `activate_stratagem` delegating to its live `apply` path, and the
+  dispatcher discovers Gladius/Protocol/family rules gated by the
+  authoritative `DetachmentStratagems.error()` validator.
+- **Exact kill attribution.** `state.destruction_ledger` is recorded at
+  every attack commit (`_commit_finished_attack`) with victim/killer squads
+  and objectives in range at kill time; Purge and Secure (b) and Consecrate
+  now consume it exactly (no proxies). Non-attack deaths (Deadly Demise,
+  stratagem mortal wounds) remain outside the ledger by design.
+- **Populated panel capture.** The `match-hud` visual fixture now enters an
+  early Shooting phase window and scrolls the Faction Actions list into
+  frame; the 1920×1080 capture shows live Detachment Stratagem buttons with
+  CP costs. Gates re-run after these changes: soak 46/46, golden 6/6,
+  Python suite 185 OK, visual regression 8/8, chapter-attack suites green.
+
 ## Boundaries
 
 - Separate-machine two-PC LAN validation and human 5-round playtests remain
   explicit external gates; nothing here claims them as passed.
-- Generic-path stratagem activations for modules without an activator hook
-  record the activation and squad marker but do not yet apply the card's
-  combat effect — migrate those modules to real activators under golden
-  coverage.
-- Space Marines' live stratagems continue through the existing
-  DetachmentStratagems/unit-choice path; the dispatcher's table discovery
-  covers the other 22 factions' `STRATAGEMS` catalogs uniformly.
+- Stratagems in non-default detachments of the ten activator modules record
+  real CP-costed activations in their module buckets; combat effects apply
+  where a consuming hook exists (listed above) and remain to be wired per
+  card under golden coverage for the rest.

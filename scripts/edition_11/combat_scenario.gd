@@ -2535,7 +2535,60 @@ static func _finish_attack(state: Dictionary, squad: int, player: int, entries: 
 		if not charge_frame_error.is_empty(): return {"error": charge_frame_error}
 	return committed
 
+## Exact destruction attribution ledger (Chapter Approved Purge and Secure /
+## Consecrate): every attack resolution that wipes a target squad records
+## {turn, round, phase, victim_squad, victim_owner, killer_squad,
+## killer_owner, killer_objectives} on state["destruction_ledger"].
+## killer_objectives lists mission objective indices any living killer model
+## was within range of at commit time. Non-attack deaths (Deadly Demise,
+## stratagem mortal wounds) are intentionally not recorded here.
+static func _record_destruction_ledger(state: Dictionary, killer_squad: int, killer_owner: int, resolved: Dictionary) -> void:
+	var destroyed_models: Array[int] = []
+	for pool: Dictionary in resolved.get("pools", []):
+		for allocation: Dictionary in pool.get("allocations", []):
+			var model := int(allocation.get("model", -1))
+			if model >= 0 and state.units.has(model) and int(state.units[model].get("wounds", 1)) <= 0 and model not in destroyed_models:
+				destroyed_models.append(model)
+	if destroyed_models.is_empty():
+		return
+	if not state.get("destruction_ledger", null) is Array:
+		state.destruction_ledger = []
+	var killer_objectives: Array[int] = []
+	var objectives: Array = state.get("mission", {}).get("objectives", [])
+	for model2: int in living(state, killer_squad):
+		for obj_idx in range(objectives.size()):
+			if obj_idx not in killer_objectives and Objectives.in_range(state.units[model2], objectives[obj_idx]):
+				killer_objectives.append(obj_idx)
+	var wiped_squads: Array[int] = []
+	for model3: int in destroyed_models:
+		var victim_squad := int(state.units[model3].get("squad", -1))
+		if victim_squad >= 0 and victim_squad not in wiped_squads and living(state, victim_squad).is_empty():
+			wiped_squads.append(victim_squad)
+	for victim_squad2: int in wiped_squads:
+		var victim_owner := int(state.squads[victim_squad2].get("owner", -1)) if state.squads.has(victim_squad2) else -1
+		var dedup_key := "%d:%d:%d:%d" % [int(state.get("turn", 1)), victim_squad2, killer_squad, int(state.get("revision", 0))]
+		var exists := false
+		for existing: Dictionary in state.destruction_ledger:
+			if str(existing.get("dedup_key", "")) == dedup_key:
+				exists = true
+				break
+		if exists:
+			continue
+		state.destruction_ledger.append({
+			"dedup_key": dedup_key,
+			"turn": int(state.get("turn", 1)),
+			"round": int(state.get("round", 1)),
+			"phase": str(state.get("phase", "")),
+			"victim_squad": victim_squad2,
+			"victim_owner": victim_owner,
+			"killer_squad": killer_squad,
+			"killer_owner": killer_owner,
+			"killer_objectives": killer_objectives.duplicate(),
+		})
+
+
 static func _commit_finished_attack(state: Dictionary, squad: int, player: int, entries: Array, melee: bool, prepared: Dictionary, resolved: Dictionary, roller: Callable) -> Dictionary:
+	_record_destruction_ledger(state, squad, player, resolved)
 	if melee:
 		var unit_abilities: Dictionary = state.get("unit_abilities", {})
 		if unit_abilities.get("banner_active", {}).has(squad): unit_abilities.banner_active.erase(squad)

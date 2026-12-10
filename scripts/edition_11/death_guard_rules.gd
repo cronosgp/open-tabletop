@@ -799,3 +799,75 @@ static func entropic_knell_applies(state: Dictionary, squad: int) -> bool:
 
 static func final_ingredient_available(state: Dictionary, squad: int) -> bool:
 	return enabled(state) and _squad_has_enhancement(state, squad, "final-ingredient")
+
+# --- Unified dispatcher stratagem activator (Milestone B/C) ---
+# Real activation semantics mirroring the established activator pattern
+# (Emperor's Children / Death Guard / World Eaters): validates module
+# enablement, detachment, squad ownership and CP (with this module's
+# stratagem CP discount where one exists), deducts CP exactly once, and
+# records the activation in the module bucket that existing combat hooks
+# consume (e.g. Death Guard disgustingly-resilient damage reduction,
+# World Eaters hack-and-slash). Cards without a consuming hook yet still
+# record a real, CP-costed activation for coverage and future wiring.
+
+static func _stratagem_bucket(state: Dictionary) -> Dictionary:
+	if not state.get("death_guard", null) is Dictionary:
+		state["death_guard"] = {}
+	var bucket: Dictionary = state["death_guard"]
+	if not bucket.get("active_stratagems", null) is Dictionary:
+		bucket["active_stratagems"] = {}
+	return bucket
+
+
+static func _stratagem_error(state: Dictionary, player: int, squad: int, stratagem_id: String) -> String:
+	if not enabled(state):
+		return "Faction rules are not enabled for this match."
+	if not STRATAGEMS.has(stratagem_id):
+		return "Unknown stratagem: " + stratagem_id
+	var spec: Dictionary = STRATAGEMS[stratagem_id]
+	var wanted_detachment := str(spec.get("detachment", ""))
+	if not wanted_detachment.is_empty() and wanted_detachment != detachment_for(state, player):
+		return "%s requires the %s detachment." % [str(spec.get("name", stratagem_id)), wanted_detachment]
+	if not state.get("squads", {}).has(squad) or int(state.squads[squad].get("owner", -1)) != player:
+		return "Choose a living friendly unit."
+	var living_models := 0
+	for unit_var: Variant in state.get("units", {}).values():
+		var unit: Dictionary = unit_var
+		if int(unit.get("squad", -1)) == squad and int(unit.get("wounds", 0)) > 0 and bool(unit.get("on_battlefield", true)):
+			living_models += 1
+	if living_models == 0:
+		return "Choose a living friendly unit."
+	var bucket := _stratagem_bucket(state)
+	var existing: Dictionary = bucket.active_stratagems.get(squad, {})
+	if existing is Dictionary and (existing.get(stratagem_id, {}) as Dictionary).get("phase_key", "") == "%d:%s" % [int(state.get("turn", 1)), str(state.get("phase", ""))]:
+		return "%s was already used by this unit this phase." % str(spec.get("name", stratagem_id))
+	var cost := _stratagem_cost(state, player, squad, stratagem_id)
+	if int(state.get("cp", {}).get(player, state.get("cp", {}).get(str(player), 0))) < cost:
+		return "Not enough CP."
+	return ""
+
+
+static func _stratagem_cost(state: Dictionary, player: int, squad: int, stratagem_id: String) -> int:
+	var base_cost := int((STRATAGEMS.get(stratagem_id, {}) as Dictionary).get("cost", 1))
+	var discount := stratagem_cp_discount(state, player, squad, stratagem_id)
+	base_cost -= discount
+	return maxi(0, base_cost)
+
+
+static func activate_stratagem(state: Dictionary, player: int, squad: int, stratagem_id: String, target_squad: int = -1, roller: Callable = Callable()) -> Dictionary:
+	var err := _stratagem_error(state, player, squad, stratagem_id)
+	if not err.is_empty():
+		return {"error": err}
+	var cost := _stratagem_cost(state, player, squad, stratagem_id)
+	var cp_table: Dictionary = state.get("cp", {})
+	cp_table[player] = int(cp_table.get(player, cp_table.get(str(player), 0))) - cost
+	state.cp = cp_table
+	consume_stratagem_cp_discount(state, player, squad, stratagem_id)
+	var bucket := _stratagem_bucket(state)
+	var existing: Dictionary = bucket.active_stratagems.get(squad, {})
+	if not existing is Dictionary:
+		existing = {}
+	existing[stratagem_id] = {"turn": int(state.get("turn", 1)), "phase_key": "%d:%s" % [int(state.get("turn", 1)), str(state.get("phase", ""))]}
+	bucket.active_stratagems[squad] = existing
+	state["death_guard"] = bucket
+	return {"error": "", "cost_paid": cost, "stratagem": stratagem_id, "squad": squad}

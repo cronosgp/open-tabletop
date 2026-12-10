@@ -1406,34 +1406,32 @@ static func _condemned_squads(s: Dictionary, player: int, opponent: int) -> Arra
 
 
 static func _place_consecration(s: Dictionary, player: int, opponent: int, losses: Dictionary) -> void:
-	var kills := int(losses.get("units", {}).get(opponent, 0))
-	if kills <= 0:
-		return
+	# Exact attribution via the destruction ledger: each distinct friendly
+	# killer squad this turn that destroyed an enemy unit and was within
+	# range of an objective at kill time consecrates one such objective.
 	var m: Dictionary = s.mission
 	if not m.get("consecrated", null) is Dictionary:
 		m.consecrated = {1: [], 2: []}
 	var consecrated: Array = m.consecrated.get(player, m.consecrated.get(str(player), []))
 	var home_role := "attacker" if player == int(m.get("attacker", 1)) else "defender"
-	var squad_ids: Array = s.squads.keys()
-	squad_ids.sort()
-	for squad: int in squad_ids:
-		if consecrated.size() >= 24 or kills <= 0:
-			break
-		if int(s.squads[squad].get("owner", -1)) != player or G.alive(s, squad).is_empty():
+	var killer_squads: Array[int] = []
+	for entry: Dictionary in s.get("destruction_ledger", []):
+		if int(entry.get("turn", -1)) != int(s.turn):
 			continue
-		for model: int in G.alive(s, squad):
-			var placed_here := false
-			for idx in range(m.get("objectives", []).size()):
-				var objective: Dictionary = m.objectives[idx]
-				if str(objective.get("role", "")) == home_role or idx in consecrated:
-					continue
-				if Objectives.in_range(s.units[model], objective):
-					consecrated.append(idx)
-					kills -= 1
-					placed_here = true
-					break
-			if placed_here:
-				break
+		if int(entry.get("victim_owner", -1)) != opponent or int(entry.get("killer_owner", -1)) != player:
+			continue
+		var killer_squad := int(entry.get("killer_squad", -1))
+		if killer_squad < 0 or killer_squad in killer_squads:
+			continue
+		killer_squads.append(killer_squad)
+		for obj_var: Variant in entry.get("killer_objectives", []):
+			var obj_idx := int(obj_var)
+			if obj_idx < 0 or obj_idx >= m.objectives.size() or obj_idx in consecrated:
+				continue
+			if str(m.objectives[obj_idx].get("role", "")) == home_role:
+				continue
+			consecrated.append(obj_idx)
+			break
 	m.consecrated[player] = consecrated
 
 
@@ -1526,20 +1524,14 @@ static func _score_primary(s: Dictionary, losses: Dictionary) -> void:
 		"purge-and-secure":
 			if _primary_checkpoint(s) and non_home > 0: award(s, player, "primary", non_home * 4, s.phase)
 			if s.phase == "end_turn":
+				# Exact attribution via the destruction ledger: (a) enemy that
+				# started the turn within range of an objective was destroyed,
+				# or (b) a friendly unit within range of an objective at kill
+				# time destroyed an enemy unit this turn.
 				var purge_hit := _enemy_started_on_objectives_destroyed(s, opponent)
-				if not purge_hit and int(losses.units.get(opponent, 0)) > 0:
-					# Bounded attribution: an enemy destroyed this turn while a
-					# friendly unit is within range of an objective at scoring.
-					for squad2: int in s.squads:
-						if int(s.squads[squad2].get("owner", -1)) != player or G.alive(s, squad2).is_empty(): continue
-						var near_objective := false
-						for model2: int in G.alive(s, squad2):
-							for objective2: Dictionary in m.objectives:
-								if Objectives.in_range(s.units[model2], objective2):
-									near_objective = true
-									break
-							if near_objective: break
-						if near_objective:
+				if not purge_hit:
+					for entry: Dictionary in s.get("destruction_ledger", []):
+						if int(entry.get("turn", -1)) == int(s.turn) and int(entry.get("victim_owner", -1)) == opponent and int(entry.get("killer_owner", -1)) == player and not (entry.get("killer_objectives", []) as Array).is_empty():
 							purge_hit = true
 							break
 				if purge_hit: award(s, player, "primary", 3, "end turn")

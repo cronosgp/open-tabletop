@@ -91,6 +91,7 @@ func run() -> void:
 		"phase": "shooting", "active": 2, "turn": 2, "round": 2, "revision": 0,
 		"test_winner": 0, "cp": {1: 5, 2: 5},
 		"detachments": {2: "invasion-fleet"},
+		"tyranids": {"enabled": true, "detachments": {2: "invasion-fleet"}, "active_stratagems": {}},
 		"squads": {10: {"id": 10, "owner": 2, "faction": "Tyranids"}},
 		"units": {100: {"squad": 10, "wounds": 5, "on_battlefield": true, "definition_id": "40kdc:11e:tyranids:termagants"}},
 	}
@@ -103,6 +104,27 @@ func run() -> void:
 		check(str(tres.get("error", "")).is_empty(), "generic stratagem activation executes: %s" % str(tres.get("error", "")))
 		check(int(tstate.cp[2]) == tcp - 1, "generic path deducts CP in dispatcher")
 		check(int(tstate.get("capability_activations", {}).get("rapid-regeneration", 0)) == 1, "generic activation recorded")
-		check(not tstate.squads[10].get("faction_stratagem_buffs", []).is_empty(), "generic activation marks the squad")
+		check((tstate.tyranids.get("active_stratagems", {}).get(10, {}) as Dictionary).has("rapid-regeneration"), "activator records into the Tyranids module bucket")
+	# Space Marines discovery through DetachmentStratagems.error().
+	var sm_state: Dictionary = Prepared.initial_state({"unit_abilities": true, "core_stratagems": true, "combat_doctrines": true, "marine_detachments": {1: "gladius", 2: "gladius"}}, {1: marine, 2: necron})
+	check(not sm_state.has("error"), "SM prepared state builds: %s" % str(sm_state.get("error", "")))
+	if not sm_state.has("error"):
+		sm_state.phase = "shooting"
+		sm_state.active = 1
+		sm_state.turn = 2
+		sm_state.cp = {1: 5, 2: 5}
+		var sm_rows := FIA.available_actions(sm_state, 1)
+		var sm_descriptor: Dictionary = {}
+		for row_var3: Variant in sm_rows:
+			var row3: Dictionary = row_var3
+			if str(row3.get("faction_id", "")) == "Space Marines":
+				sm_descriptor = row3
+				break
+		check(not sm_descriptor.is_empty(), "Space Marine stratagem discovered via dispatcher")
+		if not sm_descriptor.is_empty():
+			var sm_cp_before := int(sm_state.cp[1])
+			var sm_result := MCS.execute(sm_state, 1, {"kind": MCS.FACTION_INTERACTIVE_ACTION, "action_id": str(sm_descriptor.get("action_id", "")), "squad": int(sm_descriptor.get("squad", -1)), "revision": int(sm_state.revision)}, func(): return 6)
+			check(str(sm_result.get("error", "")).is_empty(), "Space Marine stratagem executes through dispatcher: %s" % str(sm_result.get("error", "")))
+			check(int(sm_state.cp[1]) < sm_cp_before, "Space Marine stratagem spent CP")
 	print("Faction interactive actions: %d failures" % failures)
 	quit(0 if failures == 0 else 1)

@@ -25,6 +25,22 @@ extends RefCounted
 ## deterministically when the underlying module did not advance it.
 
 const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
+const SMStratagems = preload("res://scripts/edition_11/detachment_stratagems.gd")
+
+## Space Marine detachment stratagem rule ids surfaced through the unified
+## dispatcher. DetachmentStratagems.error() remains the authoritative
+## validator (detachment enablement, phase, CP, windows), so listing a rule
+## here only makes it a candidate; unavailable rules never appear.
+const SM_CANDIDATE_RULES: Array[String] = [
+	"gladius-adaptive-strategy", "gladius-storm-of-devastation", "gladius-armour-of-contempt",
+	"gladius-might-of-angels", "gladius-a-worthy-death", "gladius-responsive-tactics",
+	"protocol-of-the-hungry-void", "protocol-of-the-sudden-storm", "protocol-of-the-conquering-tyrant",
+	"protocol-of-the-undying-legions", "protocol-of-the-eternal-revenant", "protocol-of-the-vengeful-stars",
+	"stormlance-wind-swift-evasion", "stormlance-sudden-onslaught", "stormlance-hurtling-targets",
+	"ironclad-adamantine-terror", "ironclad-mercy-is-weakness", "ironclad-unstoppable-advance",
+	"wrath-of-the-rock-knights-of-iron", "spearpoint-flawless-riders", "spearpoint-mobile-lethality",
+	"terminator-tactical-dreadnought-fortitude", "darkflight-wings-of-shadow",
+]
 
 const SOURCE_STRATAGEM := "detachment-stratagem"
 const SOURCE_INTERACTIVE := "interactive-ability"
@@ -49,6 +65,47 @@ static func available_actions(state: Dictionary, player: int) -> Array[Dictionar
 		var faction_id := FactionRegistry.faction_for_module(mod)
 		out.append_array(_stratagem_actions(state, player, mod, faction_id, phase, friendly))
 		out.append_array(_interactive_actions(state, player, mod, faction_id))
+	out.append_array(_space_marine_actions(state, player, friendly))
+	return out
+
+
+static func _space_marine_actions(state: Dictionary, player: int, friendly: Array[int]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if "Space Marines" not in _player_faction_names(state, player):
+		return out
+	if not SMStratagems.enabled(state):
+		return out
+	var cp := int(state.get("cp", {}).get(player, state.get("cp", {}).get(str(player), 0)))
+	if cp < 1:
+		return out
+	var candidates: Array[String] = SM_CANDIDATE_RULES.duplicate()
+	var chapter_table: Variant = SMStratagems.ChapterStratagems.STRATAGEMS
+	if chapter_table is Dictionary:
+		for key: Variant in (chapter_table as Dictionary).keys():
+			if str(key) not in candidates:
+				candidates.append(str(key))
+	for rule_id: String in candidates:
+		if _uses(state, rule_id) > 0:
+			continue
+		for squad: int in friendly:
+			if not SMStratagems.error(state, player, squad, rule_id).is_empty():
+				continue
+			var label := rule_id.replace("-", " ").capitalize()
+			out.append({
+				"action_id": rule_id,
+				"source_kind": SOURCE_STRATAGEM,
+				"faction_id": "Space Marines",
+				"capability_id": rule_id,
+				"label": label,
+				"cp_cost": 1,
+				"squad": squad,
+				"target_squad": -1,
+				"option": "",
+				"summary": label,
+				"module_path": "res://scripts/edition_11/detachment_stratagems.gd",
+				"stratagem_id": rule_id,
+			})
+			break
 	return out
 
 
