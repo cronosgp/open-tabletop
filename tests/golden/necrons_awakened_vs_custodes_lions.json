@@ -6,7 +6,7 @@
   "error": "",
   "faction_a": "Necrons",
   "faction_b": "Adeptus Custodes",
-  "final_hash": "2dd03f24d9d7118c85770511284805a148c62e1180043a80fd4af25742ffdc12",
+  "final_hash": "3a0fbef4f6485548f301878c953e5cf39af68494271ddafdaffa4d82e03beb09",
   "rounds": [
     {
       "breakdown_trace": {},
@@ -14,7 +14,7 @@
         "1": 0,
         "2": 0
       },
-      "hash": "e1e80a42b3d4011c585be83db6d44ec01208f724f3d51b0de4d7e307dbfc7256",
+      "hash": "88f3f7c883b6806acbefd68efe276cb76d0e3d40d38fccb620ebfe18615374af",
       "label": "initial",
       "living": {
         "1": 16,
@@ -27,18 +27,18 @@
     {
       "breakdown_trace": {
         "hit_modifier": 0,
-        "weapon_name": "Boltgun",
+        "weapon_name": "Guardian Spear",
         "wound_modifier": 0,
-        "wound_target": 4
+        "wound_target": 5
       },
       "cp": {
         "1": 1,
         "2": 2
       },
-      "hash": "acb792952ec50b7adc0198567c0bdea7905f986d2e7c2744e89d0822a2b58e21",
+      "hash": "c50a6eacddd577384e543580b3e401ba74702d046da47df56264c73373e4df0f",
       "label": "round-2",
       "living": {
-        "1": 14,
+        "1": 16,
         "2": 10
       },
       "phase": "start_turn",
@@ -50,16 +50,16 @@
         "hit_modifier": 0,
         "weapon_name": "Boltgun",
         "wound_modifier": 0,
-        "wound_target": 3
+        "wound_target": 5
       },
       "cp": {
         "1": 1,
         "2": 4
       },
-      "hash": "9f0f074f04c9a1fcac5394ecae80ff1536de01e710b2b7babf618909724bedff",
+      "hash": "e2ac5a15c74b0c15dc311ac8f2e9f89cd9ba4fb85b42a8fed3261d5679a40b81",
       "label": "round-3",
       "living": {
-        "1": 10,
+        "1": 16,
         "2": 10
       },
       "phase": "start_turn",
@@ -71,16 +71,16 @@
         "hit_modifier": 0,
         "weapon_name": "Boltgun",
         "wound_modifier": 0,
-        "wound_target": 3
+        "wound_target": 5
       },
       "cp": {
         "1": 1,
-        "2": 6
+        "2": 4
       },
-      "hash": "afb54e5f7d37ae6add3e017b4af2416ac8dad30d7d36d2758a6e859c2a3e3822",
+      "hash": "7fd9ebf4ff6ead6b11f4140a06c948fe46fbb22d363119cc791b8bb0b33b1fb2",
       "label": "round-4",
       "living": {
-        "1": 8,
+        "1": 16,
         "2": 10
       },
       "phase": "start_turn",
@@ -92,16 +92,16 @@
         "hit_modifier": 0,
         "weapon_name": "Boltgun",
         "wound_modifier": 0,
-        "wound_target": 3
+        "wound_target": 5
       },
       "cp": {
         "1": 1,
-        "2": 8
+        "2": 4
       },
-      "hash": "8f4789eef90aae74e53dd85c1db7f6d92af580ddd3687222d133ddb76eb2476e",
+      "hash": "ebd4260b0cfbf38932f3117a356e67a30b87a870952c451a468a53155b0af719",
       "label": "round-5",
       "living": {
-        "1": 8,
+        "1": 16,
         "2": 10
       },
       "phase": "start_turn",
@@ -113,17 +113,17 @@
         "hit_modifier": 0,
         "weapon_name": "Boltgun",
         "wound_modifier": 0,
-        "wound_target": 3
+        "wound_target": 5
       },
       "cp": {
         "1": 1,
-        "2": 10
+        "2": 4
       },
-      "hash": "2dd03f24d9d7118c85770511284805a148c62e1180043a80fd4af25742ffdc12",
+      "hash": "3a0fbef4f6485548f301878c953e5cf39af68494271ddafdaffa4d82e03beb09",
       "label": "final",
       "living": {
-        "1": 7,
-        "2": 10
+        "1": 16,
+        "2": 9
       },
       "phase": "end_turn",
       "round": 5,
@@ -133,6 +133,6 @@
   "scenario_id": "necrons_awakened_vs_custodes_lions",
   "seed": 4102,
   "status": "pass",
-  "steps": 218,
+  "steps": 210,
   "winner": 1
 }

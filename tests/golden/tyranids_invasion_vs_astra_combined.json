@@ -6,7 +6,7 @@
   "error": "",
   "faction_a": "Tyranids",
   "faction_b": "Astra Militarum",
-  "final_hash": "01a9338000510ba959cf3d2f69e0ba5f3a2ae82ce325ee8d02125f53f56180d9",
+  "final_hash": "76e55b97d9c44b0f34b3b1ebc11e69c59b1a2a46db3dff17cb0739fffbef9c47",
   "rounds": [
     {
       "breakdown_trace": {},
@@ -14,7 +14,7 @@
         "1": 0,
         "2": 0
       },
-      "hash": "1dbf1ba24a3a558a4165815db797b6265655f767f49eb19b9faa6e061164d1e1",
+      "hash": "2121acdac4b98600c718fed882d513b0bbc50e349bd28b1924f3279f3cdab725",
       "label": "initial",
       "living": {
         "1": 30,
@@ -30,7 +30,7 @@
         "1": 1,
         "2": 2
       },
-      "hash": "0ddbc96ed947e95d585829d76ed44c347a4045cf2064e94171813ae3a56fb29c",
+      "hash": "d6da0e024ff9f332bb1e5a780b7af8882e038c31864cfb04cb3ec1db18985e48",
       "label": "round-2",
       "living": {
         "1": 30,
@@ -41,15 +41,20 @@
       "vp": {}
     },
     {
-      "breakdown_trace": {},
+      "breakdown_trace": {
+        "hit_modifier": 0,
+        "weapon_name": "Flamer",
+        "wound_modifier": 0,
+        "wound_target": 3
+      },
       "cp": {
         "1": 1,
         "2": 4
       },
-      "hash": "6bb148f6ac9f3f6ee4bf1774bbc1168910a23590fb3683ebd0c9c15687a93a2b",
+      "hash": "d880f8178d6b12c0367c0a0daff25a394b1a86be740d1419b3d15b828c15f90e",
       "label": "round-3",
       "living": {
-        "1": 30,
+        "1": 21,
         "2": 21
       },
       "phase": "start_turn",
@@ -57,48 +62,63 @@
       "vp": {}
     },
     {
-      "breakdown_trace": {},
+      "breakdown_trace": {
+        "hit_modifier": 0,
+        "weapon_name": "Flamer",
+        "wound_modifier": 0,
+        "wound_target": 3
+      },
       "cp": {
         "1": 1,
-        "2": 6
+        "2": 4
       },
-      "hash": "6b5bdfa0fd59e640e94ce3051f34dde369bf4b8d691fdd4b1da79e95072a85ea",
+      "hash": "b1441808c3dce78fe81891e522debffc72de7a2586afea1280061d488f3ebfd9",
       "label": "round-4",
       "living": {
-        "1": 30,
-        "2": 0
+        "1": 20,
+        "2": 19
       },
       "phase": "start_turn",
       "round": 4,
       "vp": {}
     },
     {
-      "breakdown_trace": {},
+      "breakdown_trace": {
+        "hit_modifier": 0,
+        "weapon_name": "Flamer",
+        "wound_modifier": 0,
+        "wound_target": 3
+      },
       "cp": {
         "1": 1,
-        "2": 8
+        "2": 0
       },
-      "hash": "fe084fb90c94e2dd2542a47d83a0988de57e74a7bb1fcf29a8cd1ea18e57295b",
+      "hash": "996f49ab9dc5d81dd112fc281d1988373a7c40d71b0be09c3e6999734614d0b9",
       "label": "round-5",
       "living": {
-        "1": 30,
-        "2": 0
+        "1": 11,
+        "2": 20
       },
       "phase": "start_turn",
       "round": 5,
       "vp": {}
     },
     {
-      "breakdown_trace": {},
+      "breakdown_trace": {
+        "hit_modifier": 0,
+        "weapon_name": "Flamer",
+        "wound_modifier": 0,
+        "wound_target": 3
+      },
       "cp": {
         "1": 1,
-        "2": 10
+        "2": 0
       },
-      "hash": "01a9338000510ba959cf3d2f69e0ba5f3a2ae82ce325ee8d02125f53f56180d9",
+      "hash": "76e55b97d9c44b0f34b3b1ebc11e69c59b1a2a46db3dff17cb0739fffbef9c47",
       "label": "final",
       "living": {
-        "1": 30,
-        "2": 0
+        "1": 10,
+        "2": 20
       },
       "phase": "end_turn",
       "round": 5,
@@ -108,6 +128,6 @@
   "scenario_id": "tyranids_invasion_vs_astra_combined",
   "seed": 4103,
   "status": "pass",
-  "steps": 120,
-  "winner": -1
+  "steps": 205,
+  "winner": 2
 }

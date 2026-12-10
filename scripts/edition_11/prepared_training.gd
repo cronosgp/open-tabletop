@@ -870,7 +870,11 @@ static func _materialize_mixed(state: Dictionary, original: Dictionary, report: 
 				unit.wounds = int(group.stats.wounds)
 				unit.max_wounds = int(group.stats.wounds)
 				BaseGeometry.apply_unit_base(unit, resolved.unit.base)
-				unit.position = Vector2((-12.0 - floori(float(model) / rows) * spacing) if owner == 1 else (12.0 + floori(float(model) / rows) * spacing), (model % rows - (rows - 1) / 2.0) * spacing + (index - (report.unit_count - 1) / 2.0) * 7.0)
+				# Center the formation on the models actually fielded: using
+				# the full row count for 1-2 model units offset lone large
+				# bases by -2*spacing, which could push them off-board.
+				var rows_used := mini(rows, int(entry.models))
+				unit.position = Vector2((-12.0 - floori(float(model) / rows) * spacing) if owner == 1 else (12.0 + floori(float(model) / rows) * spacing), (model % rows - (rows_used - 1) / 2.0) * spacing + (index - (report.unit_count - 1) / 2.0) * 7.0)
 				if model == 0 and resolved.weapons.has("sergeant"):
 					unit.melee_weapons = [{"id": "sergeant-power-weapon", "profiles": {"standard": resolved.weapons.sergeant.duplicate(true)}}]
 				state.units[squad * 100 + model] = unit

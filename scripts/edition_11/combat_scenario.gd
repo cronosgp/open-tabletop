@@ -2760,6 +2760,9 @@ static func _finish_pending_attack(state: Dictionary, roller: Callable) -> Dicti
 		if UnitAbilities.open_destroyed_mark_replacements(state):
 			var suspend_error := _suspend_attack_resolution_frame(state, attack_action_id, "attack-mark-replacement")
 			if not suspend_error.is_empty(): return {"error": suspend_error}
+			# Accepted commands must increment revision (oracle invariant):
+			# opening the replacement window is a completed command step.
+			_event(state, "Attack resolved; choose a replacement mark or quarry.")
 			return {"error": "", "complete": false}
 	var resolved_attack := {"pools": pending.pools, "damage": pending.damage, "killed": pending.killed,
 		"malevolent_arcing": pending.prepared.get("malevolent_arcing", []).duplicate(true),

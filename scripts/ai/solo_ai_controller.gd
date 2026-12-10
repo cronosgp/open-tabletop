@@ -16,6 +16,10 @@ var last_command: Dictionary = {}
 ## (e.g. the Necrons round-2 command-phase loop); force clean progression.
 var _stall_key := ""
 var _stall_count := 0
+## Deployment nudge destinations already tried this match (squad:model:x:y
+## rounded): prevents placement ping-pong loops when suggested deployment
+## keeps failing (e.g. coherency) and nudges alone never progress the match.
+var _deploy_nudge_tried: Dictionary = {}
 
 func reset() -> void:
 	_attempted.clear()
@@ -24,6 +28,7 @@ func reset() -> void:
 	last_command = {}
 	_stall_key = ""
 	_stall_count = 0
+	_deploy_nudge_tried.clear()
 
 func step(state: Dictionary, ai_player: int, roller: Callable = Callable()) -> Dictionary:
 	if int(state.get("test_winner", 0)) != 0 or int(state.get("round", 1)) > 5:
@@ -308,7 +313,7 @@ func _ordered_setup_fallbacks(state: Dictionary, ai_player: int, options: Array,
 		var alt_id := str(alt.get("id", ""))
 		var alt_act := str(alt.get("action", ""))
 		var alt_key := "attach:%d:%d" % [ai_player, int(alt.get("model", -1))] if alt_act == "attach" else _opt_key(int(state.get("turn", 1)), source, alt)
-		if _was_tried(alt_key):
+		if _was_tried(alt_key) and alt_act != "setup-done":
 			continue
 		if need_warlord and alt_act == "warlord":
 			prioritized.append(alt)
@@ -321,7 +326,7 @@ func _ordered_setup_fallbacks(state: Dictionary, ai_player: int, options: Array,
 				prioritized.append(alt)
 		elif need_reserves and "reserve" in alt_act:
 			prioritized.append(alt)
-		elif alt_act != "setup-done":
+		else:
 			remainder.append(alt)
 	prioritized.append_array(remainder)
 	return prioritized
@@ -340,12 +345,18 @@ func _opt_key(turn: int, source: String, opt: Dictionary) -> String:
 
 func _pick_option(source: String, options: Array, dec_id: String, turn: int = 0) -> Dictionary:
 	var fallback: Dictionary = options[0]
+	var setup_source := source in ["unit-actions", "mission-preparation"]
 	for opt_var: Variant in options:
 		var opt: Dictionary = opt_var
-		if _was_tried(_opt_key(turn, source, opt)):
-			continue
 		var act := str(opt.get("action", ""))
 		var val := str(opt.get("value", ""))
+		# setup-done prerequisites (Warlord, attachments, mandatory reserves)
+		# are completed by same-step fallbacks after a failure, so allow
+		# re-picking it on later steps instead of treating it as exhausted.
+		if setup_source and act == "setup-done":
+			return opt
+		if _was_tried(_opt_key(turn, source, opt)):
+			continue
 		if source in ["stratagems", "unit-actions"] and (act.ends_with("-pass") or act.ends_with("-decline") or act.ends_with("-skip") or act == "pass" or act == "setup-done" or val in ["decline", "none", "skip", "setup-done"]):
 			return opt
 		if source == "reanimation" and ("heal" in val or act.ends_with("-pass") or val == "pass"):
@@ -354,8 +365,20 @@ func _pick_option(source: String, options: Array, dec_id: String, turn: int = 0)
 			fallback = opt
 	for opt_var: Variant in options:
 		var opt: Dictionary = opt_var
-		if not _was_tried(_opt_key(turn, source, opt)):
-			return opt
+		if _was_tried(_opt_key(turn, source, opt)):
+			continue
+		# Voluntary reserves are a last resort during setup declarations:
+		# reserving squads just because they are the first untried option
+		# can exhaust the half-army cap and block mandatory Aircraft
+		# placement at setup-done.
+		if setup_source and str(opt.get("action", "")) == "reserve":
+			continue
+		return opt
+	if setup_source:
+		for opt_var2: Variant in options:
+			var opt2: Dictionary = opt_var2
+			if not _was_tried(_opt_key(turn, source, opt2)):
+				return opt2
 	return fallback
 
 func _raw_choice_key(c: Dictionary, turn: int) -> String:
@@ -415,6 +438,14 @@ func _option_to_choice(opt: Dictionary) -> Dictionary:
 			c["enemy_target"] = int(details.enemy_target)
 	return c
 
+func _ring_nudge_points(mpos: Vector2) -> Array[Vector2]:
+	var points: Array[Vector2] = []
+	for dist: float in [1.0, 2.0]:
+		for step_idx: int in range(8):
+			points.append(mpos + Vector2.from_angle(TAU * float(step_idx) / 8.0) * dist)
+	return points
+
+
 func _step_deployment(state: Dictionary, ai_player: int, rev: int, roller: Callable) -> Dictionary:
 	var sug := _exec(state, ai_player, {"kind": MatchCommandService.DEPLOYMENT_DEPLOY_SUGGESTED, "revision": rev}, roller, false)
 	if bool(sug.get("acted", false)):
@@ -423,14 +454,62 @@ func _step_deployment(state: Dictionary, ai_player: int, rev: int, roller: Calla
 	# outside the zone; nudge one model to a validated nearby point instead.
 	var current_squad := Combat.Deployment.current(state)
 	if current_squad >= 0:
-		for mid: int in _living_squad_models(state, current_squad):
-			var mpos := Vector2(state.units[mid].position)
-			for step_idx: int in range(8):
-				var dest := mpos + Vector2.from_angle(TAU * float(step_idx) / 8.0) * 2.0
-				if Combat.Deployment.position_error(state, mid, dest).is_empty():
+		var squad_models := _living_squad_models(state, current_squad)
+		# Phase A (simulation-validated): nearest destinations first; a
+		# candidate is only placed when preset+confirm pass on a duplicate
+		# with that model moved, so a nudge can never trade a zone error
+		# for an overlap/coherency error and walk forever.
+		for invalid_only_pass: bool in [true, false]:
+			for mid: int in squad_models:
+				var mpos := Vector2(state.units[mid].position)
+				if invalid_only_pass and Combat.Deployment.position_error(state, mid, mpos).is_empty():
+					continue
+				var candidates: Array[Vector2] = Combat.Deployment.nudge_points(state, ai_player, mid)
+				candidates.append_array(_ring_nudge_points(mpos))
+				candidates.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_to(mpos) < b.distance_to(mpos))
+				for dest: Vector2 in candidates:
+					if dest.distance_to(mpos) < 0.05:
+						continue
+					var dest_key := "sim:%d:%d:%.1f:%.1f" % [current_squad, mid, dest.x, dest.y]
+					if _deploy_nudge_tried.has(dest_key):
+						continue
+					_deploy_nudge_tried[dest_key] = true
+					if not Combat.Deployment.position_error(state, mid, dest).is_empty():
+						continue
+					var sim: Dictionary = state.duplicate(true)
+					sim.units[mid].position = dest
+					if not Combat.Deployment.preset(sim, ai_player, int(sim.get("revision", rev))).is_empty():
+						continue
+					if not Combat.Deployment.confirm_error(sim).is_empty():
+						continue
 					var placed := _exec(state, ai_player, {"kind": MatchCommandService.PLACE_MODEL, "model": mid, "destination": dest, "revision": int(state.get("revision", rev))}, roller, false)
 					if bool(placed.get("acted", false)):
 						return placed
+		# Phase B (fallback): first individually-legal destination, capped
+		# per squad so a hopeless formation stalls honestly via preset/
+		# confirm instead of walking placements until max_steps.
+		var nudge_count := int(_deploy_nudge_tried.get("count:%d" % current_squad, 0))
+		if nudge_count < 16:
+			for phase_pass: int in range(2):
+				for mid2: int in squad_models:
+					var mpos2 := Vector2(state.units[mid2].position)
+					var own_invalid2 := not Combat.Deployment.position_error(state, mid2, mpos2).is_empty()
+					if phase_pass == 0 and not own_invalid2:
+						continue
+					var candidates2: Array[Vector2] = Combat.Deployment.nudge_points(state, ai_player, mid2) \
+						if phase_pass == 0 else _ring_nudge_points(mpos2)
+					for dest2: Vector2 in candidates2:
+						if dest2.distance_to(mpos2) < 0.05:
+							continue
+						var dest_key2 := "fb:%d:%d:%.1f:%.1f" % [current_squad, mid2, dest2.x, dest2.y]
+						if _deploy_nudge_tried.has(dest_key2):
+							continue
+						_deploy_nudge_tried[dest_key2] = true
+						if Combat.Deployment.position_error(state, mid2, dest2).is_empty():
+							var placed2 := _exec(state, ai_player, {"kind": MatchCommandService.PLACE_MODEL, "model": mid2, "destination": dest2, "revision": int(state.get("revision", rev))}, roller, false)
+							if bool(placed2.get("acted", false)):
+								_deploy_nudge_tried["count:%d" % current_squad] = nudge_count + 1
+								return placed2
 	var pre := _exec(state, ai_player, {"kind": MatchCommandService.DEPLOYMENT_PRESET, "revision": rev}, roller, false)
 	if bool(pre.get("acted", false)):
 		var conf := _exec(state, ai_player, {"kind": MatchCommandService.DEPLOYMENT_CONFIRM, "revision": int(state.get("revision", rev))}, roller, false)

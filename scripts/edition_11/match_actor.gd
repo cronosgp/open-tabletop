@@ -38,9 +38,12 @@ static func pending_state_error(state: Dictionary) -> String:
 		var deployment_index: Variant = deployment.get("index", 0)
 		var deployment_complete: Variant = deployment.get("complete", false)
 		if not deployment_complete is bool: return "Cannot continue while deployment completion state is invalid."
-		if not deployment_order.is_empty():
+		if not deployment_order.is_empty() and not deployment_complete:
+			# After deployment completes, mid-battle Strategic Reserves
+			# placements erase squads from the order; index/size are
+			# historical from then on and must not invalidate the state.
 			if not deployment_index is int or int(deployment_index) < 0 or int(deployment_index) > deployment_order.size(): return "Cannot continue while deployment order is invalid."
-			if int(deployment_index) == deployment_order.size() and not deployment_complete: return "Cannot continue while deployment order is invalid."
+			if int(deployment_index) == deployment_order.size(): return "Cannot continue while deployment order is invalid."
 	var core_reactions: Variant = state.get("core_reactions", {})
 	if typeof(core_reactions) != TYPE_DICTIONARY: return "Cannot continue while reaction decision state is invalid."
 	for field: String in ["overwatch", "heroic"]:

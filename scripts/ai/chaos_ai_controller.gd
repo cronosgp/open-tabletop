@@ -34,6 +34,10 @@ var _move_window_id := ""
 var _move_window_rev := -1
 var _move_placed_models: Dictionary = {}
 var _move_total_placements := 0
+## Deployment-setup options already successfully applied in the current
+## setup window (action:model:target): loadout toggles otherwise flip
+## forever (each toggle "succeeds") while setup-done stays unattempted.
+var _setup_tried: Dictionary = {}
 
 
 func configure(seed_value: int) -> void:
@@ -50,6 +54,7 @@ func reset() -> void:
 	_move_window_rev = -1
 	_move_placed_models = {}
 	_move_total_placements = 0
+	_setup_tried.clear()
 
 
 func legal_actions(state: Dictionary, ai_player: int) -> Array[Dictionary]:
@@ -111,11 +116,36 @@ func legal_actions(state: Dictionary, ai_player: int) -> Array[Dictionary]:
 			if not Deployment.suggested_error(state, ai_player, rev).is_empty():
 				var current_squad := Deployment.current(state)
 				if current_squad >= 0:
+					# Only models whose preview position is itself illegal get
+					# nudges (zone-clamped candidates first), keeping the
+					# per-step attempt budget focused on fixable placements.
+					var nudge_models: Array = []
 					for mid: int in _living_squad_models(state, current_squad):
-						var mpos := Vector2(state.units[mid].position)
-						for step_idx: int in range(4):
-							var dest := mpos + Vector2.from_angle(TAU * float(step_idx) / 4.0 + PI / 4.0) * 2.0
-							out.append({"command": {"kind": MatchCommandService.PLACE_MODEL, "model": mid, "destination": dest, "revision": rev}, "weight": 1, "tag": "deploy-place-nudge"})
+						if not Deployment.position_error(state, mid, Vector2(state.units[mid].position)).is_empty():
+							nudge_models.append(mid)
+					if nudge_models.is_empty():
+						nudge_models = _living_squad_models(state, current_squad)
+					for mid2: int in nudge_models:
+						var mpos2 := Vector2(state.units[mid2].position)
+						var sim_valid: Array[Vector2] = []
+						var fallback_valid: Array[Vector2] = []
+						var sorted_points := Deployment.nudge_points(state, ai_player, mid2)
+						sorted_points.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_to(mpos2) < b.distance_to(mpos2))
+						for dest2: Vector2 in sorted_points:
+							if dest2.distance_to(mpos2) < 0.05 or not Deployment.position_error(state, mid2, dest2).is_empty():
+								continue
+							if fallback_valid.size() < 4:
+								fallback_valid.append(dest2)
+							var sim: Dictionary = state.duplicate(true)
+							sim.units[mid2].position = dest2
+							if Deployment.preset(sim, ai_player, rev).is_empty() and Deployment.confirm_error(sim).is_empty():
+								sim_valid.append(dest2)
+						# Prefer simulation-validated placements (preset+confirm
+						# pass with the model moved); otherwise keep a few
+						# individually legal nudges for exploration.
+						var offered: Array[Vector2] = sim_valid if not sim_valid.is_empty() else fallback_valid
+						for dest3: Vector2 in offered:
+							out.append({"command": {"kind": MatchCommandService.PLACE_MODEL, "model": mid2, "destination": dest3, "revision": rev}, "weight": 2, "tag": "deploy-place-nudge"})
 		"movement":
 			out.append_array(_movement_actions(state, ai_player, rev))
 		"shooting":
@@ -130,6 +160,8 @@ func legal_actions(state: Dictionary, ai_player: int) -> Array[Dictionary]:
 
 
 func step(state: Dictionary, ai_player: int, roller: Callable = Callable()) -> Dictionary:
+	if str(state.get("phase", "")) != "deployment":
+		_setup_tried.clear()
 	var actions := legal_actions(state, ai_player)
 	if actions.is_empty():
 		return {"acted": false, "reason": "no_legal_actions", "error": "", "attempts": 0}
@@ -153,6 +185,46 @@ func step(state: Dictionary, ai_player: int, roller: Callable = Callable()) -> D
 			continue
 		seen[key] = true
 		ordered.append(row)
+	# Deployment declarations: attempt setup-done before any random
+	# reserve/toggle successes can burn the half-army reserves cap or
+	# re-pick Warlord forever (setup-done only succeeds once its
+	# prerequisites are met, and failed attempts fall through safely).
+	if str(state.get("phase", "")) == "deployment":
+		var setup_done_rows: Array[Dictionary] = []
+		var rest_rows: Array[Dictionary] = []
+		for row3: Dictionary in ordered:
+			if _row_action(row3) == "setup-done":
+				setup_done_rows.append(row3)
+			else:
+				rest_rows.append(row3)
+		if not setup_done_rows.is_empty():
+			setup_done_rows.append_array(rest_rows)
+			ordered = setup_done_rows
+		# Reserves are attempted last during deployment: a voluntary
+		# reserve succeeding before Warlord/setup-done complete can burn
+		# the half-army cap and make mandatory Aircraft placement fail
+		# forever. They are only reached when everything earlier fails
+		# (e.g. Drop Pod squads that genuinely must reserve).
+		var reserve_rows: Array[Dictionary] = []
+		var non_reserve_rows: Array[Dictionary] = []
+		for row5: Dictionary in ordered:
+			if _row_action(row5) == "reserve":
+				reserve_rows.append(row5)
+			else:
+				non_reserve_rows.append(row5)
+		non_reserve_rows.append_array(reserve_rows)
+		ordered = non_reserve_rows
+		# Drop setup options already applied successfully this window
+		# (loadout toggles flip-flop and Warlord re-picks succeed forever
+		# otherwise). setup-done stays available: it must be
+		# re-attemptable after prerequisites land.
+		var filtered_setup: Array[Dictionary] = []
+		for row4: Dictionary in ordered:
+			var row_act := _row_action(row4)
+			if row_act in ["setup-done", "attach", "battle-done"] or not _setup_tried.has(_row_key(row4)):
+				filtered_setup.append(row4)
+		if not filtered_setup.is_empty():
+			ordered = filtered_setup
 	var attempts := 0
 	for row2: Dictionary in ordered:
 		if attempts >= 20:
@@ -165,6 +237,10 @@ func step(state: Dictionary, ai_player: int, roller: Callable = Callable()) -> D
 		var out := MatchCommandService.execute(state, ai_player, command, roller)
 		var err := str(out.get("error", ""))
 		if err.is_empty():
+			if str(state.get("phase", "")) == "deployment":
+				var done_key := _row_key(row2)
+				if not done_key.is_empty():
+					_setup_tried[done_key] = true
 			if str(command.get("kind", "")) == MatchCommandService.PLACE_MODEL and not state.get("pending_move", {}).is_empty():
 				var placed_mid := int(command.get("model", -1))
 				_move_placed_models[placed_mid] = int(_move_placed_models.get(placed_mid, 0)) + 1
@@ -199,6 +275,30 @@ func step(state: Dictionary, ai_player: int, roller: Callable = Callable()) -> D
 		illegal_attempts += 1
 		last_error = str(adv_out.get("error", ""))
 	return {"acted": false, "error": last_error, "command": last_command, "tag": last_tag, "attempts": attempts}
+
+
+## Extracts the unit-choice action id from a legal-action row (decision
+## envelope or raw choice), "" when the row carries no unit choice.
+func _row_choice(row: Dictionary) -> Dictionary:
+	var command: Variant = row.get("command", {})
+	if not command is Dictionary:
+		return {}
+	var choice: Variant = (command as Dictionary).get("choice", {})
+	if not choice is Dictionary:
+		return {}
+	var inner: Variant = (choice as Dictionary).get("choice", choice)
+	return inner if inner is Dictionary else {}
+
+
+func _row_action(row: Dictionary) -> String:
+	return str(_row_choice(row).get("action", ""))
+
+
+func _row_key(row: Dictionary) -> String:
+	var choice := _row_choice(row)
+	if choice.is_empty():
+		return ""
+	return "%s:%d:%d" % [str(choice.get("action", "")), int(choice.get("model", -1)), int(choice.get("target", -1))]
 
 
 func _decision_command(state: Dictionary, ai_player: int, rev: int, decision: Dictionary, opt_var: Variant) -> Dictionary:
@@ -253,6 +353,11 @@ func _decision_command(state: Dictionary, ai_player: int, rev: int, decision: Di
 			command = {"kind": MatchCommandService.SELECT_UNIT_CHOICE, "choice": u_env, "point": u_pt, "revision": rev}
 			var explore := act.contains("reserve") or act.contains("deep") or act.contains("ingress") or act.begins_with("detachment-stratagem")
 			weight = 3 if explore and not passive else (1 if passive else 2)
+			# During deployment declarations, voluntary reserves must not
+			# burn the half-army cap before setup-done can place mandatory
+			# Aircraft/Drop Pod reserves; keep them offered, deprioritized.
+			if str(state.get("phase", "")) == "deployment" and act == "reserve":
+				weight = 1
 		_:
 			return {}
 	if command.is_empty():

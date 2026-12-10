@@ -6063,12 +6063,26 @@ static func dispatch(state: Dictionary, player: int, selected: Dictionary, point
 			if not pod_reserve_error.is_empty(): return {"error": pod_reserve_error}
 			var aircraft_reserve_error := AircraftRules.force_reserves(state, player)
 			if not aircraft_reserve_error.is_empty(): return {"error": aircraft_reserve_error}
-			for unit: Dictionary in state.units.values():
-				if unit.owner == player and is_support_identity(state, unit) and unit.get("attachment_role", "") not in ["support", "leader"]: return {"error": "Support units must be attached to an eligible bodyguard."}
-			var character := false
-			for unit: Dictionary in state.units.values():
-				if unit.owner == player and Groups.character(unit): character = true
-			if character and not a.get("warlords", {}).has(player): return {"error": "Select your Warlord before finishing preparation."}
+			# Validation must mirror choice generation: only demand an
+			# attachment/Warlord when the generated choices actually offer
+			# one (e.g. a roster whose only Character is a C'tan Shard, a
+			# geomancer absent from the legacy warlord list, or a Support
+			# unit with no eligible bodyguard in the training roster).
+			var warlord_offered := false
+			var attach_offered: Dictionary = {}
+			for offered_var: Variant in choices(state, player):
+				if not offered_var is Dictionary:
+					continue
+				var offered: Dictionary = offered_var
+				if str(offered.get("action", "")) == "warlord":
+					warlord_offered = true
+				elif str(offered.get("action", "")) == "attach":
+					attach_offered[int(offered.get("model", -1))] = true
+			for mid: int in state.units:
+				var unit: Dictionary = state.units[mid]
+				if int(unit.get("owner", -1)) != player or not is_support_identity(state, unit) or unit.get("attachment_role", "") in ["support", "leader"]: continue
+				if attach_offered.has(mid): return {"error": "Support units must be attached to an eligible bodyguard."}
+			if warlord_offered and not a.get("warlords", {}).has(player): return {"error": "Select your Warlord before finishing preparation."}
 			var guilliman := guilliman_model(state, player)
 			var lion := lion_model(state, player)
 			if guilliman >= 0 and lion >= 0: return {"error": "Roboute Guilliman and Lion El’jonson both require the Warlord role; this roster cannot include both."}

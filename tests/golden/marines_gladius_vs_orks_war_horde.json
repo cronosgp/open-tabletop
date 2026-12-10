@@ -6,7 +6,7 @@
   "error": "",
   "faction_a": "Space Marines",
   "faction_b": "Orks",
-  "final_hash": "143e3228888d232e50abd13ca68477b2652ea16e2d78e434538c5537f53aaae2",
+  "final_hash": "d2355a0cda515e3cbd94a9b69eb64ef877ff1311a382e15d6465a32f108f04d1",
   "rounds": [
     {
       "breakdown_trace": {},
@@ -14,7 +14,7 @@
         "1": 0,
         "2": 0
       },
-      "hash": "f0d12414336b827067e15053ddd009fb49119c52d6a9fbfcea2af9376c2d3455",
+      "hash": "df80f4ec61205b56014babf72cc59ea6e7a2e1118c46ad9df45de9f3f5163ccd",
       "label": "initial",
       "living": {
         "1": 15,
@@ -25,80 +25,105 @@
       "vp": {}
     },
     {
-      "breakdown_trace": {},
+      "breakdown_trace": {
+        "hit_modifier": 0,
+        "weapon_name": "Big Shoota",
+        "wound_modifier": 0,
+        "wound_target": 5
+      },
       "cp": {
         "1": 2,
-        "2": 2
+        "2": 0
       },
-      "hash": "505cb19ab2bbf464e01517d0990fdf1d3533ffe2bd2ab944973bc0728e2e4014",
+      "hash": "3a0a5b3087fca62e2610e4820dc6a2db0cfb63e77e41e40494867221fa3fec1b",
       "label": "round-2",
       "living": {
-        "1": 15,
-        "2": 21
+        "1": 14,
+        "2": 20
       },
       "phase": "start_turn",
       "round": 2,
       "vp": {}
     },
     {
-      "breakdown_trace": {},
+      "breakdown_trace": {
+        "hit_modifier": 0,
+        "weapon_name": "Big Shoota",
+        "wound_modifier": 0,
+        "wound_target": 5
+      },
       "cp": {
         "1": 4,
-        "2": 4
+        "2": 0
       },
-      "hash": "17f1e05c16a9ae640c39fc365e6761455ee7a4548601ca3ca92f5feedb443bd3",
+      "hash": "b975f75d6b6f1630226309107622bc8b6d4151cbf75e8e7e97b9d6d3f1ccfb4e",
       "label": "round-3",
       "living": {
-        "1": 15,
-        "2": 21
+        "1": 14,
+        "2": 18
       },
       "phase": "start_turn",
       "round": 3,
       "vp": {}
     },
     {
-      "breakdown_trace": {},
-      "cp": {
-        "1": 6,
-        "2": 6
+      "breakdown_trace": {
+        "hit_modifier": 0,
+        "weapon_name": "Big Shoota",
+        "wound_modifier": 0,
+        "wound_target": 5
       },
-      "hash": "ba6dac6d7436ea29e74232f4bb757256e70804b7fb57e664108cf4ce69ed1d87",
+      "cp": {
+        "1": 4,
+        "2": 0
+      },
+      "hash": "e54ada4f3e36fb53a418d479047373aa01807863e9cbb415286f16a66fec123b",
       "label": "round-4",
       "living": {
-        "1": 15,
-        "2": 0
+        "1": 14,
+        "2": 10
       },
       "phase": "start_turn",
       "round": 4,
       "vp": {}
     },
     {
-      "breakdown_trace": {},
-      "cp": {
-        "1": 8,
-        "2": 8
+      "breakdown_trace": {
+        "hit_modifier": 0,
+        "weapon_name": "Slugga",
+        "wound_modifier": 0,
+        "wound_target": 5
       },
-      "hash": "1e39f3b5a7ae12d72fa4dc51c6878b2100f90d565b7de6f42562d648ea41f125",
+      "cp": {
+        "1": 4,
+        "2": 0
+      },
+      "hash": "696dfbb06fff47c80d3c191be92acfdb7d30d82022cc6807aef273f8e9c86678",
       "label": "round-5",
       "living": {
-        "1": 15,
-        "2": 0
+        "1": 14,
+        "2": 9
       },
       "phase": "start_turn",
       "round": 5,
       "vp": {}
     },
     {
-      "breakdown_trace": {},
-      "cp": {
-        "1": 10,
-        "2": 10
+      "breakdown_trace": {
+        "hit_modifier": 1,
+        "weapon_name": "Bolt Rifle - Focused Fire",
+        "wound_modifier": 0,
+        "wound_target": 3
       },
-      "hash": "143e3228888d232e50abd13ca68477b2652ea16e2d78e434538c5537f53aaae2",
+      "cp": {
+        "1": 6,
+        "2": 0
+      },
+      "hash": "d2355a0cda515e3cbd94a9b69eb64ef877ff1311a382e15d6465a32f108f04d1",
       "label": "final",
       "living": {
-        "1": 15,
-        "2": 0
+        "1": 14,
+        "2": 1
       },
       "phase": "end_turn",
       "round": 5,
@@ -108,6 +133,6 @@
   "scenario_id": "marines_gladius_vs_orks_war_horde",
   "seed": 4101,
   "status": "pass",
-  "steps": 116,
-  "winner": -1
+  "steps": 188,
+  "winner": 1
 }

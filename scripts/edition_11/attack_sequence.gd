@@ -179,7 +179,14 @@ static func roll_pool(weapon: Dictionary, defender: Dictionary, context: Diction
 	dice.history.append_array(generated.rolls)
 	var hit_modifier: int = 0 if context.get("snap_shooting", false) else int(context.get("hit_modifier", 0))
 	var covered: bool = context.get("benefit_of_cover", false) and not keywords.get("ignores-cover", false)
-	var effective_skill := mini(6, int(weapon.skill) + (1 if covered else 0))
+	# Torrent weapons may carry no skill at all (null/0): they auto-hit, and
+	# int(null) is a hard script error, so only numeric skills convert.
+	var skill_raw: Variant = weapon.get("skill")
+	var effective_skill := 0
+	if skill_raw is int or skill_raw is float:
+		effective_skill = mini(6, int(skill_raw) + (1 if covered else 0))
+	elif skill_raw is Dictionary and (skill_raw as Dictionary).get("value") is int:
+		effective_skill = mini(6, int((skill_raw as Dictionary).value) + (1 if covered else 0))
 	if not context.get("snap_shooting", false) and keywords.get("heavy", false) and context.heavy_eligible:
 		hit_modifier = clampi(hit_modifier + 1, -1, 1)
 	var hit_rolls: Array[int] = []

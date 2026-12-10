@@ -6,7 +6,7 @@
   "error": "",
   "faction_a": "Leagues of Votann",
   "faction_b": "Drukhari",
-  "final_hash": "3786658357c14c1dc5af23674d0bc28be6061a79048e2457050bdac2af62663a",
+  "final_hash": "4eda251db18fff2ac2dcc5a33b1ca177d847ff0ad16d7b67d9d6ccec74369f9e",
   "rounds": [
     {
       "breakdown_trace": {},
@@ -14,7 +14,7 @@
         "1": 0,
         "2": 0
       },
-      "hash": "c6ff8c61cfc257953354372fc0877dee16041e150e400a68b8928fd2183bd231",
+      "hash": "ad8dfe9927a720e5967649946e15e2cece21efc9d5e2a6d05cfa75284c1bb5a1",
       "label": "initial",
       "living": {
         "1": 12,
@@ -25,15 +25,20 @@
       "vp": {}
     },
     {
-      "breakdown_trace": {},
+      "breakdown_trace": {
+        "hit_modifier": 0,
+        "weapon_name": "Splinter rifle",
+        "wound_modifier": 0,
+        "wound_target": 6
+      },
       "cp": {
         "1": 2,
         "2": 2
       },
-      "hash": "cc79da3eef31d4e323cd3e0a1a90c39e3a63dc6aac998bf5824fd88c6dac8539",
+      "hash": "c145ed7e9c56b71ad3b15ddb64e17c7bebf62227e09117cbc6e39959182e6bf4",
       "label": "round-2",
       "living": {
-        "1": 12,
+        "1": 11,
         "2": 25
       },
       "phase": "start_turn",
@@ -41,15 +46,20 @@
       "vp": {}
     },
     {
-      "breakdown_trace": {},
+      "breakdown_trace": {
+        "hit_modifier": 0,
+        "weapon_name": "Splinter pistol",
+        "wound_modifier": 0,
+        "wound_target": 6
+      },
       "cp": {
-        "1": 4,
+        "1": 2,
         "2": 4
       },
-      "hash": "d974466233bb615d5a265b348a621e611487bb44026fdfeba2965e4905c289cc",
+      "hash": "cd001182fd909f6c0b1e87672b008b6c3bb15905ce7b894aab3a890ccc18da11",
       "label": "round-3",
       "living": {
-        "1": 12,
+        "1": 11,
         "2": 25
       },
       "phase": "start_turn",
@@ -57,48 +67,63 @@
       "vp": {}
     },
     {
-      "breakdown_trace": {},
-      "cp": {
-        "1": 6,
-        "2": 6
+      "breakdown_trace": {
+        "hit_modifier": 0,
+        "weapon_name": "Splinter pistol",
+        "wound_modifier": 0,
+        "wound_target": 6
       },
-      "hash": "cb2823a7461b51b6afcdfede712bbdda5bee0668f2f5840fdc9b33214b77d140",
+      "cp": {
+        "1": 2,
+        "2": 4
+      },
+      "hash": "9c514b902f84821f804275c1b7174c4f8cc8bcd9f885e2ed4e82113caac5e36c",
       "label": "round-4",
       "living": {
-        "1": 0,
-        "2": 25
+        "1": 10,
+        "2": 23
       },
       "phase": "start_turn",
       "round": 4,
       "vp": {}
     },
     {
-      "breakdown_trace": {},
-      "cp": {
-        "1": 8,
-        "2": 8
+      "breakdown_trace": {
+        "hit_modifier": 0,
+        "weapon_name": "Splinter pistol",
+        "wound_modifier": 0,
+        "wound_target": 6
       },
-      "hash": "e1bbfe2276031739e7021a73c39b94158880c2dd21ea4126ff84819ca7340246",
+      "cp": {
+        "1": 3,
+        "2": 4
+      },
+      "hash": "c314eb8aa276ebcd9136d33720ff63abc576152d5a0ac103a8a4df1748332204",
       "label": "round-5",
       "living": {
-        "1": 0,
-        "2": 25
+        "1": 10,
+        "2": 23
       },
       "phase": "start_turn",
       "round": 5,
       "vp": {}
     },
     {
-      "breakdown_trace": {},
-      "cp": {
-        "1": 10,
-        "2": 10
+      "breakdown_trace": {
+        "hit_modifier": 0,
+        "weapon_name": "Splinter rifle",
+        "wound_modifier": 0,
+        "wound_target": 6
       },
-      "hash": "3786658357c14c1dc5af23674d0bc28be6061a79048e2457050bdac2af62663a",
+      "cp": {
+        "1": 3,
+        "2": 5
+      },
+      "hash": "4eda251db18fff2ac2dcc5a33b1ca177d847ff0ad16d7b67d9d6ccec74369f9e",
       "label": "final",
       "living": {
-        "1": 0,
-        "2": 25
+        "1": 9,
+        "2": 23
       },
       "phase": "end_turn",
       "round": 5,
@@ -108,6 +133,6 @@
   "scenario_id": "votann_needgaard_vs_drukhari_skysplinter",
   "seed": 4106,
   "status": "pass",
-  "steps": 112,
-  "winner": -1
+  "steps": 189,
+  "winner": 2
 }

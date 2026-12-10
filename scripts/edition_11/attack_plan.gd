@@ -63,6 +63,43 @@ const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
 const ModifierPipeline = preload("res://scripts/edition_11/modifier_pipeline.gd")
 const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 
+## Process-local modifier-source telemetry for the soak heatmap: distinct
+## ModifierPipeline source_ids seen in breakdowns built this process.
+## Never written into match state, so saves/hashes are unaffected; the
+## soak runner resets it per match and snapshots around determinism
+## branches.
+static var _modifier_sources_seen: Dictionary = {}
+
+
+static func reset_modifier_source_telemetry() -> void:
+	_modifier_sources_seen = {}
+
+
+static func modifier_source_telemetry() -> Array:
+	var out: Array = _modifier_sources_seen.keys()
+	out.sort()
+	return out
+
+
+static func snapshot_modifier_source_telemetry() -> Dictionary:
+	return _modifier_sources_seen.duplicate()
+
+
+static func restore_modifier_source_telemetry(snapshot: Dictionary) -> void:
+	_modifier_sources_seen = snapshot.duplicate()
+
+
+static func _record_modifier_sources(pipes: Array) -> void:
+	for pipe_var: Variant in pipes:
+		if not pipe_var is Dictionary:
+			continue
+		var pipe: Dictionary = pipe_var
+		for entry_var: Variant in pipe.get("entries", []):
+			if entry_var is Dictionary:
+				var source_id := str((entry_var as Dictionary).get("source_id", ""))
+				if not source_id.is_empty():
+					_modifier_sources_seen[source_id] = true
+
 static func _combine_rerolls(current: String, additional: String) -> String:
 	if current == "all" or additional == "all": return "all"
 	if current == "failed" or additional == "failed": return "failed"
@@ -159,6 +196,7 @@ static func _modifier_breakdown(context: Dictionary, profile: Dictionary, defens
 		for key: Variant in profile_keywords:
 			if bool(profile_keywords[key]):
 				keywords.append(str(key))
+	_record_modifier_sources([hit_pipe, wound_pipe, ap_pipe, strength_result, damage_result])
 	return {
 		"hit": _pipe_result(hit_pipe, "hit_roll"),
 		"wound": _pipe_result(wound_pipe, "wound_roll"),
