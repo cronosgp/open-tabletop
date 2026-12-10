@@ -746,5 +746,6 @@ const STRATAGEM_FLAGS := {
 
 const STRATAGEM_IMMEDIATES := {
 	"join-the-hunt": {"return_unit_reserves": true, "once_per_battle": true},
+	"the-shortened-blade": {"setup_anywhere": true, "setup_exclusion": 6, "setup_no_charge": true},
 	"wall-of-mirrors": {"redeploy_reserves": true},
 }

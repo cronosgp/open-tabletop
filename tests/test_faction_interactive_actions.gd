@@ -274,5 +274,62 @@ func run() -> void:
 	var blessed_result := MCS.execute(ts_ret_state, 2, {"kind": MCS.FACTION_INTERACTIVE_ACTION, "action_id": "blessed-transmutations", "squad": 70, "revision": 0}, func(): return 6)
 	check(str(blessed_result.get("error", "")).is_empty(), "Blessed Transmutations executes: %s" % str(blessed_result.get("error", "")))
 	check(int(ts_ret_state.units[701].get("wounds", 0)) == 1 and int(ts_ret_state.units[702].get("wounds", 0)) == 1 and "2 destroyed model(s) returned" in str(blessed_result.get("message", "")), "both destroyed Tzaangor models returned to play")
+	# Twisted Mirage: setup-positioning immediate. The Tzaangors squad in
+	# Reserves is set up around the explicit payload point, more than 6"
+	# from the enemy, and cannot charge this turn.
+	var ts_setup_state: Dictionary = {
+		"phase": "movement", "active": 2, "turn": 2, "round": 2, "revision": 0,
+		"test_winner": 0, "cp": {1: 5, 2: 5}, "board_size": Vector2(60, 44),
+		"detachments": {2: "warpmeld-pact"},
+		"thousand_sons": {"enabled": true, "detachments": {2: "warpmeld-pact"}, "active_stratagems": {}, "used_once": {}},
+		"unit_abilities": {"reserves": {70: {"cost": 100, "source": "strategic-reserves", "deep_strike": false}}},
+		"squads": {70: {"id": 70, "owner": 2, "faction": "Thousand Sons", "name": "Tzaangors"}, 71: {"id": 71, "owner": 2, "faction": "Thousand Sons", "name": "Exalted Sorcerer"}, 72: {"id": 72, "owner": 1, "faction": "Space Marines", "name": "Intercessors"}},
+		"units": {
+			700: {"squad": 70, "owner": 2, "wounds": 1, "max_wounds": 1, "position": Vector2(0, 0), "on_battlefield": false, "definition_id": "40kdc:11e:thousand-sons:tzaangors", "keywords": ["TZAANGORS", "TZEENTCH MUTANT", "INFANTRY"]},
+			701: {"squad": 70, "owner": 2, "wounds": 1, "max_wounds": 1, "position": Vector2(0, 0), "on_battlefield": false, "definition_id": "40kdc:11e:thousand-sons:tzaangors", "keywords": ["TZAANGORS", "TZEENTCH MUTANT", "INFANTRY"]},
+			702: {"squad": 70, "owner": 2, "wounds": 1, "max_wounds": 1, "position": Vector2(0, 0), "on_battlefield": false, "definition_id": "40kdc:11e:thousand-sons:tzaangors", "keywords": ["TZAANGORS", "TZEENTCH MUTANT", "INFANTRY"]},
+			710: {"squad": 71, "owner": 2, "wounds": 3, "max_wounds": 3, "position": Vector2(-20, -15), "on_battlefield": true, "definition_id": "40kdc:11e:thousand-sons:exalted-sorcerer", "keywords": ["PSYKER", "INFANTRY"]},
+			720: {"squad": 72, "owner": 1, "wounds": 2, "max_wounds": 2, "position": Vector2(10, 0), "on_battlefield": true, "definition_id": "40kdc:11e:adeptus-astartes:intercessor-squad", "keywords": ["ADEPTUS ASTARTES", "INFANTRY"]},
+		},
+	}
+	check(not _find(FIA.available_actions(ts_setup_state, 2), "twisted-mirage").is_empty(), "Twisted Mirage offered in Movement phase")
+	var mirage_result := MCS.execute(ts_setup_state, 2, {"kind": MCS.FACTION_INTERACTIVE_ACTION, "action_id": "twisted-mirage", "squad": 70, "params": {"position": Vector2(-15, -10)}, "revision": 0}, func(): return 6)
+	check(str(mirage_result.get("error", "")).is_empty(), "Twisted Mirage executes: %s" % str(mirage_result.get("error", "")))
+	var mirage_center := Vector2.ZERO
+	for mirage_model: int in [700, 701, 702]:
+		mirage_center += Vector2(ts_setup_state.units[mirage_model].position)
+		check(bool(ts_setup_state.units[mirage_model].get("on_battlefield", false)), "Twisted Mirage model %d set up on the battlefield" % mirage_model)
+	mirage_center /= 3.0
+	check(mirage_center.distance_to(Vector2(-15, -10)) < 2.5, "Twisted Mirage placed around the explicit point (center %s)" % str(mirage_center))
+	for mirage_model2: int in [700, 701, 702]:
+		check(Vector2(ts_setup_state.units[mirage_model2].position).distance_to(Vector2(10, 0)) > 6.0, "Twisted Mirage model %d more than 6 inches from the enemy" % mirage_model2)
+	check(int(ts_setup_state.squads[70].get("cannot_charge_until_turn", -1)) == 2, "Twisted Mirage unit cannot charge this turn")
+	check(not (ts_setup_state.get("unit_abilities", {}).get("reserves", {}) as Dictionary).has(70), "Twisted Mirage clears the Reserves record")
+	# Summoned by Slaughter: anchor setup immediate. Bloodletters in
+	# Reserves are set up within 9" of the destroyed anchor model and more
+	# than 6" from enemy models, once per battle round.
+	var we_setup_state: Dictionary = {
+		"phase": "shooting", "active": 1, "turn": 2, "round": 2, "revision": 0,
+		"test_winner": 0, "cp": {1: 5, 2: 5}, "board_size": Vector2(60, 44),
+		"detachments": {2: "khorne-daemonkin"},
+		"world_eaters": {"enabled": true, "detachments": {2: "khorne-daemonkin"}, "active_stratagems": {}, "used_once": {}},
+		"unit_abilities": {"reserves": {91: {"cost": 100, "source": "strategic-reserves", "deep_strike": false}}},
+		"squads": {90: {"id": 90, "owner": 2, "faction": "World Eaters", "name": "Destroyed Berzerkers"}, 91: {"id": 91, "owner": 2, "faction": "World Eaters", "name": "Bloodletters"}, 92: {"id": 92, "owner": 2, "faction": "World Eaters", "name": "Eightbound"}, 93: {"id": 93, "owner": 1, "faction": "Space Marines", "name": "Intercessors"}},
+		"units": {
+			900: {"squad": 90, "owner": 2, "wounds": 0, "max_wounds": 2, "position": Vector2(0, 0), "on_battlefield": true, "definition_id": "40kdc:11e:world-eaters:jakhals", "keywords": ["INFANTRY"]},
+			910: {"squad": 91, "owner": 2, "wounds": 1, "max_wounds": 1, "position": Vector2(0, 0), "on_battlefield": false, "definition_id": "40kdc:11e:chaos-daemons:bloodletters", "keywords": ["BLOODLETTERS", "DAEMON", "INFANTRY"]},
+			911: {"squad": 91, "owner": 2, "wounds": 1, "max_wounds": 1, "position": Vector2(0, 0), "on_battlefield": false, "definition_id": "40kdc:11e:chaos-daemons:bloodletters", "keywords": ["BLOODLETTERS", "DAEMON", "INFANTRY"]},
+			920: {"squad": 92, "owner": 2, "wounds": 3, "max_wounds": 3, "position": Vector2(-20, -15), "on_battlefield": true, "definition_id": "40kdc:11e:world-eaters:eightbound", "keywords": ["INFANTRY"]},
+			930: {"squad": 93, "owner": 1, "wounds": 2, "max_wounds": 2, "position": Vector2(20, 0), "on_battlefield": true, "definition_id": "40kdc:11e:adeptus-astartes:intercessor-squad", "keywords": ["ADEPTUS ASTARTES", "INFANTRY"]},
+		},
+	}
+	check(not _find(FIA.available_actions(we_setup_state, 2), "summoned-by-slaughter").is_empty(), "Summoned by Slaughter offered")
+	var summoned_result := MCS.execute(we_setup_state, 2, {"kind": MCS.FACTION_INTERACTIVE_ACTION, "action_id": "summoned-by-slaughter", "squad": 92, "target_squad": 90, "revision": 0}, func(): return 6)
+	check(str(summoned_result.get("error", "")).is_empty(), "Summoned by Slaughter executes: %s" % str(summoned_result.get("error", "")))
+	for summoned_model: int in [910, 911]:
+		check(bool(we_setup_state.units[summoned_model].get("on_battlefield", false)), "Summoned Bloodletter %d set up on the battlefield" % summoned_model)
+		check(Vector2(we_setup_state.units[summoned_model].position).distance_to(Vector2(0, 0)) <= 9.5, "Summoned Bloodletter %d wholly within 9 inches of the destroyed anchor" % summoned_model)
+		check(Vector2(we_setup_state.units[summoned_model].position).distance_to(Vector2(20, 0)) > 6.0, "Summoned Bloodletter %d more than 6 inches from the enemy" % summoned_model)
+	check(int((we_setup_state.get("faction_stratagem_once_round", {}) as Dictionary).get("summoned-by-slaughter", -1)) == 2, "Summoned by Slaughter once-per-round ledger recorded")
 	print("Faction interactive actions: %d failures" % failures)
 	quit(0 if failures == 0 else 1)

@@ -852,4 +852,6 @@ const STRATAGEM_FLAGS := {
 const STRATAGEM_IMMEDIATES := {
 	"drawn-to-the-slaughter": {"return_unit_reserves": true, "once_per_battle": true},
 	"murder-call": {"redeploy_reserves": true},
+	"rapid-manifestation": {"setup_anywhere": true, "setup_exclusion": 6, "setup_no_charge": true},
+	"summoned-by-slaughter": {"setup_anywhere": true, "setup_anchor_range": 9, "setup_exclusion": 6, "once_per_round": true, "setup_prefer_keyword": "BLOODLETTERS"},
 }

@@ -771,6 +771,7 @@ const STRATAGEM_FLAGS := {
 
 const STRATAGEM_IMMEDIATES := {
 	"cost-of-victory": {"redeploy_reserves": true},
+	"daring-riders": {"setup_anywhere": true, "setup_exclusion": 6, "setup_no_charge_within": 8},
 	"exit-the-stage": {"redeploy_reserves": true},
 	"skyward-lunge": {"redeploy_reserves": true},
 	"webway-tunnel": {"redeploy_reserves": true},

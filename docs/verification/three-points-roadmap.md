@@ -269,6 +269,30 @@ windowed OpenGL captures for the HUD panel.
   immediate classes end-to-end (return-unit reserves + once-per-battle
   ledger, redeploy reserves, return-models).
 
+- **Setup-positioning immediates (follow-up 5).** Reserves-arrival cards
+  now consume through placement plumbing in the dispatcher
+  (`_apply_setup_placement`): the target reserves squad is resolved
+  (payload squad first, then a keyword-preferring reserves search), an
+  explicit payload position is tried first, and otherwise a deterministic
+  scan picks the legal formation centre maximising the minimum enemy
+  base-edge distance. Legality uses engine geometry — whole bases on the
+  board, no base overlap, more than the card's exclusion from every enemy
+  model, and wholly-within-range of the destroyed anchor model for anchor
+  cards. *Twisted Mirage* (>6", >8" for MONSTER, no charge), *Through the
+  Veil* (>6"; its Flow of Magic / Deep Strike-grant clauses are bounded
+  out), *Summoned by Slaughter* (within 9" of the destroyed model, >6"
+  exclusion, once per battle round), *Rapid Manifestation* and *The
+  Shortened Blade* (>6", no charge), and *Daring Riders* (>6", no charge
+  only when set up within 8") are wired; charge restrictions reuse the
+  shared `cannot_charge_until_turn` flag. *Override Instincts* was audited
+  out as a false positive (its real effect is shoot/charge after Fall
+  Back). Surge/Normal-move-after-fighting cards and *Aggressive
+  Disembarkation* remain bucket-only: they need movement-window and
+  transport-disembark plumbing respectively, not setup placement. FIA
+  suite asserts the Twisted Mirage explicit-point placement with charge
+  restriction and the Summoned by Slaughter anchor placement with its
+  once-per-round ledger.
+
 ## Boundaries
 
 - Separate-machine two-PC LAN validation and human 5-round playtests remain
@@ -276,7 +300,10 @@ windowed OpenGL captures for the HUD panel.
 - Stratagems in non-default detachments of the ten activator modules record
   real CP-costed activations in their module buckets; combat effects apply
   where a consuming hook exists (listed above). The remaining bucket-only
-  cards are setup-positioning effects (set up anywhere/near a destroyed
-  model, surge-move rerolls, redeploy-within-the-battlefield) that need
-  placement plumbing rather than a stat hook, plus clauses with no
-  primitive (e.g. set Ballistic Skill to 3+).
+  cards are surge/Normal-move-after-fighting effects and transport
+  disembarkation setups, which need movement-window/disembark plumbing,
+  plus clauses with no primitive (e.g. set Ballistic Skill to 3+, Flow of
+  Magic set-up areas). Auto-placement for setup immediates chooses the
+  safest legal spot deterministically; a human placement choice is only
+  honoured when a payload position is supplied, and terrain footprints
+  are not treated as placement blockers (matching other auto-placements).

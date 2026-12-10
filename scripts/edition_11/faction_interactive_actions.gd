@@ -28,6 +28,7 @@ const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
 const SMStratagems = preload("res://scripts/edition_11/detachment_stratagems.gd")
 const StratagemEffects = preload("res://scripts/edition_11/stratagem_effects.gd")
 const Morale = preload("res://scripts/edition_11/morale.gd")
+const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
 
 ## Space Marine detachment stratagem rule ids surfaced through the unified
 ## dispatcher. DetachmentStratagems.error() remains the authoritative
@@ -333,6 +334,8 @@ static func execute(state: Dictionary, player: int, payload: Dictionary, roller:
 	var immediate: Dictionary = StratagemEffects.immediate_for_capability(str(descriptor.get("capability_id", action_id)))
 	if bool(immediate.get("once_per_battle", false)) and bool((state.get("faction_stratagem_once", {}) as Dictionary).get(str(descriptor.get("capability_id", action_id)), false)):
 		return {"error": "%s can only be used once per battle." % str(descriptor.get("label", action_id))}
+	if bool(immediate.get("once_per_round", false)) and int((state.get("faction_stratagem_once_round", {}) as Dictionary).get(str(descriptor.get("capability_id", action_id)), -1)) == int(state.get("round", 1)):
+		return {"error": "%s can only be used once per battle round." % str(descriptor.get("label", action_id))}
 	var result: Dictionary
 	var kind := str(descriptor.get("source_kind", ""))
 	if kind == SOURCE_INTERACTIVE:
@@ -405,6 +408,8 @@ static func _apply_immediates(state: Dictionary, player: int, squad: int, descri
 	if immediate.is_empty() or squad < 0:
 		return
 	var capability_id := str(descriptor.get("capability_id", descriptor.get("action_id", "")))
+	if immediate.has("setup_anywhere") or immediate.has("setup_anchor_range"):
+		_apply_setup_placement(state, player, squad, descriptor, payload, result, immediate)
 	if bool(immediate.get("return_unit_reserves", false)):
 		var target_squad := int(payload.get("squad", squad))
 		if target_squad < 0 or int(state.squads.get(target_squad, {}).get("owner", -1)) != player or not _living_squad_models(state, target_squad).is_empty():
@@ -499,6 +504,265 @@ static func _apply_immediates(state: Dictionary, player: int, squad: int, descri
 				SMStratagems.record_destroyed(state, victim)
 
 
+## Setup-positioning immediates (Twisted Mirage / Summoned by Slaughter
+## class): a unit in Reserves is set up on the battlefield at a legal
+## placement. An explicit payload position (params.position / position,
+## Vector2 or [x, y]) is tried first; otherwise a deterministic scan picks
+## the legal formation centre maximising the minimum base-edge distance to
+## enemy models. Legality: whole bases on the board, no base overlap,
+## every model more than the exclusion from every enemy model, and (anchor
+## cards) wholly within range of the destroyed anchor model. Charge
+## restrictions use the shared cannot_charge_until_turn squad flag.
+static func _apply_setup_placement(state: Dictionary, player: int, squad: int, descriptor: Dictionary, payload: Dictionary, result: Dictionary, immediate: Dictionary) -> void:
+	var target_squad := _resolve_reserves_squad(state, player, squad, immediate)
+	if target_squad < 0:
+		result["message"] = str(result.get("message", "")) + " No unit in Reserves could be set up."
+		return
+	var models := _living_reserves_models(state, target_squad)
+	if models.is_empty():
+		result["message"] = str(result.get("message", "")) + " No arriving unit in Reserves could be set up."
+		return
+	var exclusion := float(immediate.get("setup_exclusion", 6))
+	if immediate.has("setup_exclusion_monster") and _squad_has_keyword_any(state, target_squad, "MONSTER"):
+		exclusion = float(immediate.get("setup_exclusion_monster", exclusion))
+	var anchor_model := _setup_anchor_model(state, player, payload, immediate) if immediate.has("setup_anchor_range") else {}
+	var anchor_range := float(immediate.get("setup_anchor_range", 0))
+	var offsets := _formation_offsets(state, models)
+	var enemy_models: Array[int] = []
+	for enemy_var: Variant in state.get("units", {}).keys():
+		var enemy_id := int(enemy_var)
+		var enemy_unit: Dictionary = state.units[enemy_id]
+		if int(enemy_unit.get("owner", -1)) != player and int(enemy_unit.get("wounds", 0)) > 0 and bool(enemy_unit.get("on_battlefield", true)):
+			enemy_models.append(enemy_id)
+	enemy_models.sort()
+	var board_size := Vector2(state.get("board_size", Vector2(60, 44)))
+	var half := board_size * 0.5
+	var board_rect := Rect2(-half, board_size)
+	var explicit := _payload_point(payload)
+	var center := explicit
+	var best_score := -1.0
+	if not explicit.is_finite() or _setup_center_score(state, models, offsets, explicit, exclusion, anchor_model, anchor_range, enemy_models, board_rect, true) < 0.0 and _setup_center_score(state, models, offsets, explicit, exclusion, anchor_model, anchor_range, enemy_models, board_rect, false) < 0.0:
+		var scan := _setup_scan_centers(half, anchor_model, anchor_range)
+		for candidate: Vector2 in scan:
+			for strict_mutual: bool in [true, false]:
+				var score := _setup_center_score(state, models, offsets, candidate, exclusion, anchor_model, anchor_range, enemy_models, board_rect, strict_mutual)
+				if score > best_score:
+					best_score = score
+					center = candidate
+				if score >= 0.0:
+					break
+	else:
+		best_score = _setup_center_score(state, models, offsets, explicit, exclusion, anchor_model, anchor_range, enemy_models, board_rect, true)
+		if best_score < 0.0:
+			best_score = _setup_center_score(state, models, offsets, explicit, exclusion, anchor_model, anchor_range, enemy_models, board_rect, false)
+	if best_score < 0.0 or not center.is_finite():
+		result["message"] = str(result.get("message", "")) + " No legal placement was found for %s." % str(state.squads[target_squad].get("name", "the arriving unit"))
+		return
+	for idx in range(models.size()):
+		var model_id: int = models[idx]
+		state.units[model_id].position = center + offsets[idx]
+		state.units[model_id].on_battlefield = true
+	if state.get("unit_abilities", null) is Dictionary and state.unit_abilities.get("reserves", null) is Dictionary:
+		var reserves_table: Dictionary = state.unit_abilities.reserves
+		reserves_table.erase(target_squad)
+		state.unit_abilities.reserves = reserves_table
+	var no_charge := bool(immediate.get("setup_no_charge", false))
+	if immediate.has("setup_no_charge_within") and best_score <= float(immediate.get("setup_no_charge_within", 8)):
+		no_charge = true
+	if no_charge:
+		state.squads[target_squad].cannot_charge_until_turn = int(state.get("turn", 1))
+	if bool(immediate.get("once_per_round", false)):
+		if not state.get("faction_stratagem_once_round", null) is Dictionary:
+			state.faction_stratagem_once_round = {}
+		var round_table: Dictionary = state.faction_stratagem_once_round
+		round_table[str(descriptor.get("capability_id", descriptor.get("action_id", "")))] = int(state.get("round", 1))
+		state.faction_stratagem_once_round = round_table
+	result["message"] = str(result.get("message", "")) + " %s is set up on the battlefield." % str(state.squads[target_squad].get("name", "The arriving unit"))
+
+
+static func _resolve_reserves_squad(state: Dictionary, player: int, preferred: int, immediate: Dictionary) -> int:
+	var reserves: Dictionary = {}
+	if state.get("unit_abilities", null) is Dictionary and state.unit_abilities.get("reserves", null) is Dictionary:
+		reserves = state.unit_abilities.reserves
+	var candidates: Array[int] = []
+	if preferred >= 0:
+		candidates.append(preferred)
+	var squad_ids: Array = state.get("squads", {}).keys()
+	squad_ids.sort()
+	for squad_var: Variant in squad_ids:
+		var candidate := int(squad_var)
+		if candidate not in candidates:
+			candidates.append(candidate)
+	var prefer_keyword := str(immediate.get("setup_prefer_keyword", ""))
+	var fallback := -1
+	for candidate2: int in candidates:
+		if int(state.squads.get(candidate2, {}).get("owner", -1)) != player:
+			continue
+		var living := _living_reserves_models(state, candidate2)
+		if living.is_empty():
+			continue
+		var any_on_battlefield := false
+		for model_id: int in living:
+			if bool(state.units[model_id].get("on_battlefield", true)):
+				any_on_battlefield = true
+				break
+		if any_on_battlefield and not reserves.has(candidate2):
+		# Partially arrived squads (some models already placed by an
+			# ingress window) still count when a reserves record exists.
+			if fallback < 0:
+				fallback = candidate2
+			continue
+		if prefer_keyword.is_empty() or _squad_has_keyword_any(state, candidate2, prefer_keyword):
+			return candidate2
+		if fallback < 0:
+			fallback = candidate2
+	return fallback
+
+
+static func _living_reserves_models(state: Dictionary, squad: int) -> Array[int]:
+	var out: Array[int] = []
+	for model_id: int in _squad_models_all(state, squad):
+		var unit: Dictionary = state.units[model_id]
+		if int(unit.get("wounds", 0)) > 0:
+			out.append(model_id)
+	return out
+
+
+static func _squad_has_keyword_any(state: Dictionary, squad: int, keyword: String) -> bool:
+	for model_id: int in _squad_models_all(state, squad):
+		if keyword in str(state.units[model_id].get("keywords", [])).to_upper():
+			return true
+	return false
+
+
+static func _setup_anchor_model(state: Dictionary, player: int, payload: Dictionary, immediate: Dictionary) -> Dictionary:
+	var wanted_squads: Array[int] = []
+	var target_squad := int(payload.get("target_squad", -1))
+	if target_squad >= 0:
+		wanted_squads.append(target_squad)
+	var squad_ids: Array = state.get("squads", {}).keys()
+	squad_ids.sort()
+	for squad_var2: Variant in squad_ids:
+		var candidate := int(squad_var2)
+		if candidate not in wanted_squads:
+			wanted_squads.append(candidate)
+	for wanted: int in wanted_squads:
+		for model_id: int in _squad_models_all(state, wanted):
+			var unit: Dictionary = state.units[model_id]
+			if int(unit.get("owner", -1)) == player and int(unit.get("wounds", 0)) <= 0 and unit.get("position", null) is Vector2:
+				return unit.duplicate(true)
+	for wanted2: int in wanted_squads:
+		for model_id2: int in _squad_models_all(state, wanted2):
+			var unit2: Dictionary = state.units[model_id2]
+			if int(unit2.get("wounds", 0)) <= 0 and unit2.get("position", null) is Vector2:
+				return unit2.duplicate(true)
+	return {}
+
+
+static func _formation_offsets(state: Dictionary, models: Array[int]) -> Array[Vector2]:
+	var offsets: Array[Vector2] = []
+	if models.is_empty():
+		return offsets
+	var origin := Vector2(state.units[models[0]].get("position", Vector2.ZERO))
+	var spread := 0.0
+	for model_id: int in models:
+		var offset := Vector2(state.units[model_id].get("position", Vector2.ZERO)) - origin
+		offsets.append(offset)
+		spread = maxf(spread, offset.length())
+	if spread >= 1.0:
+		return offsets
+	offsets.clear()
+	var count := models.size()
+	var cols := int(ceil(sqrt(float(count))))
+	var spacing := 2.0
+	for idx in range(count):
+		var col := idx % cols
+		var row := idx / cols
+		var rows := int(ceil(float(count) / float(cols)))
+		offsets.append(Vector2((float(col) - float(cols - 1) * 0.5) * spacing, (float(row) - float(rows - 1) * 0.5) * spacing))
+	return offsets
+
+
+static func _payload_point(payload: Dictionary) -> Vector2:
+	var raw: Variant = payload.get("position", null)
+	if raw == null and payload.get("params", null) is Dictionary:
+		raw = (payload.params as Dictionary).get("position", null)
+	if raw is Vector2:
+		return raw
+	if raw is Array and (raw as Array).size() >= 2:
+		return Vector2(float((raw as Array)[0]), float((raw as Array)[1]))
+	if raw is Dictionary:
+		var raw_dict: Dictionary = raw
+		if raw_dict.has("x") and raw_dict.has("y"):
+			return Vector2(float(raw_dict.x), float(raw_dict.y))
+	var params: Dictionary = payload.get("params", {}) if payload.get("params", {}) is Dictionary else {}
+	if params.has("x") and params.has("y"):
+		return Vector2(float(params.x), float(params.y))
+	return Vector2(NAN, NAN)
+
+
+static func _setup_scan_centers(half: Vector2, anchor_model: Dictionary, anchor_range: float) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var min_x := -half.x + 3.0
+	var max_x := half.x - 3.0
+	var min_y := -half.y + 3.0
+	var max_y := half.y - 3.0
+	if anchor_range > 0.0 and anchor_model.get("position", null) is Vector2:
+		var anchor_point := Vector2(anchor_model.position)
+		min_x = maxf(min_x, anchor_point.x - anchor_range)
+		max_x = minf(max_x, anchor_point.x + anchor_range)
+		min_y = maxf(min_y, anchor_point.y - anchor_range)
+		max_y = minf(max_y, anchor_point.y + anchor_range)
+	var step := 3.0
+	var y := min_y
+	while y <= max_y + 0.001:
+		var x := min_x
+		while x <= max_x + 0.001:
+			out.append(Vector2(x, y))
+			x += step
+		y += step
+	return out
+
+
+## Returns the minimum enemy base-edge distance when the formation at
+## `center` is legal, else -1.0. Exclusion is strict (more than `exclusion`).
+static func _setup_center_score(state: Dictionary, models: Array[int], offsets: Array[Vector2], center: Vector2, exclusion: float, anchor_model: Dictionary, anchor_range: float, enemy_models: Array[int], board_rect: Rect2, strict_mutual: bool) -> float:
+	if not center.is_finite():
+		return -1.0
+	var placed_models: Array[Dictionary] = []
+	for idx in range(models.size()):
+		var placed: Dictionary = (state.units[models[idx]] as Dictionary).duplicate(true)
+		placed.position = center + offsets[idx]
+		if not BaseGeometry.fits_inside_rect(placed, board_rect, 0.0):
+			return -1.0
+		if anchor_range > 0.0 and not anchor_model.is_empty() and not BaseGeometry.wholly_within_distance(placed, anchor_model, anchor_range, 0.001):
+			return -1.0
+		placed_models.append(placed)
+	var min_enemy_edge := INF
+	for placed2: Dictionary in placed_models:
+		for enemy_id: int in enemy_models:
+			var edge := BaseGeometry.edge_distance(placed2, state.units[enemy_id])
+			if edge <= exclusion + 0.001:
+				return -1.0
+			min_enemy_edge = minf(min_enemy_edge, edge)
+	for unit_var: Variant in state.get("units", {}).keys():
+		var other_id := int(unit_var)
+		if other_id in models:
+			continue
+		var other: Dictionary = state.units[other_id]
+		if int(other.get("wounds", 0)) <= 0 or not bool(other.get("on_battlefield", true)):
+			continue
+		for placed3: Dictionary in placed_models:
+			if Vector2(placed3.position).distance_to(Vector2(other.get("position", Vector2.ZERO))) < BaseGeometry.bounding_radius(placed3) + BaseGeometry.bounding_radius(other) + 2.0 and BaseGeometry.overlaps(placed3, other, 0.001):
+				return -1.0
+	if strict_mutual:
+		for i in range(placed_models.size()):
+			for j in range(i + 1, placed_models.size()):
+				if Vector2(placed_models[i].position).distance_to(Vector2(placed_models[j].position)) < BaseGeometry.bounding_radius(placed_models[i]) + BaseGeometry.bounding_radius(placed_models[j]) + 2.0 and BaseGeometry.overlaps(placed_models[i], placed_models[j], 0.001):
+					return -1.0
+	return min_enemy_edge
+
+
 static func _squad_models_all(state: Dictionary, squad: int) -> Array[int]:
 	var out: Array[int] = []
 	for model_var: Variant in state.get("units", {}).keys():
@@ -515,6 +779,11 @@ static func _execute_stratagem(state: Dictionary, player: int, mod: Script, desc
 		# Destroyed-unit target: no living-unit activator applies; the
 		# dispatcher records the activation and _apply_immediates revives.
 		return {"error": "", "message": "%s: return the destroyed unit to Strategic Reserves." % str(descriptor.get("label", stratagem_id)), "generic": true}
+	if immediate.has("setup_anywhere") or immediate.has("setup_anchor_range"):
+		# Reserves-arrival target: bucket activators require a living
+		# on-battlefield unit, so the dispatcher records the activation and
+		# _apply_setup_placement sets the unit up on the battlefield.
+		return {"error": "", "message": "%s: set the unit up on the battlefield." % str(descriptor.get("label", stratagem_id)), "generic": true}
 	var activator := ""
 	for method: String in ACTIVATOR_METHODS:
 		if _has_hook(mod, method):
