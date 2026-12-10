@@ -1,0 +1,138 @@
+{
+  "bot_a": "heuristic",
+  "bot_b": "heuristic",
+  "detachment_a": "needgaard-oathband",
+  "detachment_b": "skysplinter-assault",
+  "error": "",
+  "faction_a": "Leagues of Votann",
+  "faction_b": "Drukhari",
+  "final_hash": "dba35a54a5f4b8186701c857acde4ed2b49ec360efa495c13aa9bf43b3a2cced",
+  "rounds": [
+    {
+      "breakdown_trace": {},
+      "cp": {
+        "1": 0,
+        "2": 0
+      },
+      "hash": "c6ff8c61cfc257953354372fc0877dee16041e150e400a68b8928fd2183bd231",
+      "label": "initial",
+      "living": {
+        "1": 12,
+        "2": 25
+      },
+      "phase": "deployment",
+      "round": 1,
+      "vp": {}
+    },
+    {
+      "breakdown_trace": {
+        "hit_modifier": 0,
+        "weapon_name": "Splinter rifle",
+        "wound_modifier": 0,
+        "wound_target": 6
+      },
+      "cp": {
+        "1": 2,
+        "2": 2
+      },
+      "hash": "cc9e5cf34d5a27beaf5a4ac9a6d34227b88fa8e50ede08830233c958d3c15416",
+      "label": "round-2",
+      "living": {
+        "1": 11,
+        "2": 25
+      },
+      "phase": "start_turn",
+      "round": 2,
+      "vp": {}
+    },
+    {
+      "breakdown_trace": {
+        "hit_modifier": 0,
+        "weapon_name": "Splinter pistol",
+        "wound_modifier": 0,
+        "wound_target": 6
+      },
+      "cp": {
+        "1": 4,
+        "2": 4
+      },
+      "hash": "536b76a52615f0b275786fa5119ba9ce3067cf7f064a3881dc054e0c6ccdc0bd",
+      "label": "round-3",
+      "living": {
+        "1": 11,
+        "2": 25
+      },
+      "phase": "start_turn",
+      "round": 3,
+      "vp": {}
+    },
+    {
+      "breakdown_trace": {
+        "hit_modifier": 0,
+        "weapon_name": "Splinter pistol",
+        "wound_modifier": 0,
+        "wound_target": 6
+      },
+      "cp": {
+        "1": 6,
+        "2": 6
+      },
+      "hash": "92ff04361808bb36fd2d5bf6a69f6935cba778073fb254427684d348e42bdd23",
+      "label": "round-4",
+      "living": {
+        "1": 9,
+        "2": 25
+      },
+      "phase": "start_turn",
+      "round": 4,
+      "vp": {}
+    },
+    {
+      "breakdown_trace": {
+        "hit_modifier": 0,
+        "weapon_name": "Splinter rifle",
+        "wound_modifier": 0,
+        "wound_target": 6
+      },
+      "cp": {
+        "1": 8,
+        "2": 8
+      },
+      "hash": "06f1c0187a56a17121aa6434de93dfc81597e906dfa176e29e0c0c23ca3d1677",
+      "label": "round-5",
+      "living": {
+        "1": 1,
+        "2": 23
+      },
+      "phase": "start_turn",
+      "round": 5,
+      "vp": {}
+    },
+    {
+      "breakdown_trace": {
+        "hit_modifier": 0,
+        "weapon_name": "Splinter rifle",
+        "wound_modifier": 0,
+        "wound_target": 6
+      },
+      "cp": {
+        "1": 10,
+        "2": 10
+      },
+      "hash": "dba35a54a5f4b8186701c857acde4ed2b49ec360efa495c13aa9bf43b3a2cced",
+      "label": "final",
+      "living": {
+        "1": 0,
+        "2": 23
+      },
+      "phase": "end_turn",
+      "round": 5,
+      "vp": {}
+    }
+  ],
+  "scenario_id": "votann_needgaard_vs_drukhari_skysplinter",
+  "seed": 4106,
+  "status": "pass",
+  "steps": 167,
+  "winner": 2
+}

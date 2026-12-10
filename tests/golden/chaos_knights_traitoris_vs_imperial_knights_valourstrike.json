@@ -1,0 +1,138 @@
+{
+  "bot_a": "heuristic",
+  "bot_b": "heuristic",
+  "detachment_a": "traitoris-lance",
+  "detachment_b": "valourstrike-lance",
+  "error": "",
+  "faction_a": "Chaos Knights",
+  "faction_b": "Imperial Knights",
+  "final_hash": "ea887e14baf79c85abc7c70bcec3e0145874dc656af2f8e94b4f7b0f953e58b6",
+  "rounds": [
+    {
+      "breakdown_trace": {},
+      "cp": {
+        "1": 0,
+        "2": 0
+      },
+      "hash": "687540978bc0cabcc2b86c85154714ed3fb2030d9d540eaab1350e572bff4773",
+      "label": "initial",
+      "living": {
+        "1": 3,
+        "2": 2
+      },
+      "phase": "deployment",
+      "round": 1,
+      "vp": {}
+    },
+    {
+      "breakdown_trace": {
+        "hit_modifier": 0,
+        "weapon_name": "Armiger autocannon (weapon 1)",
+        "wound_modifier": 0,
+        "wound_target": 4
+      },
+      "cp": {
+        "1": 2,
+        "2": 2
+      },
+      "hash": "4280bea2ad01af7872f291784cb07bd1d29f96a46fb24d0b7c8921a216296d28",
+      "label": "round-2",
+      "living": {
+        "1": 3,
+        "2": 2
+      },
+      "phase": "start_turn",
+      "round": 2,
+      "vp": {}
+    },
+    {
+      "breakdown_trace": {
+        "hit_modifier": 0,
+        "weapon_name": "Thermal spear",
+        "wound_modifier": 0,
+        "wound_target": 3
+      },
+      "cp": {
+        "1": 4,
+        "2": 4
+      },
+      "hash": "9eaba3c3c8fdddfdc20f30f49d0f797e7b1edecd4942e6a43b82cebc854e5e85",
+      "label": "round-3",
+      "living": {
+        "1": 3,
+        "2": 2
+      },
+      "phase": "start_turn",
+      "round": 3,
+      "vp": {}
+    },
+    {
+      "breakdown_trace": {
+        "hit_modifier": 0,
+        "weapon_name": "Thermal spear",
+        "wound_modifier": 0,
+        "wound_target": 3
+      },
+      "cp": {
+        "1": 6,
+        "2": 6
+      },
+      "hash": "2cbc6b16356052c5cbb34e41b307080607a3a3449f3fab4140ae2b2354c22821",
+      "label": "round-4",
+      "living": {
+        "1": 3,
+        "2": 1
+      },
+      "phase": "start_turn",
+      "round": 4,
+      "vp": {}
+    },
+    {
+      "breakdown_trace": {
+        "hit_modifier": 0,
+        "weapon_name": "Thermal spear",
+        "wound_modifier": 0,
+        "wound_target": 3
+      },
+      "cp": {
+        "1": 8,
+        "2": 8
+      },
+      "hash": "20285ec9abd3184a81c44667327fa1b8c6d87d16948276171472281cabd86f91",
+      "label": "round-5",
+      "living": {
+        "1": 3,
+        "2": 1
+      },
+      "phase": "start_turn",
+      "round": 5,
+      "vp": {}
+    },
+    {
+      "breakdown_trace": {
+        "hit_modifier": 0,
+        "weapon_name": "Thermal spear",
+        "wound_modifier": 0,
+        "wound_target": 3
+      },
+      "cp": {
+        "1": 10,
+        "2": 10
+      },
+      "hash": "ea887e14baf79c85abc7c70bcec3e0145874dc656af2f8e94b4f7b0f953e58b6",
+      "label": "final",
+      "living": {
+        "1": 3,
+        "2": 1
+      },
+      "phase": "end_turn",
+      "round": 5,
+      "vp": {}
+    }
+  ],
+  "scenario_id": "chaos_knights_traitoris_vs_imperial_knights_valourstrike",
+  "seed": 4104,
+  "status": "pass",
+  "steps": 161,
+  "winner": -1
+}

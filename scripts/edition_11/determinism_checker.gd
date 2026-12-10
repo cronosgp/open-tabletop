@@ -20,7 +20,7 @@ static func canonical_string(value: Variant, depth: int = 0) -> String:
 		TYPE_INT:
 			return str(value)
 		TYPE_FLOAT:
-			return "%.9g" % float(value)
+			return str(float(value))
 		TYPE_STRING, TYPE_STRING_NAME:
 			return JSON.stringify(str(value))
 		TYPE_VECTOR2:

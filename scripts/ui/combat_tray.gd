@@ -8,6 +8,8 @@ const UiTokens = preload("res://scripts/ui/theme/ui_tokens.gd")
 const UiTheme = preload("res://scripts/ui/theme/ui_theme.gd")
 const WorkspaceTheme = preload("res://scripts/ui/workspace_theme.gd")
 const UiText = preload("res://scripts/ui/ui_text.gd")
+const CombatPreviewStrip = preload("res://scripts/ui/combat_preview_strip.gd")
+var preview_strip
 var heading := Label.new()
 var context_label := Label.new()
 var stage_label := Label.new()
@@ -94,6 +96,8 @@ func _ready() -> void:
 	context_label.add_theme_font_size_override("font_size", 15)
 	context_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(context_label)
+	preview_strip = CombatPreviewStrip.new()
+	body.add_child(preview_strip)
 	stages.fit_to_longest_item = false
 	stages.item_selected.connect(func(index: int):
 		collapse_when_settled = false
@@ -225,6 +229,22 @@ func reset() -> void:
 	if had_focus:
 		focus_restore_requested.emit()
 
+func show_preview(preview: Dictionary) -> void:
+	if preview_strip != null:
+		preview_strip.show_previews([preview])
+
+
+func _breakdown_trace(state: Dictionary) -> Dictionary:
+	var pending: Variant = state.get("pending_attack", {})
+	if pending is Dictionary:
+		var prepared: Variant = pending.get("prepared", {})
+		if prepared is Dictionary:
+			for batch: Variant in prepared.get("batches", []):
+				if batch is Dictionary and batch.get("context", null) is Dictionary and batch["context"].has("modifier_breakdown"):
+					return (batch["context"]["modifier_breakdown"] as Dictionary).duplicate(true)
+	return {}
+
+
 func sync(state: Dictionary, window: Dictionary, enabled: bool, presenting: bool) -> void:
 	animation_enabled = enabled
 	var last: Dictionary = state.get("last_attack", {})
@@ -236,6 +256,10 @@ func sync(state: Dictionary, window: Dictionary, enabled: bool, presenting: bool
 	elif not last.is_empty(): next_key = "completed:" + AttackFeedback.record_key(state)
 	var was_visible := visible
 	visible = presenting and not next_key.is_empty()
+	if preview_strip != null:
+		var trace := _breakdown_trace(state)
+		if not trace.is_empty():
+			preview_strip.show_breakdown(trace)
 	if was_visible and not visible and _has_descendant_focus():
 		focus_restore_requested.emit()
 	if next_key.is_empty():
@@ -246,6 +270,7 @@ func sync(state: Dictionary, window: Dictionary, enabled: bool, presenting: bool
 		if sequence != null: sequence.kill()
 		stages.disabled = false
 		groups.clear()
+		if preview_strip != null: preview_strip.hide_preview()
 		return
 	if next_key == signature:
 		if not enabled and sequence != null and sequence.is_running(): finish()

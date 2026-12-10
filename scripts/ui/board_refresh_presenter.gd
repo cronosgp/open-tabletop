@@ -831,6 +831,8 @@ static func refresh_attack_plan(host) -> void:
 	host.ActionFlowPresenter.refresh_attack_plan(host)
 
 static func refresh_damage_preview(host) -> void:
+	if host.combat_preview_strip != null:
+		host.combat_preview_strip.hide_preview()
 	host.damage_preview.text = "Conditional raw damage if every generated attack becomes one unsaved wound:"
 	if host.attack_draft.entries.is_empty():
 		host.damage_preview.text += "\nAssign attacks to see each weapon's damage range."
@@ -843,6 +845,16 @@ static func refresh_damage_preview(host) -> void:
 	if not prepared.get("error", "").is_empty():
 		host.damage_preview.text += "\nComplete a valid assignment to calculate the profile values."
 		return
+	if host.combat_preview_strip != null and host.Combat.AttackPlan.has_method("preview_from_batch"):
+		var previews: Array = []
+		for preview_batch: Dictionary in prepared.get("batches", []):
+			previews.append(host.Combat.AttackPlan.preview_from_batch(preview_state, preview_batch, host.attack_draft.melee))
+		host.combat_preview_strip.show_previews(previews)
+		var telemetry: Variant = host.get("playtest_telemetry")
+		if telemetry != null and bool(host.get("playtest_telemetry_enabled")) and not previews.is_empty() and previews[0] is Dictionary:
+			var first_weapon: Variant = (previews[0] as Dictionary).get("weapon", {})
+			var weapon_name := str(first_weapon.get("name", "")) if first_weapon is Dictionary else ""
+			telemetry.preview_inspected(weapon_name, host.combat_preview_strip.chip_count())
 	var total_minimum := 0
 	var total_maximum := 0
 	for batch: Dictionary in prepared.get("batches", []):

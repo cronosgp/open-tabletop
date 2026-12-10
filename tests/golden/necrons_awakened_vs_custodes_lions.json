@@ -1,0 +1,138 @@
+{
+  "bot_a": "chaos",
+  "bot_b": "heuristic",
+  "detachment_a": "awakened-dynasty",
+  "detachment_b": "lions-of-the-emperor",
+  "error": "",
+  "faction_a": "Necrons",
+  "faction_b": "Adeptus Custodes",
+  "final_hash": "64c498a83a74aa2c3ad30904054f8be7b96fe34d95c44d05bce00fc349418f72",
+  "rounds": [
+    {
+      "breakdown_trace": {},
+      "cp": {
+        "1": 0,
+        "2": 0
+      },
+      "hash": "e1e80a42b3d4011c585be83db6d44ec01208f724f3d51b0de4d7e307dbfc7256",
+      "label": "initial",
+      "living": {
+        "1": 16,
+        "2": 10
+      },
+      "phase": "deployment",
+      "round": 1,
+      "vp": {}
+    },
+    {
+      "breakdown_trace": {
+        "hit_modifier": 0,
+        "weapon_name": "Boltgun",
+        "wound_modifier": 0,
+        "wound_target": 4
+      },
+      "cp": {
+        "1": 1,
+        "2": 2
+      },
+      "hash": "1c2eb83777acc03f7f191db1c0c637724f8fc83aeadd61e497a93a2c982b97b2",
+      "label": "round-2",
+      "living": {
+        "1": 15,
+        "2": 10
+      },
+      "phase": "start_turn",
+      "round": 2,
+      "vp": {}
+    },
+    {
+      "breakdown_trace": {
+        "hit_modifier": 0,
+        "weapon_name": "Boltgun",
+        "wound_modifier": 0,
+        "wound_target": 5
+      },
+      "cp": {
+        "1": 2,
+        "2": 4
+      },
+      "hash": "243b7384fdcd27c02582ac3ff41f5124e1b7b3256df8a7b58fe6263295833f75",
+      "label": "round-3",
+      "living": {
+        "1": 13,
+        "2": 10
+      },
+      "phase": "start_turn",
+      "round": 3,
+      "vp": {}
+    },
+    {
+      "breakdown_trace": {
+        "hit_modifier": 0,
+        "weapon_name": "Boltgun",
+        "wound_modifier": 0,
+        "wound_target": 5
+      },
+      "cp": {
+        "1": 2,
+        "2": 6
+      },
+      "hash": "3f0b6142821c03bd9a69e9bdd87085ef490f8137f2460fc5aae377fa8797bbba",
+      "label": "round-4",
+      "living": {
+        "1": 12,
+        "2": 10
+      },
+      "phase": "start_turn",
+      "round": 4,
+      "vp": {}
+    },
+    {
+      "breakdown_trace": {
+        "hit_modifier": 0,
+        "weapon_name": "Boltgun",
+        "wound_modifier": 0,
+        "wound_target": 3
+      },
+      "cp": {
+        "1": 3,
+        "2": 8
+      },
+      "hash": "e92a36d83ff7780f0f91756b51c391d928dd5afb06378f3a0962245eae91b9a9",
+      "label": "round-5",
+      "living": {
+        "1": 11,
+        "2": 10
+      },
+      "phase": "start_turn",
+      "round": 5,
+      "vp": {}
+    },
+    {
+      "breakdown_trace": {
+        "hit_modifier": 0,
+        "weapon_name": "Boltgun",
+        "wound_modifier": 0,
+        "wound_target": 3
+      },
+      "cp": {
+        "1": 5,
+        "2": 10
+      },
+      "hash": "64c498a83a74aa2c3ad30904054f8be7b96fe34d95c44d05bce00fc349418f72",
+      "label": "final",
+      "living": {
+        "1": 11,
+        "2": 10
+      },
+      "phase": "end_turn",
+      "round": 5,
+      "vp": {}
+    }
+  ],
+  "scenario_id": "necrons_awakened_vs_custodes_lions",
+  "seed": 4102,
+  "status": "pass",
+  "steps": 250,
+  "winner": 1
+}
