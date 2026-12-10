@@ -8,6 +8,8 @@ const Objectives = preload("res://scripts/edition_11/objectives.gd")
 const RandomStat = preload("res://scripts/edition_11/random_characteristic.gd")
 const AbilityCatalog = preload("res://scripts/edition_11/unit_ability_catalog.gd")
 
+const DatasheetAbilities = preload("res://scripts/edition_11/grey_knights_unit_abilities.gd")
+
 const ID := "grey-knights-11e-brotherhood-strike-v1"
 const DETACHMENT_ID := "brotherhood-strike"
 const DEFINITION_PREFIX := "40kdc:11e:grey-knights:"
@@ -49,7 +51,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["take-and-hold"],
 		"ability_id": "000010351",
 		"ability_name": "Duty Before All",
-		"supported": false,
+		"supported": true,
 	},
 	"banishers": {
 		"id": "banishers",
@@ -59,7 +61,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["disruption"],
 		"ability_id": "000010355",
 		"ability_name": "Channelled Force",
-		"supported": false,
+		"supported": true,
 	},
 	"sanctic-spearhead": {
 		"id": "sanctic-spearhead",
@@ -69,7 +71,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["priority-assets"],
 		"ability_id": "000010359",
 		"ability_name": "Mailed Fist",
-		"supported": false,
+		"supported": true,
 	},
 	"augurium-task-force": {
 		"id": "augurium-task-force",
@@ -79,7 +81,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["reconnaissance"],
 		"ability_id": "000010363",
 		"ability_name": "Prescient Redeployment",
-		"supported": false,
+		"supported": true,
 	},
 	"argent-assault": {
 		"id": "argent-assault",
@@ -89,7 +91,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["priority-assets"],
 		"ability_id": "000010919",
 		"ability_name": "Dauntless Champions",
-		"supported": false,
+		"supported": true,
 	},
 	"fires-of-purgation": {
 		"id": "fires-of-purgation",
@@ -99,7 +101,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["disruption"],
 		"ability_id": "000010923",
 		"ability_name": "Searing Soulflame",
-		"supported": false,
+		"supported": true,
 	},
 	"immaterial-interdiction": {
 		"id": "immaterial-interdiction",
@@ -109,7 +111,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["reconnaissance"],
 		"ability_id": "000010927",
 		"ability_name": "Echojump",
-		"supported": false,
+		"supported": true,
 	},
 }
 
@@ -170,6 +172,169 @@ const ENHANCEMENTS := {
 		"detachment": "warpbane-task-force",
 		"cost": 10,
 	},
+	"eye-of-the-augurium": {
+		"id": "eye-of-the-augurium",
+		"source_id": "000010352002",
+		"name": "Eye of the Augurium",
+		"detachment": "hallowed-conclave",
+		"cost": 25,
+	},
+	"inescapable-judgement-psychic": {
+		"id": "inescapable-judgement-psychic",
+		"source_id": "000010352003",
+		"name": "Inescapable Judgement (Psychic)",
+		"detachment": "hallowed-conclave",
+		"cost": 20,
+	},
+	"sanctic-reaper": {
+		"id": "sanctic-reaper",
+		"source_id": "000010352004",
+		"name": "Sanctic Reaper",
+		"detachment": "hallowed-conclave",
+		"cost": 15,
+		"target": "terminator",
+	},
+	"nemesis-rounds": {
+		"id": "nemesis-rounds",
+		"source_id": "000010352005",
+		"name": "Nemesis Rounds",
+		"detachment": "hallowed-conclave",
+		"cost": 10,
+		"target": "terminator",
+	},
+	"sigil-of-the-hunt": {
+		"id": "sigil-of-the-hunt",
+		"source_id": "000010356002",
+		"name": "Sigil of the Hunt",
+		"detachment": "banishers",
+		"cost": 10,
+	},
+	"the-ephemeral-tome": {
+		"id": "the-ephemeral-tome",
+		"source_id": "000010356003",
+		"name": "The Ephemeral Tome",
+		"detachment": "banishers",
+		"cost": 15,
+	},
+	"the-sixty-sixth-seal": {
+		"id": "the-sixty-sixth-seal",
+		"source_id": "000010356004",
+		"name": "The Sixty-sixth Seal",
+		"detachment": "banishers",
+		"cost": 25,
+	},
+	"pyresoul-psychic": {
+		"id": "pyresoul-psychic",
+		"source_id": "000010356005",
+		"name": "Pyresoul (Psychic)",
+		"detachment": "banishers",
+		"cost": 20,
+	},
+	"driven-by-duty": {
+		"id": "driven-by-duty",
+		"source_id": "000010360002",
+		"name": "Driven by Duty",
+		"detachment": "sanctic-spearhead",
+		"cost": 10,
+		"target": "walker",
+	},
+	"quickening-foci": {
+		"id": "quickening-foci",
+		"source_id": "000010360003",
+		"name": "Quickening Foci",
+		"detachment": "sanctic-spearhead",
+		"cost": 15,
+	},
+	"sigil-of-exigence": {
+		"id": "sigil-of-exigence",
+		"source_id": "000010360004",
+		"name": "Sigil of Exigence",
+		"detachment": "sanctic-spearhead",
+		"cost": 30,
+	},
+	"spiritus-machina": {
+		"id": "spiritus-machina",
+		"source_id": "000010360005",
+		"name": "Spiritus Machina",
+		"detachment": "sanctic-spearhead",
+		"cost": 25,
+	},
+	"grimoire-of-conjunctions": {
+		"id": "grimoire-of-conjunctions",
+		"source_id": "000010364002",
+		"name": "Grimoire of Conjunctions",
+		"detachment": "augurium-task-force",
+		"cost": 10,
+	},
+	"shield-of-prophecy": {
+		"id": "shield-of-prophecy",
+		"source_id": "000010364003",
+		"name": "Shield of Prophecy",
+		"detachment": "augurium-task-force",
+		"cost": 20,
+	},
+	"one-foot-in-the-future": {
+		"id": "one-foot-in-the-future",
+		"source_id": "000010364004",
+		"name": "One Foot in the Future",
+		"detachment": "augurium-task-force",
+		"cost": 15,
+	},
+	"doomseers-amulet": {
+		"id": "doomseers-amulet",
+		"source_id": "000010364005",
+		"name": "Doomseer’s Amulet",
+		"detachment": "augurium-task-force",
+		"cost": 25,
+	},
+	"psychic-celerity": {
+		"id": "psychic-celerity",
+		"source_id": "000010920002",
+		"name": "Psychic Celerity",
+		"detachment": "argent-assault",
+		"cost": 15,
+		"target": "terminator",
+	},
+	"vigilance-of-titan": {
+		"id": "vigilance-of-titan",
+		"source_id": "000010920003",
+		"name": "Vigilance of Titan",
+		"detachment": "argent-assault",
+		"cost": 20,
+		"target": "terminator",
+	},
+	"precognicient-volleys": {
+		"id": "precognicient-volleys",
+		"source_id": "000010924002",
+		"name": "Precognicient Volleys",
+		"detachment": "fires-of-purgation",
+		"cost": 10,
+		"target": "purgation-squad",
+	},
+	"boons-of-deimos": {
+		"id": "boons-of-deimos",
+		"source_id": "000010924003",
+		"name": "Boons of Deimos",
+		"detachment": "fires-of-purgation",
+		"cost": 20,
+		"target": "purgation-squad",
+	},
+	"predestined-coordinates": {
+		"id": "predestined-coordinates",
+		"source_id": "000010928002",
+		"name": "Predestined Coordinates",
+		"detachment": "immaterial-interdiction",
+		"cost": 10,
+		"target": "interceptor-squad",
+	},
+	"astral-overlap": {
+		"id": "astral-overlap",
+		"source_id": "000010928003",
+		"name": "Astral Overlap",
+		"detachment": "immaterial-interdiction",
+		"cost": 10,
+		"target": "interceptor-squad",
+	},
 }
 
 const ENHANCEMENT_ELIGIBLE_SLUGS := [
@@ -181,6 +346,12 @@ const ENHANCEMENT_ELIGIBLE_SLUGS := [
 	"grand-master-in-nemesis-dreadknight",
 	"brotherhood-librarian",
 	"brotherhood-chaplain",
+]
+
+const SUPPORTED_DETACHMENT_CAPABILITIES := [
+	"brotherhood-strike", "warpbane-task-force", "hallowed-conclave", "banishers",
+	"sanctic-spearhead", "augurium-task-force", "argent-assault", "fires-of-purgation",
+	"immaterial-interdiction",
 ]
 
 const STRATAGEMS := {
@@ -304,6 +475,303 @@ const STRATAGEMS := {
 		"phase": "fight",
 		"type": "Strategic Ploy",
 	},
+	"giants-of-the-battlefield": {
+		"id": "giants-of-the-battlefield",
+		"source_id": "000010353002",
+		"name": "GIANTS OF THE BATTLEFIELD",
+		"detachment": "hallowed-conclave",
+		"cost": 1,
+		"turn": "either",
+		"phase": ["fight"],
+	},
+	"point-blank-purgation": {
+		"id": "point-blank-purgation",
+		"source_id": "000010353004",
+		"name": "POINT-BLANK PURGATION",
+		"detachment": "hallowed-conclave",
+		"cost": 1,
+		"turn": "own",
+		"phase": ["shooting"],
+	},
+	"unending-fidelity": {
+		"id": "unending-fidelity",
+		"source_id": "000010353003",
+		"name": "UNENDING FIDELITY",
+		"detachment": "hallowed-conclave",
+		"cost": 1,
+		"turn": "either",
+		"phase": ["shooting", "fight"],
+	},
+	"grind-them-underfoot": {
+		"id": "grind-them-underfoot",
+		"source_id": "000010353005",
+		"name": "GRIND THEM UNDERFOOT",
+		"detachment": "hallowed-conclave",
+		"cost": 1,
+		"turn": "own",
+		"phase": ["charge"],
+	},
+	"precognitive-strategies": {
+		"id": "precognitive-strategies",
+		"source_id": "000010353006",
+		"name": "PRECOGNITIVE STRATEGIES",
+		"detachment": "hallowed-conclave",
+		"cost": 1,
+		"turn": "opponent",
+		"phase": ["movement"],
+	},
+	"shining-resolve": {
+		"id": "shining-resolve",
+		"source_id": "000010353007",
+		"name": "SHINING RESOLVE",
+		"detachment": "hallowed-conclave",
+		"cost": 1,
+		"turn": "opponent",
+		"phase": ["shooting"],
+	},
+	"hexwrought-reprisal": {
+		"id": "hexwrought-reprisal",
+		"source_id": "000010357002",
+		"name": "HEXWROUGHT REPRISAL",
+		"detachment": "banishers",
+		"cost": 1,
+		"turn": "either",
+		"phase": ["any"],
+	},
+	"warding-chant": {
+		"id": "warding-chant",
+		"source_id": "000010357003",
+		"name": "WARDING CHANT",
+		"detachment": "banishers",
+		"cost": 1,
+		"turn": "either",
+		"phase": ["shooting", "fight"],
+	},
+	"chaos-bane": {
+		"id": "chaos-bane",
+		"source_id": "000010357004",
+		"name": "CHAOS BANE",
+		"detachment": "banishers",
+		"cost": 1,
+		"turn": "own",
+		"phase": ["shooting"],
+	},
+	"celerity": {
+		"id": "celerity",
+		"source_id": "000010357005",
+		"name": "CELERITY",
+		"detachment": "banishers",
+		"cost": 1,
+		"turn": "own",
+		"phase": ["charge"],
+	},
+	"circle-of-sanctuary": {
+		"id": "circle-of-sanctuary",
+		"source_id": "000010357006",
+		"name": "CIRCLE OF SANCTUARY",
+		"detachment": "banishers",
+		"cost": 1,
+		"turn": "opponent",
+		"phase": ["movement"],
+	},
+	"shadow-of-anarch": {
+		"id": "shadow-of-anarch",
+		"source_id": "000010357007",
+		"name": "SHADOW OF ANARCH",
+		"detachment": "banishers",
+		"cost": 1,
+		"turn": "opponent",
+		"phase": ["movement"],
+	},
+	"abominus-class-targets": {
+		"id": "abominus-class-targets",
+		"source_id": "000010361003",
+		"name": "ABOMINUS-CLASS TARGETS",
+		"detachment": "sanctic-spearhead",
+		"cost": 1,
+		"turn": "either",
+		"phase": ["shooting", "fight"],
+	},
+	"truesilver-will": {
+		"id": "truesilver-will",
+		"source_id": "000010361002",
+		"name": "TRUESILVER WILL",
+		"detachment": "sanctic-spearhead",
+		"cost": 1,
+		"turn": "either",
+		"phase": ["any"],
+	},
+	"redoubled-assault": {
+		"id": "redoubled-assault",
+		"source_id": "000010361005",
+		"name": "REDOUBLED ASSAULT",
+		"detachment": "sanctic-spearhead",
+		"cost": 1,
+		"turn": "own",
+		"phase": ["movement"],
+	},
+	"argent-wrath": {
+		"id": "argent-wrath",
+		"source_id": "000010361007",
+		"name": "ARGENT WRATH",
+		"detachment": "sanctic-spearhead",
+		"cost": 1,
+		"turn": "own",
+		"phase": ["charge"],
+	},
+	"force-wave": {
+		"id": "force-wave",
+		"source_id": "000010361006",
+		"name": "FORCE WAVE",
+		"detachment": "sanctic-spearhead",
+		"cost": 1,
+		"turn": "own",
+		"phase": ["movement", "charge"],
+	},
+	"armoured-aegis": {
+		"id": "armoured-aegis",
+		"source_id": "000010361004",
+		"name": "ARMOURED AEGIS",
+		"detachment": "sanctic-spearhead",
+		"cost": 1,
+		"turn": "own",
+		"phase": ["command"],
+	},
+	"aggressive-anticipation": {
+		"id": "aggressive-anticipation",
+		"source_id": "000010365002",
+		"name": "AGGRESSIVE ANTICIPATION",
+		"detachment": "augurium-task-force",
+		"cost": 1,
+		"turn": "either",
+		"phase": ["shooting", "fight"],
+	},
+	"appointed-hour": {
+		"id": "appointed-hour",
+		"source_id": "000010365003",
+		"name": "APPOINTED HOUR",
+		"detachment": "augurium-task-force",
+		"cost": 1,
+		"turn": "either",
+		"phase": ["shooting", "fight"],
+	},
+	"forewarned-evasion": {
+		"id": "forewarned-evasion",
+		"source_id": "000010365004",
+		"name": "FOREWARNED EVASION",
+		"detachment": "augurium-task-force",
+		"cost": 1,
+		"turn": "either",
+		"phase": ["shooting", "fight"],
+	},
+	"necessary-end": {
+		"id": "necessary-end",
+		"source_id": "000010365005",
+		"name": "NECESSARY END",
+		"detachment": "augurium-task-force",
+		"cost": 1,
+		"turn": "either",
+		"phase": ["fight"],
+	},
+	"redirected-strike": {
+		"id": "redirected-strike",
+		"source_id": "000010365006",
+		"name": "REDIRECTED STRIKE",
+		"detachment": "augurium-task-force",
+		"cost": 1,
+		"turn": "own",
+		"phase": ["command"],
+	},
+	"mirage-of-echoes": {
+		"id": "mirage-of-echoes",
+		"source_id": "000010365007",
+		"name": "MIRAGE OF ECHOES",
+		"detachment": "augurium-task-force",
+		"cost": 1,
+		"turn": "opponent",
+		"phase": ["movement"],
+	},
+	"truesilver-aegis": {
+		"id": "truesilver-aegis",
+		"source_id": "000010921002",
+		"name": "TRUESILVER AEGIS",
+		"detachment": "argent-assault",
+		"cost": 1,
+		"turn": "either",
+		"phase": ["any"],
+	},
+	"a-threat-ended": {
+		"id": "a-threat-ended",
+		"source_id": "000010921003",
+		"name": "A THREAT ENDED",
+		"detachment": "argent-assault",
+		"cost": 1,
+		"turn": "either",
+		"phase": ["fight"],
+	},
+	"aura-of-vengeance": {
+		"id": "aura-of-vengeance",
+		"source_id": "000010921004",
+		"name": "AURA OF VENGEANCE",
+		"detachment": "argent-assault",
+		"cost": 1,
+		"turn": "either",
+		"phase": ["fight"],
+	},
+	"focused-immolation": {
+		"id": "focused-immolation",
+		"source_id": "000010925003",
+		"name": "FOCUSED IMMOLATION",
+		"detachment": "fires-of-purgation",
+		"cost": 1,
+		"turn": "own",
+		"phase": ["shooting"],
+	},
+	"spiritsear": {
+		"id": "spiritsear",
+		"source_id": "000010925004",
+		"name": "SPIRITSEAR",
+		"detachment": "fires-of-purgation",
+		"cost": 1,
+		"turn": "own",
+		"phase": ["shooting"],
+	},
+	"soul-locked": {
+		"id": "soul-locked",
+		"source_id": "000010925002",
+		"name": "SOUL-LOCKED",
+		"detachment": "fires-of-purgation",
+		"cost": 1,
+		"turn": "own",
+		"phase": ["movement"],
+	},
+	"blades-from-the-beyond": {
+		"id": "blades-from-the-beyond",
+		"source_id": "000010929002",
+		"name": "BLADES FROM THE BEYOND",
+		"detachment": "immaterial-interdiction",
+		"cost": 1,
+		"turn": "either",
+		"phase": ["fight"],
+	},
+	"responsive-displacement": {
+		"id": "responsive-displacement",
+		"source_id": "000010929004",
+		"name": "RESPONSIVE DISPLACEMENT",
+		"detachment": "immaterial-interdiction",
+		"cost": 1,
+		"turn": "opponent",
+		"phase": ["movement"],
+	},
+	"by-thought-alone": {
+		"id": "by-thought-alone",
+		"source_id": "000010929003",
+		"name": "BY THOUGHT ALONE",
+		"detachment": "immaterial-interdiction",
+		"cost": 1,
+		"turn": "own",
+		"phase": ["shooting"],
+	},
 }
 
 static func _normalized_keywords(unit: Dictionary) -> Array[String]:
@@ -360,12 +828,31 @@ static func enhancement_allowed_for_unit(enhancement_id: String, identity: Strin
 	if not ENHANCEMENTS.has(enhancement_id):
 		return false
 	var slug := identity.get_slice(":", 3) if identity.count(":") >= 3 else identity
-	if slug not in ENHANCEMENT_ELIGIBLE_SLUGS:
-		return false
 	var upper_kw: Array[String] = []
 	for keyword: Variant in keywords:
 		upper_kw.append(str(keyword).replace("’", "'").strip_edges().to_upper())
-	return "CHARACTER" in upper_kw and "EPIC HERO" not in upper_kw and "GREY KNIGHTS" in upper_kw
+	var rec: Dictionary = ENHANCEMENTS[enhancement_id]
+	var target := str(rec.get("target", ""))
+	if target == "":
+		if slug not in ENHANCEMENT_ELIGIBLE_SLUGS:
+			return false
+		return "CHARACTER" in upper_kw and "EPIC HERO" not in upper_kw and "GREY KNIGHTS" in upper_kw
+	if "GREY KNIGHTS" not in upper_kw or "EPIC HERO" in upper_kw:
+		return false
+	match target:
+		"grey-knights":
+			return "CHARACTER" in upper_kw
+		"terminator":
+			return "TERMINATOR" in upper_kw
+		"walker":
+			return "WALKER" in upper_kw
+		"infantry":
+			return "INFANTRY" in upper_kw
+		"purgation-squad":
+			return slug == "purgation-squad" or "PURGATION SQUAD" in upper_kw
+		"interceptor-squad":
+			return slug == "interceptor-squad" or "INTERCEPTOR SQUAD" in upper_kw
+	return false
 
 static func enable(state: Dictionary, detachment: Variant = DETACHMENT_ID) -> void:
 	var requested: Dictionary = detachment.duplicate(true) if detachment is Dictionary else {}
@@ -409,10 +896,10 @@ static func enable(state: Dictionary, detachment: Variant = DETACHMENT_ID) -> vo
 		"hallowed_ground_override": {},
 	}
 	Capabilities.admit(state, "gate-of-infinity", ID)
-	if DETACHMENT_ID in selected_values:
-		Capabilities.admit(state, "brotherhood-strike", ID)
-	if "warpbane-task-force" in selected_values:
-		Capabilities.admit(state, "warpbane-task-force", "000009776")
+	for selected: String in selected_values:
+		if SUPPORTED_DETACHMENT_CAPABILITIES.has(selected):
+			Capabilities.admit(state, selected, ID)
+	DatasheetAbilities.admit_all(state)
 
 static func _squad_units(state: Dictionary, squad: int, only_living: bool = true) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -454,6 +941,52 @@ static func _squad_has_slug(state: Dictionary, squad: int, slug: String) -> bool
 		if _unit_slug(unit) == slug:
 			return true
 	return false
+
+static func _squad_has_enhancement(state: Dictionary, squad: int, enhancement_id: String) -> bool:
+	for unit: Dictionary in _squad_units(state, squad, true):
+		if str(unit.get("enhancement_id", "")) == enhancement_id:
+			return true
+	return false
+
+# ---------------------------------------------------------------------------
+# Secondary detachments (Track B)
+# ---------------------------------------------------------------------------
+
+static func duty_before_all_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "hallowed-conclave" \
+		and _squad_has_keyword(state, squad, "TERMINATOR") and _squad_has_keyword(state, squad, "GREY KNIGHTS")
+
+static func channelled_force(state: Dictionary, squad: int, mode: String) -> Dictionary:
+	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "banishers":
+		return {"error": "Channelled Force requires the Banishers detachment."}
+	if not _squad_has_keyword(state, squad, "GREY KNIGHTS"):
+		return {"error": "Channelled Force requires a Grey Knights unit."}
+	if mode not in ["sustained-hits", "lethal-hits"]:
+		return {"error": "Channelled Force must be sustained-hits or lethal-hits."}
+	return {"ok": true, "mode": mode}
+
+static func mailed_fist_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "sanctic-spearhead" \
+		and _squad_has_keyword(state, squad, "VEHICLE") and _squad_has_keyword(state, squad, "GREY KNIGHTS")
+
+static func prescient_redeployment_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "augurium-task-force" \
+		and _squad_has_keyword(state, squad, "GREY KNIGHTS") and int(state.get("battle_round", 1)) >= 2
+
+static func dauntless_champions_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "argent-assault" \
+		and (_squad_has_keyword(state, squad, "PALADIN SQUAD") or _squad_has_slug(state, squad, "paladin-squad"))
+
+static func searing_soulflame_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "fires-of-purgation" \
+		and (_squad_has_keyword(state, squad, "PURGATION SQUAD") or _squad_has_slug(state, squad, "purgation-squad"))
+
+static func echojump_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "immaterial-interdiction" \
+		and (_squad_has_keyword(state, squad, "INTERCEPTOR SQUAD") or _squad_has_slug(state, squad, "interceptor-squad"))
+
+static func _target_has_keyword(state: Dictionary, target_squad: int, keyword: String) -> bool:
+	return _squad_has_keyword(state, target_squad, keyword)
 
 static func _squad_is_attached_character(state: Dictionary, squad: int, character_slug: String) -> bool:
 	var has_char := false
@@ -745,19 +1278,29 @@ static func charge_after_advance(state: Dictionary, squad: int) -> bool:
 	return _squad_has_slug(state, squad, "nemesis-dreadknight")
 
 static func charge_after_fallback(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and _squad_has_slug(state, squad, "nemesis-dreadknight")
+	if not enabled(state):
+		return false
+	if duty_before_all_applies(state, squad):
+		return true
+	return _squad_has_slug(state, squad, "nemesis-dreadknight")
 
 static func shoot_after_advance(state: Dictionary, squad: int) -> bool:
 	return enabled(state) and _squad_has_slug(state, squad, "nemesis-dreadknight")
 
 static func shoot_after_fallback(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and _squad_has_slug(state, squad, "nemesis-dreadknight")
+	if not enabled(state):
+		return false
+	if duty_before_all_applies(state, squad):
+		return true
+	return _squad_has_slug(state, squad, "nemesis-dreadknight")
 
 ## Datasheet & Detachment Combat Helpers
 static func unit_has_stealth(state: Dictionary, squad: int) -> bool:
 	if not enabled(state):
 		return false
 	if _squad_has_slug(state, squad, "grand-master-voldus"):
+		return true
+	if _squad_has_enhancement(state, squad, "astral-overlap"):
 		return true
 	return _stratagem_active_on_squad(state, "shining-veil", squad)
 
@@ -835,7 +1378,10 @@ static func move_penalty(state: Dictionary, squad: int) -> float:
 	return -2.0 if is_pinned(state, squad) else 0.0
 
 static func charge_modifier(state: Dictionary, squad: int) -> int:
-	return -2 if is_pinned(state, squad) else 0
+	var modifier := -2 if is_pinned(state, squad) else 0
+	if enabled(state) and _squad_has_enhancement(state, squad, "psychic-celerity"):
+		modifier += 1
+	return modifier
 
 static func mark_fire_focus(state: Dictionary, owner: int, target_squad: int) -> void:
 	if not enabled(state):
@@ -1109,6 +1655,8 @@ static func hit_reroll(state: Dictionary, squad: int, model: int, target_squad: 
 		return "all" if (_squad_has_slug(state, squad, "purifier-squad") or in_hallowed_ground(state, squad)) else "ones"
 	if fury_of_titan_active(state, squad):
 		return "ones"
+	if _squad_has_enhancement(state, squad, "sigil-of-the-hunt"):
+		return "ones"
 	return "none"
 
 static func _squad_near_objective(state: Dictionary, squad: int) -> bool:
@@ -1154,6 +1702,9 @@ static func melee_attack_bonus(state: Dictionary, model: int, weapon: Variant) -
 		var wname := str(weapon.get("name", "")) if weapon is Dictionary else str(weapon)
 		if wname.to_lower().begins_with("nemesis force weapon"):
 			return int(state.grey_knights.get("exemplar_character_kills", {}).get(model, 0))
+	var squad := int(state.units[model].get("squad", -1))
+	if _squad_has_enhancement(state, squad, "sanctic-reaper"):
+		return 3
 	return 0
 
 static func weapon_adjustments(state: Dictionary, model: int, melee: bool, profile: Dictionary) -> void:
@@ -1191,6 +1742,12 @@ static func apply_weapon_bonuses(state: Dictionary, squad: int, model: int, targ
 			var mot: Variant = state.grey_knights.get("might_of_titan_active", {}).get(model, {})
 			if mot is Dictionary and int(mot.get("turn", -1)) == int(state.get("turn", -2)) and str(state.get("phase", "")) == "fight":
 				profile.strength = int(profile.get("strength", 0)) + 3
+	if not melee and _squad_has_enhancement(state, squad, "boons-of-deimos"):
+		profile["strength"] = int(profile.get("strength", 0)) + 2
+	if not melee and _squad_has_enhancement(state, squad, "the-sixty-sixth-seal"):
+		profile["ap"] = int(profile.get("ap", 0)) - 1
+	if melee and _squad_has_enhancement(state, squad, "grimoire-of-conjunctions"):
+		profile["strength"] = int(profile.get("strength", 0)) + 4
 	if _squad_has_keyword(state, squad, "GREY KNIGHTS"):
 		var ff: Variant = state.grey_knights.get("fire_focus_marked", {}).get(target_squad, {})
 		if ff is Dictionary and int(ff.get("turn", -1)) == int(state.get("turn", -2)):

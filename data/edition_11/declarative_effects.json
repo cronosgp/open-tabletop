@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "provenance": {
+    "source": "Open Tabletop pilot declarative effect catalog (item #2)",
+    "edition": "11e",
+    "note": "Pilot descriptors are opt-in (state flag declarative_effects_enabled) so existing GDScript rules keep 100% numeric parity until each effect is migrated individually with golden-master coverage."
+  },
+  "effects": [
+    {"id": "gladius-charge-hit", "source_id": "gladius-tactical-doctrine", "label": "Gladius: charged melee hit", "faction": "Space Marines", "detachment_id": "gladius", "trigger": "hit_modifier", "value": 1, "conditions": {"melee_only": true, "charged_this_turn": true}},
+    {"id": "gladius-stationary-hit", "source_id": "gladius-tactical-doctrine", "label": "Gladius: stationary ranged hit", "faction": "Space Marines", "detachment_id": "gladius", "trigger": "hit_modifier", "value": 1, "conditions": {"ranged_only": true, "remained_stationary": true}},
+    {"id": "awakened-below-half-wound", "source_id": "awakened-dynasty", "label": "Awakened: wound vs below-half-strength", "faction": "Necrons", "detachment_id": "awakened-dynasty", "trigger": "wound_modifier", "value": 1, "conditions": {"target_below_half_strength": true}},
+    {"id": "war-horde-melee-hit", "source_id": "war-horde", "label": "War Horde: melee hit", "faction": "Orks", "detachment_id": "war-horde", "trigger": "hit_modifier", "value": 1, "conditions": {"melee_only": true}},
+    {"id": "war-horde-charge-wound", "source_id": "war-horde", "label": "War Horde: charged wound", "faction": "Orks", "detachment_id": "war-horde", "trigger": "wound_modifier", "value": 1, "conditions": {"melee_only": true, "charged_this_turn": true}},
+    {"id": "combined-arms-ranged-ap", "source_id": "combined-arms", "label": "Combined Arms: ranged AP", "faction": "Astra Militarum", "detachment_id": "combined-arms", "trigger": "ap_modifier", "value": -1, "conditions": {"ranged_only": true}},
+    {"id": "invasion-synapse-wound", "source_id": "invasion-fleet", "label": "Invasion Fleet: synapse wound", "faction": "Tyranids", "detachment_id": "invasion-fleet", "trigger": "wound_modifier", "value": 1, "conditions": {"melee_only": true}},
+    {"id": "lions-oc-bonus", "source_id": "shield-host", "label": "Shield Host: objective control", "faction": "Adeptus Custodes", "detachment_id": "lions-of-the-emperor", "trigger": "oc_bonus", "value": 2, "conditions": {"target_on_objective": true}},
+    {"id": "warhost-advance-hit", "source_id": "warhost", "label": "Warhost: advanced hit", "faction": "Aeldari", "detachment_id": "warhost", "trigger": "hit_modifier", "value": 1, "conditions": {"ranged_only": true}},
+    {"id": "traitoris-close-hunter", "source_id": "traitoris-lance", "label": "Traitoris Lance: close range hit", "faction": "Chaos Knights", "detachment_id": "traitoris-lance", "trigger": "hit_modifier", "value": 1, "conditions": {"ranged_only": true, "within_range_inches": 12}},
+    {"id": "valourstrike-monster-vehicle-hit", "source_id": "valourstrike", "label": "Valourstrike: vs Monster/Vehicle hit", "faction": "Imperial Knights", "detachment_id": "valourstrike-lance", "trigger": "hit_modifier", "value": 1, "conditions": {"target_keywords": ["MONSTER", "VEHICLE"]}},
+    {"id": "grand-coven-psyker-wound", "source_id": "grand-coven", "label": "Grand Coven: psyker wound", "faction": "Thousand Sons", "detachment_id": "grand-coven", "trigger": "wound_modifier", "value": 1, "conditions": {"attacker_keywords": ["PSYKER"]}},
+    {"id": "needgaard-vehicle-ap", "source_id": "needgaard-medium", "label": "Needgaard Medium: AP vs Vehicle", "faction": "Leagues of Votann", "detachment_id": "needgaard-oathband", "trigger": "ap_modifier", "value": -1, "conditions": {"target_keywords": ["VEHICLE"]}},
+    {"id": "skysplinter-charge-hit", "source_id": "realspace-raiders", "label": "Realspace Raiders: charged hit", "faction": "Drukhari", "detachment_id": "skysplinter-assault", "trigger": "hit_modifier", "value": 1, "conditions": {"melee_only": true, "charged_this_turn": true}},
+    {"id": "index-equipped-hit-reroll", "source_id": "pilot-reroll", "label": "Pilot: hit reroll ones vs Infantry", "faction": "Space Marines", "detachment_id": "gladius", "trigger": "hit_reroll", "value": "ones", "conditions": {"target_keywords": ["INFANTRY"]}},
+    {"id": "pilot-wound-reroll-monster", "source_id": "pilot-reroll", "label": "Pilot: wound reroll ones vs Monster", "faction": "Necrons", "detachment_id": "awakened-dynasty", "trigger": "wound_reroll", "value": "ones", "conditions": {"target_keywords": ["MONSTER"]}},
+    {"id": "pilot-lethal-vs-infantry", "source_id": "pilot-keyword", "label": "Pilot: lethal hits vs Infantry", "faction": "Orks", "detachment_id": "war-horde", "trigger": "grant_keyword", "value": "lethal-hits", "conditions": {"target_keywords": ["INFANTRY"]}},
+    {"id": "pilot-fnp-below-half", "source_id": "pilot-fnp", "label": "Pilot: feel no pain vs below-half-strength", "faction": "Tyranids", "detachment_id": "invasion-fleet", "trigger": "fnp_grant", "value": 6, "conditions": {"target_below_half_strength": true}},
+    {"id": "pilot-move-stationary", "source_id": "pilot-move", "label": "Pilot: move bonus when stationary doctrine", "faction": "Aeldari", "detachment_id": "warhost", "trigger": "move_bonus", "value": 2, "conditions": {"remained_stationary": true}}
+  ]
+}

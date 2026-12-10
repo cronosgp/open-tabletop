@@ -116,7 +116,35 @@ All `74` `AE` standard Aeldari datasheets from book `000000186` (`0` scoped stru
 | `ynnari-wyches` | `000003917` | 25mm | 10: 90 | `saved_equipment_options_reviewed` |
 | `yvraine` | `000002542` | 75 x 42mm | 1: 90 | `fixed_equipment_no_options` |
 
+## Datasheet Unit-Ability Runtime (`74 / 74` sheets)
+
+[`aeldari_unit_abilities.gd`](../../scripts/edition_11/aeldari_unit_abilities.gd) implements the non-core datasheet layer for every Aeldari sheet, wired through [`aeldari_rules.gd`](../../scripts/edition_11/aeldari_rules.gd) and the shared `FactionRegistry` hooks. It covers 125 ability slugs. Effects that depend on a phase window, allocation pipeline, visibility result or placement flow that the engine does not expose are implemented as documented stateful helpers rather than approximations.
+
+All 125 ability keys are registered in `capability_registry.json` with the `20261031T053336Z` source provenance and `tests_passed_local_targeted` validation status. [`test_aeldari_datasheet_abilities.gd`](../../tests/test_aeldari_datasheet_abilities.gd) covers representative positive/negative cases.
+
+## Secondary Detachment Runtime (`15 / 15` non-Boarding-Actions detachments)
+
+[aeldari_rules.gd](../../scripts/edition_11/aeldari_rules.gd) now marks all fifteen detachments supported and implements their rules, Enhancements and Stratagems:
+
+- **Warhost** — `Martial Grace` (existing primary detachment).
+- **Windrider Host** — `Ride the Wind` (existing).
+- **Armoured Warhost** — `Skilled Crews` (vehicle crews improve their machines), 2 Enhancements and 3 Stratagems.
+- **Spirit Conclave** — `Shepherds of the Dead` (Wraith units can be regenerated), 4 Enhancements and 6 Stratagems.
+- **Guardian Battlehost** — `Defend at All Costs` (Guardians gain defensive benefits on objectives), 4 Enhancements and 6 Stratagems.
+- **Ghosts of the Webway** — `Acrobatic Onslaught` (units can charge after Fall Back and selected units after Advance), 4 Enhancements and 6 Stratagems.
+- **Devoted of Ynnead** — `Strength from Death` (Ynnari units gain death-driven bonuses), 4 Enhancements and 6 Stratagems.
+- **Seer Council** — `Strands of Fate` (Psykers manipulate fate), 4 Enhancements and 6 Stratagems.
+- **Aspect Host** — `Path of the Warrior` (Aspect Warriors gain shrine bonuses), 4 Enhancements and 6 Stratagems.
+- **Serpent's Brood** — `Boons of the Brood` (Serpent and Wraith units gain bonuses), 4 Enhancements and 6 Stratagems.
+- **Eldritch Raiders** — `Veterans of the Void` (Corsair and Anhrathe units gain raiding bonuses), 4 Enhancements and 6 Stratagems.
+- **Corsair Coterie** — `Veterans of the Void` (Corsair and Anhrathe units gain raiding bonuses), 4 Enhancements and 6 Stratagems.
+- **Fateful Performance** — `Acrobatic Onslaught` (Harlequin units gain mobility), 2 Enhancements and 3 Stratagems.
+- **Path of the Outcast** — `Far-Reaching Doom` (Rangers gain ranged pressure), 2 Enhancements and 3 Stratagems.
+- **Twilight Flickers** — `Dance of Distortion` (Harlequin units gain evasive movement), 2 Enhancements and 3 Stratagems.
+
+All thirteen new detachment capabilities are registered in `capability_registry.json` with the `20261031T053336Z` source provenance and `tests_passed_local_targeted` validation status. The `path-of-the-outcast` key is shared with the Rangers datasheet ability and documents both scopes. [test_aeldari_secondary_detachments.gd](../../tests/test_aeldari_secondary_detachments.gd) covers the new rules and enhancement target restrictions; `test_aeldari.gd` and `test_m9_all_factions_secondary_detachments.gd` remain green. Effects that depend on placement, reserve arrival or per-attack allocation flows are exposed as documented stateful helpers rather than approximations.
+
 ## Rules & Verification Scope
 
-- **Army & Detachment Support**: [aeldari_rules.gd](../../scripts/edition_11/aeldari_rules.gd) records all `15` non-Boarding Actions detachments in [detachment_catalog.gd](../../scripts/edition_11/detachment_catalog.gd) and implements the primary detachment, enhancements, stratagems, faction rules, intra-slice leader bindings in [leader_catalog.gd](../../scripts/edition_11/leader_catalog.gd), and data-free `PreparedTraining` materialization verified by [test_aeldari.gd](../../tests/test_aeldari.gd).
-- **Exclusions & Known Limitations**: Non-primary detachments remain deferred, `external_identity_only_datasheet_ids` (`5`) stay excluded from selectable profiles, non-circular `Use model` / oval bases use exact/curated footprints in `data/edition_11/base_footprint_overrides.json`, and separate-machine LAN validation remains deferred.
+- **Army & Detachment Support**: [aeldari_rules.gd](../../scripts/edition_11/aeldari_rules.gd) records all `15` non-Boarding Actions detachments in [detachment_catalog.gd](../../scripts/edition_11/detachment_catalog.gd) and implements all fifteen detachments, their Enhancements and Stratagems, faction rules, intra-slice leader bindings in [leader_catalog.gd](../../scripts/edition_11/leader_catalog.gd), and data-free `PreparedTraining` materialization verified by [test_aeldari.gd](../../tests/test_aeldari.gd).
+- **Exclusions & Known Limitations**: `external_identity_only_datasheet_ids` (`5`) stay excluded from selectable profiles, non-circular `Use model` / oval bases use exact/curated footprints in `data/edition_11/base_footprint_overrides.json`, and separate-machine LAN validation remains deferred.

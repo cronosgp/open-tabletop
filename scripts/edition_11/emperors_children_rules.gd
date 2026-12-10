@@ -6,6 +6,8 @@ const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
 const Objectives = preload("res://scripts/edition_11/objectives.gd")
 
+const DatasheetAbilities = preload("res://scripts/edition_11/emperors_children_unit_abilities.gd")
+
 const ID := "emperors-children-11e-mercurial-host-v1"
 const DETACHMENT_ID := "mercurial-host"
 const DEFINITION_PREFIX := "40kdc:11e:emperors-children:"
@@ -43,7 +45,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["disruption"],
 		"ability_id": "000010005",
 		"ability_name": "Mechanised Murder",
-		"supported": false,
+		"supported": true,
 	},
 	"carnival-of-excess": {
 		"id": "carnival-of-excess",
@@ -53,7 +55,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["priority-assets", "disruption"],
 		"ability_id": "000010009",
 		"ability_name": "Daemonic Empowerment",
-		"supported": false,
+		"supported": true,
 	},
 	"coterie-of-the-conceited": {
 		"id": "coterie-of-the-conceited",
@@ -63,7 +65,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["priority-assets", "purge-the-foe"],
 		"ability_id": "000010013",
 		"ability_name": "Pledges to the Dark Prince",
-		"supported": false,
+		"supported": true,
 	},
 	"slaaneshs-chosen": {
 		"id": "slaaneshs-chosen",
@@ -73,7 +75,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["purge-the-foe"],
 		"ability_id": "000010017",
 		"ability_name": "Internal Rivalries",
-		"supported": false,
+		"supported": true,
 	},
 	"court-of-the-phoenician": {
 		"id": "court-of-the-phoenician",
@@ -85,7 +87,7 @@ const DETACHMENTS := {
 		"ability_name": "Sensational Performance",
 		"secondary_ability_id": "000010653",
 		"secondary_ability_name": "Master of the Pageant",
-		"supported": false,
+		"supported": true,
 	},
 	"elegant-brutes": {
 		"id": "elegant-brutes",
@@ -95,7 +97,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["take-and-hold"],
 		"ability_id": "000010951",
 		"ability_name": "Eager to Kill",
-		"supported": false,
+		"supported": true,
 	},
 	"frenzied-host": {
 		"id": "frenzied-host",
@@ -105,7 +107,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["reconnaissance"],
 		"ability_id": "000010955",
 		"ability_name": "Frantic Focus",
-		"supported": false,
+		"supported": true,
 	},
 	"spectacle-of-slaughter": {
 		"id": "spectacle-of-slaughter",
@@ -115,7 +117,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["disruption"],
 		"ability_id": "000010959",
 		"ability_name": "Entitled to Victory",
-		"supported": false,
+		"supported": true,
 	},
 }
 
@@ -176,6 +178,214 @@ const ENHANCEMENTS := {
 		"detachment": "peerless-bladesmen",
 		"cost": 30,
 	},
+	"sublime-prescience": {
+		"id": "sublime-prescience",
+		"source_id": "000010006002",
+		"name": "Sublime Prescience",
+		"detachment": "rapid-evisceration",
+		"cost": 25,
+		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS,
+	},
+	"spearhead-striker": {
+		"id": "spearhead-striker",
+		"source_id": "000010006003",
+		"name": "Spearhead Striker",
+		"detachment": "rapid-evisceration",
+		"cost": 20,
+		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS,
+	},
+	"accomplished-tactician": {
+		"id": "accomplished-tactician",
+		"source_id": "000010006004",
+		"name": "Accomplished Tactician",
+		"detachment": "rapid-evisceration",
+		"cost": 35,
+		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS,
+	},
+	"heretek-adept": {
+		"id": "heretek-adept",
+		"source_id": "000010006005",
+		"name": "Heretek Adept",
+		"detachment": "rapid-evisceration",
+		"cost": 35,
+		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS,
+	},
+	"empyric-suffusion": {
+		"id": "empyric-suffusion",
+		"source_id": "000010010002",
+		"name": "Empyric Suffusion",
+		"detachment": "carnival-of-excess",
+		"cost": 15,
+		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS,
+	},
+	"dark-blessings": {
+		"id": "dark-blessings",
+		"source_id": "000010010003",
+		"name": "Dark Blessings",
+		"detachment": "carnival-of-excess",
+		"cost": 10,
+		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS,
+	},
+	"possessed-blade": {
+		"id": "possessed-blade",
+		"source_id": "000010010004",
+		"name": "Possessed Blade",
+		"detachment": "carnival-of-excess",
+		"cost": 35,
+		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS,
+	},
+	"warp-walker": {
+		"id": "warp-walker",
+		"source_id": "000010010005",
+		"name": "Warp Walker",
+		"detachment": "carnival-of-excess",
+		"cost": 35,
+		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS + ["keeper-of-secrets"],
+	},
+	"pledge-of-eternal-servitude": {
+		"id": "pledge-of-eternal-servitude",
+		"source_id": "000010014002",
+		"name": "Pledge of Eternal Servitude",
+		"detachment": "coterie-of-the-conceited",
+		"cost": 25,
+		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS,
+	},
+	"pledge-of-dark-glory": {
+		"id": "pledge-of-dark-glory",
+		"source_id": "000010014003",
+		"name": "Pledge of Dark Glory",
+		"detachment": "coterie-of-the-conceited",
+		"cost": 25,
+		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS,
+	},
+	"pledge-of-mortal-pain": {
+		"id": "pledge-of-mortal-pain",
+		"source_id": "000010014004",
+		"name": "Pledge of Mortal Pain",
+		"detachment": "coterie-of-the-conceited",
+		"cost": 15,
+		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS,
+	},
+	"pledge-of-unholy-fortune": {
+		"id": "pledge-of-unholy-fortune",
+		"source_id": "000010014005",
+		"name": "Pledge of Unholy Fortune",
+		"detachment": "coterie-of-the-conceited",
+		"cost": 30,
+		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS,
+	},
+	"eager-to-prove": {
+		"id": "eager-to-prove",
+		"source_id": "000010018002",
+		"name": "Eager to Prove",
+		"detachment": "slaaneshs-chosen",
+		"cost": 15,
+		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS,
+	},
+	"repulsed-by-weakness": {
+		"id": "repulsed-by-weakness",
+		"source_id": "000010018003",
+		"name": "Repulsed by Weakness",
+		"detachment": "slaaneshs-chosen",
+		"cost": 25,
+		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS,
+	},
+	"proud-and-vainglorious": {
+		"id": "proud-and-vainglorious",
+		"source_id": "000010018004",
+		"name": "Proud and Vainglorious",
+		"detachment": "slaaneshs-chosen",
+		"cost": 20,
+		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS,
+	},
+	"slayer-of-champions": {
+		"id": "slayer-of-champions",
+		"source_id": "000010018005",
+		"name": "Slayer of Champions",
+		"detachment": "slaaneshs-chosen",
+		"cost": 15,
+		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS,
+	},
+	"tears-of-the-phoenix": {
+		"id": "tears-of-the-phoenix",
+		"source_id": "000010654002",
+		"name": "Tears of the Phoenix",
+		"detachment": "court-of-the-phoenician",
+		"cost": 25,
+		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS,
+	},
+	"exalted-patron": {
+		"id": "exalted-patron",
+		"source_id": "000010654003",
+		"name": "Exalted Patron",
+		"detachment": "court-of-the-phoenician",
+		"cost": 15,
+		"allowed_slugs": ["lord-exultant"],
+	},
+	"soulstain-made-manifest": {
+		"id": "soulstain-made-manifest",
+		"source_id": "000010654004",
+		"name": "Soulstain Made Manifest",
+		"detachment": "court-of-the-phoenician",
+		"cost": 15,
+		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS,
+	},
+	"spiritsliver": {
+		"id": "spiritsliver",
+		"source_id": "000010654005",
+		"name": "Spiritsliver",
+		"detachment": "court-of-the-phoenician",
+		"cost": 20,
+		"allowed_slugs": ["daemon-prince-of-slaanesh", "daemon-prince-of-slaanesh-with-wings"],
+	},
+	"cacophonic-accompaniment": {
+		"id": "cacophonic-accompaniment",
+		"source_id": "000010952002",
+		"name": "Cacophonic Accompaniment",
+		"detachment": "elegant-brutes",
+		"cost": 20,
+		"allowed_slugs": ["lord-kakophonist"],
+	},
+	"frenzied-ferocity": {
+		"id": "frenzied-ferocity",
+		"source_id": "000010952003",
+		"name": "Frenzied Ferocity",
+		"detachment": "elegant-brutes",
+		"cost": 15,
+		"allowed_slugs": ["chaos-terminators"],
+	},
+	"euphoric-crown": {
+		"id": "euphoric-crown",
+		"source_id": "000010956002",
+		"name": "Euphoric Crown",
+		"detachment": "frenzied-host",
+		"cost": 20,
+		"allowed_slugs": ["lord-exultant"],
+	},
+	"howling-plate": {
+		"id": "howling-plate",
+		"source_id": "000010956003",
+		"name": "Howling Plate",
+		"detachment": "frenzied-host",
+		"cost": 20,
+		"allowed_slugs": ["lord-exultant"],
+	},
+	"eager-patrons": {
+		"id": "eager-patrons",
+		"source_id": "000010960002",
+		"name": "Eager Patrons",
+		"detachment": "spectacle-of-slaughter",
+		"cost": 20,
+		"allowed_slugs": ["flawless-blades"],
+	},
+	"beguiling-grotesquerie": {
+		"id": "beguiling-grotesquerie",
+		"source_id": "000010960003",
+		"name": "Beguiling Grotesquerie",
+		"detachment": "spectacle-of-slaughter",
+		"cost": 15,
+		"allowed_slugs": ["flawless-blades"],
+	},
 }
 
 ## Non-Epic-Hero Emperor's Children Character slugs eligible for Mercurial Host enhancements.
@@ -194,6 +404,12 @@ const LEGIONS_OF_EXCESS_SLUGS := [
 	"fiends",
 	"keeper-of-secrets",
 	"seekers",
+]
+
+const SUPPORTED_DETACHMENT_CAPABILITIES := [
+	"mercurial-host", "peerless-bladesmen", "rapid-evisceration", "carnival-of-excess",
+	"coterie-of-the-conceited", "slaaneshs-chosen", "court-of-the-phoenician",
+	"elegant-brutes", "frenzied-host", "spectacle-of-slaughter",
 ]
 
 const PACT_OF_EXCESS_LIMITS := {
@@ -323,6 +539,396 @@ const STRATAGEMS := {
 		"phase": "movement",
 		"type": "Strategic Ploy",
 	},
+	"dynamic-breakthrough": {
+		"id": "dynamic-breakthrough",
+		"source_id": "000010007004",
+		"name": "DYNAMIC BREAKTHROUGH",
+		"detachment": "rapid-evisceration",
+		"cp": 1,
+		"turn": "own",
+		"phase": "movement",
+		"type": "Rapid Evisceration – Epic Deed Stratagem",
+	},
+	"outflanking-strike": {
+		"id": "outflanking-strike",
+		"source_id": "000010007007",
+		"name": "OUTFLANKING STRIKE",
+		"detachment": "rapid-evisceration",
+		"cp": 1,
+		"turn": "opponent",
+		"phase": "fight",
+		"type": "Rapid Evisceration – Strategic Ploy Stratagem",
+	},
+	"reactive-disembarkation": {
+		"id": "reactive-disembarkation",
+		"source_id": "000010007006",
+		"name": "REACTIVE DISEMBARKATION",
+		"detachment": "rapid-evisceration",
+		"cp": 1,
+		"turn": "opponent",
+		"phase": "shooting",
+		"type": "Rapid Evisceration – Strategic Ploy Stratagem",
+	},
+	"onto-the-next": {
+		"id": "onto-the-next",
+		"source_id": "000010007002",
+		"name": "ONTO THE NEXT",
+		"detachment": "rapid-evisceration",
+		"cp": 1,
+		"turn": "either",
+		"phase": "fight",
+		"type": "Rapid Evisceration – Strategic Ploy Stratagem",
+	},
+	"ceaseless-onslaught": {
+		"id": "ceaseless-onslaught",
+		"source_id": "000010007005",
+		"name": "CEASELESS ONSLAUGHT",
+		"detachment": "rapid-evisceration",
+		"cp": 1,
+		"turn": "own",
+		"phase": "charge",
+		"type": "Rapid Evisceration – Strategic Ploy Stratagem",
+	},
+	"advance-and-claim": {
+		"id": "advance-and-claim",
+		"source_id": "000010007003",
+		"name": "ADVANCE AND CLAIM",
+		"detachment": "rapid-evisceration",
+		"cp": 1,
+		"turn": "own",
+		"phase": "command",
+		"type": "Rapid Evisceration – Strategic Ploy Stratagem",
+	},
+	"sustained-by-agony": {
+		"id": "sustained-by-agony",
+		"source_id": "000010011002",
+		"name": "SUSTAINED BY AGONY",
+		"detachment": "carnival-of-excess",
+		"cp": 1,
+		"turn": "either",
+		"phase": "fight",
+		"type": "Carnival of Excess – Battle Tactic Stratagem",
+	},
+	"sycophantic-surge": {
+		"id": "sycophantic-surge",
+		"source_id": "000010011005",
+		"name": "SYCOPHANTIC SURGE",
+		"detachment": "carnival-of-excess",
+		"cp": 1,
+		"turn": "own",
+		"phase": "charge",
+		"type": "Carnival of Excess – Battle Tactic Stratagem",
+	},
+	"uncanny-reactions": {
+		"id": "uncanny-reactions",
+		"source_id": "000010011006",
+		"name": "UNCANNY REACTIONS",
+		"detachment": "carnival-of-excess",
+		"cp": 1,
+		"turn": "opponent",
+		"phase": "shooting",
+		"type": "Carnival of Excess – Battle Tactic Stratagem",
+	},
+	"ecstatic-slaughter": {
+		"id": "ecstatic-slaughter",
+		"source_id": "000010011003",
+		"name": "ECSTATIC SLAUGHTER",
+		"detachment": "carnival-of-excess",
+		"cp": 1,
+		"turn": "either",
+		"phase": "fight",
+		"type": "Carnival of Excess – Strategic Ploy Stratagem",
+	},
+	"violent-crescendo": {
+		"id": "violent-crescendo",
+		"source_id": "000010011004",
+		"name": "VIOLENT CRESCENDO",
+		"detachment": "carnival-of-excess",
+		"cp": 2,
+		"turn": "either",
+		"phase": "fight",
+		"type": "Carnival of Excess – Strategic Ploy Stratagem",
+	},
+	"dark-apparitions": {
+		"id": "dark-apparitions",
+		"source_id": "000010011007",
+		"name": "DARK APPARITIONS",
+		"detachment": "carnival-of-excess",
+		"cp": 2,
+		"turn": "opponent",
+		"phase": "fight",
+		"type": "Carnival of Excess – Strategic Ploy Stratagem",
+	},
+	"martial-perfection": {
+		"id": "martial-perfection",
+		"source_id": "000010015005",
+		"name": "MARTIAL PERFECTION",
+		"detachment": "coterie-of-the-conceited",
+		"cp": 1,
+		"turn": "either",
+		"phase": "fight",
+		"type": "Coterie of the Conceited – Battle Tactic Stratagem",
+	},
+	"unshakeable-opponents": {
+		"id": "unshakeable-opponents",
+		"source_id": "000010015003",
+		"name": "UNSHAKEABLE OPPONENTS",
+		"detachment": "coterie-of-the-conceited",
+		"cp": 1,
+		"turn": "either",
+		"phase": "command",
+		"type": "Coterie of the Conceited – Epic Deed Stratagem",
+	},
+	"unbound-arrogance": {
+		"id": "unbound-arrogance",
+		"source_id": "000010015006",
+		"name": "UNBOUND ARROGANCE",
+		"detachment": "coterie-of-the-conceited",
+		"cp": 1,
+		"turn": "either",
+		"phase": "shooting",
+		"type": "Coterie of the Conceited – Epic Deed Stratagem",
+	},
+	"protection-of-the-dark-prince": {
+		"id": "protection-of-the-dark-prince",
+		"source_id": "000010015002",
+		"name": "PROTECTION OF THE DARK PRINCE",
+		"detachment": "coterie-of-the-conceited",
+		"cp": 1,
+		"turn": "either",
+		"phase": "any",
+		"type": "Coterie of the Conceited – Strategic Ploy Stratagem",
+	},
+	"embrace-the-pain": {
+		"id": "embrace-the-pain",
+		"source_id": "000010015004",
+		"name": "EMBRACE THE PAIN",
+		"detachment": "coterie-of-the-conceited",
+		"cp": 1,
+		"turn": "either",
+		"phase": "fight",
+		"type": "Coterie of the Conceited – Strategic Ploy Stratagem",
+	},
+	"armour-of-abhorrence": {
+		"id": "armour-of-abhorrence",
+		"source_id": "000010015007",
+		"name": "ARMOUR OF ABHORRENCE",
+		"detachment": "coterie-of-the-conceited",
+		"cp": 1,
+		"turn": "either",
+		"phase": "shooting",
+		"type": "Coterie of the Conceited – Wargear Stratagem",
+	},
+	"refusal-to-be-outdone": {
+		"id": "refusal-to-be-outdone",
+		"source_id": "000010019006",
+		"name": "REFUSAL TO BE OUTDONE",
+		"detachment": "slaaneshs-chosen",
+		"cp": 1,
+		"turn": "own",
+		"phase": "charge",
+		"type": "Slaanesh’s Chosen – Battle Tactic Stratagem",
+	},
+	"heightened-jealousy": {
+		"id": "heightened-jealousy",
+		"source_id": "000010019004",
+		"name": "HEIGHTENED JEALOUSY",
+		"detachment": "slaaneshs-chosen",
+		"cp": 1,
+		"turn": "either",
+		"phase": "shooting",
+		"type": "Slaanesh’s Chosen – Battle Tactic Stratagem",
+	},
+	"devoted-duellists": {
+		"id": "devoted-duellists",
+		"source_id": "000010019002",
+		"name": "DEVOTED DUELLISTS",
+		"detachment": "slaaneshs-chosen",
+		"cp": 1,
+		"turn": "either",
+		"phase": "fight",
+		"type": "Slaanesh’s Chosen – Battle Tactic Stratagem",
+	},
+	"diabolic-majesty": {
+		"id": "diabolic-majesty",
+		"source_id": "000010019005",
+		"name": "DIABOLIC MAJESTY",
+		"detachment": "slaaneshs-chosen",
+		"cp": 1,
+		"turn": "either",
+		"phase": "shooting",
+		"type": "Slaanesh’s Chosen – Epic Deed Stratagem",
+	},
+	"vengeful-surge": {
+		"id": "vengeful-surge",
+		"source_id": "000010019007",
+		"name": "VENGEFUL SURGE",
+		"detachment": "slaaneshs-chosen",
+		"cp": 1,
+		"turn": "opponent",
+		"phase": "shooting",
+		"type": "Slaanesh’s Chosen – Strategic Ploy Stratagem",
+	},
+	"beautiful-death": {
+		"id": "beautiful-death",
+		"source_id": "000010019003",
+		"name": "BEAUTIFUL DEATH",
+		"detachment": "slaaneshs-chosen",
+		"cp": 1,
+		"turn": "either",
+		"phase": "fight",
+		"type": "Slaanesh’s Chosen – Strategic Ploy Stratagem",
+	},
+	"close-quarters-excruciation": {
+		"id": "close-quarters-excruciation",
+		"source_id": "000010655005",
+		"name": "CLOSE-QUARTERS EXCRUCIATION",
+		"detachment": "court-of-the-phoenician",
+		"cp": 1,
+		"turn": "own",
+		"phase": "shooting",
+		"type": "Court of the Phoenician Stratagem",
+	},
+	"sinuous-breach": {
+		"id": "sinuous-breach",
+		"source_id": "000010655004",
+		"name": "SINUOUS BREACH",
+		"detachment": "court-of-the-phoenician",
+		"cp": 1,
+		"turn": "own",
+		"phase": "movement",
+		"type": "Court of the Phoenician Stratagem",
+	},
+	"prideful-superiority": {
+		"id": "prideful-superiority",
+		"source_id": "000010655003",
+		"name": "PRIDEFUL SUPERIORITY",
+		"detachment": "court-of-the-phoenician",
+		"cp": 2,
+		"turn": "either",
+		"phase": "fight",
+		"type": "Court of the Phoenician Stratagem",
+	},
+	"contemptuous-disregard": {
+		"id": "contemptuous-disregard",
+		"source_id": "000010655002",
+		"name": "CONTEMPTUOUS DISREGARD",
+		"detachment": "court-of-the-phoenician",
+		"cp": 1,
+		"turn": "either",
+		"phase": "shooting",
+		"type": "Court of the Phoenician Stratagem",
+	},
+	"catalytic-stimulus": {
+		"id": "catalytic-stimulus",
+		"source_id": "000010655007",
+		"name": "CATALYTIC STIMULUS",
+		"detachment": "court-of-the-phoenician",
+		"cp": 1,
+		"turn": "opponent",
+		"phase": "shooting",
+		"type": "Court of the Phoenician Stratagem",
+	},
+	"euphoric-inspiration": {
+		"id": "euphoric-inspiration",
+		"source_id": "000010655006",
+		"name": "EUPHORIC INSPIRATION",
+		"detachment": "court-of-the-phoenician",
+		"cp": 1,
+		"turn": "own",
+		"phase": "charge",
+		"type": "Court of the Phoenician Stratagem",
+	},
+	"warp-plunge": {
+		"id": "warp-plunge",
+		"source_id": "000010953004",
+		"name": "WARP PLUNGE",
+		"detachment": "elegant-brutes",
+		"cp": 1,
+		"turn": "opponent",
+		"phase": "fight",
+		"type": "Elegant Brutes Stratagem",
+	},
+	"delight-in-agony": {
+		"id": "delight-in-agony",
+		"source_id": "000010953002",
+		"name": "DELIGHT IN AGONY",
+		"detachment": "elegant-brutes",
+		"cp": 1,
+		"turn": "either",
+		"phase": "shooting",
+		"type": "Elegant Brutes Stratagem",
+	},
+	"psychedelic-soulflame": {
+		"id": "psychedelic-soulflame",
+		"source_id": "000010953003",
+		"name": "PSYCHEDELIC SOULFLAME",
+		"detachment": "elegant-brutes",
+		"cp": 1,
+		"turn": "either",
+		"phase": "shooting",
+		"type": "Elegant Brutes Stratagem",
+	},
+	"absolute-sensory-overload": {
+		"id": "absolute-sensory-overload",
+		"source_id": "000010957004",
+		"name": "ABSOLUTE SENSORY OVERLOAD",
+		"detachment": "frenzied-host",
+		"cp": 1,
+		"turn": "own",
+		"phase": "shooting",
+		"type": "Frenzied Host Stratagem",
+	},
+	"agonised-cacophony": {
+		"id": "agonised-cacophony",
+		"source_id": "000010957003",
+		"name": "AGONISED CACOPHONY",
+		"detachment": "frenzied-host",
+		"cp": 1,
+		"turn": "own",
+		"phase": "shooting",
+		"type": "Frenzied Host Stratagem",
+	},
+	"possessive-mania": {
+		"id": "possessive-mania",
+		"source_id": "000010957002",
+		"name": "POSSESSIVE MANIA",
+		"detachment": "frenzied-host",
+		"cp": 1,
+		"turn": "either",
+		"phase": "shooting",
+		"type": "Frenzied Host Stratagem",
+	},
+	"honour-is-for-fools": {
+		"id": "honour-is-for-fools",
+		"source_id": "000010961002",
+		"name": "HONOUR IS FOR FOOLS",
+		"detachment": "spectacle-of-slaughter",
+		"cp": 1,
+		"turn": "either",
+		"phase": "fight",
+		"type": "Spectacle of Slaughter Stratagem",
+	},
+	"single-minded-strike": {
+		"id": "single-minded-strike",
+		"source_id": "000010961003",
+		"name": "SINGLE-MINDED STRIKE",
+		"detachment": "spectacle-of-slaughter",
+		"cp": 1,
+		"turn": "own",
+		"phase": "charge",
+		"type": "Spectacle of Slaughter Stratagem",
+	},
+	"intoxicated-by-triumph": {
+		"id": "intoxicated-by-triumph",
+		"source_id": "000010961004",
+		"name": "INTOXICATED BY TRIUMPH",
+		"detachment": "spectacle-of-slaughter",
+		"cp": 1,
+		"turn": "opponent",
+		"phase": "movement",
+		"type": "Spectacle of Slaughter Stratagem",
+	},
 }
 
 static func _normalized_keywords(unit: Dictionary) -> Array[String]:
@@ -369,8 +975,14 @@ static func enabled(state: Dictionary) -> bool:
 static func detachment_for(state: Dictionary, owner: int) -> String:
 	if not enabled(state):
 		return ""
-	var owners: Array = state.emperors_children.get("owners", [])
-	if owner not in owners and str(owner) not in owners:
+	var owners: Variant = state.emperors_children.get("owners", [])
+	var has_owner := false
+	if owners is Array:
+		for value: Variant in owners:
+			if int(value) == owner:
+				has_owner = true
+				break
+	if not has_owner:
 		return ""
 	var detachments: Dictionary = state.emperors_children.get("detachments", {})
 	if detachments.has(owner):
@@ -383,12 +995,20 @@ static func enhancement_allowed_for_unit(enhancement_id: String, identity: Strin
 	if not ENHANCEMENTS.has(enhancement_id):
 		return false
 	var slug := identity.get_slice(":", 3) if identity.count(":") >= 3 else identity
-	if slug not in ENHANCEMENT_ELIGIBLE_SLUGS:
+	var rec: Dictionary = ENHANCEMENTS[enhancement_id]
+	var allowed: Variant = rec.get("allowed_slugs", ENHANCEMENT_ELIGIBLE_SLUGS)
+	if allowed is Array and slug not in allowed:
 		return false
 	var upper_kw: Array[String] = []
 	for keyword: Variant in keywords:
 		upper_kw.append(str(keyword).replace("’", "'").strip_edges().to_upper())
-	return "CHARACTER" in upper_kw and "EPIC HERO" not in upper_kw and "EMPEROR'S CHILDREN" in upper_kw
+	if "EPIC HERO" in upper_kw:
+		return false
+	if allowed is Array and ("flawless-blades" in allowed or "chaos-terminators" in allowed):
+		return true
+	if "CHARACTER" not in upper_kw:
+		return false
+	return "EMPEROR'S CHILDREN" in upper_kw or "LEGIONS OF EXCESS" in upper_kw
 
 static func legions_of_excess_points_limit(category: String) -> int:
 	return int(PACT_OF_EXCESS_LIMITS.get(category, 500))
@@ -461,11 +1081,11 @@ static func enable(state: Dictionary, detachment: Variant = DETACHMENT_ID) -> vo
 		"exquisite_swordsmanship_modes": {},
 	}
 	Capabilities.admit(state, "thrill-seekers", ID)
-	if DETACHMENT_ID in selected_values:
-		Capabilities.admit(state, "mercurial-host", ID)
-	if "peerless-bladesmen" in selected_values:
-		Capabilities.admit(state, "peerless-bladesmen", "000001034")
+	for selected: String in selected_values:
+		if SUPPORTED_DETACHMENT_CAPABILITIES.has(selected):
+			Capabilities.admit(state, selected, str(DETACHMENTS[selected].get("source_id", ID)))
 	record_turn_start_engagement(state)
+	DatasheetAbilities.admit_all(state)
 
 static func set_exquisite_swordsmanship_mode(state: Dictionary, squad: int, mode: String) -> void:
 	if not enabled(state):
@@ -506,6 +1126,72 @@ static func _squad_has_slug(state: Dictionary, squad: int, slug: String) -> bool
 		if _unit_slug(unit) == slug:
 			return true
 	return false
+
+static func _squad_has_enhancement(state: Dictionary, squad: int, enhancement_id: String) -> bool:
+	for unit: Dictionary in _squad_units(state, squad, true):
+		if str(unit.get("enhancement_id", "")) == enhancement_id:
+			return true
+	return false
+
+static func _squad_owner(state: Dictionary, squad: int) -> int:
+	return int(state.get("squads", {}).get(squad, {}).get("owner", -1))
+
+# ---------------------------------------------------------------------------
+# Secondary detachments (Track B)
+# ---------------------------------------------------------------------------
+
+static func mechanised_murder_applies(state: Dictionary, squad: int) -> bool:
+	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "rapid-evisceration":
+		return false
+	return _squad_has_keyword(state, squad, "TRANSPORT") \
+		or bool(state.get("squads", {}).get(squad, {}).get("disembarked_this_turn", false))
+
+static func daemonic_empowerment_applies(state: Dictionary, squad: int) -> bool:
+	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "carnival-of-excess":
+		return false
+	return _squad_has_keyword(state, squad, "EMPEROR'S CHILDREN") or _squad_has_keyword(state, squad, "LEGIONS OF EXCESS")
+
+static func add_pledge_points(state: Dictionary, owner: int, points: int) -> int:
+	if not enabled(state) or detachment_for(state, owner) != "coterie-of-the-conceited":
+		return 0
+	var dr: Dictionary = state.get("emperors_children", {})
+	dr["pledge_points"] = dr.get("pledge_points", {})
+	dr.pledge_points[owner] = int(dr.pledge_points.get(owner, 0)) + maxi(0, points)
+	return int(dr.pledge_points[owner])
+
+static func pledge_points(state: Dictionary, owner: int) -> int:
+	return int(state.get("emperors_children", {}).get("pledge_points", {}).get(owner, 0))
+
+static func set_favoured_champions(state: Dictionary, owner: int, squad: int) -> void:
+	if not enabled(state) or detachment_for(state, owner) != "slaaneshs-chosen":
+		return
+	var dr: Dictionary = state.get("emperors_children", {})
+	dr["favoured"] = dr.get("favoured", {})
+	dr.favoured[owner] = squad
+
+static func favoured_champions(state: Dictionary, owner: int) -> int:
+	return int(state.get("emperors_children", {}).get("favoured", {}).get(owner, -1))
+
+static func sensational_performance_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "court-of-the-phoenician" \
+		and _squad_has_keyword(state, squad, "EMPEROR'S CHILDREN") \
+		and bool(state.get("squads", {}).get(squad, {}).get("charged", false))
+
+static func eager_to_kill_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "elegant-brutes" \
+		and _squad_has_keyword(state, squad, "TERMINATOR")
+
+static func frantic_focus_applies(state: Dictionary, squad: int) -> bool:
+	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "frenzied-host":
+		return false
+	if not _squad_has_keyword(state, squad, "BATTLELINE"):
+		return false
+	return bool(state.get("squads", {}).get(squad, {}).get("advanced_this_turn", false)) \
+		or bool(state.get("squads", {}).get(squad, {}).get("fell_back_this_turn", false))
+
+static func entitled_to_victory_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "spectacle-of-slaughter" \
+		and _squad_has_keyword(state, squad, "FLAWLESS BLADES")
 
 static func _squad_is_attached_leader(state: Dictionary, squad: int, leader_slug: String) -> bool:
 	var has_leader := false
@@ -899,6 +1585,10 @@ static func hit_reroll(state: Dictionary, squad: int, model: int, target_squad: 
 	if slug == "shalaxi-helbane" and melee:
 		if int(state.emperors_children.get("monarch_quarry", {}).get(squad, -1)) == target_squad:
 			return "failed"
+	if mechanised_murder_applies(state, squad):
+		return "ones"
+	if detachment_for(state, _squad_owner(state, squad)) == "coterie-of-the-conceited" and pledge_points(state, _squad_owner(state, squad)) >= 1:
+		return "ones"
 	return "none"
 
 static func _squad_near_objective(state: Dictionary, squad: int) -> bool:
@@ -922,6 +1612,11 @@ static func wound_reroll(state: Dictionary, squad: int, model: int, target_squad
 			return "failed"
 	if melee and _squad_has_slug(state, squad, "infractors"):
 		return "failed" if _squad_near_objective(state, target_squad) else "ones"
+	var owner := _squad_owner(state, squad)
+	if detachment_for(state, owner) == "slaaneshs-chosen" and favoured_champions(state, owner) == squad:
+		return "all"
+	if detachment_for(state, owner) == "coterie-of-the-conceited" and pledge_points(state, owner) >= 3:
+		return "ones"
 	return "none"
 
 static func attacker_wound_modifier(state: Dictionary, squad: int, model: int, target_squad: int, _melee: bool) -> int:
@@ -962,11 +1657,38 @@ static func save_target_override(state: Dictionary, unit: Dictionary, base_save:
 static func fights_first(state: Dictionary, squad: int) -> bool:
 	if not enabled(state):
 		return false
+	if entitled_to_victory_applies(state, squad):
+		return true
 	if _squad_has_slug(state, squad, "lucius-the-eternal") and not _squad_is_attached_leader(state, squad, "lucius-the-eternal"):
 		return true
 	if _squad_has_slug(state, squad, "fulgrim") and fulgrim_mode(state, squad) == "daemonic-speed":
 		return true
 	return false
+
+static func charge_modifier(state: Dictionary, squad: int) -> int:
+	if not enabled(state):
+		return 0
+	return 1 if eager_to_kill_applies(state, squad) else 0
+
+static func move_bonus(state: Dictionary, squad: int) -> float:
+	if not enabled(state):
+		return 0.0
+	var bonus := 0.0
+	var owner := _squad_owner(state, squad)
+	if _squad_has_enhancement(state, squad, "eager-to-prove") and favoured_champions(state, owner) == squad:
+		bonus += 2.0
+	if _squad_has_enhancement(state, squad, "eager-patrons"):
+		bonus += 2.0
+	return bonus
+
+static func invulnerable_save_override(state: Dictionary, unit: Dictionary, _melee: bool) -> int:
+	if not enabled(state):
+		return 0
+	var squad := int(unit.get("squad", -1))
+	var record: Variant = state.emperors_children.get("dark_blessings", {}).get(squad, {})
+	if record is Dictionary and int(record.get("turn", -1)) == int(state.get("turn", -2)):
+		return 3
+	return 0
 
 static func apply_weapon_bonuses(state: Dictionary, squad: int, model: int, _target_squad: int, melee: bool, profile: Dictionary) -> void:
 	if not enabled(state):
@@ -976,6 +1698,10 @@ static func apply_weapon_bonuses(state: Dictionary, squad: int, model: int, _tar
 		profile.keywords = kw
 	if not melee and thrill_seekers_applies(state, squad) and bool(state.squads.get(squad, {}).get("advanced", false)):
 		kw["assault"] = true
+	if daemonic_empowerment_applies(state, squad):
+		kw["sustained-hits"] = maxi(1, int(kw.get("sustained-hits", 0)))
+	if frantic_focus_applies(state, squad):
+		kw["sustained-hits"] = maxi(1, int(kw.get("sustained-hits", 0)))
 	if _squad_is_attached_leader(state, squad, "lord-exultant"):
 		kw["lethal-hits"] = true
 	if not melee and _squad_is_attached_leader(state, squad, "lord-kakophonist"):

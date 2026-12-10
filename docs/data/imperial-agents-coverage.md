@@ -71,7 +71,27 @@ All `29` `AoI` standard Imperial Agents datasheets from book `000000259` (`0` sc
 | `vindicare-assassin` | `000000870` | 32mm | 1: 110 | Assigned Agent: 1: 125 | `fixed_equipment_no_options` |
 | `voidsmen-at-arms` | `000002509` | 25mm | 6: 50 | Assigned Agent: 6: 70 | `fixed_equipment_no_options` |
 
+## Datasheet Unit-Ability Runtime (`29 / 29` sheets)
+
+[`imperial_agents_unit_abilities.gd`](../../scripts/edition_11/imperial_agents_unit_abilities.gd) implements the non-core datasheet layer for every Imperial Agents sheet, wired through [`imperial_agents_rules.gd`](../../scripts/edition_11/imperial_agents_rules.gd) and the shared `FactionRegistry` hooks. It covers 71 ability slugs. Effects that depend on a phase window, allocation pipeline, visibility result or placement flow that the engine does not expose are implemented as documented stateful helpers rather than approximations.
+
+All 71 ability keys are registered in `capability_registry.json` with the `20261031T053336Z` source provenance and `tests_passed_local_targeted` validation status. [`test_imperial_agents_datasheet_abilities.gd`](../../tests/test_imperial_agents_datasheet_abilities.gd) covers representative positive/negative cases.
+
+## Secondary Detachment Runtime (`5 / 5` non-Boarding-Actions detachments)
+
+[imperial_agents_rules.gd](../../scripts/edition_11/imperial_agents_rules.gd) now marks all five detachments supported and implements their rules, Enhancements and Stratagems:
+
+- **Imperialis Fleet** — `At all Costs` (Eliminate / Acquire).
+- **Ordo Xenos Alien Hunters** — `Deathwatch Mission Tactics` (Furor / Malleus / Purgatus, each once per battle; Adaptive Tactics override), 4 Enhancements and 6 Stratagems.
+- **Ordo Hereticus Purgation Force** — `Root out Heresy` (Ignores Cover for eligible Agents; Sustained Hits 1 against CHAOS units with 5+ models), 4 Enhancements and 6 Stratagems.
+- **Ordo Malleus Daemon Hunters** — `Destroy the Daemonic`, 4 Enhancements and 6 Stratagems.
+- **Veiled Blade Elimination Force** — `Extremis Sanction` (Officio Assassinorum abilities twice per battle, once per round; Extremis points and abilities), 6 Stratagems.
+
+**Local-source resolution:** the verified `20261031T053336Z` `Detachment_abilities.csv` and `Stratagems.csv` omit the Ordo Xenos `Deathwatch Mission Tactics` rule and five of its Stratagems. These were resolved from the current Wahapedia Imperial Agents page observed on 9 December 2026 and are recorded in `source_note` fields; the locally present `Rapid Tactical Relocation` retains its local ID (`000009127007`). The Ordo Xenos Stratagem IDs for the five online-resolved entries remain blank rather than being invented.
+
+[test_imperial_agents_secondary_detachments.gd](../../tests/test_imperial_agents_secondary_detachments.gd) covers all three newly supported detachments; `test_imperial_agents.gd` and `test_m9_all_factions_secondary_detachments.gd` remain green.
+
 ## Rules & Verification Scope
 
-- **Army & Detachment Support**: [imperial_agents_rules.gd](../../scripts/edition_11/imperial_agents_rules.gd) records all `5` non-Boarding Actions detachments in [detachment_catalog.gd](../../scripts/edition_11/detachment_catalog.gd) and implements the primary detachment, enhancements, stratagems, faction rules, intra-slice leader bindings in [leader_catalog.gd](../../scripts/edition_11/leader_catalog.gd), and data-free `PreparedTraining` materialization verified by [test_imperial_agents.gd](../../tests/test_imperial_agents.gd).
-- **Exclusions & Known Limitations**: Non-primary detachments remain deferred, `external_identity_only_datasheet_ids` (`11`) stay excluded from selectable profiles, non-circular `Use model` / oval bases use exact/curated footprints in `data/edition_11/base_footprint_overrides.json`, and separate-machine LAN validation remains deferred.
+- **Army & Detachment Support**: [imperial_agents_rules.gd](../../scripts/edition_11/imperial_agents_rules.gd) records all `5` non-Boarding Actions detachments in [detachment_catalog.gd](../../scripts/edition_11/detachment_catalog.gd) and implements all five detachments, their Enhancements and Stratagems, faction rules, intra-slice leader bindings in [leader_catalog.gd](../../scripts/edition_11/leader_catalog.gd), and data-free `PreparedTraining` materialization verified by [test_imperial_agents.gd](../../tests/test_imperial_agents.gd).
+- **Exclusions & Known Limitations**: `external_identity_only_datasheet_ids` (`11`) stay excluded from selectable profiles, non-circular `Use model` / oval bases use exact/curated footprints in `data/edition_11/base_footprint_overrides.json`, and separate-machine LAN validation remains deferred. Assigned Agents ally caps are enforced by the existing ally contract; the Ordo Xenos online resolution is bounded to the rule and Stratagem text above.

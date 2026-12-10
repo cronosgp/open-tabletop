@@ -1458,6 +1458,9 @@ static func build(host) -> void:
 	host.plan_summary.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	host.plan_summary.add_theme_color_override("font_color", Color("d8e3e7"))
 	column.add_child(host.plan_summary)
+	var CombatPreviewStrip := preload("res://scripts/ui/combat_preview_strip.gd")
+	host.combat_preview_strip = CombatPreviewStrip.new()
+	column.add_child(host.combat_preview_strip)
 	host.damage_preview = Label.new()
 	host.damage_preview.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	host.damage_preview.max_lines_visible = -1

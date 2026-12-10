@@ -1,5 +1,6 @@
 extends RefCounted
 const DetachmentStratagems = preload("res://scripts/edition_11/detachment_stratagems.gd")
+const ChapterStratagems = preload("res://scripts/edition_11/marine_chapter_stratagems.gd")
 const CoreReactions = preload("res://scripts/edition_11/core_reactions.gd")
 const UnitAbilities = preload("res://scripts/edition_11/unit_abilities.gd")
 const FortisDoctrines = preload("res://scripts/edition_11/fortis_doctrines.gd")
@@ -57,6 +58,8 @@ const CanoptekCourt = preload("res://scripts/edition_11/canoptek_court.gd")
 const GreenTide = preload("res://scripts/edition_11/green_tide.gd")
 const SpearheadAtArms = preload("res://scripts/edition_11/spearhead_at_arms.gd")
 const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
+const ModifierPipeline = preload("res://scripts/edition_11/modifier_pipeline.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 
 static func _combine_rerolls(current: String, additional: String) -> String:
 	if current == "all" or additional == "all": return "all"
@@ -88,6 +91,285 @@ static func _combine_wound_rerolls(current: String, additional: String) -> Strin
 	if failed: return "failed"
 	if current == "ones" or additional == "ones": return "ones"
 	return current
+
+static func _int_like(value: Variant) -> bool:
+	return (value is int or value is float) and is_finite(float(value)) and float(value) == floorf(float(value))
+
+static func _declarative_sum(context: Dictionary, trigger_name: String) -> int:
+	var total := 0
+	for outcome: Variant in context.get("declarative_effects", []):
+		if outcome is Dictionary and str(outcome.get("trigger", "")) == trigger_name and outcome.get("value", null) is int:
+			total += int(outcome["value"])
+	return total
+
+static func _fill_pipe(pipe: Dictionary, context: Dictionary, trigger_name: String, final_delta: int, engine_label: String) -> Dictionary:
+	var declarative_total := 0
+	for outcome: Variant in context.get("declarative_effects", []):
+		if outcome is Dictionary and str(outcome.get("trigger", "")) == trigger_name:
+			ModifierPipeline.add_entry(pipe, str(outcome.get("source_id", "")), str(outcome.get("label", "")), ModifierPipeline.LAYER_ADD, outcome.get("value", 0))
+			if outcome.get("value", null) is int:
+				declarative_total += int(outcome["value"])
+	var residual := final_delta - declarative_total
+	if residual != 0:
+		ModifierPipeline.add_entry(pipe, "engine", engine_label, ModifierPipeline.LAYER_ADD, residual)
+	elif declarative_total == 0 and final_delta != 0:
+		ModifierPipeline.add_entry(pipe, "engine", engine_label, ModifierPipeline.LAYER_ADD, final_delta)
+	return ModifierPipeline.evaluate(pipe)
+
+## Builds the structured modifier breakdown consumed by golden masters and the
+## combat preview UI. Numeric finals always mirror the context/profile the
+## engine resolved, so attribution can never change outcomes.
+static func _modifier_breakdown(context: Dictionary, profile: Dictionary, defense: Dictionary, base_weapon: Dictionary) -> Dictionary:
+	var hit_final := clampi(int(context.get("hit_modifier", 0)), -1, 1)
+	var wound_final := clampi(int(context.get("wound_modifier", 0)), -1, 1)
+	var hit_pipe := ModifierPipeline.hit_pipe()
+	_fill_pipe(hit_pipe, context, "hit_modifier", hit_final, "Engine hit modifiers")
+	var wound_pipe := ModifierPipeline.wound_pipe()
+	_fill_pipe(wound_pipe, context, "wound_modifier", wound_final, "Engine wound modifiers")
+	var base_ap := int(base_weapon.get("ap", profile.get("ap", 0))) if _int_like(base_weapon.get("ap", profile.get("ap", 0))) else int(profile.get("ap", 0))
+	var final_ap := int(profile.get("ap", base_ap))
+	var ap_pipe := ModifierPipeline.ap_pipe(base_ap)
+	_fill_pipe(ap_pipe, context, "ap_modifier", final_ap - base_ap, "Engine AP modifiers")
+	var base_str := int(base_weapon.get("strength", profile.get("strength", 1))) if _int_like(base_weapon.get("strength", profile.get("strength", 1))) else 1
+	var final_str := int(profile.get("strength", base_str)) if _int_like(profile.get("strength", base_str)) else base_str
+	var str_pipe := ModifierPipeline.strength_pipe(base_str)
+	if final_str - base_str != 0:
+		ModifierPipeline.add_entry(str_pipe, "engine", "Engine Strength modifiers", ModifierPipeline.LAYER_ADD, final_str - base_str)
+	var strength_result := ModifierPipeline.evaluate(str_pipe)
+	var damage_result: Dictionary
+	if _int_like(base_weapon.get("damage", 1)) and _int_like(profile.get("damage", 1)):
+		var base_dmg := int(base_weapon.get("damage", 1))
+		var final_dmg := int(profile.get("damage", base_dmg))
+		var dmg_pipe := ModifierPipeline.damage_pipe(base_dmg)
+		if final_dmg - base_dmg != 0:
+			ModifierPipeline.add_entry(dmg_pipe, "engine", "Engine Damage modifiers", ModifierPipeline.LAYER_ADD, final_dmg - base_dmg)
+		damage_result = ModifierPipeline.evaluate(dmg_pipe)
+	else:
+		damage_result = {"stat": "damage", "base": 1, "raw_delta": 0, "clamped_delta": 0, "final": profile.get("damage", 1), "clamped": false, "ignored": false, "entries": []}
+	var save_target := int(defense.get("save_target", 7)) if not defense.is_empty() and _int_like(defense.get("save_target", 7)) else 7
+	var invuln := int(defense.get("invulnerable_target", 0)) if not defense.is_empty() and _int_like(defense.get("invulnerable_target", 0)) else 0
+	var needed := clampi(save_target - final_ap, 2, 7)
+	if invuln > 0:
+		needed = mini(needed, invuln)
+	var keywords: Array[String] = []
+	var profile_keywords: Variant = profile.get("keywords", {})
+	if profile_keywords is Dictionary:
+		for key: Variant in profile_keywords:
+			if bool(profile_keywords[key]):
+				keywords.append(str(key))
+	return {
+		"hit": _pipe_result(hit_pipe, "hit_roll"),
+		"wound": _pipe_result(wound_pipe, "wound_roll"),
+		"ap": ModifierPipeline.evaluate(ap_pipe),
+		"strength": strength_result,
+		"damage": damage_result,
+		"save": {"stat": "save", "save_target": save_target, "invulnerable_target": invuln, "effective_needed": needed, "ap": final_ap, "cover": bool(context.get("benefit_of_cover", false))},
+		"keywords": keywords,
+		"rerolls": {"hit_reroll": str(context.get("hit_reroll", "none")), "wound_reroll": str(context.get("wound_reroll", "none"))},
+		"declarative_effects": context.get("declarative_effects", []).duplicate(true) if context.get("declarative_effects", null) is Array else [],
+	}
+
+static func _pipe_result(pipe: Dictionary, _stat: String) -> Dictionary:
+	return ModifierPipeline.evaluate(pipe)
+
+static func _face_success_probability(target: int, modifier: int) -> float:
+	var successes := 0
+	for face in range(1, 7):
+		if Attacks.successful_roll(face, target, modifier):
+			successes += 1
+	return float(successes) / 6.0
+
+static func _reroll_adjusted_probability(base_probability: float, target: int, modifier: int, mode: String, anti_threshold: int = 0) -> float:
+	if mode.is_empty() or mode == "none":
+		return base_probability
+	if mode == "all":
+		return base_probability
+	var eligible := 0.0
+	for face in range(1, 7):
+		var success := Attacks.successful_roll(face, target, modifier) or (anti_threshold > 0 and face >= anti_threshold)
+		if mode == "ones" and face == 1:
+			eligible += 1.0 / 6.0
+		elif mode == "failed" and not success:
+			eligible += 1.0 / 6.0
+		elif mode in ["ones_twos", "ones_twos_or_failed"] and (face <= 2 or (mode == "ones_twos_or_failed" and not success)):
+			eligible += 1.0 / 6.0
+	return clampf(base_probability + eligible * base_probability, 0.0, 1.0)
+
+static func _anti_threshold(weapon: Dictionary, context: Dictionary) -> int:
+	var best := 0
+	var keywords: Dictionary = weapon.get("keywords", {})
+	var targets: Array = context.get("target_keywords", [])
+	for anti_keyword: String in Attacks.ANTI_KEYWORDS:
+		var threshold := int(keywords.get(anti_keyword, 0)) if _int_like(keywords.get(anti_keyword, 0)) else 0
+		if threshold <= 0:
+			continue
+		if anti_keyword == "anti-non-monster-vehicle":
+			if "MONSTER" in targets or "VEHICLE" in targets:
+				continue
+		elif anti_keyword.trim_prefix("anti-").to_upper() not in targets:
+			continue
+		best = threshold if best == 0 else mini(best, threshold)
+	return best
+
+static func _expected_damage_value(damage: Variant) -> float:
+	var spec := Attacks.RandomStat.spec(damage)
+	if not spec.get("error", "bad").is_empty():
+		return 1.0
+	return float(int(spec.get("minimum", 1)) + int(spec.get("maximum", 1))) / 2.0
+
+static func _fnp_target(defense: Dictionary) -> int:
+	var best := 0
+	var prevention: Variant = defense.get("prevention", [])
+	if prevention is Array:
+		for rules: Variant in prevention:
+			if not rules is Array:
+				continue
+			for rule: Variant in rules:
+				if rule is Dictionary and rule.has("target"):
+					var t := int(rule["target"])
+					if t >= 2 and t <= 6 and (best == 0 or t < best):
+						best = t
+	return best
+
+## Exact analytical preview for one declared attack. Returns target thresholds,
+## the live modifier breakdown, and expected hits/wounds/damage. Never mutates state.
+static func preview_breakdown(state: Dictionary, squad: int, target_squad: int, weapon_id: String = "", melee: bool = false, lethal: bool = true) -> Dictionary:
+	var breaks := state.duplicate(true)
+	var entries: Array = single_target(breaks, squad, target_squad, melee)
+	var filtered: Array = []
+	for entry: Variant in entries:
+		if not entry is Dictionary:
+			continue
+		if not weapon_id.is_empty() and entry.has("weapon") and str(entry["weapon"]) != weapon_id:
+			continue
+		if not weapon_id.is_empty() and not entry.has("weapon"):
+			continue
+		filtered.append(entry)
+	if filtered.is_empty():
+		return {"error": "No attacking model can target that unit with the selected weapon."}
+	var prepared := prepare(breaks, squad, melee, filtered, lethal)
+	if not str(prepared.get("error", "missing")).is_empty():
+		return {"error": str(prepared.get("error", "Attack preparation failed."))}
+	var batch: Dictionary = {}
+	for candidate: Variant in prepared.get("batches", []):
+		if candidate is Dictionary and int(candidate.get("target", -1)) == target_squad:
+			batch = candidate
+			break
+	if batch.is_empty():
+		return {"error": "No attack pool was prepared for that target."}
+	return _preview_from_batch(breaks, batch, melee)
+
+
+## Analytical preview from an already-prepared batch (no re-preparation, no
+## state mutation). Used by the UI presenter which already called prepare().
+static func preview_from_batch(state: Dictionary, batch: Dictionary, melee: bool) -> Dictionary:
+	return _preview_from_batch(state, batch, melee)
+
+
+static func _preview_from_batch(state: Dictionary, batch: Dictionary, melee: bool) -> Dictionary:
+	var target_squad := int(batch.get("target", -1))
+	var weapon: Dictionary = batch["weapon"]
+	var context: Dictionary = batch["context"]
+	var defense := defender(state, target_squad, melee)
+	if not str(defense.get("error", "")).is_empty():
+		return {"error": str(defense["error"])}
+	var attacks := int(weapon.get("attacks", 0))
+	var keywords: Dictionary = weapon.get("keywords", {})
+	var torrent := bool(keywords.get("torrent", false))
+	var skill := int(weapon.get("skill", 0)) if _int_like(weapon.get("skill", 0)) else 0
+	var hit_modifier := clampi(int(context.get("hit_modifier", 0)), -1, 1)
+	var wound_modifier := clampi(int(context.get("wound_modifier", 0)), -1, 1)
+	var raw_wound_target := Attacks.wound_target(int(weapon.get("strength", 1)), int(defense.get("toughness", 1)))
+	var anti := _anti_threshold(weapon, context)
+	var crit_threshold := int(context.get("critical_hit_threshold", 6))
+	if anti > 0:
+		crit_threshold = mini(crit_threshold, anti)
+	var snap := bool(context.get("snap_shooting", false))
+	var hit_target := 0
+	var p_hit := 1.0
+	if not torrent and not snap:
+		hit_target = clampi(skill - hit_modifier, 2, 6)
+		p_hit = _face_success_probability(skill, hit_modifier)
+		var hit_mode := str(context.get("hit_reroll", "none"))
+		if not context.get("indirect_fire", false):
+			p_hit = _reroll_adjusted_probability(p_hit, skill, hit_modifier, hit_mode)
+	elif snap:
+		hit_target = int(context.get("snap_hit_threshold", 6))
+		p_hit = clampf(float(7 - hit_target) / 6.0, 0.0, 1.0)
+		if bool(context.get("successful_hits_are_critical", false)):
+			crit_threshold = 2
+	var p_crit := 0.0
+	if not torrent:
+		var crit_faces := 0
+		for face in range(1, 7):
+			var hit_ok := snap and face >= hit_target or (not snap and Attacks.successful_roll(face, skill, hit_modifier))
+			if hit_ok and face >= crit_threshold:
+				crit_faces += 1
+		p_crit = float(crit_faces) / 6.0
+	var sustained_per_crit := 0.0
+	if keywords.has("sustained-hits"):
+		var sustained_spec := Attacks.RandomStat.spec(keywords["sustained-hits"])
+		if sustained_spec.get("error", "bad").is_empty():
+			sustained_per_crit = float(int(sustained_spec["maximum"]))
+	var use_lethal := bool(keywords.get("lethal-hits", false)) and bool(context.get("use_lethal_hits", true))
+	var auto_wounds := float(attacks) * p_crit if use_lethal and not torrent else 0.0
+	var expected_hits := float(attacks) * p_hit + float(attacks) * p_crit * sustained_per_crit
+	if use_lethal and not torrent:
+		expected_hits -= auto_wounds
+	var normal_hits := expected_hits - auto_wounds
+	var wound_target := clampi(raw_wound_target - wound_modifier, 2, 6)
+	var p_wound := _face_success_probability(raw_wound_target, wound_modifier)
+	if anti > 0:
+		var anti_faces := 0
+		for face in range(1, 7):
+			if Attacks.successful_roll(face, raw_wound_target, wound_modifier) or face >= anti:
+				anti_faces += 1
+		p_wound = float(anti_faces) / 6.0
+	var wound_mode := str(context.get("wound_reroll", "none"))
+	if bool(context.get("free_wound_reroll", false)):
+		wound_mode = "failed"
+	elif bool(keywords.get("twin-linked", false)) and bool(context.get("use_twin_linked", true)) and wound_mode == "none":
+		wound_mode = "failed"
+	p_wound = _reroll_adjusted_probability(p_wound, raw_wound_target, wound_modifier, wound_mode, anti)
+	var p_crit_wound := 0.0
+	for face in range(1, 7):
+		var wound_ok := Attacks.successful_roll(face, raw_wound_target, wound_modifier) or (anti > 0 and face >= anti)
+		if wound_ok and (face == 6 or (anti > 0 and face >= anti) or bool(context.get("successful_wounds_are_critical", false))):
+			p_crit_wound += 1.0 / 6.0
+	var devastating := bool(keywords.get("devastating-wounds", false))
+	var expected_devastating := normal_hits * p_crit_wound if devastating else 0.0
+	var expected_wounds := auto_wounds + normal_hits * p_wound
+	var save_target := int(defense.get("save_target", 7))
+	var invuln := int(defense.get("invulnerable_target", 0))
+	var ap := int(weapon.get("ap", 0))
+	var saved_faces := 0
+	for face in range(1, 7):
+		if face != 1 and ((invuln > 0 and face >= invuln) or face + ap >= save_target):
+			saved_faces += 1
+	var p_fail_save := 1.0 - float(saved_faces) / 6.0
+	var damage_each := _expected_damage_value(weapon.get("damage", 1))
+	var expected_damage := (expected_wounds - expected_devastating) * p_fail_save * damage_each + expected_devastating * damage_each
+	var breakdown: Dictionary = context.get("modifier_breakdown", {})
+	if breakdown.is_empty():
+		breakdown = _modifier_breakdown(context, weapon, defense, weapon)
+	return {
+		"error": "",
+		"attacks": attacks,
+		"hit_target": hit_target,
+		"wound_target": wound_target,
+		"save_target": save_target,
+		"invulnerable_target": invuln,
+		"fnp_target": _fnp_target(defense),
+		"torrent": torrent,
+		"critical_hit_threshold": crit_threshold,
+		"expected_hits": expected_hits,
+		"expected_wounds": expected_wounds,
+		"expected_damage": expected_damage,
+		"expected_devastating_wounds": expected_devastating,
+		"modifier_breakdown": breakdown,
+		"weapon": weapon,
+		"context": context,
+	}
 
 static func _enhancement_weapon(state: Dictionary, model: int, profile: Dictionary, melee: bool) -> Dictionary:
 	var melee_strength_ap_enhancement := MarineEnhancements.melee_strength_ap_enhancement_bearer(state, model)
@@ -388,6 +670,7 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 			context.armoured_wrath_full = bool(armoured_wrath.get("full_rerolls", false))
 		context.nightforged_attack_count = UnitAbilities.enabled(state) and RandomStat.random(weapon.attacks) and MarineEnhancements.active(state, squad, MarineEnhancements.NIGHTFORGED_BATTERY)
 		context.hit_modifier += DetachmentStratagems.suppression_hit_modifier(state, squad)
+		context.hit_modifier += ChapterStratagems.hit_modifier(state, squad)
 		context.merge(Oath.context(state, squad, row.target), true)
 		if RazorbackFireSupport.applies_to_attack(state, squad, row.target):
 			context.free_wound_reroll = true
@@ -454,6 +737,9 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 		var gk_hit_reroll := GreyKnightsRules.hit_reroll(state, squad, model, row.target, melee, weapon.get("keywords", {}))
 		var ac_hit_reroll := AdeptusCustodesRules.hit_reroll(state, squad, model, row.target, melee, weapon.get("keywords", {}))
 		var reg_hit_reroll := FactionRegistry.hook_hit_reroll(state, squad, model, row.target, melee, weapon.get("keywords", {}))
+		var chapter_hit_reroll := ChapterStratagems.hit_reroll(state, squad)
+		if chapter_hit_reroll != "none" and not context.get("snap_shooting", false) and not context.get("indirect_fire", false):
+			context.hit_reroll = _combine_rerolls(str(context.get("hit_reroll", "none")), chapter_hit_reroll)
 		if ec_hit_reroll != "none" and dru_hit_reroll == "none": dru_hit_reroll = ec_hit_reroll
 		if gsc_hit_reroll != "none": dru_hit_reroll = _combine_rerolls(dru_hit_reroll, gsc_hit_reroll)
 		if gk_hit_reroll != "none": dru_hit_reroll = _combine_rerolls(dru_hit_reroll, gk_hit_reroll)
@@ -478,6 +764,9 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 		var gk_wound_reroll := GreyKnightsRules.wound_reroll(state, squad, model, row.target, melee)
 		var ac_wound_reroll := AdeptusCustodesRules.wound_reroll(state, squad, model, row.target, melee)
 		var reg_wound_reroll := FactionRegistry.hook_wound_reroll(state, squad, model, row.target, melee)
+		var chapter_wound_reroll := ChapterStratagems.wound_reroll(state, squad)
+		if chapter_wound_reroll != "none":
+			context.wound_reroll = _combine_wound_rerolls(str(context.get("wound_reroll", "none")), chapter_wound_reroll)
 		if ec_wound_reroll != "none" and dru_wound_reroll == "none": dru_wound_reroll = ec_wound_reroll
 		if gsc_wound_reroll != "none": dru_wound_reroll = _combine_wound_rerolls(dru_wound_reroll, gsc_wound_reroll)
 		if gk_wound_reroll != "none": dru_wound_reroll = _combine_wound_rerolls(dru_wound_reroll, gk_wound_reroll)
@@ -560,6 +849,8 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 		bonus += OrksBatch4.blitz_dem_gitz_bonus(state, squad, row.target, str(weapon.get("name", "")), melee)
 		var attacks: int = Attacks.RandomStat.spec(expression).maximum
 		var profile := UnitAbilities.defend(state, squad, row.target, DetachmentStratagems.defend(state, squad, row.target, CoreReactions.weapon(state, model, DetachmentStratagems.weapon(state, squad, weapon, datasheet_weapon, melee, row.target), melee)))
+		ChapterStratagems.weapon_keywords(state, squad, profile)
+		profile.ap = int(profile.ap) + ChapterStratagems.ap_modifier(state, squad)
 		if UnitAbilities.headhunter_quarry(state, squad) == row.target:
 			profile.keywords["devastating-wounds"] = true
 			profile.keywords["precision"] = true
@@ -623,6 +914,8 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 			context.wound_modifier = clampi(int(context.get("wound_modifier", 0)) + 1, -1, 1)
 		var methodical_wound_bonus := DetachmentStratagems.methodical_brutality_wound_bonus(state, squad)
 		if methodical_wound_bonus > 0: context.wound_modifier = clampi(int(context.get("wound_modifier", 0)) + methodical_wound_bonus, -1, 1)
+		var chapter_wound_bonus := ChapterStratagems.wound_modifier(state, squad)
+		if chapter_wound_bonus != 0: context.wound_modifier = clampi(int(context.get("wound_modifier", 0)) + chapter_wound_bonus, -1, 1)
 		var deadly_stalkers_bonus := UnitAbilities.deadly_stalkers_wound_bonus(state, squad, row.target)
 		if deadly_stalkers_bonus > 0: context.wound_modifier = clampi(int(context.get("wound_modifier", 0)) + deadly_stalkers_bonus, -1, 1)
 		var ck_wound_bonus := ChaosKnightsRules.wound_bonus(state, squad, row.target)
@@ -880,6 +1173,9 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 			context.plunging_fire = true
 		profile.skill = WeaponCharacteristics.apply_skill_modifier(profile.skill, skill_modifier, ignore_skill_modifiers)
 		profile.attacks = 1
+		if bool(state.get("declarative_effects_enabled", false)):
+			context["declarative_effects"] = EffectDescriptorEngine.apply_to_combat(state, squad, row.target, model, melee, context, profile)
+		context["modifier_breakdown"] = _modifier_breakdown(context, profile, defender(state, row.target, melee), weapon)
 		var signature := {"skill": profile.skill, "strength": profile.strength, "ap": profile.ap, "damage": profile.damage, "keywords": profile.keywords}
 		var key := "%d:%s:%s:%d" % [row.target, var_to_str(signature), str(context.benefit_of_cover), context.hit_modifier]
 		if plunging_fire: key += ":plunging-fire"
@@ -1066,6 +1362,11 @@ static func _prepare_legacy(state: Dictionary, squad: int, melee: bool, entries:
 				context.plunging_fire = bool(batch.get("plunging_fire", false))
 			profile.skill = batch.skill
 			if UnitAbilities.has(state, squad, "deathwing"): context.hit_modifier = 0
+			if bool(state.get("declarative_effects_enabled", false)):
+				var legacy_models := Geometry.alive(state, squad)
+				var legacy_model := int(legacy_models[0]) if not legacy_models.is_empty() else -1
+				context["declarative_effects"] = EffectDescriptorEngine.apply_to_combat(state, squad, target, legacy_model, melee, context, profile)
+			context["modifier_breakdown"] = _modifier_breakdown(context, profile, defender(state, target, melee), weapon)
 			var error := Attacks._validate(profile, defender(state, target, melee), context)
 			if not error.is_empty(): return {"error": error}
 			var count: int = profile.attacks * context.weapon_count

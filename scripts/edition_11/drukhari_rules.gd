@@ -5,6 +5,7 @@ extends RefCounted
 const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
 const CurrentDrukhari = preload("res://scripts/edition_11/current_reference_drukhari_profiles.gd")
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
+const DatasheetAbilities = preload("res://scripts/edition_11/drukhari_unit_abilities.gd")
 const Objectives = preload("res://scripts/edition_11/objectives.gd")
 const Traits = preload("res://scripts/edition_11/weapon_traits.gd")
 
@@ -33,7 +34,7 @@ const DETACHMENTS := {
 		"dp": 3,
 		"force_dispositions": ["purge-the-foe", "priority-assets"],
 		"rule_name": "Callous Competition",
-		"supported": false,
+		"supported": true,
 	},
 	"realspace-raiders": {
 		"id": "realspace-raiders",
@@ -51,7 +52,7 @@ const DETACHMENTS := {
 		"dp": 2,
 		"force_dispositions": ["purge-the-foe"],
 		"rule_name": "Combat Drugs",
-		"supported": false,
+		"supported": true,
 	},
 	"covenite-coterie": {
 		"id": "covenite-coterie",
@@ -60,7 +61,7 @@ const DETACHMENTS := {
 		"dp": 2,
 		"force_dispositions": ["take-and-hold"],
 		"rule_name": "Stitchflesh Abominations",
-		"supported": false,
+		"supported": true,
 	},
 	"kabalite-cartel": {
 		"id": "kabalite-cartel",
@@ -69,7 +70,7 @@ const DETACHMENTS := {
 		"dp": 2,
 		"force_dispositions": ["disruption"],
 		"rule_name": "Murderous Agenda",
-		"supported": false,
+		"supported": true,
 	},
 	"exhibition-of-slaughter": {
 		"id": "exhibition-of-slaughter",
@@ -78,7 +79,7 @@ const DETACHMENTS := {
 		"dp": 1,
 		"force_dispositions": ["reconnaissance"],
 		"rule_name": "Exacting Cruelty",
-		"supported": false,
+		"supported": true,
 	},
 	"kabalite-agonysts": {
 		"id": "kabalite-agonysts",
@@ -87,7 +88,7 @@ const DETACHMENTS := {
 		"dp": 1,
 		"force_dispositions": ["disruption"],
 		"rule_name": "Contracted Harvest",
-		"supported": false,
+		"supported": true,
 	},
 	"tools-of-torment": {
 		"id": "tools-of-torment",
@@ -96,11 +97,17 @@ const DETACHMENTS := {
 		"dp": 1,
 		"force_dispositions": ["take-and-hold"],
 		"rule_name": "Darkest Artifice",
-		"supported": false,
+		"supported": true,
 	},
 }
 
 const ENHANCEMENT_ELIGIBLE_SLUGS := ["archon", "succubus", "haemonculus"]
+
+const SUPPORTED_DETACHMENT_CAPABILITIES := [
+	"skysplinter-assault", "reapers-wager", "realspace-raiders", "spectacle-of-spite",
+	"covenite-coterie", "kabalite-cartel", "exhibition-of-slaughter",
+	"kabalite-agonysts", "tools-of-torment",
+]
 
 const ENHANCEMENTS := {
 	"phantasmal-smoke": {
@@ -166,6 +173,174 @@ const ENHANCEMENTS := {
 		"detachment": "realspace-raiders",
 		"allowed_slugs": ["haemonculus"],
 		"description": "Haemonculus only. Once per battle in Shooting, force Battle-shock within 12\" (-1 if spending 1 Pain token; 3 MW on failed PSYKER).",
+	},
+	"archraider": {
+		"id": "000009781002",
+		"name": "Archraider",
+		"cost": 15,
+		"detachment": "reapers-wager",
+		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS,
+		"description": "Harlequins or Drukhari model only. In the Declare Battle Formations step, if the bearer starts the battle embarked within a Dedicated Transport, that DEDICATED TRANSPORT has the Scouts 9\" ability.",
+	},
+	"webway-walker": {
+		"id": "000009781003",
+		"name": "Webway Walker",
+		"cost": 15,
+		"detachment": "reapers-wager",
+		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS,
+		"description": "Harlequins or Drukhari model only. Models in the bearer’s unit have the Deep Strike ability. Each time the bearer’s unit is set up on the battlefield using the Deep Strike ability, if that unit is currently losing the wager, until the end of the turn, you can re-roll Charge rolls made for that unit.",
+	},
+	"conductor-of-torment": {
+		"id": "000009781005",
+		"name": "Conductor of Torment",
+		"cost": 20,
+		"detachment": "reapers-wager",
+		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS,
+		"description": "Drukhari model only. In your Command phase, you can do one of the following: If your DRUKHARI units are currently losing the wager, you can gain 1 Pain token. If you do, DRUKHARI units from your army are now winning the wager.If your DRUKHARI units are currently winning the wager, you can discard 1 Pain token. If you do, Harlequins units from your army are now winning the wager.",
+	},
+	"pharmacophex": {
+		"id": "000010580002",
+		"name": "Pharmacophex",
+		"cost": 15,
+		"detachment": "spectacle-of-spite",
+		"allowed_slugs": ["succubus"],
+		"description": "Succubus model only. At the start of your Command phase, after selecting which Combat Drugs will be active for your army, roll one D6 and consult the Combat Drugs list. The result rolled applies to the bearer’s unit until the start of your next Command phase in addition to any other Combat Drugs that are active for your army. If you randomly select one that is already active for your army, it has no additional effect.",
+	},
+	"chronoshard": {
+		"id": "000010580003",
+		"name": "Chronoshard",
+		"cost": 15,
+		"detachment": "spectacle-of-spite",
+		"allowed_slugs": ["succubus"],
+		"description": "Succubus model only. Once per battle, at the start of the Fight phase, the bearer can use this Enhancement. If it does, until the end of the phase, models in the bearer’s unit have the Fights First ability.",
+	},
+	"periapt-of-torments": {
+		"id": "000010580004",
+		"name": "Periapt of Torments",
+		"cost": 25,
+		"detachment": "spectacle-of-spite",
+		"allowed_slugs": ["succubus"],
+		"description": "Succubus model only. Enemy units cannot use the Fire Overwatch Stratagem to shoot at the bearer’s unit.",
+	},
+	"morghennas-curse": {
+		"id": "000010580005",
+		"name": "Morghenna’s Curse",
+		"cost": 20,
+		"detachment": "spectacle-of-spite",
+		"allowed_slugs": ["succubus"],
+		"description": "Succubus model only. Improve the Armour Penetration and Damage characteristics of the bearers melee weapons by 1.",
+	},
+	"master-regenesist": {
+		"id": "000010584002",
+		"name": "Master Regenesist",
+		"cost": 25,
+		"detachment": "covenite-coterie",
+		"allowed_slugs": ["haemonculus"],
+		"description": "Haemonculus model only. Each time the bearer uses its Fleshcraft ability, you can return up to D3+3 destroyed Bodyguard models to the bearer’s unit instead of D3+1.",
+	},
+	"master-nemesine": {
+		"id": "000010584003",
+		"name": "Master Nemesine",
+		"cost": 5,
+		"detachment": "covenite-coterie",
+		"allowed_slugs": ["haemonculus"],
+		"description": "Haemonculus model only. The bearer’s weapons have the [anti-beast 2+] and [anti-monster 4+] abilities.",
+	},
+	"master-artisan": {
+		"id": "000010584004",
+		"name": "Master Artisan",
+		"cost": 20,
+		"detachment": "covenite-coterie",
+		"allowed_slugs": ["haemonculus"],
+		"description": "Haemonculus model only. Add 1 to the bearers Wounds characteristic and add 1 to the Toughness characteristic of models in the bearer’s unit.",
+	},
+	"master-repugnomancer-aura": {
+		"id": "000010584005",
+		"name": "Master Repugnomancer (Aura)",
+		"cost": 15,
+		"detachment": "covenite-coterie",
+		"allowed_slugs": ["haemonculus"],
+		"description": "Haemonculus model only. Add 3\" to the range of the bearer’s Fear Incarnate ability, and each time a friendly Drukhari unit within 9\" of the bearer fails a Battle-shock test or is destroyed, roll one D6: on a 4+, you gain 1 Pain token.",
+	},
+	"leechbite-plate": {
+		"id": "000010588002",
+		"name": "Leechbite Plate",
+		"cost": 5,
+		"detachment": "kabalite-cartel",
+		"allowed_slugs": ["archon"],
+		"description": "Archon model only. The bearer has a Save characteristic of 3+. At the start of either player’s Command phase, you can spend 1 Pain token: if you do, the bearer regains all of its lost wounds.",
+	},
+	"webway-awl": {
+		"id": "000010588003",
+		"name": "Webway Awl",
+		"cost": 25,
+		"detachment": "kabalite-cartel",
+		"allowed_slugs": ["archon"],
+		"description": "Archon model only. Models in the bearer’s unit have the Deep Strike ability, and you can target the bearer’s unit with the Rapid Ingress Stratagem for 0CP.",
+	},
+	"informant-network": {
+		"id": "000010588004",
+		"name": "Informant Network",
+		"cost": 30,
+		"detachment": "kabalite-cartel",
+		"allowed_slugs": ["archon"],
+		"description": "Archon model only. At the start of the Declare Battle Formations step, select up to three Kabalite Warriors and/or Hand of the Archon units from your army; those units gain the Infiltrators ability.",
+	},
+	"towering-arrogance": {
+		"id": "000010588005",
+		"name": "Towering Arrogance",
+		"cost": 20,
+		"detachment": "kabalite-cartel",
+		"allowed_slugs": ["archon"],
+		"description": "Archon model only. While the bearer is leading a unit, improve the Leadership and Objective Control characteristics of models in that unit by 1.",
+	},
+	"periapt-of-torments-exhibition-of-slaughter": {
+		"id": "000011032002",
+		"name": "Periapt of Torments",
+		"cost": 20,
+		"detachment": "exhibition-of-slaughter",
+		"allowed_slugs": ["succubus"],
+		"description": "SUCCUBUS model only. Enemy units cannot target this unit with snap shooting attacks.",
+	},
+	"hyperstimm-trafficker": {
+		"id": "000011032003",
+		"name": "Hyperstimm Trafficker",
+		"cost": 20,
+		"detachment": "exhibition-of-slaughter",
+		"allowed_slugs": ["succubus"],
+		"description": "SUCCUBUS model only. This unit has +1 T.",
+	},
+	"towering-arrogance-kabalite-agonysts": {
+		"id": "000011036002",
+		"name": "Towering Arrogance",
+		"cost": 15,
+		"detachment": "kabalite-agonysts",
+		"allowed_slugs": ["archon"],
+		"description": "ARCHON model only. This unit has: +1 Ld and OC.",
+	},
+	"contempt-for-rivals": {
+		"id": "000011036003",
+		"name": "Contempt for Rivals",
+		"cost": 20,
+		"detachment": "kabalite-agonysts",
+		"allowed_slugs": ["archon"],
+		"description": "ARCHON model only. This unit’s attacks have [PRECISION].",
+	},
+	"gnarlskin-experimentor": {
+		"id": "000011040002",
+		"name": "Gnarlskin Experimentor",
+		"cost": 20,
+		"detachment": "tools-of-torment",
+		"allowed_slugs": ["haemonculus"],
+		"description": "HAEMONCULUS model only. Attacks that target this unit with a S greater than your unit’s T have -1 to wound rolls.",
+	},
+	"elixir-of-the-corpse-courts": {
+		"id": "000011040003",
+		"name": "Elixir of the Corpse Courts",
+		"cost": 15,
+		"detachment": "tools-of-torment",
+		"allowed_slugs": ["cronos", "talos"],
+		"description": "CRONOS/TALOS unit only. This unit has 5+ InSv.",
 	},
 }
 
@@ -266,6 +441,270 @@ const STRATAGEMS := {
 		"phase": "shooting",
 		"detachment": "realspace-raiders",
 	},
+	"murderers-circus": {
+		"id": "000009782004",
+		"name": "MURDERER’S CIRCUS",
+		"cost": 1,
+		"type": "Reaper’s Wager – Battle Tactic Stratagem",
+		"phase": "fight",
+		"detachment": "reapers-wager",
+	},
+	"malicious-frenzy": {
+		"id": "000009782002",
+		"name": "MALICIOUS FRENZY",
+		"cost": 1,
+		"type": "Reaper’s Wager – Battle Tactic Stratagem",
+		"phase": "shooting",
+		"detachment": "reapers-wager",
+	},
+	"shorten-the-odds": {
+		"id": "000009782005",
+		"name": "SHORTEN THE ODDS",
+		"cost": 1,
+		"type": "Reaper’s Wager – Strategic Ploy Stratagem",
+		"phase": "movement",
+		"detachment": "reapers-wager",
+	},
+	"dance-macabre": {
+		"id": "000009782007",
+		"name": "DANCE MACABRE",
+		"cost": 2,
+		"type": "Reaper’s Wager – Strategic Ploy Stratagem",
+		"phase": "movement",
+		"detachment": "reapers-wager",
+	},
+	"scintillating-tempo": {
+		"id": "000009782006",
+		"name": "SCINTILLATING TEMPO",
+		"cost": 1,
+		"type": "Reaper’s Wager – Strategic Ploy Stratagem",
+		"phase": "movement",
+		"detachment": "reapers-wager",
+	},
+	"fateful-role": {
+		"id": "000009782003",
+		"name": "FATEFUL ROLE",
+		"cost": 1,
+		"type": "Reaper’s Wager – Strategic Ploy Stratagem",
+		"phase": "fight",
+		"detachment": "reapers-wager",
+	},
+	"a-challenge-met": {
+		"id": "000010581006",
+		"name": "A CHALLENGE MET",
+		"cost": 2,
+		"type": "Spectacle of Spite – Battle Tactic Stratagem",
+		"phase": "movement",
+		"detachment": "spectacle-of-spite",
+	},
+	"acrobatic-display": {
+		"id": "000010581007",
+		"name": "ACROBATIC DISPLAY",
+		"cost": 1,
+		"type": "Spectacle of Spite – Battle Tactic Stratagem",
+		"phase": "shooting",
+		"detachment": "spectacle-of-spite",
+	},
+	"deadly-debut": {
+		"id": "000010581003",
+		"name": "DEADLY DEBUT",
+		"cost": 1,
+		"type": "Spectacle of Spite – Battle Tactic Stratagem",
+		"phase": "fight",
+		"detachment": "spectacle-of-spite",
+	},
+	"preternatural-agility": {
+		"id": "000010581005",
+		"name": "PRETERNATURAL AGILITY",
+		"cost": 1,
+		"type": "Spectacle of Spite – Strategic Ploy Stratagem",
+		"phase": "movement",
+		"detachment": "spectacle-of-spite",
+	},
+	"feigned-weakness": {
+		"id": "000010581004",
+		"name": "FEIGNED WEAKNESS",
+		"cost": 1,
+		"type": "Spectacle of Spite – Strategic Ploy Stratagem",
+		"phase": "movement",
+		"detachment": "spectacle-of-spite",
+	},
+	"berserk-fugue": {
+		"id": "000010581002",
+		"name": "BERSERK FUGUE",
+		"cost": 2,
+		"type": "Spectacle of Spite – Strategic Ploy Stratagem",
+		"phase": "fight",
+		"detachment": "spectacle-of-spite",
+	},
+	"connoisseurs-of-pain": {
+		"id": "000010585006",
+		"name": "CONNOISSEURS OF PAIN",
+		"cost": 1,
+		"type": "Covenite Coterie – Battle Tactic Stratagem",
+		"phase": "shooting",
+		"detachment": "covenite-coterie",
+	},
+	"poisoners-art": {
+		"id": "000010585004",
+		"name": "POISONER’S ART",
+		"cost": 1,
+		"type": "Covenite Coterie – Epic Deed Stratagem",
+		"phase": "fight",
+		"detachment": "covenite-coterie",
+	},
+	"symphony-of-suffering": {
+		"id": "000010585003",
+		"name": "SYMPHONY OF SUFFERING",
+		"cost": 1,
+		"type": "Covenite Coterie – Epic Deed Stratagem",
+		"phase": "fight",
+		"detachment": "covenite-coterie",
+	},
+	"postmortality": {
+		"id": "000010585002",
+		"name": "POSTMORTALITY",
+		"cost": 1,
+		"type": "Covenite Coterie – Epic Deed Stratagem",
+		"phase": "any",
+		"detachment": "covenite-coterie",
+	},
+	"enfolding-nightmare": {
+		"id": "000010585007",
+		"name": "ENFOLDING NIGHTMARE",
+		"cost": 1,
+		"type": "Covenite Coterie – Strategic Ploy Stratagem",
+		"phase": "shooting",
+		"detachment": "covenite-coterie",
+	},
+	"distillers-of-fear": {
+		"id": "000010585005",
+		"name": "DISTILLERS OF FEAR",
+		"cost": 2,
+		"type": "Covenite Coterie – Strategic Ploy Stratagem",
+		"phase": "fight",
+		"detachment": "covenite-coterie",
+	},
+	"taken-alive": {
+		"id": "000010589003",
+		"name": "TAKEN ALIVE",
+		"cost": 1,
+		"type": "Kabalite Cartel – Battle Tactic Stratagem",
+		"phase": "fight",
+		"detachment": "kabalite-cartel",
+	},
+	"making-a-point": {
+		"id": "000010589006",
+		"name": "MAKING A POINT",
+		"cost": 1,
+		"type": "Kabalite Cartel – Battle Tactic Stratagem",
+		"phase": "shooting",
+		"detachment": "kabalite-cartel",
+	},
+	"tailored-toxins": {
+		"id": "000010589004",
+		"name": "TAILORED TOXINS",
+		"cost": 1,
+		"type": "Kabalite Cartel – Epic Deed Stratagem",
+		"phase": "shooting",
+		"detachment": "kabalite-cartel",
+	},
+	"enemies-without-number": {
+		"id": "000010589005",
+		"name": "ENEMIES WITHOUT NUMBER",
+		"cost": 1,
+		"type": "Kabalite Cartel – Epic Deed Stratagem",
+		"phase": "command",
+		"detachment": "kabalite-cartel",
+	},
+	"double-cross": {
+		"id": "000010589002",
+		"name": "DOUBLE-CROSS",
+		"cost": 1,
+		"type": "Kabalite Cartel – Strategic Ploy Stratagem",
+		"phase": "fight",
+		"detachment": "kabalite-cartel",
+	},
+	"deadly-deceivers": {
+		"id": "000010589007",
+		"name": "DEADLY DECEIVERS",
+		"cost": 1,
+		"type": "Kabalite Cartel – Strategic Ploy Stratagem",
+		"phase": "shooting",
+		"detachment": "kabalite-cartel",
+	},
+	"acrobatic-display-exhibition-of-slaughter": {
+		"id": "000011033004",
+		"name": "ACROBATIC DISPLAY",
+		"cost": 1,
+		"type": "Exhibition of Slaughter Stratagem",
+		"phase": "shooting",
+		"detachment": "exhibition-of-slaughter",
+	},
+	"planned-strikes": {
+		"id": "000011033002",
+		"name": "PLANNED STRIKES",
+		"cost": 1,
+		"type": "Exhibition of Slaughter Stratagem",
+		"phase": "fight",
+		"detachment": "exhibition-of-slaughter",
+	},
+	"sculpting-the-stage": {
+		"id": "000011033003",
+		"name": "SCULPTING THE STAGE",
+		"cost": 1,
+		"type": "Exhibition of Slaughter Stratagem",
+		"phase": "movement",
+		"detachment": "exhibition-of-slaughter",
+	},
+	"prioritised-victim": {
+		"id": "000011037002",
+		"name": "PRIORITISED VICTIM",
+		"cost": 1,
+		"type": "Kabalite Agonysts Stratagem",
+		"phase": "shooting",
+		"detachment": "kabalite-agonysts",
+	},
+	"killers-from-the-dark-spires": {
+		"id": "000011037004",
+		"name": "KILLERS FROM THE DARK SPIRES",
+		"cost": 1,
+		"type": "Kabalite Agonysts Stratagem",
+		"phase": "shooting",
+		"detachment": "kabalite-agonysts",
+	},
+	"shadows-reach": {
+		"id": "000011037003",
+		"name": "SHADOWS’ REACH",
+		"cost": 1,
+		"type": "Kabalite Agonysts Stratagem",
+		"phase": "shooting",
+		"detachment": "kabalite-agonysts",
+	},
+	"urgent-metamorphosis": {
+		"id": "000011041004",
+		"name": "URGENT METAMORPHOSIS",
+		"cost": 1,
+		"type": "Tools of Torment Stratagem",
+		"phase": "movement",
+		"detachment": "tools-of-torment",
+	},
+	"salting-the-wound": {
+		"id": "000011041002",
+		"name": "SALTING THE WOUND",
+		"cost": 1,
+		"type": "Tools of Torment Stratagem",
+		"phase": "fight",
+		"detachment": "tools-of-torment",
+	},
+	"dividends-of-agony": {
+		"id": "000011041003",
+		"name": "DIVIDENDS OF AGONY",
+		"cost": 1,
+		"type": "Tools of Torment Stratagem",
+		"phase": "fight",
+		"detachment": "tools-of-torment",
+	},
 }
 
 const PAIN_TIMINGS := {
@@ -348,8 +787,12 @@ static func enhancement_allowed_for_unit(enhancement_id: String, definition_id: 
 	if not ENHANCEMENTS.has(enhancement_id):
 		return false
 	var slug := definition_id.get_slice(":", 3) if definition_id.contains(":") else definition_id
-	if slug not in ENHANCEMENT_ELIGIBLE_SLUGS:
+	var rec: Dictionary = ENHANCEMENTS[enhancement_id]
+	var allowed: Variant = rec.get("allowed_slugs", ENHANCEMENT_ELIGIBLE_SLUGS)
+	if allowed is Array and slug not in allowed:
 		return false
+	if allowed is Array and ("cronos" in allowed or "talos" in allowed):
+		return true
 	var upper_kws: Array[String] = []
 	for kw: Variant in keywords:
 		upper_kws.append(str(kw).strip_edges().to_upper())
@@ -367,6 +810,72 @@ static func _squad_has_enhancement(state: Dictionary, squad: int, enhancement_id
 		if str(state.units[model].get("enhancement_id", "")) == enhancement_id:
 			return true
 	return false
+
+static func _squad_owner(state: Dictionary, squad: int) -> int:
+	return int(state.get("squads", {}).get(squad, {}).get("owner", -1))
+
+# ---------------------------------------------------------------------------
+# Secondary detachments (Track B)
+# ---------------------------------------------------------------------------
+
+static func set_wager_winner(state: Dictionary, owner: int, winner: String) -> Dictionary:
+	if not enabled(state) or detachment_for(state, owner) != "reapers-wager":
+		return {"error": "Callous Competition requires Reaper's Wager."}
+	if winner not in ["drukhari", "harlequins"]:
+		return {"error": "Wager winner must be drukhari or harlequins."}
+	var dr := _ensure_state(state)
+	dr["wager"] = dr.get("wager", {})
+	dr.wager[owner] = winner
+	return {"ok": true, "winner": winner}
+
+static func wager_winner(state: Dictionary, owner: int) -> String:
+	return str(state.get("drukhari_rules", {}).get("wager", {}).get(owner, "drukhari"))
+
+static func wager_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "reapers-wager"
+
+static func select_combat_drug(state: Dictionary, owner: int, drug: String) -> Dictionary:
+	if not enabled(state) or detachment_for(state, owner) != "spectacle-of-spite":
+		return {"error": "Combat Drugs require the Spectacle of Spite detachment."}
+	if drug not in ["adrenalight", "hypex", "serpentin", "painbringer", "grave-lotus", "splintermind"]:
+		return {"error": "Unknown Combat Drug: %s" % drug}
+	var dr := _ensure_state(state)
+	dr["combat_drugs"] = dr.get("combat_drugs", {})
+	dr.combat_drugs[owner] = drug
+	return {"ok": true, "drug": drug}
+
+static func combat_drug_active(state: Dictionary, owner: int, drug: String) -> bool:
+	return str(state.get("drukhari_rules", {}).get("combat_drugs", {}).get(owner, "")) == drug
+
+static func stitchflesh_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "covenite-coterie" \
+		and _squad_has_keyword(state, squad, "HAEMONCULUS COVENS")
+
+static func select_contract(state: Dictionary, owner: int, contract: String, target_squad: int) -> Dictionary:
+	if not enabled(state) or detachment_for(state, owner) != "kabalite-cartel":
+		return {"error": "Murderous Agenda requires the Kabalite Cartel detachment."}
+	if contract not in ["trophy-hunters", "sow-fear-and-terror", "show-of-strength"]:
+		return {"error": "Unknown Contract: %s" % contract}
+	var dr := _ensure_state(state)
+	dr["contract"] = dr.get("contract", {})
+	dr.contract[owner] = {"contract": contract, "target": target_squad}
+	return {"ok": true, "contract": contract, "target": target_squad}
+
+static func contract_active(state: Dictionary, owner: int) -> String:
+	var record: Variant = state.get("drukhari_rules", {}).get("contract", {}).get(owner, null)
+	return str(record.get("contract", "")) if record is Dictionary else ""
+
+static func exacting_cruelty_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "exhibition-of-slaughter" \
+		and _squad_has_keyword(state, squad, "WYCH CULT")
+
+static func contracted_harvest_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "kabalite-agonysts" \
+		and (_squad_has_keyword(state, squad, "BLADES FOR HIRE") or _squad_has_keyword(state, squad, "KABAL"))
+
+static func darkest_artifice_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "tools-of-torment" \
+		and (_squad_has_keyword(state, squad, "CRONOS") or _squad_has_keyword(state, squad, "TALOS"))
 
 static func _ensure_subdict(parent: Dictionary, key: String) -> Dictionary:
 	var val: Variant = parent.get(key)
@@ -417,8 +926,9 @@ static func enable(state: Dictionary, detachments_by_owner: Dictionary = {}) -> 
 			dr.detachments[player] = chosen
 			if not dr.pain_tokens.has(player):
 				dr.pain_tokens[player] = 0
+			if SUPPORTED_DETACHMENT_CAPABILITIES.has(chosen):
+				Capabilities.admit(state, chosen, str(DETACHMENTS[chosen].get("source_id", ID)))
 			if chosen == "realspace-raiders":
-				Capabilities.admit(state, "realspace-raiders", "000000804")
 				if not bool(dr.alliance_of_agony_awarded.get(player, false)):
 					dr.alliance_of_agony_awarded[player] = true
 					var bonus_pain := _alliance_of_agony_bonus(state, player)
@@ -426,6 +936,7 @@ static func enable(state: Dictionary, detachments_by_owner: Dictionary = {}) -> 
 						dr.pain_tokens[player] = maxi(0, int(dr.pain_tokens.get(player, 0)) + bonus_pain)
 	owners.sort()
 	dr["owners"] = owners
+	DatasheetAbilities.admit_all(state)
 	return state
 
 static func _player_has_unit_match(state: Dictionary, player: int, slug: String, keyword: String) -> bool:
@@ -856,6 +1367,8 @@ static func invulnerable_save_override(state: Dictionary, unit: Dictionary, mele
 			return 4
 	if slug == "wyches" and melee:
 		return 4
+	if enabled(state) and _squad_has_enhancement(state, squad, "elixir-of-the-corpse-courts"):
+		return 5
 	return 0
 
 static func record_archon_wound_lost(state: Dictionary, model_id: int, is_mortal: bool = false) -> bool:
@@ -986,6 +1499,8 @@ static func hit_reroll(state: Dictionary, squad: int, model: int, target: int, m
 			return "all"
 		if mslug == "drazhar" and _target_below_starting_strength(state, target):
 			return "all"
+	if wager_applies(state, squad):
+		return "ones"
 	return "none"
 
 static func wound_reroll(state: Dictionary, squad: int, model: int, target: int, melee: bool) -> String:
@@ -1030,10 +1545,13 @@ static func melee_attack_bonus(state: Dictionary, model_id: int, weapon: Diction
 			if str(ee.get("phase_key", "")) == _phase_key(state):
 				if str(ee.get("mode", "")) == "four_hazardous":
 					return (4 - base_attacks) + bonus
-				elif str(ee.get("mode", "")) == "three":
+				if str(ee.get("mode", "")) == "three":
 					return (3 - base_attacks) + bonus
 		if _squad_has_slug(state, squad, "hellions"):
 			bonus += 1
+	if combat_drug_active(state, int(unit.get("owner", -1)), "adrenalight") \
+			and _squad_has_keyword(state, squad, "WYCH CULT"):
+		bonus += 1
 	return bonus
 
 static func apply_weapon_bonuses(state: Dictionary, squad: int, model: int, target: int, melee: bool, profile: Dictionary) -> void:
@@ -1132,7 +1650,31 @@ static func apply_weapon_bonuses(state: Dictionary, squad: int, model: int, targ
 			kw["lethal-hits"] = true
 			kw["precision"] = true
 
+	if melee and combat_drug_active(state, owner, "grave-lotus") and _squad_has_keyword(state, squad, "WYCH CULT"):
+		profile["strength"] = int(profile.get("strength", 0)) + 1
+	if melee and exacting_cruelty_applies(state, squad) \
+			and not _squad_has_keyword(state, target, "MONSTER") and not _squad_has_keyword(state, target, "VEHICLE"):
+		kw["lethal-hits"] = true
+	if not melee and contracted_harvest_applies(state, squad) \
+			and not _squad_has_keyword(state, target, "MONSTER") and not _squad_has_keyword(state, target, "VEHICLE"):
+		kw["sustained-hits"] = maxi(int(kw.get("sustained-hits", 0)), 1)
+
 	profile["keywords"] = kw
+
+static func move_bonus(state: Dictionary, squad: int) -> float:
+	if not enabled(state):
+		return 0.0
+	var owner := _squad_owner(state, squad)
+	if combat_drug_active(state, owner, "hypex") and _squad_has_keyword(state, squad, "WYCH CULT"):
+		return 2.0
+	return 0.0
+
+static func defender_wound_modifier(state: Dictionary, target_squad: int, strength: int, _toughness: int, _melee: bool) -> int:
+	if not enabled(state):
+		return 0
+	if stitchflesh_applies(state, target_squad) or darkest_artifice_applies(state, target_squad):
+		return -1 if strength > _toughness else 0
+	return 0
 
 static func stratagem_cp_discount(state: Dictionary, player: int, squad: int) -> int:
 	if not player_enabled(state, player):

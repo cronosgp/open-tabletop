@@ -3,27 +3,47 @@ extends RefCounted
 ## Traitoris Lance detachment (000000806), enhancements, stratagems, and datasheet ability hooks.
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
 const Terrain = preload("res://scripts/edition_11/terrain.gd")
+const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
+const Secondary = preload("res://scripts/edition_11/chaos_knights_secondary_detachments.gd")
+const DatasheetAbilities = preload("res://scripts/edition_11/chaos_knights_unit_abilities.gd")
 
 const DETACHMENT_ID := "traitoris-lance"
 const SOURCE_DETACHMENT_ID := "000000806"
 
 const DREAD_OPTIONS := ["despair", "doom", "darkness", "dismay", "delirium", "dominion"]
 
-const ENHANCEMENTS := {
-	"nightmares-master": {"name": "Nightmare's Master", "cost": 20, "source_id": "000008516002"},
-	"tyrants-shadow": {"name": "Tyrant's Shadow", "cost": 25, "source_id": "000008516003"},
-	"malevolent-heraldry": {"name": "Malevolent Heraldry", "cost": 30, "source_id": "000008516004"},
-	"veil-of-medrengard": {"name": "Veil of Medrengard", "cost": 35, "source_id": "000008516005"},
-}
+const DETACHMENTS := Secondary.DETACHMENTS
+const ENHANCEMENTS := Secondary.ENHANCEMENTS
+const STRATAGEMS := Secondary.STRATAGEMS
 
-const STRATAGEMS := {
-	"conquerors-without-mercy": {"name": "CONQUERORS WITHOUT MERCY", "cost": 1, "phase": "fight", "source_id": "000008517003"},
-	"imperious-advance": {"name": "IMPERIOUS ADVANCE", "cost": 1, "phase": "movement", "source_id": "000008517006"},
-	"a-long-leash": {"name": "A LONG LEASH", "cost": 1, "phase": "command", "source_id": "000008517005"},
-	"disdain-for-the-weak": {"name": "DISDAIN FOR THE WEAK", "cost": 1, "phase": "fight", "source_id": "000008517004"},
-	"storm-of-darkness": {"name": "STORM OF DARKNESS", "cost": 1, "phase": "shooting", "source_id": "000008517007"},
-	"pterrorshades": {"name": "PTERRORSHADES", "cost": 1, "phase": "any", "source_id": "000008517002"},
-}
+## Datasheet unit abilities implemented by chaos_knights_unit_abilities.gd and
+## the existing datasheet hooks in this file.
+const DATASHEET_CAPABILITIES: Array[String] = DatasheetAbilities.DATASHEET_CAPABILITIES
+
+static func is_faction_player(state: Dictionary, player: int) -> bool:
+	return Secondary.is_faction_player(state, player)
+
+static func enable(state: Dictionary, detachments_by_owner: Dictionary = {}) -> Dictionary:
+	var result := Secondary.enable(state, detachments_by_owner)
+	DatasheetAbilities.ensure_state(state)
+	for capability: String in DATASHEET_CAPABILITIES:
+		Capabilities.admit(state, capability, DatasheetAbilities.ID)
+	return result
+
+static func enabled(state: Dictionary) -> bool:
+	return Secondary.enabled(state)
+
+static func active_detachment(state: Dictionary) -> String:
+	return Secondary.active_detachment(state)
+
+static func enhancement_allowed_for_unit(enhancement_id: String, definition_id: String, keywords: Array = []) -> bool:
+	return Secondary.enhancement_allowed_for_unit(enhancement_id, definition_id, keywords)
+
+static func grants_battleline_for_slug(detachment_id: String, slug: String) -> bool:
+	return Secondary.grants_battleline_for_slug(detachment_id, slug)
+
+static func unit_has_battleline(state: Dictionary, squad: int) -> bool:
+	return Secondary.unit_has_battleline(state, squad)
 
 static func ensure_state(state: Dictionary) -> void:
 	if not state.has("chaos_knights") or not state.chaos_knights is Dictionary:
@@ -187,7 +207,13 @@ static func hit_reroll_ones_from_aura(state: Dictionary, squad: int, melee: bool
 			squad_pos = unit.get("position", Vector2.ZERO)
 			squad_rad = float(unit.get("radius", 0.0))
 			break
-	if not is_war_dog: return false
+	if not is_war_dog:
+		var self_source := "knight-rampager" if melee else "knight-desecrator"
+		for unit: Dictionary in state.get("units", {}).values():
+			if int(unit.get("squad", -1)) == squad and int(unit.get("wounds", 0)) > 0 and _slug(unit) == self_source:
+				if Secondary.masters_of_the_pack_active(state, unit):
+					return true
+		return false
 	var source_slug := "knight-rampager" if melee else "knight-desecrator"
 	for unit: Dictionary in state.get("units", {}).values():
 		if int(unit.get("owner", -1)) != owner or int(unit.get("wounds", 0)) <= 0: continue

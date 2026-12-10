@@ -27,7 +27,7 @@ func run() -> void:
 	check(cat.size() == 74, "All 74 Aeldari self-faction standard datasheets present (got %d)" % cat.size())
 	var dets := DetachmentCatalog.all_for_faction("Aeldari")
 	var sup := DetachmentCatalog.supported_for_faction("Aeldari")
-	check(dets.size() == 15 and sup.size() == 2, "All 15 non-BA Aeldari detachments registered and 2 supported")
+	check(dets.size() == 15 and sup.size() == 15, "All 15 non-BA Aeldari detachments registered and supported")
 
 	var checked := 0
 	for slug: String in cat:

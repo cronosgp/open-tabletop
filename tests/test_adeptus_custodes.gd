@@ -140,14 +140,14 @@ func _test_faction_abilities_and_detachments() -> void:
 	var lions := DetachmentCatalog.detachment_for("Adeptus Custodes", "lions-of-the-emperor")
 	check(str(lions.source_id) == "000001029" and int(lions.dp) == 1 and lions.force_dispositions == ["disruption"] and str(lions.get("ability_id", "")) == "000009986" and bool(lions.get("supported", false)), "Lions of the Emperor matches CSV (000001029, 1 DP, disruption, 000009986 On Gilded Wings)")
 	var got := DetachmentCatalog.detachment_for("Adeptus Custodes", "guardians-of-the-throne")
-	check(str(got.source_id) == "000001246" and int(got.dp) == 3 and got.force_dispositions == ["priority-assets", "purge-the-foe"] and not bool(got.get("supported", true)), "Guardians of the Throne metadata matches CSV (3 DP, priority-assets & purge-the-foe, unsupported)")
+	check(str(got.source_id) == "000001246" and int(got.dp) == 3 and got.force_dispositions == ["priority-assets", "purge-the-foe"] and bool(got.get("supported", false)), "Guardians of the Throne metadata matches CSV (3 DP, priority-assets & purge-the-foe, supported)")
 
-	check(Rules.ENHANCEMENTS.size() == 5 and Rules.ENHANCEMENTS.values().filter(func(e: Dictionary) -> bool: return str(e.get("detachment", "")) == "lions-of-the-emperor").size() == 2, "Lions of the Emperor defines 2 CSV Enhancements and Auric Champions adds 3 (total 5)")
+	check(Rules.ENHANCEMENTS.size() == 29 and Rules.ENHANCEMENTS.values().filter(func(e: Dictionary) -> bool: return str(e.get("detachment", "")) == "lions-of-the-emperor").size() == 2, "Lions of the Emperor defines 2 CSV Enhancements and the catalog now tracks 29 across 13 detachments")
 	check(Roster.enhancement_cost("lightning-descent") == 20 and Roster.enhancement_cost("leonine-ferocity") == 20, "Lions of the Emperor Enhancement costs match CSV (20/20)")
 	check(Rules.enhancement_allowed_for_unit("lightning-descent", Equipment.SHIELD_CAPTAIN_ALLARUS, ["ADEPTUS CUSTODES", "CHARACTER", "TERMINATOR", "SHIELD-CAPTAIN", "INFANTRY"]), "Shield-Captain in Allarus Terminator Armour is eligible for Lions Enhancements")
 	check(not Rules.enhancement_allowed_for_unit("lightning-descent", Equipment.SHIELD_CAPTAIN, ["ADEPTUS CUSTODES", "CHARACTER", "SHIELD-CAPTAIN", "INFANTRY"]), "Foot Shield-Captain cannot take Allarus-restricted Lions Enhancements")
 	check(not Rules.enhancement_allowed_for_unit("leonine-ferocity", Equipment.PREFIX + "trajann-valoris", ["ADEPTUS CUSTODES", "EPIC HERO", "CHARACTER"]), "Epic Hero Trajann Valoris cannot take Enhancements")
-	check(Rules.STRATAGEMS.size() == 5 and Rules.STRATAGEMS.values().filter(func(s: Dictionary) -> bool: return str(s.get("detachment", "")) == "lions-of-the-emperor").size() == 3, "Lions of the Emperor defines 3 CSV Stratagems and Auric Champions adds 2 (total 5)")
+	check(Rules.STRATAGEMS.size() == 41 and Rules.STRATAGEMS.values().filter(func(s: Dictionary) -> bool: return str(s.get("detachment", "")) == "lions-of-the-emperor").size() == 3, "Lions of the Emperor defines 3 CSV Stratagems and the catalog now tracks 41 across 13 detachments")
 
 func _attachment_fixture(leader_slug: String, bodyguard_slug: String) -> Dictionary:
 	var state := {

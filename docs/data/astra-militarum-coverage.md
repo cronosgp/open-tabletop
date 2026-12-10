@@ -111,7 +111,31 @@ All `69` `AM` standard Astra Militarum datasheets from book `000000016` (`0` sco
 | `valkyrie` | `000000727` | 120 x 92mm flying base | 1: 170 | 3rd+: 1: 180 | `saved_equipment_options_reviewed` |
 | `wyvern` | `000000697` | Use model | 1: 95 | 3rd+: 1: 125 | `saved_equipment_options_reviewed` |
 
+## Datasheet Unit-Ability Runtime (`69 / 69` sheets)
+
+[`astra_militarum_unit_abilities.gd`](../../scripts/edition_11/astra_militarum_unit_abilities.gd) implements the non-core datasheet layer for every Astra Militarum sheet, wired through [`astra_militarum_rules.gd`](../../scripts/edition_11/astra_militarum_rules.gd) and the shared `FactionRegistry` hooks. It covers 110 ability slugs. Effects that depend on a phase window, allocation pipeline, visibility result or placement flow that the engine does not expose are implemented as documented stateful helpers rather than approximations.
+
+All 110 ability keys are registered in `capability_registry.json` with the `20261031T053336Z` source provenance and `tests_passed_local_targeted` validation status. [`test_astra_militarum_datasheet_abilities.gd`](../../tests/test_astra_militarum_datasheet_abilities.gd) covers representative positive/negative cases.
+
+## Secondary Detachment Runtime (`11 / 11` non-Boarding-Actions detachments)
+
+[astra_militarum_rules.gd](../../scripts/edition_11/astra_militarum_rules.gd) now marks all eleven detachments supported and implements their rules, Enhancements and Stratagems:
+
+- **Combined Arms** — `Born Soldiers` (existing primary detachment).
+- **Mechanised Assault** — `Armoured Fist` (existing).
+- **Bridgehead Strike** — `Fire Zone Purge` (Tempestus Scions gain BATTLELINE and +1 OC; units set up this turn add 1 to ranged Hit rolls), 2 Enhancements and 3 Stratagems.
+- **Siege Regiment** — `Artillery Support` (Creeping Barrage, Incendiary Bombardment or Smoke Shells each battle round), 4 Enhancements and 6 Stratagems.
+- **Hammer of the Emperor** — `Iron Tread` (Squadron Advance moves are a fixed 6" and can pass through Engagement Range), 4 Enhancements and 6 Stratagems.
+- **Recon Element** — `Masters of Camouflage` (friendly Astra Militarum units excluding Titanic have Stealth), 4 Enhancements and 6 Stratagems.
+- **Grizzled Company** — `Ruthless Discipline` (Officers issue one extra Order and ordered units re-roll Hit 1s), 4 Enhancements and 6 Stratagems.
+- **Steel Hammer** — `Ceaseless Cannonade` (Titanic and Squadron units can shoot within Engagement Range; Titanic units can gain CHARACTER), 4 Enhancements and 6 Stratagems.
+- **Armoured Infantry** — `Squadron Command` (Officers can Order Squadron units, eligible Squadrons gain ARMOURED SKIRMISHER and the On My Signal Order), 4 Enhancements and 6 Stratagems.
+- **Abhuman Auxiliaries** — `Absolutist Principles` (Bullgryn, Ogryn and Ratlings units gain ABHUMAN and Commissars can Order them), 2 Enhancements and 3 Stratagems.
+- **Designation Force** — `Designated Targets` (Scout Sentinel and Astra Militarum Infantry Smoke units gain Signal Flares to designate an enemy for +3" detection range), 2 Enhancements and 3 Stratagems.
+
+All nine new detachment capabilities are registered in `capability_registry.json` with the `20261031T053336Z` source provenance and `tests_passed_local_targeted` validation status. [test_astra_militarum_secondary_detachments.gd](../../tests/test_astra_militarum_secondary_detachments.gd) covers the new rules and enhancement target restrictions; `test_astra_militarum.gd` and `test_m9_all_factions_secondary_detachments.gd` remain green. Effects that depend on placement, transport capacity or per-attack allocation flows (for example Smoke Shells unit selection and the Stratagem-specific movement/transport windows) are exposed as documented stateful helpers rather than approximations.
+
 ## Rules & Verification Scope
 
-- **Army & Detachment Support**: [astra_militarum_rules.gd](../../scripts/edition_11/astra_militarum_rules.gd) records all `11` non-Boarding Actions detachments in [detachment_catalog.gd](../../scripts/edition_11/detachment_catalog.gd) and implements the primary detachment, enhancements, stratagems, faction rules, intra-slice leader bindings in [leader_catalog.gd](../../scripts/edition_11/leader_catalog.gd), and data-free `PreparedTraining` materialization verified by [test_astra_militarum.gd](../../tests/test_astra_militarum.gd).
-- **Exclusions & Known Limitations**: Non-primary detachments remain deferred, `external_identity_only_datasheet_ids` (`12`) stay excluded from selectable profiles, non-circular `Use model` / oval bases use exact/curated footprints in `data/edition_11/base_footprint_overrides.json`, and separate-machine LAN validation remains deferred.
+- **Army & Detachment Support**: [astra_militarum_rules.gd](../../scripts/edition_11/astra_militarum_rules.gd) records all `11` non-Boarding Actions detachments in [detachment_catalog.gd](../../scripts/edition_11/detachment_catalog.gd) and implements all eleven detachments, their Enhancements and Stratagems, faction rules, intra-slice leader bindings in [leader_catalog.gd](../../scripts/edition_11/leader_catalog.gd), and data-free `PreparedTraining` materialization verified by [test_astra_militarum.gd](../../tests/test_astra_militarum.gd).
+- **Exclusions & Known Limitations**: `external_identity_only_datasheet_ids` (`12`) stay excluded from selectable profiles, non-circular `Use model` / oval bases use exact/curated footprints in `data/edition_11/base_footprint_overrides.json`, and separate-machine LAN validation remains deferred.

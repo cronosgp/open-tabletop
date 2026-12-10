@@ -7,6 +7,8 @@ const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
 const Objectives = preload("res://scripts/edition_11/objectives.gd")
 const RandomStat = preload("res://scripts/edition_11/random_characteristic.gd")
 
+const DatasheetAbilities = preload("res://scripts/edition_11/genestealer_cults_unit_abilities.gd")
+
 const ID := "genestealer-cults-11e-host-of-ascension-v1"
 const DETACHMENT_ID := "host-of-ascension"
 const DEFINITION_PREFIX := "40kdc:11e:genestealer-cults:"
@@ -51,7 +53,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["priority-assets"],
 		"ability_id": "000009070",
 		"ability_name": "Unquestioning Fanaticism",
-		"supported": false,
+		"supported": true,
 	},
 	"biosanctic-broodsurge": {
 		"id": "biosanctic-broodsurge",
@@ -71,7 +73,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["reconnaissance"],
 		"ability_id": "000009078",
 		"ability_name": "Rapid Takeover",
-		"supported": false,
+		"supported": true,
 	},
 	"brood-brother-auxilia": {
 		"id": "brood-brother-auxilia",
@@ -81,7 +83,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["take-and-hold"],
 		"ability_id": "000009082",
 		"ability_name": "Integrated Tactics",
-		"supported": false,
+		"supported": true,
 	},
 	"final-day": {
 		"id": "final-day",
@@ -91,7 +93,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["purge-the-foe"],
 		"ability_id": "000009826",
 		"ability_name": "Psionic Parasitism",
-		"supported": false,
+		"supported": true,
 	},
 	"heroes-of-the-uprising": {
 		"id": "heroes-of-the-uprising",
@@ -101,7 +103,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["disruption"],
 		"ability_id": "000010899",
 		"ability_name": "Killer Reputation",
-		"supported": false,
+		"supported": true,
 	},
 	"purestrain-broodswarm": {
 		"id": "purestrain-broodswarm",
@@ -111,7 +113,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["priority-assets"],
 		"ability_id": "000010903",
 		"ability_name": "Enemy Within",
-		"supported": false,
+		"supported": true,
 	},
 	"xenocult-masses": {
 		"id": "xenocult-masses",
@@ -121,7 +123,7 @@ const DETACHMENTS := {
 		"force_dispositions": ["reconnaissance"],
 		"ability_id": "000010907",
 		"ability_name": "Hordes of the Faithful",
-		"supported": false,
+		"supported": true,
 	},
 }
 
@@ -182,6 +184,166 @@ const ENHANCEMENTS := {
 		"detachment": "biosanctic-broodsurge",
 		"cost": 15,
 	},
+	"gene-sires-reliquant": {
+		"id": "gene-sires-reliquant",
+		"source_id": "000009071002",
+		"name": "Gene-sire’s Reliquant",
+		"detachment": "xenocreed-congregation",
+		"cost": 5,
+		"allowed_slugs": ["magus", "primus", "acolyte-iconward"],
+	},
+	"denunciator-of-tyrants": {
+		"id": "denunciator-of-tyrants",
+		"source_id": "000009071003",
+		"name": "Denunciator of Tyrants",
+		"detachment": "xenocreed-congregation",
+		"cost": 25,
+		"allowed_slugs": ["magus", "primus", "acolyte-iconward"],
+	},
+	"deeds-that-speak-to-the-masses": {
+		"id": "deeds-that-speak-to-the-masses",
+		"source_id": "000009071004",
+		"name": "Deeds That Speak to the Masses",
+		"detachment": "xenocreed-congregation",
+		"cost": 25,
+		"allowed_slugs": ["magus", "primus", "acolyte-iconward"],
+	},
+	"incendiary-inspiration": {
+		"id": "incendiary-inspiration",
+		"source_id": "000009071005",
+		"name": "Incendiary Inspiration",
+		"detachment": "xenocreed-congregation",
+		"cost": 15,
+		"allowed_slugs": ["magus", "primus", "acolyte-iconward"],
+	},
+	"serpentine-tactics": {
+		"id": "serpentine-tactics",
+		"source_id": "000009079002",
+		"name": "Serpentine Tactics",
+		"detachment": "outlander-claw",
+		"cost": 10,
+		"allowed_slugs": ["jackal-alphus"],
+	},
+	"cartographic-data-leech": {
+		"id": "cartographic-data-leech",
+		"source_id": "000009079003",
+		"name": "Cartographic Data-leech",
+		"detachment": "outlander-claw",
+		"cost": 10,
+		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS,
+	},
+	"starfall-shells": {
+		"id": "starfall-shells",
+		"source_id": "000009079004",
+		"name": "Starfall Shells",
+		"detachment": "outlander-claw",
+		"cost": 10,
+		"allowed_slugs": ["jackal-alphus"],
+	},
+	"assault-commando": {
+		"id": "assault-commando",
+		"source_id": "000009079005",
+		"name": "Assault Commando",
+		"detachment": "outlander-claw",
+		"cost": 15,
+		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS,
+	},
+	"martial-espionage": {
+		"id": "martial-espionage",
+		"source_id": "000009084002",
+		"name": "Martial Espionage",
+		"detachment": "brood-brother-auxilia",
+		"cost": 25,
+		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS,
+	},
+	"adaptive-reprisal": {
+		"id": "adaptive-reprisal",
+		"source_id": "000009084003",
+		"name": "Adaptive Reprisal",
+		"detachment": "brood-brother-auxilia",
+		"cost": 15,
+		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS,
+	},
+	"the-hero-returned": {
+		"id": "the-hero-returned",
+		"source_id": "000009084004",
+		"name": "The Hero Returned",
+		"detachment": "brood-brother-auxilia",
+		"cost": 20,
+		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS,
+	},
+	"firepoint-commander": {
+		"id": "firepoint-commander",
+		"source_id": "000009084005",
+		"name": "Firepoint Commander",
+		"detachment": "brood-brother-auxilia",
+		"cost": 10,
+		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS,
+	},
+	"enraptured-damnation": {
+		"id": "enraptured-damnation",
+		"source_id": "000009827003",
+		"name": "Enraptured Damnation",
+		"detachment": "final-day",
+		"cost": 10,
+		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS,
+	},
+	"inhuman-integration": {
+		"id": "inhuman-integration",
+		"source_id": "000009827005",
+		"name": "Inhuman Integration",
+		"detachment": "final-day",
+		"cost": 20,
+		"allowed_slugs": ENHANCEMENT_ELIGIBLE_SLUGS,
+	},
+	"gene-tailored-toxins": {
+		"id": "gene-tailored-toxins",
+		"source_id": "000010900002",
+		"name": "Gene-Tailored Toxins",
+		"detachment": "heroes-of-the-uprising",
+		"cost": 35,
+		"allowed_slugs": ["locus", "sanctus"],
+	},
+	"contraband-munitions": {
+		"id": "contraband-munitions",
+		"source_id": "000010900003",
+		"name": "Contraband Munitions",
+		"detachment": "heroes-of-the-uprising",
+		"cost": 20,
+		"allowed_slugs": ["kelermorph", "reductus-saboteur"],
+	},
+	"mark-of-the-star-children": {
+		"id": "mark-of-the-star-children",
+		"source_id": "000010904002",
+		"name": "Mark of the Star Children",
+		"detachment": "purestrain-broodswarm",
+		"cost": 30,
+		"allowed_slugs": ["purestrain-genestealers"],
+	},
+	"talons-of-the-sire": {
+		"id": "talons-of-the-sire",
+		"source_id": "000010904003",
+		"name": "Talons of the Sire",
+		"detachment": "purestrain-broodswarm",
+		"cost": 15,
+		"allowed_slugs": ["patriarch"],
+	},
+	"inspired-to-greatness": {
+		"id": "inspired-to-greatness",
+		"source_id": "000010908002",
+		"name": "Inspired to Greatness",
+		"detachment": "xenocult-masses",
+		"cost": 15,
+		"allowed_slugs": ["magus", "primus"],
+	},
+	"devious-disguises": {
+		"id": "devious-disguises",
+		"source_id": "000010908003",
+		"name": "Devious Disguises",
+		"detachment": "xenocult-masses",
+		"cost": 15,
+		"allowed_slugs": ["neophyte-hybrids"],
+	},
 }
 
 const ENHANCEMENT_ELIGIBLE_SLUGS := [
@@ -199,6 +361,12 @@ const ENHANCEMENT_ELIGIBLE_SLUGS := [
 	"biophagus",
 	"reductus-saboteur",
 	"benefictus",
+]
+
+const SUPPORTED_DETACHMENT_CAPABILITIES := [
+	"host-of-ascension", "xenocreed-congregation", "biosanctic-broodsurge",
+	"outlander-claw", "brood-brother-auxilia", "final-day", "heroes-of-the-uprising",
+	"purestrain-broodswarm", "xenocult-masses",
 ]
 
 const STRATAGEMS := {
@@ -322,6 +490,240 @@ const STRATAGEMS := {
 		"phase": "any",
 		"type": "Strategic Ploy",
 	},
+	"frenzied-devotion": {
+		"id": "frenzied-devotion",
+		"source_id": "000009072003",
+		"name": "FRENZIED DEVOTION",
+		"detachment": "xenocreed-congregation",
+		"cp": 1,
+		"turn": "either",
+		"phase": "fight",
+	},
+	"vengeance-for-the-martyr": {
+		"id": "vengeance-for-the-martyr",
+		"source_id": "000009072002",
+		"name": "VENGEANCE FOR THE MARTYR!",
+		"detachment": "xenocreed-congregation",
+		"cp": 1,
+		"turn": "either",
+		"phase": "shooting",
+	},
+	"tireless-fervour": {
+		"id": "tireless-fervour",
+		"source_id": "000009072004",
+		"name": "TIRELESS FERVOUR",
+		"detachment": "xenocreed-congregation",
+		"cp": 1,
+		"turn": "own",
+		"phase": "charge",
+	},
+	"the-downtrodden-rise": {
+		"id": "the-downtrodden-rise",
+		"source_id": "000009072006",
+		"name": "THE DOWNTRODDEN RISE",
+		"detachment": "xenocreed-congregation",
+		"cp": 2,
+		"turn": "opponent",
+		"phase": "movement",
+	},
+	"the-path-of-anguish": {
+		"id": "the-path-of-anguish",
+		"source_id": "000009072007",
+		"name": "THE PATH OF ANGUISH",
+		"detachment": "xenocreed-congregation",
+		"cp": 1,
+		"turn": "opponent",
+		"phase": "shooting",
+	},
+	"transcendent-celerity": {
+		"id": "transcendent-celerity",
+		"source_id": "000009072005",
+		"name": "TRANSCENDENT CELERITY",
+		"detachment": "xenocreed-congregation",
+		"cp": 1,
+		"turn": "own",
+		"phase": "shooting",
+	},
+	"deft-manoeuvring": {
+		"id": "deft-manoeuvring",
+		"source_id": "000009080006",
+		"name": "DEFT MANOEUVRING",
+		"detachment": "outlander-claw",
+		"cp": 1,
+		"turn": "opponent",
+		"phase": "shooting",
+	},
+	"close-range-shoot-out": {
+		"id": "close-range-shoot-out",
+		"source_id": "000009080004",
+		"name": "CLOSE-RANGE SHOOT-OUT",
+		"detachment": "outlander-claw",
+		"cp": 1,
+		"turn": "own",
+		"phase": "shooting",
+	},
+	"devoted-crew": {
+		"id": "devoted-crew",
+		"source_id": "000009080003",
+		"name": "DEVOTED CREW",
+		"detachment": "outlander-claw",
+		"cp": 1,
+		"turn": "either",
+		"phase": "shooting",
+	},
+	"rapid-feint": {
+		"id": "rapid-feint",
+		"source_id": "000009080005",
+		"name": "RAPID FEINT",
+		"detachment": "outlander-claw",
+		"cp": 1,
+		"turn": "opponent",
+		"phase": "movement",
+	},
+	"along-shadowed-trails": {
+		"id": "along-shadowed-trails",
+		"source_id": "000009080002",
+		"name": "ALONG SHADOWED TRAILS",
+		"detachment": "outlander-claw",
+		"cp": 1,
+		"turn": "either",
+		"phase": "any",
+	},
+	"encircling-the-prey": {
+		"id": "encircling-the-prey",
+		"source_id": "000009080007",
+		"name": "ENCIRCLING THE PREY",
+		"detachment": "outlander-claw",
+		"cp": 1,
+		"turn": "opponent",
+		"phase": "fight",
+	},
+	"symbiotic-destruction": {
+		"id": "symbiotic-destruction",
+		"source_id": "000009085006",
+		"name": "SYMBIOTIC DESTRUCTION",
+		"detachment": "brood-brother-auxilia",
+		"cp": 1,
+		"turn": "own",
+		"phase": "shooting",
+	},
+	"a-dark-network": {
+		"id": "a-dark-network",
+		"source_id": "000009085007",
+		"name": "A DARK NETWORK",
+		"detachment": "brood-brother-auxilia",
+		"cp": 1,
+		"turn": "opponent",
+		"phase": "movement",
+	},
+	"divine-imperative": {
+		"id": "divine-imperative",
+		"source_id": "000009828005",
+		"name": "DIVINE IMPERATIVE",
+		"detachment": "final-day",
+		"cp": 1,
+		"turn": "own",
+		"phase": "charge",
+	},
+	"hyperferocity": {
+		"id": "hyperferocity",
+		"source_id": "000009828002",
+		"name": "HYPERFEROCITY",
+		"detachment": "final-day",
+		"cp": 1,
+		"turn": "either",
+		"phase": "fight",
+	},
+	"resistance-tunnels": {
+		"id": "resistance-tunnels",
+		"source_id": "000009828007",
+		"name": "RESISTANCE TUNNELS",
+		"detachment": "final-day",
+		"cp": 1,
+		"turn": "opponent",
+		"phase": "fight",
+	},
+	"living-up-to-legend": {
+		"id": "living-up-to-legend",
+		"source_id": "000010901002",
+		"name": "LIVING UP TO LEGEND",
+		"detachment": "heroes-of-the-uprising",
+		"cp": 1,
+		"turn": "either",
+		"phase": "shooting",
+	},
+	"surging-broodworship": {
+		"id": "surging-broodworship",
+		"source_id": "000010901003",
+		"name": "SURGING BROODWORSHIP",
+		"detachment": "heroes-of-the-uprising",
+		"cp": 1,
+		"turn": "either",
+		"phase": "shooting",
+	},
+	"loyal-to-the-end": {
+		"id": "loyal-to-the-end",
+		"source_id": "000010901004",
+		"name": "LOYAL TO THE END",
+		"detachment": "heroes-of-the-uprising",
+		"cp": 1,
+		"turn": "either",
+		"phase": "fight",
+	},
+	"lurk-and-strike": {
+		"id": "lurk-and-strike",
+		"source_id": "000010905002",
+		"name": "LURK AND STRIKE",
+		"detachment": "purestrain-broodswarm",
+		"cp": 1,
+		"turn": "own",
+		"phase": "movement",
+	},
+	"inhuman-reactions": {
+		"id": "inhuman-reactions",
+		"source_id": "000010905004",
+		"name": "INHUMAN REACTIONS",
+		"detachment": "purestrain-broodswarm",
+		"cp": 1,
+		"turn": "opponent",
+		"phase": "movement",
+	},
+	"crawling-horror": {
+		"id": "crawling-horror",
+		"source_id": "000010905003",
+		"name": "CRAWLING HORROR",
+		"detachment": "purestrain-broodswarm",
+		"cp": 1,
+		"turn": "opponent",
+		"phase": "movement",
+	},
+	"slunk-from-the-underbelly": {
+		"id": "slunk-from-the-underbelly",
+		"source_id": "000010909004",
+		"name": "SLUNK FROM THE UNDERBELLY",
+		"detachment": "xenocult-masses",
+		"cp": 1,
+		"turn": "opponent",
+		"phase": "shooting",
+	},
+	"eyes-of-the-cult": {
+		"id": "eyes-of-the-cult",
+		"source_id": "000010909002",
+		"name": "EYES OF THE CULT",
+		"detachment": "xenocult-masses",
+		"cp": 1,
+		"turn": "own",
+		"phase": "shooting",
+	},
+	"fanatical-hail": {
+		"id": "fanatical-hail",
+		"source_id": "000010909003",
+		"name": "FANATICAL HAIL",
+		"detachment": "xenocult-masses",
+		"cp": 1,
+		"turn": "own",
+		"phase": "shooting",
+	},
 }
 
 static func _normalized_keywords(unit: Dictionary) -> Array[String]:
@@ -378,12 +780,18 @@ static func enhancement_allowed_for_unit(enhancement_id: String, identity: Strin
 	if not ENHANCEMENTS.has(enhancement_id):
 		return false
 	var slug := identity.get_slice(":", 3) if identity.count(":") >= 3 else identity
-	if slug not in ENHANCEMENT_ELIGIBLE_SLUGS:
+	var rec: Dictionary = ENHANCEMENTS[enhancement_id]
+	var allowed: Variant = rec.get("allowed_slugs", ENHANCEMENT_ELIGIBLE_SLUGS)
+	if allowed is Array and slug not in allowed:
 		return false
 	var upper_kw: Array[String] = []
 	for keyword: Variant in keywords:
 		upper_kw.append(str(keyword).replace("’", "'").strip_edges().to_upper())
-	return "CHARACTER" in upper_kw and "EPIC HERO" not in upper_kw and "GENESTEALER CULTS" in upper_kw
+	if "EPIC HERO" in upper_kw:
+		return false
+	if allowed is Array and ("purestrain-genestealers" in allowed or "neophyte-hybrids" in allowed):
+		return true
+	return "CHARACTER" in upper_kw and "GENESTEALER CULTS" in upper_kw
 
 static func starting_resurgence_points(battle_size: String = "", points_limit: int = 1000) -> int:
 	var key := battle_size.strip_edges().to_lower()
@@ -469,10 +877,10 @@ static func enable(state: Dictionary, detachment: Variant = DETACHMENT_ID) -> vo
 		"psionic_shield_active": {},
 	}
 	Capabilities.admit(state, "cult-ambush", ID)
-	if DETACHMENT_ID in selected_values:
-		Capabilities.admit(state, "host-of-ascension", ID)
-	if "biosanctic-broodsurge" in selected_values:
-		Capabilities.admit(state, "biosanctic-broodsurge", "000000886")
+	for selected: String in selected_values:
+		if SUPPORTED_DETACHMENT_CAPABILITIES.has(selected):
+			Capabilities.admit(state, selected, str(DETACHMENTS[selected].get("source_id", ID)))
+	DatasheetAbilities.admit_all(state)
 
 static func _squad_units(state: Dictionary, squad: int, only_living: bool = true) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -534,6 +942,56 @@ static func _squad_owner(state: Dictionary, squad: int) -> int:
 	if state.get("squads", {}).has(squad):
 		return int(state.squads[squad].get("owner", -1))
 	return -1
+
+# ---------------------------------------------------------------------------
+# Secondary detachments (Track B)
+# ---------------------------------------------------------------------------
+
+static func unquestioning_fanaticism_applies(state: Dictionary, squad: int) -> bool:
+	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "xenocreed-congregation":
+		return false
+	if not (_squad_has_keyword(state, squad, "ACOLYTE HYBRIDS") or _squad_has_keyword(state, squad, "HYBRID METAMORPHS") or _squad_has_keyword(state, squad, "NEOPHYTE HYBRIDS")):
+		return false
+	return bool(state.get("squads", {}).get(squad, {}).get("attached", false))
+
+static func rapid_takeover_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "outlander-claw" \
+		and (_squad_has_keyword(state, squad, "MOUNTED") or _squad_has_keyword(state, squad, "VEHICLE"))
+
+static func mark_overlapping_fire(state: Dictionary, enemy_squad: int) -> void:
+	state.genestealer_cults["overlapping_fire"] = state.genestealer_cults.get("overlapping_fire", {})
+	state.genestealer_cults.overlapping_fire[enemy_squad] = int(state.get("turn", 0))
+
+static func overlapping_fire_applies(state: Dictionary, enemy_squad: int) -> bool:
+	return int(state.get("genestealer_cults", {}).get("overlapping_fire", {}).get(enemy_squad, -1)) == int(state.get("turn", -2))
+
+static func psionic_parasitism_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "final-day" \
+		and _squad_has_keyword(state, squad, "GENESTEALER CULTS")
+
+static func killer_reputation_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "heroes-of-the-uprising" \
+		and (_squad_has_keyword(state, squad, "KELERMORPH") or _squad_has_keyword(state, squad, "LOCUS") \
+			or _squad_has_keyword(state, squad, "REDUCTUS SABOTEUR") or _squad_has_keyword(state, squad, "SANCTUS"))
+
+static func enemy_within_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "purestrain-broodswarm" \
+		and _squad_has_keyword(state, squad, "PURESTRAIN GENESTEALERS")
+
+static func hordes_of_the_faithful_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "xenocult-masses" \
+		and _squad_has_keyword(state, squad, "NEOPHYTE HYBRIDS") \
+		and bool(state.get("squads", {}).get(squad, {}).get("in_terrain", false))
+
+static func heal_horde(state: Dictionary, squad: int, amount: int = 3) -> int:
+	if not hordes_of_the_faithful_applies(state, squad):
+		return 0
+	for unit: Dictionary in _squad_units(state, squad, true):
+		var max_wounds := int(unit.get("max_wounds", 1))
+		if int(unit.get("wounds", 0)) < max_wounds:
+			unit["wounds"] = mini(max_wounds, int(unit.get("wounds", 0)) + amount)
+			return amount
+	return 0
 
 static func _stratagem_entry(state: Dictionary, strat_id: String, squad: int) -> Dictionary:
 	var bucket: Dictionary = state.get("genestealer_cults", {}).get("active_stratagems", {}).get(strat_id, {})
@@ -1076,6 +1534,10 @@ static func feels_no_pain_for_unit(state: Dictionary, unit: Dictionary) -> Array
 		result.append({"target": target, "against": "any"})
 	if _squad_is_attached_character(state, squad, "locus") and _unit_slug(unit) != "locus" and "CHARACTER" in _normalized_keywords(unit):
 		result.append({"target": 4, "against": "any"})
+	if unquestioning_fanaticism_applies(state, squad):
+		var unit_slug := _unit_slug(unit)
+		if unit_slug in ["magus", "primus", "acolyte-iconward"]:
+			result.append({"target": 3, "against": "any"})
 	return result
 
 static func ignores_cover(state: Dictionary, squad: int, target_squad: int, melee: bool) -> bool:
@@ -1102,6 +1564,10 @@ static func hit_bonus(state: Dictionary, squad: int, _model: int, target_squad: 
 		bonus += 1
 	if has_enhancement(state, squad, "assassination-edict") and _squad_has_keyword(state, target_squad, "CHARACTER"):
 		bonus += 1
+	if overlapping_fire_applies(state, target_squad) and _squad_has_keyword(state, squad, "GENESTEALER CULTS"):
+		bonus += 1
+	if has_enhancement(state, squad, "denunciator-of-tyrants") and _squad_has_keyword(state, target_squad, "CHARACTER"):
+		bonus += 1
 	return mini(1, bonus)
 
 static func hit_reroll(state: Dictionary, squad: int, model: int, target_squad: int, _melee: bool, _weapon_keywords: Dictionary = {}) -> String:
@@ -1114,6 +1580,8 @@ static func hit_reroll(state: Dictionary, squad: int, model: int, target_squad: 
 		var pt: Variant = state.genestealer_cults.get("priority_target_marked", {}).get(target_squad, {})
 		if pt is Dictionary and int(pt.get("turn", -1)) == int(state.get("turn", -2)) and str(pt.get("phase", "")) == str(state.get("phase", "")):
 			return "ones"
+	if killer_reputation_applies(state, squad):
+		return "ones"
 	return "none"
 
 static func _squad_near_objective(state: Dictionary, squad: int) -> bool:
@@ -1138,6 +1606,8 @@ static func wound_reroll(state: Dictionary, squad: int, model: int, target_squad
 			return "failed"
 	if _squad_has_slug(state, squad, "acolyte-hybrids-with-hand-flamers") and (not melee or true):
 		return "failed" if _squad_near_objective(state, target_squad) else "ones"
+	if killer_reputation_applies(state, squad):
+		return "ones"
 	return "none"
 
 static func attacker_wound_modifier(state: Dictionary, squad: int, _model: int, target_squad: int, melee: bool) -> int:
@@ -1221,6 +1691,24 @@ static func apply_weapon_bonuses(state: Dictionary, squad: int, model: int, targ
 		if _unit_slug(unit) == "achilles-ridgerunners" and str(unit.get("gsc_ridgerunner_support", "")) == "spotter":
 			if int(profile.get("skill", 0)) > 0:
 				profile.skill = mini(int(profile.get("skill", 4)), 3)
+	if not melee and has_enhancement(state, squad, "inhuman-integration") \
+			and bool(state.get("squads", {}).get(target_squad, {}).get("near_tyranids", false)):
+		kw["sustained-hits"] = maxi(1, int(kw.get("sustained-hits", 0)))
+	if melee and has_enhancement(state, squad, "mark-of-the-star-children"):
+		profile.strength = int(profile.get("strength", 0)) + 1
+	if has_enhancement(state, squad, "gene-tailored-toxins"):
+		profile.damage = RandomStat.add_bonus(profile.damage, 1)
+	if not melee and has_enhancement(state, squad, "contraband-munitions"):
+		profile.strength = int(profile.get("strength", 0)) + 2
+
+static func oc_bonus(state: Dictionary, model_id: int) -> int:
+	if not enabled(state) or not state.get("units", {}).has(model_id):
+		return 0
+	var unit: Dictionary = state.units[model_id]
+	var squad := int(unit.get("squad", -1))
+	if rapid_takeover_applies(state, squad) and not bool(state.get("squads", {}).get(squad, {}).get("battle_shocked", false)):
+		return 1
+	return 0
 
 static func end_command(state: Dictionary) -> void:
 	if not enabled(state):

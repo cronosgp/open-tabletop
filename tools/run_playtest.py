@@ -51,7 +51,7 @@ def git_revision() -> str:
         return "unknown"
 
 
-def render_record(matchup: str, description: str, revision: str, godot_version: str) -> str:
+def render_record(matchup: str, description: str, revision: str, godot_version: str, telemetry_enabled: bool = False) -> str:
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     lines = [
         "# M5 Human Playtest Session Record",
@@ -66,6 +66,7 @@ def render_record(matchup: str, description: str, revision: str, godot_version: 
         "Window size: ",
         "UI scale: ",
         "Locale: en",
+        f"Local playtest telemetry: {'enabled (user://playtest-telemetry, local only)' if telemetry_enabled else 'disabled'}",
         "Crashes or deadlocks: ",
         "",
         "## Per-Round Pacing & Friction",
@@ -93,14 +94,14 @@ def render_record(matchup: str, description: str, revision: str, godot_version: 
     return "\n".join(lines)
 
 
-def create_session(matchup: str, description: str, godot_version: str, base_dir: Path | None = None) -> tuple[Path, Path]:
+def create_session(matchup: str, description: str, godot_version: str, base_dir: Path | None = None, telemetry_enabled: bool = False) -> tuple[Path, Path]:
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     session_dir = (base_dir or (ROOT / ".tools")) / f"playtest-{matchup}-{stamp}"
     profile_dir = session_dir / "profile"
     profile_dir.mkdir(parents=True, exist_ok=True)
     record_path = session_dir / "session-record.md"
     record_path.write_text(
-        render_record(matchup, description, git_revision(), godot_version),
+        render_record(matchup, description, git_revision(), godot_version, telemetry_enabled),
         encoding="utf-8",
     )
     return session_dir, record_path
@@ -115,6 +116,8 @@ def main() -> int:
     )
     parser.add_argument("--godot", default=os.environ.get("GODOT", "godot"), help="Path to graphical Godot 4.7.2 binary")
     parser.add_argument("--no-launch", action="store_true", help="Create isolated profile and blank record without launching Godot")
+    parser.add_argument("--telemetry", action="store_true", default=True, help="Enable local-only playtest telemetry in the launched game (default on for playtest launches)")
+    parser.add_argument("--no-telemetry", action="store_false", dest="telemetry", help="Disable playtest telemetry for this launch")
     args = parser.parse_args()
 
     matchup = args.matchup.strip()
@@ -123,7 +126,7 @@ def main() -> int:
     engine = shutil.which(args.godot)
     if not args.no_launch:
         if not engine:
-            session_dir, record_path = create_session(matchup, description, "missing-godot-binary")
+            session_dir, record_path = create_session(matchup, description, "missing-godot-binary", telemetry_enabled=args.telemetry)
             print(f"Created blank playtest record at {record_path}", file=sys.stderr)
             print("Godot binary not found; pass --godot /path/to/godot", file=sys.stderr)
             return 2
@@ -132,7 +135,7 @@ def main() -> int:
         except Exception:
             pass
 
-    session_dir, record_path = create_session(matchup, description, godot_version)
+    session_dir, record_path = create_session(matchup, description, godot_version, telemetry_enabled=args.telemetry)
     print(f"Session directory: {session_dir}")
     print(f"Record template:   {record_path}")
     if args.no_launch:
@@ -141,6 +144,10 @@ def main() -> int:
     env = os.environ.copy()
     profile_dir = str((session_dir / "profile").resolve())
     env.update(APPDATA=profile_dir, LOCALAPPDATA=profile_dir, XDG_DATA_HOME=profile_dir, XDG_CACHE_HOME=profile_dir)
+    if args.telemetry:
+        env["OT_PLAYTEST_TELEMETRY"] = "1"
+    else:
+        env.pop("OT_PLAYTEST_TELEMETRY", None)
     result = subprocess.run([engine, "--path", str(ROOT)], cwd=ROOT, env=env)
     print(f"Validate after filling observations: python tools/validate_playtest.py \"{record_path}\"")
     return result.returncode

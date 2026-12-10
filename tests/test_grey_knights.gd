@@ -125,11 +125,11 @@ func _test_gate_of_infinity_and_detachments() -> void:
 	var bs := DetachmentCatalog.detachment_for("Grey Knights", "brotherhood-strike")
 	check(str(bs.source_id) == "000001081" and int(bs.dp) == 2 and bs.force_dispositions == ["purge-the-foe"] and str(bs.get("ability_id", "")) == "000010347" and bool(bs.get("supported", false)), "Brotherhood Strike matches CSV (000001081, 2 DP, purge-the-foe, 000010347 Fury of Titan)")
 
-	check(Rules.ENHANCEMENTS.size() == 8 and Rules.ENHANCEMENTS.values().filter(func(e: Dictionary) -> bool: return str(e.get("detachment", "")) == "brotherhood-strike").size() == 4, "Brotherhood Strike defines 4 Enhancements and Warpbane Task Force adds 4 (total 8)")
+	check(Rules.ENHANCEMENTS.size() == 30 and Rules.ENHANCEMENTS.values().filter(func(e: Dictionary) -> bool: return str(e.get("detachment", "")) == "brotherhood-strike").size() == 4, "Brotherhood Strike defines 4 Enhancements and the catalog now tracks 30 across 9 detachments")
 	check(Roster.enhancement_cost("banishing-wave") == 20 and Roster.enhancement_cost("blinding-aura") == 10 and Roster.enhancement_cost("purity-of-purpose") == 15 and Roster.enhancement_cost("tome-of-forbidden-ways") == 25, "Brotherhood Strike Enhancement costs match CSV")
 	check(Rules.enhancement_allowed_for_unit("banishing-wave", Equipment.VENERABLE_DREADNOUGHT, ["GREY KNIGHTS", "VEHICLE", "WALKER", "PSYKER", "CHARACTER"]), "GK Venerable Dreadnought Character is eligible for Enhancements")
 	check(not Rules.enhancement_allowed_for_unit("banishing-wave", Equipment.PREFIX + "grand-master-voldus", ["GREY KNIGHTS", "EPIC HERO", "CHARACTER"]), "Epic Hero Voldus cannot take Enhancements")
-	check(Rules.STRATAGEMS.size() == 12 and Rules.STRATAGEMS.values().filter(func(s: Dictionary) -> bool: return str(s.get("detachment", "")) == "brotherhood-strike").size() == 6, "Brotherhood Strike defines 6 Stratagems and Warpbane Task Force adds 6 (total 12)")
+	check(Rules.STRATAGEMS.size() == 45 and Rules.STRATAGEMS.values().filter(func(s: Dictionary) -> bool: return str(s.get("detachment", "")) == "brotherhood-strike").size() == 6, "Brotherhood Strike defines 6 Stratagems and the catalog now tracks 45 across 9 detachments")
 
 func _attachment_fixture(leader_slug: String, bodyguard_slug: String) -> Dictionary:
 	var state := {

@@ -95,7 +95,29 @@ All `53` `CD` standard Chaos Daemons datasheets from book `000000025` (`0` scope
 | `tormentbringer` | `000004100` | 120 x 92mm | 1: 135 | `fixed_equipment_no_options` |
 | `tranceweaver` | `000001138` | 32mm | 1: 60 | `fixed_equipment_no_options` |
 
+## Datasheet Unit-Ability Runtime (`53 / 53` sheets)
+
+[`chaos_daemons_unit_abilities.gd`](../../scripts/edition_11/chaos_daemons_unit_abilities.gd) implements the non-core datasheet layer for every Chaos Daemons sheet, wired through [`chaos_daemons_rules.gd`](../../scripts/edition_11/chaos_daemons_rules.gd) and the shared `FactionRegistry` hooks. It covers 112 ability slugs. Effects that depend on a phase window, allocation pipeline, visibility result or placement flow that the engine does not expose are implemented as documented stateful helpers rather than approximations.
+
+All 112 ability keys are registered in `capability_registry.json` with the `20261031T053336Z` source provenance and `tests_passed_local_targeted` validation status. [`test_chaos_daemons_datasheet_abilities.gd`](../../tests/test_chaos_daemons_datasheet_abilities.gd) covers representative positive/negative cases.
+
+## Secondary Detachment Runtime (`9 / 9` non-Boarding-Actions detachments)
+
+[chaos_daemons_rules.gd](../../scripts/edition_11/chaos_daemons_rules.gd) now marks all nine detachments supported and implements their rules, Enhancements and Stratagems:
+
+- **Daemonic Incursion** — `Warp Rifts`.
+- **Blood Legion** — `Blood Tainted`.
+- **Legion of Excess** — `Beguiling Aura` (Slaanesh charge after Fall Back) and `Seductive Gambit` (full Hit re-rolls and Wound 1s after a charge), 4 Enhancements and 6 Stratagems.
+- **Scintillating Legion** — `Fates in Flux` (three Flux tokens, spent to re-roll and transferred to the opponent), 4 Enhancements and 6 Stratagems.
+- **Plague Legion** — `Melancholic Miasma` (enemies within 9" of Nurgle units enter the Shadow of Chaos and one is selected for Battle-shock), 4 Enhancements and 6 Stratagems.
+- **Shadow Legion** — `Thralls of the First Prince` / `First Prince of Chaos` (ally caps, SHADOW LEGION keywords and god-specific Murderer's Cowl, Penumbral Puppetry, Gloam Rot, Shadow's Caress, Disciples of Be'lakor), 4 Enhancements and 6 Stratagems.
+- **Cavalcade of Chaos** — `Unholy Avalanche` (Mounted units that Fell Back remain eligible to shoot and charge), 2 Enhancements and 3 Stratagems.
+- **Lords of the Warp** — `Loci of Power` (+1 Ld/OC for non-Monster Characters), 1 Enhancement and 4 Stratagems.
+- **Warptide** — `Shudderblink` (Battleline Advance grants Assault and keeps charge eligibility), 2 Enhancements and 3 Stratagems.
+
+[test_chaos_daemons_secondary_detachments.gd](../../tests/test_chaos_daemons_secondary_detachments.gd) covers the new rules and enhancement target restrictions; `test_chaos_daemons.gd` and `test_m9_all_factions_secondary_detachments.gd` remain green.
+
 ## Rules & Verification Scope
 
-- **Army & Detachment Support**: [chaos_daemons_rules.gd](../../scripts/edition_11/chaos_daemons_rules.gd) records all `9` non-Boarding Actions detachments in [detachment_catalog.gd](../../scripts/edition_11/detachment_catalog.gd) and implements the primary detachment, enhancements, stratagems, faction rules, intra-slice leader bindings in [leader_catalog.gd](../../scripts/edition_11/leader_catalog.gd), and data-free `PreparedTraining` materialization verified by [test_chaos_daemons.gd](../../tests/test_chaos_daemons.gd).
-- **Exclusions & Known Limitations**: Non-primary detachments remain deferred, `external_identity_only_datasheet_ids` (`3`) stay excluded from selectable profiles, non-circular `Use model` / oval bases use exact/curated footprints in `data/edition_11/base_footprint_overrides.json`, and separate-machine LAN validation remains deferred.
+- **Army & Detachment Support**: [chaos_daemons_rules.gd](../../scripts/edition_11/chaos_daemons_rules.gd) records all `9` non-Boarding Actions detachments in [detachment_catalog.gd](../../scripts/edition_11/detachment_catalog.gd) and implements all nine detachments, their Enhancements and Stratagems, faction rules, intra-slice leader bindings in [leader_catalog.gd](../../scripts/edition_11/leader_catalog.gd), and data-free `PreparedTraining` materialization verified by [test_chaos_daemons.gd](../../tests/test_chaos_daemons.gd).
+- **Exclusions & Known Limitations**: `external_identity_only_datasheet_ids` (`3`) stay excluded from selectable profiles, non-circular `Use model` / oval bases use exact/curated footprints in `data/edition_11/base_footprint_overrides.json`, and separate-machine LAN validation remains deferred. Shadow Legion ally-point enforcement is exposed as a helper for the construction flow; it is not yet a hard muster gate.

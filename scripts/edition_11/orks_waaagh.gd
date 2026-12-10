@@ -38,6 +38,11 @@ static func set_riled_up(state: Dictionary, squad: int, until_turn: int, source:
 static func is_riled_up(state: Dictionary, squad: int) -> bool:
 	if not state.get("squads", {}).has(squad): return false
 	if AbilityCatalog.has(state, squad, "super-runts") or AbilityCatalog.has(state, squad, "waaagh-effigy"): return true
+	# Madcap Meks: Mekwaaagh! Mastermind makes the bearer's unit permanently riled up.
+	for id: int in state.get("units", {}):
+		var unit: Dictionary = state.units[id]
+		if int(unit.get("squad", -1)) != squad or int(unit.get("wounds", 0)) <= 0: continue
+		if str(unit.get("enhancement_id", unit.get("enhancement", ""))) == "mekwaaagh-mastermind": return true
 	var current_turn := int(state.get("turn", 1))
 	var entry: Variant = state.squads[squad].get("riled_up", {})
 	if entry is Dictionary and int(entry.get("until_turn", -1)) >= current_turn:

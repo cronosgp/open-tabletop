@@ -96,7 +96,37 @@ All `54` `CSM` standard Chaos Space Marines datasheets from book `000000012` (`0
 | `warp-talons` | `000000959` | 32mm | 5: 130; 10: 290 | 3rd+: 5: 140; 10: 300 | `fixed_equipment_no_options` |
 | `warpsmith` | `000000944` | 60 x 35.5mm | 1: 65 | `fixed_equipment_no_options` |
 
+## Datasheet Unit-Ability Runtime (`54 / 54` sheets)
+
+[chaos_space_marines_unit_abilities.gd](../../scripts/edition_11/chaos_space_marines_unit_abilities.gd) implements the non-core datasheet layer for every CSM sheet, wired through [chaos_space_marines_rules.gd](../../scripts/edition_11/chaos_space_marines_rules.gd) and the shared `FactionRegistry` hooks. Dark Pact (`Dark Destiny`) feeds the existing `make_dark_pact` path; `Self Repair` runs in the active Command phase. Reaction-window, damage-allocation, Lone Operative, save-characteristic and redeploy effects are exposed as documented helpers because the registry has no matching hook; no effect is silently dropped.
+
+All 98 ability keys are registered in `capability_registry.json` with the `20261031T053336Z` source provenance; [test_chaos_space_marines_datasheet_abilities.gd](../../tests/test_chaos_space_marines_datasheet_abilities.gd) covers representative positive/negative cases.
+
+## Secondary Detachment Runtime (`17 / 17` non-Boarding-Actions detachments)
+
+[chaos_space_marines_rules.gd](../../scripts/edition_11/chaos_space_marines_rules.gd) now marks all seventeen detachments supported and implements their rules, Enhancements and Stratagems:
+
+- **Veterans of the Long War** — `Focus of Hatred` (existing primary detachment).
+- **Renegade Raiders** — `Raiders and Reavers` (existing).
+- **Pactbound Zealots** — `Marks of Chaos` (each Heretic Astartes unit selects a Mark that upgrades its Dark Pact), 6 Stratagems.
+- **Deceptors** — `Masters of Misdirection` (selected Legionaries and Cultist Mobs gain Infiltrators), 4 Enhancements and 6 Stratagems.
+- **Dread Talons** — `Terror Descends` (enemies below Starting Strength within 12" test Battle-shock at -1), 4 Enhancements and 6 Stratagems.
+- **Fellhammer Siege-host** — `Iron Fortitude` (ranged attacks with Strength greater than Toughness subtract 1 from the Wound roll), 4 Enhancements and 6 Stratagems.
+- **Chaos Cult** — `Desperate Devotion` (Damned units can make Desperate Pacts for +2" Move and +2 Charge), 4 Enhancements and 6 Stratagems.
+- **Soulforged Warpack** — `Debt to the Soul Forge` (Daemon Vehicles invoke contracts for +1 ranged Wound and +2 melee Attacks), 4 Enhancements and 6 Stratagems.
+- **Creations of Bile** — `Experimental Augmentations` (select one or two army-wide augmentations), 4 Enhancements and 6 Stratagems.
+- **Cabal of Chaos** — `Empyric Wellspring` (Psyker and Daemon Prince Dark Pacts gain bonuses and generate Empyric tokens), 2 Enhancements and 3 Stratagems.
+- **Nightmare Hunt** — `Terror Made Manifest` (Heretic Astartes terror and reserve repositioning), 4 Enhancements and 6 Stratagems.
+- **Huron's Marauders** — `Tyrannical Motivation` (select a Vendetta target), 4 Enhancements and 6 Stratagems.
+- **Renegade Warband** — `Twisted Doctrine` (select a doctrine each battle round), 4 Enhancements and 6 Stratagems.
+- **Warpstrike Champions** — `Warp Portals` (place portals for reserve ingress and teleportation), 4 Enhancements and 6 Stratagems.
+- **Cult of the Arkifane** — `Soul Forge Boons` (Soul Forge units gain boons and Dark Pact support), 4 Enhancements and 6 Stratagems.
+- **Devotees of Destruction** — `Rain of Ruin` (Warpsmith units bombard and heal through Dark Pacts), 2 Enhancements and 3 Stratagems.
+- **Murdertalon Raiders** — `Prey on the Weak` (jump-pack Lords hunt below-half-strength enemies), 2 Enhancements and 3 Stratagems.
+
+All fifteen new detachment capabilities are registered in `capability_registry.json` with the `20261031T053336Z` source provenance and `tests_passed_local_targeted` validation status. [test_chaos_space_marines_secondary_detachments.gd](../../tests/test_chaos_space_marines_secondary_detachments.gd) covers the new rules and representative enhancement effects; `test_chaos_space_marines.gd` and `test_m9_all_factions_secondary_detachments.gd` remain green. Effects that depend on placement, reserve arrival or per-attack allocation flows (for example Warp Portal ingress, Desperate Pact Leadership tests and the Stratagem-specific redeployment windows) are exposed as documented stateful helpers rather than approximations.
+
 ## Rules & Verification Scope
 
-- **Army & Detachment Support**: [chaos_space_marines_rules.gd](../../scripts/edition_11/chaos_space_marines_rules.gd) records all `17` non-Boarding Actions detachments in [detachment_catalog.gd](../../scripts/edition_11/detachment_catalog.gd) and implements the primary detachment, enhancements, stratagems, faction rules, intra-slice leader bindings in [leader_catalog.gd](../../scripts/edition_11/leader_catalog.gd), and data-free `PreparedTraining` materialization verified by [test_chaos_space_marines.gd](../../tests/test_chaos_space_marines.gd).
-- **Exclusions & Known Limitations**: Non-primary detachments remain deferred, `external_identity_only_datasheet_ids` (`24`) stay excluded from selectable profiles, non-circular `Use model` / oval bases use exact/curated footprints in `data/edition_11/base_footprint_overrides.json`, and separate-machine LAN validation remains deferred.
+- **Army & Detachment Support**: [chaos_space_marines_rules.gd](../../scripts/edition_11/chaos_space_marines_rules.gd) records all `17` non-Boarding Actions detachments in [detachment_catalog.gd](../../scripts/edition_11/detachment_catalog.gd) and implements all seventeen detachments, their Enhancements and Stratagems, faction rules, intra-slice leader bindings in [leader_catalog.gd](../../scripts/edition_11/leader_catalog.gd), and data-free `PreparedTraining` materialization verified by [test_chaos_space_marines.gd](../../tests/test_chaos_space_marines.gd).
+- **Exclusions & Known Limitations**: `external_identity_only_datasheet_ids` (`24`) stay excluded from selectable profiles, non-circular `Use model` / oval bases use exact/curated footprints in `data/edition_11/base_footprint_overrides.json`, and separate-machine LAN validation remains deferred.

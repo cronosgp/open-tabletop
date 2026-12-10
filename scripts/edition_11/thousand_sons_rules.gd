@@ -4,6 +4,7 @@ extends RefCounted
 
 const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
 const RandomStat = preload("res://scripts/edition_11/random_characteristic.gd")
+const DatasheetAbilities = preload("res://scripts/edition_11/thousand_sons_unit_abilities.gd")
 
 const ID := "thousand-sons-11e-grand-coven-v1"
 const DETACHMENT_ID := "grand-coven"
@@ -25,13 +26,13 @@ const KINDRED_DOCTRINES := ["imbued-manifestation", "psychic-maelstrom", "wrath-
 const DETACHMENTS := {
 	"grand-coven": {"id": "grand-coven", "source_id": "000001061", "name": "Grand Coven", "dp": 3, "force_dispositions": ["priority-assets", "disruption"], "ability_id": "000010192", "ability_name": "Kindred Sorcery", "supported": true},
 	"hexwarp-thrallband": {"id": "hexwarp-thrallband", "source_id": "000000983", "name": "Hexwarp Thrallband", "dp": 3, "force_dispositions": ["take-and-hold", "reconnaissance"], "ability_id": "000009740", "ability_name": "Flow of Magic", "supported": true},
-	"changehost-of-deceit": {"id": "changehost-of-deceit", "source_id": "000001062", "name": "Changehost of Deceit", "dp": 2, "force_dispositions": ["reconnaissance"], "ability_id": "000010196", "ability_name": "Infernal Pacts", "supported": false},
-	"warpmeld-pact": {"id": "warpmeld-pact", "source_id": "000001063", "name": "Warpmeld Pact", "dp": 2, "force_dispositions": ["purge-the-foe"], "ability_id": "000010200", "ability_name": "Warpmeld Sacrifice", "supported": false},
-	"rubricae-phalanx": {"id": "rubricae-phalanx", "source_id": "000001064", "name": "Rubricae Phalanx", "dp": 3, "force_dispositions": ["priority-assets", "take-and-hold"], "ability_id": "000010204", "ability_name": "All is Dust", "supported": false},
-	"warpforged-cabal": {"id": "warpforged-cabal", "source_id": "000001065", "name": "Warpforged Cabal", "dp": 2, "force_dispositions": ["priority-assets"], "ability_id": "000010208", "ability_name": "Warpfire Infusion", "supported": false},
-	"ritual-of-regeneration": {"id": "ritual-of-regeneration", "source_id": "000001170", "name": "Ritual of Regeneration", "dp": 1, "force_dispositions": ["take-and-hold"], "ability_id": "000010963", "ability_name": "Sorcerous Invigoration", "supported": false},
-	"sekhetar-cohort": {"id": "sekhetar-cohort", "source_id": "000001171", "name": "Sekhetar Cohort", "dp": 1, "force_dispositions": ["disruption"], "ability_id": "000010967", "ability_name": "Ensorcelled Animus", "supported": false},
-	"servants-of-change": {"id": "servants-of-change", "source_id": "000001172", "name": "Servants of Change", "dp": 1, "force_dispositions": ["reconnaissance"], "ability_id": "000010971", "ability_name": "All-Seeing Mutant Hordes", "supported": false},
+	"changehost-of-deceit": {"id": "changehost-of-deceit", "source_id": "000001062", "name": "Changehost of Deceit", "dp": 2, "force_dispositions": ["reconnaissance"], "ability_id": "000010196", "ability_name": "Infernal Pacts", "supported": true},
+	"warpmeld-pact": {"id": "warpmeld-pact", "source_id": "000001063", "name": "Warpmeld Pact", "dp": 2, "force_dispositions": ["purge-the-foe"], "ability_id": "000010200", "ability_name": "Warpmeld Sacrifice", "supported": true},
+	"rubricae-phalanx": {"id": "rubricae-phalanx", "source_id": "000001064", "name": "Rubricae Phalanx", "dp": 3, "force_dispositions": ["priority-assets", "take-and-hold"], "ability_id": "000010204", "ability_name": "All is Dust", "supported": true},
+	"warpforged-cabal": {"id": "warpforged-cabal", "source_id": "000001065", "name": "Warpforged Cabal", "dp": 2, "force_dispositions": ["priority-assets"], "ability_id": "000010208", "ability_name": "Warpfire Infusion", "supported": true},
+	"ritual-of-regeneration": {"id": "ritual-of-regeneration", "source_id": "000001170", "name": "Ritual of Regeneration", "dp": 1, "force_dispositions": ["take-and-hold"], "ability_id": "000010963", "ability_name": "Sorcerous Invigoration", "supported": true},
+	"sekhetar-cohort": {"id": "sekhetar-cohort", "source_id": "000001171", "name": "Sekhetar Cohort", "dp": 1, "force_dispositions": ["disruption"], "ability_id": "000010967", "ability_name": "Ensorcelled Animus", "supported": true},
+	"servants-of-change": {"id": "servants-of-change", "source_id": "000001172", "name": "Servants of Change", "dp": 1, "force_dispositions": ["reconnaissance"], "ability_id": "000010971", "ability_name": "All-Seeing Mutant Hordes", "supported": true, "mutant_tag": true},
 }
 
 const ENHANCEMENTS := {
@@ -43,9 +44,54 @@ const ENHANCEMENTS := {
 	"empowered-manifestation": {"id": "000009741003", "name": "Empowered Manifestation", "cost": 20, "detachment": "hexwarp-thrallband"},
 	"empyric-onslaught": {"id": "000009741004", "name": "Empyric Onslaught", "cost": 25, "detachment": "hexwarp-thrallband"},
 	"noctilith-mantle": {"id": "000009741005", "name": "Noctilith Mantle", "cost": 15, "detachment": "hexwarp-thrallband"},
+	"nethershriek-mind-eater": {"id": "000010197002", "name": "Nethershriek Mind-eater", "cost": 10, "detachment": "changehost-of-deceit", "target": "ts-or-lord-of-change"},
+	"diabolic-savant": {"id": "000010197003", "name": "Diabolic Savant", "cost": 20, "detachment": "changehost-of-deceit", "target": "ts-infantry"},
+	"duplicitous-malediction": {"id": "000010197004", "name": "Duplicitous Malediction", "cost": 15, "detachment": "changehost-of-deceit", "target": "ts-or-lord-of-change"},
+	"tome-of-true-names": {"id": "000010197005", "name": "Tome of True Names", "cost": 20, "detachment": "changehost-of-deceit", "target": "ts-infantry"},
+	"warpmeld-dagger": {"id": "000010201002", "name": "Warpmeld Dagger", "cost": 10, "detachment": "warpmeld-pact", "target": "tzaangor-shaman"},
+	"diamond-of-distortion": {"id": "000010201003", "name": "Diamond of Distortion", "cost": 20, "detachment": "warpmeld-pact", "target": "tzaangor-shaman"},
+	"bray-lord": {"id": "000010201004", "name": "Bray Lord", "cost": 15, "detachment": "warpmeld-pact", "target": "sorcerer-or-infernal-master"},
+	"flowing-flesh": {"id": "000010201005", "name": "Flowing Flesh", "cost": 10, "detachment": "warpmeld-pact", "target": "tzaangor-shaman"},
+	"risen-rubricae": {"id": "000010205002", "name": "Risen Rubricae", "cost": 30, "detachment": "rubricae-phalanx", "target": "thousand-sons"},
+	"arcane-thralls": {"id": "000010205003", "name": "Arcane Thralls (Aura)", "cost": 5, "detachment": "rubricae-phalanx", "target": "thousand-sons"},
+	"lord-of-the-rubricae": {"id": "000010205004", "name": "Lord of the Rubricae", "cost": 15, "detachment": "rubricae-phalanx", "target": "thousand-sons"},
+	"the-stave-abominus": {"id": "000010205005", "name": "The Stave Abominus", "cost": 20, "detachment": "rubricae-phalanx", "target": "ts-infantry"},
+	"warp-syphon": {"id": "000010209002", "name": "Warp Syphon", "cost": 5, "detachment": "warpforged-cabal", "target": "thousand-sons"},
+	"the-perplexing-cloak": {"id": "000010209003", "name": "The Perplexing Cloak", "cost": 20, "detachment": "warpforged-cabal", "target": "ts-infantry"},
+	"biomechanical-mutation": {"id": "000010209004", "name": "Biomechanical Mutation", "cost": 15, "detachment": "warpforged-cabal", "target": "thousand-sons"},
+	"warp-cursed-runemaster": {"id": "000010209005", "name": "Warp-cursed Runemaster", "cost": 10, "detachment": "warpforged-cabal", "target": "thousand-sons"},
+	"eruption-of-vitality": {"id": "000010964002", "name": "Eruption of Vitality", "cost": 35, "detachment": "ritual-of-regeneration", "target": "ts-psyker"},
+	"curse-of-life": {"id": "000010964003", "name": "Curse of Life", "cost": 20, "detachment": "ritual-of-regeneration", "target": "ts-psyker"},
+	"walking-rampart": {"id": "000010968002", "name": "Walking Rampart", "cost": 30, "detachment": "sekhetar-cohort", "target": "sorcerer-or-exalted"},
+	"occulus-infernum": {"id": "000010968003", "name": "Occulus Infernum", "cost": 20, "detachment": "sekhetar-cohort", "target": "sorcerer-or-exalted"},
+	"unravelled-fates": {"id": "000010972002", "name": "Unravelled Fates", "cost": 15, "detachment": "servants-of-change", "target": "tzaangor-shaman"},
+	"thicket-of-bladed-bone": {"id": "000010972003", "name": "Thicket of Bladed Bone", "cost": 10, "detachment": "servants-of-change", "target": "spawn"},
 }
 
 const ENHANCEMENT_ELIGIBLE_SLUGS: Array[String] = []
+
+const SUPPORTED_DETACHMENT_CAPABILITIES: Array[String] = [
+	"grand-coven", "hexwarp-thrallband", "changehost-of-deceit", "warpmeld-pact",
+	"rubricae-phalanx", "warpforged-cabal", "ritual-of-regeneration", "sekhetar-cohort",
+	"servants-of-change",
+]
+
+## Datasheet unit abilities implemented by thousand_sons_unit_abilities.gd.
+const DATASHEET_CAPABILITIES: Array[String] = [
+	"empyric-guidance", "twisted-sorceries", "marked-by-fate", "bringers-of-change", "icon-of-flame",
+	"terrifying-assault", "devoted-to-destruction", "sorcerous-support", "regenerating-monstrosities", "flame-wreathed",
+	"assault-ramp", "ensorcelled-destruction", "siege-shield", "blazing-salvoes", "snarling-protector",
+	"scuttling-walker", "destroyer-of-futures", "unearthly-power", "lord-of-the-planet-of-the-sorcerers", "impossible-form",
+	"treason-of-tzeentch", "time-flux", "supreme-commander", "scryer-of-fates", "arch-sorcerer-of-tzeentch",
+	"arcane-shield", "rebind-rubricae", "ambushing-hunters", "brayhorn", "herd-banner",
+	"rites-of-coalescence", "servile-pawns", "spirit-snare", "glamour-of-tzeentch", "bestial-prophet",
+	"sacrificial-blessing", "prophesied-doom", "mutating-vortex", "immaterial-flare", "malefic-maelstrom",
+	"glimpse-of-eternity", "ensorcelled-annihilation", "illusions-of-tzeentch", "binding-tendrils", "hunter-of-souls",
+	"aetherstride", "prophetic-sentinels", "malign-trickery", "one-head-looks-forward", "one-head-looks-back",
+	"daemon-lord-of-tzeentch", "master-of-magicks", "bounding-leaps", "slashing-dive", "split",
+	"daemonic-icon", "instrument-of-chaos", "exploding-horrors", "horrors-are-pink-horrors-are-blue-whereonce-there-was-one-now-there-are-two", "sullen-malevolence",
+	"cabal-of-sorcerers",
+]
 
 const STRATAGEMS := {
 	"psychic-dominion": {"id": "000010194002", "name": "Psychic Dominion", "cost": 1, "turn": "either", "phase": ["any"], "detachment": DETACHMENT_ID},
@@ -60,6 +106,39 @@ const STRATAGEMS := {
 	"through-the-veil": {"id": "000009742005", "name": "Through the Veil", "cost": 1, "turn": "own", "phase": ["movement"], "detachment": "hexwarp-thrallband"},
 	"scouring-warpflame": {"id": "000009742006", "name": "Scouring Warpflame", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": "hexwarp-thrallband"},
 	"kaleidoscopic-tempest": {"id": "000009742007", "name": "Kaleidoscopic Tempest", "cost": 1, "turn": "opponent", "phase": ["shooting"], "detachment": "hexwarp-thrallband"},
+	"sulphurous-veil": {"id": "000010198002", "name": "Sulphurous Veil", "cost": 1, "turn": "either", "phase": ["shooting", "fight"], "detachment": "changehost-of-deceit"},
+	"deceptive-glamour": {"id": "000010198003", "name": "Deceptive Glamour", "cost": 2, "turn": "either", "phase": ["fight"], "detachment": "changehost-of-deceit"},
+	"chronosorcerous-bleed": {"id": "000010198006", "name": "Chronosorcerous Bleed", "cost": 1, "turn": "opponent", "phase": ["charge"], "detachment": "changehost-of-deceit"},
+	"ethereal-phantasm": {"id": "000010198004", "name": "Ethereal Phantasm", "cost": 1, "turn": "opponent", "phase": ["movement"], "detachment": "changehost-of-deceit"},
+	"fractal-disjunction": {"id": "000010198005", "name": "Fractal Disjunction", "cost": 1, "turn": "opponent", "phase": ["shooting"], "detachment": "changehost-of-deceit"},
+	"glimmershift-portal": {"id": "000010198007", "name": "Glimmershift Portal", "cost": 1, "turn": "opponent", "phase": ["fight"], "detachment": "changehost-of-deceit"},
+	"gift-of-change": {"id": "000010202002", "name": "Gift of Change", "cost": 1, "turn": "either", "phase": ["any"], "detachment": "warpmeld-pact"},
+	"deranged-ferocity": {"id": "000010202004", "name": "Deranged Ferocity", "cost": 1, "turn": "either", "phase": ["fight"], "detachment": "warpmeld-pact"},
+	"blessed-transmutations": {"id": "000010202005", "name": "Blessed Transmutations", "cost": 1, "turn": "own", "phase": ["command"], "detachment": "warpmeld-pact"},
+	"touched-by-tzeentch": {"id": "000010202006", "name": "Touched by Tzeentch", "cost": 1, "turn": "own", "phase": ["movement"], "detachment": "warpmeld-pact"},
+	"twisted-mirage": {"id": "000010202007", "name": "Twisted Mirage", "cost": 1, "turn": "own", "phase": ["movement"], "detachment": "warpmeld-pact"},
+	"warped-vicissitude": {"id": "000010202003", "name": "Warped Vicissitude", "cost": 1, "turn": "either", "phase": ["shooting", "fight"], "detachment": "warpmeld-pact"},
+	"unwavering-phalanx": {"id": "000010206007", "name": "Unwavering Phalanx", "cost": 1, "turn": "opponent", "phase": ["charge"], "detachment": "rubricae-phalanx"},
+	"revenge-of-the-rubricae": {"id": "000010206005", "name": "Revenge of the Rubricae", "cost": 1, "turn": "opponent", "phase": ["shooting"], "detachment": "rubricae-phalanx"},
+	"implacable-guardians": {"id": "000010206006", "name": "Implacable Guardians", "cost": 2, "turn": "opponent", "phase": ["shooting"], "detachment": "rubricae-phalanx"},
+	"inexorable-advance": {"id": "000010206003", "name": "Inexorable Advance", "cost": 1, "turn": "own", "phase": ["movement"], "detachment": "rubricae-phalanx"},
+	"ardent-automata": {"id": "000010206002", "name": "Ardent Automata", "cost": 1, "turn": "own", "phase": ["movement"], "detachment": "rubricae-phalanx"},
+	"infernal-fusillade": {"id": "000010206004", "name": "Infernal Fusillade", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": "rubricae-phalanx"},
+	"ensorcelled-infusion": {"id": "000010210006", "name": "Ensorcelled Infusion", "cost": 2, "turn": "own", "phase": ["shooting"], "detachment": "warpforged-cabal"},
+	"hex-marked-armour": {"id": "000010210002", "name": "Hex-marked Armour", "cost": 1, "turn": "either", "phase": ["shooting", "fight"], "detachment": "warpforged-cabal"},
+	"mutate-landscape": {"id": "000010210003", "name": "Mutate Landscape", "cost": 1, "turn": "own", "phase": ["command"], "detachment": "warpforged-cabal"},
+	"malevolent-animus": {"id": "000010210005", "name": "Malevolent Animus", "cost": 1, "turn": "own", "phase": ["command"], "detachment": "warpforged-cabal"},
+	"cyberspirit-machinations": {"id": "000010210004", "name": "Cyberspirit Machinations", "cost": 1, "turn": "own", "phase": ["movement"], "detachment": "warpforged-cabal"},
+	"warpflame-gargoyles": {"id": "000010210007", "name": "Warpflame Gargoyles", "cost": 1, "turn": "opponent", "phase": ["charge"], "detachment": "warpforged-cabal"},
+	"multitudinous-limbs": {"id": "000010965004", "name": "Multitudinous Limbs", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": "ritual-of-regeneration"},
+	"relentless-rebirth": {"id": "000010965002", "name": "Relentless Rebirth", "cost": 1, "turn": "either", "phase": ["any"], "detachment": "ritual-of-regeneration"},
+	"mutagenic-magicks": {"id": "000010965003", "name": "Mutagenic Magicks", "cost": 1, "turn": "either", "phase": ["fight"], "detachment": "ritual-of-regeneration"},
+	"ectoplasmic-extrusion": {"id": "000010969003", "name": "Ectoplasmic Extrusion", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": "sekhetar-cohort"},
+	"arcane-venting": {"id": "000010969002", "name": "Arcane Venting", "cost": 1, "turn": "own", "phase": ["movement"], "detachment": "sekhetar-cohort"},
+	"warp-fields": {"id": "000010969004", "name": "Warp Fields", "cost": 1, "turn": "opponent", "phase": ["shooting"], "detachment": "sekhetar-cohort"},
+	"the-land-writhes": {"id": "000010973004", "name": "The Land Writhes", "cost": 1, "turn": "own", "phase": ["movement"], "detachment": "servants-of-change"},
+	"temporal-instability": {"id": "000010973003", "name": "Temporal Instability", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": "servants-of-change"},
+	"prismatic-displacement": {"id": "000010973002", "name": "Prismatic Displacement", "cost": 1, "turn": "own", "phase": ["shooting"], "detachment": "servants-of-change"},
 }
 
 static func _upper_keywords(keywords: Array) -> Array[String]:
@@ -75,10 +154,31 @@ static func enhancement_allowed_for_unit(enhancement_id: String, identity: Strin
 	if not ENHANCEMENTS.has(enhancement_id):
 		return false
 	var upper_kw := _upper_keywords(keywords)
-	if "THOUSAND SONS" not in upper_kw or "CHARACTER" not in upper_kw or "EPIC HERO" in upper_kw:
+	if "EPIC HERO" in upper_kw:
 		return false
+	var slug := _slug_of(identity)
 	if enhancement_id == "incandaeum":
-		return _slug_of(identity) == "exalted-sorcerer"
+		return slug == "exalted-sorcerer"
+	var target := str(ENHANCEMENTS[enhancement_id].get("target", ""))
+	match target:
+		"ts-or-lord-of-change":
+			return "THOUSAND SONS" in upper_kw or slug == "thousand-sons-lord-of-change"
+		"ts-infantry":
+			return "THOUSAND SONS" in upper_kw and "INFANTRY" in upper_kw
+		"tzaangor-shaman":
+			return slug == "tzaangor-shaman"
+		"sorcerer-or-infernal-master":
+			return slug in ["thousand-sons-sorcerer", "infernal-master"]
+		"thousand-sons":
+			return "THOUSAND SONS" in upper_kw
+		"ts-psyker":
+			return "THOUSAND SONS" in upper_kw and "PSYKER" in upper_kw and "MONSTER" not in upper_kw
+		"sorcerer-or-exalted":
+			return slug in ["thousand-sons-sorcerer", "exalted-sorcerer"]
+		"spawn":
+			return slug == "thousand-sons-chaos-spawn"
+	if "THOUSAND SONS" not in upper_kw or "CHARACTER" not in upper_kw:
+		return false
 	return true
 
 static func _unit_is_tsons(unit: Dictionary) -> bool:
@@ -123,15 +223,25 @@ static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 
 		"active_ritual_targets": {},
 		"manifested_this_turn": {},
 		"flow_of_magic_override": {},
+		"infernal_pacts": {},
+		"warpmeld": {},
+		"sorcerous_invigoration": {},
+		"used_once": {},
 	}
+	DatasheetAbilities.ensure_state(state)
 	Capabilities.admit(state, "cabal-of-sorcerers", ID)
 	Capabilities.admit(state, "grand-coven", ID)
-	if "hexwarp-thrallband" in det_map.values():
-		Capabilities.admit(state, "hexwarp-thrallband", ID)
+	for capability: String in DATASHEET_CAPABILITIES:
+		Capabilities.admit(state, capability, DatasheetAbilities.ID)
+	for detachment_id: String in det_map.values():
+		if SUPPORTED_DETACHMENT_CAPABILITIES.has(detachment_id):
+			Capabilities.admit(state, detachment_id, ID)
 	for sq_var: Variant in state.get("squads", {}):
 		var sq := int(sq_var)
 		if _squad_is_tsons(state, sq):
 			Capabilities.admit_squad(state, sq, "cabal-of-sorcerers")
+			for capability: String in DATASHEET_CAPABILITIES:
+				Capabilities.admit_squad(state, sq, capability)
 
 static func enabled(state: Dictionary) -> bool:
 	return state.get("thousand_sons", {}).get("enabled", false)
@@ -147,11 +257,17 @@ static func start_command(state: Dictionary) -> void:
 	state.thousand_sons.manifested_this_turn.erase(active)
 	state.thousand_sons.active_ritual_targets.erase(active)
 
+static func start_battle_round(state: Dictionary) -> void:
+	if not enabled(state):
+		return
+	DatasheetAbilities.start_battle_round(state)
+
 static func end_turn(state: Dictionary) -> void:
 	if not enabled(state):
 		return
 	var active := int(state.get("active", -1))
 	state.thousand_sons.active_ritual_targets.erase(active)
+	DatasheetAbilities.end_turn(state)
 
 static func select_kindred_sorcery(state: Dictionary, owner: int, doctrine: String) -> Dictionary:
 	if not enabled(state) or detachment_for(state, owner) != DETACHMENT_ID:
@@ -241,7 +357,7 @@ static func hit_reroll(state: Dictionary, squad: int, _model_id: int, target_squ
 	var ruin: Dictionary = state.thousand_sons.get("active_ritual_targets", {}).get(owner, {}).get("destinys-ruin", {})
 	if not ruin.is_empty() and int(ruin.get("target", -1)) == target_squad:
 		return "all" if bool(ruin.get("enhanced", false)) else "ones"
-	return "none"
+	return DatasheetAbilities.hit_reroll(state, squad, _model_id, target_squad, _melee, _weapon_keywords)
 
 static func wound_reroll(state: Dictionary, squad: int, model_id: int, _target_squad: int, _melee: bool) -> String:
 	if not enabled(state) or not _squad_is_tsons(state, squad):
@@ -249,7 +365,7 @@ static func wound_reroll(state: Dictionary, squad: int, model_id: int, _target_s
 	if detachment_for(state, _squad_owner(state, squad)) == "hexwarp-thrallband":
 		if _model_has_psychic(state, squad, model_id) and not in_flow_of_magic(state, squad):
 			return "ones"
-	return "none"
+	return DatasheetAbilities.wound_reroll(state, squad, model_id, _target_squad, _melee)
 
 static func attacker_wound_modifier(state: Dictionary, squad: int, model_id: int, _target_squad: int, _melee: bool) -> int:
 	if not enabled(state) or not _squad_is_tsons(state, squad):
@@ -283,4 +399,304 @@ static func apply_weapon_bonuses(state: Dictionary, squad: int, model_id: int, t
 	var twist: Dictionary = state.thousand_sons.get("active_ritual_targets", {}).get(owner, {}).get("twist-of-fate", {})
 	if not twist.is_empty() and int(twist.get("target", -1)) == target_squad:
 		profile["ap"] = int(profile.get("ap", 0)) - (2 if bool(twist.get("enhanced", false)) else 1)
+	# Sekhetar Cohort: Ensorcelled Animus makes Sekhetar Robots attacks Psychic.
+	if sekhetar_attacks_psychic(state, squad):
+		kws["psychic"] = true
+	# Servants of Change: Thicket of Bladed Bone.
+	if melee and _squad_has_enhancement(state, squad, "thicket-of-bladed-bone"):
+		profile["ap"] = int(profile.get("ap", 0)) - 1
+		kws["cleave"] = maxi(1, int(kws.get("cleave", 0)))
+	# Rubricae Phalanx: The Stave Abominus.
+	if melee and _squad_has_enhancement(state, squad, "the-stave-abominus"):
+		kws["sustained-hits-d3"] = true
+		kws["devastating-wounds"] = true
 	profile["keywords"] = kws
+	DatasheetAbilities.apply_weapon_bonuses(state, squad, model_id, target_squad, melee, profile)
+
+static func hit_bonus(state: Dictionary, squad: int, model: int, target_squad: int, melee: bool) -> int:
+	var bonus := DatasheetAbilities.hit_bonus(state, squad, model, target_squad, melee)
+	if lord_of_the_rubricae_applies(state, squad) and _squad_has_keyword(state, squad, "RUBRICAE"):
+		bonus += 1
+	return bonus
+
+static func defender_hit_modifier(state: Dictionary, target_squad: int, melee: bool) -> int:
+	return DatasheetAbilities.defender_hit_modifier(state, target_squad, melee)
+
+static func defender_wound_modifier(state: Dictionary, target_squad: int, strength: int, toughness: int, melee: bool) -> int:
+	var modifier := DatasheetAbilities.defender_wound_modifier(state, target_squad, strength, toughness, melee)
+	if warpmeld_sacrifice_active(state, target_squad):
+		modifier -= 1
+	return modifier
+
+static func free_damage_reroll(state: Dictionary, model: int, target_squad: int, melee: bool) -> bool:
+	if warpfire_infusion_applies(state, model):
+		return true
+	return DatasheetAbilities.free_damage_reroll(state, model, target_squad, melee)
+
+static func damage_reduction(state: Dictionary, model: int, damage_kind: String) -> int:
+	return DatasheetAbilities.damage_reduction(state, model, damage_kind)
+
+static func invulnerable_save_override(state: Dictionary, unit: Dictionary, melee: bool) -> int:
+	var best := DatasheetAbilities.invulnerable_save_override(state, unit, melee)
+	if not melee and daemonic_illusions_applies(state, unit):
+		best = 4 if best == 0 else mini(best, 4)
+	return best
+
+static func feels_no_pain_for_unit(state: Dictionary, unit: Dictionary) -> Array:
+	var result: Array = DatasheetAbilities.feels_no_pain_for_unit(state, unit)
+	if enabled(state) and str(unit.get("enhancement_id", "")) == "flowing-flesh":
+		result.append({"target": 4, "against": "any"})
+	return result
+
+static func unit_has_stealth(state: Dictionary, target_squad: int) -> bool:
+	return DatasheetAbilities.unit_has_stealth(state, target_squad)
+
+static func leadership_override(state: Dictionary, squad: int, base_ld: int) -> int:
+	return DatasheetAbilities.leadership_override(state, squad, base_ld)
+
+static func charge_modifier(state: Dictionary, squad: int) -> int:
+	return DatasheetAbilities.charge_modifier(state, squad)
+
+static func can_reroll_advance(state: Dictionary, squad: int) -> bool:
+	return DatasheetAbilities.can_reroll_advance(state, squad)
+
+static func can_reroll_charge(state: Dictionary, squad: int) -> bool:
+	return DatasheetAbilities.can_reroll_charge(state, squad)
+
+static func move_bonus(state: Dictionary, squad: int) -> float:
+	return DatasheetAbilities.move_bonus(state, squad)
+
+static func move_penalty(state: Dictionary, squad: int) -> float:
+	return DatasheetAbilities.move_penalty(state, squad)
+
+static func shoot_after_fallback(state: Dictionary, squad: int) -> bool:
+	return DatasheetAbilities.shoot_after_fallback(state, squad)
+
+static func ignores_cover(state: Dictionary, squad: int, target_squad: int, melee: bool) -> bool:
+	return DatasheetAbilities.ignores_cover(state, squad, target_squad, melee)
+
+static func stratagem_cp_discount(state: Dictionary, player: int, squad: int, stratagem_id: String = "") -> int:
+	return DatasheetAbilities.stratagem_cp_discount(state, player, squad, stratagem_id)
+
+static func consume_stratagem_cp_discount(state: Dictionary, player: int, squad: int, stratagem_id: String = "") -> void:
+	DatasheetAbilities.consume_stratagem_cp_discount(state, player, squad, stratagem_id)
+
+# ---------------------------------------------------------------------------
+# Secondary detachments (Track B)
+# ---------------------------------------------------------------------------
+
+static func _unit_has_keyword(unit: Dictionary, keyword: String) -> bool:
+	return keyword.strip_edges().to_upper() in _upper_keywords(unit.get("keywords", []))
+
+static func _squad_has_keyword(state: Dictionary, squad: int, keyword: String) -> bool:
+	for unit: Dictionary in _squad_units(state, squad, true):
+		if _unit_has_keyword(unit, keyword):
+			return true
+	return false
+
+static func _squad_has_slug(state: Dictionary, squad: int, slug: String) -> bool:
+	for unit: Dictionary in _squad_units(state, squad, true):
+		if _slug_of(str(unit.get("definition_id", ""))) == slug:
+			return true
+	return false
+
+static func _squad_has_enhancement(state: Dictionary, squad: int, enhancement_id: String) -> bool:
+	for unit: Dictionary in _squad_units(state, squad, true):
+		if str(unit.get("enhancement_id", "")) == enhancement_id:
+			return true
+	return false
+
+static func _below_starting_strength(state: Dictionary, squad: int) -> bool:
+	var living := _squad_units(state, squad, true)
+	if living.is_empty():
+		return false
+	var all_units := _squad_units(state, squad, false)
+	var starting := maxi(all_units.size(), int(state.get("squads", {}).get(squad, {}).get("starting_strength", all_units.size())))
+	if starting == 1 and living.size() == 1:
+		var only: Dictionary = living[0]
+		return int(only.get("wounds", 0)) < int(only.get("max_wounds", only.get("wounds", 0)))
+	return living.size() < starting
+
+static func _below_half_strength(state: Dictionary, squad: int) -> bool:
+	var living := _squad_units(state, squad, true)
+	if living.is_empty():
+		return false
+	var all_units := _squad_units(state, squad, false)
+	var starting := maxi(all_units.size(), int(state.get("squads", {}).get(squad, {}).get("starting_strength", all_units.size())))
+	if starting == 1 and living.size() == 1:
+		var only: Dictionary = living[0]
+		var maximum := maxi(1, int(only.get("max_wounds", only.get("wounds", 1))))
+		return int(only.get("wounds", 0)) * 2 < maximum
+	return living.size() * 2 < starting
+
+static func _within_range(state: Dictionary, squad: int, other_squad: int, maximum: float) -> bool:
+	for unit: Dictionary in _squad_units(state, squad, true):
+		var a: Vector2 = unit.get("position", Vector2.ZERO)
+		for other: Dictionary in _squad_units(state, other_squad, true):
+			var b: Vector2 = other.get("position", Vector2.ZERO)
+			if a.distance_to(b) <= maximum + 0.001:
+				return true
+	return false
+
+static func _near_psyker(state: Dictionary, owner: int, unit: Dictionary, maximum: float = 6.0) -> bool:
+	var position: Vector2 = unit.get("position", Vector2.ZERO)
+	for other_key: Variant in state.get("units", {}):
+		var other: Dictionary = state.units[other_key]
+		if int(other.get("owner", -2)) != owner or int(other.get("wounds", 0)) <= 0:
+			continue
+		if not _unit_has_keyword(other, "PSYKER") or not _unit_is_tsons(other):
+			continue
+		var other_position: Vector2 = other.get("position", Vector2.ZERO)
+		if position.distance_to(other_position) <= maximum + 0.001:
+			return true
+	return false
+
+# --- Changehost of Deceit: Infernal Pacts --------------------------------
+
+static func scintillating_legions_allowed(state: Dictionary, owner: int) -> bool:
+	return enabled(state) and detachment_for(state, owner) == "changehost-of-deceit"
+
+static func scintillating_legions_limit(category: String) -> int:
+	return int({"incursion": 500, "strike_force": 1000, "onslaught": 1500}.get(category, 500))
+
+static func daemonic_illusions_applies(state: Dictionary, unit: Dictionary) -> bool:
+	if not enabled(state) or detachment_for(state, int(unit.get("owner", -1))) != "changehost-of-deceit":
+		return false
+	if not _unit_has_keyword(unit, "SCINTILLATING LEGIONS"):
+		return false
+	return _near_psyker(state, int(unit.get("owner", -1)), unit, 6.0)
+
+static func mortal_sorcery_applies(state: Dictionary, unit: Dictionary) -> bool:
+	if not enabled(state) or detachment_for(state, int(unit.get("owner", -1))) != "changehost-of-deceit":
+		return false
+	if not _unit_has_keyword(unit, "SCINTILLATING LEGIONS") or not _unit_has_keyword(unit, "PSYKER"):
+		return false
+	return _near_psyker(state, int(unit.get("owner", -1)), unit, 6.0)
+
+# --- Warpmeld Pact: Warpmeld Sacrifice ------------------------------------
+
+static func warpmeld_sacrifice_active(state: Dictionary, squad: int) -> bool:
+	var record: Variant = state.get("thousand_sons", {}).get("warpmeld", {}).get(squad, {})
+	return record is Dictionary and int(record.get("turn", -1)) == int(state.get("turn", -2)) and str(record.get("phase", "")) == str(state.get("phase", ""))
+
+static func activate_warpmeld_sacrifice(state: Dictionary, squad: int, mode: String) -> Dictionary:
+	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "warpmeld-pact":
+		return {"error": "Warpmeld Sacrifice requires the Warpmeld Pact detachment."}
+	if not (_squad_has_keyword(state, squad, "TZEENTCH MUTANT") or _squad_has_keyword(state, squad, "MUTANT")):
+		return {"error": "Warpmeld Sacrifice requires a Tzeentch Mutant unit."}
+	if mode not in ["defence", "offence"]:
+		return {"error": "Warpmeld Sacrifice mode must be 'defence' or 'offence'."}
+	state.thousand_sons.warpmeld[squad] = {"turn": int(state.get("turn", 0)), "phase": str(state.get("phase", "")), "mode": mode}
+	return {"ok": true, "mode": mode, "mortal_wounds": "D3"}
+
+static func warpmeld_offence_bonus(state: Dictionary, squad: int) -> int:
+	var record: Variant = state.get("thousand_sons", {}).get("warpmeld", {}).get(squad, {})
+	if record is Dictionary and str(record.get("mode", "")) == "offence" and int(record.get("turn", -1)) == int(state.get("turn", -2)):
+		return 1
+	return 0
+
+# --- Rubricae Phalanx: All is Dust ---------------------------------------
+
+static func all_is_dust_applies(state: Dictionary, unit: Dictionary, damage: int) -> bool:
+	if not enabled(state) or damage != 1:
+		return false
+	if not _unit_has_keyword(unit, "RUBRICAE"):
+		return false
+	return detachment_for(state, int(unit.get("owner", -1))) == "rubricae-phalanx"
+
+# --- Warpforged Cabal: Warpfire Infusion ---------------------------------
+
+static func warpfire_infusion_applies(state: Dictionary, model_id: int) -> bool:
+	if not enabled(state) or not state.get("units", {}).has(model_id):
+		return false
+	var unit: Dictionary = state.units[model_id]
+	if not _unit_has_keyword(unit, "VEHICLE"):
+		return false
+	return detachment_for(state, int(unit.get("owner", -1))) == "warpforged-cabal"
+
+static func warpfire_deadly_demise_threshold(state: Dictionary, unit: Dictionary) -> int:
+	if not enabled(state) or detachment_for(state, int(unit.get("owner", -1))) != "warpforged-cabal":
+		return 6
+	return 5 if _near_psyker(state, int(unit.get("owner", -1)), unit, 6.0) else 6
+
+# --- Ritual of Regeneration: Sorcerous Invigoration ----------------------
+
+static func sorcerous_invigoration_heal(state: Dictionary, squad: int, roller: Callable) -> int:
+	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "ritual-of-regeneration":
+		return 0
+	if not _squad_has_keyword(state, squad, "PSYKER") or _squad_has_keyword(state, squad, "MONSTER"):
+		return 0
+	var key := "invigoration:%d:%d" % [squad, int(state.get("turn", 0))]
+	if int(state.thousand_sons.used_once.get(key, 0)) > 0:
+		return 0
+	state.thousand_sons.used_once[key] = 1
+	return clampi(ceili(float(int(roller.call())) / 2.0), 1, 3)
+
+# --- Sekhetar Cohort: Ensorcelled Animus ---------------------------------
+
+static func sekhetar_attacks_psychic(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and _squad_has_keyword(state, squad, "SEKHETAR ROBOTS") and detachment_for(state, _squad_owner(state, squad)) == "sekhetar-cohort"
+
+static func infusion_ws_bonus(state: Dictionary, squad: int) -> int:
+	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "sekhetar-cohort":
+		return 0
+	for unit_key: Variant in state.get("units", {}):
+		var psyker: Dictionary = state.units[unit_key]
+		if int(psyker.get("owner", -2)) != _squad_owner(state, squad) or int(psyker.get("wounds", 0)) <= 0:
+			continue
+		if not _unit_has_keyword(psyker, "PSYKER"):
+			continue
+		var position: Vector2 = psyker.get("position", Vector2.ZERO)
+		for robot: Dictionary in _squad_units(state, squad, true):
+			var robot_position: Vector2 = robot.get("position", Vector2.ZERO)
+			if position.distance_to(robot_position) <= 12.001:
+				return 1
+	return 0
+
+# --- Servants of Change: All-Seeing Mutant Hordes ------------------------
+
+static func tzaangors_battleline(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "servants-of-change" and _squad_has_keyword(state, squad, "TZAANGORS")
+
+static func mutant_detection_bonus(state: Dictionary, squad: int) -> float:
+	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "servants-of-change":
+		return 0.0
+	return 6.0 if _squad_has_keyword(state, squad, "MUTANT") else 0.0
+
+# --- Enhancement helpers -------------------------------------------------
+
+static func lord_of_the_rubricae_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and _squad_has_enhancement(state, squad, "lord-of-the-rubricae")
+
+static func arcane_thralls_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and _squad_has_enhancement(state, squad, "arcane-thralls")
+
+static func risen_rubricae_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and _squad_has_enhancement(state, squad, "risen-rubricae")
+
+static func diamond_of_distortion_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and _squad_has_enhancement(state, squad, "diamond-of-distortion")
+
+static func bray_lord_scouts(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and _squad_has_enhancement(state, squad, "bray-lord")
+
+static func walking_rampart_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and _squad_has_enhancement(state, squad, "walking-rampart")
+
+static func occulus_infernum_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and _squad_has_enhancement(state, squad, "occulus-infernum")
+
+static func unravelled_fates_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and _squad_has_enhancement(state, squad, "unravelled-fates")
+
+static func eruption_of_vitality_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and _squad_has_enhancement(state, squad, "eruption-of-vitality")
+
+static func curse_of_life_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and _squad_has_enhancement(state, squad, "curse-of-life")
+
+static func warp_syphon_bonus(state: Dictionary, squad: int) -> int:
+	return 1 if enabled(state) and _squad_has_enhancement(state, squad, "warp-syphon") else 0
+
+static func warp_cursed_runemaster_applies(state: Dictionary, squad: int) -> bool:
+	return enabled(state) and _squad_has_enhancement(state, squad, "warp-cursed-runemaster")

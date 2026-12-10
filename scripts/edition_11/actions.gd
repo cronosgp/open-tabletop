@@ -45,7 +45,7 @@ static func eligibility_error(state: Dictionary, squad: int) -> String:
 	if int(for_the_emperor.get("turn", -1)) == int(state.get("turn", -2)) and int(for_the_emperor.get("owner", -1)) == int(unit.get("owner", -2)): objective_control += 1
 	if objective_control <= 0: return "The unit needs positive OC to start an action."
 	if engaged(state, squad) and not UnitAbilities.has(state, squad, "tactical-mainstay") and not AdeptusCustodesRules.conservai_active(state, squad) and not FactionRegistry.hook_allows_action_override(state, squad) and not keyword(state, squad, ["titanic"]): return "Engaged units cannot start actions."
-	var action_movement_exception := UnitAbilities.has(state, squad, "flexible-asset") or MarineEnhancements.oathbound_exemplar_active(state, squad)
+	var action_movement_exception := UnitAbilities.has(state, squad, "flexible-asset") or MarineEnhancements.oathbound_exemplar_active(state, squad) or FactionRegistry.hook_allows_action_override(state, squad)
 	var martial_pride_battleline := MissionTwists.is_active(state, "martial-pride") and keyword(state, squad, ["battleline"])
 	if unit.fell_back and not action_movement_exception: return "Units that Fell Back cannot start actions this turn."
 	if unit.advanced and not action_movement_exception and not martial_pride_battleline and not TemplarVows.advance_action_allowed(state, squad): return "Units that Advanced cannot start actions this turn."

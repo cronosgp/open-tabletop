@@ -75,7 +75,28 @@ All `33` `AS` standard Adepta Sororitas datasheets from book `000000112` (`0` sc
 | `triumph-of-saint-katherine` | `000002063` | 120 x 92mm | 1: 245 | `fixed_equipment_no_options` |
 | `zephyrim-squad` | `000002066` | 32mm | 5: 75; 10: 150 | 3rd+: 5: 85; 10: 160 | `saved_equipment_options_reviewed` |
 
+## Datasheet Unit-Ability Runtime (`33 / 33` sheets)
+
+[`adepta_sororitas_unit_abilities.gd`](../../scripts/edition_11/adepta_sororitas_unit_abilities.gd) implements the non-core datasheet layer for every Adepta Sororitas sheet, wired through [`adepta_sororitas_rules.gd`](../../scripts/edition_11/adepta_sororitas_rules.gd) and the shared `FactionRegistry` hooks. It covers 69 ability slugs. Effects that depend on a phase window, allocation pipeline, visibility result or placement flow that the engine does not expose are implemented as documented stateful helpers rather than approximations.
+
+All 69 ability keys are registered in `capability_registry.json` with the `20261031T053336Z` source provenance and `tests_passed_local_targeted` validation status. [`test_adepta_sororitas_datasheet_abilities.gd`](../../tests/test_adepta_sororitas_datasheet_abilities.gd) covers representative positive/negative cases.
+
+## Secondary Detachment Runtime (`8 / 8` non-Boarding-Actions detachments)
+
+[adepta_sororitas_rules.gd](../../scripts/edition_11/adepta_sororitas_rules.gd) now marks all eight detachments supported and implements their rules, Enhancements and Stratagems:
+
+- **Hallowed Martyrs** — `The Blood of Martyrs` (existing primary detachment).
+- **Bringers of Flame** — `Fervent Purgation` (existing).
+- **Penitent Host** — `Desperate for Redemption` (one Vow of Atonement per Command phase from Path of the Penitent, Absolution in Battle and Death Before Disgrace, each once per battle), 4 Enhancements and 6 Stratagems.
+- **Army of Faith** — `Sacred Rites` (up to two Acts of Faith per phase), 4 Enhancements and 6 Stratagems.
+- **Champions of Faith** — `Righteous Purpose` (up to three units become Righteous with +1" Move, +1 Ld and +1 BS/WS for Battle Sisters, Celestians and Paragon Warsuits), 4 Enhancements and 6 Stratagems.
+- **Chorus of Condemnation** — `Angelic Judgement` (Infantry Fly units condemn an enemy unit for +3" detection range), 2 Enhancements and 3 Stratagems.
+- **Sacred Champions** — `Holy Quest` (+1 BS/WS for Celestian units), 2 Enhancements and 3 Stratagems.
+- **Sanctified Orators** — `Hymns of Battle` (detachment Enhancements do not count toward the army limit and Adepta Sororitas Characters gain +1 Ld), 1 Enhancement.
+
+All six new detachment capabilities are registered in `capability_registry.json` with the `20261031T053336Z` source provenance and `tests_passed_local_targeted` validation status. [test_adepta_sororitas_secondary_detachments.gd](../../tests/test_adepta_sororitas_secondary_detachments.gd) covers the new rules and enhancement target restrictions; `test_adepta_sororitas.gd` and `test_m9_all_factions_secondary_detachments.gd` remain green.
+
 ## Rules & Verification Scope
 
-- **Army & Detachment Support**: [adepta_sororitas_rules.gd](../../scripts/edition_11/adepta_sororitas_rules.gd) records all `8` non-Boarding Actions detachments in [detachment_catalog.gd](../../scripts/edition_11/detachment_catalog.gd) and implements the primary detachment, enhancements, stratagems, faction rules, intra-slice leader bindings in [leader_catalog.gd](../../scripts/edition_11/leader_catalog.gd), and data-free `PreparedTraining` materialization verified by [test_adepta_sororitas.gd](../../tests/test_adepta_sororitas.gd).
-- **Exclusions & Known Limitations**: Non-primary detachments remain deferred, `external_identity_only_datasheet_ids` (`1`) stay excluded from selectable profiles, non-circular `Use model` / oval bases use exact/curated footprints in `data/edition_11/base_footprint_overrides.json`, and separate-machine LAN validation remains deferred.
+- **Army & Detachment Support**: [adepta_sororitas_rules.gd](../../scripts/edition_11/adepta_sororitas_rules.gd) records all `8` non-Boarding Actions detachments in [detachment_catalog.gd](../../scripts/edition_11/detachment_catalog.gd) and implements all eight detachments, their Enhancements and Stratagems, faction rules, intra-slice leader bindings in [leader_catalog.gd](../../scripts/edition_11/leader_catalog.gd), and data-free `PreparedTraining` materialization verified by [test_adepta_sororitas.gd](../../tests/test_adepta_sororitas.gd).
+- **Exclusions & Known Limitations**: `external_identity_only_datasheet_ids` (`1`) stay excluded from selectable profiles, non-circular `Use model` / oval bases use exact/curated footprints in `data/edition_11/base_footprint_overrides.json`, and separate-machine LAN validation remains deferred.

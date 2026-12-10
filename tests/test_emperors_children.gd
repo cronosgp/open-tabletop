@@ -115,13 +115,13 @@ func _test_detachments_enhancements_and_pact_of_excess() -> void:
 	var mh := DetachmentCatalog.detachment_for("Emperor's Children", "mercurial-host")
 	check(str(mh.source_id) == "000001033" and int(mh.dp) == 2 and mh.force_dispositions == ["reconnaissance"] and bool(mh.get("supported", false)), "Mercurial Host matches CSV (000001033, 2 DP, reconnaissance)")
 
-	check(Rules.ENHANCEMENTS.size() == 8 and Rules.ENHANCEMENTS.values().filter(func(e: Dictionary) -> bool: return str(e.get("detachment", "")) == "mercurial-host").size() == 4, "Mercurial Host defines 4 enhancements and Peerless Bladesmen adds 4 (total 8)")
+	check(Rules.ENHANCEMENTS.size() == 34 and Rules.ENHANCEMENTS.values().filter(func(e: Dictionary) -> bool: return str(e.get("detachment", "")) == "mercurial-host").size() == 4, "Mercurial Host defines 4 enhancements and the catalog now tracks 34 across 10 detachments")
 	check(Roster.enhancement_cost("steeped-in-suffering") == 20 and Roster.enhancement_cost("intoxicating-musk") == 20 and Roster.enhancement_cost("tactical-perfection") == 15 and Roster.enhancement_cost("loathsome-dexterity") == 10, "Roster.enhancement_cost returns exact EC costs")
 	check(Rules.enhancement_allowed_for_unit("steeped-in-suffering", Equipment.LORD_EXULTANT, ["EMPEROR'S CHILDREN", "CHARACTER", "INFANTRY"]), "Lord Exultant can take Steeped in Suffering")
 	check(not Rules.enhancement_allowed_for_unit("steeped-in-suffering", Equipment.PREFIX + "fulgrim", ["EMPEROR'S CHILDREN", "EPIC HERO", "CHARACTER"]), "Epic Hero Fulgrim cannot take enhancements")
 	check(not Rules.enhancement_allowed_for_unit("steeped-in-suffering", Equipment.KEEPER_OF_SECRETS, ["LEGIONS OF EXCESS", "CHARACTER", "MONSTER"]), "Legions of Excess Keeper of Secrets cannot take Emperor's Children enhancements")
 
-	check(Rules.STRATAGEMS.size() == 12 and Rules.STRATAGEMS.values().filter(func(s: Dictionary) -> bool: return str(s.get("detachment", "")) == "mercurial-host").size() == 6, "Mercurial Host defines 6 stratagems and Peerless Bladesmen adds 6 (total 12)")
+	check(Rules.STRATAGEMS.size() == 51 and Rules.STRATAGEMS.values().filter(func(s: Dictionary) -> bool: return str(s.get("detachment", "")) == "mercurial-host").size() == 6, "Mercurial Host defines 6 stratagems and the catalog now tracks 51 across 10 detachments")
 	var pact_standalone := Rules.mustering_errors("Legions of Excess", "", "incursion", [])
 	check(not pact_standalone.is_empty(), "Pact of Excess blocks selecting Legions of Excess as standalone Army Faction")
 	var mh_daemon := Rules.mustering_errors("Emperor's Children", "mercurial-host", "incursion", [{"slug": "daemonettes", "points": 100}])

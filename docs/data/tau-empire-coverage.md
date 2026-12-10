@@ -81,7 +81,27 @@ All `39` `TAU` standard T'au Empire datasheets from book `000000028` (`0` scoped
 | `tidewall-shieldline` | `000000436` | Use model | 1: 85; 2: 105 | `saved_equipment_options_reviewed` |
 | `vespid-stingwings` | `000000427` | 28.5mm | 5: 70; 10: 115 | `saved_equipment_options_reviewed` |
 
+## Datasheet Unit-Ability Runtime (`39 / 39` sheets)
+
+[tau_empire_unit_abilities.gd](../../scripts/edition_11/tau_empire_unit_abilities.gd) implements the non-core datasheet layer for every T'au sheet. Observer/Spotted and Markerlight handling remains in [tau_empire_rules.gd](../../scripts/edition_11/tau_empire_rules.gd); the datasheet layer adds 74 ability slugs across commanders, battlesuits, vehicles, fortifications, Kroot auxiliaries and The Twin Lance. Visibility-dependent Tidewall Cover, per-roll ignores, once-per-selection re-rolls, deployment windows and optional wargear that the saved-equipment adapter does not yet carry are exposed as explicit helpers rather than approximated.
+
+All 71 T'au-specific ability keys are registered in `capability_registry.json` with the `20261031T053336Z` source provenance; [test_tau_empire_datasheet_abilities.gd](../../tests/test_tau_empire_datasheet_abilities.gd) covers representative positive/negative cases.
+
+## Secondary Detachment Runtime (`7 / 7` non-Boarding-Actions detachments)
+
+[tau_empire_rules.gd](../../scripts/edition_11/tau_empire_rules.gd) now marks all seven detachments supported and implements their rules, Enhancements and Stratagems:
+
+- **Kauyon** — `Patient Hunter` (rounds 3–5 Sustained Hits 1; Guided ignores BS/Hit modifiers).
+- **Mont'ka** — `Killing Blow` (rounds 1–3 Assault; Guided Lethal Hits).
+- **Retaliation Cadre** — `Bonded Heroes` (Battlesuit ranged attacks within 12" gain +1 S and within 8" gain +1 AP), 4 Enhancements and 6 Stratagems.
+- **Kroot Hunting Pack** — `Hunter's Instincts` (+1 Hit below Starting Strength, +1 Wound below Half-strength) and `Skirmish Fighters` (6+ melee / 5+ ranged invulnerable saves), 4 Enhancements and 6 Stratagems.
+- **Auxiliary Cadre** — `Integrated Command Structure` (Kroot/Vespid prey-marking for +3" detection; Ghostkeel/Stealth Battlesuits preserve hidden status), 2 Enhancements and 3 Stratagems.
+- **Experimental Prototype Cadre** — `Superior Craftsmanship` (+6" range for Battlesuit Character ranged attacks), 3 Enhancements and 1 Stratagem.
+- **Advanced Acquisition Cadre** — `Expert Fieldcraft` (Pathfinder Team/Stealth Battlesuits shooting does not prevent being hidden), 2 Enhancements and 3 Stratagems.
+
+[test_tau_empire_secondary_detachments.gd](../../tests/test_tau_empire_secondary_detachments.gd) covers the new rules and enhancement target restrictions; `test_tau_empire.gd` and `test_m9_all_factions_secondary_detachments.gd` remain green.
+
 ## Rules & Verification Scope
 
-- **Army & Detachment Support**: [tau_empire_rules.gd](../../scripts/edition_11/tau_empire_rules.gd) records all `7` non-Boarding Actions detachments in [detachment_catalog.gd](../../scripts/edition_11/detachment_catalog.gd) and implements the primary detachment, enhancements, stratagems, faction rules, intra-slice leader bindings in [leader_catalog.gd](../../scripts/edition_11/leader_catalog.gd), and data-free `PreparedTraining` materialization verified by [test_tau_empire.gd](../../tests/test_tau_empire.gd).
-- **Exclusions & Known Limitations**: Non-primary detachments remain deferred, `external_identity_only_datasheet_ids` (`2`) stay excluded from selectable profiles, non-circular `Use model` / oval bases use exact/curated footprints in `data/edition_11/base_footprint_overrides.json`, and separate-machine LAN validation remains deferred.
+- **Army & Detachment Support**: [tau_empire_rules.gd](../../scripts/edition_11/tau_empire_rules.gd) records all `7` non-Boarding Actions detachments in [detachment_catalog.gd](../../scripts/edition_11/detachment_catalog.gd) and implements all seven detachments, their Enhancements and Stratagems, faction rules, intra-slice leader bindings in [leader_catalog.gd](../../scripts/edition_11/leader_catalog.gd), and data-free `PreparedTraining` materialization verified by [test_tau_empire.gd](../../tests/test_tau_empire.gd).
+- **Exclusions & Known Limitations**: `external_identity_only_datasheet_ids` (`2`) stay excluded from selectable profiles, non-circular `Use model` / oval bases use exact/curated footprints in `data/edition_11/base_footprint_overrides.json`, and separate-machine LAN validation remains deferred. Detection-range and hidden-status helpers are exposed for the owning visibility flow; Legends/Forge World content is out of current scope by user decision.

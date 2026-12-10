@@ -76,7 +76,30 @@ All `34` `AdM` standard Adeptus Mechanicus datasheets from book `000000015` (`0`
 | `technoarcheologist` | `000002477` | 32mm | 1: 45 | `fixed_equipment_no_options` |
 | `thulia-ghuld` | `000004210` | 80mm | 1: 180 | `fixed_equipment_no_options` |
 
+## Datasheet Unit-Ability Runtime (`34 / 34` sheets)
+
+[`adeptus_mechanicus_unit_abilities.gd`](../../scripts/edition_11/adeptus_mechanicus_unit_abilities.gd) implements the non-core datasheet layer for every Adeptus Mechanicus sheet, wired through [`adeptus_mechanicus_rules.gd`](../../scripts/edition_11/adeptus_mechanicus_rules.gd) and the shared `FactionRegistry` hooks. It covers 62 ability slugs. Effects that depend on a phase window, allocation pipeline, visibility result or placement flow that the engine does not expose are implemented as documented stateful helpers rather than approximations.
+
+All 62 ability keys are registered in `capability_registry.json` with the `20261031T053336Z` source provenance and `tests_passed_local_targeted` validation status. [`test_adeptus_mechanicus_datasheet_abilities.gd`](../../tests/test_adeptus_mechanicus_datasheet_abilities.gd) covers representative positive/negative cases.
+
+## Secondary Detachment Runtime (`10 / 10` non-Boarding-Actions detachments)
+
+[adeptus_mechanicus_rules.gd](../../scripts/edition_11/adeptus_mechanicus_rules.gd) now marks all ten detachments supported and implements their rules, Enhancements and Stratagems:
+
+- **Rad-Zone Corps** — `Rad-bombardment` (existing primary detachment).
+- **Skitarii Hunter Cohort** — `Stealth Optimisation` (existing).
+- **Data-Psalm Conclave** — `Benedictions of the Omnissiah` (one Benediction active for Cult Mechanicus units: Panegyric Procession or Citation in Savagery), 4 Enhancements and 6 Stratagems.
+- **Explorator Maniple** — `Acquisition At Any Cost` (one Acquisition objective marker each Command phase granting Wound re-rolls of 1), 4 Enhancements and 6 Stratagems.
+- **Cohort Cybernetica** — `Cyber-Psalm Programming` (+2" Move and +1 OC for Legio Cybernetica unless Battle-shocked), 4 Enhancements and 6 Stratagems.
+- **Haloscreed Battle Clade** — `Noospheric Transference` (selected units gain HALO OVERRIDE and one Override ability: Electromotive Energisation, Microactuator Bracing, Predation Protocols or Muted Servomotors), 4 Enhancements and 6 Stratagems.
+- **Eradication Cohort** — `Murderous Imperative` (Skitarii re-roll Hit 1s under Protector and Wound 1s under Conqueror), 4 Enhancements and 6 Stratagems.
+- **Cohort Acquisitus** — `Noospheric Recon` (designated units gain RECON AUGURY and Enhanced Augurs for +3" detection range), 2 Enhancements and 3 Stratagems.
+- **Lords of the Forge** — `War-Form Mantles` (Tech-Priests gain a 4+ invulnerable save, Feel No Pain 5+ and Baffling Data Screed), 2 Enhancements and 3 Stratagems.
+- **Luminen Auto-choir** — `Cyber-Static Canticles` (Corpuscarii ranged attacks gain LETHAL HITS and Fulgurite units heal D3 wounds after fighting), 2 Enhancements and 3 Stratagems.
+
+All eight new detachment capabilities are registered in `capability_registry.json` with the `20261031T053336Z` source provenance and `tests_passed_local_targeted` validation status. [test_adeptus_mechanicus_secondary_detachments.gd](../../tests/test_adeptus_mechanicus_secondary_detachments.gd) covers the new rules and enhancement target restrictions; `test_adeptus_mechanicus.gd` and `test_m9_all_factions_secondary_detachments.gd` remain green. Effects that depend on placement, transport capacity or per-attack allocation flows (for example Microactuator Bracing's Toughness bonus and the Stratagem-specific movement/transport windows) are exposed as documented stateful helpers rather than approximations.
+
 ## Rules & Verification Scope
 
-- **Army & Detachment Support**: [adeptus_mechanicus_rules.gd](../../scripts/edition_11/adeptus_mechanicus_rules.gd) records all `10` non-Boarding Actions detachments in [detachment_catalog.gd](../../scripts/edition_11/detachment_catalog.gd) and implements the primary detachment, enhancements, stratagems, faction rules, intra-slice leader bindings in [leader_catalog.gd](../../scripts/edition_11/leader_catalog.gd), and data-free `PreparedTraining` materialization verified by [test_adeptus_mechanicus.gd](../../tests/test_adeptus_mechanicus.gd).
-- **Exclusions & Known Limitations**: Non-primary detachments remain deferred, `external_identity_only_datasheet_ids` (`2`) stay excluded from selectable profiles, non-circular `Use model` / oval bases use exact/curated footprints in `data/edition_11/base_footprint_overrides.json`, and separate-machine LAN validation remains deferred.
+- **Army & Detachment Support**: [adeptus_mechanicus_rules.gd](../../scripts/edition_11/adeptus_mechanicus_rules.gd) records all `10` non-Boarding Actions detachments in [detachment_catalog.gd](../../scripts/edition_11/detachment_catalog.gd) and implements all ten detachments, their Enhancements and Stratagems, faction rules, intra-slice leader bindings in [leader_catalog.gd](../../scripts/edition_11/leader_catalog.gd), and data-free `PreparedTraining` materialization verified by [test_adeptus_mechanicus.gd](../../tests/test_adeptus_mechanicus.gd).
+- **Exclusions & Known Limitations**: `external_identity_only_datasheet_ids` (`2`) stay excluded from selectable profiles, non-circular `Use model` / oval bases use exact/curated footprints in `data/edition_11/base_footprint_overrides.json`, and separate-machine LAN validation remains deferred.

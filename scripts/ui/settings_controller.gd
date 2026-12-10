@@ -150,7 +150,8 @@ static func build_settings_panel(host) -> void:
 		{"key": "audio", "label": "Combat sound cues", "source": "combat_audio_toggle"},
 		{"key": "confirm_end_phase", "label": UiText.t("UI_SETTINGS_CONFIRM_END_PHASE", "Confirm End Phase when units remain unacted"), "source": ""},
 		{"key": "high_contrast", "label": UiText.t("UI_SETTINGS_HIGH_CONTRAST", "High-contrast panel borders"), "source": ""},
-		{"key": "reduced_motion", "label": UiText.t("UI_SETTINGS_REDUCED_MOTION", "Reduced motion (disable shake and impact flashes)"), "source": ""}
+		{"key": "reduced_motion", "label": UiText.t("UI_SETTINGS_REDUCED_MOTION", "Reduced motion (disable shake and impact flashes)"), "source": ""},
+		{"key": "playtest_telemetry", "label": UiText.t("UI_TELEMETRY_ENABLED", "Playtest telemetry (local only)"), "source": ""}
 	]:
 		var toggle := CheckButton.new()
 		toggle.text = str(entry.label)
@@ -159,6 +160,8 @@ static func build_settings_panel(host) -> void:
 			toggle.button_pressed = not bool(host.get("end_phase_confirm_disabled"))
 		elif str(entry.key) == "high_contrast":
 			toggle.button_pressed = UiTokens.high_contrast_borders
+		elif str(entry.key) == "playtest_telemetry":
+			toggle.button_pressed = bool(host.get("playtest_telemetry_enabled"))
 		elif src_key.is_empty():
 			toggle.button_pressed = bool(host.get("reduced_motion_enabled"))
 		else:
@@ -271,6 +274,8 @@ static func capture_applied_display(host) -> void:
 			host.applied_display_settings.presentation[key] = not bool(host.get("end_phase_confirm_disabled"))
 		elif key == "high_contrast":
 			host.applied_display_settings.presentation[key] = UiTokens.high_contrast_borders
+		elif key == "playtest_telemetry":
+			host.applied_display_settings.presentation[key] = bool(host.get("playtest_telemetry_enabled"))
 		elif src_key.is_empty():
 			host.applied_display_settings.presentation[key] = bool(host.get("reduced_motion_enabled"))
 		else:
@@ -304,7 +309,7 @@ static func sync_settings_from_applied(host) -> void:
 		var text_pct := int(host.applied_display_settings.get("text_scale_percent", 100))
 		host.text_scale_picker.select(maxi(0, host.text_scale_picker.get_item_index(text_pct)))
 	for key: String in host.settings_toggles:
-		var default_checked := key not in ["reduced_motion", "high_contrast"]
+		var default_checked := key not in ["reduced_motion", "high_contrast", "playtest_telemetry"]
 		host.settings_toggles[key].set_pressed_no_signal(bool(host.applied_display_settings.get("presentation", {}).get(key, default_checked)))
 	if host.applied_display_settings.has("audio") and host.get("audio_manager") != null:
 		var audio_cfg: Dictionary = host.applied_display_settings.audio
@@ -336,6 +341,8 @@ static func _refresh_localized_surfaces(host) -> void:
 			host.settings_toggles["confirm_end_phase"].text = UiText.t("UI_SETTINGS_CONFIRM_END_PHASE", "Confirm End Phase when units remain unacted")
 		if host.settings_toggles.has("high_contrast"):
 			host.settings_toggles["high_contrast"].text = UiText.t("UI_SETTINGS_HIGH_CONTRAST", "High-contrast panel borders")
+		if host.settings_toggles.has("playtest_telemetry"):
+			host.settings_toggles["playtest_telemetry"].text = UiText.t("UI_TELEMETRY_ENABLED", "Playtest telemetry (local only)")
 		refs.controls_heading.text = UiText.t("UI_SETTINGS_CONTROLS", "KEYBOARD CONTROLS")
 		refs.reset_controls.text = UiText.t("UI_SETTINGS_RESET_CONTROLS", "Reset controls")
 		refs.options_heading.text = UiText.t("UI_SETTINGS_PRESENTATION", "BOARD + DICE PRESENTATION")
@@ -402,6 +409,10 @@ static func apply_ui_preferences(host) -> void:
 			host.end_phase_confirm_disabled = not toggle.button_pressed
 		elif key == "high_contrast":
 			UiTokens.high_contrast_borders = toggle.button_pressed
+		elif key == "playtest_telemetry":
+			host.playtest_telemetry_enabled = toggle.button_pressed
+			if host.get("playtest_telemetry") != null:
+				host.playtest_telemetry.configure(toggle.button_pressed)
 		elif key == "reduced_motion":
 			host.reduced_motion_enabled = toggle.button_pressed
 			if host.attack_feedback != null:
@@ -443,13 +454,17 @@ static func revert_ui_preferences(host) -> void:
 	for key: String in host.settings_toggles:
 		var toggle: CheckButton = host.settings_toggles[key]
 		var src_key := str(toggle.get_meta("source_key", ""))
-		var default_checked := key not in ["reduced_motion", "high_contrast"]
+		var default_checked := key not in ["reduced_motion", "high_contrast", "playtest_telemetry"]
 		var pressed: bool = bool(host.applied_display_settings.presentation.get(key, default_checked))
 		toggle.set_pressed_no_signal(pressed)
 		if key == "confirm_end_phase":
 			host.end_phase_confirm_disabled = not pressed
 		elif key == "high_contrast":
 			UiTokens.high_contrast_borders = pressed
+		elif key == "playtest_telemetry":
+			host.playtest_telemetry_enabled = pressed
+			if host.get("playtest_telemetry") != null:
+				host.playtest_telemetry.configure(pressed)
 		elif key == "reduced_motion":
 			host.reduced_motion_enabled = pressed
 			if host.attack_feedback != null: host.attack_feedback.reduced_motion = pressed
@@ -535,13 +550,17 @@ static func load_ui_preferences(host) -> void:
 	var saved_presentation: Variant = host.screen_settings.get_value("presentation", "options", {})
 	var presentation: Dictionary = saved_presentation if typeof(saved_presentation) == TYPE_DICTIONARY else {}
 	for key: String in host.settings_toggles:
-		var default_val: bool = false if key == "reduced_motion" else host.settings_toggles[key].button_pressed
+		var default_val: bool = false if key in ["reduced_motion", "playtest_telemetry"] else host.settings_toggles[key].button_pressed
 		var saved_value: Variant = presentation.get(key, host.reduced_motion_enabled if key == "reduced_motion" else default_val)
 		var pressed: bool = bool(saved_value) if typeof(saved_value) == TYPE_BOOL else default_val
 		host.settings_toggles[key].set_pressed_no_signal(pressed)
 		var src_key := str(host.settings_toggles[key].get_meta("source_key", ""))
 		if key == "reduced_motion":
 			host.reduced_motion_enabled = pressed
+		elif key == "playtest_telemetry":
+			host.playtest_telemetry_enabled = pressed
+			if host.get("playtest_telemetry") != null:
+				host.playtest_telemetry.configure(pressed)
 		elif not src_key.is_empty():
 			var source: Variant = host._source_presentation_toggle(src_key)
 			if source != null: source.button_pressed = pressed

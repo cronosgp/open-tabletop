@@ -78,7 +78,29 @@ All `36` `DG` standard Death Guard datasheets from book `000000014` (`0` scoped 
 | `tallyman` | `000001370` | 40mm | 1: 60 | `fixed_equipment_no_options` |
 | `typhus` | `000001053` | 50mm | 1: 90 | `fixed_equipment_no_options` |
 
+## Datasheet Unit-Ability Runtime (`36 / 36` sheets)
+
+[death_guard_unit_abilities.gd](../../scripts/edition_11/death_guard_unit_abilities.gd) implements the non-core datasheet layer for every Death Guard sheet. Combat, movement, cover, leadership, FNP and CP hooks are delegated through [death_guard_rules.gd](../../scripts/edition_11/death_guard_rules.gd); timing-specific abilities (Lethal Ichor, Metalophagic Infection, Eater Plague, Host of Plagues, Spore-laced Shock Waves, Sevenfold Chant, Unholy Resilience, Mortarion's Primarch abilities and the transport/deployment predicates) are explicit dice-injected or eligibility helpers. The Afflicted check is duplicated locally so the rules module can preload the abilities layer without a preload cycle.
+
+All 67 ability keys are registered in `capability_registry.json` with the `20261031T053336Z` source provenance; [test_death_guard_datasheet_abilities.gd](../../tests/test_death_guard_datasheet_abilities.gd) covers representative positive/negative cases.
+
+## Secondary Detachment Runtime (`9 / 9` non-Boarding-Actions detachments)
+
+[death_guard_rules.gd](../../scripts/edition_11/death_guard_rules.gd) now marks all nine detachments supported and implements their rules, Enhancements and Stratagems:
+
+- **Virulent Vectorium** — `Worldblight`.
+- **Flyblown Host** — `Verminous Haze`.
+- **Mortarion's Hammer** — `Miasmic Bombardment` (1/2/3 distant enemy units become Afflicted by battle size), 4 Enhancements and 6 Stratagems.
+- **Champions of Contagion** — `Manifold Maladies` (change the chosen Plague each battle round), 4 Enhancements and 6 Stratagems.
+- **Tallyband Summoners** — `Reverberant Rancidity` (Plague Legions near Death Guard gain Nurgle's Gift; Death Guard near Plague Legions gain +3" Contagion Range; 500/1000/1500 ally caps), 4 Enhancements and 6 Stratagems.
+- **Shamblerot Vectorium** — `Numberless Horde` (add 10-model Poxwalkers in rounds 2–3/2–4/2–5 by battle size; Poxwalkers gain Battleline), 4 Enhancements and 6 Stratagems.
+- **Death Lord's Chosen** — `Deadly Vectors` (2D6 per Afflicted enemy, −1 below half, 6 or less suffers D3 mortal wounds), 4 Enhancements and 6 Stratagems.
+- **Contagion Engines** — `Warped and Rusted Animus` (Bloat-drones/Helbrutes/Blight-haulers gain Contagion Engine; their ranged attacks gain Assault), 2 Enhancements and 3 Stratagems.
+- **Paragons of Putrescence** — `Hypervirulent Strains` (Death Guard Characters gain +3" Contagion Range up to 12"), 2 Enhancements and 3 Stratagems.
+
+[test_death_guard_secondary_detachments.gd](../../tests/test_death_guard_secondary_detachments.gd) covers the new rules and enhancement target restrictions; `test_death_guard.gd` and `test_m9_all_factions_secondary_detachments.gd` remain green.
+
 ## Rules & Verification Scope
 
-- **Army & Detachment Support**: [death_guard_rules.gd](../../scripts/edition_11/death_guard_rules.gd) records all `9` non-Boarding Actions detachments in [detachment_catalog.gd](../../scripts/edition_11/detachment_catalog.gd) and implements the primary detachment, enhancements, stratagems, faction rules, intra-slice leader bindings in [leader_catalog.gd](../../scripts/edition_11/leader_catalog.gd), and data-free `PreparedTraining` materialization verified by [test_death_guard.gd](../../tests/test_death_guard.gd).
-- **Exclusions & Known Limitations**: Non-primary detachments remain deferred, `external_identity_only_datasheet_ids` (`3`) stay excluded from selectable profiles, non-circular `Use model` / oval bases use exact/curated footprints in `data/edition_11/base_footprint_overrides.json`, and separate-machine LAN validation remains deferred.
+- **Army & Detachment Support**: [death_guard_rules.gd](../../scripts/edition_11/death_guard_rules.gd) records all `9` non-Boarding Actions detachments in [detachment_catalog.gd](../../scripts/edition_11/detachment_catalog.gd) and implements all nine detachments, their Enhancements and Stratagems, faction rules, intra-slice leader bindings in [leader_catalog.gd](../../scripts/edition_11/leader_catalog.gd), and data-free `PreparedTraining` materialization verified by [test_death_guard.gd](../../tests/test_death_guard.gd).
+- **Exclusions & Known Limitations**: `external_identity_only_datasheet_ids` (`3`) stay excluded from selectable profiles, non-circular `Use model` / oval bases use exact/curated footprints in `data/edition_11/base_footprint_overrides.json`, and separate-machine LAN validation remains deferred. Plague Legions ally-point enforcement is exposed as a helper for the construction flow; it is not yet a hard muster gate.

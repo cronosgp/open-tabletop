@@ -30,6 +30,7 @@ const UiTokens = preload("res://scripts/ui/theme/ui_tokens.gd")
 const UiTheme = preload("res://scripts/ui/theme/ui_theme.gd")
 const UIRouter = preload("res://scripts/ui/router/ui_router.gd")
 const ToastBanner = preload("res://scripts/ui/components/toast_banner.gd")
+const PlaytestTelemetryScript = preload("res://scripts/ui/playtest_telemetry.gd")
 const ConfirmModal = preload("res://scripts/ui/components/confirm_modal.gd")
 
 const DicePipFace = preload("res://scripts/ui/dice_pip_face.gd")
@@ -558,6 +559,9 @@ var event_log: RichTextLabel
 var log_toggle: CheckButton
 var result_summary: Label
 var damage_preview: Label
+var combat_preview_strip
+var playtest_telemetry_enabled := false
+var playtest_telemetry = preload("res://scripts/ui/playtest_telemetry.gd").new()
 var dice_visual: VBoxContainer
 var dice_visual_rolls: HFlowContainer
 var dice_audit_label: Label
@@ -689,6 +693,7 @@ func _ready() -> void:
 	_build_board()
 	_build_ui()
 	_load_ui_preferences()
+	playtest_telemetry.configure(playtest_telemetry_enabled or PlaytestTelemetryScript.enabled_from_environment())
 	_spawn_pieces()
 	get_viewport().size_changed.connect(_layout_ui)
 	_layout_ui()
@@ -2376,6 +2381,10 @@ func _input(event: InputEvent) -> void:
 		if ke.pressed and not ke.echo and (ke.keycode == KEY_F3 or ke.physical_keycode == KEY_F3):
 			if perf_overlay != null:
 				perf_overlay.toggle()
+			get_viewport().set_input_as_handled()
+			return
+		if ke.pressed and not ke.echo and (ke.keycode == KEY_F12 or ke.physical_keycode == KEY_F12):
+			MainScreenFlow.export_bug_report(self)
 			get_viewport().set_input_as_handled()
 			return
 	perf_metrics.note_input(event)

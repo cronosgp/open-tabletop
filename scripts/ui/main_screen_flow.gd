@@ -6,7 +6,65 @@ const BattlefieldEditor = preload("res://scripts/ui/battlefield_editor.gd")
 const BattlefieldLibrary = preload("res://scripts/battlefield_library.gd")
 const BattlefieldMap = preload("res://scripts/edition_11/battlefield_map.gd")
 const ProceduralTokens = preload("res://scripts/ui/procedural_miniature_tokens.gd")
+const BugReportBundler = preload("res://scripts/bug_report_bundler.gd")
+const MatchReplay = preload("res://scripts/match_replay.gd")
+const DeterminismChecker = preload("res://scripts/edition_11/determinism_checker.gd")
 ## `_show_first_run_model_prompt` extracted from main.gd; the host owns controls and state.
+
+## Help/Tools -> Export Bug Report (F12): one-click diagnostics bundle.
+## Strict allowlist; never reads Wahapedia/ForceOrg/baked-model content.
+static func export_bug_report(host) -> Dictionary:
+	var window: Window = host.get_window()
+	var factions: Array = []
+	var detachments: Array = []
+	var state: Dictionary = host.get("state") if host.get("state") is Dictionary else {}
+	var squads: Variant = state.get("squads", {})
+	if squads is Dictionary:
+		for squad_id: Variant in squads:
+			var squad: Variant = squads[squad_id]
+			if squad is Dictionary:
+				for key: String in ["faction", "faction_id"]:
+					var value := str(squad.get(key, ""))
+					if not value.is_empty() and value not in factions:
+						factions.append(value)
+	var manifest := BugReportBundler.build_manifest({
+		"window_size": "%dx%d" % [window.size.x, window.size.y],
+		"ui_scale": window.content_scale_factor,
+		"locale": "",
+		"factions": factions,
+		"detachments": detachments,
+		"capability_summary": {"entries": 5},
+	})
+	var replay_bytes := PackedByteArray()
+	var journal: Variant = host.get("journal")
+	if journal != null:
+		var tmp_path := "user://bug-reports/tmp-replay.otreplay"
+		var exported: Dictionary = MatchReplay.export_from_journal(journal, tmp_path)
+		if str(exported.get("error", "")).is_empty() and FileAccess.file_exists(tmp_path):
+			replay_bytes = FileAccess.get_file_as_bytes(tmp_path)
+	var telemetry_text := ""
+	var telemetry: Variant = host.get("playtest_telemetry")
+	if telemetry != null and bool(telemetry.get("enabled")):
+		telemetry.flush()
+		var session := str(telemetry.get("session_path"))
+		if not session.is_empty() and FileAccess.file_exists(session):
+			telemetry_text = FileAccess.get_file_as_string(session)
+	var bundle := {
+		"manifest": manifest,
+		"replay_bytes": replay_bytes,
+		"snapshot_text": DeterminismChecker.canonical_string(state) if not state.is_empty() else "",
+		"log_text": BugReportBundler.read_log_tail(),
+		"telemetry_text": telemetry_text,
+	}
+	var result: Dictionary = BugReportBundler.export_bundle(BugReportBundler.default_output_path(), bundle)
+	if str(result.get("error", "")).is_empty():
+		if host.has_method("_show_toast"):
+			host._show_toast("Bug report saved: %s" % str(result.get("path", "")), "ok")
+	else:
+		if host.has_method("_show_toast"):
+			host._show_toast("Bug report export failed: %s" % str(result.get("error", "")), "danger")
+	return result
+
 
 static func show_first_run_model_prompt(host) -> void:
 	if host.first_run_model_prompt != null and is_instance_valid(host.first_run_model_prompt):

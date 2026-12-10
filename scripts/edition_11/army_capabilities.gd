@@ -31,10 +31,12 @@ const CanoptekTombCrawlers = preload("res://scripts/edition_11/canoptek_tomb_cra
 const NecronVehicleLoadouts = preload("res://scripts/edition_11/necron_vehicle_loadouts.gd")
 const StormlanceEnhancements = preload("res://scripts/edition_11/stormlance_enhancements.gd")
 const WarHorde = preload("res://scripts/edition_11/war_horde.gd")
+const OrksRules = preload("res://scripts/edition_11/orks_rules.gd")
 const UnitAbilityCatalog = preload("res://scripts/edition_11/unit_ability_catalog.gd")
 const AllyRules = preload("res://scripts/edition_11/ally_rules.gd")
 const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
 const CanoptekCourt = preload("res://scripts/edition_11/canoptek_court.gd")
+const NecronRules = preload("res://scripts/edition_11/necron_rules.gd")
 const GreenTide = preload("res://scripts/edition_11/green_tide.gd")
 const SpearheadAtArms = preload("res://scripts/edition_11/spearhead_at_arms.gd")
 const LordsOfDread = preload("res://scripts/edition_11/lords_of_dread.gd")
@@ -573,35 +575,26 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 			var enh_eligible := false
 			var enh_cost := 0
 			if resolved.get("uses_current_reference", false):
-				if WarHorde.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Orks":
-					var u_keywords := str(resolved.unit.get("keywords", [])).to_upper()
-					enh_eligible = "CHARACTER" in u_keywords and "EPIC HERO" not in u_keywords
-					enh_cost = int(WarHorde.ENHANCEMENTS[enhancement_id].cost)
-				elif GreenTide.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Orks":
-					enh_eligible = GreenTide.enhancement_allowed_for_unit(enhancement_id, identity, resolved.unit.get("keywords", []))
-					enh_cost = int(GreenTide.ENHANCEMENTS[enhancement_id].cost)
-				elif CanoptekCourt.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Necrons":
-					enh_eligible = CanoptekCourt.enhancement_allowed_for_unit(enhancement_id, identity, resolved.unit.get("keywords", []))
-					enh_cost = int(CanoptekCourt.ENHANCEMENTS[enhancement_id].cost)
+				if OrksRules.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Orks":
+					enh_eligible = OrksRules.enhancement_allowed_for_unit(enhancement_id, identity, resolved.unit.get("keywords", []))
+					enh_cost = int(OrksRules.ENHANCEMENTS[enhancement_id].cost)
+				elif NecronRules.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Necrons":
+					enh_eligible = NecronRules.enhancement_allowed_for_unit(enhancement_id, identity, resolved.unit.get("keywords", []))
+					enh_cost = int(NecronRules.ENHANCEMENTS[enhancement_id].cost)
 				elif ChaosKnightsRules.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Chaos Knights":
-					var ck_keywords := str(resolved.unit.get("keywords", [])).to_upper()
-					enh_eligible = "CHARACTER" in ck_keywords and "EPIC HERO" not in ck_keywords
+					enh_eligible = ChaosKnightsRules.enhancement_allowed_for_unit(enhancement_id, identity, resolved.unit.get("keywords", []))
 					enh_cost = int(ChaosKnightsRules.ENHANCEMENTS[enhancement_id].cost)
 				elif LordsOfDread.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Chaos Knights":
 					enh_eligible = LordsOfDread.enhancement_allowed_for_unit(enhancement_id, identity, resolved.unit.get("keywords", []))
 					enh_cost = int(LordsOfDread.ENHANCEMENTS[enhancement_id].cost)
 				elif ImperialKnightsRules.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Imperial Knights":
-					var ik_keywords := str(resolved.unit.get("keywords", [])).to_upper()
-					enh_eligible = "CHARACTER" in ik_keywords and "EPIC HERO" not in ik_keywords
+					enh_eligible = ImperialKnightsRules.enhancement_allowed_for_unit(enhancement_id, identity, resolved.unit.get("keywords", []))
 					enh_cost = int(ImperialKnightsRules.ENHANCEMENTS[enhancement_id].cost)
 				elif SpearheadAtArms.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Imperial Knights":
 					enh_eligible = SpearheadAtArms.enhancement_allowed_for_unit(enhancement_id, identity, resolved.unit.get("keywords", []))
 					enh_cost = int(SpearheadAtArms.ENHANCEMENTS[enhancement_id].cost)
 				elif VotannRules.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Leagues of Votann":
-					var lov_keywords := str(resolved.unit.get("keywords", [])).to_upper()
-					enh_eligible = "CHARACTER" in lov_keywords and "EPIC HERO" not in lov_keywords
-					if enh_eligible and enhancement_id == "iron-ambassador":
-						enh_eligible = identity.get_slice(":", 3) in ["kahl", "einhyr-champion"]
+					enh_eligible = VotannRules.enhancement_allowed_for_unit(enhancement_id, identity, resolved.unit.get("keywords", []))
 					enh_cost = int(VotannRules.ENHANCEMENTS[enhancement_id].cost)
 				elif DrukhariRules.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Drukhari":
 					enh_eligible = DrukhariRules.enhancement_allowed_for_unit(enhancement_id, identity, resolved.unit.get("keywords", []))
@@ -770,6 +763,27 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 		count += int(counts[configuration])
 		var current_profile: Dictionary = current_reference_profile(entry_faction, identity.get_slice(":", 3)) if resolved.get("uses_current_reference", false) else {}
 		var effective_keywords: Array = sheet_repetition_keywords.get(identity, current_profile.get("keywords", []))
+		if not current_profile.is_empty() and entry_faction == "Orks":
+			var ork_detachment := str(roster_context.get("detachment_id", ""))
+			if ork_detachment.is_empty():
+				ork_detachment = FactionRegistry.default_detachment("Orks")
+			if OrksRules.grants_battleline(ork_detachment, identity.get_slice(":", 3)) and "BATTLELINE" not in effective_keywords:
+				effective_keywords = effective_keywords.duplicate()
+				effective_keywords.append("BATTLELINE")
+		if not current_profile.is_empty() and entry_faction == "Leagues of Votann":
+			var votann_detachment := str(roster_context.get("detachment_id", ""))
+			if votann_detachment.is_empty():
+				votann_detachment = FactionRegistry.default_detachment("Leagues of Votann")
+			if VotannRules.grants_battleline_for_slug(votann_detachment, identity.get_slice(":", 3)) and "BATTLELINE" not in effective_keywords:
+				effective_keywords = effective_keywords.duplicate()
+				effective_keywords.append("BATTLELINE")
+		if not current_profile.is_empty() and entry_faction == "Chaos Knights":
+			var ck_detachment := str(roster_context.get("detachment_id", ""))
+			if ck_detachment.is_empty():
+				ck_detachment = FactionRegistry.default_detachment("Chaos Knights")
+			if ChaosKnightsRules.grants_battleline_for_slug(ck_detachment, identity.get_slice(":", 3)) and "BATTLELINE" not in effective_keywords:
+				effective_keywords = effective_keywords.duplicate()
+				effective_keywords.append("BATTLELINE")
 		var source_limit := standard_unit_copy_limit(selection.category, effective_keywords) if not current_profile.is_empty() else 0
 		var repetition_limit := 0
 		if source_limit > 0:
@@ -1098,44 +1112,6 @@ static func identity_for_saved_entry(selection: Dictionary, entry: Dictionary) -
 	return canonical_id(entry_faction, str(entry.definition_id))
 
 static func extra_catalog_enhancements(units: Array[Dictionary]) -> Array[Dictionary]:
-	var tables := [
-		{"faction": "Necrons", "detachment": CanoptekCourt.DETACHMENT_ID, "records": CanoptekCourt.ENHANCEMENTS, "check": Callable(CanoptekCourt, "enhancement_allowed_for_unit")},
-		{"faction": "Orks", "detachment": WarHorde.DETACHMENT_ID, "records": WarHorde.ENHANCEMENTS, "check": Callable()},
-		{"faction": "Orks", "detachment": GreenTide.DETACHMENT_ID, "records": GreenTide.ENHANCEMENTS, "check": Callable(GreenTide, "enhancement_allowed_for_unit")},
-		{"faction": "Imperial Knights", "detachment": ImperialKnightsRules.DETACHMENT_ID, "records": ImperialKnightsRules.ENHANCEMENTS, "check": Callable()},
-		{"faction": "Imperial Knights", "detachment": SpearheadAtArms.DETACHMENT_ID, "records": SpearheadAtArms.ENHANCEMENTS, "check": Callable(SpearheadAtArms, "enhancement_allowed_for_unit")},
-		{"faction": "Chaos Knights", "detachment": ChaosKnightsRules.DETACHMENT_ID, "records": ChaosKnightsRules.ENHANCEMENTS, "check": Callable()},
-		{"faction": "Chaos Knights", "detachment": LordsOfDread.DETACHMENT_ID, "records": LordsOfDread.ENHANCEMENTS, "check": Callable(LordsOfDread, "enhancement_allowed_for_unit")},
-	]
 	var out: Array[Dictionary] = []
-	for group: Dictionary in tables:
-		var faction := str(group.faction)
-		var records: Dictionary = group.records
-		var custom_check: Callable = group.check
-		for enh_id: Variant in records:
-			var rec: Dictionary = records[enh_id]
-			var datasheets: Array[String] = []
-			for u: Dictionary in units:
-				if str(u.get("faction", "")) != faction:
-					continue
-				var slug := str(u.get("source_id", ""))
-				var kws: Array = u.get("keywords", [])
-				var upper_kws := str(kws).to_upper()
-				var ok := false
-				if custom_check.is_valid():
-					ok = bool(custom_check.call(str(enh_id), str(u.get("id", "")), kws))
-				else:
-					ok = "CHARACTER" in upper_kws and "EPIC HERO" not in upper_kws
-				if ok:
-					datasheets.append(slug)
-			if not datasheets.is_empty():
-				out.append({
-					"id": str(enh_id),
-					"name": str(rec.get("name", str(enh_id))),
-					"cost": int(rec.get("cost", 0)),
-					"detachment": str(rec.get("detachment", group.detachment)),
-					"rule": "Wahapedia 11e Enhancement (%s)" % str(rec.get("detachment", group.detachment)),
-					"datasheets": datasheets,
-				})
 	out.append_array(FactionRegistry.extra_catalog_enhancements(units))
 	return out

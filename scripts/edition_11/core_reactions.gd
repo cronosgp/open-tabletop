@@ -194,6 +194,21 @@ static func error(s: Dictionary, player: int, squad: int, rule: String, model: i
 			for charger: int in s.core_reactions.get("chargers", []):
 				if s.squads.has(charger) and s.squads[charger].owner != player and G.distance_to_target(s, s.units[living(s, squad)[0]], charger) <= 12.001: near = true
 			if not near: return "Leap to Defend requires an enemy that declared a charge within 12 inches."
+		if rule == FRAY:
+			# Declaring Into the Fray commits the unit to a charge roll; with
+			# no enemy within 12" that roll can never be declared and the
+			# phase would softlock, so eligibility requires a chargeable enemy.
+			var fray_near := false
+			for enemy2: int in s.squads:
+				if int(s.squads[enemy2].get("owner", -1)) == player or living(s, enemy2).is_empty():
+					continue
+				for model2: int in living(s, squad):
+					if G.distance_to_target(s, s.units[model2], enemy2) <= 12.001:
+						fray_near = true
+						break
+				if fray_near:
+					break
+			if not fray_near: return "Into the Fray requires an enemy unit within 12 inches."
 	elif rule == COUNTER:
 		if s.phase != "fight" or s.active == player: return "Counteroffensive is used in your opponent's Fight phase."
 		if window.get("kind", "") != "counter": return "Counteroffensive is used just after an enemy unit has fought."

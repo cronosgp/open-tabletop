@@ -1,0 +1,498 @@
+extends RefCounted
+## ChaosAiController (Tool 1): OpenSpiel-inspired legal-action explorer.
+## `legal_actions(state, player)` enumerates every currently projected legal
+## command (pending decisions, movement modes, shooting/charge/fight targets,
+## actions, advance) as {"command", "weight", "tag"} rows. `step()` picks a
+## weighted-random legal action through the seeded RNG, biased toward
+## under-tested mechanics (stratagem uses, reactions, Fall Back, Actions).
+## Never mutates state directly; execution is strictly MatchCommandService.
+
+const Combat = preload("res://scripts/edition_11/combat_scenario.gd")
+const MatchCommandService = preload("res://scripts/edition_11/match_command_service.gd")
+const PendingDecisions = preload("res://scripts/edition_11/pending_decision_registry.gd")
+const Deployment = preload("res://scripts/edition_11/deployment.gd")
+
+const DECISION_ORDER := [
+	"mission-preparation", "awakened-attachment", "reanimation",
+	"combat-doctrines", "unit-actions", "oath-of-moment", "vowed-target",
+	"stratagems", "damage-allocation", "coherency", "escape-wounds",
+]
+const MOVE_TYPES := ["normal", "advance", "desperate_escape", "stationary"]
+
+var _rng := RandomNumberGenerator.new()
+var illegal_attempts := 0
+var legal_attempts := 0
+var last_error := ""
+var last_command: Dictionary = {}
+var last_tag := ""
+
+
+func configure(seed_value: int) -> void:
+	_rng.seed = seed_value
+
+
+func reset() -> void:
+	illegal_attempts = 0
+	legal_attempts = 0
+	last_error = ""
+	last_command = {}
+	last_tag = ""
+
+
+func legal_actions(state: Dictionary, ai_player: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if int(state.get("test_winner", 0)) != 0 or int(state.get("round", 1)) > 5:
+		return out
+	if Combat.actor(state) != ai_player:
+		return out
+	var rev := int(state.get("revision", 0))
+	var decision := PendingDecisions.current(state, DECISION_ORDER)
+	if not decision.is_empty() and int(decision.get("priority_player_id", -1)) == ai_player:
+		for opt_var: Variant in decision.get("legal_options", []):
+			var row := _decision_command(state, ai_player, rev, decision, opt_var)
+			if not row.is_empty():
+				out.append(row)
+		if not out.is_empty():
+			return _dedupe(out)
+	# Raw legacy windows without a projected decision (mirrors SoloAi fallback).
+	var hz: Dictionary = state.get("pending_hazard", {})
+	if not hz.is_empty() and int(hz.get("player", -1)) == ai_player:
+		var eligible := Combat.Hazard.eligible(state)
+		if not eligible.is_empty():
+			out.append({"command": {"kind": MatchCommandService.ALLOCATE_DAMAGE, "model": eligible[0], "revision": rev}, "weight": 2, "tag": "hazard-allocate"})
+	if out.is_empty() and (
+		Combat.UnitActions.actor(state) == ai_player
+		or Combat.UnitActions.phase_decision_actor(state) == ai_player
+		or Combat.DetachmentStratagems.shooting_reaction_actor(state) == ai_player
+		or Combat.CoreReactions.actor(state) == ai_player
+	):
+		for choice_var: Variant in Combat.unit_choices(state, ai_player):
+			if choice_var is Dictionary:
+				out.append({"command": {"kind": MatchCommandService.SELECT_UNIT_CHOICE, "choice": choice_var, "point": Vector2.ZERO, "revision": rev}, "weight": 2, "tag": "raw-unit-choice"})
+	if not out.is_empty():
+		return _dedupe(out)
+	var phase := str(state.get("phase", ""))
+	match phase:
+		"deployment":
+			out.append({"command": {"kind": MatchCommandService.DEPLOYMENT_DEPLOY_SUGGESTED, "revision": rev}, "weight": 3, "tag": "deploy-suggested"})
+			out.append({"command": {"kind": MatchCommandService.DEPLOYMENT_PRESET, "revision": rev}, "weight": 2, "tag": "deploy-preset"})
+			out.append({"command": {"kind": MatchCommandService.DEPLOYMENT_CONFIRM, "revision": rev}, "weight": 2, "tag": "deploy-confirm"})
+			# Placement nudges only when suggested deployment currently errors
+			# (preview overlap/coherency): lets the explorer resolve formations
+			# the preset cannot, without drowning progress commands.
+			if not Deployment.suggested_error(state, ai_player, rev).is_empty():
+				var current_squad := Deployment.current(state)
+				if current_squad >= 0:
+					for mid: int in _living_squad_models(state, current_squad):
+						var mpos := Vector2(state.units[mid].position)
+						for step_idx: int in range(4):
+							var dest := mpos + Vector2.from_angle(TAU * float(step_idx) / 4.0 + PI / 4.0) * 2.0
+							out.append({"command": {"kind": MatchCommandService.PLACE_MODEL, "model": mid, "destination": dest, "revision": rev}, "weight": 1, "tag": "deploy-place-nudge"})
+		"movement":
+			out.append_array(_movement_actions(state, ai_player, rev))
+		"shooting":
+			out.append_array(_pair_actions(state, ai_player, rev, MatchCommandService.SHOOT))
+		"charge":
+			out.append_array(_charge_actions(state, ai_player, rev))
+		"fight":
+			out.append_array(_fight_actions(state, ai_player, rev))
+	if phase != "deployment":
+		out.append({"command": {"kind": MatchCommandService.ADVANCE_PHASE, "revision": rev}, "weight": 1, "tag": "advance-phase"})
+	return _dedupe(out)
+
+
+func step(state: Dictionary, ai_player: int, roller: Callable = Callable()) -> Dictionary:
+	var actions := legal_actions(state, ai_player)
+	if actions.is_empty():
+		return {"acted": false, "reason": "no_legal_actions", "error": "", "attempts": 0}
+	var bag: Array = []
+	for row: Dictionary in actions:
+		for _i: int in range(maxi(1, int(row.get("weight", 1)))):
+			bag.append(row)
+	# Fisher-Yates with the seeded RNG (Array.shuffle uses the global RNG,
+	# which would break replay determinism).
+	for i: int in range(bag.size() - 1, 0, -1):
+		var j := _rng.randi_range(0, i)
+		var tmp: Variant = bag[i]
+		bag[i] = bag[j]
+		bag[j] = tmp
+	var ordered: Array[Dictionary] = []
+	var seen: Dictionary = {}
+	for row_var: Variant in bag:
+		var row: Dictionary = row_var
+		var key := var_to_str(row.get("command", {}))
+		if seen.has(key):
+			continue
+		seen[key] = true
+		ordered.append(row)
+	var attempts := 0
+	for row2: Dictionary in ordered:
+		if attempts >= 20:
+			break
+		attempts += 1
+		legal_attempts += 1
+		var command: Dictionary = row2.get("command", {})
+		last_command = command.duplicate(true)
+		last_tag = str(row2.get("tag", ""))
+		var out := MatchCommandService.execute(state, ai_player, command, roller)
+		var err := str(out.get("error", ""))
+		if err.is_empty():
+			return {"acted": true, "error": "", "command": command, "tag": last_tag, "attempts": attempts, "message": str(out.get("message", ""))}
+		illegal_attempts += 1
+		last_error = err
+	# Guaranteed progress fallback: advancing the phase is legal whenever no
+	# decision window blocks it, so a stall here means a real gate exists.
+	if str(state.get("phase", "")) != "deployment":
+		legal_attempts += 1
+		attempts += 1
+		var adv := {"kind": MatchCommandService.ADVANCE_PHASE, "revision": int(state.get("revision", 0))}
+		last_command = adv.duplicate(true)
+		last_tag = "advance-phase"
+		var adv_out := MatchCommandService.execute(state, ai_player, adv, roller)
+		if str(adv_out.get("error", "")).is_empty():
+			return {"acted": true, "error": "", "command": adv, "tag": last_tag, "attempts": attempts, "message": str(adv_out.get("message", ""))}
+		illegal_attempts += 1
+		last_error = str(adv_out.get("error", ""))
+	return {"acted": false, "error": last_error, "command": last_command, "tag": last_tag, "attempts": attempts}
+
+
+func _decision_command(state: Dictionary, ai_player: int, rev: int, decision: Dictionary, opt_var: Variant) -> Dictionary:
+	if not opt_var is Dictionary:
+		return {}
+	var opt: Dictionary = opt_var
+	var opt_id := str(opt.get("id", ""))
+	var source := str(decision.get("source", ""))
+	var dec_id := str(decision.get("decision_id", ""))
+	var act := str(opt.get("action", ""))
+	var val := str(opt.get("value", ""))
+	var passive := act.ends_with("-pass") or act.ends_with("-decline") or act.ends_with("-skip") or act == "pass" or val in ["decline", "none", "skip", "setup-done"]
+	var weight := 1
+	var command: Dictionary = {}
+	match source:
+		"combat-doctrines":
+			command = {"kind": MatchCommandService.SELECT_DOCTRINE, "doctrine": val, "decision_id": dec_id, "option_id": opt_id, "revision": rev}
+		"oath-of-moment":
+			command = {"kind": MatchCommandService.SELECT_OATH_TARGET, "target": int(opt.get("target", -1)), "decision_id": dec_id, "option_id": opt_id, "revision": rev}
+		"vowed-target":
+			command = {"kind": MatchCommandService.SELECT_VOWED_OBJECTIVE, "target": int(opt.get("target", -1)), "decision_id": dec_id, "option_id": opt_id, "revision": rev}
+		"awakened-attachment":
+			command = {"kind": MatchCommandService.SELECT_AWAKENED_ATTACHMENT, "bodyguard": int(opt.get("target", -1)), "decision_id": dec_id, "option_id": opt_id, "revision": rev}
+		"damage-allocation":
+			command = {"kind": MatchCommandService.ALLOCATE_DAMAGE, "model": int(opt.get("model", -1)), "decision_id": dec_id, "option_id": opt_id, "revision": rev}
+			weight = 2
+		"coherency":
+			command = {"kind": MatchCommandService.REMOVE_COHERENCY, "model": int(opt.get("model", -1)), "decision_id": dec_id, "option_id": opt_id, "revision": rev}
+		"escape-wounds":
+			var esc_env := {"_decision_type": MatchCommandService.ESCAPE_WOUND_DECISION_ENVELOPE, "decision_id": dec_id, "option_id": opt_id, "choice": _option_to_choice(opt)}
+			command = {"kind": MatchCommandService.ALLOCATE_ESCAPE_WOUND, "choice": esc_env, "revision": rev}
+			weight = 3
+		"stratagems":
+			var st_env := {"_decision_type": MatchCommandService.STRATAGEM_DECISION_ENVELOPE, "decision_id": dec_id, "option_id": opt_id, "choice": _option_to_choice(opt)}
+			command = {"kind": MatchCommandService.COMMAND_REACTION, "choice": st_env, "revision": rev}
+			weight = 1 if passive else 3
+		"reanimation":
+			var re_env := {"_decision_type": MatchCommandService.REANIMATION_DECISION_ENVELOPE, "decision_id": dec_id, "option_id": opt_id, "choice": _option_to_choice(opt)}
+			var re_pt := Vector2.ZERO
+			var re_sq := int(opt.get("target", -1))
+			if re_sq >= 0 and state.get("squads", {}).has(re_sq) and not _living_squad_models(state, re_sq).is_empty():
+				re_pt = _squad_center(state, re_sq) + Vector2(1.0, 0.0)
+			command = {"kind": MatchCommandService.RESOLVE_REANIMATION, "choice": re_env, "point": re_pt, "revision": rev}
+			weight = 1 if passive else 2
+		"mission-preparation", "unit-actions":
+			var raw_choices := Combat.unit_choices(state, ai_player)
+			var matched_choice := _match_unit_choice_in(raw_choices, opt)
+			var u_env := {"_decision_type": MatchCommandService.UNIT_CHOICE_ENVELOPE, "decision_id": dec_id, "option_id": opt_id, "choice": matched_choice}
+			var u_pt := Vector2.ZERO
+			if act == "ingress-place":
+				u_pt = _ingress_point(state, int(opt.get("model", -1)))
+			command = {"kind": MatchCommandService.SELECT_UNIT_CHOICE, "choice": u_env, "point": u_pt, "revision": rev}
+			var explore := act.contains("reserve") or act.contains("deep") or act.contains("ingress") or act.begins_with("detachment-stratagem")
+			weight = 3 if explore and not passive else (1 if passive else 2)
+		_:
+			return {}
+	if command.is_empty():
+		return {}
+	return {"command": command, "weight": weight, "tag": "decision:%s:%s" % [source, opt_id]}
+
+
+func _movement_actions(state: Dictionary, ai_player: int, rev: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var pm: Dictionary = state.get("pending_move", {})
+	if not pm.is_empty():
+		var sq := int(pm.get("squad", -1))
+		var goal := _movement_goal_for_squad(state, ai_player, sq)
+		for mid: int in _living_squad_models(state, sq):
+			var pos := Vector2(state.units[mid].position)
+			var delta := goal - pos
+			if delta.length() > 0.5:
+				var step_len := minf(delta.length() - 0.1, Combat.movement_remaining(state, mid) * 0.65)
+				if step_len > 0.25:
+					var dest := pos + delta.normalized() * step_len
+					out.append({"command": {"kind": MatchCommandService.PLACE_MODEL, "model": mid, "destination": dest, "revision": rev}, "weight": 1, "tag": "place-model"})
+					# Reserves/Deep-Strike ingress must set up within 6" of a
+					# battlefield edge; offer an edge-snapped variant too.
+					var edge := _edge_point(state, dest)
+					if edge.distance_to(dest) > 0.01:
+						out.append({"command": {"kind": MatchCommandService.PLACE_MODEL, "model": mid, "destination": edge, "revision": rev}, "weight": 2, "tag": "place-model-ingress"})
+		out.append({"command": {"kind": MatchCommandService.FINISH_MOVEMENT, "cancel": false, "revision": rev}, "weight": 3, "tag": "finish-movement"})
+		out.append({"command": {"kind": MatchCommandService.FINISH_MOVEMENT, "cancel": true, "revision": rev}, "weight": 1, "tag": "cancel-movement"})
+		return out
+	for sq2: int in _living_owner_squads(state, ai_player):
+		if bool(state.squads[sq2].get("moved", false)):
+			continue
+		var models := _living_squad_models(state, sq2)
+		if models.is_empty():
+			continue
+		for move_type: String in MOVE_TYPES:
+			var weight := 1
+			if move_type == "desperate_escape":
+				weight = 3
+			elif move_type == "advance":
+				weight = 2
+			out.append({"command": {"kind": MatchCommandService.BEGIN_MOVEMENT, "model": models[0], "move_type": move_type, "revision": rev}, "weight": weight, "tag": "begin-movement:%s" % move_type})
+	out.append_array(_action_starts(state, ai_player, rev))
+	return out
+
+
+func _action_starts(state: Dictionary, ai_player: int, rev: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not bool(Combat.can_start_action(state, ai_player)):
+		return out
+	var objectives: Array = state.get("mission", {}).get("objectives", [])
+	for sq: int in _living_owner_squads(state, ai_player):
+		var models := _living_squad_models(state, sq)
+		if models.is_empty():
+			continue
+		for idx: int in range(objectives.size()):
+			out.append({"command": {"kind": MatchCommandService.START_ACTION, "model": models[0], "objective": idx, "revision": rev}, "weight": 2, "tag": "start-action"})
+			break
+	return out
+
+
+func _pair_actions(state: Dictionary, ai_player: int, rev: int, kind: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var enemy := 2 if ai_player == 1 else 1
+	var enemies := _living_owner_squads(state, enemy)
+	for sq: int in _living_owner_squads(state, ai_player):
+		if kind == MatchCommandService.SHOOT and bool(state.squads[sq].get("shot", false)):
+			continue
+		var attackers := _living_squad_models(state, sq)
+		if attackers.is_empty():
+			continue
+		for tgt: int in enemies:
+			if kind == MatchCommandService.FIGHT and not _squads_engaged(state, sq, tgt):
+				continue
+			if kind == MatchCommandService.SHOOT and not _squad_in_weapon_range(state, sq, tgt):
+				continue
+			var targets := _living_squad_models(state, tgt)
+			if targets.is_empty():
+				continue
+			# MatchCommandService/Combat address single-target attacks by
+			# model id for both attacker and target.
+			out.append({"command": {"kind": kind, "attacker": attackers[0], "target": targets[0], "use_lethal": false, "revision": rev} if kind == MatchCommandService.SHOOT else {"kind": kind, "attacker": attackers[0], "target": targets[0], "revision": rev}, "weight": 1, "tag": kind})
+	return out
+
+
+func _min_edge_distance(state: Dictionary, a: int, b: int) -> float:
+	var best := INF
+	for ma: int in _living_squad_models(state, a):
+		var ua: Dictionary = state.units[ma]
+		for mb: int in _living_squad_models(state, b):
+			var ub: Dictionary = state.units[mb]
+			var d := Vector2(ua.position).distance_to(Vector2(ub.position)) - float(ua.get("radius", 0.5)) - float(ub.get("radius", 0.5))
+			if d < best:
+				best = d
+	return best
+
+
+func _squads_engaged(state: Dictionary, a: int, b: int) -> bool:
+	return _min_edge_distance(state, a, b) <= 1.05
+
+
+func _squad_in_weapon_range(state: Dictionary, sq: int, tgt: int) -> bool:
+	var weapon: Variant = state.squads[sq].get("weapon", null)
+	if not weapon is Dictionary:
+		return true
+	var range_var: Variant = weapon.get("range_inches", null)
+	if not (range_var is float or range_var is int):
+		return true
+	return _min_edge_distance(state, sq, tgt) <= float(range_var)
+
+
+func _charge_actions(state: Dictionary, ai_player: int, rev: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var pc: Dictionary = state.get("pending_contact", {})
+	if not pc.is_empty():
+		out.append({"command": {"kind": MatchCommandService.FINISH_CONTACT, "cancel": false, "revision": rev}, "weight": 2, "tag": "finish-contact"})
+		out.append({"command": {"kind": MatchCommandService.FINISH_CONTACT, "cancel": true, "revision": rev}, "weight": 1, "tag": "cancel-contact"})
+		return out
+	var pch: Dictionary = state.get("pending_charge", {})
+	if not pch.is_empty():
+		for tgt_var: Variant in pch.get("targets", []):
+			out.append({"command": {"kind": MatchCommandService.CHARGE_TARGET, "target": int(tgt_var), "revision": rev}, "weight": 2, "tag": "charge-target"})
+		out.append({"command": {"kind": MatchCommandService.CHARGE_ROLL, "decline": true, "revision": rev}, "weight": 1, "tag": "charge-decline"})
+		return out
+	var enemy := 2 if ai_player == 1 else 1
+	var enemies := _living_owner_squads(state, enemy)
+	for sq: int in _living_owner_squads(state, ai_player):
+		var models := _living_squad_models(state, sq)
+		if models.is_empty():
+			continue
+		out.append({"command": {"kind": MatchCommandService.CHARGE_ROLL, "model": models[0], "decline": false, "revision": rev}, "weight": 1, "tag": "charge-roll"})
+		out.append({"command": {"kind": MatchCommandService.CHARGE_ROLL, "decline": true, "revision": rev}, "weight": 1, "tag": "charge-decline"})
+		if enemies.is_empty():
+			break
+	return out
+
+
+func _fight_actions(state: Dictionary, ai_player: int, rev: int) -> Array[Dictionary]:
+	var pc: Dictionary = state.get("pending_contact", {})
+	if not pc.is_empty():
+		return [
+			{"command": {"kind": MatchCommandService.FINISH_CONTACT, "cancel": false, "revision": rev}, "weight": 2, "tag": "finish-contact"},
+			{"command": {"kind": MatchCommandService.FINISH_CONTACT, "cancel": true, "revision": rev}, "weight": 1, "tag": "cancel-contact"},
+		]
+	return _pair_actions(state, ai_player, rev, MatchCommandService.FIGHT)
+
+
+func _option_to_choice(opt: Dictionary) -> Dictionary:
+	var c := {
+		"action": str(opt.get("action", "")),
+		"model": int(opt.get("model", -1)),
+		"target": int(opt.get("target", -1)),
+		"value": str(opt.get("value", "")),
+	}
+	var details: Variant = opt.get("details", {})
+	if details is Dictionary and not (details as Dictionary).is_empty():
+		c["details"] = (details as Dictionary).duplicate(true)
+		if (details as Dictionary).has("die"):
+			c["die"] = int(details.die)
+		if (details as Dictionary).has("enemy_target"):
+			c["enemy_target"] = int(details.enemy_target)
+	return c
+
+
+func _match_unit_choice_in(raw_choices: Array, opt: Dictionary) -> Dictionary:
+	var act := str(opt.get("action", ""))
+	var m_id := int(opt.get("model", -1))
+	var t_id := int(opt.get("target", -1))
+	var val := str(opt.get("value", ""))
+	for c_var: Variant in raw_choices:
+		if not c_var is Dictionary:
+			continue
+		var c: Dictionary = c_var
+		if str(c.get("action", "")) == act and int(c.get("model", -1)) == m_id and int(c.get("target", -1)) == t_id and str(c.get("value", "")) == val:
+			return c
+	return _option_to_choice(opt)
+
+
+func _dedupe(rows: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var seen: Dictionary = {}
+	for row: Dictionary in rows:
+		var key := var_to_str(row.get("command", {}))
+		if seen.has(key):
+			continue
+		seen[key] = true
+		out.append(row)
+	return out
+
+
+## First point satisfying the engine's own ingress validation (edge band for
+## Strategic Reserves, enemy clearance, overlap, terrain), or ZERO.
+func _ingress_point(state: Dictionary, model: int) -> Vector2:
+	if model < 0 or not state.get("units", {}).has(model):
+		return Vector2.ZERO
+	var half := Vector2(state.get("board_size", Vector2(43, 43))) * 0.5
+	var candidates: Array[Vector2] = []
+	var t := -half.x + 2.0
+	while t <= half.x - 2.0:
+		candidates.append(Vector2(t, -half.y + 2.0))
+		candidates.append(Vector2(t, half.y - 2.0))
+		t += 3.0
+	var t2 := -half.y + 2.0
+	while t2 <= half.y - 2.0:
+		candidates.append(Vector2(-half.x + 2.0, t2))
+		candidates.append(Vector2(half.x - 2.0, t2))
+		t2 += 3.0
+	var gx := -half.x + 6.0
+	while gx <= half.x - 6.0:
+		var gy := -half.y + 6.0
+		while gy <= half.y - 6.0:
+			candidates.append(Vector2(gx, gy))
+			gy += 6.0
+		gx += 6.0
+	for pt: Vector2 in candidates:
+		if Combat.UnitActions.UnitActionDispatch.ingress_position_error(state, model, pt).is_empty():
+			return pt
+	return Vector2.ZERO
+
+
+func _edge_point(state: Dictionary, p: Vector2) -> Vector2:
+	var half := Vector2(state.get("board_size", Vector2(43, 43))) * 0.5
+	var clamped := Vector2(clampf(p.x, -half.x + 1.0, half.x - 1.0), clampf(p.y, -half.y + 1.0, half.y - 1.0))
+	if absf(clamped.x) >= absf(clamped.y):
+		clamped.x = signf(clamped.x if clamped.x != 0.0 else 1.0) * maxf(absf(clamped.x), half.x - 5.0)
+	else:
+		clamped.y = signf(clamped.y if clamped.y != 0.0 else 1.0) * maxf(absf(clamped.y), half.y - 5.0)
+	return clamped
+
+
+func _living_owner_squads(state: Dictionary, owner: int) -> Array[int]:
+	var out: Array[int] = []
+	for sq_var: Variant in state.get("squads", {}):
+		var sq := int(sq_var)
+		if int(state.squads[sq].get("owner", -1)) == owner and not _living_squad_models(state, sq).is_empty():
+			out.append(sq)
+	out.sort()
+	return out
+
+
+func _living_squad_models(state: Dictionary, squad: int) -> Array[int]:
+	var out: Array[int] = []
+	for m_var: Variant in state.get("units", {}):
+		var u: Dictionary = state.units[m_var]
+		if int(u.get("squad", -1)) == squad and int(u.get("wounds", 0)) > 0 and bool(u.get("on_battlefield", true)):
+			out.append(int(m_var))
+	out.sort()
+	return out
+
+
+func _squad_center(state: Dictionary, squad: int) -> Vector2:
+	var sum := Vector2.ZERO
+	var mids := _living_squad_models(state, squad)
+	if mids.is_empty():
+		return sum
+	for mid: int in mids:
+		sum += Vector2(state.units[mid].position)
+	return sum / float(mids.size())
+
+
+func _nearest_target_squad(state: Dictionary, sq: int, candidates: Array[int]) -> int:
+	var origin := _squad_center(state, sq)
+	var best := -1
+	var best_d := INF
+	for c: int in candidates:
+		var d := origin.distance_to(_squad_center(state, c))
+		if d < best_d:
+			best_d = d
+			best = c
+	return best
+
+
+func _movement_goal_for_squad(state: Dictionary, ai_player: int, sq: int) -> Vector2:
+	var origin := _squad_center(state, sq)
+	var best := origin
+	var best_d := INF
+	for obj: Dictionary in state.get("mission", {}).get("objectives", []):
+		if int(obj.get("controller", 0)) != ai_player and obj.has("position"):
+			var p := Vector2(obj.position)
+			var d := origin.distance_to(p)
+			if d < best_d:
+				best_d = d
+				best = p
+	if best_d < INF:
+		return best
+	var enemy := 2 if ai_player == 1 else 1
+	var tgt := _nearest_target_squad(state, sq, _living_owner_squads(state, enemy))
+	return _squad_center(state, tgt) if tgt >= 0 else origin
