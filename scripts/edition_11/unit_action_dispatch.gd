@@ -2168,6 +2168,12 @@ static func choices(state: Dictionary, player: int) -> Array:
 				for objective_index in Actions.action_targets(state, squad):
 					if not Actions.start_error(state, squad, objective_index).is_empty(): continue
 					result.append(choice("%s: %s targets %s" % [action_name, state.squads[squad].name, state.mission.objectives[objective_index].name], "mission-" + mission_action, G.alive(state, squad)[0], objective_index))
+				if mission_action in Actions.TERRAIN_AREA_ACTIONS:
+					for area_index in Actions.terrain_area_targets(state, squad):
+						if not Actions.start_terrain_error(state, squad, area_index).is_empty(): continue
+						var areas_now := Actions.terrain_areas(state)
+						var area_name_now := str((areas_now[area_index] as Dictionary).get("name", "terrain area")) if area_index < areas_now.size() and areas_now[area_index] is Dictionary else "terrain area"
+						result.append(choice("%s: %s targets terrain area %s" % [action_name, state.squads[squad].name, area_name_now], "mission-" + mission_action, G.alive(state, squad)[0], area_index, "terrain:%d" % area_index))
 		for model: int in state.units:
 			var vulkan: Dictionary = state.units[model]
 			if vulkan.owner != player or vulkan.wounds <= 0 or not vulkan.get("on_battlefield", true) or A.identity(vulkan) != "vulkan-hestan": continue

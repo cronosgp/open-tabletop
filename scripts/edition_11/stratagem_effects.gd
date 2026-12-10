@@ -285,6 +285,43 @@ static func immediate_for_capability(capability_id: String) -> Dictionary:
 	return {}
 
 
+## Additional consolidation allowance (inches) from a live bucket entry
+## with consolidate_bonus (Overrun class): engaged squads gain the bonus;
+## unengaged squads gain up to consolidate_normal_move total instead when
+## the owning module reports the squad in Synapse Range (Tyranids). The
+## return value is always the *additional* amount over the base 3".
+static func consolidate_allowance_bonus(state: Dictionary, squad: int, engaged: bool) -> float:
+	var bonus := 0.0
+	if squad < 0 or not state.get("squads", {}).has(squad):
+		return bonus
+	for faction: String in MODULES:
+		var info: Array = MODULES[faction]
+		var bucket_root: Variant = state.get(str(info[0]), null)
+		if not bucket_root is Dictionary:
+			continue
+		var bucket: Variant = (bucket_root as Dictionary).get("active_stratagems", null)
+		if not bucket is Dictionary:
+			continue
+		var entries: Variant = (bucket as Dictionary).get(squad, (bucket as Dictionary).get(str(squad), {}))
+		if not entries is Dictionary:
+			continue
+		var table := _table_for(str(info[1]))
+		for stratagem_id_var: Variant in (entries as Dictionary).keys():
+			var effect: Variant = table.get(str(stratagem_id_var), null)
+			if not effect is Dictionary:
+				continue
+			var entry: Dictionary = (entries as Dictionary)[stratagem_id_var]
+			if not _duration_ok(effect, entry, state):
+				continue
+			if engaged and (effect as Dictionary).has("consolidate_bonus"):
+				bonus = maxf(bonus, float((effect as Dictionary).get("consolidate_bonus", 0)))
+			elif not engaged and (effect as Dictionary).has("consolidate_normal_move"):
+				var mod_script: Variant = load(str(info[1]))
+				if mod_script != null and mod_script.has_method("in_synapse_range") and bool(mod_script.call("in_synapse_range", state, squad)):
+					bonus = maxf(bonus, float((effect as Dictionary).get("consolidate_normal_move", 3)) - 3.0)
+	return bonus
+
+
 static func invuln_override(state: Dictionary, unit: Dictionary, melee: bool) -> int:
 	var squad := int(unit.get("squad", -1))
 	var best := 0

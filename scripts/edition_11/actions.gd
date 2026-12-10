@@ -36,6 +36,10 @@ const MISSION_ACTION_NAMES := {
 }
 ## Actions usable by multiple units per turn (each on a different objective).
 const UNLIMITED_TARGET_ACTIONS: Array[String] = [SABOTAGE, BOOBY_TRAP, DECOY, EXTRACT_INTELLIGENCE]
+## Actions whose rules target a terrain area: they accept either an
+## objective target (legacy shape) or a terrain-area target from
+## state.terrain.areas (see terrain_area_targets/start_terrain).
+const TERRAIN_AREA_ACTIONS: Array[String] = [BOOBY_TRAP, VANGUARD_OPERATION]
 const MARKER_STORES: Array[String] = ["trapped", "decoyed", "triangulated", "intel_markers", "link_markers", "locate_markers", "consecrated"]
 
 
@@ -154,6 +158,101 @@ static func action_targets(state: Dictionary, squad: int) -> Array[int]:
 				break
 	return result
 
+## Terrain areas from the battlefield layout (state.terrain.areas). The
+## objective-cover pseudo-areas built by ChapterApproved.terrain (bounds
+## identical to an objective's bounds) are excluded: they are objectives,
+## not independently targetable terrain.
+static func terrain_areas(state: Dictionary) -> Array:
+	var areas: Variant = state.get("terrain", {}).get("areas", []) if state.get("terrain", null) is Dictionary else []
+	return areas if areas is Array else []
+
+
+static func _is_objective_cover_area(state: Dictionary, area: Dictionary) -> bool:
+	if not area.get("bounds", null) is Rect2:
+		return false
+	for objective_var: Variant in state.get("mission", {}).get("objectives", []):
+		if objective_var is Dictionary and (objective_var as Dictionary).get("bounds", null) is Rect2 and (objective_var.bounds as Rect2) == (area.bounds as Rect2):
+			return true
+	return false
+
+
+static func _within_range_of_area(state: Dictionary, squad: int, area: Dictionary, reach: float = 3.0) -> bool:
+	if not area.get("bounds", null) is Rect2:
+		return false
+	var bounds: Rect2 = area.bounds
+	for model: int in Morale.living(state, squad):
+		var unit: Dictionary = state.units[model]
+		if not bool(unit.get("on_battlefield", true)):
+			continue
+		var pos := Vector2(unit.get("position", Vector2.ZERO))
+		var clamped := pos.clamp(bounds.position, bounds.end)
+		if clamped.distance_to(pos) - float(unit.get("radius", 0.0)) <= reach + 0.001:
+			return true
+	return false
+
+
+## Terrain-area indices (into state.terrain.areas) this squad's mission
+## action may target: only for TERRAIN_AREA_ACTIONS, non-cover areas within
+## 3 inches of a living model of the squad.
+static func terrain_area_targets(state: Dictionary, squad: int) -> Array[int]:
+	var result: Array[int] = []
+	if not state.get("squads", {}).has(squad):
+		return result
+	if _mission_action_for_squad(state, squad) not in TERRAIN_AREA_ACTIONS:
+		return result
+	var areas := terrain_areas(state)
+	for index in range(areas.size()):
+		var area: Variant = areas[index]
+		if not area is Dictionary:
+			continue
+		if _is_objective_cover_area(state, area):
+			continue
+		if _within_range_of_area(state, squad, area):
+			result.append(index)
+	return result
+
+
+static func start_terrain_error(state: Dictionary, squad: int, area_index: int) -> String:
+	var error := eligibility_error(state, squad)
+	if not error.is_empty(): return error
+	var owner := int(state.squads[squad].owner)
+	var action_id := _mission_action_for_squad(state, squad)
+	if action_id not in TERRAIN_AREA_ACTIONS or not has_mission_action(state, owner, action_id):
+		return "This mission does not offer a terrain-area action for this unit."
+	if state.phase != "shooting" or state.squads[squad].owner != state.active: return "Start this action during your Shooting phase."
+	if not state.pending_move.is_empty() or not state.pending_contact.is_empty(): return "Finish pending placement first."
+	if state.squads[squad].shot: return "A unit that has already shot this phase cannot start an action."
+	if action_id not in UNLIMITED_TARGET_ACTIONS:
+		for other: int in state.squads:
+			if state.squads[other].owner == state.active and state.squads[other].get("started_action_turn", -1) == state.turn:
+				return "This action can start once per army per turn."
+	if area_index not in terrain_area_targets(state, squad):
+		return "Select a terrain area within range of this unit."
+	if action_id == BOOBY_TRAP:
+		_ensure_marker_store(state)
+		for entry_var: Variant in state.mission.trapped.get(owner, state.mission.trapped.get(str(owner), [])):
+			if entry_var is Dictionary and int((entry_var as Dictionary).get("terrain_area", -1)) == area_index and int((entry_var as Dictionary).get("turn", -1)) == int(state.turn):
+				return "That terrain area is already trapped this turn."
+	return ""
+
+
+static func start_terrain(state: Dictionary, squad: int, area_index: int) -> void:
+	var action_id := _mission_action_for_squad(state, squad)
+	var areas := terrain_areas(state)
+	var area_name := str((areas[area_index] as Dictionary).get("name", "terrain area")) if area_index >= 0 and area_index < areas.size() and areas[area_index] is Dictionary else "terrain area"
+	state.squads[squad].started_action_turn = state.turn
+	state.squads[squad].action = {"id": action_id, "terrain_area": area_index, "turn": state.turn}
+	if action_id == BOOBY_TRAP:
+		# Completes immediately: the terrain area is trapped.
+		var booby_owner := int(state.squads[squad].owner)
+		_ensure_marker_store(state)
+		var trapped: Array = state.mission.trapped.get(booby_owner, state.mission.trapped.get(str(booby_owner), []))
+		trapped.append({"turn": int(state.turn), "terrain_area": area_index, "area_name": area_name})
+		state.mission.trapped[booby_owner] = trapped
+		state.squads[squad].last_action = {"id": action_id, "terrain_area": area_index, "turn": state.turn, "status": "completed"}
+		state.squads[squad].action = {}
+
+
 static func start_error(state: Dictionary, squad: int, objective: int) -> String:
 	var error := eligibility_error(state, squad)
 	if not error.is_empty(): return error
@@ -255,7 +354,10 @@ static func record_surveil(state: Dictionary, player: int, actor_squad: int, ene
 static func interrupt(state: Dictionary, squad: int, reason: String) -> void:
 	var action: Dictionary = state.squads[squad].get("action", {})
 	if action.is_empty(): return
-	state.squads[squad].last_action = {"id": action.id, "objective": action.objective, "turn": action.turn, "status": "failed", "reason": reason}
+	var failed_action: Dictionary = {"id": str(action.get("id", "")), "turn": int(action.get("turn", -1)), "status": "failed", "reason": reason}
+	if action.has("objective"): failed_action["objective"] = int(action.objective)
+	if action.has("terrain_area"): failed_action["terrain_area"] = int(action.terrain_area)
+	state.squads[squad].last_action = failed_action
 	state.squads[squad].action = {}
 	state.events.append({"revision": state.revision + 1, "message": "%s action failed: %s." % [state.squads[squad].name, reason]})
 
@@ -271,6 +373,33 @@ static func complete_end_turn(state: Dictionary) -> void:
 		var action: Dictionary = state.squads[squad].get("action", {})
 		if action.is_empty() or action.turn != state.turn: continue
 		var owner_now := int(state.squads[squad].owner)
+		if action.has("terrain_area"):
+			# Terrain-area Variant: Vanguard Operation completes at end of
+			# turn when no enemy unit is within the chosen terrain area.
+			# (Booby Trap completes immediately in start_terrain.)
+			if str(action.id) == VANGUARD_OPERATION:
+				var terrain_done_areas := terrain_areas(state)
+				var terrain_area_idx := int(action.terrain_area)
+				var enemy_inside_terrain := false
+				if terrain_area_idx >= 0 and terrain_area_idx < terrain_done_areas.size() and terrain_done_areas[terrain_area_idx] is Dictionary and (terrain_done_areas[terrain_area_idx] as Dictionary).get("bounds", null) is Rect2:
+					var terrain_bounds: Rect2 = (terrain_done_areas[terrain_area_idx] as Dictionary).bounds
+					for enemy_model_t: int in state.units:
+						var enemy_unit_t: Dictionary = state.units[enemy_model_t]
+						if int(enemy_unit_t.get("owner", -1)) == owner_now or int(enemy_unit_t.get("wounds", 0)) <= 0 or not bool(enemy_unit_t.get("on_battlefield", true)): continue
+						if Terrain.within(enemy_unit_t, terrain_bounds):
+							enemy_inside_terrain = true
+							break
+				if enemy_inside_terrain:
+					interrupt(state, squad, "enemy units remain within the chosen terrain area")
+					continue
+				_ensure_marker_store(state)
+				var vanguard_terrain_done: Array = state.mission.vanguard_completed.get(owner_now, state.mission.vanguard_completed.get(str(owner_now), []))
+				vanguard_terrain_done.append({"turn": int(state.turn), "terrain_area": terrain_area_idx, "squad": squad})
+				state.mission.vanguard_completed[owner_now] = vanguard_terrain_done
+				state.squads[squad].last_action = {"id": str(action.id), "terrain_area": terrain_area_idx, "turn": int(state.turn), "status": "completed"}
+				state.squads[squad].action = {}
+				state.events.append({"revision": state.revision + 1, "message": "%s completed Vanguard Operation in a terrain area." % [state.squads[squad].name]})
+			continue
 		if str(action.id) == VANGUARD_OPERATION:
 			# Completes at end of turn if no enemy units are within the terrain area.
 			var enemy_inside := false

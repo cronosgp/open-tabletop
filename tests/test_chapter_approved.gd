@@ -182,6 +182,54 @@ func run() -> void:
 	secure.phase = "end_turn"
 	M.score(secure)
 	check(secure.mission.asset_secured_turn[1] == secure.turn and secure.mission.primary[1] >= 4, "Secure Asset scores only after an explicit successful action")
+	# Terrain-area actions: Booby Trap / Vanguard Operation may target a
+	# non-objective terrain area from the layout (state.terrain.areas).
+	var trapped_state := s.duplicate(true)
+	trapped_state.mission.primary_id = "death-trap"; trapped_state.mission.primary_ids = {1: "death-trap", 2: "death-trap"}; trapped_state.mission.actions = ["booby-trap"]; trapped_state.mission.actions_by_player = {1: ["booby-trap"], 2: ["booby-trap"]}
+	trapped_state.mission.attacker = 1; trapped_state.mission.defender = 2
+	trapped_state.phase = "shooting"; trapped_state.active = 1; trapped_state.round = 2; trapped_state.turn = 3
+	var trap_squad := -1
+	for squad: int in trapped_state.squads:
+		if trapped_state.squads[squad].owner == 1 and not G.alive(trapped_state, squad).is_empty(): trap_squad = squad; break
+	var trap_model: int = G.alive(trapped_state, trap_squad)[0]
+	var trap_pos: Vector2 = trapped_state.units[trap_model].position
+	trapped_state.terrain.areas.append({"name": "Ruined manufactorum", "category": "heavy", "bounds": Rect2(trap_pos - Vector2(3, 2), Vector2(6, 4)), "features": []})
+	var trap_area_index: int = trapped_state.terrain.areas.size() - 1
+	var trap_targets: Array = Actions.terrain_area_targets(trapped_state, trap_squad)
+	check(trap_area_index in trap_targets and 0 not in trap_targets, "Booby Trap targets the appended terrain area and excludes objective-cover areas: %s" % str(trap_targets))
+	check(Actions.start_terrain_error(trapped_state, trap_squad, trap_area_index).is_empty(), "Booby Trap accepts the terrain-area target")
+	Actions.start_terrain(trapped_state, trap_squad, trap_area_index)
+	var trap_entries: Array = (trapped_state.mission.get("trapped", {}) as Dictionary).get(1, [])
+	check(trap_entries.size() == 1 and int((trap_entries[0] as Dictionary).get("terrain_area", -1)) == trap_area_index, "Booby Trap records the trapped terrain area immediately")
+	trapped_state.phase = "end_turn"
+	M.score(trapped_state)
+	check(trapped_state.mission.primary[1] >= 5, "Death Trap scores +5 for the terrain-area trap")
+	# Dispatch offering/execution of terrain choices is exercised by the
+	# soak/golden real-battle runs (choices() is actor-gated behind battle
+	# setup); the rules API above is the consumption point.
+	# Vanguard Operation on a terrain area completes only with no enemy inside.
+	var vanguard_state := s.duplicate(true)
+	vanguard_state.mission.primary_id = "vanguard-operation"; vanguard_state.mission.primary_ids = {1: "vanguard-operation", 2: "vanguard-operation"}; vanguard_state.mission.actions = ["vanguard-operation"]; vanguard_state.mission.actions_by_player = {1: ["vanguard-operation"], 2: ["vanguard-operation"]}
+	vanguard_state.mission.attacker = 1; vanguard_state.mission.defender = 2
+	vanguard_state.phase = "shooting"; vanguard_state.active = 1; vanguard_state.round = 2; vanguard_state.turn = 3
+	var vanguard_squad := -1
+	for squad: int in vanguard_state.squads:
+		if vanguard_state.squads[squad].owner == 1 and not G.alive(vanguard_state, squad).is_empty(): vanguard_squad = squad; break
+	var vanguard_pos: Vector2 = vanguard_state.units[G.alive(vanguard_state, vanguard_squad)[0]].position
+	vanguard_state.terrain.areas.append({"name": "Collapsed bastion", "category": "heavy", "bounds": Rect2(vanguard_pos - Vector2(3, 2), Vector2(6, 4)), "features": []})
+	var vanguard_area_index: int = vanguard_state.terrain.areas.size() - 1
+	check(Actions.start_terrain_error(vanguard_state, vanguard_squad, vanguard_area_index).is_empty(), "Vanguard Operation accepts the terrain-area target")
+	Actions.start_terrain(vanguard_state, vanguard_squad, vanguard_area_index)
+	var vanguard_blocked := vanguard_state.duplicate(true)
+	Actions.complete_end_turn(vanguard_state)
+	var vanguard_done: Array = (vanguard_state.mission.get("vanguard_completed", {}) as Dictionary).get(1, [])
+	check(vanguard_done.size() == 1 and int((vanguard_done[0] as Dictionary).get("terrain_area", -1)) == vanguard_area_index, "Vanguard Operation completes on the empty terrain area")
+	var enemy_model_inside := -1
+	for squad: int in vanguard_blocked.squads:
+		if vanguard_blocked.squads[squad].owner == 2 and not G.alive(vanguard_blocked, squad).is_empty(): enemy_model_inside = G.alive(vanguard_blocked, squad)[0]; break
+	vanguard_blocked.units[enemy_model_inside].position = (vanguard_blocked.terrain.areas[vanguard_area_index].bounds as Rect2).get_center()
+	Actions.complete_end_turn(vanguard_blocked)
+	check(((vanguard_blocked.mission.get("vanguard_completed", {}) as Dictionary).get(1, []) as Array).is_empty() and str((vanguard_blocked.squads[vanguard_squad].get("last_action", {}) as Dictionary).get("status", "")) == "failed", "Vanguard Operation fails when an enemy unit remains inside the terrain area")
 	var before := var_to_bytes(s)
 	var selection := pick(s, 1, "mission-terrain")
 	var foreign_mission_choice := submit_choice(s, 2, selection)

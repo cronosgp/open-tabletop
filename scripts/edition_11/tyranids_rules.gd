@@ -894,6 +894,7 @@ const STRATAGEM_EFFECTS := {
 	"broodguard-impulse": {"duration": "battle"},
 	"catalytic-biofortification": {"fnp": 4, "fnp_mortal_only": true},
 	"enfilading-emergence": {"keywords": ["sustained-hits:1", "ignores-cover"]},
+	"overrun": {"consolidate_bonus": 3, "consolidate_normal_move": 6, "duration": "phase"},
 	"imperative-dominance": {"duration": "turn"},
 	"invisible-hunter": {"duration": "battle"},
 	"parasitic-payload": {"fnp": 5, "damage_reduction": 1, "duration": "turn"},

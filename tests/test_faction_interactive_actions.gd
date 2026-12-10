@@ -388,5 +388,19 @@ func run() -> void:
 		check(bool(disembark_state.units[disembark_model].get("on_battlefield", false)), "disembarked Berzerker %d on the battlefield" % disembark_model)
 		check(Vector2(disembark_state.units[disembark_model].position).distance_to(Vector2(0, 0)) <= 6.5, "disembarked Berzerker %d within 6 inches of the Rhino" % disembark_model)
 	check(not disembark_state.squads[81].has("embarked_in"), "disembarked squad embarked state cleared")
+	# Overrun consolidation allowance (reader consumption): engaged gains
+	# +3 inches; unengaged in Synapse Range may Normal-move 6" instead.
+	var overrun_state: Dictionary = {
+		"phase": "fight", "active": 2, "turn": 2, "round": 2, "revision": 0,
+		"test_winner": 0, "cp": {1: 5, 2: 5},
+		"tyranids": {"enabled": true, "detachments": {2: "invasion-fleet"}, "active_stratagems": {10: {"overrun": {"turn": 2, "phase_key": "2:fight"}}}},
+		"squads": {10: {"id": 10, "owner": 2, "faction": "Tyranids"}},
+		"units": {100: {"squad": 10, "owner": 2, "wounds": 5, "max_wounds": 5, "position": Vector2(0, 0), "on_battlefield": true, "definition_id": "40kdc:11e:tyranids:termagants", "keywords": ["SYNAPSE", "INFANTRY"]}},
+	}
+	var overrun_effects: Variant = load("res://scripts/edition_11/stratagem_effects.gd")
+	check(absf(float(overrun_effects.call("consolidate_allowance_bonus", overrun_state, 10, true)) - 3.0) < 0.001, "Overrun grants +3 consolidation inches while engaged")
+	check(absf(float(overrun_effects.call("consolidate_allowance_bonus", overrun_state, 10, false)) - 3.0) < 0.001, "Overrun in Synapse Range grants the 6-inch Normal move instead (additional 3 over base)")
+	overrun_state.units[100].keywords = ["INFANTRY"]
+	check(absf(float(overrun_effects.call("consolidate_allowance_bonus", overrun_state, 10, false))) < 0.001, "Overrun Normal-move clause requires Synapse Range")
 	print("Faction interactive actions: %d failures" % failures)
 	quit(0 if failures == 0 else 1)

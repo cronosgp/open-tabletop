@@ -1606,6 +1606,10 @@ static func begin_contact_move(state: Dictionary, player: int, model: int, kind:
 		if not singular_will_rolls.has(singular_will_key):
 			singular_will_rolls[singular_will_key] = singular_will_roll.duplicate(true)
 			state.singular_will_rolls = singular_will_rolls.duplicate(true)
+	if kind in ["consolidate_ongoing", "consolidate_engaging", "consolidate_objective"]:
+		# Consolidate-conditional stratagems (Overrun class): extra inches
+		# from a live bucket entry; unengaged Synapse units may Normal-move.
+		maximum += StratagemEffects.consolidate_allowance_bonus(state, squad, _engaged(state, squad))
 	var move := ContactActions.draft(state, squad, kind, targets, maximum)
 	if kind == "charge":
 		move.take_to_skies = bool(state.pending_charge.get("take_to_skies", false))
@@ -3019,7 +3023,15 @@ static func unit_action(state: Dictionary, player: int, selected: Dictionary, po
 	if selected not in unit_choices(state, player): return "This unit ability choice is no longer legal."
 	var working := state.duplicate(true)
 	if Mission.actor(working) > 0 or str(selected.get("action", "")).begins_with("mission-"):
-		var mission_error := Mission.apply(working, player, selected, roller)
+		# Mission-action choices (objective/terrain actions) execute through
+		# UnitActions.apply; mission-setup choices through Mission.apply.
+		var mission_action_choice := str(selected.get("action", "")).trim_prefix("mission-") in ["secure-asset", "sabotage", "booby-trap", "decoy", "sensor-sweep", "triangulate", "surveil-the-foe", "extract-intelligence", "maintain-control", "vanguard-operation"]
+		var mission_error := ""
+		if mission_action_choice:
+			var mission_action_result: Dictionary = UnitActions.apply(working, player, selected, point, roller, destination_elevation)
+			mission_error = str(mission_action_result.get("error", ""))
+		else:
+			mission_error = Mission.apply(working, player, selected, roller)
 		if not mission_error.is_empty(): return mission_error
 		if selected.action == "mission-side": Deployment.begin(working)
 		var mission_event_label := str(selected.label)

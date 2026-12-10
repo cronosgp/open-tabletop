@@ -1034,6 +1034,16 @@ static func apply(state: Dictionary, player: int, selected: Dictionary, point: V
 		if mission_action_id in Actions.MISSION_ACTION_IDS:
 			if not Actions.has_mission_action(state, player, mission_action_id):
 				return {"error": "%s requires the selected current mission and one of your units." % str(Actions.MISSION_ACTION_NAMES.get(mission_action_id, mission_action_id))}
+			if mission_action_id in Actions.TERRAIN_AREA_ACTIONS and str(selected.get("value", "")).begins_with("terrain:"):
+				var terrain_area_index := int(selected.get("target", -1))
+				var terrain_error := Actions.start_terrain_error(state, mission_squad, terrain_area_index)
+				if not terrain_error.is_empty(): return {"error": terrain_error}
+				Actions.start_terrain(state, mission_squad, terrain_area_index)
+				var terrain_areas_now := Actions.terrain_areas(state)
+				var terrain_area_name := str((terrain_areas_now[terrain_area_index] as Dictionary).get("name", "terrain area")) if terrain_area_index >= 0 and terrain_area_index < terrain_areas_now.size() and terrain_areas_now[terrain_area_index] is Dictionary else "terrain area"
+				if mission_action_id == Actions.BOOBY_TRAP:
+					return {"message": "%s trapped terrain area %s." % [state.squads[mission_squad].name, terrain_area_name]}
+				return {"message": "%s started %s in terrain area %s; complete it at end of turn with no enemy units inside." % [state.squads[mission_squad].name, str(Actions.MISSION_ACTION_NAMES.get(mission_action_id, mission_action_id)), terrain_area_name]}
 			var mission_error := Actions.start_error(state, mission_squad, int(selected.get("target", -1)))
 			if not mission_error.is_empty(): return {"error": mission_error}
 			Actions.start(state, mission_squad, int(selected.get("target", -1)))

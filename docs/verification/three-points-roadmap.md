@@ -323,18 +323,33 @@ windowed OpenGL captures for the HUD panel.
   Fire and Fade (away + no-charge), Momentum Feedback (surge toward), and
   Aggressive Disembarkation (within 6" of the Rhino, embarked cleared).
 
+- **Terrain-area targets and consolidation-conditional moves (follow-up
+  7).** Booby Trap and Vanguard Operation now accept terrain-area targets
+  from the battlefield layout (`state.terrain.areas`) in addition to
+  objectives: non-cover areas within 3" of the acting unit are offered
+  (`terrain_area_targets`), Booby Trap traps the area immediately (the
+  existing Death Trap scoring counts it), Vanguard Operation completes at
+  end of turn only when no enemy model is inside the area bounds.
+  Dispatch offers terrain choices (`value = "terrain:<index>"`) and
+  mission-action choices now execute through `UnitActions.apply` instead
+  of being rejected as unknown mission choices. *Overrun* (Tyranids)
+  consumes at consolidation time: `begin_contact_move` adds the bucket's
+  consolidation allowance (+3" while engaged; the 6" Normal-move total
+  instead while unengaged in Synapse Range) via
+  `StratagemEffects.consolidate_allowance_bonus`. Chapter Approved suite
+  asserts terrain trap + scoring, Vanguard completion/interruption, and
+  the FIA suite asserts the Overrun reader branches.
+
 ## Boundaries
 
 - Separate-machine two-PC LAN validation and human 5-round playtests remain
   explicit external gates; nothing here claims them as passed.
 - Stratagems in non-default detachments of the ten activator modules record
   real CP-costed activations in their module buckets; combat effects apply
-  where a consuming hook exists (listed above). The remaining bucket-only
-  cards are context-conditional effects (consolidate-conditional moves,
-  Flow of Magic set-up areas, set Ballistic Skill to 3+) with no primitive
-  or needing decision-window plumbing. Auto-placement/auto-movement for
-  immediates chooses deterministically (safest legal spot / nearest-enemy
-  direction, step-down on illegality); a human placement choice is only
-  honoured when a payload position/direction is supplied, and terrain
-  footprints are not treated as placement blockers (matching other
-  auto-placements).
+  where a consuming hook exists (listed above). The remaining bounded
+  clauses have no primitive (Flow of Magic set-up areas, set Ballistic
+  Skill to 3+). Auto-placement/auto-movement for immediates chooses
+  deterministically (safest legal spot / nearest-enemy direction,
+  step-down on illegality); a human placement choice is only honoured when
+  a payload position/direction is supplied, and terrain footprints are not
+  treated as placement blockers (matching other auto-placements).
