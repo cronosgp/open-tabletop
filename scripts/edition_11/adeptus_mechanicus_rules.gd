@@ -831,7 +831,6 @@ const STRATAGEM_EFFECTS := {
 	"luminescent-blessing": {"duration": "turn"},
 	"machine-spirit-resurgent": {"hit_reroll": "all", "wound_reroll": "all", "duration": "turn"},
 	"machine-superiority": {"duration": "turn"},
-	"momentum-feedback": {"fnp": 6, "duration": "battle"},
 	"motive-imperative": {"duration": "turn"},
 	"neural-overload": {"duration": "turn"},
 	"programmed-withdrawal": {"duration": "battle"},
@@ -869,7 +868,6 @@ const STRATAGEM_FLAGS := {
 	"expedited-purge-protocol": {"charge_after_advance": true},
 	"extinction-order": {"battleshock_enemy": true, "battleshock_range": 12},
 	"machine-superiority": {"shoot_after_fallback": true, "duration": "turn"},
-	"momentum-feedback": {"move_bonus": 6, "duration": "turn"},
 	"motive-imperative": {"move_bonus": 3, "duration": "turn"},
 	"reactive-safeguard": {"move_bonus": 2},
 	"tribute-of-emphatic-veneration": {"battleshock_enemy": true, "battleshock_range": 12, "duration": "turn"},
@@ -877,6 +875,8 @@ const STRATAGEM_FLAGS := {
 }
 
 const STRATAGEM_IMMEDIATES := {
+	"analytical-divination": {"move_allowance": "D6", "move_direction": "toward_enemy"},
 	"litany-of-the-electromancer": {"mortal_aura_range": 6, "mortal_aura_save": 5, "mortal_aura_dice": "D3"},
+	"momentum-feedback": {"move_allowance": "D6", "move_direction": "toward_enemy"},
 	"programmed-withdrawal": {"redeploy_reserves": true},
 }

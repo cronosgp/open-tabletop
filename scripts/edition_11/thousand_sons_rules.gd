@@ -834,6 +834,7 @@ const STRATAGEM_FLAGS := {
 
 const STRATAGEM_IMMEDIATES := {
 	"blessed-transmutations": {"return_models": "D3+1"},
+	"ethereal-phantasm": {"move_allowance": "D6", "move_direction": "toward_enemy"},
 	"glimmershift-portal": {"redeploy_reserves": true},
 	"through-the-veil": {"setup_anywhere": true, "setup_exclusion": 6},
 	"twisted-mirage": {"setup_anywhere": true, "setup_exclusion": 6, "setup_exclusion_monster": 8, "setup_no_charge": true, "setup_prefer_keyword": "TZEENTCH MUTANT"},

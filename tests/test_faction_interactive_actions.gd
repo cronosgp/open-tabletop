@@ -331,5 +331,62 @@ func run() -> void:
 		check(Vector2(we_setup_state.units[summoned_model].position).distance_to(Vector2(0, 0)) <= 9.5, "Summoned Bloodletter %d wholly within 9 inches of the destroyed anchor" % summoned_model)
 		check(Vector2(we_setup_state.units[summoned_model].position).distance_to(Vector2(20, 0)) > 6.0, "Summoned Bloodletter %d more than 6 inches from the enemy" % summoned_model)
 	check(int((we_setup_state.get("faction_stratagem_once_round", {}) as Dictionary).get("summoned-by-slaughter", -1)) == 2, "Summoned by Slaughter once-per-round ledger recorded")
+	# Fire and Fade: surge-move immediate away from the enemy, with the
+	# no-charge restriction (Aeldari Warhost).
+	var fade_state: Dictionary = {
+		"phase": "shooting", "active": 2, "turn": 2, "round": 2, "revision": 0,
+		"test_winner": 0, "cp": {1: 5, 2: 5}, "board_size": Vector2(60, 44),
+		"detachments": {2: "warhost"},
+		"aeldari": {"enabled": true, "detachments": {2: "warhost"}, "active_stratagems": {}, "used_once": {}},
+		"squads": {50: {"id": 50, "owner": 2, "faction": "Aeldari", "name": "Dire Avengers"}, 51: {"id": 51, "owner": 1, "faction": "Space Marines", "name": "Intercessors"}},
+		"units": {
+			500: {"squad": 50, "owner": 2, "wounds": 1, "max_wounds": 1, "position": Vector2(0, 0), "on_battlefield": true, "definition_id": "40kdc:11e:aeldari:dire-avengers", "keywords": ["ASURYANI", "INFANTRY"]},
+			501: {"squad": 50, "owner": 2, "wounds": 1, "max_wounds": 1, "position": Vector2(2, 0), "on_battlefield": true, "definition_id": "40kdc:11e:aeldari:dire-avengers", "keywords": ["ASURYANI", "INFANTRY"]},
+			510: {"squad": 51, "owner": 1, "wounds": 2, "max_wounds": 2, "position": Vector2(6, 0), "on_battlefield": true, "definition_id": "40kdc:11e:adeptus-astartes:intercessor-squad", "keywords": ["ADEPTUS ASTARTES", "INFANTRY"]},
+		},
+	}
+	check(not _find(FIA.available_actions(fade_state, 2), "fire-and-fade").is_empty(), "Fire and Fade offered in own Shooting phase")
+	var fade_result := MCS.execute(fade_state, 2, {"kind": MCS.FACTION_INTERACTIVE_ACTION, "action_id": "fire-and-fade", "squad": 50, "revision": 0}, func(): return 6)
+	check(str(fade_result.get("error", "")).is_empty(), "Fire and Fade executes: %s" % str(fade_result.get("error", "")))
+	check(Vector2(fade_state.units[500].position).distance_to(Vector2(0, 0)) >= 6.5 and Vector2(fade_state.units[500].position).x < 0.0, "Fire and Fade moves the unit away from the enemy (rolled D6+1 = 7): %s" % str(fade_state.units[500].position))
+	check(int(fade_state.squads[50].get("cannot_charge_until_turn", -1)) == 2, "Fire and Fade unit cannot charge this turn")
+	# Momentum Feedback: surge-move immediate toward the enemy (AdMech).
+	var surge_state: Dictionary = {
+		"phase": "shooting", "active": 1, "turn": 2, "round": 2, "revision": 0,
+		"test_winner": 0, "cp": {1: 5, 2: 5}, "board_size": Vector2(60, 44),
+		"detachments": {2: "luminen-auto-choir"},
+		"adeptus_mechanicus": {"enabled": true, "detachments": {2: "luminen-auto-choir"}, "active_stratagems": {}, "used_once": {}},
+		"squads": {60: {"id": 60, "owner": 2, "faction": "Adeptus Mechanicus", "name": "Electro-Priests"}, 61: {"id": 61, "owner": 1, "faction": "Space Marines", "name": "Intercessors"}},
+		"units": {
+			600: {"squad": 60, "owner": 2, "wounds": 2, "max_wounds": 2, "position": Vector2(0, 0), "on_battlefield": true, "definition_id": "40kdc:11e:adeptus-mechanicus:electro-priests", "keywords": ["ELECTRO-PRIESTS", "INFANTRY"]},
+			610: {"squad": 61, "owner": 1, "wounds": 2, "max_wounds": 2, "position": Vector2(10, 0), "on_battlefield": true, "definition_id": "40kdc:11e:adeptus-astartes:intercessor-squad", "keywords": ["ADEPTUS ASTARTES", "INFANTRY"]},
+		},
+	}
+	check(not _find(FIA.available_actions(surge_state, 2), "momentum-feedback").is_empty(), "Momentum Feedback offered in opponent Shooting phase")
+	var surge_result := MCS.execute(surge_state, 2, {"kind": MCS.FACTION_INTERACTIVE_ACTION, "action_id": "momentum-feedback", "squad": 60, "revision": 0}, func(): return 4)
+	check(str(surge_result.get("error", "")).is_empty(), "Momentum Feedback executes: %s" % str(surge_result.get("error", "")))
+	check(absf(Vector2(surge_state.units[600].position).distance_to(Vector2(10, 0)) - 6.0) < 0.5, "Momentum Feedback surges 4 inches toward the enemy (rolled D6 = 4): %s" % str(surge_state.units[600].position))
+	# Aggressive Disembarkation: embarked unit is set up within 6 inches of
+	# the transport and its embarked state is cleared (World Eaters).
+	var disembark_state: Dictionary = {
+		"phase": "movement", "active": 2, "turn": 2, "round": 2, "revision": 0,
+		"test_winner": 0, "cp": {1: 5, 2: 5}, "board_size": Vector2(60, 44),
+		"detachments": {2: "goretrack-onslaught"},
+		"world_eaters": {"enabled": true, "detachments": {2: "goretrack-onslaught"}, "active_stratagems": {}, "used_once": {}},
+		"squads": {80: {"id": 80, "owner": 2, "faction": "World Eaters", "name": "Rhino"}, 81: {"id": 81, "owner": 2, "faction": "World Eaters", "name": "Khorne Berzerkers", "embarked_in": 800}, 83: {"id": 83, "owner": 1, "faction": "Space Marines", "name": "Intercessors"}},
+		"units": {
+			800: {"squad": 80, "owner": 2, "wounds": 10, "max_wounds": 10, "position": Vector2(0, 0), "on_battlefield": true, "definition_id": "40kdc:11e:world-eaters:rhino", "keywords": ["RHINO", "VEHICLE", "TRANSPORT"]},
+			810: {"squad": 81, "owner": 2, "wounds": 1, "max_wounds": 1, "position": Vector2(0, 0), "on_battlefield": false, "definition_id": "40kdc:11e:world-eaters:khorne-berzerkers", "keywords": ["KHORNE BERZERKERS", "INFANTRY"]},
+			811: {"squad": 81, "owner": 2, "wounds": 1, "max_wounds": 1, "position": Vector2(0, 0), "on_battlefield": false, "definition_id": "40kdc:11e:world-eaters:khorne-berzerkers", "keywords": ["KHORNE BERZERKERS", "INFANTRY"]},
+			830: {"squad": 83, "owner": 1, "wounds": 2, "max_wounds": 2, "position": Vector2(15, 0), "on_battlefield": true, "definition_id": "40kdc:11e:adeptus-astartes:intercessor-squad", "keywords": ["ADEPTUS ASTARTES", "INFANTRY"]},
+		},
+	}
+	check(not _find(FIA.available_actions(disembark_state, 2), "aggressive-disembarkation").is_empty(), "Aggressive Disembarkation offered in own Movement phase")
+	var disembark_result := MCS.execute(disembark_state, 2, {"kind": MCS.FACTION_INTERACTIVE_ACTION, "action_id": "aggressive-disembarkation", "squad": 80, "target_squad": 81, "revision": 0}, func(): return 6)
+	check(str(disembark_result.get("error", "")).is_empty(), "Aggressive Disembarkation executes: %s" % str(disembark_result.get("error", "")))
+	for disembark_model: int in [810, 811]:
+		check(bool(disembark_state.units[disembark_model].get("on_battlefield", false)), "disembarked Berzerker %d on the battlefield" % disembark_model)
+		check(Vector2(disembark_state.units[disembark_model].position).distance_to(Vector2(0, 0)) <= 6.5, "disembarked Berzerker %d within 6 inches of the Rhino" % disembark_model)
+	check(not disembark_state.squads[81].has("embarked_in"), "disembarked squad embarked state cleared")
 	print("Faction interactive actions: %d failures" % failures)
 	quit(0 if failures == 0 else 1)

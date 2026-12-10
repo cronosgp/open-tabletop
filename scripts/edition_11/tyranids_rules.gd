@@ -920,6 +920,7 @@ const STRATAGEM_FLAGS := {
 
 const STRATAGEM_IMMEDIATES := {
 	"endless-swarm": {"return_models": "D3+3"},
+	"hypersensory-scillia": {"move_allowance": "6", "move_direction": "toward_enemy"},
 	"invisible-hunter": {"redeploy_reserves": true},
 	"rapacious-hunger": {"heal": "D3"},
 	"replenishing-swarms": {"return_models": "D3+1", "heal": "D3+1"},

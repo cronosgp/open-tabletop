@@ -293,6 +293,36 @@ windowed OpenGL captures for the HUD panel.
   restriction and the Summoned by Slaughter anchor placement with its
   once-per-round ledger.
 
+- **Move immediates and disembarkation (follow-up 6).** Surge /
+  Normal-move-after-fighting cards now consume through formation
+  translation in the dispatcher (`_apply_move_immediate`): the rolled
+  allowance (D6/D3 variants and fixed values) is applied toward or away
+  from the nearest enemy model (explicit payload direction wins), stepping
+  down to two-thirds/one-third when the full move would leave the board or
+  overlap a base; away moves must end out of Engagement Range. Wired
+  cards include the reaction moves (*Hypersensory Scillia*, *Millennia of
+  Experience*, *Predatory Pursuit*, *Relentless Pursuit*, *Snare of Fire*,
+  *Ethereal Phantasm*, *Analytical Divination*, *Draw Them Out*,
+  *Triggered Alerts*, *Swift Interception*, *Weaving Stride*), surge
+  retaliations (*Momentum Feedback*, *Devout Fanaticism*, *Stirred to
+  Action*, *Goaded to Fury*, *To the Favoured the Spoils*, *Vengeful
+  Sorrow*), post-shooting moves (*Burst of Speed*, *Rapid Dispersal*,
+  *Unrelenting Advance*, *Into the Breach*, *Overflight*), and the
+  hit-and-run class moving away with the no-charge restriction (*Fire and
+  Fade*, *Nomads of the Hidden Way*, *Phantasmal Mirage*, *Deceptive
+  Feint*). *Aggressive Disembarkation* and *Fury Unleashed* resolve through
+  the setup-placement helpers anchored on the transport model (wholly
+  within 6", engagement allowed), clearing `embarked_in`; *Fury Unleashed*
+  then surges the disembarked unit. Audited out as false positives:
+  *Massive Impact* and *Accuracy Under Pressure* (no move in their real
+  effects); *Overrun* stays bucket-only (consolidate-conditional). The
+  polluted *Momentum Feedback* FNP/move-bonus entries were removed.
+  Bounded: path/terrain traversal and per-card trigger conditions beyond
+  phase/turn gating are not modelled; disembark placement is auto-resolved
+  rather than opening the transport placement window. FIA suite asserts
+  Fire and Fade (away + no-charge), Momentum Feedback (surge toward), and
+  Aggressive Disembarkation (within 6" of the Rhino, embarked cleared).
+
 ## Boundaries
 
 - Separate-machine two-PC LAN validation and human 5-round playtests remain
@@ -300,10 +330,11 @@ windowed OpenGL captures for the HUD panel.
 - Stratagems in non-default detachments of the ten activator modules record
   real CP-costed activations in their module buckets; combat effects apply
   where a consuming hook exists (listed above). The remaining bucket-only
-  cards are surge/Normal-move-after-fighting effects and transport
-  disembarkation setups, which need movement-window/disembark plumbing,
-  plus clauses with no primitive (e.g. set Ballistic Skill to 3+, Flow of
-  Magic set-up areas). Auto-placement for setup immediates chooses the
-  safest legal spot deterministically; a human placement choice is only
-  honoured when a payload position is supplied, and terrain footprints
-  are not treated as placement blockers (matching other auto-placements).
+  cards are context-conditional effects (consolidate-conditional moves,
+  Flow of Magic set-up areas, set Ballistic Skill to 3+) with no primitive
+  or needing decision-window plumbing. Auto-placement/auto-movement for
+  immediates chooses deterministically (safest legal spot / nearest-enemy
+  direction, step-down on illegality); a human placement choice is only
+  honoured when a payload position/direction is supplied, and terrain
+  footprints are not treated as placement blockers (matching other
+  auto-placements).

@@ -771,6 +771,15 @@ const STRATAGEM_FLAGS := {
 
 const STRATAGEM_IMMEDIATES := {
 	"cost-of-victory": {"redeploy_reserves": true},
+	"deceptive-feint": {"move_allowance": "D3+3", "move_direction": "away_enemy"},
+	"fire-and-fade": {"move_allowance": "D6+1", "move_direction": "away_enemy", "move_no_charge": true},
+	"into-the-breach": {"move_allowance": "D6+1", "move_direction": "toward_enemy"},
+	"nomads-of-the-hidden-way": {"move_allowance": "D6", "move_direction": "away_enemy", "move_no_charge": true},
+	"overflight": {"move_allowance": "7", "move_direction": "toward_enemy"},
+	"phantasmal-mirage": {"move_allowance": "D6", "move_direction": "away_enemy", "move_no_charge": true},
+	"venomous-wrath": {"move_allowance": "6", "move_direction": "toward_enemy", "move_no_charge": true},
+	"vengeful-sorrow": {"move_allowance": "D6+1", "move_direction": "toward_enemy"},
+	"weaving-stride": {"move_allowance": "6", "move_direction": "toward_enemy"},
 	"daring-riders": {"setup_anywhere": true, "setup_exclusion": 6, "setup_no_charge_within": 8},
 	"exit-the-stage": {"redeploy_reserves": true},
 	"skyward-lunge": {"redeploy_reserves": true},

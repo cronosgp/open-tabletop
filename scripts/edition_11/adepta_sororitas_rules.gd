@@ -754,4 +754,5 @@ const STRATAGEM_FLAGS := {
 
 const STRATAGEM_IMMEDIATES := {
 	"angelic-descent": {"redeploy_reserves": true},
+	"devout-fanaticism": {"move_allowance": "D6", "move_direction": "toward_enemy"},
 }

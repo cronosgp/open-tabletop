@@ -410,6 +410,11 @@ static func _apply_immediates(state: Dictionary, player: int, squad: int, descri
 	var capability_id := str(descriptor.get("capability_id", descriptor.get("action_id", "")))
 	if immediate.has("setup_anywhere") or immediate.has("setup_anchor_range"):
 		_apply_setup_placement(state, player, squad, descriptor, payload, result, immediate)
+	var move_squad := squad
+	if immediate.has("disembark_range"):
+		move_squad = _apply_disembark_immediate(state, player, squad, descriptor, payload, result, immediate)
+	if immediate.has("move_allowance"):
+		_apply_move_immediate(state, player, move_squad if move_squad >= 0 else squad, descriptor, payload, roller, result, immediate)
 	if bool(immediate.get("return_unit_reserves", false)):
 		var target_squad := int(payload.get("squad", squad))
 		if target_squad < 0 or int(state.squads.get(target_squad, {}).get("owner", -1)) != player or not _living_squad_models(state, target_squad).is_empty():
@@ -578,6 +583,204 @@ static func _apply_setup_placement(state: Dictionary, player: int, squad: int, d
 		round_table[str(descriptor.get("capability_id", descriptor.get("action_id", "")))] = int(state.get("round", 1))
 		state.faction_stratagem_once_round = round_table
 	result["message"] = str(result.get("message", "")) + " %s is set up on the battlefield." % str(state.squads[target_squad].get("name", "The arriving unit"))
+
+
+## Move immediates (surge / Normal-move-after-fighting class): the formation
+## is translated by the rolled allowance toward or away from the nearest
+## enemy model (explicit payload direction wins). Only steps whose bases
+## stay on the board without overlapping other models are applied (full,
+## then two-thirds, then one-third). Away moves must end out of engagement.
+## Path/terrain traversal is not modelled (bounded, like other
+## auto-placements); per-card trigger conditions beyond the dispatcher's
+## phase/turn gating are not re-validated.
+static func _move_amount(token: String, roller: Callable) -> int:
+	if token.begins_with("D6"):
+		var die := int(roller.call()) if roller.is_valid() else 6
+		var amount := clampi(die, 1, 6)
+		var plus := token.trim_prefix("D6+")
+		if plus != token and plus.is_valid_int():
+			amount += int(plus)
+		return amount
+	return _dice_amount(token, roller)
+
+
+static func _apply_move_immediate(state: Dictionary, player: int, squad: int, descriptor: Dictionary, payload: Dictionary, roller: Callable, result: Dictionary, immediate: Dictionary) -> void:
+	if squad < 0 or not state.get("squads", {}).has(squad):
+		return
+	var models: Array[int] = []
+	for model_id: int in _living_squad_models(state, squad):
+		models.append(model_id)
+	if models.is_empty():
+		return
+	var allowance := float(_move_amount(str(immediate.get("move_allowance", "6")), roller))
+	if allowance <= 0.0:
+		return
+	var centroid := Vector2.ZERO
+	for model_id2: int in models:
+		centroid += Vector2(state.units[model_id2].get("position", Vector2.ZERO))
+	centroid /= float(models.size())
+	var direction := _payload_direction(payload)
+	var enemy_models: Array[int] = []
+	for enemy_var: Variant in state.get("units", {}).keys():
+		var enemy_id := int(enemy_var)
+		var enemy_unit: Dictionary = state.units[enemy_id]
+		if int(enemy_unit.get("owner", -1)) != player and int(enemy_unit.get("wounds", 0)) > 0 and bool(enemy_unit.get("on_battlefield", true)):
+			enemy_models.append(enemy_id)
+	enemy_models.sort()
+	var nearest_enemy_pos := Vector2.INF
+	var nearest_d := INF
+	for enemy_id2: int in enemy_models:
+		var d := centroid.distance_to(Vector2(state.units[enemy_id2].get("position", Vector2.ZERO)))
+		if d < nearest_d:
+			nearest_d = d
+			nearest_enemy_pos = Vector2(state.units[enemy_id2].get("position", Vector2.ZERO))
+	if not direction.is_finite():
+		if not nearest_enemy_pos.is_finite():
+			result["message"] = str(result.get("message", "")) + " No enemy model could be moved toward or away from."
+			return
+		direction = (nearest_enemy_pos - centroid).normalized()
+		if str(immediate.get("move_direction", "toward_enemy")) == "away_enemy":
+			direction = -direction
+	if direction.length_squared() < 0.001:
+		return
+	direction = direction.normalized()
+	var away := str(immediate.get("move_direction", "toward_enemy")) == "away_enemy" and not _payload_direction(payload).is_finite()
+	var board_size := Vector2(state.get("board_size", Vector2(60, 44)))
+	var board_rect := Rect2(-board_size * 0.5, board_size)
+	var scales: Array[float] = []
+	if away:
+		scales.append(1.0)
+	else:
+		scales.append_array([1.0, 0.66, 0.33])
+	for scale: float in scales:
+		var new_positions: Array[Vector2] = []
+		for model_id3: int in models:
+			new_positions.append(Vector2(state.units[model_id3].get("position", Vector2.ZERO)) + direction * allowance * scale)
+		if not _move_positions_legal(state, models, new_positions, board_rect):
+			continue
+		if away and _min_enemy_edge(state, new_positions, models, enemy_models) <= 1.0:
+			result["message"] = str(result.get("message", "")) + " The unit could not end its move out of Engagement Range."
+			return
+		for idx in range(models.size()):
+			state.units[models[idx]].position = new_positions[idx]
+			state.units[models[idx]].moved = true
+		if bool(immediate.get("move_no_charge", false)):
+			state.squads[squad].cannot_charge_until_turn = int(state.get("turn", 1))
+		result["message"] = str(result.get("message", "")) + " %s makes a %.0f-inch move (%s)." % [str(state.squads[squad].get("name", "The unit")), allowance * scale, str(descriptor.get("label", descriptor.get("action_id", "")))]
+		return
+	result["message"] = str(result.get("message", "")) + " %s could not complete its move." % str(state.squads[squad].get("name", "The unit"))
+
+
+static func _payload_direction(payload: Dictionary) -> Vector2:
+	var params: Dictionary = payload.get("params", {}) if payload.get("params", {}) is Dictionary else {}
+	var raw: Variant = params.get("direction", payload.get("direction", null))
+	if raw is Vector2 and (raw as Vector2).length_squared() > 0.001:
+		return (raw as Vector2).normalized()
+	if raw is Array and (raw as Array).size() >= 2:
+		var vec := Vector2(float((raw as Array)[0]), float((raw as Array)[1]))
+		if vec.length_squared() > 0.001:
+			return vec.normalized()
+	return Vector2(NAN, NAN)
+
+
+static func _move_positions_legal(state: Dictionary, models: Array[int], new_positions: Array[Vector2], board_rect: Rect2) -> bool:
+	for idx in range(models.size()):
+		var placed: Dictionary = (state.units[models[idx]] as Dictionary).duplicate(true)
+		placed.position = new_positions[idx]
+		if not BaseGeometry.fits_inside_rect(placed, board_rect, 0.0):
+			return false
+		for other_var: Variant in state.get("units", {}).keys():
+			var other_id := int(other_var)
+			if other_id in models:
+				continue
+			var other: Dictionary = state.units[other_id]
+			if int(other.get("wounds", 0)) <= 0 or not bool(other.get("on_battlefield", true)):
+				continue
+			if new_positions[idx].distance_to(Vector2(other.get("position", Vector2.ZERO))) < BaseGeometry.bounding_radius(placed) + BaseGeometry.bounding_radius(other) + 2.0 and BaseGeometry.overlaps(placed, other, 0.001):
+				return false
+	return true
+
+
+static func _min_enemy_edge(state: Dictionary, new_positions: Array[Vector2], models: Array[int], enemy_models: Array[int]) -> float:
+	var best := INF
+	for idx in range(models.size()):
+		var placed: Dictionary = (state.units[models[idx]] as Dictionary).duplicate(true)
+		placed.position = new_positions[idx]
+		for enemy_id: int in enemy_models:
+			best = minf(best, BaseGeometry.edge_distance(placed, state.units[enemy_id]))
+	return best
+
+
+## Disembark immediates (Aggressive Disembarkation / Fury Unleashed class):
+## the embarked passenger squad is set up wholly within range of the
+## transport model (engagement allowed), reusing the setup-placement
+## legality/scan helpers. Bounded: placement is auto-resolved to the
+## safest legal spot toward the nearest enemy instead of opening the
+## transport placement window; the embarked state is cleared identically.
+## Returns the disembarked passenger squad (for a following surge move).
+static func _apply_disembark_immediate(state: Dictionary, player: int, squad: int, descriptor: Dictionary, payload: Dictionary, result: Dictionary, immediate: Dictionary) -> int:
+	var transport_model := -1
+	for model_id: int in _living_squad_models(state, squad):
+		transport_model = model_id
+		break
+	if transport_model < 0:
+		result["message"] = str(result.get("message", "")) + " No living transport model could disembark its passengers."
+		return squad
+	var passengers: Array[int] = []
+	var squad_ids: Array = state.get("squads", {}).keys()
+	squad_ids.sort()
+	for squad_var: Variant in squad_ids:
+		var candidate := int(squad_var)
+		if int(state.squads[candidate].get("embarked_in", -1)) == transport_model:
+			passengers.append(candidate)
+	if passengers.is_empty():
+		result["message"] = str(result.get("message", "")) + " No unit is embarked within the transport."
+		return squad
+	var passenger_squad := int(payload.get("target_squad", -1))
+	if passenger_squad not in passengers:
+		passenger_squad = passengers[0]
+		var prefer := str(immediate.get("disembark_prefer_keyword", ""))
+		if not prefer.is_empty():
+			for candidate2: int in passengers:
+				if _squad_has_keyword_any(state, candidate2, prefer):
+					passenger_squad = candidate2
+					break
+	var models := _living_reserves_models(state, passenger_squad)
+	if models.is_empty():
+		result["message"] = str(result.get("message", "")) + " The embarked unit could not disembark."
+		return squad
+	var anchor_model: Dictionary = (state.units[transport_model] as Dictionary).duplicate(true)
+	var reach := float(immediate.get("disembark_range", 6))
+	var offsets := _formation_offsets(state, models)
+	var enemy_models: Array[int] = []
+	for enemy_var2: Variant in state.get("units", {}).keys():
+		var enemy_id2 := int(enemy_var2)
+		var enemy_unit2: Dictionary = state.units[enemy_id2]
+		if int(enemy_unit2.get("owner", -1)) != player and int(enemy_unit2.get("wounds", 0)) > 0 and bool(enemy_unit2.get("on_battlefield", true)):
+			enemy_models.append(enemy_id2)
+	enemy_models.sort()
+	var board_size := Vector2(state.get("board_size", Vector2(60, 44)))
+	var board_rect := Rect2(-board_size * 0.5, board_size)
+	var center := _payload_point(payload)
+	var best_score := -1.0
+	if center.is_finite():
+		best_score = _setup_center_score(state, models, offsets, center, 0.0, anchor_model, reach, enemy_models, board_rect, false)
+	if best_score < 0.0:
+		center = Vector2(NAN, NAN)
+		for candidate3: Vector2 in _setup_scan_centers(board_size * 0.5, anchor_model, reach):
+			var score := _setup_center_score(state, models, offsets, candidate3, 0.0, anchor_model, reach, enemy_models, board_rect, false)
+			if score > best_score:
+				best_score = score
+				center = candidate3
+	if best_score < 0.0 or not center.is_finite():
+		result["message"] = str(result.get("message", "")) + " The embarked unit could not disembark within range of the transport."
+		return squad
+	for idx in range(models.size()):
+		state.units[models[idx]].position = center + offsets[idx]
+		state.units[models[idx]].on_battlefield = true
+	state.squads[passenger_squad].erase("embarked_in")
+	result["message"] = str(result.get("message", "")) + " %s disembarks and is set up within %.0f inches of the transport." % [str(state.squads[passenger_squad].get("name", "The embarked unit")), reach]
+	return passenger_squad
 
 
 static func _resolve_reserves_squad(state: Dictionary, player: int, preferred: int, immediate: Dictionary) -> int:

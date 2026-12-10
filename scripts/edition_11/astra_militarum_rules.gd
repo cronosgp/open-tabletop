@@ -801,6 +801,12 @@ const STRATAGEM_FLAGS := {
 }
 
 const STRATAGEM_IMMEDIATES := {
+	"burst-of-speed": {"move_allowance": "D6", "move_direction": "toward_enemy"},
+	"draw-them-out": {"move_allowance": "6", "move_direction": "toward_enemy"},
+	"rapid-dispersal": {"move_allowance": "D6", "move_direction": "toward_enemy"},
 	"reinforcements": {"return_unit_reserves": true, "once_per_battle": true},
+	"stirred-to-action": {"move_allowance": "D6", "move_direction": "toward_enemy"},
+	"swift-interception": {"move_allowance": "6", "move_direction": "toward_enemy"},
+	"triggered-alerts": {"move_allowance": "D3+3", "move_direction": "toward_enemy"},
 	"scouting-outriders": {"redeploy_reserves": true},
 }
