@@ -507,6 +507,46 @@ static func undying_actor(host, s: Dictionary) -> int:
 	return -1
 
 static func record_destroyed(host, s: Dictionary, model: int) -> void:
+	# Destruction ledger (Chapter Approved attribution): record every wiped
+	# squad once per turn/killer, including non-attack deaths that reach this
+	# common hook (Deadly Demise, hazard, stratagem mortal wounds). Killer is
+	# taken from the pending attack when present, else unattributed (-1).
+	if s.units.has(model):
+		var dead_unit: Dictionary = s.units[model]
+		var dead_squad := int(dead_unit.get("squad", -1))
+		var dead_owner := int(dead_unit.get("owner", -1))
+		if dead_squad >= 0 and int(dead_unit.get("wounds", 1)) <= 0 and s.squads.has(dead_squad) and host.living(s, dead_squad).is_empty():
+			var killer_squad := -1
+			var killer_owner := -1
+			var pending: Dictionary = s.get("pending_attack", {})
+			if pending is Dictionary and not pending.is_empty():
+				killer_squad = int(pending.get("squad", -1))
+				killer_owner = int(pending.get("player", -1))
+			var dedup_key := "%d:%d:%d" % [int(s.get("turn", 1)), dead_squad, killer_squad]
+			if not s.get("destruction_ledger", null) is Array:
+				s.destruction_ledger = []
+			var exists := false
+			for existing: Dictionary in s.destruction_ledger:
+				if str(existing.get("dedup_key", "")) == dedup_key:
+					exists = true
+					break
+			if not exists:
+				var victim_objectives: Array[int] = []
+				for obj_idx in range((s.get("mission", {}).get("objectives", []) as Array).size()):
+					if host.Objectives.in_range(dead_unit, s.mission.objectives[obj_idx]):
+						victim_objectives.append(obj_idx)
+				s.destruction_ledger.append({
+					"dedup_key": dedup_key,
+					"turn": int(s.get("turn", 1)),
+					"round": int(s.get("round", 1)),
+					"phase": str(s.get("phase", "")),
+					"victim_squad": dead_squad,
+					"victim_owner": dead_owner,
+					"killer_squad": killer_squad,
+					"killer_owner": killer_owner,
+					"killer_objectives": [],
+					"victim_objectives": victim_objectives,
+				})
 	if not host.A.enabled(s) or not s.units.has(model): return
 	var unit: Dictionary = s.units[model]
 	if unit.wounds > 0 or unit.get("lingering", false): return

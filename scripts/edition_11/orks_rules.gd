@@ -1384,3 +1384,46 @@ static func _near_any_objective(state: Dictionary, squad: int) -> bool:
 			if Objectives.in_range(state.units[model], objective):
 				return true
 	return false
+
+
+# --- Unified dispatcher interactive hooks (Milestone B completion) ---
+
+static func interactive_actions(state: Dictionary, player: int) -> Array:
+	var out: Array = []
+	if not enabled(state):
+		return out
+	if OrksWaaagh.war_cry_available(state, player):
+		out.append({"action_id": "waaagh-war-cry", "label": "Call da Waaagh! (War Cry)", "cp_cost": 0, "capability_id": "waaagh-war-cry", "summary": "Once per battle in Command phase: Waaagh! units are Riled Up until next turn."})
+	var squad_ids: Array = state.get("squads", {}).keys()
+	squad_ids.sort()
+	var big_mek_squads: Array[int] = []
+	var walker_squads: Array[int] = []
+	for squad_var: Variant in squad_ids:
+		var squad := int(squad_var)
+		if int(state.squads[squad].get("owner", -1)) != player or _living_squad_models(state, squad, true).is_empty():
+			continue
+		if _squad_has_keyword(state, squad, "PSYKER"):
+			out.append({"action_id": "visions-of-violence", "label": "Visions of Violence", "cp_cost": 0, "capability_id": "visions-of-violence", "squad": squad, "summary": "Psyker unit channels da Waaagh! with violent visions."})
+		for model: int in _living_squad_models(state, squad, true):
+			var slug := _slug_from_identity(str(state.units[model].get("definition_id", "")))
+			if slug.contains("big-mek") and squad not in big_mek_squads:
+				big_mek_squads.append(squad)
+			if ("walker" in slug or "dread" in slug or "killa-kan" in slug) and squad not in walker_squads:
+				walker_squads.append(squad)
+	for big_mek_squad: int in big_mek_squads:
+		for walker_squad: int in walker_squads:
+			if out.size() > 24:
+				break
+			out.append({"action_id": "dreadherder", "label": "Dreadherder", "cp_cost": 0, "capability_id": "dreadherder", "squad": big_mek_squad, "target_squad": walker_squad, "summary": "Big Mek herds the walker squad with da Waaagh! energy."})
+	return out
+
+
+static func execute_interactive_action(state: Dictionary, player: int, action_id: String, squad: int = -1, target_squad: int = -1, params: Dictionary = {}, roller: Callable = Callable()) -> Dictionary:
+	match action_id:
+		"waaagh-war-cry":
+			return OrksWaaagh.call_war_cry(state, player)
+		"visions-of-violence":
+			return activate_visions_of_violence(state, player, squad)
+		"dreadherder":
+			return activate_dreadherder(state, player, squad, target_squad)
+	return {"error": "Unknown Orks interactive action: " + action_id}

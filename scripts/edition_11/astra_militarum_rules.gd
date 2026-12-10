@@ -725,3 +725,69 @@ static func activate_stratagem(state: Dictionary, player: int, squad: int, strat
 	bucket.active_stratagems[squad] = existing
 	state["astra_militarum"] = bucket
 	return {"error": "", "cost_paid": cost, "stratagem": stratagem_id, "squad": squad}
+
+# --- Stratagem combat-effect table (Milestone C follow-up) ---
+# Generated from verified Wahapedia 11e card texts (live pages, Oct 2026 books;
+# see docs/verification/three-points-roadmap.md). Consumed by StratagemEffects.
+const STRATAGEM_EFFECTS := {
+	"ablative-plating": {"damage_reduction": 1},
+	"accuracy-under-pressure": {"hit_reroll": "all"},
+	"additional-armour": {"worsen_ap": 1},
+	"blazing-advance": {"duration": "turn"},
+	"clear-and-secure": {"hit_reroll": "all", "wound_reroll": "all"},
+	"courageous-diversion": {"fnp": 6},
+	"crack-shots": {"keywords": ["precision"], "ranged_only": true},
+	"engine-of-wrath": {"ap_improve": 2, "attacks_modifier": 6, "melee_only": true},
+	"final-hour": {"ranged_only": true, "duration": "battle"},
+	"furious-cannonade": {"ap_improve": 1},
+	"furious-fusillade": {"attacks_modifier": 1, "ranged_only": true},
+	"mobile-firebase": {"duration": "turn"},
+	"mordian-minute": {"strength_modifier": 1},
+	"move-out": {"fnp": 6},
+	"opening-salvo": {"wound_modifier": 1, "fnp": 4},
+	"purging-fire": {"keywords": ["lethal-hits"], "ranged_only": true},
+	"stalwart-protector": {"duration": "battle"},
+	"supporting-ordnance": {"hit_reroll": "all"},
+	"tactical-withdrawal": {"duration": "turn"},
+	"veteran-sharpshooters": {"keywords": ["ignores-cover"], "ranged_only": true},
+}
+
+
+# --- Unified dispatcher interactive hooks (Milestone B completion) ---
+
+static func interactive_actions(state: Dictionary, player: int) -> Array:
+	var out: Array = []
+	if not enabled(state):
+		return out
+	var officers: Array[int] = []
+	for model_var: Variant in state.get("units", {}).keys():
+		var model := int(model_var)
+		var unit: Dictionary = state.units[model]
+		if int(unit.get("owner", -1)) == player and int(unit.get("wounds", 0)) > 0 and bool(unit.get("on_battlefield", true)) and "OFFICER" in _upper_keywords(unit.get("keywords", [])):
+			officers.append(model)
+	officers.sort()
+	var targets: Array[int] = []
+	var squad_ids: Array = state.get("squads", {}).keys()
+	squad_ids.sort()
+	for squad_var: Variant in squad_ids:
+		var squad := int(squad_var)
+		if int(state.squads[squad].get("owner", -1)) == player and _squad_is_guard(state, squad):
+			targets.append(squad)
+	for officer_model: int in officers:
+		if out.size() >= 12:
+			break
+		var officer_squad := int(state.units[officer_model].get("squad", -1))
+		for order: String in VALID_ORDERS:
+			if out.size() >= 12:
+				break
+			var target := officer_squad
+			if not targets.is_empty():
+				target = targets[0]
+			out.append({"action_id": "issue-order", "label": "Order: %s" % order.replace("-", " ").capitalize(), "cp_cost": 0, "capability_id": "voice-of-command", "squad": target, "target_squad": target, "option": order, "params": {"officer_id": officer_model}, "summary": "Issue %s from %s." % [order, str(state.units[officer_model].get("name", "Officer"))]})
+	return out
+
+
+static func execute_interactive_action(state: Dictionary, player: int, action_id: String, squad: int = -1, target_squad: int = -1, params: Dictionary = {}, roller: Callable = Callable()) -> Dictionary:
+	if action_id == "issue-order":
+		return issue_order(state, player, int(params.get("officer_id", -1)), target_squad if target_squad >= 0 else squad, str(params.get("option", "")))
+	return {"error": "Unknown Astra Militarum interactive action: " + action_id}

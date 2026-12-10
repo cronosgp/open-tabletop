@@ -6,7 +6,7 @@
   "error": "",
   "faction_a": "Necrons",
   "faction_b": "Adeptus Custodes",
-  "final_hash": "dd26d3d0eb4b6d152b92e59c7dd20672346c974861a7f46a8d7036e518cdef29",
+  "final_hash": "2dd03f24d9d7118c85770511284805a148c62e1180043a80fd4af25742ffdc12",
   "rounds": [
     {
       "breakdown_trace": {},
@@ -35,7 +35,7 @@
         "1": 1,
         "2": 2
       },
-      "hash": "0365722366b50e774d803b8378e74b62fe2422251e6ac1d5ce6b6b5e10ae7db4",
+      "hash": "acb792952ec50b7adc0198567c0bdea7905f986d2e7c2744e89d0822a2b58e21",
       "label": "round-2",
       "living": {
         "1": 14,
@@ -56,7 +56,7 @@
         "1": 1,
         "2": 4
       },
-      "hash": "bb51f1bc4f11b1f60a442d42624ffda3034a7149ce8159a530437c282efb85c4",
+      "hash": "9f0f074f04c9a1fcac5394ecae80ff1536de01e710b2b7babf618909724bedff",
       "label": "round-3",
       "living": {
         "1": 10,
@@ -77,7 +77,7 @@
         "1": 1,
         "2": 6
       },
-      "hash": "b9d25374dd436f106d4f108ea7eab8da3f86cc5fc9468e8138e2f8d2ab127d74",
+      "hash": "afb54e5f7d37ae6add3e017b4af2416ac8dad30d7d36d2758a6e859c2a3e3822",
       "label": "round-4",
       "living": {
         "1": 8,
@@ -98,7 +98,7 @@
         "1": 1,
         "2": 8
       },
-      "hash": "30d5a28a7ae9c0ea7234023171152e18f4a5e26dc60e8a8461034aad7e40a26e",
+      "hash": "8f4789eef90aae74e53dd85c1db7f6d92af580ddd3687222d133ddb76eb2476e",
       "label": "round-5",
       "living": {
         "1": 8,
@@ -119,7 +119,7 @@
         "1": 1,
         "2": 10
       },
-      "hash": "dd26d3d0eb4b6d152b92e59c7dd20672346c974861a7f46a8d7036e518cdef29",
+      "hash": "2dd03f24d9d7118c85770511284805a148c62e1180043a80fd4af25742ffdc12",
       "label": "final",
       "living": {
         "1": 7,

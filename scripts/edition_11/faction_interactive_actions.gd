@@ -294,6 +294,7 @@ static func _interactive_actions(state: Dictionary, player: int, mod: Script, fa
 			"summary": str(row.get("summary", row.get("description", action_id))),
 			"module_path": mod.resource_path,
 			"stratagem_id": "",
+			"params": row.get("params", {}) if row.get("params", {}) is Dictionary else {},
 		})
 	return out
 
@@ -382,7 +383,12 @@ static func _execute_stratagem(state: Dictionary, player: int, mod: Script, desc
 
 static func _execute_interactive(state: Dictionary, player: int, mod: Script, descriptor: Dictionary, squad: int, target_squad: int, params: Dictionary, roller: Callable) -> Dictionary:
 	var action_id := str(descriptor.get("action_id", ""))
-	# Fold the descriptor option into params so name/type adaptation can use it.
+	# Fold the descriptor option/params into params so name/type adaptation
+	# can use them (bots/HUD payloads carry only the descriptor fields).
+	if descriptor.get("params", null) is Dictionary:
+		for param_key: Variant in (descriptor.params as Dictionary).keys():
+			if not params.has(param_key):
+				params[param_key] = (descriptor.params as Dictionary)[param_key]
 	if not params.has("option"):
 		params["option"] = str(descriptor.get("option", ""))
 	if _has_hook(mod, "execute_interactive_action"):

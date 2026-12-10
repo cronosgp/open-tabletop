@@ -2566,7 +2566,7 @@ static func _record_destruction_ledger(state: Dictionary, killer_squad: int, kil
 			wiped_squads.append(victim_squad)
 	for victim_squad2: int in wiped_squads:
 		var victim_owner := int(state.squads[victim_squad2].get("owner", -1)) if state.squads.has(victim_squad2) else -1
-		var dedup_key := "%d:%d:%d:%d" % [int(state.get("turn", 1)), victim_squad2, killer_squad, int(state.get("revision", 0))]
+		var dedup_key := "%d:%d:%d" % [int(state.get("turn", 1)), victim_squad2, killer_squad]
 		var exists := false
 		for existing: Dictionary in state.destruction_ledger:
 			if str(existing.get("dedup_key", "")) == dedup_key:

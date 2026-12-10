@@ -669,3 +669,42 @@ static func activate_stratagem(state: Dictionary, player: int, squad: int, strat
 	bucket.active_stratagems[squad] = existing
 	state["aeldari"] = bucket
 	return {"error": "", "cost_paid": cost, "stratagem": stratagem_id, "squad": squad}
+
+# --- Stratagem combat-effect table (Milestone C follow-up) ---
+# Generated from verified Wahapedia 11e card texts (live pages, Oct 2026 books;
+# see docs/verification/three-points-roadmap.md). Consumed by StratagemEffects.
+const STRATAGEM_EFFECTS := {
+	"blades-from-beyond": {"keywords": ["devastating-wounds"], "melee_only": true},
+	"blades-of-asuryan": {"keywords": ["pistol"], "ranged_only": true},
+	"blitzing-firepower": {"crit_threshold": 5, "keywords": ["sustained-hits:1"], "ranged_only": true},
+	"daring-riders": {"duration": "turn"},
+	"death-answers-death": {"fnp": 4, "fnp_mortal_only": true},
+	"death-from-on-high": {"wound_reroll": "all"},
+	"emissaries-of-ynnead": {"hit_reroll": "all"},
+	"fate-inescapable": {"ap_improve": 1, "keywords": ["ignores-cover"], "ranged_only": true},
+	"feigned-retreat": {"duration": "turn"},
+	"fire-and-fade": {"duration": "turn"},
+	"focused-firepower": {"ap_improve": 1},
+	"forewarned": {"hit_modifier_against": -1, "wound_modifier_against": -1},
+	"layered-wards": {"fnp": 5, "fnp_mortal_only": true},
+	"lethal-ruse": {"duration": "turn"},
+	"lightning-fast-reactions": {"hit_modifier_against": -1},
+	"macabre-resilience": {"wound_modifier_against": -1},
+	"mocking-flight": {"duration": "turn"},
+	"no-prey-too-big": {"wound_modifier": 1},
+	"nomads-of-the-hidden-way": {"duration": "turn"},
+	"outcast-ambush": {"ap_improve": 1, "keywords": ["ignores-cover"], "ranged_only": true},
+	"phantasmal-mirage": {"duration": "turn"},
+	"pirates-due": {"wound_reroll": "all"},
+	"preternatural-precision": {"keywords": ["ignores-cover", "lethal-hits", "sustained-hits:1"], "ranged_only": true},
+	"psychic-shield": {"duration": "turn"},
+	"ruthless-killers": {"damage_modifier": 1},
+	"shield-nodes": {"wound_modifier_against": -1},
+	"soul-bridge": {"duration": "turn"},
+	"time-to-strike": {"duration": "turn"},
+	"venomous-wrath": {"duration": "turn"},
+	"warding-salvoes": {"wound_reroll": "all"},
+	"wind-of-blades": {"duration": "turn"},
+	"wraithbone-armour": {"damage_reduction": 1},
+	"yriels-example": {"fnp": 5},
+}

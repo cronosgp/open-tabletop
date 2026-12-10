@@ -871,3 +871,28 @@ static func activate_stratagem(state: Dictionary, player: int, squad: int, strat
 	bucket.active_stratagems[squad] = existing
 	state["death_guard"] = bucket
 	return {"error": "", "cost_paid": cost, "stratagem": stratagem_id, "squad": squad}
+
+# --- Stratagem combat-effect table (Milestone C follow-up) ---
+# Generated from verified Wahapedia 11e card texts (live pages, Oct 2026 books;
+# see docs/verification/three-points-roadmap.md). Consumed by StratagemEffects.
+const STRATAGEM_EFFECTS := {
+	"blessings-of-filth": {"crit_threshold": 5},
+	"blighted-land": {"duration": "turn"},
+	"clutching-corruption": {"hit_reroll": "all"},
+	"creeping-blight": {"hit_reroll": "all", "wound_reroll": "all"},
+	"deaths-heads": {"duration": "turn"},
+	"disgustingly-resilient": {"damage_reduction": 1},
+	"drawn-to-despair": {"hit_reroll": "all"},
+	"eye-of-the-swarm": {"duration": "battle"},
+	"font-of-filth": {"keywords": ["assault"], "ranged_only": true},
+	"gnawing-hunger": {"attacks_modifier": 1, "melee_only": true, "duration": "turn"},
+	"grim-reapers": {"hit_reroll": "all"},
+	"malignance-magnified": {"hit_reroll": "all", "wound_reroll": "all"},
+	"mortarions-teachings": {"keywords": ["assault", "heavy"], "ranged_only": true},
+	"plaguesurge": {"duration": "turn"},
+	"putrid-detonation": {"duration": "turn"},
+	"signal-pox": {"duration": "turn"},
+	"simultaneous-contamination": {"fnp": 5, "damage_reduction": 1, "wound_modifier_against": -1, "duration": "battle"},
+	"smeared-with-filth": {"duration": "battle"},
+	"territorial-infection": {"duration": "turn"},
+}

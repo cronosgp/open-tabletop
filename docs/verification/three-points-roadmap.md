@@ -195,6 +195,41 @@ windowed OpenGL captures for the HUD panel.
   CP costs. Gates re-run after these changes: soak 46/46, golden 6/6,
   Python suite 185 OK, visual regression 8/8, chapter-attack suites green.
 
+## Completion follow-up 2 — consuming hooks, interactive coverage, ledger extension
+
+- **Consuming combat-effect hooks for the remaining cards.** A generic
+  consumption layer (`stratagem_effects.gd`, leaf module) reads every
+  module bucket plus a per-module `STRATAGEM_EFFECTS` table generated from
+  the verified live Wahapedia card texts (all ten generic-path faction
+  pages fetched 2026-12-10; 236 of 528 cards classify into supported
+  primitives: hit/wound modifiers, reroll modes, crit thresholds,
+  AP/strength/damage/attacks modifiers, weapon keywords, FNP, damage
+  reduction, invulnerable saves, AP worsening, hit/wound penalties against).
+  Wired into AttackPlan (profile + context), DefenderGroups (invulnerable),
+  UnitPrevention (FNP entries), and UnitAbilities (damage reduction).
+  Cards whose effects are positional/immediate (moves, redeploy,
+  return-model-then-fight, battle-shock swings) still record real
+  CP-costed bucket activations without a consuming hook; Tyranids'
+  *Endless Swarm* return is the exception, implemented immediately in its
+  activator.
+- **Interactive hooks across modules.** Orks (War Cry via
+  `OrksWaaagh.call_war_cry`, Visions of Violence, Dreadherder), Adeptus
+  Mechanicus (Doctrina Imperative select in Command phase), Astra
+  Militarum (Voice of Command orders via `issue_order`), Chaos Space
+  Marines (Dark Pact lethal/sustained with Leadership roll), World Eaters
+  (Blessings of Khorne, Brazen Fury) join Tyranids and Thousand Sons.
+  T'au, Sororitas, Aeldari, and Death Guard expose no discrete trigger
+  function — their interactive elements are decision-driven systems
+  (Observer/Guided, Acts of Faith, Battle Focus/Fate dice, contagion)
+  already live through unit choices, so no hook was invented for them.
+- **Ledger extension.** `record_destroyed` now ledgers every wiped squad
+  reaching the common death hook (Deadly Demise, hazard, stratagem mortal
+  wounds, transport deaths), attributed from the pending attack when
+  present and unattributed otherwise; attack-commit entries dedupe against
+  them. Terrain-area markers still map onto objective terrain areas (the
+  engine's objective areas are terrain features); booby-trap style actions
+  targeting non-objective terrain remain the one documented bound.
+
 ## Boundaries
 
 - Separate-machine two-PC LAN validation and human 5-round playtests remain

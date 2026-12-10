@@ -786,3 +786,88 @@ static func activate_stratagem(state: Dictionary, player: int, squad: int, strat
 	bucket.active_stratagems[squad] = existing
 	state["chaos_space_marines"] = bucket
 	return {"error": "", "cost_paid": cost, "stratagem": stratagem_id, "squad": squad}
+
+# --- Stratagem combat-effect table (Milestone C follow-up) ---
+# Generated from verified Wahapedia 11e card texts (live pages, Oct 2026 books;
+# see docs/verification/three-points-roadmap.md). Consumed by StratagemEffects.
+const STRATAGEM_EFFECTS := {
+	"armour-of-corruption": {"damage_reduction": 1, "duration": "turn"},
+	"at-the-tyrants-command": {"duration": "turn"},
+	"autostimulants": {"duration": "turn"},
+	"balefire-boon": {"ap_improve": 1},
+	"black-crusade": {"duration": "turn"},
+	"chosen-for-glory": {"hit_reroll": "all", "wound_reroll": "all"},
+	"coils-of-deception": {"duration": "turn"},
+	"contemptuous-disregard": {"worsen_ap": 1},
+	"crazed-focus": {"ap_improve": 1, "strength_modifier": 1},
+	"daemonic-possession": {"duration": "battle"},
+	"delayed-mutations": {"duration": "turn"},
+	"depthless-cruelty": {"ap_improve": 1},
+	"empyric-dislocation": {"worsen_ap": 1},
+	"encircling-surge": {"duration": "turn"},
+	"endless-ire": {"duration": "turn"},
+	"eye-of-the-gods": {"duration": "battle"},
+	"forge-fire-surge": {"duration": "turn"},
+	"hardened-killers": {"duration": "turn"},
+	"horrific-incursion": {"duration": "turn"},
+	"infernal-sacrifice": {"strength_modifier": 1, "attacks_modifier": 1, "melee_only": true},
+	"let-the-galaxy-burn": {"keywords": ["ignores-cover"], "ranged_only": true},
+	"monstrous-visages": {"hit_modifier_against": -1},
+	"never-outgunned": {"keywords": ["lethal-hits", "sustained-hits:1"]},
+	"opportunistic-raiders": {"hit_modifier": 1, "wound_modifier": 1, "hit_reroll": "all", "strength_modifier": 1, "attacks_modifier": 1, "keywords": ["lethal-hits", "devastating-wounds", "sustained-hits:1", "sustained-hits:2", "sustained-hits:2", "ignores-cover", "precision", "assault", "pistol", "lance", "heavy"], "melee_only": true, "duration": "battle"},
+	"persistent-assailants": {"hit_reroll": "all", "wound_reroll": "all"},
+	"pick-them-off": {"hit_reroll": "all", "wound_reroll": "all"},
+	"pitiless-cannonade": {"crit_threshold": 5},
+	"pitiless-hunters": {"hit_reroll": "all", "wound_reroll": "all"},
+	"prey-on-the-weak": {"hit_reroll": "all"},
+	"profane-zeal": {"wound_reroll": "all"},
+	"reavers-flurry": {"attacks_modifier": 1, "melee_only": true},
+	"reavers-reaction": {"duration": "turn"},
+	"reckless-haste": {"duration": "turn"},
+	"relentless-terror": {"duration": "turn"},
+	"ruinous-raid": {"hit_reroll": "all", "wound_reroll": "all"},
+	"scour-and-seize": {"keywords": ["precision"]},
+	"scrambled-coordinates": {"duration": "turn"},
+	"screaming-descent": {"duration": "turn"},
+	"siegebreaker-strike": {"keywords": ["ignores-cover"], "ranged_only": true},
+	"soul-tally-offering": {"wound_reroll": "all"},
+	"specimens-for-the-spider": {"wound_reroll": "all"},
+	"steadfast-determination": {"fnp": 5},
+	"talons-sunk-deep": {"ap_improve": 1},
+	"torpefying-refrain": {"duration": "turn"},
+	"unfailingly-obdurate": {"worsen_ap": 1},
+	"warp-flicker": {"duration": "turn"},
+	"warp-twisted-terrors": {"duration": "battle"},
+}
+
+
+# --- Unified dispatcher interactive hooks (Milestone B completion) ---
+
+static func interactive_actions(state: Dictionary, player: int) -> Array:
+	var out: Array = []
+	if not enabled(state) or str(state.get("phase", "")) not in ["shooting", "fight"]:
+		return out
+	var squad_ids: Array = state.get("squads", {}).keys()
+	squad_ids.sort()
+	for squad_var: Variant in squad_ids:
+		var squad := int(squad_var)
+		if int(state.squads[squad].get("owner", -1)) != player or not _squad_is_csm(state, squad):
+			continue
+		var any_living := false
+		for unit_var: Variant in state.get("units", {}).values():
+			var unit: Dictionary = unit_var
+			if int(unit.get("squad", -1)) == squad and int(unit.get("wounds", 0)) > 0 and bool(unit.get("on_battlefield", true)):
+				any_living = true
+				break
+		if not any_living:
+			continue
+		for pact: String in ["lethal-hits", "sustained-hits"]:
+			out.append({"action_id": "dark-pact", "label": "Dark Pact: %s" % pact.replace("-", " ").capitalize(), "cp_cost": 0, "capability_id": "dark-pacts", "squad": squad, "option": pact, "summary": "Make a Dark Pact (%s); failed Leadership test suffers mortal wounds." % pact})
+	return out
+
+
+static func execute_interactive_action(state: Dictionary, player: int, action_id: String, squad: int = -1, target_squad: int = -1, params: Dictionary = {}, roller: Callable = Callable()) -> Dictionary:
+	if action_id == "dark-pact":
+		var ld_roll := int(roller.call()) if roller.is_valid() else 6
+		return make_dark_pact(state, player, squad, str(params.get("option", "lethal-hits")), ld_roll, 2)
+	return {"error": "Unknown Chaos Space Marines interactive action: " + action_id}

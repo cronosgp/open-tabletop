@@ -810,3 +810,55 @@ static func activate_stratagem(state: Dictionary, player: int, squad: int, strat
 	bucket.active_stratagems[squad] = existing
 	state["adeptus_mechanicus"] = bucket
 	return {"error": "", "cost_paid": cost, "stratagem": stratagem_id, "squad": squad}
+
+# --- Stratagem combat-effect table (Milestone C follow-up) ---
+# Generated from verified Wahapedia 11e card texts (live pages, Oct 2026 books;
+# see docs/verification/three-points-roadmap.md). Consumed by StratagemEffects.
+const STRATAGEM_EFFECTS := {
+	"aggressive-impulse": {"duration": "turn"},
+	"analytic-reprisals": {"duration": "battle"},
+	"auto-divinatory-targeting": {"hit_modifier": 1, "wound_modifier": 1, "ap_improve": 1, "keywords": ["ignores-cover", "lethal-hits", "devastating-wounds", "heavy", "assault", "sustained-hits:2", "sustained-hits:2", "lance", "pistol", "precision"], "melee_only": true, "duration": "battle"},
+	"auto-oracular-retrieval": {"wound_modifier": 1},
+	"benevolence-of-the-omnissiah": {"fnp": 6, "fnp_mortal_only": true, "duration": "turn"},
+	"bionic-endurance": {"fnp": 5},
+	"chant-of-the-remorseless-fist": {"wound_modifier": 1},
+	"clandestine-reposition": {"fnp": 5, "duration": "battle"},
+	"eradication-protocols": {"hit_reroll": "ones", "wound_reroll": "ones"},
+	"incantation-of-the-iron-soul": {"fnp": 4, "fnp_mortal_only": true},
+	"infoslave-skull": {"duration": "turn"},
+	"isolate-and-destroy": {"wound_modifier": 1},
+	"lethal-dosage": {"keywords": ["lethal-hits"], "ranged_only": true},
+	"luminescent-blessing": {"duration": "turn"},
+	"machine-spirit-resurgent": {"hit_reroll": "all", "wound_reroll": "all", "duration": "turn"},
+	"machine-superiority": {"duration": "turn"},
+	"momentum-feedback": {"fnp": 6, "duration": "battle"},
+	"motive-imperative": {"duration": "turn"},
+	"neural-overload": {"duration": "turn"},
+	"programmed-withdrawal": {"duration": "battle"},
+	"repolarised-augurs": {"duration": "turn"},
+	"targeting-override": {"crit_threshold": 5},
+	"transcendent-cogitation": {"duration": "turn"},
+	"tribute-of-emphatic-veneration": {"duration": "turn"},
+	"unrelenting-aggression": {"duration": "turn"},
+	"unshackled-wrath": {"keywords": ["sustained-hits:1", "lethal-hits", "sustained-hits:1"], "ranged_only": true},
+}
+
+
+# --- Unified dispatcher interactive hooks (Milestone B completion) ---
+
+static func interactive_actions(state: Dictionary, player: int) -> Array:
+	var out: Array = []
+	if not enabled(state) or str(state.get("phase", "")) != "command":
+		return out
+	var current := active_imperative(state, player)
+	for imperative: String in ["protector", "conqueror"]:
+		if current == imperative:
+			continue
+		out.append({"action_id": "doctrina-imperative", "label": "Doctrina Imperative: %s" % imperative.capitalize(), "cp_cost": 0, "capability_id": "doctrina-imperatives", "option": imperative, "summary": "Select the active Doctrina Imperative for this battle round."})
+	return out
+
+
+static func execute_interactive_action(state: Dictionary, player: int, action_id: String, squad: int = -1, target_squad: int = -1, params: Dictionary = {}, roller: Callable = Callable()) -> Dictionary:
+	if action_id == "doctrina-imperative":
+		return select_imperative(state, player, str(params.get("option", "protector")))
+	return {"error": "Unknown Adeptus Mechanicus interactive action: " + action_id}

@@ -883,3 +883,31 @@ static func execute_interactive_action(state: Dictionary, player: int, action_id
 		"protean-purpose":
 			return use_protean_purpose(state, squad)
 	return {"error": "Unknown Tyranids interactive action: " + action_id}
+
+# --- Stratagem combat-effect table (Milestone C follow-up) ---
+# Generated from verified Wahapedia 11e card texts (live pages, Oct 2026 books;
+# see docs/verification/three-points-roadmap.md). Consumed by StratagemEffects.
+const STRATAGEM_EFFECTS := {
+	"ablative-carapace": {"fnp": 5},
+	"adaptive-optimisation": {"duration": "turn"},
+	"assassin-beasts": {"keywords": ["precision"], "melee_only": true},
+	"broodguard-impulse": {"duration": "battle"},
+	"catalytic-biofortification": {"fnp": 4, "fnp_mortal_only": true},
+	"enfilading-emergence": {"keywords": ["sustained-hits:1", "ignores-cover"]},
+	"imperative-dominance": {"duration": "turn"},
+	"invisible-hunter": {"duration": "battle"},
+	"parasitic-payload": {"fnp": 5, "damage_reduction": 1, "duration": "turn"},
+	"predatory-imperative": {"duration": "turn"},
+	"rampaging-monstrosities": {"hit_reroll": "all"},
+	"rapid-regeneration": {"fnp": 6},
+	"reinforced-hive-node": {"worsen_ap": 1},
+	"savage-roar": {"wound_modifier_against": -1},
+	"secure-biomass": {"crit_threshold": 5, "keywords": ["lethal-hits"], "melee_only": true},
+	"surprise-assault": {"hit_modifier": 1, "wound_modifier": 1},
+	"swarm-guided-salvoes": {"keywords": ["ignores-cover"], "ranged_only": true},
+	"swarming-masses": {"crit_threshold": 5, "keywords": ["sustained-hits:1"]},
+	"synaptic-channelling": {"duration": "turn"},
+	"synaptic-goading": {"duration": "battle"},
+	"tanglestrike-rounds": {"duration": "turn"},
+	"teeming-masses": {"hit_modifier_against": -1},
+}

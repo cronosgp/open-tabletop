@@ -800,3 +800,28 @@ static func execute_interactive_action(state: Dictionary, player: int, action_id
 	if action_id == "warpmeld-sacrifice":
 		return activate_warpmeld_sacrifice(state, squad, str(params.get("option", "offence")))
 	return {"error": "Unknown Thousand Sons interactive action: " + action_id}
+
+# --- Stratagem combat-effect table (Milestone C follow-up) ---
+# Generated from verified Wahapedia 11e card texts (live pages, Oct 2026 books;
+# see docs/verification/three-points-roadmap.md). Consumed by StratagemEffects.
+const STRATAGEM_EFFECTS := {
+	"ardent-automata": {"duration": "turn"},
+	"cyberspirit-machinations": {"duration": "turn"},
+	"devastating-sorcery": {"hit_reroll": "all", "wound_reroll": "all"},
+	"egotistical-power": {"duration": "turn"},
+	"hex-marked-armour": {"worsen_ap": 1},
+	"implacable-guardians": {"damage_reduction": 1},
+	"inexorable-advance": {"keywords": ["assault"], "ranged_only": true, "duration": "turn"},
+	"kaleidoscopic-tempest": {"fnp": 6, "fnp_mortal_only": true, "invuln": 5, "wound_modifier_against": -1, "duration": "battle"},
+	"malevolent-animus": {"duration": "turn"},
+	"multitudinous-limbs": {"duration": "turn"},
+	"prismatic-displacement": {"duration": "turn"},
+	"psychic-dominion": {"fnp": 4},
+	"relentless-rebirth": {"fnp": 5, "fnp_mortal_only": true},
+	"scouring-warpflame": {"keywords": ["ignores-cover"], "ranged_only": true},
+	"strands-of-time": {"duration": "turn"},
+	"sulphurous-veil": {"hit_modifier_against": -1},
+	"touched-by-tzeentch": {"duration": "turn"},
+	"twisted-mirage": {"wound_modifier": 1, "wound_reroll": "ones", "keywords": ["devastating-wounds", "sustained-hits:2", "sustained-hits:2", "assault", "ignores-cover", "precision", "pistol"], "ranged_only": true, "duration": "turn"},
+	"unwavering-phalanx": {"duration": "turn"},
+}

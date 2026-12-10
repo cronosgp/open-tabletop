@@ -681,3 +681,20 @@ static func activate_stratagem(state: Dictionary, player: int, squad: int, strat
 	bucket.active_stratagems[squad] = existing
 	state["tau_empire"] = bucket
 	return {"error": "", "cost_paid": cost, "stratagem": stratagem_id, "squad": squad}
+
+# --- Stratagem combat-effect table (Milestone C follow-up) ---
+# Generated from verified Wahapedia 11e card texts (live pages, Oct 2026 books;
+# see docs/verification/three-points-roadmap.md). Consumed by StratagemEffects.
+const STRATAGEM_EFFECTS := {
+	"a-tempting-trap": {"wound_modifier": 1},
+	"autoreactive-camouflage": {"duration": "turn"},
+	"combat-debarkation": {"wound_reroll": "all"},
+	"coordinate-to-engage": {"hit_modifier": 1, "keywords": ["ignores-cover"]},
+	"counterfire-defence-systems": {"damage_reduction": 1},
+	"experimental-ammunition": {"hit_modifier": 1, "hit_reroll": "all", "ap_improve": 1, "strength_modifier": 1, "attacks_modifier": 1, "keywords": ["lethal-hits", "lance", "sustained-hits:1"], "fnp": 5, "wound_modifier_against": -1, "melee_only": true, "duration": "battle"},
+	"guerrilla-warriors": {"duration": "turn"},
+	"join-the-hunt": {"duration": "turn"},
+	"pinpoint-counter-offensive": {"duration": "battle"},
+	"point-blank-ambush": {"ap_improve": 1},
+	"stimm-injectors": {"fnp": 6},
+}

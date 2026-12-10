@@ -784,3 +784,62 @@ static func activate_stratagem(state: Dictionary, player: int, squad: int, strat
 	bucket.active_stratagems[squad] = existing
 	state["world_eaters"] = bucket
 	return {"error": "", "cost_paid": cost, "stratagem": stratagem_id, "squad": squad}
+
+# --- Stratagem combat-effect table (Milestone C follow-up) ---
+# Generated from verified Wahapedia 11e card texts (live pages, Oct 2026 books;
+# see docs/verification/three-points-roadmap.md). Consumed by StratagemEffects.
+const STRATAGEM_EFFECTS := {
+	"apoplectic-frenzy": {"duration": "turn"},
+	"bloody-vengeance": {"duration": "battle"},
+	"brazen-idol": {"fnp": 5, "fnp_mortal_only": true, "duration": "battle"},
+	"daemonic-fury": {"duration": "turn"},
+	"daemonic-resistance": {"wound_modifier_against": -1},
+	"fail-not-the-blood-god": {"hit_reroll": "all"},
+	"frenzied-resilience": {"damage_reduction": 1, "duration": "battle"},
+	"hack-and-slash": {"ap_improve": 1, "melee_only": true},
+	"horrifying-violence": {"duration": "turn"},
+	"in-the-shadow-of-brass-idols": {"fnp": 6},
+	"punish-the-craven": {"fnp": 4, "duration": "battle"},
+	"scorn-the-witch": {"fnp": 4, "fnp_mortal_only": true},
+	"summoned-by-slaughter": {"fnp": 5, "fnp_mortal_only": true, "duration": "battle"},
+	"wrath-beyond-reason": {"duration": "turn"},
+}
+
+
+# --- Unified dispatcher interactive hooks (Milestone B completion) ---
+
+static func interactive_actions(state: Dictionary, player: int) -> Array:
+	var out: Array = []
+	if not enabled(state):
+		return out
+	if str(state.get("phase", "")) == "command":
+		var current: Array = state.get("world_eaters", {}).get("active_blessings", {}).get(player, [])
+		for blessing_id: Variant in BLESSINGS.keys():
+			var blessing := str(blessing_id)
+			if blessing in current:
+				continue
+			out.append({"action_id": "blessing-of-khorne", "label": "Blessing: %s" % blessing.replace("-", " ").capitalize(), "cp_cost": 0, "capability_id": "blessings-of-khorne", "option": blessing, "summary": "Activate this Blessing of Khorne for this battle round."})
+	var squad_ids: Array = state.get("squads", {}).keys()
+	squad_ids.sort()
+	for squad_var: Variant in squad_ids:
+		var squad := int(squad_var)
+		if int(state.squads[squad].get("owner", -1)) == player and _squad_has_keyword(state, squad, "POSSESSED"):
+			out.append({"action_id": "brazen-fury", "label": "Brazen Fury", "cp_cost": 0, "capability_id": "brazen-fury", "squad": squad, "summary": "This Possessed unit surges with Brazen Fury."})
+	return out
+
+
+static func execute_interactive_action(state: Dictionary, player: int, action_id: String, squad: int = -1, target_squad: int = -1, params: Dictionary = {}, roller: Callable = Callable()) -> Dictionary:
+	match action_id:
+		"blessing-of-khorne":
+			var chosen: Array[String] = []
+			for existing: Variant in state.get("world_eaters", {}).get("active_blessings", {}).get(player, []):
+				chosen.append(str(existing))
+			var blessing := str(params.get("option", ""))
+			if blessing not in chosen:
+				chosen.append(blessing)
+			while chosen.size() > 2:
+				chosen.pop_front()
+			return activate_blessings(state, player, chosen)
+		"brazen-fury":
+			return activate_brazen_fury(state, squad, roller)
+	return {"error": "Unknown World Eaters interactive action: " + action_id}

@@ -60,10 +60,13 @@ static func canonical_hash(state: Dictionary) -> String:
 ## Serializes through MatchSave.write and parses back through MatchSave.read.
 ## Returns {"state": Dictionary, "error": String}.
 static func roundtrip(state: Dictionary, rng_state: int = 0, attack_draft: Dictionary = {}) -> Dictionary:
-	var error := MatchSave.write(state, {}, rng_state, attack_draft, TEMP_PATH)
+	# Per-process temp file: parallel soak workers share one user:// dir and
+	# must not overwrite each other's round-trip saves mid-check.
+	var temp_path := "user://soak-determinism-%d.save" % OS.get_process_id()
+	var error := MatchSave.write(state, {}, rng_state, attack_draft, temp_path)
 	if not error.is_empty():
 		return {"state": {}, "error": "MatchSave.write failed: " + error}
-	var loaded := MatchSave.read(TEMP_PATH)
+	var loaded := MatchSave.read(temp_path)
 	if loaded.has("error"):
 		return {"state": {}, "error": "MatchSave.read failed: " + str(loaded.error)}
 	var restored: Variant = loaded.get("state", null)

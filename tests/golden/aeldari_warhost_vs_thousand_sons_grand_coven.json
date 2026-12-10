@@ -6,7 +6,7 @@
   "error": "",
   "faction_a": "Aeldari",
   "faction_b": "Thousand Sons",
-  "final_hash": "d4498b7ad774f0d39fbb9ae30a1009409b062a713855f62dd5c79277c4d68582",
+  "final_hash": "4e71c9917077734939bb8b523b073c55ec85c1796b431a9f884365d74bbeda06",
   "rounds": [
     {
       "breakdown_trace": {},
@@ -119,7 +119,7 @@
         "1": 0,
         "2": 0
       },
-      "hash": "d4498b7ad774f0d39fbb9ae30a1009409b062a713855f62dd5c79277c4d68582",
+      "hash": "4e71c9917077734939bb8b523b073c55ec85c1796b431a9f884365d74bbeda06",
       "label": "final",
       "living": {
         "1": 26,

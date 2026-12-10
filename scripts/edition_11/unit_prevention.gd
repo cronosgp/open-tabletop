@@ -12,6 +12,7 @@ const NecronConvergence = preload("res://scripts/edition_11/necron_convergence_o
 const NecronCryptothralls = preload("res://scripts/edition_11/necron_cryptothralls.gd")
 const NekrosorAmmentar = preload("res://scripts/edition_11/nekrosor_ammentar.gd")
 const UnitAbilities = preload("res://scripts/edition_11/unit_abilities.gd")
+const StratagemEffects = preload("res://scripts/edition_11/stratagem_effects.gd")
 const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
 const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
 const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd")
@@ -117,6 +118,8 @@ static func rules(state: Dictionary, model: int) -> Variant:
   if rule not in result: result.append(rule)
  for rule: Dictionary in FactionRegistry.hook_feels_no_pain_for_unit(state, state.units[model]):
   if rule not in result: result.append(rule)
+ for rule2: Dictionary in StratagemEffects.fnp_entries(state, model):
+  if rule2 not in result: result.append(rule2)
  for rule: Dictionary in NecronCryptothralls.bound_creation_grants(state, model):
   if rule not in result: result.append(rule.duplicate())
  squad = int(state.units[model].squad)

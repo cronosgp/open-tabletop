@@ -656,3 +656,34 @@ static func activate_stratagem(state: Dictionary, player: int, squad: int, strat
 	bucket.active_stratagems[squad] = existing
 	state["adepta_sororitas"] = bucket
 	return {"error": "", "cost_paid": cost, "stratagem": stratagem_id, "squad": squad}
+
+# --- Stratagem combat-effect table (Milestone C follow-up) ---
+# Generated from verified Wahapedia 11e card texts (live pages, Oct 2026 books;
+# see docs/verification/three-points-roadmap.md). Consumed by StratagemEffects.
+const STRATAGEM_EFFECTS := {
+	"angelic-descent": {"duration": "turn"},
+	"bastion-of-faith": {"hit_modifier_against": -1},
+	"blinding-radiance": {"hit_modifier_against": -1},
+	"boundless-zeal": {"duration": "turn"},
+	"carry-forth-the-faithful": {"duration": "turn"},
+	"cleansing-flames": {"keywords": ["devastating-wounds"]},
+	"divine-guidance": {"ap_improve": 1},
+	"faith-and-fury": {"keywords": ["lance"], "melee_only": true},
+	"faithful-fortitude": {"fnp": 5, "fnp_mortal_only": true},
+	"indefatigable-dedication": {"duration": "turn"},
+	"lash-of-guilt": {"duration": "turn"},
+	"light-of-the-emperor": {"duration": "turn"},
+	"passion-of-the-penitent": {"crit_threshold": 5},
+	"path-of-the-righteous": {"duration": "turn"},
+	"praise-the-fallen": {"duration": "turn"},
+	"purity-of-suffering": {"fnp": 4},
+	"righteous-blows": {"keywords": ["lethal-hits"], "melee_only": true},
+	"righteous-vengeance": {"hit_reroll": "all", "wound_reroll": "all"},
+	"rites-of-fire": {"wound_modifier": 1},
+	"shield-of-aversion": {"worsen_ap": 1},
+	"shield-of-denial": {"fnp": 6, "fnp_mortal_only": true},
+	"shield-of-faith": {"fnp": 5, "fnp_mortal_only": true},
+	"suffer-not-the-unfaithful": {"keywords": ["lethal-hits", "sustained-hits:1"]},
+	"to-the-heart-of-heresy": {"ap_improve": 1, "strength_modifier": 1, "melee_only": true, "duration": "turn"},
+	"unflinching-determination": {"worsen_ap": 1, "fnp": 4, "duration": "turn"},
+}

@@ -126,5 +126,58 @@ func run() -> void:
 			var sm_result := MCS.execute(sm_state, 1, {"kind": MCS.FACTION_INTERACTIVE_ACTION, "action_id": str(sm_descriptor.get("action_id", "")), "squad": int(sm_descriptor.get("squad", -1)), "revision": int(sm_state.revision)}, func(): return 6)
 			check(str(sm_result.get("error", "")).is_empty(), "Space Marine stratagem executes through dispatcher: %s" % str(sm_result.get("error", "")))
 			check(int(sm_state.cp[1]) < sm_cp_before, "Space Marine stratagem spent CP")
+	# Consuming hooks: Tyranid Rapid Regeneration FNP reaches UnitPrevention
+	# aggregation through the module hook after a real activation.
+	if not rapid.is_empty():
+		var fnp_found := false
+		var hooks: Array = []
+		# FactionRegistry aggregation requires the module active; call the
+		# module hook directly for the consumption assertion.
+		var tyr_mod: Variant = load("res://scripts/edition_11/tyranids_rules.gd")
+		hooks = tyr_mod.call("feels_no_pain_for_unit", tstate, tstate.units[100])
+		for hook_entry: Variant in hooks:
+			if hook_entry is Dictionary and int((hook_entry as Dictionary).get("target", -1)) == 6:
+				fnp_found = true
+		check(fnp_found, "Rapid Regeneration FNP 6+ consumed after activation: %s" % str(hooks))
+	# CSM Dark Pact interactive hook (hand-built enabled state).
+	var csm_state: Dictionary = {
+		"phase": "shooting", "active": 2, "turn": 2, "round": 2, "revision": 0,
+		"test_winner": 0, "cp": {1: 5, 2: 5},
+		"chaos_space_marines": {"enabled": true, "detachments": {2: "veterans-of-the-long-war"}, "dark_pacts": {2: {}}, "active_stratagems": {}},
+		"squads": {20: {"id": 20, "owner": 2, "faction": "Chaos Space Marines"}},
+		"units": {200: {"squad": 20, "owner": 2, "wounds": 2, "max_wounds": 2, "leadership": 6, "on_battlefield": true, "definition_id": "40kdc:11e:chaos-space-marines:legionaries", "keywords": ["HERETIC ASTARTES", "INFANTRY"]}},
+	}
+	var csm_rows := FIA.available_actions(csm_state, 2)
+	var pact_row: Dictionary = {}
+	for row_var4: Variant in csm_rows:
+		var row4: Dictionary = row_var4
+		if str(row4.get("action_id", "")) == "dark-pact" and str(row4.get("option", "")) == "lethal-hits":
+			pact_row = row4
+			break
+	check(not pact_row.is_empty(), "CSM Dark Pact interactive action offered")
+	if not pact_row.is_empty():
+		var pact_result := MCS.execute(csm_state, 2, {"kind": MCS.FACTION_INTERACTIVE_ACTION, "action_id": "dark-pact", "squad": 20, "option": "lethal-hits", "revision": 0}, func(): return 6)
+		check(str(pact_result.get("error", "")).is_empty(), "Dark Pact executes: %s" % str(pact_result.get("error", "")))
+		check(str(csm_state.chaos_space_marines.dark_pacts.get(2, {}).get(20, "")) == "lethal-hits", "Dark Pact recorded on the squad")
+	# AM Voice of Command interactive hook (hand-built enabled state).
+	var am_state: Dictionary = {
+		"phase": "command", "active": 2, "turn": 2, "round": 2, "revision": 0,
+		"test_winner": 0, "cp": {1: 5, 2: 5},
+		"astra_militarum": {"enabled": true, "detachments": {2: "combined-arms"}, "orders": {}, "active_stratagems": {}},
+		"squads": {30: {"id": 30, "owner": 2, "faction": "Astra Militarum"}},
+		"units": {300: {"squad": 30, "owner": 2, "wounds": 3, "max_wounds": 3, "on_battlefield": true, "definition_id": "40kdc:11e:astra-militarum:command-squad", "keywords": ["OFFICER", "INFANTRY"]}},
+	}
+	var am_rows := FIA.available_actions(am_state, 2)
+	var order_row: Dictionary = {}
+	for row_var5: Variant in am_rows:
+		var row5: Dictionary = row_var5
+		if str(row5.get("action_id", "")) == "issue-order":
+			order_row = row5
+			break
+	check(not order_row.is_empty(), "AM Voice of Command interactive action offered")
+	if not order_row.is_empty():
+		var order_result := MCS.execute(am_state, 2, {"kind": MCS.FACTION_INTERACTIVE_ACTION, "action_id": "issue-order", "squad": int(order_row.get("squad", -1)), "target_squad": int(order_row.get("target_squad", -1)), "option": str(order_row.get("option", "")), "revision": 0}, func(): return 6)
+		check(str(order_result.get("error", "")).is_empty(), "Order executes: %s" % str(order_result.get("error", "")))
+		check(not str(am_state.astra_militarum.orders.get(30, "")).is_empty(), "Order recorded on the target squad")
 	print("Faction interactive actions: %d failures" % failures)
 	quit(0 if failures == 0 else 1)

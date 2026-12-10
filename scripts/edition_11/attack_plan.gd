@@ -53,6 +53,7 @@ const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
 const EmperorsChildrenRules = preload("res://scripts/edition_11/emperors_children_rules.gd")
 const GenestealerCultsRules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
 const TyranidsRules = preload("res://scripts/edition_11/tyranids_rules.gd")
+const StratagemEffects = preload("res://scripts/edition_11/stratagem_effects.gd")
 const GreyKnightsRules = preload("res://scripts/edition_11/grey_knights_rules.gd")
 const AdeptusCustodesRules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
 const CanoptekCourt = preload("res://scripts/edition_11/canoptek_court.gd")
@@ -672,6 +673,8 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 		context.nightforged_attack_count = UnitAbilities.enabled(state) and RandomStat.random(weapon.attacks) and MarineEnhancements.active(state, squad, MarineEnhancements.NIGHTFORGED_BATTERY)
 		context.hit_modifier += DetachmentStratagems.suppression_hit_modifier(state, squad)
 		context.hit_modifier += ChapterStratagems.hit_modifier(state, squad)
+		context.hit_modifier += StratagemEffects.hit_modifier(state, squad, melee)
+		context.hit_modifier += StratagemEffects.hit_modifier_against(state, row.target)
 		context.merge(Oath.context(state, squad, row.target), true)
 		if RazorbackFireSupport.applies_to_attack(state, squad, row.target):
 			context.free_wound_reroll = true
@@ -800,6 +803,7 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 			context.critical_hit_threshold = mini(int(context.get("critical_hit_threshold", 6)), gsc_crit)
 		if melee and TyranidsRules.adrenal_surge_active(state, squad):
 			context.critical_hit_threshold = mini(int(context.get("critical_hit_threshold", 6)), 5)
+		context.critical_hit_threshold = StratagemEffects.crit_threshold(state, squad, melee, int(context.get("critical_hit_threshold", 6)))
 		if UnitAbilities.has(state, squad, "fortis-doctrines") and FortisDoctrines.target_strength_tier(state, row.target) > 0:
 			context.hit_modifier += 1
 		if not melee and DetachmentStratagems.hurtling_active(state, row.target): context.hit_modifier -= 1
@@ -812,6 +816,10 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 		elif reroll_mode != "none":
 			context.wound_reroll = reroll_mode
 		if UnitAbilities.Techmarine.judgement_applies(state, model, row.target): context.wound_reroll = _combine_wound_rerolls(str(context.get("wound_reroll", "none")), "all")
+		var generic_hit_reroll := StratagemEffects.hit_reroll_mode(state, squad, melee)
+		if generic_hit_reroll != "none": context.hit_reroll = _combine_rerolls(str(context.get("hit_reroll", "none")), generic_hit_reroll)
+		var generic_wound_reroll := StratagemEffects.wound_reroll_mode(state, squad, melee)
+		if generic_wound_reroll != "none": context.wound_reroll = _combine_wound_rerolls(str(context.get("wound_reroll", "none")), generic_wound_reroll)
 		var ambush_reroll := vanguard_wound_reroll(state, squad, melee)
 		if ambush_reroll != "none": context.wound_reroll = _combine_rerolls(str(context.get("wound_reroll", "none")), ambush_reroll)
 		if UnitAbilities.identity(state.units[model]) == "kaius-konorius" and UnitAbilities.has(state, squad, "calgars-champion") and UnitAbilities.has_target_keyword(state, row.target, "CHARACTER"):
@@ -919,6 +927,8 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 		if methodical_wound_bonus > 0: context.wound_modifier = clampi(int(context.get("wound_modifier", 0)) + methodical_wound_bonus, -1, 1)
 		var chapter_wound_bonus := ChapterStratagems.wound_modifier(state, squad)
 		if chapter_wound_bonus != 0: context.wound_modifier = clampi(int(context.get("wound_modifier", 0)) + chapter_wound_bonus, -1, 1)
+		var generic_wound := StratagemEffects.wound_modifier(state, squad, melee) + StratagemEffects.wound_modifier_against(state, row.target)
+		if generic_wound != 0: context.wound_modifier = clampi(int(context.get("wound_modifier", 0)) + generic_wound, -1, 1)
 		var deadly_stalkers_bonus := UnitAbilities.deadly_stalkers_wound_bonus(state, squad, row.target)
 		if deadly_stalkers_bonus > 0: context.wound_modifier = clampi(int(context.get("wound_modifier", 0)) + deadly_stalkers_bonus, -1, 1)
 		var ck_wound_bonus := ChaosKnightsRules.wound_bonus(state, squad, row.target)
@@ -1131,6 +1141,7 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 			profile.ap = int(profile.get("ap", 0)) - ck_ap_bonus
 		ImperialKnightsRules.apply_weapon_bonuses(state, squad, model, row.target, melee, str(row.get("weapon", "")), str(row.get("profile", "")), profile)
 		VotannRules.apply_weapon_bonuses(state, squad, model, row.target, melee, profile)
+		StratagemEffects.apply_to_profile(state, squad, profile, melee, row.target)
 		DrukhariRules.apply_weapon_bonuses(state, squad, model, row.target, melee, profile)
 		EmperorsChildrenRules.apply_weapon_bonuses(state, squad, model, row.target, melee, profile)
 		GenestealerCultsRules.apply_weapon_bonuses(state, squad, model, row.target, melee, profile)
