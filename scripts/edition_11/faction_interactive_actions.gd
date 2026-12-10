@@ -26,6 +26,8 @@ extends RefCounted
 
 const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
 const SMStratagems = preload("res://scripts/edition_11/detachment_stratagems.gd")
+const StratagemEffects = preload("res://scripts/edition_11/stratagem_effects.gd")
+const Morale = preload("res://scripts/edition_11/morale.gd")
 
 ## Space Marine detachment stratagem rule ids surfaced through the unified
 ## dispatcher. DetachmentStratagems.error() remains the authoritative
@@ -342,11 +344,46 @@ static func execute(state: Dictionary, player: int, payload: Dictionary, roller:
 		var cp_table: Dictionary = state.get("cp", {})
 		cp_table[player] = cp_before - cost
 		state.cp = cp_table
+	if kind == SOURCE_STRATAGEM:
+		_apply_battleshock_flag(state, player, squad, descriptor, payload, roller, result)
 	_record_use(state, str(descriptor.get("capability_id", action_id)))
 	if int(state.get("revision", revision_before)) == revision_before:
 		state.revision = revision_before + 1
 	result["capability_id"] = str(descriptor.get("capability_id", action_id))
 	return result
+
+
+## Immediate battle-shock effects (Photon Grenades class): when the
+## activated card carries battleshock_enemy, the nearest enemy squad in
+## range (or the payload target) immediately tests; failure battle-shocks it.
+static func _apply_battleshock_flag(state: Dictionary, player: int, squad: int, descriptor: Dictionary, payload: Dictionary, roller: Callable, result: Dictionary) -> void:
+	if squad < 0 or not roller.is_valid():
+		return
+	var flag := StratagemEffects.has_battleshock_flag(state, squad, str(descriptor.get("action_id", "")))
+	if flag.is_empty():
+		return
+	var target := int(payload.get("target_squad", descriptor.get("target_squad", -1)))
+	if target < 0 or not state.get("squads", {}).has(target) or int(state.squads[target].get("owner", -1)) == player:
+		var reach := float(flag.get("battleshock_range", 12))
+		var best := -1
+		var best_d := INF
+		for enemy_var: Variant in state.get("squads", {}).keys():
+			var enemy_squad := int(enemy_var)
+			if int(state.squads[enemy_squad].get("owner", -1)) == player:
+				continue
+			for model: int in _living_squad_models(state, squad):
+				for enemy_model: int in _living_squad_models(state, enemy_squad):
+					var d := Vector2(state.units[model].position).distance_to(Vector2(state.units[enemy_model].position))
+					if d < best_d:
+						best_d = d
+						best = enemy_squad
+		if best < 0 or best_d > reach + 2.0:
+			return
+		target = best
+	var outcome: Dictionary = Morale.roll_battle_shock(state, target, roller, int(flag.get("battleshock_modifier", 0)))
+	if str(outcome.get("error", "")).is_empty() and not bool(outcome.get("passed", true)):
+		state.squads[target].battle_shocked = true
+		result["message"] = str(result.get("message", "")) + " %s is Battle-shocked." % str(state.squads[target].get("name", "Enemy unit"))
 
 
 static func _execute_stratagem(state: Dictionary, player: int, mod: Script, descriptor: Dictionary, squad: int, target_squad: int, params: Dictionary, roller: Callable) -> Dictionary:

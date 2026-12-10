@@ -862,3 +862,17 @@ static func execute_interactive_action(state: Dictionary, player: int, action_id
 	if action_id == "doctrina-imperative":
 		return select_imperative(state, player, str(params.get("option", "protector")))
 	return {"error": "Unknown Adeptus Mechanicus interactive action: " + action_id}
+
+const STRATAGEM_FLAGS := {
+	"aggressor-imperative": {"move_bonus": 6},
+	"analytic-reprisals": {"charge_after_advance": true, "move_bonus": 2, "duration": "turn"},
+	"auto-divinatory-targeting": {"charge_after_advance": true, "move_bonus": 2, "battleshock_enemy": true, "battleshock_range": 24, "duration": "turn"},
+	"expedited-purge-protocol": {"charge_after_advance": true},
+	"extinction-order": {"battleshock_enemy": true, "battleshock_range": 12},
+	"machine-superiority": {"shoot_after_fallback": true, "duration": "turn"},
+	"momentum-feedback": {"move_bonus": 6, "duration": "turn"},
+	"motive-imperative": {"move_bonus": 3, "duration": "turn"},
+	"reactive-safeguard": {"move_bonus": 2},
+	"tribute-of-emphatic-veneration": {"battleshock_enemy": true, "battleshock_range": 12, "duration": "turn"},
+	"unrelenting-aggression": {"shoot_after_fallback": true, "charge_after_fallback": true, "duration": "turn"},
+}

@@ -791,3 +791,11 @@ static func execute_interactive_action(state: Dictionary, player: int, action_id
 	if action_id == "issue-order":
 		return issue_order(state, player, int(params.get("officer_id", -1)), target_squad if target_squad >= 0 else squad, str(params.get("option", "")))
 	return {"error": "Unknown Astra Militarum interactive action: " + action_id}
+
+const STRATAGEM_FLAGS := {
+	"blazing-advance": {"shoot_after_advance": true, "duration": "turn"},
+	"mobile-firebase": {"shoot_after_advance": true, "duration": "turn"},
+	"move-out": {"move_bonus": 6},
+	"tactical-withdrawal": {"shoot_after_fallback": true, "duration": "turn"},
+	"withering-firepower": {"battleshock_enemy": true, "battleshock_range": 12, "battleshock_modifier": -1},
+}

@@ -911,3 +911,11 @@ const STRATAGEM_EFFECTS := {
 	"tanglestrike-rounds": {"duration": "turn"},
 	"teeming-masses": {"hit_modifier_against": -1},
 }
+
+const STRATAGEM_FLAGS := {
+	"bounding-advance": {"move_bonus": 6},
+	"parasitic-payload": {"move_bonus": 2, "battleshock_enemy": true, "battleshock_range": 6, "duration": "turn"},
+	"savage-roar": {"battleshock_enemy": true, "battleshock_range": 12},
+	"surprise-assault": {"battleshock_enemy": true, "battleshock_range": 12},
+	"synaptic-goading": {"battleshock_enemy": true, "battleshock_range": 6, "battleshock_modifier": -1, "duration": "turn"},
+}

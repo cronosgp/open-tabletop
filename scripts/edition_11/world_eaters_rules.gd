@@ -843,3 +843,10 @@ static func execute_interactive_action(state: Dictionary, player: int, action_id
 		"brazen-fury":
 			return activate_brazen_fury(state, squad, roller)
 	return {"error": "Unknown World Eaters interactive action: " + action_id}
+
+const STRATAGEM_FLAGS := {
+	"apoplectic-frenzy": {"charge_after_advance": true, "duration": "turn"},
+	"horrifying-violence": {"battleshock_enemy": true, "battleshock_range": 6, "battleshock_modifier": -1, "duration": "turn"},
+	"punish-the-craven": {"shoot_after_fallback": true, "charge_after_fallback": true, "move_bonus": 2, "battleshock_enemy": true, "battleshock_range": 3, "duration": "turn"},
+	"summoned-by-slaughter": {"move_bonus": 1, "duration": "turn"},
+}

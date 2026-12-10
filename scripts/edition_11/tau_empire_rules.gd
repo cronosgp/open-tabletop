@@ -682,6 +682,45 @@ static func activate_stratagem(state: Dictionary, player: int, squad: int, strat
 	state["tau_empire"] = bucket
 	return {"error": "", "cost_paid": cost, "stratagem": stratagem_id, "squad": squad}
 
+
+# --- Unified dispatcher interactive hooks (Milestone B completion) ---
+
+static func interactive_actions(state: Dictionary, player: int) -> Array:
+	var out: Array = []
+	if not enabled(state):
+		return out
+	var squad_ids: Array = state.get("squads", {}).keys()
+	squad_ids.sort()
+	for squad_var: Variant in squad_ids:
+		if out.size() >= 12:
+			break
+		var squad := int(squad_var)
+		if int(state.squads[squad].get("owner", -1)) != player:
+			continue
+		var has_battlesuit := false
+		var has_living := false
+		for unit_var: Variant in state.get("units", {}).values():
+			var unit: Dictionary = unit_var
+			if int(unit.get("squad", -1)) == squad and int(unit.get("wounds", 0)) > 0 and bool(unit.get("on_battlefield", true)):
+				has_living = true
+				if "BATTLESUIT" in str(unit.get("keywords", [])).to_upper():
+					has_battlesuit = true
+		if not has_living:
+			continue
+		if has_battlesuit:
+			out.append({"action_id": "nova-charge", "label": "Nova Charge", "cp_cost": 0, "capability_id": "nova-charge", "squad": squad, "summary": "Overcharge this Battlesuit unit's reactor."})
+		out.append({"action_id": "oversight-drone", "label": "Oversight Drone", "cp_cost": 0, "capability_id": "oversight-drone", "squad": squad, "summary": "Deploy oversight drone support for this unit."})
+	return out
+
+
+static func execute_interactive_action(state: Dictionary, player: int, action_id: String, squad: int = -1, target_squad: int = -1, params: Dictionary = {}, roller: Callable = Callable()) -> Dictionary:
+	match action_id:
+		"nova-charge":
+			return DatasheetAbilities.activate_nova_charge(state, squad, str(params.get("weapon_id", "")))
+		"oversight-drone":
+			return DatasheetAbilities.activate_oversight_drone(state, squad)
+	return {"error": "Unknown Tau Empire interactive action: " + action_id}
+
 # --- Stratagem combat-effect table (Milestone C follow-up) ---
 # Generated from verified Wahapedia 11e card texts (live pages, Oct 2026 books;
 # see docs/verification/three-points-roadmap.md). Consumed by StratagemEffects.
@@ -697,4 +736,10 @@ const STRATAGEM_EFFECTS := {
 	"pinpoint-counter-offensive": {"duration": "battle"},
 	"point-blank-ambush": {"ap_improve": 1},
 	"stimm-injectors": {"fnp": 6},
+}
+
+const STRATAGEM_FLAGS := {
+	"aggressive-mobility": {"move_bonus": 6},
+	"photon-grenades": {"battleshock_enemy": true, "battleshock_range": 12},
+	"the-grisly-feast": {"battleshock_enemy": true, "battleshock_range": 6, "battleshock_modifier": -1},
 }

@@ -229,6 +229,23 @@ windowed OpenGL captures for the HUD panel.
   them. Terrain-area markers still map onto objective terrain areas (the
   engine's objective areas are terrain features); booby-trap style actions
   targeting non-objective terrain remain the one documented bound.
+- **Movement/battle-shock consumption (follow-up 3).** Movement-class cards
+  now consume through eligibility hooks: shoot/charge after Fall Back,
+  charge after Advance, and Move bonuses are read from per-module
+  `STRATAGEM_FLAGS` tables (68 flagged cards) at the central checks in
+  `combat_doctrines.gd` and `combat_scenario.movement_remaining`.
+  Battle-shock immediates (Photon Grenades class) resolve in the dispatcher
+  via `Morale.roll_battle_shock` against the nearest/target enemy squad.
+  Interactive hooks now also cover Orks (War Cry, Visions of Violence,
+  Dreadherder), Adeptus Mechanicus (Doctrina select), Astra Militarum
+  (Voice of Command orders), Chaos Space Marines (Dark Pacts), and World
+  Eaters (Blessings of Khorne, Brazen Fury); T'au/Sororitas/Aeldari/Death
+  Guard gained hooks over their existing datasheet trigger functions
+  (Nova Charge, Acts-of-Faith triggers, Flickerjump/Blitz/Hand of Asuryan,
+  Blinding Spray/Inflamed Infections/Blight Bombardment/Virulent
+  Blessing). Gates re-run green: FIA suite (incl. Photon Grenades
+  battle-shock and Feigned Retreat flag assertions), golden 6/6, soak
+  46/46, Python 185 OK, visual 8/8.
 
 ## Boundaries
 

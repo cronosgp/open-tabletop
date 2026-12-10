@@ -25,18 +25,19 @@ const MODULES := {
 static var _table_cache: Dictionary = {}
 
 
-static func _table_for(path: String) -> Dictionary:
-	if _table_cache.has(path):
-		return _table_cache[path]
+static func _table_for(path: String, const_name: String = "STRATAGEM_EFFECTS") -> Dictionary:
+	var cache_key := path + "|" + const_name
+	if _table_cache.has(cache_key):
+		return _table_cache[cache_key]
 	var result: Dictionary = {}
 	var script: Variant = load(path)
 	if script != null and script.has_method("get_script_constant_map"):
 		var constants: Variant = script.call("get_script_constant_map")
 		if constants is Dictionary:
-			var table: Variant = (constants as Dictionary).get("STRATAGEM_EFFECTS", {})
+			var table: Variant = (constants as Dictionary).get(const_name, {})
 			if table is Dictionary:
 				result = table
-	_table_cache[path] = result
+	_table_cache[cache_key] = result
 	return result
 
 
@@ -194,6 +195,82 @@ static func damage_reduction(state: Dictionary, model_id: int, _damage_kind: Str
 		return 0
 	var squad := int(state.units[model_id].get("squad", -1))
 	return _sum_int(state, squad, "damage_reduction", true) + _sum_int(state, squad, "damage_reduction", false)
+
+
+## Movement/eligibility flags from STRATAGEM_FLAGS tables (same buckets).
+static func flags_for(state: Dictionary, squad: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if squad < 0 or not state.get("squads", {}).has(squad):
+		return out
+	for faction: String in MODULES:
+		var info: Array = MODULES[faction]
+		var state_key: String = info[0]
+		var bucket_root: Variant = state.get(state_key, null)
+		if not bucket_root is Dictionary:
+			continue
+		var bucket: Variant = (bucket_root as Dictionary).get("active_stratagems", null)
+		if not bucket is Dictionary:
+			continue
+		var entries: Variant = (bucket as Dictionary).get(squad, (bucket as Dictionary).get(str(squad), {}))
+		if not entries is Dictionary:
+			continue
+		var table := _table_for(str(info[1]), "STRATAGEM_FLAGS")
+		if table.is_empty():
+			continue
+		for stratagem_id_var: Variant in (entries as Dictionary).keys():
+			var flag_entry: Variant = table.get(str(stratagem_id_var), null)
+			if flag_entry is Dictionary and _duration_ok(flag_entry, (entries as Dictionary)[stratagem_id_var], state):
+				out.append(flag_entry)
+	return out
+
+
+static func _flag_bool(state: Dictionary, squad: int, field: String) -> bool:
+	for flag_entry: Dictionary in flags_for(state, squad):
+		if bool(flag_entry.get(field, false)):
+			return true
+	return false
+
+
+static func allows_shoot_after_fallback(state: Dictionary, squad: int) -> bool:
+	return _flag_bool(state, squad, "shoot_after_fallback")
+
+
+static func allows_charge_after_fallback(state: Dictionary, squad: int) -> bool:
+	return _flag_bool(state, squad, "charge_after_fallback")
+
+
+static func allows_charge_after_advance(state: Dictionary, squad: int) -> bool:
+	return _flag_bool(state, squad, "charge_after_advance")
+
+
+static func allows_shoot_after_advance(state: Dictionary, squad: int) -> bool:
+	return _flag_bool(state, squad, "shoot_after_advance")
+
+
+static func move_bonus(state: Dictionary, squad: int) -> int:
+	var total := 0
+	for flag_entry: Dictionary in flags_for(state, squad):
+		total += int(flag_entry.get("move_bonus", 0))
+	return total
+
+
+static func has_battleshock_flag(state: Dictionary, squad: int, stratagem_id: String) -> Dictionary:
+	for faction: String in MODULES:
+		var info: Array = MODULES[faction]
+		var bucket_root: Variant = state.get(str(info[0]), null)
+		if not bucket_root is Dictionary:
+			continue
+		var bucket: Variant = (bucket_root as Dictionary).get("active_stratagems", null)
+		if not bucket is Dictionary:
+			continue
+		var entries: Variant = (bucket as Dictionary).get(squad, (bucket as Dictionary).get(str(squad), {}))
+		if not entries is Dictionary or not (entries as Dictionary).has(stratagem_id):
+			continue
+		var table := _table_for(str(info[1]), "STRATAGEM_FLAGS")
+		var flag_entry: Variant = table.get(stratagem_id, null)
+		if flag_entry is Dictionary and bool((flag_entry as Dictionary).get("battleshock_enemy", false)):
+			return flag_entry
+	return {}
 
 
 static func invuln_override(state: Dictionary, unit: Dictionary, melee: bool) -> int:

@@ -871,3 +871,24 @@ static func execute_interactive_action(state: Dictionary, player: int, action_id
 		var ld_roll := int(roller.call()) if roller.is_valid() else 6
 		return make_dark_pact(state, player, squad, str(params.get("option", "lethal-hits")), ld_roll, 2)
 	return {"error": "Unknown Chaos Space Marines interactive action: " + action_id}
+
+const STRATAGEM_FLAGS := {
+	"autostimulants": {"charge_after_advance": true, "battleshock_enemy": true, "battleshock_range": 12, "duration": "turn"},
+	"black-crusade": {"shoot_after_advance": true, "duration": "turn"},
+	"bloody-example": {"battleshock_enemy": true, "battleshock_range": 12},
+	"coils-of-deception": {"shoot_after_fallback": true, "duration": "turn"},
+	"encircling-surge": {"shoot_after_fallback": true, "charge_after_fallback": true, "charge_after_advance": true, "duration": "turn"},
+	"forge-fire-surge": {"shoot_after_advance": true, "duration": "turn"},
+	"horrific-incursion": {"shoot_after_fallback": true, "charge_after_fallback": true, "battleshock_enemy": true, "battleshock_range": 12, "duration": "turn"},
+	"malicious-surge": {"charge_after_advance": true},
+	"opportunistic-raiders": {"shoot_after_fallback": true, "charge_after_fallback": true, "charge_after_advance": true, "move_bonus": 2, "duration": "turn"},
+	"reavers-haste": {"charge_after_advance": true, "battleshock_enemy": true, "battleshock_range": 12},
+	"reckless-haste": {"charge_after_advance": true, "duration": "turn"},
+	"relentless-terror": {"shoot_after_fallback": true, "charge_after_fallback": true, "duration": "turn"},
+	"sadistic-display": {"battleshock_enemy": true, "battleshock_range": 6},
+	"screaming-descent": {"battleshock_enemy": true, "battleshock_range": 9, "duration": "turn"},
+	"seize-the-prize": {"move_bonus": 6},
+	"specimens-for-the-spider": {"battleshock_enemy": true, "battleshock_range": 6},
+	"torpefying-refrain": {"charge_after_fallback": true, "duration": "turn"},
+	"warpcharged-engines": {"move_bonus": 6},
+}

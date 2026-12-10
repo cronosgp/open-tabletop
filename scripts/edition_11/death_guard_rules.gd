@@ -872,6 +872,49 @@ static func activate_stratagem(state: Dictionary, player: int, squad: int, strat
 	state["death_guard"] = bucket
 	return {"error": "", "cost_paid": cost, "stratagem": stratagem_id, "squad": squad}
 
+
+# --- Unified dispatcher interactive hooks (Milestone B completion) ---
+
+static func interactive_actions(state: Dictionary, player: int) -> Array:
+	var out: Array = []
+	if not enabled(state):
+		return out
+	var squad_ids: Array = state.get("squads", {}).keys()
+	squad_ids.sort()
+	var first_model_by_squad: Dictionary = {}
+	for unit_var: Variant in state.get("units", {}).keys():
+		var model := int(unit_var)
+		var unit: Dictionary = state.units[model]
+		var u_squad := int(unit.get("squad", -1))
+		if int(unit.get("wounds", 0)) > 0 and bool(unit.get("on_battlefield", true)) and not first_model_by_squad.has(u_squad):
+			first_model_by_squad[u_squad] = model
+	for squad_var: Variant in squad_ids:
+		if out.size() >= 12:
+			break
+		var squad := int(squad_var)
+		if int(state.squads[squad].get("owner", -1)) != player or not first_model_by_squad.has(squad):
+			continue
+		var first_model: int = first_model_by_squad[squad]
+		out.append({"action_id": "blinding-spray", "label": "Blinding Spray", "cp_cost": 0, "capability_id": "blinding-spray", "squad": squad, "params": {"model_id": first_model}, "summary": "Spray blinding filth from this unit."})
+		for trigger: Array in [["inflamed-infections", "Inflamed Infections"], ["blight-bombardment", "Blight Bombardment"], ["virulent-blessing", "Virulent Blessing"]]:
+			if out.size() >= 12:
+				break
+			out.append({"action_id": str(trigger[0]), "label": str(trigger[1]), "cp_cost": 0, "capability_id": str(trigger[0]), "squad": squad, "summary": "Activate %s for this unit." % str(trigger[1])})
+	return out
+
+
+static func execute_interactive_action(state: Dictionary, player: int, action_id: String, squad: int = -1, target_squad: int = -1, params: Dictionary = {}, roller: Callable = Callable()) -> Dictionary:
+	match action_id:
+		"blinding-spray":
+			return DatasheetAbilities.activate_blinding_spray(state, squad, int(params.get("model_id", -1)))
+		"inflamed-infections":
+			return DatasheetAbilities.activate_inflamed_infections(state, squad, target_squad)
+		"blight-bombardment":
+			return DatasheetAbilities.activate_blight_bombardment(state, squad, target_squad)
+		"virulent-blessing":
+			return DatasheetAbilities.activate_virulent_blessing(state, squad, target_squad)
+	return {"error": "Unknown Death Guard interactive action: " + action_id}
+
 # --- Stratagem combat-effect table (Milestone C follow-up) ---
 # Generated from verified Wahapedia 11e card texts (live pages, Oct 2026 books;
 # see docs/verification/three-points-roadmap.md). Consumed by StratagemEffects.
@@ -895,4 +938,11 @@ const STRATAGEM_EFFECTS := {
 	"simultaneous-contamination": {"fnp": 5, "damage_reduction": 1, "wound_modifier_against": -1, "duration": "battle"},
 	"smeared-with-filth": {"duration": "battle"},
 	"territorial-infection": {"duration": "turn"},
+}
+
+const STRATAGEM_FLAGS := {
+	"eyestinger-storm": {"battleshock_enemy": true, "battleshock_range": 12},
+	"shambling-wall": {"move_bonus": 1, "battleshock_enemy": true, "battleshock_range": 18},
+	"shock-and-horror": {"battleshock_enemy": true, "battleshock_range": 12, "battleshock_modifier": -1},
+	"simultaneous-contamination": {"move_bonus": 1, "duration": "turn"},
 }

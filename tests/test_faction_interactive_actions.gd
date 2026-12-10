@@ -179,5 +179,49 @@ func run() -> void:
 		var order_result := MCS.execute(am_state, 2, {"kind": MCS.FACTION_INTERACTIVE_ACTION, "action_id": "issue-order", "squad": int(order_row.get("squad", -1)), "target_squad": int(order_row.get("target_squad", -1)), "option": str(order_row.get("option", "")), "revision": 0}, func(): return 6)
 		check(str(order_result.get("error", "")).is_empty(), "Order executes: %s" % str(order_result.get("error", "")))
 		check(not str(am_state.astra_militarum.orders.get(30, "")).is_empty(), "Order recorded on the target squad")
+	# Photon Grenades: battle-shock immediate consumption (Tau Kauyon).
+	var tau_state: Dictionary = {
+		"phase": "charge", "active": 1, "turn": 2, "round": 2, "revision": 0,
+		"test_winner": 0, "cp": {1: 5, 2: 5},
+		"tau_empire": {"enabled": true, "detachments": {2: "kauyon"}, "active_stratagems": {}, "used_once": {}},
+		"squads": {40: {"id": 40, "owner": 2, "faction": "Tau Empire", "stats": {"leadership_target": 6}}, 41: {"id": 41, "owner": 1, "faction": "Space Marines", "stats": {"leadership_target": 6}}},
+		"units": {
+			400: {"squad": 40, "owner": 2, "wounds": 2, "max_wounds": 2, "leadership_target": 6, "position": Vector2(0, 0), "on_battlefield": true, "definition_id": "40kdc:11e:tau-empire:breacher-team", "keywords": ["TAU EMPIRE", "INFANTRY", "GRENADES"]},
+			410: {"squad": 41, "owner": 1, "wounds": 2, "max_wounds": 2, "leadership_target": 6, "position": Vector2(5, 0), "on_battlefield": true, "definition_id": "40kdc:11e:adeptus-astartes:intercessor-squad", "keywords": ["ADEPTUS ASTARTES", "INFANTRY"]},
+		},
+	}
+	var tau_rows := FIA.available_actions(tau_state, 2)
+	var grenade_row: Dictionary = {}
+	for row_var6: Variant in tau_rows:
+		var row6: Dictionary = row_var6
+		if str(row6.get("action_id", "")) == "photon-grenades":
+			grenade_row = row6
+			break
+	check(not grenade_row.is_empty(), "Photon Grenades offered in opponent Charge phase")
+	if not grenade_row.is_empty():
+		var grenade_result := MCS.execute(tau_state, 2, {"kind": MCS.FACTION_INTERACTIVE_ACTION, "action_id": "photon-grenades", "squad": 40, "target_squad": 41, "revision": 0}, func(): return 1)
+		check(str(grenade_result.get("error", "")).is_empty(), "Photon Grenades executes: %s" % str(grenade_result.get("error", "")))
+		check(bool(tau_state.squads[41].get("battle_shocked", false)), "Photon Grenades battle-shocks the charging enemy (rolled 1+1 vs LD 6)")
+	# Aeldari Feigned Retreat flag consumption (shoot after Fall Back).
+	var eld_state: Dictionary = {
+		"phase": "movement", "active": 2, "turn": 2, "round": 2, "revision": 0,
+		"test_winner": 0, "cp": {1: 5, 2: 5},
+		"aeldari": {"enabled": true, "detachments": {2: "warhost"}, "active_stratagems": {}, "used_once": {}},
+		"squads": {50: {"id": 50, "owner": 2, "faction": "Aeldari", "fell_back": true}},
+		"units": {500: {"squad": 50, "owner": 2, "wounds": 2, "max_wounds": 2, "on_battlefield": true, "definition_id": "40kdc:11e:aeldari:dire-avengers", "keywords": ["ASURYANI", "INFANTRY"]}},
+	}
+	var eld_rows := FIA.available_actions(eld_state, 2)
+	var retreat_row: Dictionary = {}
+	for row_var7: Variant in eld_rows:
+		var row7: Dictionary = row_var7
+		if str(row7.get("action_id", "")) == "feigned-retreat":
+			retreat_row = row7
+			break
+	check(not retreat_row.is_empty(), "Feigned Retreat offered in Movement phase")
+	if not retreat_row.is_empty():
+		var retreat_result := MCS.execute(eld_state, 2, {"kind": MCS.FACTION_INTERACTIVE_ACTION, "action_id": "feigned-retreat", "squad": 50, "revision": 0}, func(): return 6)
+		check(str(retreat_result.get("error", "")).is_empty(), "Feigned Retreat executes: %s" % str(retreat_result.get("error", "")))
+		var effects_mod: Variant = load("res://scripts/edition_11/stratagem_effects.gd")
+		check(bool(effects_mod.call("allows_shoot_after_fallback", eld_state, 50)), "Feigned Retreat flag allows shooting after Fall Back")
 	print("Faction interactive actions: %d failures" % failures)
 	quit(0 if failures == 0 else 1)

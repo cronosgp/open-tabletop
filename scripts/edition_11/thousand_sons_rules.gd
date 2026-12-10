@@ -825,3 +825,11 @@ const STRATAGEM_EFFECTS := {
 	"twisted-mirage": {"wound_modifier": 1, "wound_reroll": "ones", "keywords": ["devastating-wounds", "sustained-hits:2", "sustained-hits:2", "assault", "ignores-cover", "precision", "pistol"], "ranged_only": true, "duration": "turn"},
 	"unwavering-phalanx": {"duration": "turn"},
 }
+
+const STRATAGEM_FLAGS := {
+	"ardent-automata": {"shoot_after_fallback": true, "charge_after_fallback": true, "duration": "turn"},
+	"cyberspirit-machinations": {"shoot_after_fallback": true, "charge_after_fallback": true, "duration": "turn"},
+	"devastating-sorcery": {"battleshock_enemy": true, "battleshock_range": 6},
+	"kaleidoscopic-tempest": {"shoot_after_fallback": true, "charge_after_fallback": true, "move_bonus": 1, "battleshock_enemy": true, "battleshock_range": 24, "battleshock_modifier": -1, "duration": "turn"},
+	"strands-of-time": {"shoot_after_fallback": true, "charge_after_fallback": true, "duration": "turn"},
+}

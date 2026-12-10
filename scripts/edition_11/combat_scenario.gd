@@ -1,5 +1,6 @@
 extends RefCounted
 const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
+const StratagemEffects = preload("res://scripts/edition_11/stratagem_effects.gd")
 const UnitPrevention = preload("res://scripts/edition_11/unit_prevention.gd")
 const RosterValidation = preload("res://scripts/edition_11/roster_validation.gd")
 const Mission = preload("res://scripts/edition_11/chapter_approved.gd")
@@ -509,7 +510,7 @@ static func movement_remaining(state: Dictionary, id: int) -> float:
 		spent = float(state.pending_move.spent.get(id, 0.0))
 		bonus = float(state.pending_move.get("bonus", 0))
 		take_to_skies_penalty = float(state.pending_move.get("take_to_skies_penalty", 0.0))
-	var characteristic_bonus := 0.0 if DetachmentStratagems.might_ignore_active(state, int(unit.squad)) else Doctrines.movement_bonus(state, int(unit.squad)) + AncientFury.movement_bonus(state, int(unit.squad)) + SilentKing.movement_bonus(state, int(unit.squad))
+	var characteristic_bonus := 0.0 if DetachmentStratagems.might_ignore_active(state, int(unit.squad)) else Doctrines.movement_bonus(state, int(unit.squad)) + AncientFury.movement_bonus(state, int(unit.squad)) + SilentKing.movement_bonus(state, int(unit.squad)) + float(StratagemEffects.move_bonus(state, int(unit.squad)))
 	var stasis_penalty := StasisBomb.movement_penalty(state, int(unit.squad))
 	var Geomancer = load("res://scripts/edition_11/geomancer.gd")
 	var pinned_penalty := float(Geomancer.movement_penalty(state, int(unit.squad)))

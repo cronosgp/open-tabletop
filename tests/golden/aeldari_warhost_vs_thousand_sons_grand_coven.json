@@ -6,7 +6,7 @@
   "error": "",
   "faction_a": "Aeldari",
   "faction_b": "Thousand Sons",
-  "final_hash": "4e71c9917077734939bb8b523b073c55ec85c1796b431a9f884365d74bbeda06",
+  "final_hash": "c4d94abc99530b11261913d0b9f193ab675f8b2ee569f981e2b41d3bbe32e74b",
   "rounds": [
     {
       "breakdown_trace": {},
@@ -32,10 +32,10 @@
         "wound_target": 2
       },
       "cp": {
-        "1": 1,
-        "2": 0
+        "1": 2,
+        "2": 2
       },
-      "hash": "e5f3bb03347956e05947d81951581f67f55a2970914eecbd7ebb9ae52e3a1111",
+      "hash": "a3f5039089648d0db72793ec7fe9fa6e050fdabfd93ac637c34876931e944d5a",
       "label": "round-2",
       "living": {
         "1": 26,
@@ -53,10 +53,10 @@
         "wound_target": 2
       },
       "cp": {
-        "1": 1,
-        "2": 0
+        "1": 2,
+        "2": 4
       },
-      "hash": "85ead0475a202f637ef8e8d16fcda794acdf391e1241be2e75b0d09c9b910179",
+      "hash": "c640e88b4cc18d25fc4621a56c597db70405d0c8c99b18c193d561e5c5137e15",
       "label": "round-3",
       "living": {
         "1": 26,
@@ -74,10 +74,10 @@
         "wound_target": 2
       },
       "cp": {
-        "1": 1,
-        "2": 0
+        "1": 2,
+        "2": 4
       },
-      "hash": "7707ef4fa31fc2d602a37a96eab2e94a0d92cdb8011cf67dfcd11d90cb2bc2af",
+      "hash": "398aaa14fe4e1e7d09c1e5473646b377ed25e730e2e4fc7a9f393f3647810bde",
       "label": "round-4",
       "living": {
         "1": 26,
@@ -95,10 +95,10 @@
         "wound_target": 2
       },
       "cp": {
-        "1": 0,
-        "2": 0
+        "1": 3,
+        "2": 5
       },
-      "hash": "b76639a2826effa8f8d396ceeb9cea4f121c1f4a3bb75ab14e091272c58f9467",
+      "hash": "c8e457309ca860c8b90b863a213f3f232dc40e48b355a26b0a653f15e7e2dd85",
       "label": "round-5",
       "living": {
         "1": 26,
@@ -116,14 +116,14 @@
         "wound_target": 3
       },
       "cp": {
-        "1": 0,
-        "2": 0
+        "1": 4,
+        "2": 6
       },
-      "hash": "4e71c9917077734939bb8b523b073c55ec85c1796b431a9f884365d74bbeda06",
+      "hash": "c4d94abc99530b11261913d0b9f193ab675f8b2ee569f981e2b41d3bbe32e74b",
       "label": "final",
       "living": {
         "1": 26,
-        "2": 11
+        "2": 12
       },
       "phase": "end_turn",
       "round": 5,
@@ -133,6 +133,6 @@
   "scenario_id": "aeldari_warhost_vs_thousand_sons_grand_coven",
   "seed": 4105,
   "status": "pass",
-  "steps": 203,
+  "steps": 200,
   "winner": 1
 }
