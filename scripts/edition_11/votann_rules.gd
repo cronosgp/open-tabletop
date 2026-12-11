@@ -431,6 +431,8 @@ static func handle_leader_retinue_destroyed(state: Dictionary, destroyed_models:
 					extra_destroyed.append(candidate)
 
 	# Martial Leverage: whenever an enemy unit is destroyed, Needgaârd Oathband player gains 1YP.
+	if not state.has("votann") or not state.votann is Dictionary:
+		return extra_destroyed
 	var checked_squads: Dictionary = {}
 	for dead_model: int in destroyed_models + extra_destroyed:
 		if not state.get("units", {}).has(dead_model):

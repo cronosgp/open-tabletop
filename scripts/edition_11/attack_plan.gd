@@ -194,7 +194,7 @@ static func _modifier_breakdown(context: Dictionary, profile: Dictionary, defens
 	var profile_keywords: Variant = profile.get("keywords", {})
 	if profile_keywords is Dictionary:
 		for key: Variant in profile_keywords:
-			if bool(profile_keywords[key]):
+			if _keyword_active(profile_keywords[key]):
 				keywords.append(str(key))
 	_record_modifier_sources([hit_pipe, wound_pipe, ap_pipe, strength_result, damage_result])
 	return {
@@ -208,6 +208,21 @@ static func _modifier_breakdown(context: Dictionary, profile: Dictionary, defens
 		"rerolls": {"hit_reroll": str(context.get("hit_reroll", "none")), "wound_reroll": str(context.get("wound_reroll", "none"))},
 		"declarative_effects": context.get("declarative_effects", []).duplicate(true) if context.get("declarative_effects", null) is Array else [],
 	}
+
+static func _keyword_active(val: Variant) -> bool:
+	if val == null:
+		return false
+	if val is bool:
+		return val
+	if val is int or val is float:
+		return val > 0
+	if val is String:
+		return not val.strip_edges().is_empty()
+	if val is Dictionary:
+		return not val.is_empty()
+	if val is Array:
+		return not val.is_empty()
+	return true
 
 static func _pipe_result(pipe: Dictionary, _stat: String) -> Dictionary:
 	return ModifierPipeline.evaluate(pipe)
