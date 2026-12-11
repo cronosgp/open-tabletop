@@ -66,38 +66,88 @@ def _bot_pair(mode: str, index: int) -> tuple[str, str]:
             ("chaos", "chaos"), ("chaos", "heuristic")][index % 4]
 
 
+SCHEDULES = ("faction-round-robin", "detachment-sweep")
+ROSTER_MODES = ("cheapest", "diverse")
+
+
+def _detachment_pairs(pool: list[str], catalog: dict,
+                      detachment_filter: list[str] | None) -> list[tuple[str, str]]:
+    """All (faction, detachment) pairs for the pool in deterministic order."""
+    pairs: list[tuple[str, str]] = []
+    for faction in pool:
+        for det in catalog.get(faction, []):
+            pairs.append((faction, str(det)))
+    if detachment_filter:
+        filtered = [p for p in pairs if p[1] in detachment_filter]
+        if filtered:
+            pairs = filtered
+    return pairs
+
+
 def build_jobs(matches: int, pool: list[str], catalog: dict, mode: str,
                seed_start: int, determinism: bool, max_steps: int,
-               detachment_filter: list[str] | None = None) -> list[dict]:
-    """Deterministic job rotation (same inputs -> same jobs)."""
+               detachment_filter: list[str] | None = None,
+               schedule: str = "faction-round-robin",
+               roster_mode: str = "cheapest") -> list[dict]:
+    """Deterministic job rotation (same inputs -> same jobs).
+
+    ``schedule="detachment-sweep"`` flattens every (faction, detachment)
+    pair in the pool: match ``i`` fields pair ``i % N`` as side A against
+    the pair half a cycle away (scanning forward if that lands on the same
+    faction), so ``N`` matches field every detachment on both sides.
+    """
     if not pool:
         raise ValueError("faction pool is empty")
+    if schedule not in SCHEDULES:
+        raise ValueError("unknown schedule: %s" % schedule)
+    if roster_mode not in ROSTER_MODES:
+        raise ValueError("unknown roster_mode: %s" % roster_mode)
+    pairs = _detachment_pairs(pool, catalog, detachment_filter) \
+        if schedule == "detachment-sweep" else []
+    if schedule == "detachment-sweep" and not pairs:
+        raise ValueError("no detachments in catalog for the selected pool")
     jobs: list[dict] = []
     for i in range(matches):
         seed = seed_start + i
-        a_idx = i % len(pool)
-        b_idx = (a_idx + 1 + (i // len(pool))) % len(pool)
-        if b_idx == a_idx:
-            b_idx = (a_idx + 1) % len(pool)
-        fa, fb = pool[a_idx], pool[b_idx]
+        if schedule == "detachment-sweep":
+            total = len(pairs)
+            fa, da = pairs[i % total]
+            offset = total // 2 if total >= 2 else 0
+            fb, db = pairs[(i + offset) % total]
+            if fb == fa and total > 1:
+                # Scan forward for the first opposing-faction pair.
+                for step in range(1, total):
+                    cand_f, cand_d = pairs[(i + offset + step) % total]
+                    if cand_f != fa:
+                        fb, db = cand_f, cand_d
+                        break
+        else:
+            a_idx = i % len(pool)
+            b_idx = (a_idx + 1 + (i // len(pool))) % len(pool)
+            if b_idx == a_idx:
+                b_idx = (a_idx + 1) % len(pool)
+            fa, fb = pool[a_idx], pool[b_idx]
 
-        def pick(faction: str, salt: int) -> str:
-            dets = list(catalog.get(faction, []))
-            if detachment_filter:
-                dets = [d for d in dets if d in detachment_filter] or dets
-            if not dets:
-                return ""
-            return dets[(i // len(pool) + salt) % len(dets)]
+            def pick(faction: str, salt: int) -> str:
+                dets = list(catalog.get(faction, []))
+                if detachment_filter:
+                    dets = [d for d in dets if d in detachment_filter] or dets
+                if not dets:
+                    return ""
+                return dets[(i // len(pool) + salt) % len(dets)]
+
+            da, db = pick(fa, 0), pick(fb, 1)
 
         bot_a, bot_b = _bot_pair(mode, i)
         jobs.append({
             "match_id": "match-%04d-seed%d" % (i, seed),
             "seed": seed,
-            "faction_a": fa, "detachment_a": pick(fa, 0),
-            "faction_b": fb, "detachment_b": pick(fb, 1),
+            "faction_a": fa, "detachment_a": da,
+            "faction_b": fb, "detachment_b": db,
             "bot_a": bot_a, "bot_b": bot_b,
             "determinism_check": bool(determinism),
             "max_steps": int(max_steps),
+            "roster_mode": roster_mode,
         })
     return jobs
 
@@ -179,6 +229,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--matches", type=int, default=20)
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--mode", choices=["heuristic", "chaos", "mixed"], default="mixed")
+    parser.add_argument("--schedule", choices=list(SCHEDULES), default="faction-round-robin",
+                        help="faction-round-robin (default) or detachment-sweep "
+                             "(every catalog detachment on both sides in N matches)")
+    parser.add_argument("--roster-mode", choices=list(ROSTER_MODES), default="cheapest",
+                        help="cheapest (default) or diverse (seeded mixed-role rosters)")
     parser.add_argument("--factions", default="all",
                         help="'all' or comma-separated exact faction names")
     parser.add_argument("--detachments", default="",
@@ -211,7 +266,8 @@ def main(argv: list[str] | None = None) -> int:
             return 2
     det_filter = [d.strip() for d in args.detachments.split(",") if d.strip()] or None
     jobs = build_jobs(args.matches, pool, catalog, args.mode, args.seed_start,
-                      args.determinism, args.max_steps, det_filter)
+                      args.determinism, args.max_steps, det_filter,
+                      schedule=args.schedule, roster_mode=args.roster_mode)
     buckets = partition_jobs(jobs, args.workers)
     tasks = [{"godot": args.godot, "run_dir": str(run_dir), "index": i, "jobs": b,
               "failures_dir": str(failures_dir()), "timeout": args.timeout}
@@ -225,6 +281,7 @@ def main(argv: list[str] | None = None) -> int:
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "elapsed_seconds": round(time.time() - started, 2),
         "config": {"matches": args.matches, "workers": args.workers, "mode": args.mode,
+                   "schedule": args.schedule, "roster_mode": args.roster_mode,
                    "factions": pool, "detachments_filter": det_filter,
                    "seed_start": args.seed_start, "determinism": args.determinism,
                    "max_steps": args.max_steps, "godot": args.godot},

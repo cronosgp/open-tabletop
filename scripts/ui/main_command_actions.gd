@@ -472,9 +472,64 @@ static func apply_awakened_attachment(host, player: int, bodyguard: int, revisio
 	var result: Variant = host.MatchCommandService.execute(host.state, player, {"kind": host.MatchCommandService.SELECT_AWAKENED_ATTACHMENT, "bodyguard": bodyguard, "revision": revision, "decision_id": decision_id, "option_id": option_id})
 	host._present_match_command(player, result)
 
+static func apply_faction_interactive_action(host, descriptor: Dictionary) -> void:
+	if not host.combat_enabled or (host.mode == "host" and host.guest_id == 0): return
+	if not host.state.get("units", {}).is_empty() and int(host.state.get("test_winner", 0)) != 0: return
+	var player: int = host._local_player()
+	var command := {
+		"kind": host.MatchCommandService.FACTION_INTERACTIVE_ACTION,
+		"action_id": str(descriptor.get("action_id", "")),
+		"squad": int(descriptor.get("squad", -1)),
+		"target_squad": int(descriptor.get("target_squad", -1)),
+		"option": str(descriptor.get("option", "")),
+		"capability_id": str(descriptor.get("capability_id", "")),
+		"faction_id": str(descriptor.get("faction_id", "")),
+		"revision": int(host.state.get("revision", 0)),
+	}
+	if host.mode == "client":
+		host.request_faction_interactive_action.rpc_id(1, command)
+		return
+	var result: Variant = host.MatchCommandService.execute(host.state, player, command, host._d6)
+	host._present_match_command(player, result)
+
+
 static func apply_unit_action(host, player: int, choice: Dictionary, point: Vector2, revision: int, destination_elevation: float = -1.0) -> void:
 	if not host.combat_enabled or (host.mode == "host" and host.guest_id == 0): return
 	var result: Variant = host.MatchCommandService.execute(host.state, player, {"kind": host.MatchCommandService.SELECT_UNIT_CHOICE, "choice": choice, "point": point, "destination_elevation": destination_elevation, "revision": revision}, host._d6)
 	if not result.error.is_empty(): host._feedback(player, result.error); return
 	host._broadcast()
 	host._feedback(player, result.message)
+
+
+static func submit_setup_equipment(host, choice: Variant) -> void:
+	if not choice is Dictionary or choice.is_empty():
+		host._feedback(host._local_player(), "Select an equipment option before confirming.")
+		return
+	var submitted: Dictionary = host.MainScreenFlow.unit_choice_payload(host, choice)
+	if host.mode == "client": host.request_unit_action.rpc_id(1, submitted, Vector2.ZERO, host.state.revision)
+	else: host._apply_unit_action(host._local_player(), submitted, Vector2.ZERO, host.state.revision)
+
+
+static func request_unit_action(host) -> void:
+	if host.unit_action_picker.selected < 0: return
+	var choice: Dictionary = host.unit_action_picker.get_selected_metadata()
+	var submitted_choice: Dictionary = host.MainScreenFlow.unit_choice_payload(host, choice)
+	var point := Vector2(host.unit_action_x.value, host.unit_action_z.value)
+	var destination_elevation: float = host._selected_unit_action_elevation(int(choice.get("model", -1))) if str(choice.get("action", "")) in ["heresy-retribution-place", "crusader-surge-place"] else -1.0
+	if host.mode == "client": host.request_unit_action.rpc_id(1, submitted_choice, point, host.state.revision, destination_elevation)
+	else: host._apply_unit_action(host._local_player(), submitted_choice, point, host.state.revision, destination_elevation)
+
+
+static func request_decline_unit_choice(host) -> void:
+	if host.unit_decline_choice.is_empty(): return
+	var submitted: Dictionary = host.MainScreenFlow.unit_choice_payload(host, host.unit_decline_choice)
+	if host.mode == "client": host.request_unit_action.rpc_id(1, submitted, Vector2.ZERO, host.state.revision)
+	else: host._apply_unit_action(host._local_player(), submitted, Vector2.ZERO, host.state.revision)
+
+
+static func submit_awakened_attachment(host) -> void:
+	var target: int = host.awakened_target.get_selected_id()
+	if target == 0: target = -1
+	var identity: Dictionary = host.MainScreenFlow.awakened_attachment_identity(host, target)
+	if host.mode == "client": host.request_awakened_attachment.rpc_id(1, target, host.state.revision, str(identity.get("decision_id", "")), str(identity.get("option_id", "")))
+	else: apply_awakened_attachment(host, host._local_player(), target, host.state.revision, str(identity.get("decision_id", "")), str(identity.get("option_id", "")))

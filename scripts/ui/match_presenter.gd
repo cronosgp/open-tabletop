@@ -31,7 +31,7 @@ static func refresh(host) -> void:
 	var t_terrain := PerfMetrics.scope_begin(host, &"refresh_sync_terrain")
 	host._sync_terrain()
 	PerfMetrics.scope_end(host, &"refresh_sync_terrain", t_terrain)
-	host._sync_ability_tokens()
+	host.MainScreenFlow.sync_ability_tokens(host)
 	var hazard_pending: bool = host.combat_enabled and not host.state.get("pending_hazard", {}).is_empty()
 	var allocating: bool = host.combat_enabled and host.Combat.UnitActions.pending(host.state).get("kind", "") != "wound" and host.Combat.Stratagems.pending(host.state).is_empty() and (hazard_pending or not host.state.get("pending_attack", {}).is_empty())
 	var eligible_recipient_models: Array[int] = []
@@ -578,8 +578,8 @@ static func refresh(host) -> void:
 	PerfMetrics.scope_end(host, &"refresh_details_setup", t_det)
 	var t_act := PerfMetrics.scope_begin(host, &"refresh_actions_controls")
 	host._refresh_reanimation()
-	host._refresh_awakened()
-	host._refresh_unit_actions()
+	host.BoardRefreshPresenter.refresh_awakened(host)
+	host.BoardRefreshPresenter.refresh_unit_actions(host)
 	host._refresh_unit_action_surface_options()
 	if host.combat_enabled and host.Combat.UnitAbilities.enabled(host.state):
 		host.lethal_choice.button_pressed = true

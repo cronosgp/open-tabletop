@@ -2151,15 +2151,29 @@ static func choices(state: Dictionary, player: int) -> Array:
 					result.append(choice("Embark %s in %s" % [state.squads[squad].name, state.squads[state.units[transport_model].squad].name], "transport-embark", passenger_models[0], transport_model))
 	if state.phase == "shooting" and state.active == player:
 		result.append_array(auspex_triangulation_choices(state, player))
-		if Actions.has_mission_action(state, player, Actions.SECURE_ASSET) or Actions.has_mission_action(state, player, Actions.SABOTAGE):
-			var mission_action := Actions.SABOTAGE if Actions.has_mission_action(state, player, Actions.SABOTAGE) else Actions.SECURE_ASSET
-			var action_name := "Sabotage" if mission_action == Actions.SABOTAGE else "Secure Asset"
+		for mission_action_var: Variant in Actions.mission_actions(state, player):
+			var mission_action := str(mission_action_var)
+			if mission_action == Actions.SURVEIL:
+				for squad2: int in state.squads:
+					if int(state.squads[squad2].owner) != player or G.alive(state, squad2).is_empty(): continue
+					for enemy_squad: int in state.squads:
+						if int(state.squads[enemy_squad].owner) == player or G.alive(state, enemy_squad).is_empty(): continue
+						if not Actions.surveil_error(state, player, squad2, enemy_squad).is_empty(): continue
+						result.append(choice("Surveil the Foe: %s surveils %s" % [state.squads[squad2].name, state.squads[enemy_squad].name], "mission-surveil-the-foe", G.alive(state, squad2)[0], enemy_squad))
+				continue
+			if mission_action not in Actions.MISSION_ACTION_IDS: continue
+			var action_name: String = Actions.MISSION_ACTION_NAMES.get(mission_action, mission_action)
 			for squad: int in state.squads:
 				if int(state.squads[squad].owner) != player or G.alive(state, squad).is_empty(): continue
 				for objective_index in Actions.action_targets(state, squad):
 					if not Actions.start_error(state, squad, objective_index).is_empty(): continue
-					var action_id := "mission-sabotage" if mission_action == Actions.SABOTAGE else "mission-secure-asset"
-					result.append(choice("%s: %s targets %s" % [action_name, state.squads[squad].name, state.mission.objectives[objective_index].name], action_id, G.alive(state, squad)[0], objective_index))
+					result.append(choice("%s: %s targets %s" % [action_name, state.squads[squad].name, state.mission.objectives[objective_index].name], "mission-" + mission_action, G.alive(state, squad)[0], objective_index))
+				if mission_action in Actions.TERRAIN_AREA_ACTIONS:
+					for area_index in Actions.terrain_area_targets(state, squad):
+						if not Actions.start_terrain_error(state, squad, area_index).is_empty(): continue
+						var areas_now := Actions.terrain_areas(state)
+						var area_name_now := str((areas_now[area_index] as Dictionary).get("name", "terrain area")) if area_index < areas_now.size() and areas_now[area_index] is Dictionary else "terrain area"
+						result.append(choice("%s: %s targets terrain area %s" % [action_name, state.squads[squad].name, area_name_now], "mission-" + mission_action, G.alive(state, squad)[0], area_index, "terrain:%d" % area_index))
 		for model: int in state.units:
 			var vulkan: Dictionary = state.units[model]
 			if vulkan.owner != player or vulkan.wounds <= 0 or not vulkan.get("on_battlefield", true) or A.identity(vulkan) != "vulkan-hestan": continue
@@ -6049,12 +6063,26 @@ static func dispatch(state: Dictionary, player: int, selected: Dictionary, point
 			if not pod_reserve_error.is_empty(): return {"error": pod_reserve_error}
 			var aircraft_reserve_error := AircraftRules.force_reserves(state, player)
 			if not aircraft_reserve_error.is_empty(): return {"error": aircraft_reserve_error}
-			for unit: Dictionary in state.units.values():
-				if unit.owner == player and is_support_identity(state, unit) and unit.get("attachment_role", "") not in ["support", "leader"]: return {"error": "Support units must be attached to an eligible bodyguard."}
-			var character := false
-			for unit: Dictionary in state.units.values():
-				if unit.owner == player and Groups.character(unit): character = true
-			if character and not a.get("warlords", {}).has(player): return {"error": "Select your Warlord before finishing preparation."}
+			# Validation must mirror choice generation: only demand an
+			# attachment/Warlord when the generated choices actually offer
+			# one (e.g. a roster whose only Character is a C'tan Shard, a
+			# geomancer absent from the legacy warlord list, or a Support
+			# unit with no eligible bodyguard in the training roster).
+			var warlord_offered := false
+			var attach_offered: Dictionary = {}
+			for offered_var: Variant in choices(state, player):
+				if not offered_var is Dictionary:
+					continue
+				var offered: Dictionary = offered_var
+				if str(offered.get("action", "")) == "warlord":
+					warlord_offered = true
+				elif str(offered.get("action", "")) == "attach":
+					attach_offered[int(offered.get("model", -1))] = true
+			for mid: int in state.units:
+				var unit: Dictionary = state.units[mid]
+				if int(unit.get("owner", -1)) != player or not is_support_identity(state, unit) or unit.get("attachment_role", "") in ["support", "leader"]: continue
+				if attach_offered.has(mid): return {"error": "Support units must be attached to an eligible bodyguard."}
+			if warlord_offered and not a.get("warlords", {}).has(player): return {"error": "Select your Warlord before finishing preparation."}
 			var guilliman := guilliman_model(state, player)
 			var lion := lion_model(state, player)
 			if guilliman >= 0 and lion >= 0: return {"error": "Roboute Guilliman and Lion El’jonson both require the Warlord role; this roster cannot include both."}

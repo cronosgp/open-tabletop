@@ -37,7 +37,7 @@ func run() -> void:
 			102: {"squad": 2, "land_speeder_vengeance_loadout_locked": true, "land_speeder_vengeance_assault_cannon": true},
 		},
 	}
-	var readiness_summary: String = MainSceneScript._saved_roster_equipment_status_for_state(summary_state, 1)
+	var readiness_summary: String = MainSceneScript.SavedRosterEquipmentStatus.for_state(summary_state, 1)
 	check(readiness_summary.contains("Land Speeder · 1 Pyrecannon") and readiness_summary.contains("Vengeance · 1 Assault Cannon"), "Battle readiness reports saved Land Speeder cannon choices")
 
 	var unit := Catalog.current_catalog_choice({"id": UNIT_ID, "edition": "11e", "faction": "Space Marines"})

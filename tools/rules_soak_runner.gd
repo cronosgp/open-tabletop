@@ -22,6 +22,9 @@ const Determinism = preload("res://scripts/edition_11/determinism_checker.gd")
 const MatchReplay = preload("res://scripts/match_replay.gd")
 const JournalScript = preload("res://scripts/match_journal.gd")
 const CatalogScript = preload("res://scripts/implemented_army_catalog.gd")
+const AttackPlan = preload("res://scripts/edition_11/attack_plan.gd")
+const ChapterRules = preload("res://scripts/edition_11/chapter_rules.gd")
+const MarineProfiles = preload("res://scripts/edition_11/current_reference_marine_profiles.gd")
 
 const DETERMINISM_STEP := 30
 const DETERMINISM_BRANCH_STEPS := 8
@@ -125,7 +128,7 @@ func _make_bot(mode: String, seed: int, player: int) -> RefCounted:
 	return SoloAi.new()
 
 
-func _selection_for(catalog_node, faction: String, detachment: String) -> Dictionary:
+func _selection_for(catalog_node, faction: String, detachment: String, seed: int = 0, side: int = 1, roster_mode: String = "cheapest") -> Dictionary:
 	var candidates: Array = []
 	for unit_var: Variant in catalog_node.catalog.get("units", []):
 		var unit: Dictionary = unit_var
@@ -140,43 +143,156 @@ func _selection_for(catalog_node, faction: String, detachment: String) -> Dictio
 			if int(opt.get("cost", 1 << 30)) < int(cheapest.get("cost", 1 << 30)):
 				cheapest = opt
 		var kws: Array = unit.get("keywords", [])
+		var upper_kws: Array = []
+		for kw_var: Variant in kws:
+			upper_kws.append(str(kw_var).to_upper())
+		# Space Marine chapter discipline: chapter-specific datasheets are
+		# only fielded when the detachment requires that chapter (or when
+		# no chapter has been accepted yet — mixing chapters is rejected
+		# again in _try_accept), mirroring ChapterRules roster semantics.
+		var unit_chapters: Array = MarineProfiles.chapter_keywords_for(kws) if faction == "Space Marines" else []
+		if faction == "Space Marines" and not unit_chapters.is_empty():
+			var required_chapter := ChapterRules.required_chapter_for_detachment(detachment)
+			if not required_chapter.is_empty() and required_chapter not in unit_chapters:
+				continue
 		candidates.append({
 			"definition_id": str(unit.get("id", "")),
 			"models": int(cheapest.get("models", 1)),
 			"copies": 1,
 			"cost": int(cheapest.get("cost", 0)),
-			"battleline": kws.has("BATTLELINE") or str(unit.get("role", "")) == "Battleline",
+			"battleline": upper_kws.has("BATTLELINE") or str(unit.get("role", "")) == "Battleline",
+			"chapter": str(unit_chapters[0]) if not unit_chapters.is_empty() else "",
+			"aircraft": upper_kws.has("AIRCRAFT"),
+			"keywords": upper_kws,
 			"radius": _base_radius(faction, str(unit.get("id", ""))),
 		})
-	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		if bool(a.battleline) != bool(b.battleline):
-			return bool(a.battleline)
-		return int(a.cost) < int(b.cost))
 	var entries: Array = []
 	var accepted_meta: Array = []
 	var total := 0
-	for cand_var: Variant in candidates:
-		if entries.size() >= 3:
-			break
-		var cand: Dictionary = cand_var
-		if total + int(cand.cost) > 1000:
-			continue
-		var trial_meta := accepted_meta.duplicate(true)
-		trial_meta.append({"models": int(cand.models), "radius": float(cand.radius)})
-		if _formations_overlap(trial_meta):
-			continue
-		var trial := entries.duplicate(true)
-		trial.append({"definition_id": cand.definition_id, "models": cand.models, "copies": 1})
-		var selection := {"schema_version": 2, "faction": faction, "category": "incursion", "points_limit": 1000, "entries": trial}
-		var context := {"marine_detachment": detachment if faction == "Space Marines" else "", "detachment_id": detachment}
-		var report: Dictionary = PreparedTraining.Training.admit(selection, context, true)
-		if str(report.get("error", "")).is_empty():
-			entries = trial
-			accepted_meta = trial_meta
-			total += int(cand.cost)
+	if roster_mode == "diverse":
+		var diverse := _diverse_entries(candidates, faction, detachment, seed, side)
+		entries = diverse.get("entries", [])
+		accepted_meta = diverse.get("meta", [])
+		total = int(diverse.get("total", 0))
+	if entries.is_empty():
+		candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			if bool(a.battleline) != bool(b.battleline):
+				return bool(a.battleline)
+			return int(a.cost) < int(b.cost))
+		for cand_var: Variant in candidates:
+			if entries.size() >= 3:
+				break
+			var attempt := _try_accept(cand_var, entries, accepted_meta, total, faction, detachment)
+			if bool(attempt.ok):
+				entries = attempt.entries
+				accepted_meta = attempt.meta
+				total = int(attempt.total)
 	if entries.is_empty():
 		return {"error": "no admissible training entries for faction %s" % faction}
 	return {"schema_version": 2, "faction": faction, "category": "incursion", "points_limit": 1000, "entries": entries}
+
+
+## Tries one candidate against the current trial entries (points, predicted
+## formation overlap, training admission). Returns updated state on success.
+func _try_accept(cand: Dictionary, entries: Array, accepted_meta: Array, total: int, faction: String, detachment: String) -> Dictionary:
+	var out := {"ok": false, "entries": entries, "meta": accepted_meta, "total": total}
+	if total + int(cand.cost) > 1000:
+		return out
+	# Never mix Space Marine chapters in one roster.
+	var cand_chapter := str(cand.get("chapter", ""))
+	if not cand_chapter.is_empty():
+		for meta_var: Variant in accepted_meta:
+			if meta_var is Dictionary:
+				var accepted_chapter := str((meta_var as Dictionary).get("chapter", ""))
+				if not accepted_chapter.is_empty() and accepted_chapter != cand_chapter:
+					return out
+	# Mandatory Aircraft reserves may not exceed half the points limit.
+	if bool(cand.get("aircraft", false)):
+		var aircraft_spent := 0
+		for meta_var2: Variant in accepted_meta:
+			if meta_var2 is Dictionary and bool((meta_var2 as Dictionary).get("aircraft", false)):
+				aircraft_spent += int((meta_var2 as Dictionary).get("cost", 0))
+		if aircraft_spent + int(cand.cost) > 500:
+			return out
+	var trial_meta := accepted_meta.duplicate(true)
+	trial_meta.append({"models": int(cand.models), "radius": float(cand.radius), "chapter": cand_chapter, "aircraft": bool(cand.get("aircraft", false)), "cost": int(cand.cost)})
+	if _formations_overlap(trial_meta):
+		return out
+	var trial := entries.duplicate(true)
+	trial.append({"definition_id": cand.definition_id, "models": cand.models, "copies": 1})
+	var selection := {"schema_version": 2, "faction": faction, "category": "incursion", "points_limit": 1000, "entries": trial}
+	var context := {"marine_detachment": detachment if faction == "Space Marines" else "", "detachment_id": detachment}
+	var report: Dictionary = PreparedTraining.Training.admit(selection, context, true)
+	if str(report.get("error", "")).is_empty():
+		out.ok = true
+		out.entries = trial
+		out.meta = trial_meta
+		out.total = total + int(cand.cost)
+	return out
+
+
+func _diverse_bucket(cand: Dictionary) -> String:
+	var kws: Array = cand.get("keywords", [])
+	if kws.has("FORTIFICATION"):
+		return ""
+	if kws.has("CHARACTER"):
+		return "character"
+	if kws.has("BATTLELINE") or kws.has("INFANTRY"):
+		return "core"
+	for specialty: String in ["VEHICLE", "MONSTER", "WALKER", "MOUNTED", "PSYKER"]:
+		if kws.has(specialty):
+			return "specialty"
+	return ""
+
+
+## Diverse roster: seeded Fisher-Yates shuffle of the faction catalog, then
+## 1 CHARACTER + 1 BATTLELINE/INFANTRY + up to 2 specialty units under
+## 1000 pts, topped up to 3 entries from the shuffled remainder. Empty
+## result falls back to the cheapest selection in the caller.
+func _diverse_entries(candidates: Array, faction: String, detachment: String, seed: int, side: int) -> Dictionary:
+	var shuffled := candidates.duplicate()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed * 97 + side * 389
+	for i: int in range(shuffled.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var tmp: Variant = shuffled[i]
+		shuffled[i] = shuffled[j]
+		shuffled[j] = tmp
+	var entries: Array = []
+	var accepted_meta: Array = []
+	var total := 0
+	var chosen: Dictionary = {}
+	var caps := {"character": 1, "core": 1, "specialty": 2}
+	var counts := {"character": 0, "core": 0, "specialty": 0}
+	for bucket: String in ["character", "core", "specialty"]:
+		for cand_var: Variant in shuffled:
+			if int(counts[bucket]) >= int(caps[bucket]):
+				break
+			var cand: Dictionary = cand_var
+			var def_id := str(cand.definition_id)
+			if chosen.has(def_id) or _diverse_bucket(cand) != bucket:
+				continue
+			var attempt := _try_accept(cand, entries, accepted_meta, total, faction, detachment)
+			if bool(attempt.ok):
+				entries = attempt.entries
+				accepted_meta = attempt.meta
+				total = int(attempt.total)
+				chosen[def_id] = true
+				counts[bucket] = int(counts[bucket]) + 1
+	for cand_var2: Variant in shuffled:
+		if entries.size() >= 3:
+			break
+		var cand2: Dictionary = cand_var2
+		var def_id2 := str(cand2.definition_id)
+		if chosen.has(def_id2):
+			continue
+		var attempt2 := _try_accept(cand2, entries, accepted_meta, total, faction, detachment)
+		if bool(attempt2.ok):
+			entries = attempt2.entries
+			accepted_meta = attempt2.meta
+			total = int(attempt2.total)
+			chosen[def_id2] = true
+	return {"entries": entries, "meta": accepted_meta, "total": total}
 
 
 func _base_radius(faction: String, definition_id: String) -> float:
@@ -189,9 +305,10 @@ func _base_radius(faction: String, definition_id: String) -> float:
 	return 0.63
 
 
-## Mirrors PreparedTraining._materialize_mixed placement (line ~872): squads
-## are centered 7" apart on the owner's edge column. Returns true when any
-## two predicted model bases would overlap.
+## Mirrors PreparedTraining._materialize_mixed placement: squads are
+## centered 7" apart on the owner's edge column, formations centered on
+## the models fielded. Returns true when any predicted model base would
+## overlap or sit outside the battlefield bounds (+/-22.5 oracle limit).
 func _formations_overlap(meta_entries: Array) -> bool:
 	var placed: Array = []
 	var count := meta_entries.size()
@@ -201,10 +318,13 @@ func _formations_overlap(meta_entries: Array) -> bool:
 		var radius := float(meta.get("radius", 0.63))
 		var spacing := maxf(1.3, radius * 2.0 + 0.1)
 		var rows := 3 if models == 5 else 5
+		var rows_used := mini(rows, models)
 		for model: int in range(models):
 			var pos := Vector2(
 				-12.0 - floori(float(model) / float(rows)) * spacing,
-				(float(model % rows) - float(rows - 1) / 2.0) * spacing + (float(idx) - float(count - 1) / 2.0) * 7.0)
+				(float(model % rows) - float(rows_used - 1) / 2.0) * spacing + (float(idx) - float(count - 1) / 2.0) * 7.0)
+			if pos.x < -22.0 or pos.x > 22.0 or pos.y < -22.0 or pos.y > 22.0:
+				return true
 			for other_var: Variant in placed:
 				var other: Dictionary = other_var
 				if pos.distance_to(other.pos) < radius + float(other.radius) + 0.05:
@@ -245,13 +365,26 @@ func _run_match(spec: Dictionary, catalog_node, failures_dir: String) -> Diction
 		"status": "setup_error", "steps": 0, "winner": 0, "round": 0,
 		"illegal_attempts": 0, "illegal_commands": 0,
 		"command_kinds": {}, "phases": {}, "triggered_capabilities": [],
+		"admitted_capabilities": [], "interactive_capabilities": [], "passive_capabilities": [],
+		"roster_mode": str(spec.get("roster_mode", "cheapest")),
+		"rostered_datasheets": [], "rostered_datasheets_a": [], "rostered_datasheets_b": [],
+		"interactive_action_counts": {}, "interactive_action_counts_a": {}, "interactive_action_counts_b": {},
+		"modifier_sources": [],
 		"violations": [], "determinism": {}, "error": "", "repro_path": "", "final_hash": "",
 	}
-	var sel_a := _selection_for(catalog_node, result.faction_a, result.detachment_a)
-	var sel_b := _selection_for(catalog_node, result.faction_b, result.detachment_b)
+	var roster_mode := str(spec.get("roster_mode", "cheapest"))
+	var sel_a := _selection_for(catalog_node, result.faction_a, result.detachment_a, seed, 1, roster_mode)
+	var sel_b := _selection_for(catalog_node, result.faction_b, result.detachment_b, seed, 2, roster_mode)
 	if sel_a.has("error") or sel_b.has("error"):
 		result.error = str(sel_a.get("error", sel_b.get("error", "")))
 		return result
+	for entry_var: Variant in sel_a.get("entries", []):
+		if entry_var is Dictionary:
+			result.rostered_datasheets_a.append(str((entry_var as Dictionary).get("definition_id", "")))
+	for entry_var2: Variant in sel_b.get("entries", []):
+		if entry_var2 is Dictionary:
+			result.rostered_datasheets_b.append(str((entry_var2 as Dictionary).get("definition_id", "")))
+	result.rostered_datasheets = (result.rostered_datasheets_a as Array) + (result.rostered_datasheets_b as Array)
 	var state := PreparedTraining.initial_state(_options_for(spec), {1: sel_a, 2: sel_b})
 	if state.has("error"):
 		result.error = str(state.error)
@@ -275,6 +408,8 @@ func _run_match(spec: Dictionary, catalog_node, failures_dir: String) -> Diction
 	var det_result: Dictionary = {}
 	var history: Array = []
 	var triggered: Dictionary = {}
+	AttackPlan.reset_modifier_source_telemetry()
+	var side_activation_counts := {1: {}, 2: {}}
 	var prev_summary := _prev_summary(state)
 	var steps := 0
 	var status := "max_steps"
@@ -290,7 +425,9 @@ func _run_match(spec: Dictionary, catalog_node, failures_dir: String) -> Diction
 			break
 		if det_wanted and not det_done and steps >= DETERMINISM_STEP:
 			det_done = true
+			var telemetry_snapshot := AttackPlan.snapshot_modifier_source_telemetry()
 			det_result = _determinism_checkpoint(state, spec, int(rng.state))
+			AttackPlan.restore_modifier_source_telemetry(telemetry_snapshot)
 			result.determinism = det_result
 			if not str(det_result.get("error", "")).is_empty():
 				status = "determinism_error"
@@ -298,8 +435,19 @@ func _run_match(spec: Dictionary, catalog_node, failures_dir: String) -> Diction
 				break
 		var bot: RefCounted = bots[actor]
 		var uses_before := _uses_size(state)
+		var activations_before: Dictionary = (state.get("capability_activations", {}) as Dictionary).duplicate() \
+			if state.get("capability_activations", null) is Dictionary else {}
 		dice_log.clear()
 		var step_res: Dictionary = bot.step(state, actor, roller)
+		if state.get("capability_activations", null) is Dictionary:
+			var activations_now: Dictionary = state.capability_activations
+			var side_counts: Dictionary = side_activation_counts[actor]
+			for action_id_var: Variant in activations_now.keys():
+				var action_id := str(action_id_var)
+				var delta := int(activations_now[action_id_var]) - int(activations_before.get(action_id_var, 0))
+				if delta > 0:
+					side_counts[action_id] = int(side_counts.get(action_id, 0)) + delta
+			side_activation_counts[actor] = side_counts
 		steps += 1
 		if not bool(step_res.get("acted", false)):
 			status = "stall"
@@ -327,6 +475,22 @@ func _run_match(spec: Dictionary, catalog_node, failures_dir: String) -> Diction
 	result.round = int(state.get("round", 1))
 	result.violations = violations
 	result.triggered_capabilities = triggered.keys()
+	# Coverage tiers (Milestone B): admitted = registry capabilities enabled
+	# for this match; interactive = fired through FactionInteractiveActions;
+	# passive = triggered by hooks/uses without an interactive activation.
+	var admitted: Dictionary = state.get("capabilities", {}) if state.get("capabilities", {}) is Dictionary else {}
+	result.admitted_capabilities = admitted.keys()
+	var activations: Dictionary = state.get("capability_activations", {}) if state.get("capability_activations", {}) is Dictionary else {}
+	result.interactive_capabilities = activations.keys()
+	var passive: Array = []
+	for cap_name: String in triggered.keys():
+		if not activations.has(cap_name):
+			passive.append(cap_name)
+	result.passive_capabilities = passive
+	result.interactive_action_counts = activations.duplicate()
+	result.interactive_action_counts_a = (side_activation_counts[1] as Dictionary).duplicate()
+	result.interactive_action_counts_b = (side_activation_counts[2] as Dictionary).duplicate()
+	result.modifier_sources = AttackPlan.modifier_source_telemetry()
 	result.final_hash = Determinism.canonical_hash(state)
 	for p: int in [1, 2]:
 		var b: RefCounted = bots[p]
@@ -436,6 +600,8 @@ func _write_failure_bundle(spec: Dictionary, result: Dictionary, history: Array,
 		"faction_a": str(result.get("faction_a", "")), "faction_b": str(result.get("faction_b", "")),
 		"detachment_a": str(result.get("detachment_a", "")), "detachment_b": str(result.get("detachment_b", "")),
 		"bot_a": str(result.get("bot_a", "")), "bot_b": str(result.get("bot_b", "")),
+		"roster_mode": str(spec.get("roster_mode", "cheapest")),
+		"rostered_datasheets": result.get("rostered_datasheets", []),
 		"determinism_check": bool(spec.get("determinism_check", false)),
 		"max_steps": int(spec.get("max_steps", 1500)),
 		"steps": int(result.get("steps", 0)),

@@ -1090,6 +1090,20 @@ static func apply(s: Dictionary, player: int, selected: Dictionary, roller: Call
 	return SpaceMarines.apply(_facade(), s, player, selected, roller)
 
 
+## Unified-dispatcher entry point (FactionInteractiveActions): validates via
+## error() then applies through the same live path as unit-action choices.
+static func activate_stratagem(state: Dictionary, player: int, squad: int, stratagem_id: String, target_squad: int = -1, roller: Callable = Callable()) -> Dictionary:
+	var err := error(state, player, squad, stratagem_id)
+	if not err.is_empty():
+		return {"error": err}
+	var models := living(state, squad)
+	var selected := {"action": "detachment-stratagem", "value": stratagem_id, "target": squad, "model": models[0] if not models.is_empty() else -1}
+	var result: Dictionary = apply(state, player, selected, roller)
+	if str(result.get("error", "")).is_empty():
+		result["squad"] = squad
+	return result
+
+
 static func hungry_active(s: Dictionary, squad: int) -> bool:
 	return enabled(s) and s.detachment_stratagems.hungry.get(squad, {}).get("phase_key", "") == phase_key(s)
 

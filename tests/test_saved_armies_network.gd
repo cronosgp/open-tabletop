@@ -199,7 +199,7 @@ func run() -> void:
 		var passed: bool = await readiness_actor(game, 1)
 		if passed:
 			var setup_revision: int = game.state.revision
-			game._request_setup_finish()
+			game.MainScreenFlow.request_setup_finish(game)
 			passed = await revision(game, setup_revision + 1) and passed
 		passed = await readiness_complete(game) and passed
 		passed = await deployment(game) and passed
@@ -277,7 +277,7 @@ func run() -> void:
 	passed = await readiness_actor(game, 2) and passed
 	if passed:
 		var setup_revision: int = game.state.revision
-		game._request_setup_finish()
+		game.MainScreenFlow.request_setup_finish(game)
 		passed = await revision(game, setup_revision + 1) and passed
 	passed = await readiness_complete(game) and passed
 	passed = await deployment_actor(game, 2, 1) and passed

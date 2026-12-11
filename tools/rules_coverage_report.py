@@ -29,6 +29,12 @@ def latest_summary_path(reports: Path | None = None) -> Path:
     return candidates[-1]
 
 
+def _faction_slug_candidates(name: str) -> set[str]:
+    lowered = name.lower()
+    return {lowered, lowered.replace(" ", "-"), lowered.replace(" ", ""),
+            lowered.replace(" ", "_")}
+
+
 def build_coverage(summary: dict, registry: dict) -> dict:
     catalog_factions = summary.get("catalog", {}).get("factions", {})
     total_factions = len(catalog_factions) or 23
@@ -39,25 +45,113 @@ def build_coverage(summary: dict, registry: dict) -> dict:
     command_kinds: Counter = Counter()
     phases: Counter = Counter()
     triggered: set[str] = set()
+    admitted: set[str] = set()
+    interactive: set[str] = set()
+    passive: set[str] = set()
     statuses: Counter = Counter()
+    # Unfiltered heatmap telemetry (additive; absent in older summaries).
+    datasheets: set[str] = set()
+    interactive_fired: Counter = Counter()
+    modifier_sources: set[str] = set()
+    # Per-faction rows: matches/pass/fail, detachments, datasheets (side
+    # lists when present, else slug-segment attribution), interactive
+    # actions attributed to the acting faction (side counts when present,
+    # else match-level distinct ids), modifier sources (match-level).
+    per_faction: dict[str, dict] = {}
+
+    def faction_row(name: str) -> dict:
+        return per_faction.setdefault(name, {
+            "faction": name, "matches": 0, "pass": 0, "fail": 0,
+            "detachments": set(), "datasheets": set(),
+            "interactive_actions": set(), "modifier_sources": set(),
+        })
+
     for m in summary.get("matches", []):
         statuses[m.get("status", "unknown")] += 1
+        match_factions: list[str] = []
         for side in ("a", "b"):
             fname = m.get("faction_%s" % side, "")
             dname = m.get("detachment_%s" % side, "")
             if fname:
                 factions.add(fname)
-            if fname and dname:
-                detachments.add("%s:%s" % (fname, dname))
+                match_factions.append(fname)
+                row = faction_row(fname)
+                if dname:
+                    detachments.add("%s:%s" % (fname, dname))
+                    row["detachments"].add(dname)
+        for fname in set(match_factions):
+            row = faction_row(fname)
+            row["matches"] += 1
+            if m.get("status") == "pass":
+                row["pass"] += 1
+            else:
+                row["fail"] += 1
+            row["modifier_sources"].update(m.get("modifier_sources", []) or [])
         command_kinds.update(m.get("command_kinds", {}))
         phases.update(m.get("phases", {}))
         triggered.update(m.get("triggered_capabilities", []))
+        admitted.update(m.get("admitted_capabilities", []))
+        interactive.update(m.get("interactive_capabilities", []))
+        passive.update(m.get("passive_capabilities", []))
+        # Datasheets: combined list always; per-faction via side lists or
+        # the faction slug segment in ids like "40kdc:11e:orks:warboss".
+        combined_sheets = m.get("rostered_datasheets", []) or []
+        datasheets.update(combined_sheets)
+        side_sheets = {"a": m.get("rostered_datasheets_a"), "b": m.get("rostered_datasheets_b")}
+        for side in ("a", "b"):
+            fname = m.get("faction_%s" % side, "")
+            if not fname:
+                continue
+            sheets = side_sheets[side]
+            if sheets is None:
+                sheets = [s for s in combined_sheets
+                          if len(str(s).split(":")) >= 3
+                          and str(s).split(":")[2] in _faction_slug_candidates(fname)]
+            faction_row(fname)["datasheets"].update(sheets or [])
+        # Interactive actions fired, unfiltered: full counts when present,
+        # else each listed capability counts once (older summaries).
+        counts = m.get("interactive_action_counts") or {}
+        if counts:
+            interactive_fired.update({str(k): int(v) for k, v in counts.items()})
+        else:
+            interactive_fired.update(m.get("interactive_capabilities", []) or [])
+        modifier_sources.update(m.get("modifier_sources", []) or [])
+        # Per-faction interactive attribution via runner side counts.
+        for side in ("a", "b"):
+            fname = m.get("faction_%s" % side, "")
+            side_counts = m.get("interactive_action_counts_%s" % side) or {}
+            if fname and side_counts:
+                faction_row(fname)["interactive_actions"].update(
+                    str(k) for k in side_counts.keys())
 
     caps = registry.get("capabilities", {})
     supported = {k for k, v in caps.items() if v.get("supported")}
     blocked = {k for k, v in caps.items() if not v.get("supported")}
     hit = sorted(supported & triggered)
     zero_hit = sorted(supported - triggered)
+    zero_hit_by_category: Counter = Counter(
+        str(caps.get(k, {}).get("category") or "unknown") for k in zero_hit)
+    faction_rows = []
+    for name in sorted(per_faction):
+        row = per_faction[name]
+        # Fallback attribution when the runner emitted no side counts:
+        # credit the faction with every distinct action fired in its matches.
+        attributed = row["interactive_actions"]
+        if not attributed:
+            for m in summary.get("matches", []):
+                if name in (m.get("faction_a", ""), m.get("faction_b", "")):
+                    attributed.update(interactive_fired.keys())
+                    break
+        faction_rows.append({
+            "faction": name,
+            "matches": row["matches"],
+            "pass": row["pass"],
+            "fail": row["fail"],
+            "detachments_hit": len(row["detachments"]),
+            "datasheets_fielded": len(row["datasheets"]),
+            "interactive_actions": len(attributed),
+            "modifier_sources": len(row["modifier_sources"]),
+        })
     return {
         "run_id": summary.get("run_id", ""),
         "matches": len(summary.get("matches", [])),
@@ -77,6 +171,27 @@ def build_coverage(summary: dict, registry: dict) -> dict:
         "capabilities_hit_count": len(hit),
         "capabilities_zero_hit_count": len(zero_hit),
         "capabilities_zero_hit_gaps": zero_hit,
+        # Milestone B tiers: admitted (enabled for the match) vs passively
+        # triggered by hooks vs interactively activated through
+        # FactionInteractiveActions. Older summaries lack the new fields.
+        "capabilities_admitted": sorted(supported & admitted),
+        "capabilities_admitted_count": len(supported & admitted),
+        "capabilities_interactive": sorted(supported & interactive),
+        "capabilities_interactive_count": len(supported & interactive),
+        "capabilities_passive": sorted(supported & passive),
+        "capabilities_passive_count": len(supported & passive),
+        # Unfiltered heatmap sections (additive). Interactive actions are
+        # counted without intersecting the registry, so detachment
+        # stratagem slugs (e.g. "overrun") are never dropped.
+        "datasheets_fielded": sorted(datasheets),
+        "datasheets_fielded_count": len(datasheets),
+        "interactive_actions_fired": dict(interactive_fired.most_common()),
+        "interactive_actions_distinct_count": len(interactive_fired),
+        "interactive_actions_total": int(sum(interactive_fired.values())),
+        "modifier_sources_fired": sorted(modifier_sources),
+        "modifier_sources_count": len(modifier_sources),
+        "per_faction": faction_rows,
+        "zero_hit_gaps_by_category": dict(sorted(zero_hit_by_category.items())),
     }
 
 
@@ -92,6 +207,15 @@ def render_markdown(coverage: dict) -> str:
         "- Registry capabilities hit: **%d / %d supported** (%d tracked, %d blocked)"
         % (coverage["capabilities_hit_count"], coverage["capabilities_supported"],
            coverage["capabilities_tracked"], coverage["capabilities_blocked"]),
+        "- Capability tiers: admitted **%d**, passively triggered **%d**, interactively activated **%d** (supported only)"
+        % (coverage.get("capabilities_admitted_count", 0),
+           coverage.get("capabilities_passive_count", 0),
+           coverage.get("capabilities_interactive_count", 0)),
+        "- Datasheets fielded: **%d**" % coverage.get("datasheets_fielded_count", 0),
+        "- Interactive actions fired (unfiltered): **%d** executions across **%d** distinct actions"
+        % (coverage.get("interactive_actions_total", 0),
+           coverage.get("interactive_actions_distinct_count", 0)),
+        "- Modifier sources fired: **%d**" % coverage.get("modifier_sources_count", 0),
         "",
         "## Command kinds exercised",
         "",
@@ -104,6 +228,32 @@ def render_markdown(coverage: dict) -> str:
     lines += ["- %s" % f for f in coverage["factions"]] or ["- none"]
     lines += ["", "## Capabilities with hits", ""]
     lines += ["- `%s`" % c for c in coverage["capabilities_hit"]] or ["- none"]
+    lines += ["", "## Interactively activated capabilities (%d)" % coverage.get("capabilities_interactive_count", 0), ""]
+    lines += ["- `%s`" % c for c in coverage.get("capabilities_interactive", [])] or ["- none"]
+    lines += ["", "## Interactive actions fired (unfiltered)", "",
+              "Every FactionInteractiveActions execution, including detachment "
+              "stratagem slugs that are not top-level registry keys.", ""]
+    fired = coverage.get("interactive_actions_fired", {})
+    lines += ["- `%s`: %d" % (k, v) for k, v in list(fired.items())[:50]] or ["- none recorded"]
+    if len(fired) > 50:
+        lines.append("- … and %d more (see coverage.json)" % (len(fired) - 50))
+    lines += ["", "## Modifier sources fired", ""]
+    lines += ["- `%s`" % s for s in coverage.get("modifier_sources_fired", [])] or ["- none recorded"]
+    lines += ["", "## Per-faction breakdown", "",
+              "Interactive actions are attributed to the acting faction; "
+              "modifier sources are match-level and shared by both rows.", "",
+              "| Faction | Matches | Pass | Fail | Detachments hit | Datasheets fielded | Interactive actions | Modifier sources |",
+              "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for row in coverage.get("per_faction", []):
+        lines.append("| %s | %d | %d | %d | %d | %d | %d | %d |" % (
+            row["faction"], row["matches"], row["pass"], row["fail"],
+            row["detachments_hit"], row["datasheets_fielded"],
+            row["interactive_actions"], row["modifier_sources"]))
+    if not coverage.get("per_faction"):
+        lines.append("| none | 0 | 0 | 0 | 0 | 0 | 0 | 0 |")
+    lines += ["", "## Zero-hit gaps by category", ""]
+    by_category = coverage.get("zero_hit_gaps_by_category", {})
+    lines += ["- `%s`: %d" % (k, v) for k, v in by_category.items()] or ["- none"]
     lines += ["", "## Zero-hit capability gaps (%d)" % coverage["capabilities_zero_hit_count"], "",
               "Supported registry capabilities never triggered by this soak. "
               "Close gaps with targeted micro-arenas or larger chaos soaks; "

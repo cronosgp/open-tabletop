@@ -7,8 +7,27 @@ const Deployment = preload("res://scripts/edition_11/deployment.gd")
 const AttackPlan = preload("res://scripts/edition_11/attack_plan.gd")
 const Frames = preload("res://scripts/edition_11/resolution_frame.gd")
 const Launch = preload("res://tests/fixtures/controlled_model_preparer.gd")
+const MatchSave = preload("res://scripts/match_save.gd")
+const TEST_SAVE_ROOT := "user://test-isolated/tactical-training"
 var failures := 0
 var pending_recovery_checked := false
+
+func _remove_tree(path: String) -> void:
+	var dir := DirAccess.open(path)
+	if dir == null: return
+	dir.list_dir_begin()
+	var entry := dir.get_next()
+	while entry != "":
+		var full := path.path_join(entry)
+		if dir.current_is_dir(): _remove_tree(full)
+		else: DirAccess.remove_absolute(full)
+		entry = dir.get_next()
+	dir.list_dir_end()
+	DirAccess.remove_absolute(path)
+
+func _cleanup_saves() -> void:
+	MatchSave.clear_storage_dir_override()
+	_remove_tree(ProjectSettings.globalize_path(TEST_SAVE_ROOT))
 
 func _initialize() -> void: call_deferred("run")
 func check(ok: bool, message: String) -> void:
@@ -17,6 +36,7 @@ func check(ok: bool, message: String) -> void:
 		failures += 1
 
 func run() -> void:
+	MatchSave.set_storage_dir_override(TEST_SAVE_ROOT)
 	check("leader ability" in Training.Tactical.opportunity_status([{"action": "acumen"}]), "The tactical opportunity cue recognizes a legal leader ability")
 	check("CP stratagem" in Training.Tactical.opportunity_status([{"action": "core-stratagem"}]), "The tactical opportunity cue recognizes a legal CP stratagem")
 	check("Bladeguard stance" in Training.Tactical.opportunity_status([{"action": "bladeguard"}]), "The tactical opportunity cue recognizes a legal Bladeguard stance")
@@ -24,8 +44,8 @@ func run() -> void:
 	check("leader ability" in combined_opportunity and "CP stratagem" in combined_opportunity, "The tactical opportunity cue combines legal leader and CP opportunities")
 	var game = load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
-	game.match_save_path = "user://matches/tactical-test-%s.save" % Time.get_ticks_usec()
-	game.match_journal_directory = "user://matches/journals/tactical-test-%s" % Time.get_ticks_usec()
+	game.match_save_path = MatchSave.current_path()
+	game.match_journal_directory = MatchSave.journal_directory(1)
 	check(Launch.start_tactical_with_fallbacks(game), "Asynchronous tactical preparation can continue with available models")
 	check(game.saved_army_mode and game.guided_first_session, "The initial action starts the tactical match")
 	check(game.manual_allocation and game.defender_choice.button_pressed and game.state.get("manual_allocation", false), "Guided entry retains defender-owned recipient selection through match materialization")
@@ -155,6 +175,7 @@ func run() -> void:
 	print("Tactical training checks: %d failures" % failures)
 	game.free()
 	await process_frame
+	_cleanup_saves()
 	quit(0 if failures == 0 else 1)
 
 func resolve_pending(game: Node) -> bool:

@@ -6,7 +6,25 @@ const ArmyProfiles = preload("res://scripts/army_profiles.gd")
 const Combat = preload("res://scripts/edition_11/combat_scenario.gd")
 const MatchSave = preload("res://scripts/match_save.gd")
 const MainScene = preload("res://scenes/main.tscn")
+const TEST_SAVE_ROOT := "user://test-isolated/saved-mission-pair-resume"
 var failures := 0
+
+func _remove_tree(path: String) -> void:
+	var dir := DirAccess.open(path)
+	if dir == null: return
+	dir.list_dir_begin()
+	var entry := dir.get_next()
+	while entry != "":
+		var full := path.path_join(entry)
+		if dir.current_is_dir(): _remove_tree(full)
+		else: DirAccess.remove_absolute(full)
+		entry = dir.get_next()
+	dir.list_dir_end()
+	DirAccess.remove_absolute(path)
+
+func _cleanup_saves() -> void:
+	MatchSave.clear_storage_dir_override()
+	_remove_tree(ProjectSettings.globalize_path(TEST_SAVE_ROOT))
 
 func check(ok: bool, message: String) -> void:
 	if not ok:
@@ -17,6 +35,7 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
+	MatchSave.set_storage_dir_override(TEST_SAVE_ROOT)
 	var args := OS.get_cmdline_user_args()
 	if args.size() == 3 and args[0] == "--reopen":
 		_reopen(int(args[1]), args[2])
@@ -25,6 +44,7 @@ func run() -> void:
 	check(catalog.select_edition("11e").is_empty(), "Current local catalog opens")
 	var game = MainScene.instantiate()
 	root.add_child(game)
+	game.match_save_path = MatchSave.current_path()
 	game.auto_models.button_pressed = false
 	var profile_path := ProjectSettings.globalize_path("user://mission-pair-profiles-%d.json" % OS.get_process_id())
 	game.army_builder.store = ArmyProfiles.new(profile_path)
@@ -93,19 +113,19 @@ func run() -> void:
 	var terrain_choice := _mission_choice(game.state, 1, "mission-terrain")
 	check(not terrain_choice.is_empty(), "The resumed match offers the terrain mission-preparation choice")
 	if not terrain_choice.is_empty():
-		game._apply_unit_action(1, game._unit_choice_payload(terrain_choice), Vector2.ZERO, int(game.state.revision))
+		game._apply_unit_action(1, game.MainScreenFlow.unit_choice_payload(game, terrain_choice), Vector2.ZERO, int(game.state.revision))
 	check(str(game.state.get("mission", {}).get("stage", "")) == "tempting-target-p1" and Combat.Mission.actor(game.state) == 2,
 		"Resolving terrain after resume enters the P1 Tempting Target declaration for Player 2")
 	var p2_target := _mission_choice(game.state, 2, "mission-tempting-target")
 	check(not p2_target.is_empty(), "Player 2 can declare the opposing player's Tempting Target after resume")
 	if not p2_target.is_empty():
-		game._apply_unit_action(2, game._unit_choice_payload(p2_target), Vector2.ZERO, int(game.state.revision))
+		game._apply_unit_action(2, game.MainScreenFlow.unit_choice_payload(game, p2_target), Vector2.ZERO, int(game.state.revision))
 	check(str(game.state.get("mission", {}).get("stage", "")) == "tempting-target-p2" and Combat.Mission.actor(game.state) == 1,
 		"The resolved declaration passes to Player 1 in opponent order")
 	var p1_target := _mission_choice(game.state, 1, "mission-tempting-target")
 	check(not p1_target.is_empty(), "Player 1 can declare the opposing player's Tempting Target after resume")
 	if not p1_target.is_empty():
-		game._apply_unit_action(1, game._unit_choice_payload(p1_target), Vector2.ZERO, int(game.state.revision))
+		game._apply_unit_action(1, game.MainScreenFlow.unit_choice_payload(game, p1_target), Vector2.ZERO, int(game.state.revision))
 	check(str(game.state.get("mission", {}).get("stage", "")) == "roles-roll" and Combat.Mission.actor(game.state) == 1,
 		"Both Tempting Target declarations resolve to the role roll after the separate-process resume")
 	_finish(game, catalog, profile_path, expected_path)
@@ -125,6 +145,7 @@ func _reopen(slot: int, expected_path: String) -> void:
 		return
 	var game = MainScene.instantiate()
 	root.add_child(game)
+	game.match_save_path = MatchSave.current_path()
 	game.auto_models.button_pressed = false
 	var slot_selected: bool = game._set_active_save_slot(slot)
 	if slot_selected: game._load_match()
@@ -162,5 +183,6 @@ func _finish(game, catalog, profile_path: String, expected_path: String) -> void
 	game.free()
 	catalog.free()
 	for _frame in range(2): await process_frame
+	_cleanup_saves()
 	print("Saved mission-pair resume checks: %d failures" % failures)
 	quit(0 if failures == 0 else 1)

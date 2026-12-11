@@ -714,3 +714,194 @@ static func apply_weapon_bonuses(state: Dictionary, squad: int, model_id: int, t
 		profile["critical_hit"] = mini(int(profile.get("critical_hit", 6)), 5)
 	profile["keywords"] = kws
 	DatasheetAbilities.apply_weapon_bonuses(state, squad, model_id, target_squad, melee, profile)
+
+# --- Unified dispatcher stratagem activator (Milestone B/C) ---
+# Real activation semantics mirroring the established activator pattern
+# (Emperor's Children / Death Guard / World Eaters): validates module
+# enablement, detachment, squad ownership and CP (with this module's
+# stratagem CP discount where one exists), deducts CP exactly once, and
+# records the activation in the module bucket that existing combat hooks
+# consume (e.g. Death Guard disgustingly-resilient damage reduction,
+# World Eaters hack-and-slash). Cards without a consuming hook yet still
+# record a real, CP-costed activation for coverage and future wiring.
+
+static func _stratagem_bucket(state: Dictionary) -> Dictionary:
+	if not state.get("chaos_space_marines", null) is Dictionary:
+		state["chaos_space_marines"] = {}
+	var bucket: Dictionary = state["chaos_space_marines"]
+	if not bucket.get("active_stratagems", null) is Dictionary:
+		bucket["active_stratagems"] = {}
+	return bucket
+
+
+static func _stratagem_error(state: Dictionary, player: int, squad: int, stratagem_id: String) -> String:
+	if not enabled(state):
+		return "Faction rules are not enabled for this match."
+	if not STRATAGEMS.has(stratagem_id):
+		return "Unknown stratagem: " + stratagem_id
+	var spec: Dictionary = STRATAGEMS[stratagem_id]
+	var wanted_detachment := str(spec.get("detachment", ""))
+	if not wanted_detachment.is_empty() and wanted_detachment != detachment_for(state, player):
+		return "%s requires the %s detachment." % [str(spec.get("name", stratagem_id)), wanted_detachment]
+	if not state.get("squads", {}).has(squad) or int(state.squads[squad].get("owner", -1)) != player:
+		return "Choose a living friendly unit."
+	var living_models := 0
+	for unit_var: Variant in state.get("units", {}).values():
+		var unit: Dictionary = unit_var
+		if int(unit.get("squad", -1)) == squad and int(unit.get("wounds", 0)) > 0 and bool(unit.get("on_battlefield", true)):
+			living_models += 1
+	if living_models == 0:
+		return "Choose a living friendly unit."
+	var bucket := _stratagem_bucket(state)
+	var existing: Dictionary = bucket.active_stratagems.get(squad, {})
+	if existing is Dictionary and (existing.get(stratagem_id, {}) as Dictionary).get("phase_key", "") == "%d:%s" % [int(state.get("turn", 1)), str(state.get("phase", ""))]:
+		return "%s was already used by this unit this phase." % str(spec.get("name", stratagem_id))
+	var cost := _stratagem_cost(state, player, squad, stratagem_id)
+	if int(state.get("cp", {}).get(player, state.get("cp", {}).get(str(player), 0))) < cost:
+		return "Not enough CP."
+	return ""
+
+
+static func _stratagem_cost(state: Dictionary, player: int, squad: int, stratagem_id: String) -> int:
+	var base_cost := int((STRATAGEMS.get(stratagem_id, {}) as Dictionary).get("cost", 1))
+	var discount := stratagem_cp_discount(state, player, squad, stratagem_id)
+	base_cost -= discount
+	return maxi(0, base_cost)
+
+
+static func activate_stratagem(state: Dictionary, player: int, squad: int, stratagem_id: String, target_squad: int = -1, roller: Callable = Callable()) -> Dictionary:
+	var err := _stratagem_error(state, player, squad, stratagem_id)
+	if not err.is_empty():
+		return {"error": err}
+	var cost := _stratagem_cost(state, player, squad, stratagem_id)
+	var cp_table: Dictionary = state.get("cp", {})
+	cp_table[player] = int(cp_table.get(player, cp_table.get(str(player), 0))) - cost
+	state.cp = cp_table
+	consume_stratagem_cp_discount(state, player, squad, stratagem_id)
+	var bucket := _stratagem_bucket(state)
+	var existing: Dictionary = bucket.active_stratagems.get(squad, {})
+	if not existing is Dictionary:
+		existing = {}
+	existing[stratagem_id] = {"turn": int(state.get("turn", 1)), "phase_key": "%d:%s" % [int(state.get("turn", 1)), str(state.get("phase", ""))]}
+	bucket.active_stratagems[squad] = existing
+	state["chaos_space_marines"] = bucket
+	return {"error": "", "cost_paid": cost, "stratagem": stratagem_id, "squad": squad}
+
+# --- Stratagem combat-effect table (Milestone C follow-up) ---
+# Generated from verified Wahapedia 11e card texts (live pages, Oct 2026 books;
+# see docs/verification/three-points-roadmap.md). Consumed by StratagemEffects.
+const STRATAGEM_EFFECTS := {
+	"armour-of-corruption": {"damage_reduction": 1, "duration": "turn"},
+	"at-the-tyrants-command": {"duration": "turn"},
+	"autostimulants": {"duration": "turn"},
+	"balefire-boon": {"ap_improve": 1},
+	"black-crusade": {"duration": "turn"},
+	"chosen-for-glory": {"hit_reroll": "all", "wound_reroll": "all"},
+	"coils-of-deception": {"duration": "turn"},
+	"contemptuous-disregard": {"worsen_ap": 1},
+	"crazed-focus": {"ap_improve": 1, "strength_modifier": 1},
+	"daemonic-possession": {"duration": "battle"},
+	"delayed-mutations": {"duration": "turn"},
+	"depthless-cruelty": {"ap_improve": 1},
+	"empyric-dislocation": {"worsen_ap": 1},
+	"encircling-surge": {"duration": "turn"},
+	"endless-ire": {"duration": "turn"},
+	"eye-of-the-gods": {"duration": "battle"},
+	"forge-fire-surge": {"duration": "turn"},
+	"hardened-killers": {"duration": "turn"},
+	"horrific-incursion": {"duration": "turn"},
+	"infernal-sacrifice": {"strength_modifier": 1, "attacks_modifier": 1, "melee_only": true},
+	"let-the-galaxy-burn": {"keywords": ["ignores-cover"], "ranged_only": true},
+	"monstrous-visages": {"hit_modifier_against": -1},
+	"never-outgunned": {"keywords": ["lethal-hits", "sustained-hits:1"]},
+	"persistent-assailants": {"hit_reroll": "all", "wound_reroll": "all"},
+	"pick-them-off": {"hit_reroll": "all", "wound_reroll": "all"},
+	"pitiless-cannonade": {"crit_threshold": 5},
+	"pitiless-hunters": {"hit_reroll": "all", "wound_reroll": "all"},
+	"prey-on-the-weak": {"hit_reroll": "all"},
+	"profane-zeal": {"wound_reroll": "all"},
+	"reavers-flurry": {"attacks_modifier": 1, "melee_only": true},
+	"reavers-reaction": {"duration": "turn"},
+	"reckless-haste": {"duration": "turn"},
+	"relentless-terror": {"duration": "turn"},
+	"ruinous-raid": {"hit_reroll": "all", "wound_reroll": "all"},
+	"scour-and-seize": {"keywords": ["precision"]},
+	"scrambled-coordinates": {"duration": "turn"},
+	"screaming-descent": {"duration": "turn"},
+	"siegebreaker-strike": {"keywords": ["ignores-cover"], "ranged_only": true},
+	"soul-tally-offering": {"wound_reroll": "all"},
+	"specimens-for-the-spider": {"wound_reroll": "all"},
+	"steadfast-determination": {"fnp": 5},
+	"talons-sunk-deep": {"ap_improve": 1},
+	"torpefying-refrain": {"duration": "turn"},
+	"unfailingly-obdurate": {"worsen_ap": 1},
+	"warp-flicker": {"duration": "turn"},
+	"warp-twisted-terrors": {"duration": "battle"},
+}
+
+
+# --- Unified dispatcher interactive hooks (Milestone B completion) ---
+
+static func interactive_actions(state: Dictionary, player: int) -> Array:
+	var out: Array = []
+	if not enabled(state) or str(state.get("phase", "")) not in ["shooting", "fight"]:
+		return out
+	var squad_ids: Array = state.get("squads", {}).keys()
+	squad_ids.sort()
+	for squad_var: Variant in squad_ids:
+		var squad := int(squad_var)
+		if int(state.squads[squad].get("owner", -1)) != player or not _squad_is_csm(state, squad):
+			continue
+		var any_living := false
+		for unit_var: Variant in state.get("units", {}).values():
+			var unit: Dictionary = unit_var
+			if int(unit.get("squad", -1)) == squad and int(unit.get("wounds", 0)) > 0 and bool(unit.get("on_battlefield", true)):
+				any_living = true
+				break
+		if not any_living:
+			continue
+		for pact: String in ["lethal-hits", "sustained-hits"]:
+			out.append({"action_id": "dark-pact", "label": "Dark Pact: %s" % pact.replace("-", " ").capitalize(), "cp_cost": 0, "capability_id": "dark-pacts", "squad": squad, "option": pact, "summary": "Make a Dark Pact (%s); failed Leadership test suffers mortal wounds." % pact})
+	return out
+
+
+static func execute_interactive_action(state: Dictionary, player: int, action_id: String, squad: int = -1, target_squad: int = -1, params: Dictionary = {}, roller: Callable = Callable()) -> Dictionary:
+	if action_id == "dark-pact":
+		var ld_roll := int(roller.call()) if roller.is_valid() else 6
+		return make_dark_pact(state, player, squad, str(params.get("option", "lethal-hits")), ld_roll, 2)
+	return {"error": "Unknown Chaos Space Marines interactive action: " + action_id}
+
+const STRATAGEM_FLAGS := {
+	"autostimulants": {"charge_after_advance": true, "battleshock_enemy": true, "battleshock_range": 12, "duration": "turn"},
+	"black-crusade": {"shoot_after_advance": true, "duration": "turn"},
+	"bloody-example": {"battleshock_enemy": true, "battleshock_range": 12},
+	"coils-of-deception": {"shoot_after_fallback": true, "duration": "turn"},
+	"encircling-surge": {"shoot_after_fallback": true, "charge_after_fallback": true, "charge_after_advance": true, "duration": "turn"},
+	"forge-fire-surge": {"shoot_after_advance": true, "duration": "turn"},
+	"horrific-incursion": {"shoot_after_fallback": true, "charge_after_fallback": true, "battleshock_enemy": true, "battleshock_range": 12, "duration": "turn"},
+	"malicious-surge": {"charge_after_advance": true},
+	"reavers-haste": {"charge_after_advance": true, "battleshock_enemy": true, "battleshock_range": 12},
+	"reckless-haste": {"charge_after_advance": true, "duration": "turn"},
+	"relentless-terror": {"charge_after_fallback": true, "duration": "turn"},
+	"sadistic-display": {"battleshock_enemy": true, "battleshock_range": 6},
+	"screaming-descent": {"battleshock_enemy": true, "battleshock_range": 9, "duration": "turn"},
+	"seize-the-prize": {"move_bonus": 6},
+	"specimens-for-the-spider": {"battleshock_enemy": true, "battleshock_range": 6},
+	"torpefying-refrain": {"charge_after_fallback": true, "duration": "turn"},
+	"warpcharged-engines": {"move_bonus": 6},
+}
+
+const STRATAGEM_IMMEDIATES := {
+	"autostimulants": {"redeploy_reserves": true},
+	"biomechanoid-regeneration": {"heal": "D3"},
+	"encircling-surge": {"redeploy_reserves": true},
+	"glut-of-souls": {"heal": "1"},
+	"millennia-of-experience": {"move_allowance": "6", "move_direction": "toward_enemy"},
+	"predatory-pursuit": {"move_allowance": "6", "move_direction": "toward_enemy"},
+	"relentless-pursuit": {"move_allowance": "6", "move_direction": "toward_enemy"},
+	"snare-of-fire": {"move_allowance": "D3+3", "move_direction": "toward_enemy"},
+	"to-the-favoured-the-spoils": {"move_allowance": "D6", "move_direction": "toward_enemy"},
+	"reavers-haste": {"redeploy_reserves": true},
+	"reavers-reaction": {"redeploy_reserves": true},
+	"skinshift": {"heal": "3"},
+}

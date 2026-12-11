@@ -196,7 +196,7 @@ func submit_choice(game: Node, owner: int, action: String) -> bool:
 	for choice: Dictionary in UnitActions.choices(game.state, owner):
 		if str(choice.get("action", "")) != action: continue
 		var revision: int = game.state.revision
-		game._apply_unit_action(owner, game._unit_choice_payload(choice), Vector2.ZERO, revision)
+		game._apply_unit_action(owner, game.MainScreenFlow.unit_choice_payload(game, choice), Vector2.ZERO, revision)
 		return game.state.revision > revision
 	return false
 

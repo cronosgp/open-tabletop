@@ -329,6 +329,7 @@ static func initial_state(options: Dictionary = {}, selections: Dictionary = {},
 		if options.get("legacy_necron_reference", false): state.saved_army_setup.options.legacy_necron_reference = true
 		state.saved_army_setup.options.marine_detachments = marine_detachments.duplicate(true)
 		if marine_detachments.get(1, "") == marine_detachments.get(2, "") and marine_detachments.get(1, "") != "none": state.saved_army_setup.options.marine_detachment = marine_detachment
+		if options.get("detachments", null) is Dictionary: state.saved_army_setup.options.detachments = (options.detachments as Dictionary).duplicate(true)
 		if options.get("unit_abilities", false) and options.has("marine_chapters"): state.saved_army_setup.options.marine_chapters = marine_chapter_selections.duplicate(true)
 		if core: state.saved_army_setup.options.core_stratagems = true
 		if movement_rerolls: state.saved_army_setup.options.movement_rerolls = true
@@ -869,7 +870,11 @@ static func _materialize_mixed(state: Dictionary, original: Dictionary, report: 
 				unit.wounds = int(group.stats.wounds)
 				unit.max_wounds = int(group.stats.wounds)
 				BaseGeometry.apply_unit_base(unit, resolved.unit.base)
-				unit.position = Vector2((-12.0 - floori(float(model) / rows) * spacing) if owner == 1 else (12.0 + floori(float(model) / rows) * spacing), (model % rows - (rows - 1) / 2.0) * spacing + (index - (report.unit_count - 1) / 2.0) * 7.0)
+				# Center the formation on the models actually fielded: using
+				# the full row count for 1-2 model units offset lone large
+				# bases by -2*spacing, which could push them off-board.
+				var rows_used := mini(rows, int(entry.models))
+				unit.position = Vector2((-12.0 - floori(float(model) / rows) * spacing) if owner == 1 else (12.0 + floori(float(model) / rows) * spacing), (model % rows - (rows_used - 1) / 2.0) * spacing + (index - (report.unit_count - 1) / 2.0) * 7.0)
 				if model == 0 and resolved.weapons.has("sergeant"):
 					unit.melee_weapons = [{"id": "sergeant-power-weapon", "profiles": {"standard": resolved.weapons.sergeant.duplicate(true)}}]
 				state.units[squad * 100 + model] = unit

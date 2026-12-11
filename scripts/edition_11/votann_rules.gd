@@ -98,8 +98,44 @@ static func enable(state: Dictionary, detachment_by_owner: Dictionary = {}) -> v
 	for capability: String in DATASHEET_CAPABILITIES:
 		Capabilities.admit(state, capability, DatasheetAbilities.ID)
 
+## Read-only view of the votann block: never inserts into `state`. Preview
+## and menu queries use this so editing/review paths cannot mutate combat
+## state (see tests/test_guided_attacks.gd). When the block exists the live
+## dictionary is returned; otherwise a detached default structure.
+static func _read_state(state: Dictionary) -> Dictionary:
+	var raw: Variant = state.get("votann", null)
+	if raw is Dictionary:
+		return raw
+	var active: Dictionary = {}
+	for key: String in [
+		"oathbound_speculator", "iron_ambassador", "ancestral_sentence",
+		"honour_of_the_hold", "huntrs_mark", "ordered_retreat",
+		"void_hardened", "resource_transmutation", "geomantic_hunters",
+		"breaching_fire_targets", "scanner_uplinks_targets",
+		"subterranean_explosives_targets", "ancestral_crest_discount",
+	]:
+		active[key] = {}
+	return {
+		"owners": [], "detachments": {}, "yield_points": {},
+		"efficiency_modes": {}, "yp_spent_this_turn": {},
+		"turn_tracked": int(state.get("turn", 1)), "used": {},
+		"active_effects": active, "counted_destroyed_squads": {},
+		"mercenary_mode": {}, "secondary": {}, "datasheet": {},
+	}
+
+
 static func ensure_state(state: Dictionary) -> void:
 	if not state.has("votann") or not state.votann is Dictionary:
+		# Lazy creation is only legitimate once a Votann player is actually
+		# present; read-only queries against other factions' matches must
+		# never materialise a votann block into combat state.
+		var present := false
+		for owner: int in [1, 2]:
+			if is_votann_player(state, owner):
+				present = true
+				break
+		if not present:
+			return
 		state.votann = {}
 	var votann: Dictionary = state.votann
 	if not votann.has("owners"): votann.owners = []
@@ -144,17 +180,17 @@ static func ensure_state(state: Dictionary) -> void:
 				votann.detachments[owner] = selected if not selected.is_empty() else DETACHMENT_ID
 
 static func is_needgaard_oathband(state: Dictionary, player: int) -> bool:
-	ensure_state(state)
-	if not is_votann_player(state, player) and not state.votann.detachments.has(player):
+	var v := _read_state(state)
+	if not is_votann_player(state, player) and not v.detachments.has(player):
 		return false
-	var det := str(state.votann.detachments.get(player, DETACHMENT_ID))
+	var det := str(v.detachments.get(player, DETACHMENT_ID))
 	return det == DETACHMENT_ID
 
 static func is_hearthband(state: Dictionary, player: int) -> bool:
-	ensure_state(state)
-	if not is_votann_player(state, player) and not state.votann.detachments.has(player):
+	var v := _read_state(state)
+	if not is_votann_player(state, player) and not v.detachments.has(player):
 		return false
-	return str(state.votann.detachments.get(player, DETACHMENT_ID)) == HEARTHBAND_DETACHMENT_ID
+	return str(v.detachments.get(player, DETACHMENT_ID)) == HEARTHBAND_DETACHMENT_ID
 
 static func _is_engaged_with(state: Dictionary, attacker_squad: int, target_squad: int) -> bool:
 	if target_squad < 0:
@@ -177,12 +213,10 @@ static func _is_methodical_annihilation_target(state: Dictionary, attacker_squad
 	return check_model >= 0 and _is_closest_eligible_target(state, attacker_squad, check_model, target_squad)
 
 static func yield_points(state: Dictionary, player: int) -> int:
-	ensure_state(state)
-	return int(state.votann.yield_points.get(player, 0))
+	return int(_read_state(state).yield_points.get(player, 0))
 
 static func efficiency_mode(state: Dictionary, player: int) -> String:
-	ensure_state(state)
-	return str(state.votann.efficiency_modes.get(player, MODE_HOSTILE))
+	return str(_read_state(state).efficiency_modes.get(player, MODE_HOSTILE))
 
 static func is_hostile_acquisition(state: Dictionary, player: int) -> bool:
 	if is_votann_player(state, player) and efficiency_mode_for(state, player) == MODE_HOSTILE:
@@ -193,9 +227,9 @@ static func is_fortify_takeover(state: Dictionary, player: int) -> bool:
 	return is_votann_player(state, player) and efficiency_mode_for(state, player) == MODE_FORTIFY
 
 static func efficiency_mode_for(state: Dictionary, player: int) -> String:
-	ensure_state(state)
-	if str(state.votann.detachments.get(player, DETACHMENT_ID)) == "mercenary-oathband":
-		return str(state.votann.mercenary_mode.get(player, MODE_HOSTILE))
+	var v := _read_state(state)
+	if str(v.detachments.get(player, DETACHMENT_ID)) == "mercenary-oathband":
+		return str(v.mercenary_mode.get(player, MODE_HOSTILE))
 	return efficiency_mode(state, player)
 
 static func gain_yield_points(state: Dictionary, player: int, amount: int, reason: String = "") -> Dictionary:
@@ -274,6 +308,8 @@ static func resolve_command_yp(state: Dictionary, player: int, in_dz_controlled:
 
 static func end_command(state: Dictionary) -> void:
 	ensure_state(state)
+	if not state.has("votann") or not state.votann is Dictionary:
+		return
 	var objectives: Array = state.get("mission", {}).get("objectives", [])
 	var active_player := int(state.get("active", 1))
 	var round_num := int(state.get("round", 1))
@@ -321,6 +357,8 @@ static func apply_computational_mastermind(state: Dictionary, model_id: int, del
 
 static func end_turn(state: Dictionary) -> void:
 	ensure_state(state)
+	if not state.has("votann") or not state.votann is Dictionary:
+		return
 	for model: int in state.get("units", {}):
 		var unit: Dictionary = state.units[model]
 		if int(unit.get("wounds", 0)) <= 0 or not bool(unit.get("on_battlefield", true)) or int(unit.get("embarked_transport", -1)) >= 0:
@@ -393,6 +431,8 @@ static func handle_leader_retinue_destroyed(state: Dictionary, destroyed_models:
 					extra_destroyed.append(candidate)
 
 	# Martial Leverage: whenever an enemy unit is destroyed, Needgaârd Oathband player gains 1YP.
+	if not state.has("votann") or not state.votann is Dictionary:
+		return extra_destroyed
 	var checked_squads: Dictionary = {}
 	for dead_model: int in destroyed_models + extra_destroyed:
 		if not state.get("units", {}).has(dead_model):
@@ -529,8 +569,7 @@ static func activate_stratagem(state: Dictionary, stratagem_id: String, squad: i
 	return {"error": "", "ok": true, "cp_spent": final_cp if charge_cp else 0, "yp_spent": spent_yp, "yp": yield_points(state, owner)}
 
 static func ordered_retreat_active(state: Dictionary, squad: int) -> bool:
-	ensure_state(state)
-	var rec: Variant = state.votann.active_effects.ordered_retreat.get(squad, {})
+	var rec: Variant = _read_state(state).active_effects.ordered_retreat.get(squad, {})
 	return rec is Dictionary and not rec.is_empty() and int(rec.get("turn", -1)) == int(state.get("turn", 1))
 
 static func activate_resource_transmutation(state: Dictionary, model_id: int) -> Dictionary:
@@ -640,7 +679,6 @@ static func _is_closest_eligible_target(state: Dictionary, attacker_squad: int, 
 	return true
 
 static func hit_bonus(state: Dictionary, attacker_squad: int, _attacker_model: int, target_squad: int, _melee: bool) -> int:
-	ensure_state(state)
 	var bonus := 0
 	if is_votann_squad(state, attacker_squad):
 		var owner := int(state.get("squads", {}).get(attacker_squad, {}).get("owner", 1))
@@ -648,19 +686,17 @@ static func hit_bonus(state: Dictionary, attacker_squad: int, _attacker_model: i
 			bonus += 1
 		elif is_fortify_takeover(state, owner) and _attacker_near_controlled_objective(state, attacker_squad, owner):
 			bonus += 1
-	if state.votann.active_effects.scanner_uplinks_targets.has(attacker_squad):
+	if _read_state(state).active_effects.scanner_uplinks_targets.has(attacker_squad):
 		bonus -= 1
 	return bonus
 
 static func attacker_wound_modifier(state: Dictionary, attacker_squad: int) -> int:
-	ensure_state(state)
-	var rec: Variant = state.votann.active_effects.oathbound_speculator.get(attacker_squad, {})
+	var rec: Variant = _read_state(state).active_effects.oathbound_speculator.get(attacker_squad, {})
 	if rec is Dictionary and not rec.is_empty() and str(rec.get("phase_key", "")) == _phase_key(state):
 		return 1
 	return 0
 
 static func defender_wound_modifier(state: Dictionary, defender_squad: int, strength: int, toughness: int) -> int:
-	ensure_state(state)
 	if not is_votann_squad(state, defender_squad) or strength <= toughness:
 		return 0
 	var owner := int(state.get("squads", {}).get(defender_squad, {}).get("owner", 1))
@@ -672,8 +708,7 @@ static func defender_wound_modifier(state: Dictionary, defender_squad: int, stre
 	return -1
 
 static func hit_reroll(state: Dictionary, attacker_squad: int, attacker_model: int, target_squad: int, melee: bool) -> String:
-	ensure_state(state)
-	var huntrs: Variant = state.votann.active_effects.huntrs_mark.get(attacker_squad, {})
+	var huntrs: Variant = _read_state(state).active_effects.huntrs_mark.get(attacker_squad, {})
 	if huntrs is Dictionary and not huntrs.is_empty() and str(huntrs.get("phase_key", "")) == _phase_key(state):
 		return "ones"
 	if melee or not is_votann_squad(state, attacker_squad):
@@ -694,11 +729,11 @@ static func hit_reroll(state: Dictionary, attacker_squad: int, attacker_model: i
 	return "none"
 
 static func wound_reroll(state: Dictionary, attacker_squad: int, weapon_id: String, melee: bool, attacker_model: int = -1, target_squad: int = -1) -> String:
-	ensure_state(state)
-	var geo: Variant = state.votann.active_effects.geomantic_hunters.get(attacker_squad, {})
+	var effects: Dictionary = _read_state(state).active_effects
+	var geo: Variant = effects.geomantic_hunters.get(attacker_squad, {})
 	if not melee and weapon_id == "breacher-ordnance" and geo is Dictionary and not geo.is_empty() and str(geo.get("phase_key", "")) == _phase_key(state):
 		return "all"
-	var huntrs: Variant = state.votann.active_effects.huntrs_mark.get(attacker_squad, {})
+	var huntrs: Variant = effects.huntrs_mark.get(attacker_squad, {})
 	if huntrs is Dictionary and not huntrs.is_empty() and str(huntrs.get("phase_key", "")) == _phase_key(state):
 		return "ones"
 	if str(state.get("squads", {}).get(attacker_squad, {}).get("enhancement_id", "")) == "oathbound-speculator":
@@ -712,7 +747,6 @@ static func wound_reroll(state: Dictionary, attacker_squad: int, weapon_id: Stri
 	return "none"
 
 static func ignores_hit_modifiers(state: Dictionary, attacker_squad: int, _model_id: int, melee: bool) -> bool:
-	ensure_state(state)
 	if melee or not is_votann_squad(state, attacker_squad):
 		return false
 	if _squad_has_slug(state, attacker_squad, "hekaton-land-fortress"):
@@ -722,12 +756,10 @@ static func ignores_hit_modifiers(state: Dictionary, attacker_squad: int, _model
 	return false
 
 static func ignores_bs_modifiers(state: Dictionary, attacker_squad: int, melee: bool) -> bool:
-	ensure_state(state)
 	return not melee and _squad_has_slug(state, attacker_squad, "hekaton-land-fortress")
 
 static func ignores_cover_for_target(state: Dictionary, target_squad: int) -> bool:
-	ensure_state(state)
-	return state.votann.active_effects.breaching_fire_targets.has(target_squad)
+	return _read_state(state).active_effects.breaching_fire_targets.has(target_squad)
 
 static func conversion_critical_applies(_state: Dictionary, weapon_id: String, distance: float, melee: bool) -> bool:
 	return not melee and distance > 12.0 + 0.001 and weapon_id in ["sp-conversion-beamer", "sp-heavy-conversion-beamer"]
@@ -825,6 +857,8 @@ static func stratagem_cp_discount(state: Dictionary, player: int, squad: int, st
 
 static func consume_stratagem_cp_discount(state: Dictionary, player: int, squad: int, stratagem_id: String = "") -> void:
 	ensure_state(state)
+	if not state.has("votann") or not state.votann is Dictionary:
+		return
 	var round_num := int(state.get("round", 1))
 	if stratagem_id == "command-reroll" and state.votann.active_effects.ancestral_crest_discount.has(squad):
 		state.votann.active_effects.ancestral_crest_discount.erase(squad)
@@ -862,7 +896,7 @@ static func multiwave_comms_trigger(state: Dictionary, squad: int, roller: Calla
 	return {"error": "", "triggered": true, "roll": roll, "gained": gained}
 
 static func apply_weapon_bonuses(state: Dictionary, squad: int, model_id: int, target_squad: int, melee: bool, profile: Dictionary) -> void:
-	ensure_state(state)
+	var effects: Dictionary = _read_state(state).active_effects
 	if is_votann_squad(state, squad):
 		var owner := int(state.get("squads", {}).get(squad, {}).get("owner", 1))
 		if is_hearthband(state, owner) and _is_methodical_annihilation_target(state, squad, model_id, target_squad):
@@ -873,23 +907,23 @@ static func apply_weapon_bonuses(state: Dictionary, squad: int, model_id: int, t
 	if melee and _squad_has_slug(state, squad, "berehk-stornbrow"):
 		profile.keywords["sustained-hits"] = maxi(int(profile.keywords.get("sustained-hits", 0)), 1)
 	if not melee:
-		var rt: Variant = state.votann.active_effects.resource_transmutation.get(model_id, {})
+		var rt: Variant = effects.resource_transmutation.get(model_id, {})
 		if rt is Dictionary and not rt.is_empty() and str(rt.get("phase_key", "")) == _phase_key(state):
 			profile.keywords["sustained-hits"] = maxi(int(profile.keywords.get("sustained-hits", 0)), 1)
-		var ia: Variant = state.votann.active_effects.iron_ambassador.get(model_id, {})
+		var ia: Variant = effects.iron_ambassador.get(model_id, {})
 		if ia is Dictionary and not ia.is_empty() and str(ia.get("phase_key", "")) == _phase_key(state):
 			var bonus_d := int(ia.get("damage_bonus", 0))
 			if bonus_d > 0 and profile.damage is int:
 				profile.damage = int(profile.damage) + bonus_d
 			elif bonus_d > 0:
 				profile.damage = "%s+%d" % [str(profile.damage), bonus_d]
-		var anc: Variant = state.votann.active_effects.ancestral_sentence.get(squad, {})
+		var anc: Variant = effects.ancestral_sentence.get(squad, {})
 		if anc is Dictionary and not anc.is_empty() and str(anc.get("phase_key", "")) == _phase_key(state):
 			profile.keywords["sustained-hits"] = maxi(int(profile.keywords.get("sustained-hits", 0)), int(anc.get("sustained_hits", 1)))
 	else:
-		var hon: Variant = state.votann.active_effects.honour_of_the_hold.get(squad, {})
+		var hon: Variant = effects.honour_of_the_hold.get(squad, {})
 		if hon is Dictionary and not hon.is_empty() and str(hon.get("phase_key", "")) == _phase_key(state) and int(hon.get("target_squad", -1)) == target_squad:
 			profile.ap = int(profile.get("ap", 0)) - int(hon.get("ap_bonus", 1))
-	var vh: Variant = state.votann.active_effects.void_hardened.get(target_squad, {})
+	var vh: Variant = effects.void_hardened.get(target_squad, {})
 	if vh is Dictionary and not vh.is_empty() and str(vh.get("phase_key", "")) == _phase_key(state):
 		profile.ap = mini(0, int(profile.get("ap", 0)) + int(vh.get("ap_worsen", 1)))

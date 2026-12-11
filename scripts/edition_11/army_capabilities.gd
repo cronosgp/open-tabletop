@@ -336,10 +336,12 @@ static func resolve(faction: String, identity: String, prefer_current_reference:
 	return {"error": "Unit is not implemented for this faction: " + identity}
 
 static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context: Dictionary = {}, prefer_current_reference: bool = true) -> Dictionary:
-	if not selection is Dictionary or selection.size() < 5 or selection.size() > 6 or selection.get("schema_version") != 2: return {"error": "Invalid mixed army selection."}
+	if not selection is Dictionary or selection.size() < 5 or selection.size() > 8 or selection.get("schema_version") != 2: return {"error": "Invalid mixed army selection."}
 	for sel_key: Variant in selection.keys():
-		if str(sel_key) not in ["schema_version", "faction", "category", "points_limit", "entries", "allow_allies"]: return {"error": "Invalid mixed army selection field: " + str(sel_key)}
+		if str(sel_key) not in ["schema_version", "faction", "category", "points_limit", "entries", "allow_allies", "detachments", "detachment_id"]: return {"error": "Invalid mixed army selection field: " + str(sel_key)}
 	if selection.has("allow_allies") and not selection.get("allow_allies") is bool: return {"error": "Invalid mixed army allow_allies flag."}
+	if selection.has("detachments") and not selection.get("detachments") is Array: return {"error": "Invalid mixed army detachments list."}
+	if selection.has("detachment_id") and not selection.get("detachment_id") is String: return {"error": "Invalid mixed army detachment_id."}
 	var allow_allies := bool(selection.get("allow_allies", false))
 	if roster_context.size() > 3 or roster_context.has("marine_detachment") and not roster_context.get("marine_detachment") is String: return {"error": "Invalid current Space Marine roster context."}
 	for context_key: Variant in roster_context.keys():

@@ -113,12 +113,12 @@ func select_reference_list(owner: int) -> bool:
 func submit_setup(owner: int) -> bool:
 	if tactical_profile: return await tactical_actions.submit_setup(owner)
 	if game.mode == "client":
-		game._request_setup_finish()
+		game.MainScreenFlow.request_setup_finish(game)
 		return true
 	for choice: Dictionary in UnitActions.choices(game.state, owner):
 		if str(choice.get("action", "")) != "setup-done": continue
 		var revision: int = game.state.revision
-		var payload: Dictionary = game._unit_choice_payload(choice)
+		var payload: Dictionary = game.MainScreenFlow.unit_choice_payload(game, choice)
 		game._apply_unit_action(owner, payload, Vector2.ZERO, revision)
 		return game.state.revision > revision
 	return false
@@ -195,7 +195,7 @@ func submit_unit_choice(owner: int, action: String) -> bool:
 	for choice: Dictionary in UnitActions.choices(game.state, owner):
 		if str(choice.get("action", "")) != action and not (tactical_profile and action == "pass" and str(choice.get("action", "")).ends_with("-pass")): continue
 		var revision: int = game.state.revision
-		var payload: Dictionary = game._unit_choice_payload(choice)
+		var payload: Dictionary = game.MainScreenFlow.unit_choice_payload(game, choice)
 		if game.mode == "client": game.request_unit_action.rpc_id(1, payload, Vector2.ZERO, revision)
 		else: game._apply_unit_action(owner, payload, Vector2.ZERO, revision)
 		return await wait_for(func(): return game.state.revision > revision, "%s choice from P%d" % [action, owner])

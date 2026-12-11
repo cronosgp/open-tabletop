@@ -14,6 +14,10 @@ func run() -> void:
 	if game.main_menu.first_run_model_setup != null: game.main_menu.first_run_model_setup.hide()
 	game._open_menu_section(3)
 	var builder = game.army_builder
+	# Isolate the profile store: the developer user:// store may already hold
+	# lists, which would break the exact-count persistence assertions below.
+	builder.storage_path = "user://test-isolated/configuration-workspaces-%d.json" % OS.get_process_id()
+	builder.store = builder.Profiles.new(builder.storage_path)
 	builder._new_empty()
 	builder.query.text = "Intercessor Squad"
 	builder._filter_units()
@@ -94,6 +98,8 @@ func run() -> void:
 	await process_frame
 	check(game.tactical_overlay_content == null, "Synthetic controller Back closes the workspace")
 	print("Configuration workspace checks: %d failures" % failures)
+	var cleanup_path := ProjectSettings.globalize_path(str(builder.storage_path))
 	game.queue_free()
 	await process_frame
+	DirAccess.remove_absolute(cleanup_path)
 	quit(0 if failures == 0 else 1)

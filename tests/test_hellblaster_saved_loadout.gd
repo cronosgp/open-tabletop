@@ -47,7 +47,7 @@ func run() -> void:
 		"squads": {1: {"owner": 1, "name": "Hellblaster Squad"}},
 		"units": {101: {"squad": 1, "hellblaster_loadout_locked": true, "plasma_pistol": true}},
 	}
-	var readiness_summary: String = MainSceneScript._saved_roster_equipment_status_for_state(summary_state, 1)
+	var readiness_summary: String = MainSceneScript.SavedRosterEquipmentStatus.for_state(summary_state, 1)
 	check(readiness_summary.contains("Hellblaster Squad · 1 Plasma Pistol"), "Battle readiness reports the saved Hellblaster Sergeant pistol")
 
 	var selections := F.current_marine_selections()

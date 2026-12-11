@@ -1,5 +1,6 @@
 extends RefCounted
 const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
+const StratagemEffects = preload("res://scripts/edition_11/stratagem_effects.gd")
 const UnitPrevention = preload("res://scripts/edition_11/unit_prevention.gd")
 const RosterValidation = preload("res://scripts/edition_11/roster_validation.gd")
 const Mission = preload("res://scripts/edition_11/chapter_approved.gd")
@@ -509,7 +510,7 @@ static func movement_remaining(state: Dictionary, id: int) -> float:
 		spent = float(state.pending_move.spent.get(id, 0.0))
 		bonus = float(state.pending_move.get("bonus", 0))
 		take_to_skies_penalty = float(state.pending_move.get("take_to_skies_penalty", 0.0))
-	var characteristic_bonus := 0.0 if DetachmentStratagems.might_ignore_active(state, int(unit.squad)) else Doctrines.movement_bonus(state, int(unit.squad)) + AncientFury.movement_bonus(state, int(unit.squad)) + SilentKing.movement_bonus(state, int(unit.squad))
+	var characteristic_bonus := 0.0 if DetachmentStratagems.might_ignore_active(state, int(unit.squad)) else Doctrines.movement_bonus(state, int(unit.squad)) + AncientFury.movement_bonus(state, int(unit.squad)) + SilentKing.movement_bonus(state, int(unit.squad)) + float(StratagemEffects.move_bonus(state, int(unit.squad)))
 	var stasis_penalty := StasisBomb.movement_penalty(state, int(unit.squad))
 	var Geomancer = load("res://scripts/edition_11/geomancer.gd")
 	var pinned_penalty := float(Geomancer.movement_penalty(state, int(unit.squad)))
@@ -1605,6 +1606,10 @@ static func begin_contact_move(state: Dictionary, player: int, model: int, kind:
 		if not singular_will_rolls.has(singular_will_key):
 			singular_will_rolls[singular_will_key] = singular_will_roll.duplicate(true)
 			state.singular_will_rolls = singular_will_rolls.duplicate(true)
+	if kind in ["consolidate_ongoing", "consolidate_engaging", "consolidate_objective"]:
+		# Consolidate-conditional stratagems (Overrun class): extra inches
+		# from a live bucket entry; unengaged Synapse units may Normal-move.
+		maximum += StratagemEffects.consolidate_allowance_bonus(state, squad, _engaged(state, squad))
 	var move := ContactActions.draft(state, squad, kind, targets, maximum)
 	if kind == "charge":
 		move.take_to_skies = bool(state.pending_charge.get("take_to_skies", false))
@@ -2535,7 +2540,60 @@ static func _finish_attack(state: Dictionary, squad: int, player: int, entries: 
 		if not charge_frame_error.is_empty(): return {"error": charge_frame_error}
 	return committed
 
+## Exact destruction attribution ledger (Chapter Approved Purge and Secure /
+## Consecrate): every attack resolution that wipes a target squad records
+## {turn, round, phase, victim_squad, victim_owner, killer_squad,
+## killer_owner, killer_objectives} on state["destruction_ledger"].
+## killer_objectives lists mission objective indices any living killer model
+## was within range of at commit time. Non-attack deaths (Deadly Demise,
+## stratagem mortal wounds) are intentionally not recorded here.
+static func _record_destruction_ledger(state: Dictionary, killer_squad: int, killer_owner: int, resolved: Dictionary) -> void:
+	var destroyed_models: Array[int] = []
+	for pool: Dictionary in resolved.get("pools", []):
+		for allocation: Dictionary in pool.get("allocations", []):
+			var model := int(allocation.get("model", -1))
+			if model >= 0 and state.units.has(model) and int(state.units[model].get("wounds", 1)) <= 0 and model not in destroyed_models:
+				destroyed_models.append(model)
+	if destroyed_models.is_empty():
+		return
+	if not state.get("destruction_ledger", null) is Array:
+		state.destruction_ledger = []
+	var killer_objectives: Array[int] = []
+	var objectives: Array = state.get("mission", {}).get("objectives", [])
+	for model2: int in living(state, killer_squad):
+		for obj_idx in range(objectives.size()):
+			if obj_idx not in killer_objectives and Objectives.in_range(state.units[model2], objectives[obj_idx]):
+				killer_objectives.append(obj_idx)
+	var wiped_squads: Array[int] = []
+	for model3: int in destroyed_models:
+		var victim_squad := int(state.units[model3].get("squad", -1))
+		if victim_squad >= 0 and victim_squad not in wiped_squads and living(state, victim_squad).is_empty():
+			wiped_squads.append(victim_squad)
+	for victim_squad2: int in wiped_squads:
+		var victim_owner := int(state.squads[victim_squad2].get("owner", -1)) if state.squads.has(victim_squad2) else -1
+		var dedup_key := "%d:%d:%d" % [int(state.get("turn", 1)), victim_squad2, killer_squad]
+		var exists := false
+		for existing: Dictionary in state.destruction_ledger:
+			if str(existing.get("dedup_key", "")) == dedup_key:
+				exists = true
+				break
+		if exists:
+			continue
+		state.destruction_ledger.append({
+			"dedup_key": dedup_key,
+			"turn": int(state.get("turn", 1)),
+			"round": int(state.get("round", 1)),
+			"phase": str(state.get("phase", "")),
+			"victim_squad": victim_squad2,
+			"victim_owner": victim_owner,
+			"killer_squad": killer_squad,
+			"killer_owner": killer_owner,
+			"killer_objectives": killer_objectives.duplicate(),
+		})
+
+
 static func _commit_finished_attack(state: Dictionary, squad: int, player: int, entries: Array, melee: bool, prepared: Dictionary, resolved: Dictionary, roller: Callable) -> Dictionary:
+	_record_destruction_ledger(state, squad, player, resolved)
 	if melee:
 		var unit_abilities: Dictionary = state.get("unit_abilities", {})
 		if unit_abilities.get("banner_active", {}).has(squad): unit_abilities.banner_active.erase(squad)
@@ -2702,6 +2760,9 @@ static func _finish_pending_attack(state: Dictionary, roller: Callable) -> Dicti
 		if UnitAbilities.open_destroyed_mark_replacements(state):
 			var suspend_error := _suspend_attack_resolution_frame(state, attack_action_id, "attack-mark-replacement")
 			if not suspend_error.is_empty(): return {"error": suspend_error}
+			# Accepted commands must increment revision (oracle invariant):
+			# opening the replacement window is a completed command step.
+			_event(state, "Attack resolved; choose a replacement mark or quarry.")
 			return {"error": "", "complete": false}
 	var resolved_attack := {"pools": pending.pools, "damage": pending.damage, "killed": pending.killed,
 		"malevolent_arcing": pending.prepared.get("malevolent_arcing", []).duplicate(true),
@@ -2965,7 +3026,15 @@ static func unit_action(state: Dictionary, player: int, selected: Dictionary, po
 	if selected not in unit_choices(state, player): return "This unit ability choice is no longer legal."
 	var working := state.duplicate(true)
 	if Mission.actor(working) > 0 or str(selected.get("action", "")).begins_with("mission-"):
-		var mission_error := Mission.apply(working, player, selected, roller)
+		# Mission-action choices (objective/terrain actions) execute through
+		# UnitActions.apply; mission-setup choices through Mission.apply.
+		var mission_action_choice := str(selected.get("action", "")).trim_prefix("mission-") in ["secure-asset", "sabotage", "booby-trap", "decoy", "sensor-sweep", "triangulate", "surveil-the-foe", "extract-intelligence", "maintain-control", "vanguard-operation"]
+		var mission_error := ""
+		if mission_action_choice:
+			var mission_action_result: Dictionary = UnitActions.apply(working, player, selected, point, roller, destination_elevation)
+			mission_error = str(mission_action_result.get("error", ""))
+		else:
+			mission_error = Mission.apply(working, player, selected, roller)
 		if not mission_error.is_empty(): return mission_error
 		if selected.action == "mission-side": Deployment.begin(working)
 		var mission_event_label := str(selected.label)

@@ -27,8 +27,8 @@ jobs:
           $engine = if ($IsWindows) { (Resolve-Path engine/Godot_v4.7.2-stable_win64_console.exe).Path } else { (Resolve-Path engine/Godot_v4.7.2-stable_linux.x86_64).Path }
           if (-not $IsWindows) { chmod +x $engine }
           "GODOT=$engine" >> $env:GITHUB_ENV
-      - name: Run 200-match mixed soak with determinism checks
-        run: python tools/run_rules_soak.py --godot "$env:GODOT" --matches 200 --workers 4 --mode mixed --determinism
+      - name: Run 256-match detachment-sweep soak with determinism checks
+        run: python tools/run_rules_soak.py --godot "${{ env.GODOT }}" --matches 256 --workers 4 --mode mixed --schedule detachment-sweep --roster-mode diverse --determinism --timeout 3600
       - name: Build coverage heatmap
         if: always()
         run: python tools/rules_coverage_report.py --latest

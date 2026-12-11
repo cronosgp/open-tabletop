@@ -15,6 +15,9 @@ const SCREEN_METHODS := {
 	"army-builder": ["show_army_builder", "open_army_builder", "toggle_army_builder", "_show_army_builder"],
 	"combat-hud": ["show_combat_hud", "open_combat_hud", "show_match_hud", "_show_combat_hud"],
 	"mission-overview": ["show_mission_overview", "open_mission_overview", "show_objectives", "_show_mission_overview"],
+	# In-match HUD with the Faction Actions panel: entered by starting a
+	# prepared match (navigation is a start method, not a show method).
+	"match-hud": ["_start_match_hud_capture"],
 }
 
 
@@ -68,6 +71,43 @@ func run() -> void:
 			await process_frame
 		var methods: Array = SCREEN_METHODS.get(screen, [])
 		var navigated := methods.is_empty()
+		if screen == "match-hud":
+			# Start a real prepared match so the in-match HUD (including the
+			# Faction Actions panel in the command column) is on screen.
+			if instance.get("stratagem_choice") != null:
+				instance.stratagem_choice.button_pressed = true
+			if instance.get("combat_doctrines_choice") != null:
+				instance.combat_doctrines_choice.button_pressed = true
+			if instance.has_method("_start_prepared_match"):
+				instance.call("_start_prepared_match")
+				navigated = true
+				for _frame4: int in range(8):
+					await process_frame
+				if instance.has_method("_dismiss_home"):
+					instance.call("_dismiss_home", 1)
+				if instance.has_method("_set_command_panel_open"):
+					instance.call("_set_command_panel_open", true)
+				# Visual fixture only: jump the prepared state to an early
+				# Shooting phase window so the Faction Actions panel lists
+				# live Space Marine stratagems instead of its empty state.
+				var fixture_state: Dictionary = instance.get("state")
+				if not fixture_state.is_empty():
+					fixture_state.phase = "shooting"
+					fixture_state.active = 1
+					fixture_state.cp = {1: 5, 2: 5}
+				for _frame5: int in range(8):
+					await process_frame
+				if instance.has_method("_refresh"):
+					instance.call("_refresh")
+				# Scroll the command column so the Faction Actions list is in frame.
+				var panel: Variant = instance.get("faction_actions_panel")
+				if panel != null:
+					var scroll_node: Node = panel
+					while scroll_node != null and not scroll_node is ScrollContainer:
+						scroll_node = scroll_node.get_parent()
+					if scroll_node is ScrollContainer:
+						var scroller := scroll_node as ScrollContainer
+						scroller.scroll_vertical = int(scroller.get_v_scroll_bar().max_value)
 		for method_var: Variant in methods:
 			var method_name := str(method_var)
 			if instance.has_method(method_name):
@@ -78,6 +118,17 @@ func run() -> void:
 			# Some navigation paths rebuild UI after a frame; give layout time.
 			for _frame2: int in range(24):
 				await process_frame
+			if screen == "match-hud":
+				var panel2: Variant = instance.get("faction_actions_panel")
+				if panel2 != null:
+					var scroll_node2: Node = panel2
+					while scroll_node2 != null and not scroll_node2 is ScrollContainer:
+						scroll_node2 = scroll_node2.get_parent()
+					if scroll_node2 is ScrollContainer:
+						var scroller2 := scroll_node2 as ScrollContainer
+						scroller2.scroll_vertical = int(scroller2.get_v_scroll_bar().max_value)
+				for _frame6: int in range(6):
+					await process_frame
 			var image := root.get_texture().get_image()
 			var file_name := "%s_%dx%d_scale%.0f.png" % [screen, width, height, scale * 100.0]
 			var path := out_dir.path_join(file_name)

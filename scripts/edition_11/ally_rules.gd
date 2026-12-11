@@ -137,6 +137,182 @@ const ALLY_CONTRACTS := {
 	},
 }
 
+## Detachment-scoped ally pools (Milestone C3). Caps and pools transcribed
+## from the verified local Wahapedia 11e slices / capability registry scopes
+## (snapshot 20261031T130623Z and 20261031T053336Z slices), with live-page
+## provenance where the local slice omits the cross-faction text:
+## - iconoclast-fiefdom / questor-forgepact: registry scopes record the
+##   live-page resolution (DAMNED allies up to 500 pts; Adeptus Mechanicus
+##   allies up to 500 pts).
+## - khorne-daemonkin / carnival-of-excess / tallyband-summoners /
+##   changehost-of-deceit / shadow-legion: 500/1000/1500 caps by battle size
+##   from the faction modules (BLOOD_TITHE_LIMITS, PACT_OF_EXCESS_LIMITS,
+##   plague_legions_ally_limit, scintillating_legions_limit,
+##   shadow_legion_ally_limit) and registry scopes.
+## - final-day: live Wahapedia 11e Genestealer Cults page (App 2.8.1,
+##   October 2026) "The Star Children's Blessings": TYRANIDS VANGUARD
+##   INVADER units excluding AIRCRAFT/BROODLORD/GENESTEALERS, 500/1000/1500,
+##   no TYRANIDS Warlord.
+## - devoted-of-ynnead: live Wahapedia 11e Aeldari page (Faction Pack 1.4,
+##   October 2026) "Servants of the Whispering God": YNNARI units may be
+##   included (no points cap stated); YVRAINE and/or THE YNCARNE must be
+##   included and one must be the Warlord.
+const DETACHMENT_ALLY_CONTRACTS := {
+	"iconoclast-fiefdom": {
+		"rule_name": "Wretched Thralls",
+		"source_id": "000000989",
+		"source_snapshot": "wahapedia_e11_chaos_knights_live_app_v1.2",
+		"primary_faction": "Chaos Knights",
+		"ally_factions": ["Chaos Space Marines"],
+		"required_keywords_any": ["DAMNED"],
+		"excluded_keywords": [],
+		"contract_type": "points_cap",
+		"points_cap_by_category": {"training": 500, "incursion": 500, "strike_force": 500, "onslaught": 500},
+		"allow_warlord": false,
+		"allow_enhancements": false,
+		"description": "Iconoclast Fiefdom Chaos Knights may include DAMNED Chaos Space Marines allies up to 500 pts; they cannot be Warlord or take Enhancements.",
+	},
+	"questor-forgepact": {
+		"rule_name": "Cogbound Alliance",
+		"source_id": "000000988",
+		"source_snapshot": "wahapedia_e11_imperial_knights_live_app_v1.2",
+		"primary_faction": "Imperial Knights",
+		"ally_factions": ["Adeptus Mechanicus"],
+		"required_keywords_any": ["ADEPTUS MECHANICUS"],
+		"excluded_keywords": [],
+		"contract_type": "points_cap",
+		"points_cap_by_category": {"training": 500, "incursion": 500, "strike_force": 500, "onslaught": 500},
+		"allow_warlord": false,
+		"allow_enhancements": false,
+		"description": "Questor Forgepact Imperial Knights may include Adeptus Mechanicus allies up to 500 pts; they cannot be Warlord or take Enhancements.",
+	},
+	"khorne-daemonkin": {
+		"rule_name": "Blood Legions",
+		"source_id": "000001043",
+		"source_snapshot": "20261031T053336Z",
+		"primary_faction": "World Eaters",
+		"ally_factions": ["Chaos Daemons"],
+		"required_keywords_any": ["KHORNE"],
+		"excluded_keywords": [],
+		"contract_type": "points_cap",
+		"points_cap_by_category": {"training": 500, "incursion": 500, "strike_force": 1000, "onslaught": 1500},
+		"allow_warlord": false,
+		"allow_enhancements": false,
+		"description": "Khorne Daemonkin World Eaters may include KHORNE-aligned LEGIONES DAEMONICA allies up to battle-size caps (500/1000/1500); no allied Warlord or Enhancements.",
+	},
+	"carnival-of-excess": {
+		"rule_name": "Pact of Excess",
+		"source_id": "000001036",
+		"source_snapshot": "20261031T053336Z",
+		"primary_faction": "Emperor's Children",
+		"ally_factions": ["Chaos Daemons"],
+		"required_keywords_any": ["SLAANESH"],
+		"excluded_keywords": [],
+		"contract_type": "points_cap",
+		"points_cap_by_category": {"training": 500, "incursion": 500, "strike_force": 1000, "onslaught": 1500},
+		"allow_warlord": false,
+		"allow_enhancements": false,
+		"description": "Carnival of Excess Emperor's Children may include SLAANESH-aligned Legions of Excess allies up to battle-size caps (500/1000/1500); no allied Warlord or Enhancements.",
+	},
+	"tallyband-summoners": {
+		"rule_name": "Plague Legions",
+		"source_id": "000001052",
+		"source_snapshot": "20261031T053336Z",
+		"primary_faction": "Death Guard",
+		"ally_factions": ["Chaos Daemons"],
+		"required_keywords_any": ["NURGLE"],
+		"excluded_keywords": [],
+		"contract_type": "points_cap",
+		"points_cap_by_category": {"training": 500, "incursion": 500, "strike_force": 1000, "onslaught": 1500},
+		"allow_warlord": false,
+		"allow_enhancements": false,
+		"description": "Tallyband Summoners Death Guard may include NURGLE-aligned Plague Legions allies up to battle-size caps (500/1000/1500); no allied Warlord or Enhancements.",
+	},
+	"changehost-of-deceit": {
+		"rule_name": "Scintillating Legions",
+		"source_id": "000001062",
+		"source_snapshot": "20261031T053336Z",
+		"primary_faction": "Thousand Sons",
+		"ally_factions": ["Chaos Daemons"],
+		"required_keywords_any": ["TZEENTCH"],
+		"excluded_keywords": [],
+		"contract_type": "points_cap",
+		"points_cap_by_category": {"training": 500, "incursion": 500, "strike_force": 1000, "onslaught": 1500},
+		"allow_warlord": false,
+		"allow_enhancements": false,
+		"description": "Changehost of Deceit Thousand Sons may include TZEENTCH-aligned Scintillating Legions allies up to battle-size caps (500/1000/1500); no allied Warlord or Enhancements.",
+	},
+	"shadow-legion": {
+		"rule_name": "Disciples of Be'lakor",
+		"source_id": "000001027",
+		"source_snapshot": "20261031T053336Z",
+		"primary_faction": "Chaos Daemons",
+		"ally_factions": ["Chaos Space Marines"],
+		"required_keywords_any": ["HERETIC ASTARTES"],
+		"excluded_keywords": [],
+		"contract_type": "points_cap",
+		"points_cap_by_category": {"training": 500, "incursion": 500, "strike_force": 1000, "onslaught": 1500},
+		"allow_warlord": false,
+		"allow_enhancements": false,
+		"description": "Shadow Legion Chaos Daemons may include HERETIC ASTARTES allies up to battle-size caps (500/1000/1500); no allied Warlord or Enhancements.",
+	},
+	"final-day": {
+		"rule_name": "The Star Children's Blessings",
+		"source_id": "000001002",
+		"source_snapshot": "wahapedia_e11_genestealer_cults_live_app_2.8.1",
+		"primary_faction": "Genestealer Cults",
+		"ally_factions": ["Tyranids"],
+		"required_keywords_any": ["VANGUARD INVADER"],
+		"excluded_keywords": ["AIRCRAFT", "BROODLORD", "GENESTEALERS"],
+		"contract_type": "points_cap",
+		"points_cap_by_category": {"training": 500, "incursion": 500, "strike_force": 1000, "onslaught": 1500},
+		"allow_warlord": false,
+		"allow_enhancements": false,
+		"description": "Final Day Genestealer Cults may include TYRANIDS VANGUARD INVADER units (excluding AIRCRAFT, BROODLORD and GENESTEALERS) up to battle-size caps (500/1000/1500); no TYRANIDS Warlord.",
+	},
+	"devoted-of-ynnead": {
+		"rule_name": "Servants of the Whispering God",
+		"source_id": "000001022",
+		"source_snapshot": "wahapedia_e11_aeldari_live_faction_pack_1.4",
+		"primary_faction": "Aeldari",
+		"ally_factions": ["Drukhari"],
+		"required_keywords_any": ["YNNARI"],
+		"excluded_keywords": [],
+		"must_include_any_slugs": ["yvraine", "the-yncarne"],
+		"contract_type": "points_cap",
+		"points_cap_by_category": {},
+		"allow_warlord": false,
+		"allow_enhancements": false,
+		"description": "Devoted of Ynnead Aeldari may include YNNARI Drukhari units (no points cap stated); YVRAINE and/or THE YNCARNE must be included (one must be Warlord, enforced by primary-army Warlord checks).",
+	},
+}
+
+static func contract_for_detachment(detachment_id: String) -> Dictionary:
+	return (DETACHMENT_ALLY_CONTRACTS.get(detachment_id.strip_edges().to_lower(), {}) as Dictionary).duplicate(true)
+
+
+## Finds the detachment-scoped contract governing (primary, ally) pairs when
+## any of the selected detachments is its detachment. Returns {} if none.
+static func detachment_contract_for(primary_faction: String, ally_faction: String, detachments: Array) -> Dictionary:
+	var canonical_primary := _canonical_faction(primary_faction)
+	var canonical_ally := _canonical_faction(ally_faction)
+	for det_var: Variant in detachments:
+		var contract: Dictionary = DETACHMENT_ALLY_CONTRACTS.get(str(det_var).strip_edges().to_lower(), {})
+		if contract.is_empty():
+			continue
+		if _canonical_faction(str(contract.get("primary_faction", ""))) != canonical_primary:
+			continue
+		var allowed: Array = contract.get("ally_factions", [])
+		var matches := false
+		for allowed_var: Variant in allowed:
+			if _canonical_faction(str(allowed_var)) == canonical_ally:
+				matches = true
+				break
+		if matches:
+			return contract.duplicate(true)
+	return {}
+
+
 static func faction_for_definition(definition_id: String, fallback_faction: String = "") -> String:
 	var id := definition_id.strip_edges()
 	if id.begins_with("40kdc:11e:"):
@@ -273,7 +449,7 @@ static func ally_exclusion_note(ally_faction: String) -> String:
 		return "%s allies cannot be Warlord or take Enhancements." % rule_name
 	return "%s allies cannot be Warlord, cannot take Enhancements, and do not gain %s." % [rule_name, excluded]
 
-static func evaluate_allies(primary_faction: String, category: String, points_limit: int, allow_allies: bool, resolved_entries: Array, _total_points: int = 0) -> Dictionary:
+static func evaluate_allies(primary_faction: String, category: String, points_limit: int, allow_allies: bool, resolved_entries: Array, _total_points: int = 0, detachments: Array = []) -> Dictionary:
 	var canonical_primary := _canonical_faction(primary_faction)
 	var errors: Array[String] = []
 	var warnings: Array[String] = []
@@ -332,6 +508,12 @@ static func evaluate_allies(primary_faction: String, category: String, points_li
 	var summaries: Array[String] = []
 	for ally_faction: String in allied_factions:
 		var contract: Dictionary = ALLY_CONTRACTS.get(ally_faction, {})
+		# Detachment-scoped pools take precedence when their detachment is
+		# selected (e.g. Blood Legions caps supersede the generic Daemonic Pact).
+		var det_contract: Dictionary = detachment_contract_for(canonical_primary, ally_faction, detachments) if not detachments.is_empty() else {}
+		if not det_contract.is_empty():
+			contract = det_contract.duplicate(true)
+			contract["catalog_admitted"] = true
 		if contract.is_empty():
 			errors.append("%s cannot be included as an allied faction in a %s army." % [ally_faction, primary_faction])
 			continue
@@ -392,7 +574,8 @@ static func evaluate_allies(primary_faction: String, category: String, points_li
 			continue
 
 		if contract_type in ["daemonic_pact", "points_cap"]:
-			var cap := int(contract.get("points_cap_by_category", {}).get(size_key, 250))
+			var caps: Dictionary = contract.get("points_cap_by_category", {})
+			var cap := int(caps.get(size_key, 250)) if not caps.is_empty() else 999999
 			var ally_points := 0
 			var req_god := _cult_god_for_primary(canonical_primary) if contract_type == "daemonic_pact" else ""
 			var bl_by_god := {"KHORNE": 0, "TZEENTCH": 0, "NURGLE": 0, "SLAANESH": 0}
@@ -405,6 +588,18 @@ static func evaluate_allies(primary_faction: String, category: String, points_li
 				var kws: Array[String] = ally_entry.keywords
 				if not req_god.is_empty() and req_god not in kws:
 					errors.append("%s in %s only allows %s %s allies (%s is incompatible)." % [rule_name, canonical_primary, req_god, ally_faction, str(ally_entry.unit_name)])
+				var req_any: Array = contract.get("required_keywords_any", [])
+				if not req_any.is_empty():
+					var any_match := false
+					for req_kw: Variant in req_any:
+						if str(req_kw).strip_edges().to_upper() in kws:
+							any_match = true
+							break
+					if not any_match:
+						errors.append("%s (%s) only allows allies with one of %s (%s is incompatible)." % [rule_name, ally_faction, ", ".join(req_any), str(ally_entry.unit_name)])
+				for ex_kw: Variant in contract.get("excluded_keywords", []):
+					if str(ex_kw).strip_edges().to_upper() in kws:
+						errors.append("%s (%s) cannot include %s units (%s)." % [rule_name, ally_faction, str(ex_kw), str(ally_entry.unit_name)])
 				if contract_type == "daemonic_pact":
 					for god: String in ["KHORNE", "TZEENTCH", "NURGLE", "SLAANESH"]:
 						if god in kws:
@@ -414,12 +609,21 @@ static func evaluate_allies(primary_faction: String, category: String, points_li
 								non_bl_by_god[god] = int(non_bl_by_god[god]) + copies
 			if ally_points > cap:
 				errors.append("%s allows up to %d pts of %s allies (%d pts selected)." % [rule_name, cap, ally_faction, ally_points])
+			var must_slugs: Array = contract.get("must_include_any_slugs", [])
+			if not must_slugs.is_empty():
+				var found_required := false
+				for item: Dictionary in all_entries:
+					if str(item.definition_id).get_slice(":", 3) in must_slugs:
+						found_required = true
+						break
+				if not found_required:
+					errors.append("%s requires including one of: %s." % [rule_name, ", ".join(must_slugs)])
 			if contract_type == "daemonic_pact":
 				for god: String in ["KHORNE", "TZEENTCH", "NURGLE", "SLAANESH"]:
 					if int(non_bl_by_god[god]) > int(bl_by_god[god]):
 						errors.append("%s requires non-BATTLELINE %s Daemon units (%d) not to exceed BATTLELINE %s Daemon units (%d)." % [rule_name, god, int(non_bl_by_god[god]), god, int(bl_by_god[god])])
 			if errors.is_empty():
-				summaries.append("%s (%s: %d/%d pts)" % [ally_faction, rule_name, ally_points, cap])
+				summaries.append("%s (%s: %d pts, uncapped)" % [ally_faction, rule_name, ally_points] if caps.is_empty() else "%s (%s: %d/%d pts)" % [ally_faction, rule_name, ally_points, cap])
 				var note := ally_exclusion_note(ally_faction)
 				if not note.is_empty():
 					warnings.append(note)

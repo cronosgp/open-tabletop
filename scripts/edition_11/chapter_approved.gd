@@ -159,68 +159,72 @@ const FORCE_DISPOSITIONS := {
 	"disruption": "Disruption",
 	"priority-assets": "Priority Assets",
 }
+# Exact 5x5 Force Disposition matrix (Chapter Approved 2026-27 Mission Deck,
+# Wahapedia live page retrieved 2026-12-10; Faction Pack books App 2.8.1 /
+# Faction Pack 1.4, October 2026). Opponent columns in card order:
+# Take and Hold, Purge the Foe, Reconnaissance, Disruption, Priority Assets.
 const FORCE_DISPOSITION_PRIMARY_DEFAULTS := {
 	"take-and-hold": {
 		"take-and-hold": "battlefield-dominance",
 		"purge-the-foe": "immovable-object",
-		"reconnaissance": "battlefield-dominance",
-		"disruption": "inescapable-dominion",
+		"reconnaissance": "determined-acquisition",
+		"disruption": "purge-and-secure",
 		"priority-assets": "inescapable-dominion",
 	},
 	"purge-the-foe": {
 		"take-and-hold": "unstoppable-force",
 		"purge-the-foe": "meatgrinder",
-		"reconnaissance": "unstoppable-force",
-		"disruption": "destroyers-wrath",
+		"reconnaissance": "punishment",
+		"disruption": "consecrate",
 		"priority-assets": "destroyers-wrath",
 	},
 	"reconnaissance": {
 		"take-and-hold": "reconnaissance-sweep",
-		"purge-the-foe": "outmanoeuvre",
-		"reconnaissance": "reconnaissance-sweep",
-		"disruption": "outmanoeuvre",
-		"priority-assets": "reconnaissance-sweep",
+		"purge-the-foe": "triangulation",
+		"reconnaissance": "surveil-the-foe",
+		"disruption": "gather-intel",
+		"priority-assets": "search-and-scour",
 	},
 	"disruption": {
-		"take-and-hold": "delaying-action",
+		"take-and-hold": "death-trap",
 		"purge-the-foe": "delaying-action",
-		"reconnaissance": "outmanoeuvre",
+		"reconnaissance": "smoke-and-mirrors",
 		"disruption": "outmanoeuvre",
-		"priority-assets": "delaying-action",
+		"priority-assets": "locate-and-deny",
 	},
 	"priority-assets": {
 		"take-and-hold": "secure-asset",
-		"purge-the-foe": "secure-asset",
-		"reconnaissance": "sabotage",
-		"disruption": "secure-asset",
+		"purge-the-foe": "vital-link",
+		"reconnaissance": "extract-relic",
+		"disruption": "vanguard-operation",
 		"priority-assets": "sabotage",
 	},
 }
 const FORCE_DISPOSITION_PROVENANCE := {
 	"take-and-hold:take-and-hold": "exact",
 	"take-and-hold:purge-the-foe": "exact",
-	"take-and-hold:reconnaissance": "bounded_proxy",
-	"take-and-hold:disruption": "bounded_proxy",
+	"take-and-hold:reconnaissance": "exact",
+	"take-and-hold:disruption": "exact",
 	"take-and-hold:priority-assets": "exact",
 	"purge-the-foe:take-and-hold": "exact",
 	"purge-the-foe:purge-the-foe": "exact",
-	"purge-the-foe:reconnaissance": "bounded_proxy",
-	"purge-the-foe:disruption": "bounded_proxy",
+	"purge-the-foe:reconnaissance": "exact",
+	"purge-the-foe:disruption": "exact",
 	"purge-the-foe:priority-assets": "exact",
 	"reconnaissance:take-and-hold": "exact",
-	"reconnaissance:purge-the-foe": "bounded_proxy",
-	"reconnaissance:reconnaissance": "bounded_proxy",
-	"reconnaissance:disruption": "bounded_proxy",
-	"reconnaissance:priority-assets": "bounded_proxy",
-	"disruption:take-and-hold": "bounded_proxy",
+	"reconnaissance:purge-the-foe": "exact",
+	"reconnaissance:reconnaissance": "exact",
+	"reconnaissance:disruption": "exact",
+	"reconnaissance:priority-assets": "exact",
+	"disruption:take-and-hold": "exact",
 	"disruption:purge-the-foe": "exact",
-	"disruption:reconnaissance": "bounded_proxy",
+	"disruption:reconnaissance": "exact",
 	"disruption:disruption": "exact",
-	"disruption:priority-assets": "bounded_proxy",
+	"disruption:priority-assets": "exact",
 	"priority-assets:take-and-hold": "exact",
-	"priority-assets:purge-the-foe": "bounded_proxy",
-	"priority-assets:reconnaissance": "bounded_proxy",
-	"priority-assets:disruption": "bounded_proxy",
+	"priority-assets:purge-the-foe": "exact",
+	"priority-assets:reconnaissance": "exact",
+	"priority-assets:disruption": "exact",
 	"priority-assets:priority-assets": "exact",
 }
 const SECONDARY_PAIRS := {
@@ -266,8 +270,38 @@ const PRIMARY_MISSIONS := {
 	"immovable-object": {"name": "Immovable Object"},
 	"delaying-action": {"name": "Delaying Action"},
 	"inescapable-dominion": {"name": "Inescapable Dominion"},
-	"sabotage": {"name": "Sabotage"}
+	"sabotage": {"name": "Sabotage"},
+	"determined-acquisition": {"name": "Determined Acquisition"},
+	"purge-and-secure": {"name": "Purge and Secure"},
+	"punishment": {"name": "Punishment"},
+	"consecrate": {"name": "Consecrate"},
+	"death-trap": {"name": "Death Trap"},
+	"smoke-and-mirrors": {"name": "Smoke and Mirrors"},
+	"locate-and-deny": {"name": "Locate and Deny"},
+	"triangulation": {"name": "Triangulation"},
+	"surveil-the-foe": {"name": "Surveil the Foe"},
+	"gather-intel": {"name": "Gather Intel"},
+	"search-and-scour": {"name": "Search and Scour"},
+	"vital-link": {"name": "Vital Link"},
+	"extract-relic": {"name": "Extract Relic"},
+	"vanguard-operation": {"name": "Vanguard Operation"}
 }
+
+## Mission actions offered to a player whose primary card carries one.
+static func actions_for_primary(primary_id: String) -> Array[String]:
+	match primary_id:
+		"secure-asset": return ["secure-asset"]
+		"sabotage": return ["sabotage"]
+		"death-trap": return ["booby-trap"]
+		"smoke-and-mirrors": return ["decoy"]
+		"locate-and-deny": return ["sensor-sweep"]
+		"triangulation": return ["triangulate"]
+		"surveil-the-foe": return ["surveil-the-foe"]
+		"gather-intel": return ["extract-intelligence"]
+		"vital-link": return ["maintain-control"]
+		"extract-relic": return ["sensor-sweep"]
+		"vanguard-operation": return ["vanguard-operation"]
+	return []
 
 static func enabled(s: Dictionary) -> bool:
 	return s.get("mission", {}).get("id", "") == ID
@@ -397,8 +431,7 @@ static func enable(s: Dictionary, terrain_layout: String = DEFAULT_TERRAIN_LAYOU
 	var p2: Dictionary = PRIMARY_MISSIONS[selected_primaries[2]]
 	var player_actions := {1: [], 2: []}
 	for owner in [1, 2]:
-		if selected_primaries[owner] == "secure-asset": player_actions[owner].append("secure-asset")
-		if selected_primaries[owner] == "sabotage": player_actions[owner].append("sabotage")
+		player_actions[owner].append_array(actions_for_primary(str(selected_primaries[owner])))
 	var actions: Array[String] = []
 	for owner in [1, 2]:
 		for action_id: String in player_actions[owner]:
@@ -1162,8 +1195,7 @@ static func _reveal_force_disposition_defaults(s: Dictionary, selected_dispositi
 		if not PRIMARY_MISSIONS.has(primary): return "This Force Disposition matchup has no supported primary default."
 		primary_ids[player] = primary
 		primary_names[player] = str(PRIMARY_MISSIONS[primary].name)
-		if primary == "secure-asset": actions_by_player[player].append("secure-asset")
-		if primary == "sabotage": actions_by_player[player].append("sabotage")
+		actions_by_player[player].append_array(actions_for_primary(primary))
 		for action_id: String in actions_by_player[player]:
 			if action_id not in actions: actions.append(action_id)
 	var mission: Dictionary = s.mission
@@ -1219,8 +1251,7 @@ static func _apply_primary_twist(s: Dictionary) -> void:
 	var actions_by_player := {1: [], 2: []}
 	var actions: Array[String] = []
 	for owner in [1, 2]:
-		if primary_ids[owner] == "secure-asset": actions_by_player[owner].append("secure-asset")
-		if primary_ids[owner] == "sabotage": actions_by_player[owner].append("sabotage")
+		actions_by_player[owner].append_array(actions_for_primary(str(primary_ids[owner])))
 		for action_id: String in actions_by_player[owner]:
 			if action_id not in actions: actions.append(action_id)
 	mission.primary_ids = primary_ids
@@ -1229,6 +1260,180 @@ static func _apply_primary_twist(s: Dictionary) -> void:
 	mission.name = "%s / %s" % [new_names[1], new_names[2]] if primary_ids[1] != primary_ids[2] else str(new_names[1])
 	mission.actions = actions
 	mission.actions_by_player = actions_by_player
+
+const MARKER_STORES := ["trapped", "decoyed", "triangulated", "intel_markers", "link_markers", "locate_markers", "consecrated"]
+
+
+static func _marker_objective_index(entry: Variant) -> int:
+	if entry is Dictionary:
+		return int((entry as Dictionary).get("objective", -1))
+	return int(entry)
+
+
+static func _marker_objectives(s: Dictionary, player: int) -> Array[int]:
+	var result: Array[int] = []
+	var m: Dictionary = s.mission
+	for store: String in MARKER_STORES:
+		var by_player: Variant = m.get(store, {})
+		if not by_player is Dictionary:
+			continue
+		var markers: Variant = (by_player as Dictionary).get(player, (by_player as Dictionary).get(str(player), []))
+		if markers is Array:
+			for entry: Variant in markers:
+				var idx := _marker_objective_index(entry)
+				if idx >= 0 and idx not in result:
+					result.append(idx)
+	return result
+
+
+static func _marker_count_for(s: Dictionary, player: int) -> int:
+	var total := 0
+	var m: Dictionary = s.mission
+	for store: String in MARKER_STORES:
+		var by_player: Variant = m.get(store, {})
+		if by_player is Dictionary:
+			var markers: Variant = (by_player as Dictionary).get(player, (by_player as Dictionary).get(str(player), []))
+			if markers is Array:
+				total += (markers as Array).size()
+	return total
+
+
+static func _newly_controlled_count(s: Dictionary, player: int) -> int:
+	var m: Dictionary = s.mission
+	var prev: Array = m.get("turn_start_objective_controllers", [])
+	var objs: Array = m.get("objectives", [])
+	var home_role := "attacker" if player == int(m.get("attacker", 1)) else "defender"
+	var result := 0
+	for idx in range(mini(prev.size(), objs.size())):
+		var obj: Dictionary = objs[idx]
+		if int(obj.get("controller", 0)) == player and int(prev[idx]) != player and str(obj.get("role", "")) != home_role:
+			result += 1
+	return result
+
+
+static func _enemy_started_on_objectives_destroyed(s: Dictionary, opponent: int) -> bool:
+	for squad: int in s.mission.turn_start_objective_units.get(opponent, []):
+		if s.squads.has(squad) and G.alive(s, squad).is_empty():
+			return true
+	return false
+
+
+static func _sole_opponent_marker_condition(s: Dictionary, player: int, opponent: int) -> bool:
+	if _marker_count_for(s, opponent) != 1:
+		return false
+	var marked := _marker_objectives(s, opponent)
+	if marked.is_empty():
+		return false
+	var objective: Dictionary = s.mission.objectives[marked[0]]
+	var friendly_inside := false
+	var enemy_inside := false
+	for model: int in s.units:
+		var unit: Dictionary = s.units[model]
+		if int(unit.get("wounds", 0)) <= 0 or not bool(unit.get("on_battlefield", true)):
+			continue
+		if not Objectives.in_range(unit, objective):
+			continue
+		if int(unit.get("owner", -1)) == player:
+			friendly_inside = true
+		elif int(unit.get("owner", -1)) == opponent:
+			enemy_inside = true
+	return friendly_inside and not enemy_inside
+
+
+static func _ensure_locate_markers(s: Dictionary, player: int) -> void:
+	var m: Dictionary = s.mission
+	if not m.get("locate_markers", null) is Dictionary:
+		m.locate_markers = {1: [], 2: []}
+	if not (m.locate_markers.get(player, []) as Array).is_empty():
+		return
+	var zones: Dictionary = s.get("deployment", {}).get("zones", {})
+	var zone: Variant = zones.get(player, zones.get(str(player), null))
+	var placed: Array = []
+	for idx in range(m.get("objectives", []).size()):
+		if placed.size() >= 5:
+			break
+		var objective: Dictionary = m.objectives[idx]
+		var center := Vector2(objective.get("position", Vector2.ZERO))
+		if objective.get("bounds", null) is Rect2:
+			center = (objective.bounds as Rect2).get_center()
+		if zone != null and DeploymentGeometry.point_in_zone(center, zone):
+			continue
+		placed.append(idx)
+	m.locate_markers[player] = placed
+
+
+static func _sole_own_marker_scores(s: Dictionary, player: int) -> bool:
+	var m: Dictionary = s.mission
+	var markers: Array = m.get("locate_markers", {}).get(player, m.get("locate_markers", {}).get(str(player), []))
+	if markers.size() != 1:
+		return false
+	var objective: Dictionary = m.objectives[int(markers[0])]
+	var friendly_inside := false
+	var enemy_inside := false
+	for model: int in s.units:
+		var unit: Dictionary = s.units[model]
+		if int(unit.get("wounds", 0)) <= 0 or not bool(unit.get("on_battlefield", true)):
+			continue
+		if not Objectives.in_range(unit, objective):
+			continue
+		if int(unit.get("owner", -1)) == player:
+			friendly_inside = true
+		else:
+			enemy_inside = true
+	return friendly_inside and not enemy_inside
+
+
+static func _condemned_squads(s: Dictionary, player: int, opponent: int) -> Array:
+	var m: Dictionary = s.mission
+	if not m.get("condemned", null) is Dictionary:
+		m.condemned = {1: {}, 2: {}}
+	var record: Dictionary = m.condemned.get(player, m.condemned.get(str(player), {}))
+	if int(record.get("turn", -1)) == int(s.turn) and record.get("squads", null) is Array:
+		return record.squads
+	var selected: Array = []
+	for squad: int in m.turn_start_objective_units.get(opponent, []):
+		if selected.size() >= 3:
+			break
+		if s.squads.has(squad) and not G.alive(s, squad).is_empty() and squad not in selected:
+			selected.append(squad)
+	if selected.is_empty():
+		for squad2: int in s.squads:
+			if int(s.squads[squad2].get("owner", -1)) == opponent and not G.alive(s, squad2).is_empty():
+				selected.append(squad2)
+				break
+	m.condemned[player] = {"turn": int(s.turn), "squads": selected}
+	return selected
+
+
+static func _place_consecration(s: Dictionary, player: int, opponent: int, losses: Dictionary) -> void:
+	# Exact attribution via the destruction ledger: each distinct friendly
+	# killer squad this turn that destroyed an enemy unit and was within
+	# range of an objective at kill time consecrates one such objective.
+	var m: Dictionary = s.mission
+	if not m.get("consecrated", null) is Dictionary:
+		m.consecrated = {1: [], 2: []}
+	var consecrated: Array = m.consecrated.get(player, m.consecrated.get(str(player), []))
+	var home_role := "attacker" if player == int(m.get("attacker", 1)) else "defender"
+	var killer_squads: Array[int] = []
+	for entry: Dictionary in s.get("destruction_ledger", []):
+		if int(entry.get("turn", -1)) != int(s.turn):
+			continue
+		if int(entry.get("victim_owner", -1)) != opponent or int(entry.get("killer_owner", -1)) != player:
+			continue
+		var killer_squad := int(entry.get("killer_squad", -1))
+		if killer_squad < 0 or killer_squad in killer_squads:
+			continue
+		killer_squads.append(killer_squad)
+		for obj_var: Variant in entry.get("killer_objectives", []):
+			var obj_idx := int(obj_var)
+			if obj_idx < 0 or obj_idx >= m.objectives.size() or obj_idx in consecrated:
+				continue
+			if str(m.objectives[obj_idx].get("role", "")) == home_role:
+				continue
+			consecrated.append(obj_idx)
+			break
+	m.consecrated[player] = consecrated
+
 
 static func _score_primary(s: Dictionary, losses: Dictionary) -> void:
 	var m: Dictionary = s.mission
@@ -1307,6 +1512,143 @@ static func _score_primary(s: Dictionary, losses: Dictionary) -> void:
 				if int(m.asset_secured_turn.get(player, -1)) == int(s.turn): award(s, player, "primary", 4, "end turn")
 			var central_losses: Array = losses.central.get(opponent, [])
 			if s.phase == "end_turn" and not central_losses.is_empty(): award(s, player, "primary", 2, "end turn")
+		"determined-acquisition":
+			if _primary_checkpoint(s):
+				var in_opp_territory := 0
+				for objective: Dictionary in m.objectives:
+					if int(objective.get("controller", 0)) == player and _objective_in_territory(s, objective, opponent):
+						in_opp_territory += 1
+				award(s, player, "primary", controlled(s, player) * 3 + in_opp_territory * 3, s.phase)
+			if s.phase == "end_turn":
+				award(s, player, "primary", _newly_controlled_count(s, player) * 2, "end turn")
+		"purge-and-secure":
+			if _primary_checkpoint(s) and non_home > 0: award(s, player, "primary", non_home * 4, s.phase)
+			if s.phase == "end_turn":
+				# Exact attribution via the destruction ledger: (a) enemy that
+				# started the turn within range of an objective was destroyed,
+				# or (b) a friendly unit within range of an objective at kill
+				# time destroyed an enemy unit this turn.
+				var purge_hit := _enemy_started_on_objectives_destroyed(s, opponent)
+				if not purge_hit:
+					for entry: Dictionary in s.get("destruction_ledger", []):
+						if int(entry.get("turn", -1)) == int(s.turn) and int(entry.get("victim_owner", -1)) == opponent and int(entry.get("killer_owner", -1)) == player and not (entry.get("killer_objectives", []) as Array).is_empty():
+							purge_hit = true
+							break
+				if purge_hit: award(s, player, "primary", 3, "end turn")
+				award(s, player, "primary", _newly_controlled_count(s, player) * 3, "end turn")
+		"punishment":
+			if _primary_checkpoint(s):
+				_condemned_squads(s, player, opponent)
+				if non_home > 0: award(s, player, "primary", non_home * 4, s.phase)
+				if controlled(s, player) > controlled(s, opponent): award(s, player, "primary", 5, s.phase)
+			if s.phase == "end_turn":
+				for condemned_squad: int in _condemned_squads(s, player, opponent):
+					if s.squads.has(condemned_squad) and G.alive(s, condemned_squad).is_empty():
+						award(s, player, "primary", 5, "end turn")
+						break
+		"consecrate":
+			if _primary_checkpoint(s):
+				if non_home > 0: award(s, player, "primary", non_home * 4, s.phase)
+				if controlled(s, player) > controlled(s, opponent): award(s, player, "primary", 4, s.phase)
+			if s.phase == "end_turn":
+				_place_consecration(s, player, opponent, losses)
+				var consecrated_count: int = (m.get("consecrated", {}).get(player, []) as Array).size()
+				award(s, player, "primary", 6 if consecrated_count >= 3 else 3 if consecrated_count >= 1 else 0, "end turn")
+		"death-trap":
+			if _primary_checkpoint(s) and non_home > 0: award(s, player, "primary", non_home * 4, s.phase)
+			if s.phase == "end_turn":
+				var trapped_now := 0
+				for entry: Variant in (m.get("trapped", {}).get(player, []) as Array):
+					if entry is Dictionary and int((entry as Dictionary).get("turn", -1)) == int(s.turn):
+						trapped_now += 1
+				if trapped_now > 0: award(s, player, "primary", trapped_now * 5, "end turn")
+				if trapped_now > 0 and _enemy_started_on_objectives_destroyed(s, opponent): award(s, player, "primary", 3, "end turn")
+		"smoke-and-mirrors":
+			if _primary_checkpoint(s) and non_home > 0: award(s, player, "primary", non_home * 4, s.phase)
+			if s.phase == "end_turn":
+				var decoy_points := 0
+				for obj_idx: int in _marker_objectives(s, player):
+					var decoyed_obj: Dictionary = m.objectives[obj_idx]
+					decoy_points += 2 + (2 if _objective_in_territory(s, decoyed_obj, opponent) else 0)
+				if decoy_points > 0: award(s, player, "primary", decoy_points, "end turn")
+		"locate-and-deny":
+			_ensure_locate_markers(s, player)
+			if _primary_checkpoint(s) and non_home > 0: award(s, player, "primary", non_home * 4, s.phase)
+			if s.phase == "end_turn":
+				if _enemy_started_on_objectives_destroyed(s, opponent): award(s, player, "primary", 4, "end turn")
+				if _sole_own_marker_scores(s, player): award(s, player, "primary", 4, "end turn")
+		"triangulation":
+			if _primary_checkpoint(s) and non_home > 0: award(s, player, "primary", non_home * 4, s.phase)
+			if s.phase == "end_turn":
+				var triangulated_count: int = (m.get("triangulated", {}).get(player, []) as Array).size()
+				award(s, player, "primary", 10 if triangulated_count >= 3 else 6 if triangulated_count == 2 else 3 if triangulated_count == 1 else 0, "end turn")
+		"surveil-the-foe":
+			if _primary_checkpoint(s):
+				if non_home > 0: award(s, player, "primary", non_home * 4, s.phase)
+				if controlled(s, player) > controlled(s, opponent): award(s, player, "primary", 4, s.phase)
+			if s.phase == "end_turn":
+				var surveilled_now: Array = []
+				for record: Dictionary in (m.get("surveilled", {}).get(player, []) as Array):
+					if int(record.get("turn", -1)) == int(s.turn):
+						surveilled_now.append(int(record.get("squad", -1)))
+				if not surveilled_now.is_empty():
+					var opponent_marked := _marker_objectives(s, opponent)
+					var all_marked := true
+					for enemy_squad: int in surveilled_now:
+						var marked := false
+						for model: int in G.alive(s, enemy_squad):
+							for obj_idx2: int in opponent_marked:
+								if Objectives.in_range(s.units[model], m.objectives[obj_idx2]):
+									marked = true
+									break
+							if marked: break
+						if not marked:
+							all_marked = false
+							break
+					if not all_marked: award(s, player, "primary", 4, "end turn")
+				if _marker_count_for(s, opponent) == 0: award(s, player, "primary", 5, "end turn")
+		"gather-intel":
+			if _primary_checkpoint(s) and non_home > 0: award(s, player, "primary", non_home * 4, s.phase)
+			if s.phase == "end_turn":
+				if s.round == 1 and controlled_central(s, player) > 0: award(s, player, "primary", 6, "end turn")
+				if s.round >= 2:
+					var intel_now := 0
+					for entry2: Variant in (m.get("intel_markers", {}).get(player, []) as Array):
+						if entry2 is Dictionary and int((entry2 as Dictionary).get("turn", -1)) == int(s.turn):
+							intel_now += 1
+					if intel_now > 0: award(s, player, "primary", intel_now * 7, "end turn")
+		"search-and-scour":
+			if _primary_checkpoint(s) and non_home > 0: award(s, player, "primary", non_home * 4, s.phase)
+			if s.phase == "end_turn":
+				if controlled_central(s, player) > 0: award(s, player, "primary", 3, "end turn")
+				if _enemy_started_on_objectives_destroyed(s, opponent): award(s, player, "primary", 2, "end turn")
+		"vital-link":
+			if _primary_checkpoint(s):
+				if non_home > 0: award(s, player, "primary", non_home * 4, s.phase)
+				if controlled_central(s, player) > 0: award(s, player, "primary", 4, s.phase)
+			if s.phase == "end_turn":
+				var central_controlled := controlled_central(s, player)
+				var link_points := central_controlled * 2
+				for link_idx: int in _marker_objectives(s, player):
+					if str(m.objectives[link_idx].get("role", "")) == "central" and int(m.objectives[link_idx].get("controller", 0)) == player:
+						link_points += 1
+				if link_points > 0: award(s, player, "primary", link_points, "end turn")
+		"extract-relic":
+			if _primary_checkpoint(s) and non_home > 0: award(s, player, "primary", non_home * 4, s.phase)
+			if s.phase == "end_turn":
+				if int(m.get("sensor_swept_turn", {}).get(player, -1)) == int(s.turn): award(s, player, "primary", 4, "end turn")
+				if _enemy_started_on_objectives_destroyed(s, opponent): award(s, player, "primary", 3, "end turn")
+				if _sole_opponent_marker_condition(s, player, opponent): award(s, player, "primary", 4, "end turn")
+		"vanguard-operation":
+			if _primary_checkpoint(s) and non_home > 0: award(s, player, "primary", non_home * 4, s.phase)
+			if s.phase == "end_turn":
+				var vanguard_now := false
+				for record2: Dictionary in (m.get("vanguard_completed", {}).get(player, []) as Array):
+					if int(record2.get("turn", -1)) == int(s.turn):
+						vanguard_now = true
+						break
+				if vanguard_now: award(s, player, "primary", 4, "end turn")
+				if int(losses.units.get(opponent, 0)) > 0: award(s, player, "primary", 2, "end turn")
 
 static func _controls_home(s: Dictionary, player: int, owner: int) -> bool:
 	var role := "attacker" if owner == s.mission.attacker else "defender"
@@ -1614,6 +1956,38 @@ static func score(s: Dictionary) -> bool:
 				award(s, player, "primary", 5, "end battle")
 			if primary_id(s, player) == "inescapable-dominion" and _controls_home(s, player, 3 - player):
 				award(s, player, "primary", 5, "end battle")
+			if primary_id(s, player) == "punishment" and _controls_home(s, player, 3 - player):
+				award(s, player, "primary", 8, "end battle")
+			if primary_id(s, player) == "consecrate":
+				var opp_home_role := "attacker" if (3 - player) == int(m.get("attacker", 1)) else "defender"
+				for consecrated_idx: int in _marker_objectives(s, player):
+					if int(consecrated_idx) < m.objectives.size() and str(m.objectives[consecrated_idx].get("role", "")) == opp_home_role:
+						award(s, player, "primary", 5, "end battle")
+						break
+			if primary_id(s, player) == "locate-and-deny" and _sole_own_marker_scores(s, player):
+				award(s, player, "primary", 5, "end battle")
+			if primary_id(s, player) == "triangulation" and controlled(s, player) >= 4:
+				award(s, player, "primary", 10, "end battle")
+			if primary_id(s, player) == "gather-intel":
+				var intel_markers: Array = m.get("intel_markers", {}).get(player, [])
+				if (intel_markers as Array).size() >= 3:
+					award(s, player, "primary", 5, "end battle")
+				var opp_home_idx := -1
+				var opp_home_role2 := "attacker" if (3 - player) == int(m.get("attacker", 1)) else "defender"
+				for obj_i: int in range(m.objectives.size()):
+					if str(m.objectives[obj_i].get("role", "")) == opp_home_role2:
+						opp_home_idx = obj_i
+						break
+				if opp_home_idx >= 0 and opp_home_idx in _marker_objectives(s, player):
+					award(s, player, "primary", 5, "end battle")
+			if primary_id(s, player) == "search-and-scour" and no_enemy_wholly_in_territory(s, player):
+				award(s, player, "primary", 5, "end battle")
+			if primary_id(s, player) == "vital-link" and _controls_home(s, player, 3 - player):
+				award(s, player, "primary", 10, "end battle")
+			if primary_id(s, player) == "extract-relic" and _sole_opponent_marker_condition(s, player, 3 - player):
+				award(s, player, "primary", 5, "end battle")
+			if primary_id(s, player) == "smoke-and-mirrors" and (m.get("decoyed", {}).get(player, []) as Array).size() >= 4:
+				award(s, player, "primary", 10, "end battle")
 		s.test_winner = 1 if m.scores[1] > m.scores[2] else 2 if m.scores[2] > m.scores[1] else -1
 		m.stage = "complete"
 		return true

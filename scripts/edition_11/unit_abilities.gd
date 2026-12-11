@@ -1,6 +1,7 @@
 extends RefCounted
 ## Current e11 datasheet effects; fixed-loadout training, not list certification.
 const RandomStat = preload("res://scripts/edition_11/random_characteristic.gd")
+const StratagemEffects = preload("res://scripts/edition_11/stratagem_effects.gd")
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
 const Objectives = preload("res://scripts/edition_11/objectives.gd")
 const Registry = preload("res://scripts/edition_11/capabilities.gd")
@@ -910,6 +911,7 @@ static func damage(state: Dictionary, model: int, amount: int, damage_kind: Stri
 		reduced -= GreyKnightsRules.damage_reduction(state, model, damage_kind)
 		reduced -= AdeptusCustodesRules.damage_reduction(state, model, damage_kind)
 		reduced -= FactionRegistry.hook_damage_reduction(state, model, damage_kind)
+		reduced -= StratagemEffects.damage_reduction(state, model, damage_kind)
 	return maxi(1, reduced) if reduced < amount else amount
 
 static func damaged_attack_penalty(state: Dictionary, model: int) -> int:

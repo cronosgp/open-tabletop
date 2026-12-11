@@ -7,6 +7,7 @@ const SavedEquipment = preload("res://scripts/edition_11/saved_equipment_profile
 const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
 const WorkspaceTheme = preload("res://scripts/ui/workspace_theme.gd")
 const Roster = preload("res://scripts/army_roster.gd")
+const DetachmentCatalog = preload("res://scripts/edition_11/detachment_catalog.gd")
 const Profiles = preload("res://scripts/army_profiles.gd")
 const Catalog = preload("res://scripts/implemented_army_catalog.gd")
 const Training = preload("res://scripts/edition_11/training_roster.gd")
@@ -92,6 +93,9 @@ var faction_picker: OptionButton
 var category_picker: OptionButton
 var points_limit: SpinBox
 var allies: CheckBox
+var detachment_choices: VBoxContainer
+var detachment_dp_label: Label
+var detachment_conflict_label: Label
 var name_input: LineEdit
 var summary_label: Label
 var catalog_totals: Label
@@ -393,6 +397,15 @@ func _ready() -> void:
 	faction_picker = OptionButton.new()
 	editor.add_child(faction_picker)
 	faction_picker.item_selected.connect(_faction_selected)
+	# Multi-detachment selection (11e): checklist up to the battle-size DP
+	# budget with live DP counter and exclusivity-tag conflict warnings.
+	label("Detachments (multi-select)")
+	detachment_choices = VBoxContainer.new()
+	editor.add_child(detachment_choices)
+	detachment_dp_label = label("")
+	detachment_conflict_label = label("")
+	detachment_conflict_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	detachment_conflict_label.max_lines_visible = -1
 	allies = CheckBox.new()
 	allies.text = "Allow 11e allies (Freeblades / Dreadblades / custom)"
 	allies.tooltip_text = "Enable verified 11e allied detachments (Imperial Knights Freeblades for IMPERIUM, Chaos Knights Dreadblades for CHAOS) or 10e custom mixing."
@@ -1724,6 +1737,7 @@ func _load_list() -> void:
 	ArmyBuilderEquipmentControls.load_list(self)
 func _load_list_by_id(id: String) -> void:
 	ArmyBuilderEquipmentControls.load_list_by_id(self, id)
+	_refresh_detachment_choices()
 func _save() -> bool:
 	return ArmyBuilderEquipmentControls.save(self)
 func _save_copy() -> void:
@@ -1734,10 +1748,67 @@ func _delete_list() -> void:
 	ArmyBuilderEquipmentControls.delete_list(self)
 func _category_selected(_index: int) -> void:
 	ArmyBuilderEquipmentControls.category_selected(self, _index)
+	_refresh_detachment_choices()
 func _edition_selected(index: int) -> void:
 	ArmyBuilderEquipmentControls.edition_selected(self, index)
 func _faction_selected(index: int) -> void:
 	ArmyBuilderEquipmentControls.faction_selected(self, index)
+	_refresh_detachment_choices()
+
+
+func _refresh_detachment_choices() -> void:
+	if detachment_choices == null:
+		return
+	for child: Node in detachment_choices.get_children():
+		child.queue_free()
+	var faction := str(draft.get("faction", ""))
+	var selected_ids: Array = draft.get("detachments", [])
+	if faction.is_empty():
+		detachment_dp_label.text = "Choose a faction to select detachments."
+		detachment_conflict_label.text = ""
+		return
+	var records := DetachmentCatalog.all_for_faction(faction)
+	for record: Dictionary in records:
+		var det_id := str(record.get("id", ""))
+		if det_id.is_empty():
+			continue
+		var tags := DetachmentCatalog.normalized_tags(record)
+		var toggle := CheckBox.new()
+		toggle.text = "%s · %d DP%s" % [str(record.get("name", det_id)), int(record.get("dp", 0)), (" · " + ", ".join(tags)) if not tags.is_empty() else ""]
+		toggle.button_pressed = det_id in selected_ids
+		toggle.toggled.connect(func(on: bool): _detachment_toggled(det_id, on))
+		detachment_choices.add_child(toggle)
+	_refresh_detachment_status()
+
+
+func _detachment_toggled(det_id: String, on: bool) -> void:
+	var selected_ids: Array = draft.get("detachments", [])
+	if on:
+		if det_id not in selected_ids:
+			selected_ids.append(det_id)
+	else:
+		selected_ids.erase(det_id)
+	draft["detachments"] = selected_ids
+	_refresh_detachment_status()
+	_changed()
+
+
+func _refresh_detachment_status() -> void:
+	if detachment_dp_label == null:
+		return
+	var faction := str(draft.get("faction", ""))
+	var selected_ids: Array = draft.get("detachments", [])
+	var records: Array = []
+	for det_id_var: Variant in selected_ids:
+		var record := DetachmentCatalog.detachment_for(faction, str(det_id_var))
+		if not record.is_empty():
+			records.append(record)
+	var category := str(draft.get("category", "incursion"))
+	var allowance := DetachmentCatalog.dp_allowance(category)
+	detachment_dp_label.text = "Detachment DP: %d / %d" % [DetachmentCatalog.total_dp(records), allowance]
+	var dp_err := DetachmentCatalog.dp_error(records, category) if not records.is_empty() else ""
+	var excl_err := DetachmentCatalog.exclusivity_error(records)
+	detachment_conflict_label.text = dp_err if not dp_err.is_empty() else excl_err
 func _catalog_changed(message: String) -> void:
 	ArmyBuilderEquipmentControls.catalog_changed(self, message)
 func _fill_factions() -> void:
@@ -1758,6 +1829,7 @@ func _remove() -> void:
 	ArmyBuilderEquipmentControls.remove(self)
 func _new_empty() -> void:
 	ArmyBuilderEquipmentControls.new_empty(self)
+	_refresh_detachment_choices()
 func _new_standard() -> void:
 	ArmyBuilderEquipmentControls.new_standard(self)
 func _new_training() -> void:

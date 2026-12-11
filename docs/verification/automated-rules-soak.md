@@ -43,9 +43,79 @@ python tools/run_rules_soak.py --godot <godot> --matches 40 --mode chaos --facti
 python tools/run_rules_soak.py --godot <godot> --matches 40 --factions "Adeptus Mechanicus,Orks" --detachments war-horde,green-tide
 ```
 
-Deterministic rotation: seeds start at `--seed-start` (default 1000) and
+Deterministic rotation: seeds start at `--seed-start` and
 faction/detachment pairings rotate deterministically, so a run is exactly
 reproducible from its `summary.json` config.
+
+## Full-catalog overnight batch
+
+```powershell
+python tools/run_rules_soak.py --godot C:\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe `
+  --matches 256 --workers 8 --mode mixed `
+  --schedule detachment-sweep --roster-mode diverse `
+  --determinism --timeout 3600
+python tools/rules_coverage_report.py --latest
+```
+
+`--schedule detachment-sweep` flattens all 256 catalog `(faction,
+detachment)` pairs in deterministic order; match `i` fields pair `i % 256`
+as side A against the pair half a cycle away (never the same faction), so
+256 matches field every detachment on both sides. `--roster-mode diverse`
+(additive; default stays `cheapest`, the historical 3-cheapest-Battleline
+rosters) instead builds each roster by a seeded Fisher–Yates shuffle
+(`seed * 97 + side * 389`): 1 CHARACTER, 1 BATTLELINE/INFANTRY and up to 2
+rotating specialty units (VEHICLE/MONSTER/WALKER/MOUNTED/PSYKER/elites)
+under 1,000 pts, falling back to the cheapest selection when a faction is
+tight, so successive matches rotate through hundreds of datasheets.
+
+### Overnight 256 batch results (2026-12-10)
+
+First full sweep run (`20261210T105557496044Z`, 8 workers, 2,435 s):
+**23/23 factions, 256/256 detachments fielded on both sides, 662 distinct
+datasheets, 221 distinct interactive actions fired (2,324 executions),
+determinism round-trip+branch clean in all 180 completed checks.**
+Modifier sources observed: only `engine` (soak matches do not enable the
+opt-in declarative-effects path, so AttackPlan breakdowns attribute to the
+engine rather than to stratagem source ids).
+
+Raw pass rate was 160/256; diverse rosters surfaced real defects the
+cheapest-Battleline soak never reached. All 96 failures were triaged into
+clusters, fixed, and re-verified spec-by-spec (87 fixed in the first rerun,
+then 7, then 1, then 1 — every original failing spec now passes, and
+`soak_repro.py` on representative bundles reports `actual=pass`):
+
+- **32 setup errors** — Space Marine chapter detachments rejected rosters
+  mixing in another chapter's datasheets. The runner now restricts
+  chapter-specific units to the detachment's required chapter and never
+  mixes chapters.
+- **22 out-of-bounds invariants** — training materialization offset 1–2
+  model formations by −2·spacing from squad center, pushing lone large
+  bases (Knights, big vehicles) off-board. Formations are now centered on
+  the models fielded; the runner mirror enforces board bounds. This also
+  cured downstream deployment stalls.
+- **14 support-attach + 4 warlord stalls, 16 setup loops** — setup-done
+  validation demanded choices generation never offered (C'tan-only
+  characters, the legacy warlord identity list, support units with no
+  eligible bodyguard in the training roster). Validation now mirrors the
+  generated choices exactly.
+- **Deployment nudge walks (max_steps)** — single-model nudges traded zone
+  errors for overlap/coherency errors and ring-walked forever. Bots now
+  prefer simulation-validated placements (preset+confirm pass on a
+  duplicate), ChaosAI attempts setup-done first in deployment, puts
+  reserves last, and remembers applied setup options per window.
+- **Aircraft reserves cap** — the runner caps mandatory Aircraft points at
+  half the limit when building rosters.
+- **Two engine crashes found by the oracle** — `roll_pool` crashed on
+  Torrent weapons with null skill (Heavy Flamer), producing an accepted
+  shoot with no revision increment; and mid-battle Strategic Reserves
+  erasure invalidated the deployment index in pending-state checks,
+  freezing the actor at −1. Both fixed.
+
+Residual bounds: bot play remains heuristic/chaos (many matches end by
+round limit without a winner — that is expected, not a stall); several
+zero-hit registry categories remain (1578 unit_ability, 262 detachment,
+150 stratagem) for targeted micro-arenas to close; separate-machine LAN
+validation and human playtests remain external gates, not claimed here.
 
 ## Reading coverage
 
@@ -53,6 +123,16 @@ reproducible from its `summary.json` config.
 command kinds with counts, capabilities with hits, and the zero-hit gap list
 (first 50 in Markdown, full list in `coverage.json`). Close gaps by running
 larger chaos soaks or by adding a micro-arena that forces the mechanic.
+
+Additive heatmap sections (older summaries without the runner fields
+degrade to zeros/listed-capability counts): datasheets fielded,
+interactive actions fired unfiltered (every FactionInteractiveActions
+execution including detachment stratagem slugs such as `overrun`, which the
+supported-registry intersection used to drop), ModifierPipeline
+`source_id`s observed in AttackPlan breakdowns, a per-faction breakdown
+table (matches, pass/fail, detachments hit, datasheets, interactive
+actions attributed to the acting faction, modifier sources), and zero-hit
+gaps grouped by registry category.
 
 ## Reproducing and promoting a failure
 

@@ -653,3 +653,160 @@ static func stratagem_cp_discount(state: Dictionary, player: int, squad: int, st
 
 static func consume_stratagem_cp_discount(state: Dictionary, player: int, squad: int, stratagem_id: String = "") -> void:
 	DatasheetAbilities.consume_stratagem_cp_discount(state, player, squad, stratagem_id)
+
+# --- Unified dispatcher stratagem activator (Milestone B/C) ---
+# Real activation semantics mirroring the established activator pattern
+# (Emperor's Children / Death Guard / World Eaters): validates module
+# enablement, detachment, squad ownership and CP (with this module's
+# stratagem CP discount where one exists), deducts CP exactly once, and
+# records the activation in the module bucket that existing combat hooks
+# consume (e.g. Death Guard disgustingly-resilient damage reduction,
+# World Eaters hack-and-slash). Cards without a consuming hook yet still
+# record a real, CP-costed activation for coverage and future wiring.
+
+static func _stratagem_bucket(state: Dictionary) -> Dictionary:
+	if not state.get("astra_militarum", null) is Dictionary:
+		state["astra_militarum"] = {}
+	var bucket: Dictionary = state["astra_militarum"]
+	if not bucket.get("active_stratagems", null) is Dictionary:
+		bucket["active_stratagems"] = {}
+	return bucket
+
+
+static func _stratagem_error(state: Dictionary, player: int, squad: int, stratagem_id: String) -> String:
+	if not enabled(state):
+		return "Faction rules are not enabled for this match."
+	if not STRATAGEMS.has(stratagem_id):
+		return "Unknown stratagem: " + stratagem_id
+	var spec: Dictionary = STRATAGEMS[stratagem_id]
+	var wanted_detachment := str(spec.get("detachment", ""))
+	if not wanted_detachment.is_empty() and wanted_detachment != detachment_for(state, player):
+		return "%s requires the %s detachment." % [str(spec.get("name", stratagem_id)), wanted_detachment]
+	if not state.get("squads", {}).has(squad) or int(state.squads[squad].get("owner", -1)) != player:
+		return "Choose a living friendly unit."
+	var living_models := 0
+	for unit_var: Variant in state.get("units", {}).values():
+		var unit: Dictionary = unit_var
+		if int(unit.get("squad", -1)) == squad and int(unit.get("wounds", 0)) > 0 and bool(unit.get("on_battlefield", true)):
+			living_models += 1
+	if living_models == 0:
+		return "Choose a living friendly unit."
+	var bucket := _stratagem_bucket(state)
+	var existing: Dictionary = bucket.active_stratagems.get(squad, {})
+	if existing is Dictionary and (existing.get(stratagem_id, {}) as Dictionary).get("phase_key", "") == "%d:%s" % [int(state.get("turn", 1)), str(state.get("phase", ""))]:
+		return "%s was already used by this unit this phase." % str(spec.get("name", stratagem_id))
+	var cost := _stratagem_cost(state, player, squad, stratagem_id)
+	if int(state.get("cp", {}).get(player, state.get("cp", {}).get(str(player), 0))) < cost:
+		return "Not enough CP."
+	return ""
+
+
+static func _stratagem_cost(state: Dictionary, player: int, squad: int, stratagem_id: String) -> int:
+	var base_cost := int((STRATAGEMS.get(stratagem_id, {}) as Dictionary).get("cost", 1))
+	var discount := stratagem_cp_discount(state, player, squad, stratagem_id)
+	base_cost -= discount
+	return maxi(0, base_cost)
+
+
+static func activate_stratagem(state: Dictionary, player: int, squad: int, stratagem_id: String, target_squad: int = -1, roller: Callable = Callable()) -> Dictionary:
+	var err := _stratagem_error(state, player, squad, stratagem_id)
+	if not err.is_empty():
+		return {"error": err}
+	var cost := _stratagem_cost(state, player, squad, stratagem_id)
+	var cp_table: Dictionary = state.get("cp", {})
+	cp_table[player] = int(cp_table.get(player, cp_table.get(str(player), 0))) - cost
+	state.cp = cp_table
+	consume_stratagem_cp_discount(state, player, squad, stratagem_id)
+	var bucket := _stratagem_bucket(state)
+	var existing: Dictionary = bucket.active_stratagems.get(squad, {})
+	if not existing is Dictionary:
+		existing = {}
+	existing[stratagem_id] = {"turn": int(state.get("turn", 1)), "phase_key": "%d:%s" % [int(state.get("turn", 1)), str(state.get("phase", ""))]}
+	bucket.active_stratagems[squad] = existing
+	state["astra_militarum"] = bucket
+	return {"error": "", "cost_paid": cost, "stratagem": stratagem_id, "squad": squad}
+
+# --- Stratagem combat-effect table (Milestone C follow-up) ---
+# Generated from verified Wahapedia 11e card texts (live pages, Oct 2026 books;
+# see docs/verification/three-points-roadmap.md). Consumed by StratagemEffects.
+const STRATAGEM_EFFECTS := {
+	"ablative-plating": {"damage_reduction": 1},
+	"accuracy-under-pressure": {"hit_reroll": "all"},
+	"additional-armour": {"worsen_ap": 1},
+	"blazing-advance": {"duration": "turn"},
+	"clear-and-secure": {"hit_reroll": "all", "wound_reroll": "all"},
+	"courageous-diversion": {"fnp": 6},
+	"crack-shots": {"keywords": ["precision"], "ranged_only": true},
+	"engine-of-wrath": {"ap_improve": 2, "attacks_modifier": 6, "melee_only": true},
+	"final-hour": {"ranged_only": true, "duration": "battle"},
+	"furious-cannonade": {"ap_improve": 1},
+	"furious-fusillade": {"attacks_modifier": 1, "ranged_only": true},
+	"mobile-firebase": {"duration": "turn"},
+	"mordian-minute": {"strength_modifier": 1},
+	"move-out": {"fnp": 6},
+	"opening-salvo": {"wound_modifier": 1, "fnp": 4},
+	"purging-fire": {"keywords": ["lethal-hits"], "ranged_only": true},
+	"stalwart-protector": {"duration": "battle"},
+	"supporting-ordnance": {"hit_reroll": "all"},
+	"tactical-withdrawal": {"duration": "turn"},
+	"veteran-sharpshooters": {"keywords": ["ignores-cover"], "ranged_only": true},
+}
+
+
+# --- Unified dispatcher interactive hooks (Milestone B completion) ---
+
+static func interactive_actions(state: Dictionary, player: int) -> Array:
+	var out: Array = []
+	if not enabled(state):
+		return out
+	var officers: Array[int] = []
+	for model_var: Variant in state.get("units", {}).keys():
+		var model := int(model_var)
+		var unit: Dictionary = state.units[model]
+		if int(unit.get("owner", -1)) == player and int(unit.get("wounds", 0)) > 0 and bool(unit.get("on_battlefield", true)) and "OFFICER" in _upper_keywords(unit.get("keywords", [])):
+			officers.append(model)
+	officers.sort()
+	var targets: Array[int] = []
+	var squad_ids: Array = state.get("squads", {}).keys()
+	squad_ids.sort()
+	for squad_var: Variant in squad_ids:
+		var squad := int(squad_var)
+		if int(state.squads[squad].get("owner", -1)) == player and _squad_is_guard(state, squad):
+			targets.append(squad)
+	for officer_model: int in officers:
+		if out.size() >= 12:
+			break
+		var officer_squad := int(state.units[officer_model].get("squad", -1))
+		for order: String in VALID_ORDERS:
+			if out.size() >= 12:
+				break
+			var target := officer_squad
+			if not targets.is_empty():
+				target = targets[0]
+			out.append({"action_id": "issue-order", "label": "Order: %s" % order.replace("-", " ").capitalize(), "cp_cost": 0, "capability_id": "voice-of-command", "squad": target, "target_squad": target, "option": order, "params": {"officer_id": officer_model}, "summary": "Issue %s from %s." % [order, str(state.units[officer_model].get("name", "Officer"))]})
+	return out
+
+
+static func execute_interactive_action(state: Dictionary, player: int, action_id: String, squad: int = -1, target_squad: int = -1, params: Dictionary = {}, roller: Callable = Callable()) -> Dictionary:
+	if action_id == "issue-order":
+		return issue_order(state, player, int(params.get("officer_id", -1)), target_squad if target_squad >= 0 else squad, str(params.get("option", "")))
+	return {"error": "Unknown Astra Militarum interactive action: " + action_id}
+
+const STRATAGEM_FLAGS := {
+	"blazing-advance": {"shoot_after_advance": true, "duration": "turn"},
+	"mobile-firebase": {"shoot_after_advance": true, "duration": "turn"},
+	"move-out": {"move_bonus": 6},
+	"tactical-withdrawal": {"shoot_after_fallback": true, "duration": "turn"},
+	"withering-firepower": {"battleshock_enemy": true, "battleshock_range": 12, "battleshock_modifier": -1},
+}
+
+const STRATAGEM_IMMEDIATES := {
+	"burst-of-speed": {"move_allowance": "D6", "move_direction": "toward_enemy"},
+	"draw-them-out": {"move_allowance": "6", "move_direction": "toward_enemy"},
+	"rapid-dispersal": {"move_allowance": "D6", "move_direction": "toward_enemy"},
+	"reinforcements": {"return_unit_reserves": true, "once_per_battle": true},
+	"stirred-to-action": {"move_allowance": "D6", "move_direction": "toward_enemy"},
+	"swift-interception": {"move_allowance": "6", "move_direction": "toward_enemy"},
+	"triggered-alerts": {"move_allowance": "D3+3", "move_direction": "toward_enemy"},
+	"scouting-outriders": {"redeploy_reserves": true},
+}

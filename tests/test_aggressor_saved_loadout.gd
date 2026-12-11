@@ -145,7 +145,7 @@ func run() -> void:
 		check(every_model_matches, "Each saved Aggressor miniature gets its own complete source package and is locked before Deployment")
 	check(not state.has("error") and materialized_packages == [[false, true, false], [true, false, true]] and all_models_locked,
 		"The saved-list match materializes Flamestorm and mixed Boltstorm/Fragstorm choices at model granularity")
-	var readiness := MainSceneScript._saved_roster_equipment_status_for_state(state, 1)
+	var readiness := MainSceneScript.SavedRosterEquipmentStatus.for_state(state, 1)
 	check(readiness.contains("2 Flamestorm Gauntlets") and readiness.contains("1 Auto Boltstorm Gauntlets + Fragstorm Grenade Launcher")
 		and readiness.contains("1 Flamestorm Gauntlets") and readiness.contains("2 Auto Boltstorm Gauntlets + Fragstorm Grenade Launcher"),
 		"Battle Readiness summarizes each unit's per-model package counts")

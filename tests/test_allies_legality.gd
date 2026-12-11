@@ -253,6 +253,48 @@ func run() -> void:
 		check(not UnitAbilities.cannot_be_warlord(state, sm_model), "Primary Space Marine Captain remains Warlord-eligible")
 		check(ck_model >= 0 and bool(state.units[ck_model].get("allied_unit", false)), "Allied Dreadblade model marked allied_unit=true in runtime state")
 
+	# Milestone C3: detachment-scoped ally contracts (direct contract checks).
+	var det_cases: Array = [
+		# [primary, ally_faction, ally_keywords, ally_points, detachments, expect_valid, label]
+		["Chaos Knights", "Chaos Space Marines", ["DAMNED", "HERETIC ASTARTES"], 300, ["iconoclast-fiefdom"], true, "Iconoclast DAMNED ally within 500"],
+		["Chaos Knights", "Chaos Space Marines", ["DAMNED", "HERETIC ASTARTES"], 600, ["iconoclast-fiefdom"], false, "Iconoclast DAMNED ally over 500 rejected"],
+		["Chaos Knights", "Chaos Space Marines", ["DAMNED", "HERETIC ASTARTES"], 300, ["traitoris-lance"], false, "DAMNED ally without Iconoclast detachment rejected"],
+		["Chaos Knights", "Chaos Space Marines", ["HERETIC ASTARTES"], 300, ["iconoclast-fiefdom"], false, "non-DAMNED CSM ally rejected under Iconoclast"],
+		["Imperial Knights", "Adeptus Mechanicus", ["ADEPTUS MECHANICUS", "SKITARII"], 400, ["questor-forgepact"], true, "Questor Forgepact AdMech ally within 500"],
+		["Genestealer Cults", "Tyranids", ["VANGUARD INVADER", "TYRANIDS"], 400, ["final-day"], true, "Final Day Vanguard Invader ally within cap"],
+		["Genestealer Cults", "Tyranids", ["VANGUARD INVADER", "AIRCRAFT"], 400, ["final-day"], false, "Final Day AIRCRAFT ally excluded"],
+		["Chaos Daemons", "Chaos Space Marines", ["HERETIC ASTARTES"], 400, ["shadow-legion"], true, "Shadow Legion Heretic Astartes ally within cap"],
+		["World Eaters", "Chaos Daemons", ["LEGIONES DAEMONICA", "KHORNE"], 400, ["khorne-daemonkin"], true, "Khorne Daemonkin KHORNE daemon ally within cap"],
+		["World Eaters", "Chaos Daemons", ["LEGIONES DAEMONICA", "TZEENTCH"], 400, ["khorne-daemonkin"], false, "Khorne Daemonkin wrong-god daemon rejected"],
+	]
+	for case_var: Variant in det_cases:
+		var case_data: Array = case_var
+		var primary_faction: String = case_data[0]
+		var ally_faction: String = case_data[1]
+		var ally_keywords: Array = case_data[2]
+		var ally_points: int = case_data[3]
+		var case_detachments: Array = case_data[4]
+		var expect_valid: bool = case_data[5]
+		var case_label: String = case_data[6]
+		var entries: Array = [
+			{"definition_id": "40kdc:11e:test:%s-warrior" % primary_faction.to_lower().replace(" ", "-"), "entry_faction": primary_faction, "unit_name": "Primary unit", "keywords": [primary_faction.to_upper()], "models": 1, "copies": 1, "enhancement_id": "", "points": 200},
+			{"definition_id": "40kdc:11e:test:ally-unit", "entry_faction": ally_faction, "unit_name": "Allied unit", "keywords": ally_keywords, "models": 1, "copies": 1, "enhancement_id": "", "points": ally_points},
+		]
+		var det_result: Dictionary = AllyRules.evaluate_allies(primary_faction, "incursion", 1000, true, entries, 200 + ally_points, case_detachments)
+		check(bool(det_result.get("valid", false)) == expect_valid, "detachment ally contract: %s (errors=%s)" % [case_label, str(det_result.get("errors", []))])
+	# Devoted of Ynnead: YNNARI Drukhari allies are uncapped but Yvraine or
+	# The Yncarne must be included.
+	var ynnead_missing: Dictionary = AllyRules.evaluate_allies("Aeldari", "incursion", 1000, true, [
+		{"definition_id": "40kdc:11e:aeldari:farseer", "entry_faction": "Aeldari", "unit_name": "Farseer", "keywords": ["ASURYANI"], "models": 1, "copies": 1, "enhancement_id": "", "points": 100},
+		{"definition_id": "40kdc:11e:drukhari:kaballe-warriors", "entry_faction": "Drukhari", "unit_name": "Kabalites", "keywords": ["YNNARI", "DRUKHARI"], "models": 10, "copies": 1, "enhancement_id": "", "points": 900},
+	], 1000, ["devoted-of-ynnead"])
+	check(not bool(ynnead_missing.get("valid", true)), "Devoted of Ynnead without Yvraine/Yncarne rejected")
+	var ynnead_ok: Dictionary = AllyRules.evaluate_allies("Aeldari", "incursion", 1000, true, [
+		{"definition_id": "40kdc:11e:aeldari:yvraine", "entry_faction": "Aeldari", "unit_name": "Yvraine", "keywords": ["ASURYANI", "YNNARI"], "models": 1, "copies": 1, "enhancement_id": "", "points": 200},
+		{"definition_id": "40kdc:11e:drukhari:kaballe-warriors", "entry_faction": "Drukhari", "unit_name": "Kabalites", "keywords": ["YNNARI", "DRUKHARI"], "models": 10, "copies": 1, "enhancement_id": "", "points": 900},
+	], 1100, ["devoted-of-ynnead"])
+	check(bool(ynnead_ok.get("valid", false)), "Devoted of Ynnead with Yvraine validates (uncapped): %s" % str(ynnead_ok.get("errors", [])))
+
 	if failures == 0:
 		print("ALLIES LEGALITY: PASS")
 	else:

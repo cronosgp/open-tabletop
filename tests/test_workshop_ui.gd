@@ -20,7 +20,11 @@ func run() -> void:
 	game.army_builder._select_entry(0)
 	var item: Dictionary = game.army_builder.draft.entries[0]
 	check(game.model_imports._definition() == item.unit_id, "Import target follows the roster entry instead of a battlefield model")
-	check(not game.army_builder.miniature_preview.imported and "Default placeholder" in game.army_builder.miniature_preview.caption.text, "Missing local model is labeled as placeholder")
+	# Caption must honestly label whichever visual is shown: an imported local
+	# model on machines that have one, otherwise the default placeholder.
+	var preview_caption: String = str(game.army_builder.miniature_preview.caption.text)
+	var expected_caption: String = "Imported local model" if bool(game.army_builder.miniature_preview.imported) else "Default placeholder"
+	check(expected_caption in preview_caption, "Missing local model is labeled as placeholder")
 	var path := "res://.tools/workshop-preview-fixture.obj"
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string("v -1 0 -1\nv 1 0 -1\nv 0 3 0\nv 0 0 1\nf 1 2 3\nf 2 4 3\nf 4 1 3\nf 1 4 2\n")

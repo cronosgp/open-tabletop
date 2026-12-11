@@ -560,6 +560,7 @@ var log_toggle: CheckButton
 var result_summary: Label
 var damage_preview: Label
 var combat_preview_strip
+var faction_actions_panel
 var playtest_telemetry_enabled := false
 var playtest_telemetry = preload("res://scripts/ui/playtest_telemetry.gd").new()
 var dice_visual: VBoxContainer
@@ -883,28 +884,6 @@ func _scroll_column(parent: Node, title: String) -> VBoxContainer:
 	scroll.add_child(column)
 	return column
 
-func _setup_section(parent: VBoxContainer, title_text: String, description: String = "") -> VBoxContainer:
-	return MainScreenFlow.setup_section(self, parent, title_text, description)
-
-func _make_setup_foldout(parent: VBoxContainer, title_text: String, description: String = "") -> VBoxContainer:
-	var header := Button.new()
-	header.text = "＋  " + title_text
-	header.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	header.toggle_mode = true
-	header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.custom_minimum_size.y = 38
-	parent.add_child(header)
-	var body := _setup_section(parent, title_text, description)
-	var card := body.get_parent() as PanelContainer
-	card.visible = false
-	# Remove the heading duplicated by the foldout button.
-	body.get_child(0).queue_free()
-	header.toggled.connect(func(open: bool):
-		card.visible = open
-		header.text = ("－  " if open else "＋  ") + title_text
-	)
-	return body
-
 func _build_ui() -> void:
 	MainUIBuilder.build(self)
 
@@ -1196,42 +1175,8 @@ func _refresh_action_groups() -> void:
 func _promote_primary_actions() -> void:
 	MainMatchFlow.promote_primary_actions(self)
 
-func _has_no_enabled_unit_choices() -> bool:
-	for index in range(1, action_unit_picker.item_count):
-		if not action_unit_picker.is_item_disabled(index):
-			return false
-	return true
-
-func _unit_choice_error(model: int) -> String:
-	if state.phase == "charge": return Combat.charge_declaration_error(state, _local_player(), model, state.revision)
-	if state.phase == "fight":
-		if not state.units.has(model): return "Select a living model in your unit."
-		if int(state.units[model].squad) not in Combat.FightQueue.choices(state, _local_player()): return "Select a unit in the current fight priority or reaction queue."
-		if state.fight_step in ["attacks", "consolidation_reaction"]: return Combat.attack_window_error(state, _local_player(), model, state.revision, true)
-		return ""
-	if state.phase == "movement":
-		var first_error := ""
-		for move_type: String in MOVE_TYPES:
-			var error := Combat.movement_choice_error_after_command(state, _local_player(), model, move_type, _ui_command_error(_local_player()))
-			if error.is_empty(): return ""
-			if first_error.is_empty(): first_error = error
-		return first_error
-	return Combat.attack_window_error(state, _local_player(), model, state.revision, false)
-
 func _refresh_unit_choices() -> void:
 	BoardRefreshPresenter.refresh_unit_choices(self)
-
-func _choose_action_unit(index: int) -> void:
-	if action_unit_picker.disabled or not action_unit_picker.visible or index <= 0: return
-	if index >= action_unit_picker.item_count or action_unit_picker.is_item_disabled(index): return
-	var model := action_unit_picker.get_item_id(index)
-	# Recheck the live window; UI selection never commits a gameplay action.
-	if not _unit_choice_error(model).is_empty():
-		_refresh()
-		return
-	selected = model
-	_set_command_panel_open(true)
-	_refresh_for_selection()
 
 func _selected_movement_elevation() -> float:
 	return MainScreenFlow.selected_movement_elevation(self)
@@ -2512,8 +2457,8 @@ func _offline(message: String) -> void:
 	_reset_history()
 	_spawn_pieces()
 	selected = -1
-	status.text = message
 	_refresh()
+	status.text = message
 
 func _exit_match_to_title_screen() -> void:
 	if not combat_enabled: return
@@ -3228,123 +3173,15 @@ func request_combat_doctrine(doctrine: String, decision_id: String, option_id: S
 func _apply_combat_doctrine(player: int, doctrine: String, decision_id: String, option_id: String, revision: int) -> void:
 	MainCommandActions.apply_combat_doctrine(self, player, doctrine, decision_id, option_id, revision)
 
-func _refresh_awakened() -> void:
-	BoardRefreshPresenter.refresh_awakened(self)
-
-func _request_awakened_attachment() -> void:
-	var target := awakened_target.get_selected_id()
-	if target == 0: target = -1
-	var identity := _awakened_attachment_identity(target)
-	if mode == "client": request_awakened_attachment.rpc_id(1, target, state.revision, str(identity.get("decision_id", "")), str(identity.get("option_id", "")))
-	else: _apply_awakened_attachment(_local_player(), target, state.revision, str(identity.get("decision_id", "")), str(identity.get("option_id", "")))
-
-func _awakened_attachment_identity(bodyguard: int) -> Dictionary:
-	var decision := _pending_ui_decision(["awakened-attachment"])
-	for option: Dictionary in decision.get("legal_options", []):
-		if str(option.get("action", "")) == "awakened-attachment" and int(option.get("target", -2)) == bodyguard:
-			return {"decision_id": str(decision.get("decision_id", "")), "option_id": str(option.get("id", ""))}
-	return {"decision_id": "", "option_id": ""}
-
 @rpc("any_peer", "call_remote", "reliable")
 func request_awakened_attachment(bodyguard: int, revision: int, decision_id: String = "", option_id: String = "") -> void:
-	if mode == "host" and match_session.accepts_guest_command(multiplayer.get_remote_sender_id()): _apply_awakened_attachment(2, bodyguard, revision, decision_id, option_id)
+	if mode == "host" and match_session.accepts_guest_command(multiplayer.get_remote_sender_id()): MainCommandActions.apply_awakened_attachment(self, 2, bodyguard, revision, decision_id, option_id)
 
-func _apply_awakened_attachment(player: int, bodyguard: int, revision: int, decision_id: String = "", option_id: String = "") -> void:
-	MainCommandActions.apply_awakened_attachment(self, player, bodyguard, revision, decision_id, option_id)
-
-func _open_unit_choice_help() -> void:
-	MainScreenFlow.open_unit_choice_help(self)
-
-func _refresh_unit_actions() -> void:
-	BoardRefreshPresenter.refresh_unit_actions(self)
-
-func _refresh_unit_decline_choice(choices: Array) -> void:
-	MainScreenFlow.refresh_unit_decline_choice(self, choices)
-
-func _is_setup_equipment_choice(choice: Dictionary) -> bool:
-	return MainScreenFlow.is_setup_equipment_choice(choice)
-
-func _setup_required_summary(owner: int) -> String:
-	return MainScreenFlow.setup_required_summary(self, owner)
-
-func _saved_roster_equipment_status(owner: int) -> String:
-	return _saved_roster_equipment_status_for_state(state, owner)
-
-static func _saved_roster_equipment_status_for_state(match_state: Dictionary, owner: int) -> String:
-	return SavedRosterEquipmentStatus.for_state(match_state, owner)
-
-func _setup_finish_choice(owner: int) -> Dictionary:
-	return MainScreenFlow.setup_finish_choice(self, owner)
-
-func _setup_clear_equipment_rows() -> void:
-	MainScreenFlow.setup_clear_equipment_rows(self)
-
-func _build_setup_equipment_rows(choices: Array[Dictionary]) -> void:
-	MainControlBuilder.build_setup_equipment_rows(self, choices)
-
-func _setup_decision_short_label(choice: Dictionary) -> String:
-	return MainScreenFlow.setup_decision_short_label(self, choice)
-
-func _setup_equipment_choice_short_label(choice: Dictionary) -> String:
-	return MainScreenFlow.setup_equipment_choice_short_label(self, choice)
-
-func _setup_equipment_model_name(model_id: int) -> String:
-	return MainScreenFlow.setup_equipment_model_name(self, model_id)
-
-func _setup_equipment_slot(action: String) -> String:
-	return MainScreenFlow.setup_equipment_slot(self, action)
-
-func _setup_current_equipment(choice: Dictionary) -> String:
-	return MainScreenFlow.setup_current_equipment(self, choice)
-
-func _submit_setup_equipment(choice: Variant) -> void:
-	if not choice is Dictionary or choice.is_empty():
-		_feedback(_local_player(), "Select an equipment option before confirming.")
-		return
-	var submitted := _unit_choice_payload(choice)
-	if mode == "client": request_unit_action.rpc_id(1, submitted, Vector2.ZERO, state.revision)
-	else: _apply_unit_action(_local_player(), submitted, Vector2.ZERO, state.revision)
-
-func _request_setup_finish() -> void:
-	if not combat_enabled:
-		_feedback(_local_player(), "Army preparation is unavailable outside a match.")
-		return
-	var choice := _setup_finish_choice(Combat.UnitActions.setup_actor(state))
-	if choice.is_empty():
-		_feedback(_local_player(), "Army preparation is not available right now. Refresh the current match state and try again.")
-		return
-	var submitted := _unit_choice_payload(choice)
-	if mode == "client": request_unit_action.rpc_id(1, submitted, Vector2.ZERO, state.revision)
-	else: _apply_unit_action(_local_player(), submitted, Vector2.ZERO, state.revision)
-
-func _request_unit_action() -> void:
-	if unit_action_picker.selected < 0: return
-	var choice: Dictionary = unit_action_picker.get_selected_metadata()
-	var submitted_choice := _unit_choice_payload(choice)
-	var point := Vector2(unit_action_x.value, unit_action_z.value)
-	var destination_elevation := _selected_unit_action_elevation(int(choice.get("model", -1))) if str(choice.get("action", "")) in ["heresy-retribution-place", "crusader-surge-place"] else -1.0
-	if mode == "client": request_unit_action.rpc_id(1, submitted_choice, point, state.revision, destination_elevation)
-	else: _apply_unit_action(_local_player(), submitted_choice, point, state.revision, destination_elevation)
-
-func _request_decline_unit_choice() -> void:
-	if unit_decline_choice.is_empty(): return
-	var submitted := _unit_choice_payload(unit_decline_choice)
-	if mode == "client": request_unit_action.rpc_id(1, submitted, Vector2.ZERO, state.revision)
-	else: _apply_unit_action(_local_player(), submitted, Vector2.ZERO, state.revision)
-
-func _unit_choice_payload(choice: Dictionary) -> Dictionary:
-	var decision := _pending_ui_decision(["mission-preparation", "unit-actions"])
-	if decision.is_empty(): return choice
-	var option_id := ""
-	for option: Dictionary in decision.legal_options:
-		if str(choice.get("action", "")) != str(option.get("action", "")): continue
-		if int(choice.get("model", -1)) != int(option.get("model", -1)): continue
-		if int(choice.get("target", -1)) != int(option.get("target", -1)): continue
-		if str(choice.get("value", "")) != str(option.get("value", "")): continue
-		if int(choice.get("enemy_target", -1)) != int(option.get("enemy_target", -1)): continue
-		option_id = str(option.get("id", ""))
-		break
-	return {"_decision_type": MatchCommandService.UNIT_CHOICE_ENVELOPE, "decision_id": str(decision.decision_id), "option_id": option_id, "choice": choice.duplicate(true)}
+@rpc("any_peer", "call_remote", "reliable")
+func request_faction_interactive_action(command: Dictionary) -> void:
+	if mode == "host" and match_session.accepts_guest_command(multiplayer.get_remote_sender_id()):
+		var result: Dictionary = MatchCommandService.execute(state, 2, command, _d6)
+		_present_match_command(2, result)
 
 @rpc("any_peer", "call_remote", "reliable")
 func request_unit_action(choice: Dictionary, point: Vector2, revision: int, destination_elevation: float = -1.0) -> void:
@@ -3354,8 +3191,3 @@ func request_unit_action(choice: Dictionary, point: Vector2, revision: int, dest
 func _apply_unit_action(player: int, choice: Dictionary, point: Vector2, revision: int, destination_elevation: float = -1.0) -> void:
 	MainCommandActions.apply_unit_action(self, player, choice, point, revision, destination_elevation)
 
-func _sync_ability_tokens() -> void:
-	MainScreenFlow.sync_ability_tokens(self)
-
-func _update_unit_placement_controls() -> void:
-	MainScreenFlow.update_unit_placement_controls(self)

@@ -609,3 +609,143 @@ static func negation_detection_modifier(state: Dictionary, squad: int) -> float:
 
 static func unmasking_detection_modifier(state: Dictionary, squad: int) -> float:
 	return 9.0 if enabled(state) and _squad_has_enhancement(state, squad, "unmasking-suite") else 0.0
+
+# --- Unified dispatcher stratagem activator (Milestone B/C) ---
+# Real activation semantics mirroring the established activator pattern
+# (Emperor's Children / Death Guard / World Eaters): validates module
+# enablement, detachment, squad ownership and CP (with this module's
+# stratagem CP discount where one exists), deducts CP exactly once, and
+# records the activation in the module bucket that existing combat hooks
+# consume (e.g. Death Guard disgustingly-resilient damage reduction,
+# World Eaters hack-and-slash). Cards without a consuming hook yet still
+# record a real, CP-costed activation for coverage and future wiring.
+
+static func _stratagem_bucket(state: Dictionary) -> Dictionary:
+	if not state.get("tau_empire", null) is Dictionary:
+		state["tau_empire"] = {}
+	var bucket: Dictionary = state["tau_empire"]
+	if not bucket.get("active_stratagems", null) is Dictionary:
+		bucket["active_stratagems"] = {}
+	return bucket
+
+
+static func _stratagem_error(state: Dictionary, player: int, squad: int, stratagem_id: String) -> String:
+	if not enabled(state):
+		return "Faction rules are not enabled for this match."
+	if not STRATAGEMS.has(stratagem_id):
+		return "Unknown stratagem: " + stratagem_id
+	var spec: Dictionary = STRATAGEMS[stratagem_id]
+	var wanted_detachment := str(spec.get("detachment", ""))
+	if not wanted_detachment.is_empty() and wanted_detachment != detachment_for(state, player):
+		return "%s requires the %s detachment." % [str(spec.get("name", stratagem_id)), wanted_detachment]
+	if not state.get("squads", {}).has(squad) or int(state.squads[squad].get("owner", -1)) != player:
+		return "Choose a living friendly unit."
+	var living_models := 0
+	for unit_var: Variant in state.get("units", {}).values():
+		var unit: Dictionary = unit_var
+		if int(unit.get("squad", -1)) == squad and int(unit.get("wounds", 0)) > 0 and bool(unit.get("on_battlefield", true)):
+			living_models += 1
+	if living_models == 0:
+		return "Choose a living friendly unit."
+	var bucket := _stratagem_bucket(state)
+	var existing: Dictionary = bucket.active_stratagems.get(squad, {})
+	if existing is Dictionary and (existing.get(stratagem_id, {}) as Dictionary).get("phase_key", "") == "%d:%s" % [int(state.get("turn", 1)), str(state.get("phase", ""))]:
+		return "%s was already used by this unit this phase." % str(spec.get("name", stratagem_id))
+	var cost := _stratagem_cost(state, player, squad, stratagem_id)
+	if int(state.get("cp", {}).get(player, state.get("cp", {}).get(str(player), 0))) < cost:
+		return "Not enough CP."
+	return ""
+
+
+static func _stratagem_cost(state: Dictionary, player: int, squad: int, stratagem_id: String) -> int:
+	var base_cost := int((STRATAGEMS.get(stratagem_id, {}) as Dictionary).get("cost", 1))
+	var discount := stratagem_cp_discount(state, player, squad, stratagem_id)
+	base_cost -= discount
+	return maxi(0, base_cost)
+
+
+static func activate_stratagem(state: Dictionary, player: int, squad: int, stratagem_id: String, target_squad: int = -1, roller: Callable = Callable()) -> Dictionary:
+	var err := _stratagem_error(state, player, squad, stratagem_id)
+	if not err.is_empty():
+		return {"error": err}
+	var cost := _stratagem_cost(state, player, squad, stratagem_id)
+	var cp_table: Dictionary = state.get("cp", {})
+	cp_table[player] = int(cp_table.get(player, cp_table.get(str(player), 0))) - cost
+	state.cp = cp_table
+	consume_stratagem_cp_discount(state, player, squad, stratagem_id)
+	var bucket := _stratagem_bucket(state)
+	var existing: Dictionary = bucket.active_stratagems.get(squad, {})
+	if not existing is Dictionary:
+		existing = {}
+	existing[stratagem_id] = {"turn": int(state.get("turn", 1)), "phase_key": "%d:%s" % [int(state.get("turn", 1)), str(state.get("phase", ""))]}
+	bucket.active_stratagems[squad] = existing
+	state["tau_empire"] = bucket
+	return {"error": "", "cost_paid": cost, "stratagem": stratagem_id, "squad": squad}
+
+
+# --- Unified dispatcher interactive hooks (Milestone B completion) ---
+
+static func interactive_actions(state: Dictionary, player: int) -> Array:
+	var out: Array = []
+	if not enabled(state):
+		return out
+	var squad_ids: Array = state.get("squads", {}).keys()
+	squad_ids.sort()
+	for squad_var: Variant in squad_ids:
+		if out.size() >= 12:
+			break
+		var squad := int(squad_var)
+		if int(state.squads[squad].get("owner", -1)) != player:
+			continue
+		var has_battlesuit := false
+		var has_living := false
+		for unit_var: Variant in state.get("units", {}).values():
+			var unit: Dictionary = unit_var
+			if int(unit.get("squad", -1)) == squad and int(unit.get("wounds", 0)) > 0 and bool(unit.get("on_battlefield", true)):
+				has_living = true
+				if "BATTLESUIT" in str(unit.get("keywords", [])).to_upper():
+					has_battlesuit = true
+		if not has_living:
+			continue
+		if has_battlesuit:
+			out.append({"action_id": "nova-charge", "label": "Nova Charge", "cp_cost": 0, "capability_id": "nova-charge", "squad": squad, "summary": "Overcharge this Battlesuit unit's reactor."})
+		out.append({"action_id": "oversight-drone", "label": "Oversight Drone", "cp_cost": 0, "capability_id": "oversight-drone", "squad": squad, "summary": "Deploy oversight drone support for this unit."})
+	return out
+
+
+static func execute_interactive_action(state: Dictionary, player: int, action_id: String, squad: int = -1, target_squad: int = -1, params: Dictionary = {}, roller: Callable = Callable()) -> Dictionary:
+	match action_id:
+		"nova-charge":
+			return DatasheetAbilities.activate_nova_charge(state, squad, str(params.get("weapon_id", "")))
+		"oversight-drone":
+			return DatasheetAbilities.activate_oversight_drone(state, squad)
+	return {"error": "Unknown Tau Empire interactive action: " + action_id}
+
+# --- Stratagem combat-effect table (Milestone C follow-up) ---
+# Generated from verified Wahapedia 11e card texts (live pages, Oct 2026 books;
+# see docs/verification/three-points-roadmap.md). Consumed by StratagemEffects.
+const STRATAGEM_EFFECTS := {
+	"a-tempting-trap": {"wound_modifier": 1},
+	"autoreactive-camouflage": {"duration": "turn"},
+	"combat-debarkation": {"wound_reroll": "all"},
+	"coordinate-to-engage": {"hit_modifier": 1, "keywords": ["ignores-cover"]},
+	"counterfire-defence-systems": {"damage_reduction": 1},
+	"experimental-ammunition": {"hit_modifier": 1, "hit_reroll": "all", "ap_improve": 1, "strength_modifier": 1, "attacks_modifier": 1, "keywords": ["lethal-hits", "lance", "sustained-hits:1"], "fnp": 5, "wound_modifier_against": -1, "melee_only": true, "duration": "battle"},
+	"guerrilla-warriors": {"duration": "turn"},
+	"join-the-hunt": {"duration": "turn"},
+	"pinpoint-counter-offensive": {"duration": "battle"},
+	"point-blank-ambush": {"ap_improve": 1},
+	"stimm-injectors": {"fnp": 6},
+}
+
+const STRATAGEM_FLAGS := {
+	"aggressive-mobility": {"move_bonus": 6},
+	"photon-grenades": {"battleshock_enemy": true, "battleshock_range": 12},
+	"the-grisly-feast": {"battleshock_enemy": true, "battleshock_range": 6, "battleshock_modifier": -1},
+}
+
+const STRATAGEM_IMMEDIATES := {
+	"join-the-hunt": {"return_unit_reserves": true, "once_per_battle": true},
+	"the-shortened-blade": {"setup_anywhere": true, "setup_exclusion": 6, "setup_no_charge": true},
+	"wall-of-mirrors": {"redeploy_reserves": true},
+}

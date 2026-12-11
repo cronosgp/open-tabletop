@@ -523,7 +523,20 @@ static func feels_no_pain_for_unit(state: Dictionary, unit: Dictionary) -> Array
 	for entry: Variant in DatasheetAbilities.feels_no_pain_for_unit(state, unit):
 		if entry not in result:
 			result.append(entry)
+	# Rapid Regeneration (Invasion Fleet stratagem): Feel No Pain 6+, or 5+
+	# while within Synapse Range, until the end of the phase.
+	var unit_squad := int(unit.get("squad", -1))
+	var active: Dictionary = state.get("tyranids", {}).get("active_stratagems", {}).get(unit_squad, {})
+	if active is Dictionary and str((active.get("rapid-regeneration", {}) as Dictionary).get("phase_key", "")) == "%d:%s" % [int(state.get("turn", 1)), str(state.get("phase", ""))]:
+		var fnp_entry := {"target": 5 if in_synapse_range(state, unit_squad) else 6, "against": "any"}
+		if fnp_entry not in result:
+			result.append(fnp_entry)
 	return result
+
+
+static func adrenal_surge_active(state: Dictionary, squad: int) -> bool:
+	var active: Dictionary = state.get("tyranids", {}).get("active_stratagems", {}).get(squad, {})
+	return active is Dictionary and str((active.get("adrenal-surge", {}) as Dictionary).get("phase_key", "")) == "%d:%s" % [int(state.get("turn", 1)), str(state.get("phase", ""))]
 
 static func _target_has_any_keyword(state: Dictionary, target_squad: int, wanted: Array[String]) -> bool:
 	for u: Dictionary in _squad_units(state, target_squad, false):
@@ -750,3 +763,168 @@ static func consume_stratagem_cp_discount(state: Dictionary, player: int, squad:
 	if not enabled(state):
 		return
 	DatasheetAbilities.consume_stratagem_cp_discount(state, player, squad, stratagem_id)
+
+# --- Unified dispatcher stratagem activator (Milestone B/C) ---
+# Real activation semantics mirroring the established activator pattern
+# (Emperor's Children / Death Guard / World Eaters): validates module
+# enablement, detachment, squad ownership and CP (with this module's
+# stratagem CP discount where one exists), deducts CP exactly once, and
+# records the activation in the module bucket that existing combat hooks
+# consume (e.g. Death Guard disgustingly-resilient damage reduction,
+# World Eaters hack-and-slash). Cards without a consuming hook yet still
+# record a real, CP-costed activation for coverage and future wiring.
+
+static func _stratagem_bucket(state: Dictionary) -> Dictionary:
+	if not state.get("tyranids", null) is Dictionary:
+		state["tyranids"] = {}
+	var bucket: Dictionary = state["tyranids"]
+	if not bucket.get("active_stratagems", null) is Dictionary:
+		bucket["active_stratagems"] = {}
+	return bucket
+
+
+static func _stratagem_error(state: Dictionary, player: int, squad: int, stratagem_id: String) -> String:
+	if not enabled(state):
+		return "Faction rules are not enabled for this match."
+	if not STRATAGEMS.has(stratagem_id):
+		return "Unknown stratagem: " + stratagem_id
+	var spec: Dictionary = STRATAGEMS[stratagem_id]
+	var wanted_detachment := str(spec.get("detachment", ""))
+	if not wanted_detachment.is_empty() and wanted_detachment != detachment_for(state, player):
+		return "%s requires the %s detachment." % [str(spec.get("name", stratagem_id)), wanted_detachment]
+	if not state.get("squads", {}).has(squad) or int(state.squads[squad].get("owner", -1)) != player:
+		return "Choose a living friendly unit."
+	var living_models := 0
+	for unit_var: Variant in state.get("units", {}).values():
+		var unit: Dictionary = unit_var
+		if int(unit.get("squad", -1)) == squad and int(unit.get("wounds", 0)) > 0 and bool(unit.get("on_battlefield", true)):
+			living_models += 1
+	if living_models == 0:
+		return "Choose a living friendly unit."
+	var bucket := _stratagem_bucket(state)
+	var existing: Dictionary = bucket.active_stratagems.get(squad, {})
+	if existing is Dictionary and (existing.get(stratagem_id, {}) as Dictionary).get("phase_key", "") == "%d:%s" % [int(state.get("turn", 1)), str(state.get("phase", ""))]:
+		return "%s was already used by this unit this phase." % str(spec.get("name", stratagem_id))
+	var cost := _stratagem_cost(state, player, squad, stratagem_id)
+	if int(state.get("cp", {}).get(player, state.get("cp", {}).get(str(player), 0))) < cost:
+		return "Not enough CP."
+	return ""
+
+
+static func _stratagem_cost(state: Dictionary, player: int, squad: int, stratagem_id: String) -> int:
+	var base_cost := int((STRATAGEMS.get(stratagem_id, {}) as Dictionary).get("cost", 1))
+	var discount := stratagem_cp_discount(state, player, squad, stratagem_id)
+	base_cost -= discount
+	return maxi(0, base_cost)
+
+
+static func activate_stratagem(state: Dictionary, player: int, squad: int, stratagem_id: String, target_squad: int = -1, roller: Callable = Callable()) -> Dictionary:
+	var err := _stratagem_error(state, player, squad, stratagem_id)
+	if not err.is_empty():
+		return {"error": err}
+	var cost := _stratagem_cost(state, player, squad, stratagem_id)
+	var cp_table: Dictionary = state.get("cp", {})
+	cp_table[player] = int(cp_table.get(player, cp_table.get(str(player), 0))) - cost
+	state.cp = cp_table
+	consume_stratagem_cp_discount(state, player, squad, stratagem_id)
+	var bucket := _stratagem_bucket(state)
+	var existing: Dictionary = bucket.active_stratagems.get(squad, {})
+	if not existing is Dictionary:
+		existing = {}
+	existing[stratagem_id] = {"turn": int(state.get("turn", 1)), "phase_key": "%d:%s" % [int(state.get("turn", 1)), str(state.get("phase", ""))]}
+	bucket.active_stratagems[squad] = existing
+	state["tyranids"] = bucket
+	if stratagem_id == "endless-swarm":
+		# Endless Swarm (Invasion Fleet): return up to D3+3 destroyed models.
+		var die: int = int(roller.call()) if roller.is_valid() else 1
+		var returned_count := ((int(die) - 1) % 3 + 1) + 3
+		var restored := 0
+		for model_var: Variant in state.get("units", {}).keys():
+			if restored >= returned_count:
+				break
+			var dead_unit: Dictionary = state.units[model_var]
+			if int(dead_unit.get("squad", -1)) != squad or int(dead_unit.get("wounds", 1)) > 0:
+				continue
+			if "CHARACTER" in str(dead_unit.get("keywords", [])).to_upper():
+				continue
+			dead_unit.wounds = int(dead_unit.get("max_wounds", 1))
+			dead_unit.on_battlefield = true
+			restored += 1
+		return {"error": "", "cost_paid": cost, "stratagem": stratagem_id, "squad": squad, "returned_models": restored}
+	return {"error": "", "cost_paid": cost, "stratagem": stratagem_id, "squad": squad}
+
+
+# --- Unified dispatcher interactive hooks (Milestone B) ---
+
+static func interactive_actions(state: Dictionary, player: int) -> Array:
+	var out: Array = []
+	if not enabled(state):
+		return out
+	if str(state.get("phase", "")) == "command" and not bool(state.tyranids.get("shadow_used", {}).get(player, false)):
+		var has_synapse := false
+		for unit_var: Variant in state.get("units", {}).values():
+			var unit: Dictionary = unit_var
+			if int(unit.get("owner", -1)) == player and int(unit.get("wounds", 0)) > 0 and bool(unit.get("on_battlefield", true)) and "SYNAPSE" in _upper_keywords(unit.get("keywords", [])):
+				has_synapse = true
+				break
+		if has_synapse:
+			out.append({"action_id": "shadow-in-the-warp", "label": "Shadow in the Warp", "cp_cost": 0, "capability_id": "shadow-in-the-warp", "summary": "Once per battle: each enemy unit takes a Battle-shock test (subtract 1 within 6 inches of SYNAPSE)."})
+	for squad_var: Variant in state.get("squads", {}).keys():
+		var squad := int(squad_var)
+		if int(state.squads[squad].get("owner", -1)) == player and norn_applies(state, squad) and not bool(state.tyranids.get("protean_used", {}).get(squad, false)):
+			out.append({"action_id": "protean-purpose", "label": "Protean Purpose", "cp_cost": 0, "capability_id": "protean-purpose", "squad": squad, "summary": "Once per battle for this Norn unit."})
+	return out
+
+
+static func execute_interactive_action(state: Dictionary, player: int, action_id: String, squad: int = -1, target_squad: int = -1, params: Dictionary = {}, roller: Callable = Callable()) -> Dictionary:
+	match action_id:
+		"shadow-in-the-warp":
+			return use_shadow_in_the_warp(state, player)
+		"protean-purpose":
+			return use_protean_purpose(state, squad)
+	return {"error": "Unknown Tyranids interactive action: " + action_id}
+
+# --- Stratagem combat-effect table (Milestone C follow-up) ---
+# Generated from verified Wahapedia 11e card texts (live pages, Oct 2026 books;
+# see docs/verification/three-points-roadmap.md). Consumed by StratagemEffects.
+const STRATAGEM_EFFECTS := {
+	"ablative-carapace": {"fnp": 5},
+	"adaptive-optimisation": {"duration": "turn"},
+	"assassin-beasts": {"keywords": ["precision"], "melee_only": true},
+	"broodguard-impulse": {"duration": "battle"},
+	"catalytic-biofortification": {"fnp": 4, "fnp_mortal_only": true},
+	"enfilading-emergence": {"keywords": ["sustained-hits:1", "ignores-cover"]},
+	"overrun": {"consolidate_bonus": 3, "consolidate_normal_move": 6, "duration": "phase"},
+	"imperative-dominance": {"duration": "turn"},
+	"invisible-hunter": {"duration": "battle"},
+	"parasitic-payload": {"fnp": 5, "damage_reduction": 1, "duration": "turn"},
+	"predatory-imperative": {"duration": "turn"},
+	"rampaging-monstrosities": {"hit_reroll": "all"},
+	"rapid-regeneration": {"fnp": 6},
+	"reinforced-hive-node": {"worsen_ap": 1},
+	"savage-roar": {"wound_modifier_against": -1},
+	"secure-biomass": {"crit_threshold": 5, "keywords": ["lethal-hits"], "melee_only": true},
+	"surprise-assault": {"hit_modifier": 1, "wound_modifier": 1},
+	"swarm-guided-salvoes": {"keywords": ["ignores-cover"], "ranged_only": true},
+	"swarming-masses": {"crit_threshold": 5, "keywords": ["sustained-hits:1"]},
+	"synaptic-channelling": {"duration": "turn"},
+	"tanglestrike-rounds": {"duration": "turn"},
+	"teeming-masses": {"hit_modifier_against": -1},
+}
+
+const STRATAGEM_FLAGS := {
+	"bounding-advance": {"move_bonus": 6},
+	"parasitic-payload": {"move_bonus": 2, "battleshock_enemy": true, "battleshock_range": 6, "duration": "turn"},
+	"savage-roar": {"battleshock_enemy": true, "battleshock_range": 12},
+	"surprise-assault": {"battleshock_enemy": true, "battleshock_range": 12},
+}
+
+const STRATAGEM_IMMEDIATES := {
+	"endless-swarm": {"return_models": "D3+3"},
+	"hypersensory-scillia": {"move_allowance": "6", "move_direction": "toward_enemy"},
+	"invisible-hunter": {"redeploy_reserves": true},
+	"rapacious-hunger": {"heal": "D3"},
+	"replenishing-swarms": {"return_models": "D3+1", "heal": "D3+1"},
+	"retreat-below": {"redeploy_reserves": true},
+	"unending-waves": {"return_unit_reserves": true, "once_per_battle": true},
+}

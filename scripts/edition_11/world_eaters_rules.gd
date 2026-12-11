@@ -712,3 +712,150 @@ static func _squad_has_enhancement(state: Dictionary, squad: int, enhancement_id
 		if str(unit.get("enhancement_id", "")) == enhancement_id:
 			return true
 	return false
+
+# --- Unified dispatcher stratagem activator (Milestone B/C) ---
+# Real activation semantics mirroring the established activator pattern
+# (Emperor's Children / Death Guard / World Eaters): validates module
+# enablement, detachment, squad ownership and CP (with this module's
+# stratagem CP discount where one exists), deducts CP exactly once, and
+# records the activation in the module bucket that existing combat hooks
+# consume (e.g. Death Guard disgustingly-resilient damage reduction,
+# World Eaters hack-and-slash). Cards without a consuming hook yet still
+# record a real, CP-costed activation for coverage and future wiring.
+
+static func _stratagem_bucket(state: Dictionary) -> Dictionary:
+	if not state.get("world_eaters", null) is Dictionary:
+		state["world_eaters"] = {}
+	var bucket: Dictionary = state["world_eaters"]
+	if not bucket.get("active_stratagems", null) is Dictionary:
+		bucket["active_stratagems"] = {}
+	return bucket
+
+
+static func _stratagem_error(state: Dictionary, player: int, squad: int, stratagem_id: String) -> String:
+	if not enabled(state):
+		return "Faction rules are not enabled for this match."
+	if not STRATAGEMS.has(stratagem_id):
+		return "Unknown stratagem: " + stratagem_id
+	var spec: Dictionary = STRATAGEMS[stratagem_id]
+	var wanted_detachment := str(spec.get("detachment", ""))
+	if not wanted_detachment.is_empty() and wanted_detachment != detachment_for(state, player):
+		return "%s requires the %s detachment." % [str(spec.get("name", stratagem_id)), wanted_detachment]
+	if not state.get("squads", {}).has(squad) or int(state.squads[squad].get("owner", -1)) != player:
+		return "Choose a living friendly unit."
+	var living_models := 0
+	for unit_var: Variant in state.get("units", {}).values():
+		var unit: Dictionary = unit_var
+		if int(unit.get("squad", -1)) == squad and int(unit.get("wounds", 0)) > 0 and bool(unit.get("on_battlefield", true)):
+			living_models += 1
+	if living_models == 0:
+		return "Choose a living friendly unit."
+	var bucket := _stratagem_bucket(state)
+	var existing: Dictionary = bucket.active_stratagems.get(squad, {})
+	if existing is Dictionary and (existing.get(stratagem_id, {}) as Dictionary).get("phase_key", "") == "%d:%s" % [int(state.get("turn", 1)), str(state.get("phase", ""))]:
+		return "%s was already used by this unit this phase." % str(spec.get("name", stratagem_id))
+	var cost := _stratagem_cost(state, player, squad, stratagem_id)
+	if int(state.get("cp", {}).get(player, state.get("cp", {}).get(str(player), 0))) < cost:
+		return "Not enough CP."
+	return ""
+
+
+static func _stratagem_cost(state: Dictionary, player: int, squad: int, stratagem_id: String) -> int:
+	var base_cost := int((STRATAGEMS.get(stratagem_id, {}) as Dictionary).get("cost", 1))
+	var discount := stratagem_cp_discount(state, player, squad, stratagem_id)
+	base_cost -= discount
+	return maxi(0, base_cost)
+
+
+static func activate_stratagem(state: Dictionary, player: int, squad: int, stratagem_id: String, target_squad: int = -1, roller: Callable = Callable()) -> Dictionary:
+	var err := _stratagem_error(state, player, squad, stratagem_id)
+	if not err.is_empty():
+		return {"error": err}
+	var cost := _stratagem_cost(state, player, squad, stratagem_id)
+	var cp_table: Dictionary = state.get("cp", {})
+	cp_table[player] = int(cp_table.get(player, cp_table.get(str(player), 0))) - cost
+	state.cp = cp_table
+	consume_stratagem_cp_discount(state, player, squad, stratagem_id)
+	var bucket := _stratagem_bucket(state)
+	var existing: Dictionary = bucket.active_stratagems.get(squad, {})
+	if not existing is Dictionary:
+		existing = {}
+	existing[stratagem_id] = {"turn": int(state.get("turn", 1)), "phase_key": "%d:%s" % [int(state.get("turn", 1)), str(state.get("phase", ""))]}
+	bucket.active_stratagems[squad] = existing
+	state["world_eaters"] = bucket
+	return {"error": "", "cost_paid": cost, "stratagem": stratagem_id, "squad": squad}
+
+# --- Stratagem combat-effect table (Milestone C follow-up) ---
+# Generated from verified Wahapedia 11e card texts (live pages, Oct 2026 books;
+# see docs/verification/three-points-roadmap.md). Consumed by StratagemEffects.
+const STRATAGEM_EFFECTS := {
+	"apoplectic-frenzy": {"duration": "turn"},
+	"bloody-vengeance": {"duration": "battle"},
+	"brazen-idol": {"fnp": 5, "fnp_mortal_only": true, "duration": "battle"},
+	"daemonic-fury": {"duration": "turn"},
+	"daemonic-resistance": {"wound_modifier_against": -1},
+	"fail-not-the-blood-god": {"hit_reroll": "all"},
+	"frenzied-resilience": {"damage_reduction": 1, "duration": "battle"},
+	"hack-and-slash": {"ap_improve": 1, "melee_only": true},
+	"horrifying-violence": {"duration": "turn"},
+	"in-the-shadow-of-brass-idols": {"fnp": 6},
+	"punish-the-craven": {"fnp": 4, "duration": "battle"},
+	"scorn-the-witch": {"fnp": 4, "fnp_mortal_only": true},
+	"wrath-beyond-reason": {"duration": "turn"},
+}
+
+
+# --- Unified dispatcher interactive hooks (Milestone B completion) ---
+
+static func interactive_actions(state: Dictionary, player: int) -> Array:
+	var out: Array = []
+	if not enabled(state):
+		return out
+	if str(state.get("phase", "")) == "command":
+		var current: Array = state.get("world_eaters", {}).get("active_blessings", {}).get(player, [])
+		for blessing_id: Variant in BLESSINGS.keys():
+			var blessing := str(blessing_id)
+			if blessing in current:
+				continue
+			out.append({"action_id": "blessing-of-khorne", "label": "Blessing: %s" % blessing.replace("-", " ").capitalize(), "cp_cost": 0, "capability_id": "blessings-of-khorne", "option": blessing, "summary": "Activate this Blessing of Khorne for this battle round."})
+	var squad_ids: Array = state.get("squads", {}).keys()
+	squad_ids.sort()
+	for squad_var: Variant in squad_ids:
+		var squad := int(squad_var)
+		if int(state.squads[squad].get("owner", -1)) == player and _squad_has_keyword(state, squad, "POSSESSED"):
+			out.append({"action_id": "brazen-fury", "label": "Brazen Fury", "cp_cost": 0, "capability_id": "brazen-fury", "squad": squad, "summary": "This Possessed unit surges with Brazen Fury."})
+	return out
+
+
+static func execute_interactive_action(state: Dictionary, player: int, action_id: String, squad: int = -1, target_squad: int = -1, params: Dictionary = {}, roller: Callable = Callable()) -> Dictionary:
+	match action_id:
+		"blessing-of-khorne":
+			var chosen: Array[String] = []
+			for existing: Variant in state.get("world_eaters", {}).get("active_blessings", {}).get(player, []):
+				chosen.append(str(existing))
+			var blessing := str(params.get("option", ""))
+			if blessing not in chosen:
+				chosen.append(blessing)
+			while chosen.size() > 2:
+				chosen.pop_front()
+			return activate_blessings(state, player, chosen)
+		"brazen-fury":
+			return activate_brazen_fury(state, squad, roller)
+	return {"error": "Unknown World Eaters interactive action: " + action_id}
+
+const STRATAGEM_FLAGS := {
+	"apoplectic-frenzy": {"charge_after_advance": true, "duration": "turn"},
+	"horrifying-violence": {"battleshock_enemy": true, "battleshock_range": 6, "battleshock_modifier": -1, "duration": "turn"},
+	"punish-the-craven": {"shoot_after_fallback": true, "charge_after_fallback": true, "move_bonus": 2, "battleshock_enemy": true, "battleshock_range": 3, "duration": "turn"},
+}
+
+const STRATAGEM_IMMEDIATES := {
+	"aggressive-disembarkation": {"disembark_range": 6},
+	"drawn-to-the-slaughter": {"return_unit_reserves": true, "once_per_battle": true},
+	"fury-unleashed": {"disembark_range": 6, "disembark_prefer_keyword": "KHORNE BERZERKERS", "move_allowance": "D6+2", "move_direction": "toward_enemy"},
+	"goaded-to-fury": {"move_allowance": "D6", "move_direction": "toward_enemy"},
+	"unrelenting-advance": {"move_allowance": "6", "move_direction": "toward_enemy"},
+	"murder-call": {"redeploy_reserves": true},
+	"rapid-manifestation": {"setup_anywhere": true, "setup_exclusion": 6, "setup_no_charge": true},
+	"summoned-by-slaughter": {"setup_anywhere": true, "setup_anchor_range": 9, "setup_exclusion": 6, "once_per_round": true, "setup_prefer_keyword": "BLOODLETTERS"},
+}

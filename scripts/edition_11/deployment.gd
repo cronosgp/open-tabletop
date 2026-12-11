@@ -83,6 +83,43 @@ static func position_error(state: Dictionary, model: int, position: Vector2, fac
 	projected.units[model].facing = target_facing
 	return Terrain.path_error(projected, model, position, -1.0, target_facing)
 
+## Candidate legal-ish relocation points for a model whose preview position
+## fails deployment validation (e.g. a large oval base centered on the zone
+## edge): the position clamped inside the owner's zone inset by the base
+## radius, lateral offsets along the zone, and ring nudges. Callers still
+## validate every candidate with position_error before placing.
+static func nudge_points(state: Dictionary, player: int, model: int) -> Array[Vector2]:
+	var points: Array[Vector2] = []
+	if not state.get("units", {}).has(model):
+		return points
+	var unit: Dictionary = state.units[model]
+	var pos := Vector2(unit.get("position", Vector2.ZERO))
+	var zone_value: Variant = state.get("deployment", {}).get("zones", {}).get(player, null) \
+		if state.get("deployment", {}).get("zones", null) is Dictionary else null
+	var zone := Rect2()
+	var has_zone := false
+	if zone_value is Rect2:
+		zone = zone_value
+		has_zone = true
+	elif zone_value is Array and not (zone_value as Array).is_empty() and (zone_value as Array)[0] is Rect2:
+		zone = (zone_value as Array)[0]
+		has_zone = true
+	if has_zone and zone.size.x > 0.0 and zone.size.y > 0.0:
+		var inset := float(unit.get("radius", 0.63)) + 0.1
+		if zone.size.x > inset * 2.0 and zone.size.y > inset * 2.0:
+			var clamped := Vector2(
+				clampf(pos.x, zone.position.x + inset, zone.position.x + zone.size.x - inset),
+				clampf(pos.y, zone.position.y + inset, zone.position.y + zone.size.y - inset))
+			points.append(clamped)
+			for dy: float in [-6.0, -4.0, -2.0, 2.0, 4.0, 6.0]:
+				points.append(Vector2(clamped.x, clampf(pos.y + dy, zone.position.y + inset, zone.position.y + zone.size.y - inset)))
+			for dx: float in [-4.0, 4.0]:
+				points.append(Vector2(clampf(pos.x + dx, zone.position.x + inset, zone.position.x + zone.size.x - inset), clamped.y))
+	for step_idx: int in range(8):
+		points.append(pos + Vector2.from_angle(TAU * float(step_idx) / 8.0) * 3.0)
+	return points
+
+
 static func place(state: Dictionary, player: int, model: int, position: Vector2, revision: int, facing_override: float = NAN) -> String:
 	var error := command_error(state, player, revision)
 	if error.is_empty(): error = position_error(state, model, position, facing_override)

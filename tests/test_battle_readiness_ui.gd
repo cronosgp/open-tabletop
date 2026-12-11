@@ -60,9 +60,9 @@ func run() -> void:
 			break
 	check(not warlord.is_empty(), "A required Warlord choice remains available")
 	if not warlord.is_empty():
-		game._apply_unit_action(1, game._unit_choice_payload(warlord), Vector2.ZERO, int(game.state.revision))
+		game._apply_unit_action(1, game.MainScreenFlow.unit_choice_payload(game, warlord), Vector2.ZERO, int(game.state.revision))
 	var before: Dictionary = game.state.duplicate(true)
-	game._refresh_unit_actions()
+	game.BoardRefreshPresenter.refresh_unit_actions(game)
 	check(game.state == before, "Refreshing readiness never mutates authoritative state")
 	check(not game.setup_finish_button.disabled and game.setup_decisions_heading.text == "Optional declaration changes",
 		"After Warlord validation the remaining alternatives are explicitly optional")

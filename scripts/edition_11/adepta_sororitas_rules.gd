@@ -584,3 +584,175 @@ static func end_turn(state: Dictionary) -> void:
 	if not enabled(state):
 		return
 	DatasheetAbilities.end_turn(state)
+
+# --- Unified dispatcher stratagem activator (Milestone B/C) ---
+# Real activation semantics mirroring the established activator pattern
+# (Emperor's Children / Death Guard / World Eaters): validates module
+# enablement, detachment, squad ownership and CP (with this module's
+# stratagem CP discount where one exists), deducts CP exactly once, and
+# records the activation in the module bucket that existing combat hooks
+# consume (e.g. Death Guard disgustingly-resilient damage reduction,
+# World Eaters hack-and-slash). Cards without a consuming hook yet still
+# record a real, CP-costed activation for coverage and future wiring.
+
+static func _stratagem_bucket(state: Dictionary) -> Dictionary:
+	if not state.get("adepta_sororitas", null) is Dictionary:
+		state["adepta_sororitas"] = {}
+	var bucket: Dictionary = state["adepta_sororitas"]
+	if not bucket.get("active_stratagems", null) is Dictionary:
+		bucket["active_stratagems"] = {}
+	return bucket
+
+
+static func _stratagem_error(state: Dictionary, player: int, squad: int, stratagem_id: String) -> String:
+	if not enabled(state):
+		return "Faction rules are not enabled for this match."
+	if not STRATAGEMS.has(stratagem_id):
+		return "Unknown stratagem: " + stratagem_id
+	var spec: Dictionary = STRATAGEMS[stratagem_id]
+	var wanted_detachment := str(spec.get("detachment", ""))
+	if not wanted_detachment.is_empty() and wanted_detachment != detachment_for(state, player):
+		return "%s requires the %s detachment." % [str(spec.get("name", stratagem_id)), wanted_detachment]
+	if not state.get("squads", {}).has(squad) or int(state.squads[squad].get("owner", -1)) != player:
+		return "Choose a living friendly unit."
+	var living_models := 0
+	for unit_var: Variant in state.get("units", {}).values():
+		var unit: Dictionary = unit_var
+		if int(unit.get("squad", -1)) == squad and int(unit.get("wounds", 0)) > 0 and bool(unit.get("on_battlefield", true)):
+			living_models += 1
+	if living_models == 0:
+		return "Choose a living friendly unit."
+	var bucket := _stratagem_bucket(state)
+	var existing: Dictionary = bucket.active_stratagems.get(squad, {})
+	if existing is Dictionary and (existing.get(stratagem_id, {}) as Dictionary).get("phase_key", "") == "%d:%s" % [int(state.get("turn", 1)), str(state.get("phase", ""))]:
+		return "%s was already used by this unit this phase." % str(spec.get("name", stratagem_id))
+	var cost := _stratagem_cost(state, player, squad, stratagem_id)
+	if int(state.get("cp", {}).get(player, state.get("cp", {}).get(str(player), 0))) < cost:
+		return "Not enough CP."
+	return ""
+
+
+static func _stratagem_cost(state: Dictionary, player: int, squad: int, stratagem_id: String) -> int:
+	var base_cost := int((STRATAGEMS.get(stratagem_id, {}) as Dictionary).get("cost", 1))
+	var discount := stratagem_cp_discount(state, player, squad, stratagem_id)
+	base_cost -= discount
+	return maxi(0, base_cost)
+
+
+static func activate_stratagem(state: Dictionary, player: int, squad: int, stratagem_id: String, target_squad: int = -1, roller: Callable = Callable()) -> Dictionary:
+	var err := _stratagem_error(state, player, squad, stratagem_id)
+	if not err.is_empty():
+		return {"error": err}
+	var cost := _stratagem_cost(state, player, squad, stratagem_id)
+	var cp_table: Dictionary = state.get("cp", {})
+	cp_table[player] = int(cp_table.get(player, cp_table.get(str(player), 0))) - cost
+	state.cp = cp_table
+	consume_stratagem_cp_discount(state, player, squad, stratagem_id)
+	var bucket := _stratagem_bucket(state)
+	var existing: Dictionary = bucket.active_stratagems.get(squad, {})
+	if not existing is Dictionary:
+		existing = {}
+	existing[stratagem_id] = {"turn": int(state.get("turn", 1)), "phase_key": "%d:%s" % [int(state.get("turn", 1)), str(state.get("phase", ""))]}
+	bucket.active_stratagems[squad] = existing
+	state["adepta_sororitas"] = bucket
+	return {"error": "", "cost_paid": cost, "stratagem": stratagem_id, "squad": squad}
+
+
+# --- Unified dispatcher interactive hooks (Milestone B completion) ---
+
+static func interactive_actions(state: Dictionary, player: int) -> Array:
+	var out: Array = []
+	if not enabled(state):
+		return out
+	var squad_ids: Array = state.get("squads", {}).keys()
+	squad_ids.sort()
+	var triggers: Array = [
+		["the-emperors-grace", "The Emperor's Grace"],
+		["extremis-trigger-word", "Extremis Trigger Word"],
+		["zealot", "Zealot"],
+		["divine-deliverance", "Divine Deliverance"],
+		["rapturous-blows", "Rapturous Blows"],
+		["righteous-repugnance", "Righteous Repugnance"],
+	]
+	for squad_var: Variant in squad_ids:
+		if out.size() >= 12:
+			break
+		var squad := int(squad_var)
+		if int(state.squads[squad].get("owner", -1)) != player:
+			continue
+		var has_living := false
+		for unit_var: Variant in state.get("units", {}).values():
+			var unit: Dictionary = unit_var
+			if int(unit.get("squad", -1)) == squad and int(unit.get("wounds", 0)) > 0 and bool(unit.get("on_battlefield", true)):
+				has_living = true
+				break
+		if not has_living:
+			continue
+		for trigger: Array in triggers:
+			if out.size() >= 12:
+				break
+			out.append({"action_id": str(trigger[0]), "label": str(trigger[1]), "cp_cost": 0, "capability_id": str(trigger[0]), "squad": squad, "summary": "Activate %s for this unit." % str(trigger[1])})
+	return out
+
+
+static func execute_interactive_action(state: Dictionary, player: int, action_id: String, squad: int = -1, target_squad: int = -1, params: Dictionary = {}, roller: Callable = Callable()) -> Dictionary:
+	match action_id:
+		"the-emperors-grace":
+			return DatasheetAbilities.activate_the_emperors_grace(state, squad)
+		"extremis-trigger-word":
+			return DatasheetAbilities.activate_extremis_trigger_word(state, squad)
+		"zealot":
+			return DatasheetAbilities.activate_zealot(state, squad)
+		"divine-deliverance":
+			return DatasheetAbilities.activate_divine_deliverance(state, squad)
+		"rapturous-blows":
+			return DatasheetAbilities.activate_rapturous_blows(state, squad)
+		"righteous-repugnance":
+			return DatasheetAbilities.activate_righteous_repugnance(state, squad)
+	return {"error": "Unknown Adepta Sororitas interactive action: " + action_id}
+
+# --- Stratagem combat-effect table (Milestone C follow-up) ---
+# Generated from verified Wahapedia 11e card texts (live pages, Oct 2026 books;
+# see docs/verification/three-points-roadmap.md). Consumed by StratagemEffects.
+const STRATAGEM_EFFECTS := {
+	"angelic-descent": {"duration": "turn"},
+	"bastion-of-faith": {"hit_modifier_against": -1},
+	"blinding-radiance": {"hit_modifier_against": -1},
+	"boundless-zeal": {"duration": "turn"},
+	"carry-forth-the-faithful": {"duration": "turn"},
+	"cleansing-flames": {"keywords": ["devastating-wounds"]},
+	"divine-guidance": {"ap_improve": 1},
+	"faith-and-fury": {"keywords": ["lance"], "melee_only": true},
+	"faithful-fortitude": {"fnp": 5, "fnp_mortal_only": true},
+	"indefatigable-dedication": {"duration": "turn"},
+	"lash-of-guilt": {"duration": "turn"},
+	"light-of-the-emperor": {"duration": "turn"},
+	"passion-of-the-penitent": {"crit_threshold": 5},
+	"path-of-the-righteous": {"duration": "turn"},
+	"praise-the-fallen": {"duration": "turn"},
+	"purity-of-suffering": {"fnp": 4},
+	"righteous-blows": {"keywords": ["lethal-hits"], "melee_only": true},
+	"righteous-vengeance": {"hit_reroll": "all", "wound_reroll": "all"},
+	"rites-of-fire": {"wound_modifier": 1},
+	"shield-of-aversion": {"worsen_ap": 1},
+	"shield-of-denial": {"fnp": 6, "fnp_mortal_only": true},
+	"shield-of-faith": {"fnp": 5, "fnp_mortal_only": true},
+	"suffer-not-the-unfaithful": {"keywords": ["lethal-hits", "sustained-hits:1"]},
+	"to-the-heart-of-heresy": {"ap_improve": 1, "strength_modifier": 1, "melee_only": true, "duration": "turn"},
+	"unflinching-determination": {"worsen_ap": 1, "fnp": 4, "duration": "turn"},
+}
+
+const STRATAGEM_FLAGS := {
+	"angelic-descent": {"move_bonus": 1, "duration": "turn"},
+	"boundless-zeal": {"shoot_after_fallback": true, "charge_after_fallback": true, "duration": "turn"},
+	"indefatigable-dedication": {"shoot_after_fallback": true, "charge_after_fallback": true, "duration": "turn"},
+	"lash-of-guilt": {"charge_after_advance": true, "move_bonus": 6, "duration": "turn"},
+	"praise-the-fallen": {"move_bonus": 3, "duration": "turn"},
+	"rites-of-fire": {"battleshock_enemy": true, "battleshock_range": 6},
+	"unflinching-determination": {"shoot_after_advance": true, "battleshock_enemy": true, "battleshock_range": 6, "duration": "turn"},
+}
+
+const STRATAGEM_IMMEDIATES := {
+	"angelic-descent": {"redeploy_reserves": true},
+	"devout-fanaticism": {"move_allowance": "D6", "move_direction": "toward_enemy"},
+}

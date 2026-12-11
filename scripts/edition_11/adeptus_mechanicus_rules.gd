@@ -739,3 +739,144 @@ static func allows_first_turn_ingress(state: Dictionary, squad: int) -> bool:
 	if not enabled(state):
 		return false
 	return DatasheetAbilities.allows_first_turn_ingress(state, squad)
+
+# --- Unified dispatcher stratagem activator (Milestone B/C) ---
+# Real activation semantics mirroring the established activator pattern
+# (Emperor's Children / Death Guard / World Eaters): validates module
+# enablement, detachment, squad ownership and CP (with this module's
+# stratagem CP discount where one exists), deducts CP exactly once, and
+# records the activation in the module bucket that existing combat hooks
+# consume (e.g. Death Guard disgustingly-resilient damage reduction,
+# World Eaters hack-and-slash). Cards without a consuming hook yet still
+# record a real, CP-costed activation for coverage and future wiring.
+
+static func _stratagem_bucket(state: Dictionary) -> Dictionary:
+	if not state.get("adeptus_mechanicus", null) is Dictionary:
+		state["adeptus_mechanicus"] = {}
+	var bucket: Dictionary = state["adeptus_mechanicus"]
+	if not bucket.get("active_stratagems", null) is Dictionary:
+		bucket["active_stratagems"] = {}
+	return bucket
+
+
+static func _stratagem_error(state: Dictionary, player: int, squad: int, stratagem_id: String) -> String:
+	if not enabled(state):
+		return "Faction rules are not enabled for this match."
+	if not STRATAGEMS.has(stratagem_id):
+		return "Unknown stratagem: " + stratagem_id
+	var spec: Dictionary = STRATAGEMS[stratagem_id]
+	var wanted_detachment := str(spec.get("detachment", ""))
+	if not wanted_detachment.is_empty() and wanted_detachment != detachment_for(state, player):
+		return "%s requires the %s detachment." % [str(spec.get("name", stratagem_id)), wanted_detachment]
+	if not state.get("squads", {}).has(squad) or int(state.squads[squad].get("owner", -1)) != player:
+		return "Choose a living friendly unit."
+	var living_models := 0
+	for unit_var: Variant in state.get("units", {}).values():
+		var unit: Dictionary = unit_var
+		if int(unit.get("squad", -1)) == squad and int(unit.get("wounds", 0)) > 0 and bool(unit.get("on_battlefield", true)):
+			living_models += 1
+	if living_models == 0:
+		return "Choose a living friendly unit."
+	var bucket := _stratagem_bucket(state)
+	var existing: Dictionary = bucket.active_stratagems.get(squad, {})
+	if existing is Dictionary and (existing.get(stratagem_id, {}) as Dictionary).get("phase_key", "") == "%d:%s" % [int(state.get("turn", 1)), str(state.get("phase", ""))]:
+		return "%s was already used by this unit this phase." % str(spec.get("name", stratagem_id))
+	var cost := _stratagem_cost(state, player, squad, stratagem_id)
+	if int(state.get("cp", {}).get(player, state.get("cp", {}).get(str(player), 0))) < cost:
+		return "Not enough CP."
+	return ""
+
+
+static func _stratagem_cost(state: Dictionary, player: int, squad: int, stratagem_id: String) -> int:
+	var base_cost := int((STRATAGEMS.get(stratagem_id, {}) as Dictionary).get("cost", 1))
+	var discount := 0
+	return maxi(0, base_cost)
+
+
+static func activate_stratagem(state: Dictionary, player: int, squad: int, stratagem_id: String, target_squad: int = -1, roller: Callable = Callable()) -> Dictionary:
+	var err := _stratagem_error(state, player, squad, stratagem_id)
+	if not err.is_empty():
+		return {"error": err}
+	var cost := _stratagem_cost(state, player, squad, stratagem_id)
+	var cp_table: Dictionary = state.get("cp", {})
+	cp_table[player] = int(cp_table.get(player, cp_table.get(str(player), 0))) - cost
+	state.cp = cp_table
+	pass  # no CP-discount consumer in this module
+	var bucket := _stratagem_bucket(state)
+	var existing: Dictionary = bucket.active_stratagems.get(squad, {})
+	if not existing is Dictionary:
+		existing = {}
+	existing[stratagem_id] = {"turn": int(state.get("turn", 1)), "phase_key": "%d:%s" % [int(state.get("turn", 1)), str(state.get("phase", ""))]}
+	bucket.active_stratagems[squad] = existing
+	state["adeptus_mechanicus"] = bucket
+	return {"error": "", "cost_paid": cost, "stratagem": stratagem_id, "squad": squad}
+
+# --- Stratagem combat-effect table (Milestone C follow-up) ---
+# Generated from verified Wahapedia 11e card texts (live pages, Oct 2026 books;
+# see docs/verification/three-points-roadmap.md). Consumed by StratagemEffects.
+const STRATAGEM_EFFECTS := {
+	"aggressive-impulse": {"duration": "turn"},
+	"analytic-reprisals": {"duration": "battle"},
+	"auto-divinatory-targeting": {"keywords": ["ignores-cover"], "ranged_only": true, "duration": "turn"},
+	"auto-oracular-retrieval": {"wound_modifier": 1},
+	"benevolence-of-the-omnissiah": {"fnp": 6, "fnp_mortal_only": true, "duration": "turn"},
+	"bionic-endurance": {"fnp": 5},
+	"chant-of-the-remorseless-fist": {"wound_modifier": 1},
+	"clandestine-reposition": {"fnp": 5, "duration": "battle"},
+	"eradication-protocols": {"hit_reroll": "ones", "wound_reroll": "ones"},
+	"incantation-of-the-iron-soul": {"fnp": 4, "fnp_mortal_only": true},
+	"infoslave-skull": {"duration": "turn"},
+	"isolate-and-destroy": {"wound_modifier": 1},
+	"lethal-dosage": {"keywords": ["lethal-hits"], "ranged_only": true},
+	"luminescent-blessing": {"duration": "turn"},
+	"machine-spirit-resurgent": {"hit_reroll": "all", "wound_reroll": "all", "duration": "turn"},
+	"machine-superiority": {"duration": "turn"},
+	"motive-imperative": {"duration": "turn"},
+	"neural-overload": {"duration": "turn"},
+	"programmed-withdrawal": {"duration": "battle"},
+	"repolarised-augurs": {"duration": "turn"},
+	"targeting-override": {"crit_threshold": 5},
+	"transcendent-cogitation": {"duration": "turn"},
+	"tribute-of-emphatic-veneration": {"duration": "turn"},
+	"unrelenting-aggression": {"duration": "turn"},
+	"unshackled-wrath": {"keywords": ["sustained-hits:1", "lethal-hits", "sustained-hits:1"], "ranged_only": true},
+}
+
+
+# --- Unified dispatcher interactive hooks (Milestone B completion) ---
+
+static func interactive_actions(state: Dictionary, player: int) -> Array:
+	var out: Array = []
+	if not enabled(state) or str(state.get("phase", "")) != "command":
+		return out
+	var current := active_imperative(state, player)
+	for imperative: String in ["protector", "conqueror"]:
+		if current == imperative:
+			continue
+		out.append({"action_id": "doctrina-imperative", "label": "Doctrina Imperative: %s" % imperative.capitalize(), "cp_cost": 0, "capability_id": "doctrina-imperatives", "option": imperative, "summary": "Select the active Doctrina Imperative for this battle round."})
+	return out
+
+
+static func execute_interactive_action(state: Dictionary, player: int, action_id: String, squad: int = -1, target_squad: int = -1, params: Dictionary = {}, roller: Callable = Callable()) -> Dictionary:
+	if action_id == "doctrina-imperative":
+		return select_imperative(state, player, str(params.get("option", "protector")))
+	return {"error": "Unknown Adeptus Mechanicus interactive action: " + action_id}
+
+const STRATAGEM_FLAGS := {
+	"aggressor-imperative": {"move_bonus": 6},
+	"analytic-reprisals": {"charge_after_advance": true, "move_bonus": 2, "duration": "turn"},
+	"expedited-purge-protocol": {"charge_after_advance": true},
+	"extinction-order": {"battleshock_enemy": true, "battleshock_range": 12},
+	"machine-superiority": {"shoot_after_fallback": true, "duration": "turn"},
+	"motive-imperative": {"move_bonus": 3, "duration": "turn"},
+	"reactive-safeguard": {"move_bonus": 2},
+	"tribute-of-emphatic-veneration": {"battleshock_enemy": true, "battleshock_range": 12, "duration": "turn"},
+	"unrelenting-aggression": {"shoot_after_fallback": true, "charge_after_fallback": true, "duration": "turn"},
+}
+
+const STRATAGEM_IMMEDIATES := {
+	"analytical-divination": {"move_allowance": "D6", "move_direction": "toward_enemy"},
+	"litany-of-the-electromancer": {"mortal_aura_range": 6, "mortal_aura_save": 5, "mortal_aura_dice": "D3"},
+	"momentum-feedback": {"move_allowance": "D6", "move_direction": "toward_enemy"},
+	"programmed-withdrawal": {"redeploy_reserves": true},
+}

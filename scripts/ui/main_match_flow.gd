@@ -48,7 +48,7 @@ static func promote_primary_actions(host) -> void:
 				if candidate in choices and candidate != primary and candidate not in secondary: secondary.append(candidate)
 			disabled_reason = str(group.reason.text) if not group.reason.text.is_empty() else str(primary.tooltip_text)
 			break
-		if primary != null and primary.disabled and primary != host.end_button and host.action_unit_picker.visible and host.end_button.visible and not host.end_button.disabled and host._has_no_enabled_unit_choices():
+		if primary != null and primary.disabled and primary != host.end_button and host.action_unit_picker.visible and host.end_button.visible and not host.end_button.disabled and host.BoardRefreshPresenter.has_no_enabled_unit_choices(host):
 			primary = host.end_button
 			secondary.clear()
 	var choice_text := ""

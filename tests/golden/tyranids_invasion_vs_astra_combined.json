@@ -6,7 +6,7 @@
   "error": "",
   "faction_a": "Tyranids",
   "faction_b": "Astra Militarum",
-  "final_hash": "1e9fa9c911f5ad7e70f87bffa343b42efb6fde70a2f4c3b9a7b14392bfe9cdfe",
+  "final_hash": "76e55b97d9c44b0f34b3b1ebc11e69c59b1a2a46db3dff17cb0739fffbef9c47",
   "rounds": [
     {
       "breakdown_trace": {},
@@ -14,7 +14,7 @@
         "1": 0,
         "2": 0
       },
-      "hash": "1dbf1ba24a3a558a4165815db797b6265655f767f49eb19b9faa6e061164d1e1",
+      "hash": "2121acdac4b98600c718fed882d513b0bbc50e349bd28b1924f3279f3cdab725",
       "label": "initial",
       "living": {
         "1": 30,
@@ -27,10 +27,10 @@
     {
       "breakdown_trace": {},
       "cp": {
-        "1": 2,
+        "1": 1,
         "2": 2
       },
-      "hash": "4dd76233aa67f568b24cd5b461c0298e52a940aae9bf817cfbd9246d5c0697f3",
+      "hash": "d6da0e024ff9f332bb1e5a780b7af8882e038c31864cfb04cb3ec1db18985e48",
       "label": "round-2",
       "living": {
         "1": 30,
@@ -48,14 +48,14 @@
         "wound_target": 3
       },
       "cp": {
-        "1": 4,
+        "1": 1,
         "2": 4
       },
-      "hash": "af1f54e5e9d882587513c0cee4d86a58cd9f9bc1ad51dd03b2a96cc8e42e4007",
+      "hash": "d880f8178d6b12c0367c0a0daff25a394b1a86be740d1419b3d15b828c15f90e",
       "label": "round-3",
       "living": {
-        "1": 25,
-        "2": 19
+        "1": 21,
+        "2": 21
       },
       "phase": "start_turn",
       "round": 3,
@@ -69,14 +69,14 @@
         "wound_target": 3
       },
       "cp": {
-        "1": 6,
-        "2": 6
+        "1": 1,
+        "2": 4
       },
-      "hash": "b5057aa0e5ffecde092b7c4ecdaca97bd17e1c2feeeabd8985e185253ddc81df",
+      "hash": "b1441808c3dce78fe81891e522debffc72de7a2586afea1280061d488f3ebfd9",
       "label": "round-4",
       "living": {
-        "1": 25,
-        "2": 16
+        "1": 20,
+        "2": 19
       },
       "phase": "start_turn",
       "round": 4,
@@ -90,14 +90,14 @@
         "wound_target": 3
       },
       "cp": {
-        "1": 8,
-        "2": 8
+        "1": 1,
+        "2": 0
       },
-      "hash": "6e42f616926ddfef20ad562de8991878b716d8a83878f9e0616ad6c3bd788732",
+      "hash": "996f49ab9dc5d81dd112fc281d1988373a7c40d71b0be09c3e6999734614d0b9",
       "label": "round-5",
       "living": {
-        "1": 25,
-        "2": 9
+        "1": 11,
+        "2": 20
       },
       "phase": "start_turn",
       "round": 5,
@@ -106,19 +106,19 @@
     {
       "breakdown_trace": {
         "hit_modifier": 0,
-        "weapon_name": "Fleshborer",
+        "weapon_name": "Flamer",
         "wound_modifier": 0,
         "wound_target": 3
       },
       "cp": {
-        "1": 10,
-        "2": 10
+        "1": 1,
+        "2": 0
       },
-      "hash": "1e9fa9c911f5ad7e70f87bffa343b42efb6fde70a2f4c3b9a7b14392bfe9cdfe",
+      "hash": "76e55b97d9c44b0f34b3b1ebc11e69c59b1a2a46db3dff17cb0739fffbef9c47",
       "label": "final",
       "living": {
-        "1": 25,
-        "2": 8
+        "1": 10,
+        "2": 20
       },
       "phase": "end_turn",
       "round": 5,
@@ -128,6 +128,6 @@
   "scenario_id": "tyranids_invasion_vs_astra_combined",
   "seed": 4103,
   "status": "pass",
-  "steps": 165,
-  "winner": -1
+  "steps": 205,
+  "winner": 2
 }

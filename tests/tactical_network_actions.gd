@@ -55,7 +55,7 @@ func submit_setup(owner: int) -> bool:
 			push_error("The tactical owner cannot declare " + action)
 			return false
 		var revision: int = game.state.revision
-		var payload: Dictionary = game._unit_choice_payload(selected)
+		var payload: Dictionary = game.MainScreenFlow.unit_choice_payload(game, selected)
 		if game.mode == "client":
 			if action == "warlord":
 				if not await rejected_guest_choice(payload, revision - 1, "State changed"): return false

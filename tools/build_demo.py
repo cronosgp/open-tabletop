@@ -120,7 +120,7 @@ func run() -> void:
 \t\t\tif choice.is_empty():
 \t\t\t\tsetup_ok = false
 \t\t\t\tbreak
-\t\t\tvar command_choice: Dictionary = game._unit_choice_payload(choice)
+\t\t\tvar command_choice: Dictionary = game.MainScreenFlow.unit_choice_payload(game, choice)
 \t\t\tvar result: Dictionary = game.MatchCommandService.execute(game.state, owner, {\"kind\": game.MatchCommandService.SELECT_UNIT_CHOICE, \"choice\": command_choice, \"revision\": int(game.state.revision)}, game._d6)
 \t\t\tif not str(result.get(\"error\", \"\")).is_empty():
 \t\t\t\tsetup_ok = false

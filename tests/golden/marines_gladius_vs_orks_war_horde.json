@@ -6,7 +6,7 @@
   "error": "",
   "faction_a": "Space Marines",
   "faction_b": "Orks",
-  "final_hash": "fa8d3659abf69f6655df9aacb543d725a9db034b6f7728017793b89e42e9fa7f",
+  "final_hash": "d2355a0cda515e3cbd94a9b69eb64ef877ff1311a382e15d6465a32f108f04d1",
   "rounds": [
     {
       "breakdown_trace": {},
@@ -14,7 +14,7 @@
         "1": 0,
         "2": 0
       },
-      "hash": "f0d12414336b827067e15053ddd009fb49119c52d6a9fbfcea2af9376c2d3455",
+      "hash": "df80f4ec61205b56014babf72cc59ea6e7a2e1118c46ad9df45de9f3f5163ccd",
       "label": "initial",
       "living": {
         "1": 15,
@@ -33,12 +33,12 @@
       },
       "cp": {
         "1": 2,
-        "2": 2
+        "2": 0
       },
-      "hash": "56262317341e8eb3fece47b3ff41718d97efe3634f3a0afcd36f59014b2cc833",
+      "hash": "3a0a5b3087fca62e2610e4820dc6a2db0cfb63e77e41e40494867221fa3fec1b",
       "label": "round-2",
       "living": {
-        "1": 15,
+        "1": 14,
         "2": 20
       },
       "phase": "start_turn",
@@ -54,12 +54,12 @@
       },
       "cp": {
         "1": 4,
-        "2": 4
+        "2": 0
       },
-      "hash": "07338b1626a70d153f2716e280d69506a16a5ffce76e7aeb1881698e455fd4ac",
+      "hash": "b975f75d6b6f1630226309107622bc8b6d4151cbf75e8e7e97b9d6d3f1ccfb4e",
       "label": "round-3",
       "living": {
-        "1": 15,
+        "1": 14,
         "2": 18
       },
       "phase": "start_turn",
@@ -74,13 +74,13 @@
         "wound_target": 5
       },
       "cp": {
-        "1": 6,
-        "2": 6
+        "1": 4,
+        "2": 0
       },
-      "hash": "33f578e83632d82b0abfdad4bce056c25cd2f0cb8f77bf0f77975721690a3b1f",
+      "hash": "e54ada4f3e36fb53a418d479047373aa01807863e9cbb415286f16a66fec123b",
       "label": "round-4",
       "living": {
-        "1": 15,
+        "1": 14,
         "2": 10
       },
       "phase": "start_turn",
@@ -90,19 +90,19 @@
     {
       "breakdown_trace": {
         "hit_modifier": 0,
-        "weapon_name": "Bolt Rifle - Focused Fire",
+        "weapon_name": "Slugga",
         "wound_modifier": 0,
-        "wound_target": 3
+        "wound_target": 5
       },
       "cp": {
-        "1": 8,
-        "2": 8
+        "1": 4,
+        "2": 0
       },
-      "hash": "b2a4e916a570eee63d613e3b9e6b96292ebd6343eb1471f195345a98b11d4f99",
+      "hash": "696dfbb06fff47c80d3c191be92acfdb7d30d82022cc6807aef273f8e9c86678",
       "label": "round-5",
       "living": {
-        "1": 15,
-        "2": 8
+        "1": 14,
+        "2": 9
       },
       "phase": "start_turn",
       "round": 5,
@@ -116,14 +116,14 @@
         "wound_target": 3
       },
       "cp": {
-        "1": 10,
-        "2": 10
+        "1": 6,
+        "2": 0
       },
-      "hash": "fa8d3659abf69f6655df9aacb543d725a9db034b6f7728017793b89e42e9fa7f",
+      "hash": "d2355a0cda515e3cbd94a9b69eb64ef877ff1311a382e15d6465a32f108f04d1",
       "label": "final",
       "living": {
-        "1": 15,
-        "2": 2
+        "1": 14,
+        "2": 1
       },
       "phase": "end_turn",
       "round": 5,
@@ -133,6 +133,6 @@
   "scenario_id": "marines_gladius_vs_orks_war_horde",
   "seed": 4101,
   "status": "pass",
-  "steps": 174,
+  "steps": 188,
   "winner": 1
 }
