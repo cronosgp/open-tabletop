@@ -929,6 +929,9 @@ func run() -> void:
 				"status": scan.get("status", ""), "labels": scan.get("labels", [])})
 			last_sig = ""
 			stuck_tries = 0
+			# Decision-camera plans tween (~0.28s): let the framing settle
+			# before judging/clicking model positions, like a player would.
+			await _wait(0.35)
 
 		# Solo AI owns P2: wait and observe instead of clicking.
 		var solo_on: bool = false
