@@ -459,6 +459,12 @@ func _board_click_model(model_id: int, button_index: MouseButton, intent: String
 	var pos := _screen_of_model(model_id)
 	var area := _board_area()
 	if pos.x < -9000 or not area.has_point(pos):
+		# A decision-camera tween may still be in flight toward this model:
+		# let it settle and recheck once before counting a skip.
+		await _wait(0.35)
+		pos = _screen_of_model(model_id)
+		area = _board_area()
+	if pos.x < -9000 or not area.has_point(pos):
 		var skey := "%s|%s|%d" % [_phase_key(), intent, model_id]
 		if not skip_logged.has(skey):
 			skip_logged[skey] = true
@@ -473,6 +479,10 @@ func _board_click_model(model_id: int, button_index: MouseButton, intent: String
 func _board_click_point(board_pos: Vector2, button_index: MouseButton, intent: String) -> bool:
 	var pos := _screen_of_world(board_pos)
 	var area := _board_area()
+	if pos.x < -9000 or not area.has_point(pos):
+		await _wait(0.35)
+		pos = _screen_of_world(board_pos)
+		area = _board_area()
 	if pos.x < -9000 or not area.has_point(pos):
 		_log("BOARD_SKIP", {"intent": intent, "reason": "point off board area", "board": [board_pos.x, board_pos.y], "screen": [pos.x, pos.y]})
 		return false
