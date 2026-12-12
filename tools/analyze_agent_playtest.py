@@ -1,0 +1,69 @@
+"""Summarize an agent playtest journal (tools/agent_playtest_driver.gd).
+
+Reads journal.jsonl and prints Markdown-ready statistics: clicks by
+intent, phase timeline, handoffs, board clicks, stuck events, and the
+button texts offered at each phase change. Evidence only; interpretation
+belongs in the written report.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from collections import Counter
+from pathlib import Path
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("journal", help="Path to journal.jsonl")
+    args = parser.parse_args()
+
+    rows = [json.loads(line) for line in Path(args.journal).read_text(encoding="utf-8").splitlines() if line.strip()]
+    events = Counter(r.get("event", "?") for r in rows)
+    print("# Agent playtest journal summary")
+    print()
+    print("Events:", dict(events))
+    print()
+
+    clicks = [r for r in rows if r.get("event") in ("CLICK", "BOARD_CLICK")]
+    print(f"Total player clicks: {len(clicks)}")
+    by_intent = Counter(r.get("intent", "?") for r in clicks)
+    print()
+    print("## Clicks by intent")
+    print()
+    for intent, n in by_intent.most_common():
+        print(f"- `{intent}`: {n}")
+    print()
+
+    phases = [r for r in rows if r.get("event") == "PHASE"]
+    print("## Phase timeline")
+    print()
+    prev_t = 0
+    for p in phases:
+        t = int(p.get("t_ms", 0))
+        print(f"- t={t/1000:.1f}s (+{(t-prev_t)/1000:.1f}s) round={p.get('round')} turn={p.get('turn')} "
+              f"phase={p.get('phase')} actor={p.get('actor')} shot={p.get('shot','')}")
+        prev_t = t
+    print()
+
+    for kind in ("STUCK", "PROBE", "HANDOFF", "BOARD_SKIP", "AI_TURN", "TITLE_WAIT", "TIMEOUT", "ABORT"):
+        hits = [r for r in rows if r.get("event") == kind]
+        if hits:
+            print(f"## {kind} ({len(hits)})")
+            print()
+            for h in hits[:20]:
+                slim = {k: v for k, v in h.items() if k not in ("event", "seq")}
+                text = json.dumps(slim)
+                print(f"- {text[:400]}")
+            print()
+
+    end = next((r for r in reversed(rows) if r.get("event") == "END"), None)
+    if end:
+        print("## End")
+        print()
+        print(json.dumps(end, indent=2)[:2000])
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -638,6 +638,7 @@ var plan_target: OptionButton
 var plan_weapon: OptionButton
 var plan_amount: SpinBox
 var plan_add: Button
+var plan_assign_all: Button
 var plan_clear: Button
 var plan_confirm: Button
 var plan_cancel: Button
@@ -2383,6 +2384,9 @@ func _begin_attack_plan() -> void:
 
 func _assign_attack() -> void:
 	MainMatchFlow.assign_attack(self)
+
+func _assign_all_attack() -> void:
+	MainMatchFlow.assign_all_attack(self)
 
 func _clear_attack_model() -> void:
 	if attack_draft.is_empty(): return

@@ -330,9 +330,9 @@ func _build() -> void:
 	decision_row.add_child(decision_label)
 
 	var help_btn := Button.new()
-	help_btn.text = "?"
+	help_btn.text = "Help"
 	help_btn.tooltip_text = "Open rules guide & blocker details"
-	help_btn.custom_minimum_size = Vector2(28, 28)
+	help_btn.custom_minimum_size = Vector2(52, 28)
 	help_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	help_btn.focus_mode = Control.FOCUS_ALL
 	UiTheme.apply_ghost(help_btn)

@@ -1451,6 +1451,8 @@ static func build(host) -> void:
 	host.plan_amount.step = 1
 	column.add_child(host.plan_amount)
 	host.plan_add = host._button(column, "Assign", host._assign_attack)
+	host.plan_assign_all = host._button(column, "Assign all ready models to target", host._assign_all_attack)
+	host.plan_assign_all.tooltip_text = "Assign every not-yet-assigned living model with a legal weapon for the selected target. Split-fire adjustments stay available per model afterwards."
 	host.plan_clear = host._button(column, "Clear this model", host._clear_attack_model)
 	host.plan_summary = Label.new()
 	host.plan_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

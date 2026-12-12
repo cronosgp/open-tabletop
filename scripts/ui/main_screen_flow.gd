@@ -958,9 +958,10 @@ static func start_guided_first_session(host) -> void:
 	if host.mode != "local":
 		host.status.text = "Start the guided sample locally before connecting to a LAN match."
 		return
-	if host.auto_models != null:
-		host.auto_models.set_pressed_no_signal(true)
-		host._save_model_download_preference(true)
+	# Respect the player's model-download choice (first-run prompt / settings):
+	# tactical training prepares visuals that are already available locally
+	# and otherwise starts immediately with built-in miniatures, instead of
+	# silently re-enabling downloads the player declined.
 	host.guided_first_session = false
 	host.checked_rosters_choice.set_pressed_no_signal(false)
 	host.official_mission_choice.set_pressed_no_signal(false)
@@ -1000,7 +1001,7 @@ static func start_guided_first_session(host) -> void:
 		if not found:
 			host.status.text = "The tactical training list is unavailable for Player %d. Prepare the current local catalog and try again; no historical data will be substituted." % owner
 			return
-	if host.model_imports != null and host.model_imports.catalog.get("entries", []).is_empty():
+	if host.model_imports != null and host.model_imports.catalog.get("entries", []).is_empty() and (host.auto_models == null or host.auto_models.button_pressed):
 		host._set_tactical_launch_button("Matching training miniatures…", true)
 		if host.main_menu != null: host.main_menu.show_status("Checking the local model catalog for a shared visual group for each force…")
 		var catalog_issue: String = await host._load_tactical_visual_catalog()
@@ -1875,12 +1876,13 @@ static func is_setup_equipment_choice(choice: Dictionary) -> bool:
 	return str(choice.get("action", "")) in SETUP_EQUIPMENT_ACTIONS
 
 static func refresh_unit_decline_choice(host, choices: Array) -> void:
+	host.unit_decline_choice = {}
 	var decision: Dictionary = host._pending_ui_decision(["unit-actions"])
 	var keep_actions := ["legion-keep", "damage-keep", "hit-finish", "machine-spirit-finish", "wound-finish"]
 	if int(decision.get("priority_player_id", -1)) == host._local_player():
 		for choice: Dictionary in choices:
 			var action := str(choice.get("action", ""))
-			var can_decline: bool = decision.get("pass_allowed", false) and (action == "pass" or action.ends_with("-pass") or str(choice.get("value", "")) == "pass")
+			var can_decline: bool = decision.get("pass_allowed", false) and (action == "pass" or action.ends_with("-pass") or str(choice.get("value", "")) == "pass" or action == "tactics-cancel")
 			if can_decline or action in keep_actions:
 				host.unit_decline_choice = choice.duplicate(true)
 				break

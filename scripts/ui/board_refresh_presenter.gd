@@ -32,6 +32,16 @@ static func refresh_local_handoff(host) -> void:
 	if actor == host.local_handoff_last_owner:
 		host.local_player_handoff.visible = false
 		return
+	# Public transitions (phase advances, reaction returns) need no cover
+	# screen: no private choice is pending for the incoming actor, so
+	# showing one would only add a click. Private pending decisions keep
+	# the full handoff so the other seat never sees preselected options.
+	var pending: Dictionary = host._pending_ui_decision(host.MatchDecisionView.SOURCES)
+	var private_pending: bool = not pending.is_empty() and int(pending.get("priority_player_id", -1)) == actor
+	if not private_pending and str(host.state.get("phase", "")) not in ["deployment", "army_selection"]:
+		host.local_handoff_last_owner = actor
+		host.local_player_handoff.visible = false
+		return
 	if host.local_player_handoff.visible and host.local_player_handoff.receiving_player == actor: return
 	var phase: String = str(host.state.get("phase", "")).replace("_", " ").capitalize()
 	var round_number: Variant = int(host.state.get("round", 0))
@@ -119,6 +129,14 @@ static func refresh_unit_choices(host) -> void:
 		if sq_id == selected_squad: host.action_unit_picker.select(index)
 	if host.action_unit_picker.selected <= 0:
 		host.action_unit_picker.set_item_text(0, "Choose a unit (%d)" % ready)
+		# Charge: preselect the first eligible unit so Roll charge is actionable
+		# without hunting through the dropdown; selection commits nothing.
+		if str(host.state.get("phase", "")) == "charge" and ready > 0:
+			for idx: int in range(1, host.action_unit_picker.item_count):
+				if not host.action_unit_picker.is_item_disabled(idx):
+					host.action_unit_picker.select(idx)
+					choose_action_unit(host, idx)
+					break
 	host.action_unit_picker.tooltip_text = "Select a unit here or click a miniature. Unavailable entries explain their validator restriction."
 	host.action_unit_picker.set_meta("_unit_choices_state", host.state)
 	host.action_unit_picker.set_meta("_unit_choices_key", cache_key)

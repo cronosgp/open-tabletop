@@ -136,7 +136,7 @@ static func refresh_attack_plan(host) -> void:
 	if host.shooting_complete.visible: host.plan_begin.visible = false
 	host.plan_begin.disabled = true
 	if host.plan_begin.visible: host.plan_begin.disabled = not host.Combat.attack_window_error(host.state, host._local_player(), host.selected, host.state.revision, host.state.phase == "fight").is_empty() or (host.mode == "host" and host.guest_id == 0)
-	for control in [host.plan_steps, host.plan_hail, host.indirect_choice, host.plan_weapon, host.plan_target, host.plan_amount, host.plan_add, host.plan_clear, host.plan_summary, host.plan_assignment_status, host.damage_preview, host.plan_confirm, host.plan_cancel]: control.visible = editing
+	for control in [host.plan_steps, host.plan_hail, host.indirect_choice, host.plan_weapon, host.plan_target, host.plan_amount, host.plan_add, host.plan_assign_all, host.plan_clear, host.plan_summary, host.plan_assignment_status, host.damage_preview, host.plan_confirm, host.plan_cancel]: control.visible = editing
 	if not editing: return
 	var can_indirect: bool = not host.attack_draft.melee and not host.Combat.AttackPlan.Queue.engaged(host.state, host.attack_draft.squad) and not host.state.squads[host.attack_draft.squad].advanced and host.Combat.AttackPlan._has_indirect_fire(host.state, host.attack_draft.squad)
 	host.indirect_choice.visible = can_indirect
@@ -214,6 +214,8 @@ static func refresh_attack_plan(host) -> void:
 	else: assignment_lines.append("Assigned: " + "; ".join(confirmed_rows))
 	if not unassigned_models.is_empty(): assignment_lines.append("No target yet: " + ", ".join(unassigned_models))
 	host.plan_assignment_status.text = "\n".join(assignment_lines)
+	host.plan_assign_all.visible = not unassigned_models.is_empty()
+	host.plan_assign_all.disabled = host.plan_target.item_count == 0
 	host.plan_steps.text += "\nReview: %d assignments • %d target units" % [host.attack_draft.entries.size(), target_order.size()]
 	if not target_names.is_empty(): host.plan_steps.text += "\nResolution order: " + " → ".join(target_names)
 	host.plan_confirm.text = "Declare melee attacks" if host.attack_draft.melee else "Declare shooting"

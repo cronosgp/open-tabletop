@@ -112,6 +112,21 @@ static func plan_points(camera: Camera3D, pivot: Node3D, state: Dictionary, vert
 	for point: Vector3 in vertices: center += point
 	center /= vertices.size()
 	center.y = 0.0
+	var result := _fit_vertices(camera, pivot, state, vertices, area, angle, center)
+	if result.is_empty() and vertices.size() > 8:
+		# Partial fit: a wide subject (whole army) may never fit at max zoom.
+		# Frame the vertices nearest the subject centre instead of leaving
+		# the previous decision's camera in place.
+		var sorted: Array[Vector3] = vertices.duplicate()
+		sorted.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.distance_to(center) < b.distance_to(center))
+		var keep := maxi(8, int(ceil(float(vertices.size()) * 0.4)))
+		var subset: Array[Vector3] = []
+		for i: int in range(mini(keep, sorted.size())):
+			subset.append(sorted[i])
+		result = _fit_vertices(camera, pivot, state, subset, area, angle, center)
+	return result
+
+static func _fit_vertices(camera: Camera3D, pivot: Node3D, state: Dictionary, vertices: Array[Vector3], area: Rect2, angle: float, center: Vector3) -> Dictionary:
 	var old_position := pivot.position
 	var old_camera := camera.transform
 	var result := {}

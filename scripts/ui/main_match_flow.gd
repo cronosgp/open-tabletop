@@ -38,6 +38,12 @@ static func promote_primary_actions(host) -> void:
 			# Keep existing ordering/meaning: preparation and commit controls are
 			# host.selected explicitly; optional inspection is never the primary command.
 			var preferred: Array = {"defense":[host.allocate_button],"reaction":[host.reaction_roll,host.reaction_use],"doctrine":[host.doctrine_confirm],"deployment":[host.deployment_suggested_button,host.deployment_confirm_button],"movement":[host.finish_move_button,host.begin_move_button,host.escape_wound_button,host.coherency_button],"contact":[host.confirm_contact_button,host.begin_contact_button,host.charge_button],"attack":[host.plan_confirm,host.plan_begin,host.plan_add],"unit":[host.unit_action_button,host.setup_finish_button],"phase":[host.end_button]}.get(key, [])
+			# The footer's primary must be the *next* step: while no valid plan
+			# exists, Assign is the actionable control; Declare follows once valid.
+			if key == "attack" and host.plan_confirm != null and host.plan_confirm.disabled and host.plan_add in choices:
+				preferred = [host.plan_add, host.plan_confirm, host.plan_begin]
+			if key == "attack" and host.plan_assign_all != null and host.plan_assign_all.visible and not host.plan_assign_all.disabled:
+				preferred = [host.plan_assign_all, host.plan_add, host.plan_confirm, host.plan_begin]
 			for candidate in preferred:
 				if candidate in choices:
 					primary = candidate
@@ -652,6 +658,28 @@ static func begin_local_visual_preparation(host, selections: Dictionary, tactica
 	host.local_visual_preflight_succeeded = false
 	host.local_visual_preflight_tactical = tactical_training
 	host.local_visual_preflight_quick_match = quick_match
+	# Fast path: with downloads off and no local catalog/source anywhere, a
+	# preparation round trip would only wait on a catalog download the player
+	# declined. Start immediately with built-in miniatures instead.
+	var catalog_ready: bool = not host.model_imports.catalog.is_empty() or not host.model_imports.catalog_definitions.is_empty()
+	var source_exists: bool = FileAccess.file_exists("user://ForceOrg.json") or FileAccess.file_exists("res://ForceOrg.json") or FileAccess.file_exists(OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS).path_join("My Games/Tabletop Simulator/Saves/ForceOrg.json"))
+	var downloads_off: bool = host.auto_models == null or not host.auto_models.button_pressed
+	var any_visual_available := false
+	if downloads_off:
+		for definition: String in preparation.definitions:
+			var saved_mapping: Variant = host.model_imports.mappings.get(definition, {})
+			if saved_mapping is Dictionary and host.model_imports._mapping_files_available(saved_mapping):
+				any_visual_available = true
+				break
+			if host.model_imports.cache.has(definition):
+				any_visual_available = true
+				break
+	if downloads_off and (not any_visual_available or (not catalog_ready and not source_exists)):
+		host.local_visual_preflight_pending = false
+		host.local_visuals_ready_for_launch = true
+		host._refresh_local_match_preparation_progress(false)
+		host._start_saved_match(true, tactical_training, quick_match)
+		return
 	host._refresh_local_match_preparation_progress(true, "Preparing selected miniatures…", true)
 	host._set_visual_preflight_button("Cancel model preparation", false, "Stop preparing local miniatures. The match can still use built-in miniatures.")
 	if host.local_match_status != null: host.local_match_status.text = "Preparing local miniatures before the match starts…"
@@ -792,27 +820,63 @@ static func assign_attack(host) -> void:
 	var target: Variant = host.plan_target.get_selected_id()
 	var choice: Variant = host._plan_weapon_choice()
 	if choice.is_empty(): return
-	var equipped: Variant = host.Combat.AttackPlan.Equipment.explicit_loadout(host.state, host.selected, host.attack_draft.melee)
+	host.attack_draft.entries = _attack_entries_with(host, host.selected, int(target), choice, int(host.plan_amount.value) if host.attack_draft.melee else 1)
+	host._refresh()
+
+## Squad-default assignment: every not-yet-assigned living model whose
+## current weapon legally targets the selected target joins the draft with
+## the same entry shape assign_attack produces. Per-model split assignment
+## afterwards is unchanged; the authoritative plan validator still gates
+## confirmation, so an ineligible model is simply skipped here.
+static func assign_all_attack(host) -> void:
+	if host.attack_draft.is_empty() or host.plan_target.get_selected_id() < 0: return
+	var target := int(host.plan_target.get_selected_id())
+	var melee := bool(host.attack_draft.melee)
+	var assigned: Dictionary = {}
+	for entry: Dictionary in host.attack_draft.entries:
+		assigned[int(entry.model)] = true
+	var current_choice: Variant = host._plan_weapon_choice()
+	var point_blank: bool = not melee and host.Combat.DetachmentStratagems.point_blank_brutality_available(host.state, host._local_player(), host.attack_draft.squad)
+	var added := 0
+	for model: int in host.state.units:
+		var unit: Dictionary = host.state.units[model]
+		if int(unit.squad) != int(host.attack_draft.squad) or int(unit.get("wounds", 0)) <= 0 or not bool(unit.get("on_battlefield", true)): continue
+		if assigned.has(model): continue
+		var options: Array = host.Combat.AttackPlan.Equipment.choices(host.state, model, melee)
+		if options.is_empty(): continue
+		var chosen: Dictionary = options[0]
+		if not current_choice.is_empty():
+			for option: Dictionary in options:
+				if str(option.get("weapon", "")) == str(current_choice.get("weapon", "")) and str(option.get("profile", "")) == str(current_choice.get("profile", "")):
+					chosen = option
+					break
+		var legal: Array = host.Combat.AttackPlan.legal_targets(host.state, model, melee, str(chosen.get("weapon", "")), str(chosen.get("profile", "")), bool(host.attack_draft.get("indirect_shooting", false)), point_blank)
+		if not legal.has(target): continue
+		host.attack_draft.entries = _attack_entries_with(host, model, target, chosen, int(host.plan_amount.value) if melee else 1)
+		added += 1
+	if added > 0: host._refresh()
+
+static func _attack_entries_with(host, model: int, target: int, choice, amount: int) -> Array:
+	var equipped: Variant = host.Combat.AttackPlan.Equipment.explicit_loadout(host.state, model, host.attack_draft.melee)
 	# Assignment replaces this model/target row; other melee targets are retained.
 	var entries: Array = []
 	for entry: Dictionary in host.attack_draft.entries:
-		if entry.model == host.selected:
+		if entry.model == model:
 			if equipped:
 				if host.attack_draft.melee:
-					var previous: Variant = host.Combat.AttackPlan.Equipment.select(host.state, host.selected, true, entry.get("weapon", ""), entry.get("profile", ""))
+					var previous: Variant = host.Combat.AttackPlan.Equipment.select(host.state, model, true, entry.get("weapon", ""), entry.get("profile", ""))
 					if previous.has("error"): continue
 					if entry.get("weapon", "") == choice.weapon and entry.get("profile", "") != choice.profile: continue
 					if not host.Combat.AttackPlan.Traits.extra(choice.stats) and not host.Combat.AttackPlan.Traits.extra(previous.stats) and entry.get("weapon", "") != choice.weapon: continue
 				if entry.get("weapon", "") == choice.weapon and (not host.attack_draft.melee or entry.target == target): continue
 			elif not host.attack_draft.melee or entry.target == target: continue
 		entries.append(entry)
-	var row: Variant = {"model": host.selected, "target": target, "amount": int(host.plan_amount.value) if host.attack_draft.melee else 1}
+	var row: Variant = {"model": model, "target": target, "amount": amount}
 	if equipped:
 		row.weapon = choice.weapon
 		row.profile = choice.profile
 	entries.append(row)
-	host.attack_draft.entries = entries
-	host._refresh()
+	return entries
 
 static func attack_assignment_lines(host, last: Dictionary) -> Array[String]:
 	var lines: Array[String] = []

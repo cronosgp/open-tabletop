@@ -265,7 +265,7 @@ static func pending_decision(state: Dictionary) -> Dictionary:
 	if options.is_empty(): return {}
 	var pass_allowed := options.any(func(option: Dictionary) -> bool:
 		var action := str(option.get("action", ""))
-		return action == "pass" or action.ends_with("-pass") or str(option.get("value", "")) == "pass"
+		return action == "pass" or action.ends_with("-pass") or str(option.get("value", "")) == "pass" or action == "tactics-cancel"
 	)
 	return PendingDecision.create(state, "unit-actions", timing, owner, options, pass_allowed)
 
