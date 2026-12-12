@@ -62,8 +62,24 @@ static func subject(state: Dictionary, selected: int, draft: Dictionary, context
 	elif context.get("ordinary", false) and state.units.has(selected) and int(state.units[selected].get("owner", 0)) == actor:
 		var unit: Dictionary = state.units[selected]
 		squads = [unit.squad]
-		key = "unit:%s:%d:%d" % [str(state.phase), int(unit.squad), actor]
-	elif str(state.get("phase", "")) in ["start_turn", "command"] and actor in [1, 2]:
+		if str(state.get("phase", "")) == "shooting":
+			# Frame the likeliest target too: right-click assignment needs the
+			# enemy visible, not just the shooter's close-up.
+			var best_squad := -1
+			var best_dist := INF
+			for other_id: int in state.get("units", {}):
+				var other: Dictionary = state.units[other_id]
+				if int(other.get("owner", 0)) == actor or int(other.get("wounds", 0)) <= 0 or not bool(other.get("on_battlefield", true)): continue
+				var d: float = Vector2(unit.position).distance_to(Vector2(other.position))
+				if d < best_dist:
+					best_dist = d
+					best_squad = int(other.squad)
+			if best_squad >= 0 and best_squad not in squads:
+				squads.append(best_squad)
+		key = "unit:%s:%s:%d" % [str(state.get("phase", "")), str(squads), actor]
+	elif actor in [1, 2]:
+		# No specific subject (phase start, invalid/enemy selection): frame
+		# the acting army instead of leaving the previous decision's camera.
 		var army_squads: Array[int] = []
 		for unit_variant in state.get("units", {}).values():
 			if typeof(unit_variant) != TYPE_DICTIONARY: continue
@@ -75,7 +91,7 @@ static func subject(state: Dictionary, selected: int, draft: Dictionary, context
 		army_squads.sort()
 		squads = army_squads
 		if not squads.is_empty():
-			key = "turn-start:%d:%d:%s" % [int(state.get("round", 0)), actor, str(squads)]
+			key = "army:%s:%d:%d:%s" % [str(state.get("phase", "")), int(state.get("round", 0)), actor, str(squads)]
 	return {"key": key, "models": models(state, squads)}
 
 static func points(state: Dictionary, ids: Array) -> Array[Vector3]:
@@ -115,15 +131,18 @@ static func plan_points(camera: Camera3D, pivot: Node3D, state: Dictionary, vert
 	var result := _fit_vertices(camera, pivot, state, vertices, area, angle, center)
 	if result.is_empty() and vertices.size() > 8:
 		# Partial fit: a wide subject (whole army) may never fit at max zoom.
-		# Frame the vertices nearest the subject centre instead of leaving
-		# the previous decision's camera in place.
+		# Frame the largest centre-nearest subset that fits instead of
+		# leaving the previous decision's camera in place.
 		var sorted: Array[Vector3] = vertices.duplicate()
 		sorted.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.distance_to(center) < b.distance_to(center))
-		var keep := maxi(8, int(ceil(float(vertices.size()) * 0.4)))
-		var subset: Array[Vector3] = []
-		for i: int in range(mini(keep, sorted.size())):
-			subset.append(sorted[i])
-		result = _fit_vertices(camera, pivot, state, subset, area, angle, center)
+		for fraction: float in [0.7, 0.5, 0.4]:
+			var keep := maxi(8, int(ceil(float(vertices.size()) * fraction)))
+			var subset: Array[Vector3] = []
+			for i: int in range(mini(keep, sorted.size())):
+				subset.append(sorted[i])
+			result = _fit_vertices(camera, pivot, state, subset, area, angle, center)
+			if not result.is_empty():
+				break
 	return result
 
 static func _fit_vertices(camera: Camera3D, pivot: Node3D, state: Dictionary, vertices: Array[Vector3], area: Rect2, angle: float, center: Vector3) -> Dictionary:

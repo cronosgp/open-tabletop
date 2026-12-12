@@ -71,6 +71,14 @@ func run() -> void:
 	var defender: int = game.state.units[200].squad
 	var attack: Dictionary = game.DecisionCamera.subject(game.state, 100, {"squad": attacker}, {"attack": true, "attack_target": defender})
 	check(attack.models.has(100) and attack.models.has(200), "Attack framing includes attacking and defending units")
+	game.state.phase = "shooting"
+	var ordinary: Dictionary = game.DecisionCamera.subject(game.state, 100, {}, {"ordinary": true})
+	check(ordinary.models.has(100) and ordinary.models.has(200), "Ordinary shooting frames shooter and nearest enemy")
+	game.state.phase = "movement"
+	var fallback: Dictionary = game.DecisionCamera.subject(game.state, 200, {}, {"ordinary": true})
+	check(not str(fallback.get("key", "")).is_empty() and fallback.models.has(100), "No valid selection falls back to the acting army")
+	var army_plan: Dictionary = game.DecisionCamera.plan(game.camera, game.pivot, game.state, fallback.models, game._camera_board_area(), game.angle)
+	check(not army_plan.is_empty(), "Acting-army fallback subject fits the board area")
 	game.auto_frame_toggle.button_pressed = true
 	game.board_feedback_toggle.button_pressed = true
 	game.last_camera_key = ""
