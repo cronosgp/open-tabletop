@@ -140,3 +140,36 @@ The melee gap above is now covered by a seeded fixture instead of naive tactics:
 - **Agent fixture mode:** `tools/run_agent_playtest.py --melee-fixture` seeds an engagement-range duel (journalled `FIXTURE_SEED`; setup mutation only, before any play clicks) and drives the real mouse path. The driver had to learn the actual flow, which is itself a finding list: charge targets are marked by panel toggles, not board clicks; "Begin charge placement" sits below the fold and needs a panel scroll; charge destinations must leave headroom under the roll for pivot fees (validator reports the true path cost); pile-in previews against overlapping bases are easily route-blocked, with Decline as the clean recovery; melee amount is set with the SpinBox arrows. Final fixture run (`.tools/agent-fixture-melee-12`): `FIXTURE_COMPLETE` with both squads fought — 1 charge contact confirm, 2 pile-in confirms, 2 guided melee declarations (plan-fight + spinbox + confirm), exit 0, no timeout/stuck.
 - **Game-code changes in this workstream: none.** Everything above is test + harness. The one human-watch item carried forward: pile-in staging against touching bases is fiddly (route-blocked previews at contact dest); whether that reads as friction to a person still needs the human session.
 - **Pre-existing failures (separate tracks, stash-verified on the clean tree):** `test_contact_reachability` and the `test_attack_plan_network` client variant. Neither is caused by or fixed in this workstream.
+
+## Workstreams 2–5 follow-up (12 December 2026)
+
+Final protocol rerun (run 16, same seed/driver family, `.tools/agent-run-16/`) against the run-13 baseline:
+
+| Metric | Run 13 | Run 16 | Note |
+|---|---:|---:|---|
+| Total clicks | 1035 | 848 | Driver completes more real actions per click |
+| Command-phase clicks | 235 (`command-decision`) | 101 in Command segments; 89 `command-decision` | Mostly driver chrome-toggle churn removed; remaining top texts are real decisions ("Continue without a doctrine" ×10, unit pickers) |
+| `close-overlay` | 78 | 10 | Help-relabel driver artifact fixed |
+| `BLOCKED_INERT` | 301 | 134 | |
+| Attack declarations (driver) | 9 | 18 | Assign-all used 10× in Shooting |
+| True shoot failures after a Declare click | 12 (`SHOOT_NO_EFFECT`, overcounted) | 1 | Plus 11 honest `SHOOT_UNDECLARED` (Declare never enabled) and 11 `SHOOT_NO_TARGET` |
+| Camera-aid recoveries | 9 | 6 | |
+| Board-click skips | 51 | 75 | See honest note below |
+| Pass-the-table handoffs | 57 | 88 | More completed actions → more private allocation/defense windows; doctrine handoffs remain by design |
+| CP at end (P1/P2) | 5 / 0 | 9 / 4 | Driver no longer spends CP through fallback clicks |
+
+What changed per workstream:
+
+- **WS2 Camera (`decision_camera.gd`):** ordinary Shooting frames shooter + nearest enemy; no-valid-selection states in any phase fall back to acting-army framing (previously only Command/start-turn, otherwise the previous decision's camera stayed); army fallback prefers overview (max-zoom) framing; partial-fit tries 85/70/50/40% subsets. Regression checks in `test_decision_camera.gd`.
+- **WS3 Command:** audit showed the doctrine decline/confirm and unit decline already sit in the decision footer (pinned primary/secondary); the click tax was driver fallback clicking settings toggles and paid stratagem confirms. Driver chrome exclusions fixed; game code unchanged here.
+- **WS4 Assign-all/metrics:** driver uses Assign-all opportunistically in Shooting and Melee (fixture-proven); `SHOOT_NO_EFFECT` now only counts failed Declare clicks, with `SHOOT_UNDECLARED` separate; multi-model Assign-all UI regression added to `test_contact_flow_ui.gd` (every ready living model delegated, dead model excluded, validator accepts).
+- **WS5 UI probes (`--ui-probe`):** Mission overview and Help open/close by click mid-match, keyboard Tab focus reaches HUD controls, and Menu → Save match to slot persists (slot panel shows the saved timestamp; autosave confirmation on screen). Reachability only — comprehension remains human.
+
+Honest remaining issues:
+
+- **Board skips did not fall (51 → 75) while camera aids did (9 → 6).** The skip counter logs each distinct off-screen model the driver iterates past per phase; with more squads attempted per match (18 declarations), more models are counted. At any close-up framing some squad is off-screen on a 43″ board with panels — inherent, and a human pays one pan/zoom per phase, not five. The ≤10 skip target was mis-set for this metric definition. `shoot-target` skips did fall (6 → 4). Selection-skip framing remains a human-session watch item.
+- **Standard-run melee is still 0** (driver tactics rarely engage); the seeded fixture above is the melee evidence. `CONTACT_NO_EFFECT` rose to 18 in the standard run because the driver now attempts the real charge flow (toggle/Begin/placement) more often; most attempts still end without contact under naive movement.
+- **11 `SHOOT_UNDECLARED`** remain: squads where the driver assigns but Declare never enables (target/camera/eligibility). Worth a human look at whether the invalid-plan reason is visible without hunting.
+- **Handoffs rose to 88.** Partly legitimate (more kills → more private allocation windows), partly the by-design doctrine handoff each turn. Hot-seat ceremony is reduced, not solved.
+
+Human acceptance gates **still open** (agent evidence does not close them): engaged Charge→Fight feel and pile-in staging against touching bases, forced-kill allocation comprehension, reaction-decline discoverability timing, camera watch round, Help/Mission/Log comprehension mid-decision, save/resume *comprehension* mid-decision (reachability + persistence verified), sound/motion feel, keyboard/gamepad play beyond focus reachability, and UI-scale checks.
