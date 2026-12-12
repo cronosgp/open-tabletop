@@ -24,6 +24,7 @@ var seq := 0
 var start_msec := 0
 var deadline_sec := 1500
 var probe := false
+var ui_probe := false
 var melee_fixture := false
 var fixture_seeded := false
 var fixture_newmatch_clicked := false
@@ -420,7 +421,7 @@ func _decline_click(scan: Dictionary) -> Dictionary:
 func _fallback_click(scan: Dictionary) -> Dictionary:
 	# Last resort: first enabled command-area button that is not destructive
 	# and not window chrome (panel toggles, tools, menu, board-aid chips).
-	var chrome := ["hide panel", "show panel", "tools", "menu", "tape", "threat", "los", "overview", "mission", "log", "chat", "guide", "exit", "settings", "?", "!", "help", "normal", "fast", "reduced motion", "replay dice", "skip animation", "hide dice", "show dice"]
+	var chrome := ["hide panel", "show panel", "tools", "menu", "tape", "threat", "los", "overview", "mission", "log", "chat", "guide", "exit", "settings", "?", "!", "help", "normal", "fast", "reduced motion", "replay dice", "skip animation", "hide dice", "show dice", "hide attack details", "show attack details", "animate dice reveals", "combat sound cues", "use adaptive strategy", "adaptive strategy", "devastator"]
 	var best: Dictionary = {}
 	for b: Dictionary in scan["buttons"]:
 		if bool(b.get("disabled", true)):
@@ -696,10 +697,70 @@ func _seed_melee_fixture() -> void:
 	_log("FIXTURE_SEED", {"models": [100, 200], "positions": [[-8, -8], [-3, -8]], "phase": "charge"})
 	game._refresh()
 
+func _run_ui_probe() -> void:
+	# Reachability probes by real clicks/keys only: dismiss overlays, open
+	# Mission overview and Help mid-match, traverse keyboard focus, and save
+	# the match through the menu slot picker. Comprehension stays human.
+	for i: int in range(3):
+		var ds := _scan()
+		var db := _find_button(ds, ["Continue as Player", "Continue", "Close"])
+		if db.is_empty():
+			break
+		await _click_button(db, "uiprobe-dismiss")
+		await _wait(0.4)
+	var mission_b := _find_button(_scan(), ["Mission"])
+	if not mission_b.is_empty():
+		await _click_button(mission_b, "probe-open-mission")
+		await _wait(0.5)
+		var mshot := await _shot("probe_mission")
+		_log("PROBE", {"kind": "mission-open", "shot": mshot, "buttons": _button_texts(_scan(), 20)})
+		await _press_key(KEY_ESCAPE)
+		await _wait(0.4)
+	var help_b := _find_button(_scan(), ["Help"])
+	if not help_b.is_empty():
+		await _click_button(help_b, "probe-open-help")
+		await _wait(0.5)
+		var hshot := await _shot("probe_help")
+		_log("PROBE", {"kind": "help-open", "shot": hshot, "buttons": _button_texts(_scan(), 20)})
+		await _press_key(KEY_ESCAPE)
+		await _wait(0.4)
+	for i: int in range(3):
+		await _press_key(KEY_TAB)
+		await _wait(0.2)
+	var focus_owner: Variant = root.gui_get_focus_owner()
+	var focus_text := ""
+	if focus_owner != null:
+		focus_text = str(focus_owner.get("text")) if focus_owner.get("text") != null else str(focus_owner.name)
+	_log("PROBE", {"kind": "keyboard-focus", "owner": focus_text})
+	var menu_b := _find_button(_scan(), ["Menu"])
+	if not menu_b.is_empty():
+		await _click_button(menu_b, "probe-open-menu")
+		await _wait(0.5)
+		var men_shot := await _shot("probe_menu")
+		_log("PROBE", {"kind": "menu-open", "shot": men_shot, "buttons": _button_texts(_scan(), 24)})
+		var save_b := _find_button(_scan(), ["Save match to slot", "Save match now", "Save match"])
+		if not save_b.is_empty():
+			await _click_button(save_b, "probe-save-match")
+			await _wait(0.6)
+			var slot_shot := await _shot("probe_save_slots")
+			_log("PROBE", {"kind": "save-slots", "shot": slot_shot, "buttons": _button_texts(_scan(), 24)})
+			var slot_b := _find_button(_scan(), ["Slot"])
+			if not slot_b.is_empty():
+				await _click_button(slot_b, "probe-save-slot")
+				await _wait(0.8)
+				var saved_shot := await _shot("probe_saved")
+				_log("PROBE", {"kind": "saved", "shot": saved_shot, "status": _scan().get("status", ""), "buttons": _button_texts(_scan(), 24)})
+		var ret_b := _find_button(_scan(), ["Return to current match"])
+		if not ret_b.is_empty():
+			await _click_button(ret_b, "probe-return-match")
+			await _wait(0.4)
+	scanshot_end("ui-probe-complete")
+
 func run() -> void:
 	var a := _args()
 	out_dir = str(a.get("out", ""))
 	probe = str(a.get("probe", "0")) == "1"
+	ui_probe = str(a.get("ui-probe", "0")) == "1"
 	melee_fixture = str(a.get("melee-fixture", "0")) == "1"
 	deadline_sec = int(str(a.get("seconds", "1500")))
 	rng_seed = int(str(a.get("seed", "20261211")))
@@ -789,6 +850,10 @@ func run() -> void:
 	if not bool(game.get("combat_enabled")):
 		_log("ABORT", {"reason": "match did not start", "buttons": _button_texts(_scan(), 40)})
 		scanshot_end("abort-no-match")
+		return
+
+	if ui_probe:
+		await _run_ui_probe()
 		return
 
 	if melee_fixture and not fixture_seeded:
@@ -1130,11 +1195,16 @@ func _try_shoot(owner: int, turn: int) -> bool:
 				await _wait(0.2)
 				scan2 = _scan()
 			var conf := _find_button(scan2, ["Declare shooting", "Declare melee attacks", "Confirm attack", "Resolve attack", "Confirm", "Fire", "Resolve"])
+			var conf_clicked := false
 			if not conf.is_empty():
 				await _click_button(conf, "confirm-attack")
+				conf_clicked = true
 				await _filmstrip("shooting_confirm", 2, 0.3)
 			if int(game.state.get("revision", -1)) == rev_before:
-				_log("SHOOT_NO_EFFECT", {"model": mid, "squad": squad, "target": foe, "status": scan2.get("status", "")})
+				if conf_clicked:
+					_log("SHOOT_NO_EFFECT", {"model": mid, "squad": squad, "target": foe, "status": scan2.get("status", "")})
+				else:
+					_log("SHOOT_UNDECLARED", {"model": mid, "squad": squad, "target": foe, "status": scan2.get("status", "")})
 			return true
 		if pass_i == 0 and board_framed_key != _phase_key():
 			board_framed_key = _phase_key()

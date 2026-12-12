@@ -35,6 +35,27 @@ def main() -> int:
         print(f"- `{intent}`: {n}")
     print()
 
+    print("## Diagnostics")
+    print()
+    skips = [r for r in rows if r.get("event") == "BOARD_SKIP"]
+    if skips:
+        print(f"- BOARD_SKIP by intent: {dict(Counter(r.get('intent', '?') for r in skips))}")
+    cmd_clicks = []
+    current_phase = ""
+    for r in rows:
+        if r.get("event") == "PHASE":
+            current_phase = str(r.get("phase", ""))
+        elif r.get("event") == "CLICK" and current_phase in ("command", "start_turn"):
+            cmd_clicks.append(r)
+    if cmd_clicks:
+        texts = Counter(str(r.get("text", ""))[:44] for r in cmd_clicks)
+        print(f"- Command/start_turn clicks: {len(cmd_clicks)}; top texts: {texts.most_common(8)}")
+    for kind in ("FIXTURE_SEED", "FIXTURE_COMPLETE"):
+        for r in rows:
+            if r.get("event") == kind:
+                print(f"- {kind}: {json.dumps({k: v for k, v in r.items() if k not in ('event', 'seq', 't_ms')})}")
+    print()
+
     phases = [r for r in rows if r.get("event") == "PHASE"]
     print("## Phase timeline")
     print()

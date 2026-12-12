@@ -168,5 +168,48 @@ func run() -> void:
 	game.Combat.declare_charge(game.state, 1, 100, game.state.revision, three)
 	game._refresh()
 	check(not game.Combat.Stratagems.pending(game.state).is_empty() and game.action_groups.reaction.container.visible and not game.contact_flow.visible and not game.action_unit_picker.visible, "Charge dice reaction takes priority over ordinary contact flow")
+	# Multi-model assign-all: every ready living model joins the draft, the
+	# dead squadmate does not, and the authoritative validator accepts it.
+	fixture(game)
+	if game.state.units.has(101):
+		game.state.units[101].wounds = int(game.state.units[101].max_wounds)
+		game.state.units[101].position = Vector2(-4.2, -6.2)
+	game.state.units[100].position = Vector2(-4.4, -8)
+	game.state.phase = "fight"
+	game.state.fight_step = "attacks"
+	game.state.fight_actor = 1
+	game.state.squads[1].fight_eligible = true
+	game.state.revision += 1
+	game.selected = 100
+	game._refresh()
+	game._begin_attack_plan()
+	check(not game.attack_draft.is_empty() and bool(game.attack_draft.get("melee", false)), "Multi-model melee plan begins")
+	for idx: int in range(game.plan_target.item_count):
+		if game.plan_target.get_item_id(idx) == 2:
+			game.plan_target.select(idx)
+			break
+	var opts: Array = game.Combat.AttackPlan.Equipment.choices(game.state, 100, true)
+	if not opts.is_empty():
+		var atk: Variant = opts[0].stats.get("attacks", 1)
+		if atk is int or atk is float:
+			game.plan_amount.value = int(round(float(atk)))
+	game._assign_all_attack()
+	check(game.attack_draft.entries.size() == 2 and not game.plan_confirm.disabled, "Assign-all delegates every ready living model to the target")
+	game.rng.seed = 20261212
+	game._confirm_attack_plan()
+	var guard := 0
+	while not game.state.pending_attack.is_empty() and guard < 80:
+		guard += 1
+		var victim := -1
+		for mid: int in game.state.units:
+			var unit: Dictionary = game.state.units[mid]
+			if int(unit.squad) == 2 and int(unit.wounds) > 0 and bool(unit.get("on_battlefield", true)):
+				victim = mid
+				break
+		if victim < 0: break
+		var rev: int = game.state.revision
+		game._apply_allocate_damage(2, victim, rev)
+		if game.state.revision == rev: break
+	check(bool(game.state.squads[1].get("fought", false)), "Assign-all declaration resolves through the validator")
 	print("Contact flow UI checks: %d failures" % failures)
 	quit(0 if failures == 0 else 1)
