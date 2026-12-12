@@ -581,12 +581,15 @@ static func refresh_decision_camera(host) -> void:
 	# Gameplay is reparented out of the workshop tabs during a match.
 	if not host.combat_enabled or host.main_menu == null or host.main_menu.visible or host.tactical_overlay_content != null: return
 	# Phase start: frame the acting army broadly regardless of any stale
-	# selection carried over from the previous phase.
+	# selection carried over from the previous phase. Declaration/defense/
+	# reaction close-ups keep priority and do not consume the phase start;
+	# the overview applies at the first ordinary framing of the phase.
 	var phase_now := str(host.state.get("phase", ""))
-	var phase_start: bool = str(host.get_meta("_camera_phase_seen", "")) != phase_now
-	if phase_start:
+	var subject: Variant = host._decision_camera_subject()
+	var subject_key := str(subject.get("key", ""))
+	if str(host.get_meta("_camera_phase_seen", "")) != phase_now and (subject_key.begins_with("unit:") or subject_key.begins_with("army:")):
+		subject = host._decision_camera_subject(-1)
 		host.set_meta("_camera_phase_seen", phase_now)
-	var subject: Variant = host._decision_camera_subject(-1 if phase_start else -999)
 	var key := str(subject.get("key", ""))
 	var board_area: Variant = host._camera_board_area()
 	if key.is_empty(): return
