@@ -79,6 +79,9 @@ func run() -> void:
 	check(not str(fallback.get("key", "")).is_empty() and fallback.models.has(100), "No valid selection falls back to the acting army")
 	var army_plan: Dictionary = game.DecisionCamera.plan(game.camera, game.pivot, game.state, fallback.models, game._camera_board_area(), game.angle)
 	check(not army_plan.is_empty(), "Acting-army fallback subject fits the board area")
+	check(bool(fallback.get("overview", false)), "Acting-army fallback requests overview framing")
+	var overview_plan: Dictionary = game.DecisionCamera.plan(game.camera, game.pivot, game.state, fallback.models, game._camera_board_area(), game.angle, true)
+	check(not overview_plan.is_empty() and float(overview_plan.get("zoom", 0.0)) >= float(army_plan.get("zoom", 0.0)), "Overview framing fits at least as wide as close framing")
 	game.auto_frame_toggle.button_pressed = true
 	game.board_feedback_toggle.button_pressed = true
 	game.last_camera_key = ""

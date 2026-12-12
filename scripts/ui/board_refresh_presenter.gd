@@ -585,7 +585,7 @@ static func refresh_decision_camera(host) -> void:
 	var board_area: Variant = host._camera_board_area()
 	if key.is_empty(): return
 	if key == host.last_camera_key and (host.camera_manual_override or host.last_camera_area.is_equal_approx(board_area)): return
-	var plan: Variant = host.DecisionCamera.plan(host.camera, host.pivot, host.state, subject.models, board_area, host.angle)
+	var plan: Variant = host.DecisionCamera.plan(host.camera, host.pivot, host.state, subject.models, board_area, host.angle, bool(subject.get("overview", false)))
 	if plan.is_empty(): return
 	if key != host.last_camera_key: host.camera_manual_override = false
 	host.last_camera_key = key

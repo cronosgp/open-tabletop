@@ -12,6 +12,7 @@ static func models(state: Dictionary, squads: Array) -> Array[int]:
 static func subject(state: Dictionary, selected: int, draft: Dictionary, context: Dictionary, actor_override: int = -2) -> Dictionary:
 	var squads: Array = []
 	var key := ""
+	var overview := false
 	var actor := actor_override if actor_override >= -1 else Combat.actor(state)
 	var window := Combat.UnitActions.pending(state)
 	var declaration: Dictionary = window.get("declaration", {})
@@ -92,7 +93,8 @@ static func subject(state: Dictionary, selected: int, draft: Dictionary, context
 		squads = army_squads
 		if not squads.is_empty():
 			key = "army:%s:%d:%d:%s" % [str(state.get("phase", "")), int(state.get("round", 0)), actor, str(squads)]
-	return {"key": key, "models": models(state, squads)}
+			overview = true
+	return {"key": key, "models": models(state, squads), "overview": overview}
 
 static func points(state: Dictionary, ids: Array) -> Array[Vector3]:
 	var result: Array[Vector3] = []
@@ -118,39 +120,40 @@ static func _orient(camera: Camera3D, pivot: Node3D, zoom: float, angle: float) 
 	pivot.force_update_transform()
 	camera.force_update_transform()
 
-static func plan(camera: Camera3D, pivot: Node3D, state: Dictionary, ids: Array, board_area: Rect2, angle: float) -> Dictionary:
-	return plan_points(camera, pivot, state, points(state, ids), board_area, angle)
+static func plan(camera: Camera3D, pivot: Node3D, state: Dictionary, ids: Array, board_area: Rect2, angle: float, overview: bool = false) -> Dictionary:
+	return plan_points(camera, pivot, state, points(state, ids), board_area, angle, overview)
 
-static func plan_points(camera: Camera3D, pivot: Node3D, state: Dictionary, vertices: Array[Vector3], board_area: Rect2, angle: float) -> Dictionary:
+static func plan_points(camera: Camera3D, pivot: Node3D, state: Dictionary, vertices: Array[Vector3], board_area: Rect2, angle: float, overview: bool = false) -> Dictionary:
 	var area := board_area.grow(-24.0)
 	if vertices.is_empty() or area.size.x < 100.0 or area.size.y < 100.0: return {}
 	var center := Vector3.ZERO
 	for point: Vector3 in vertices: center += point
 	center /= vertices.size()
 	center.y = 0.0
-	var result := _fit_vertices(camera, pivot, state, vertices, area, angle, center)
+	var start_zoom := max_zoom(state) if overview else 14.0
+	var result := _fit_vertices(camera, pivot, state, vertices, area, angle, center, start_zoom)
 	if result.is_empty() and vertices.size() > 8:
 		# Partial fit: a wide subject (whole army) may never fit at max zoom.
 		# Frame the largest centre-nearest subset that fits instead of
 		# leaving the previous decision's camera in place.
 		var sorted: Array[Vector3] = vertices.duplicate()
 		sorted.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.distance_to(center) < b.distance_to(center))
-		for fraction: float in [0.7, 0.5, 0.4]:
+		for fraction: float in [0.85, 0.7, 0.5, 0.4]:
 			var keep := maxi(8, int(ceil(float(vertices.size()) * fraction)))
 			var subset: Array[Vector3] = []
 			for i: int in range(mini(keep, sorted.size())):
 				subset.append(sorted[i])
-			result = _fit_vertices(camera, pivot, state, subset, area, angle, center)
+			result = _fit_vertices(camera, pivot, state, subset, area, angle, center, start_zoom)
 			if not result.is_empty():
 				break
 	return result
 
-static func _fit_vertices(camera: Camera3D, pivot: Node3D, state: Dictionary, vertices: Array[Vector3], area: Rect2, angle: float, center: Vector3) -> Dictionary:
+static func _fit_vertices(camera: Camera3D, pivot: Node3D, state: Dictionary, vertices: Array[Vector3], area: Rect2, angle: float, center: Vector3, start_zoom: float = 14.0) -> Dictionary:
 	var old_position := pivot.position
 	var old_camera := camera.transform
 	var result := {}
-	var candidate := 14.0
 	var maximum := max_zoom(state)
+	var candidate := clampf(start_zoom, 14.0, maximum)
 	# Probe the existing projection synchronously, then restore the camera exactly.
 	# No render frame or rule command occurs while probing.
 	for _attempt in 32:
