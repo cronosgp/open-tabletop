@@ -142,17 +142,13 @@ static func plan(camera: Camera3D, pivot: Node3D, state: Dictionary, ids: Array,
 
 static func plan_points(camera: Camera3D, pivot: Node3D, state: Dictionary, vertices: Array[Vector3], board_area: Rect2, angle: float, overview: bool = false) -> Dictionary:
 	var area := board_area.grow(-24.0)
-	if overview:
-		# Reserve the bottom strip for the combat tray, which opens during
-		# Shooting/Movement and would otherwise occlude the far edge squads.
-		area.size.y *= 0.72
 	if vertices.is_empty() or area.size.x < 100.0 or area.size.y < 100.0: return {}
 	var center := Vector3.ZERO
 	for point: Vector3 in vertices: center += point
 	center /= vertices.size()
 	center.y = 0.0
 	var start_zoom := max_zoom(state) if overview else 14.0
-	var ceiling := max_zoom(state) * 1.6 if overview else -1.0
+	var ceiling := max_zoom(state) * 3.0 if overview else -1.0
 	var result := _fit_vertices(camera, pivot, state, vertices, area, angle, center, start_zoom, ceiling)
 	if result.is_empty() and vertices.size() > 8:
 		# Partial fit: a wide subject (whole army) may never fit at max zoom.
