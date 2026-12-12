@@ -37,7 +37,7 @@ static func camera_board_area(host) -> Rect2:
 	if host.combat_tray != null and host.combat_tray.is_visible_in_tree(): bottom = minf(bottom, host.combat_tray.position.y - 16.0)
 	return Rect2(Vector2(left, host._board_top()), Vector2(maxf(0, right - left), maxf(0, bottom - host._board_top())))
 
-static func decision_camera_subject(host) -> Dictionary:
+static func decision_camera_subject(host, selected_override: int = -999) -> Dictionary:
 	if not host.combat_enabled or host.action_groups.is_empty() or int(host.state.get("test_winner", 0)) != 0: return {}
 	var context := {
 		"defense": host.action_groups.defense.container.visible,
@@ -53,7 +53,8 @@ static func decision_camera_subject(host) -> Dictionary:
 		var choice: Variant = host.unit_action_picker.get_selected_metadata()
 		if choice is Dictionary and choice.get("action", "") == "core-stratagem" and choice.get("value", "") == "fire-overwatch":
 			context.overwatch_squad = int(choice.get("target", -1))
-	return DecisionCamera.subject(host.state, host.selected, host.attack_draft, context, host._match_actor())
+	var subject_selected: int = host.selected if selected_override == -999 else selected_override
+	return DecisionCamera.subject(host.state, subject_selected, host.attack_draft, context, host._match_actor())
 
 static func process(host, delta: float) -> void:
 	if host.replay_controller != null: host.replay_controller.tick(host, delta)

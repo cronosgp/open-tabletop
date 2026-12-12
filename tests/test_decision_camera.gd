@@ -83,6 +83,17 @@ func run() -> void:
 	var overview_plan: Dictionary = game.DecisionCamera.plan(game.camera, game.pivot, game.state, fallback.models, game._camera_board_area(), game.angle, true)
 	check(not overview_plan.is_empty() and float(overview_plan.get("zoom", 0.0)) >= float(army_plan.get("zoom", 0.0)), "Overview framing fits at least as wide as close framing")
 	game.auto_frame_toggle.button_pressed = true
+	game.last_camera_key = ""
+	game.set_meta("_camera_phase_seen", "shooting")
+	game._refresh_decision_camera()
+	check(str(game.get_meta("_camera_phase_seen")) == "movement" and str(game.last_camera_key).begins_with("army:movement"), "Phase start frames the acting army overview")
+	var unacted: Dictionary = game.DecisionCamera.subject(game.state, 101, {}, {"ordinary": true})
+	check(not bool(unacted.get("overview", false)), "Unacted selected squad keeps ordinary framing")
+	game.state.squads[int(game.state.units[101].squad)].moved = true
+	var acted: Dictionary = game.DecisionCamera.subject(game.state, 101, {}, {"ordinary": true})
+	check(bool(acted.get("overview", false)), "Acted selected squad pulls back to the army overview")
+	game.state.squads[int(game.state.units[101].squad)].moved = false
+	game.auto_frame_toggle.button_pressed = true
 	game.board_feedback_toggle.button_pressed = true
 	game.last_camera_key = ""
 	game._refresh_decision_camera()

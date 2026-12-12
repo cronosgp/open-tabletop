@@ -1861,8 +1861,8 @@ func _refresh_side_anchors() -> void:
 func _camera_board_area() -> Rect2:
 	return BoardViewController.camera_board_area(self)
 
-func _decision_camera_subject() -> Dictionary:
-	return BoardViewController.decision_camera_subject(self)
+func _decision_camera_subject(selected_override: int = -999) -> Dictionary:
+	return BoardViewController.decision_camera_subject(self, selected_override)
 
 func _stop_camera_motion() -> void:
 	wheel_zoom_target = 0.0

@@ -60,7 +60,7 @@ static func subject(state: Dictionary, selected: int, draft: Dictionary, context
 		var squad := Combat.Deployment.current(state)
 		squads = [squad]
 		key = "deploy:%d:%d" % [squad, actor]
-	elif context.get("ordinary", false) and state.units.has(selected) and int(state.units[selected].get("owner", 0)) == actor:
+	elif context.get("ordinary", false) and state.units.has(selected) and int(state.units[selected].get("owner", 0)) == actor and not _squad_acted(state, selected):
 		var unit: Dictionary = state.units[selected]
 		squads = [unit.squad]
 		if str(state.get("phase", "")) == "shooting":
@@ -95,6 +95,23 @@ static func subject(state: Dictionary, selected: int, draft: Dictionary, context
 			key = "army:%s:%d:%d:%s" % [str(state.get("phase", "")), int(state.get("round", 0)), actor, str(squads)]
 			overview = true
 	return {"key": key, "models": models(state, squads), "overview": overview}
+
+static func _squad_acted(state: Dictionary, model: int) -> bool:
+	if not state.get("units", {}).has(model):
+		return false
+	var squad_data: Dictionary = state.get("squads", {}).get(int(state.units[model].get("squad", -1)), {})
+	if squad_data.is_empty():
+		return false
+	match str(state.get("phase", "")):
+		"movement":
+			return bool(squad_data.get("moved", false)) or bool(squad_data.get("advanced", false)) or bool(squad_data.get("fell_back", false))
+		"shooting":
+			return bool(squad_data.get("shot", false))
+		"charge":
+			return bool(squad_data.get("charged", false)) or bool(squad_data.get("charge_declared", false))
+		"fight":
+			return bool(squad_data.get("fought", false))
+	return false
 
 static func points(state: Dictionary, ids: Array) -> Array[Vector3]:
 	var result: Array[Vector3] = []
