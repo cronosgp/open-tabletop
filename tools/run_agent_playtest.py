@@ -26,6 +26,7 @@ def main() -> int:
     parser.add_argument("--seed", default="20261211")
     parser.add_argument("--seconds", default="1500", help="Driver deadline in seconds")
     parser.add_argument("--probe", action="store_true", help="Probe title/start flow only, then quit")
+    parser.add_argument("--melee-fixture", action="store_true", help="Seed an engagement-range duel and drive Charge -> Fight by clicks")
     args = parser.parse_args()
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -46,7 +47,8 @@ def main() -> int:
 
     cmd = [engine, "--path", str(ROOT), "--script", "res://tools/agent_playtest_driver.gd", "--",
            "--out", str(out_dir.resolve()), "--seed", str(args.seed),
-           "--seconds", str(args.seconds), "--probe", "1" if args.probe else "0"]
+           "--seconds", str(args.seconds), "--probe", "1" if args.probe else "0",
+           "--melee-fixture", "1" if args.melee_fixture else "0"]
     print("Launching:", " ".join(cmd))
     print("Output dir:", out_dir)
     result = subprocess.run(cmd, cwd=ROOT, env=env)

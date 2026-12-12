@@ -12,26 +12,71 @@ func fixture(game) -> void:
 	game.mode = "local"
 	game._start_objectives()
 	game._dismiss_home(1)
+	if game.tactical_overlay_content != null: game._close_tactical_screen()
 	for id: int in game.state.units:
 		if id not in [100, 200]: game.state.units[id].wounds = 0
 	game.state.phase = "charge"
 	game.state.units[100].position = Vector2(-8, -8)
 	game.state.units[200].position = Vector2(-3, -8)
 	game.selected = -1
+	game.state.revision += 1 # Direct fixture edits bypass commands; bump so picker caches rebuild.
 	game._refresh()
+	game._sync_gameplay_workspace() # Normally deferred to frame end; tests run synchronously.
+
+func confirm_guided_melee(game, model: int, target_squad: int, defender: int) -> bool:
+	game.selected = model
+	game._refresh()
+	game._begin_attack_plan()
+	if game.attack_draft.is_empty() or not bool(game.attack_draft.get("melee", false)): return false
+	if game.action_unit_picker.visible: return false
+	for idx: int in range(game.plan_target.item_count):
+		if game.plan_target.get_item_id(idx) == target_squad:
+			game.plan_target.select(idx)
+			break
+	var melee_options: Array = game.Combat.AttackPlan.Equipment.choices(game.state, model, true)
+	if not melee_options.is_empty():
+		var attacks_value: Variant = melee_options[0].stats.get("attacks", 1)
+		if attacks_value is int or attacks_value is float:
+			if float(attacks_value) > 0.0: game.plan_amount.value = int(round(float(attacks_value)))
+	game._assign_all_attack()
+	if game.attack_draft.entries.is_empty() or game.plan_confirm.disabled: return false
+	for entry: Dictionary in game.attack_draft.entries:
+		if int(entry.get("target", -1)) != target_squad: return false
+	game.rng.seed = 20261212
+	var revision_before: int = game.state.revision
+	game._confirm_attack_plan()
+	if game.state.revision == revision_before: return false
+	var guard := 0
+	while not game.state.pending_attack.is_empty() and guard < 80:
+		guard += 1
+		var current: Dictionary = game.state.pending_attack.get("current", {})
+		var victim_squad: int = int(current.get("target", target_squad))
+		var victim := -1
+		for mid: int in game.state.units:
+			var unit: Dictionary = game.state.units[mid]
+			if int(unit.squad) == victim_squad and int(unit.wounds) > 0 and bool(unit.get("on_battlefield", true)):
+				victim = mid
+				break
+		if victim < 0: break
+		var rev: int = game.state.revision
+		game._apply_allocate_damage(defender, victim, rev)
+		if game.state.revision == rev: break
+	return game.attack_draft.is_empty()
 
 func run() -> void:
 	var game = load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
 	fixture(game)
-	check(game.action_unit_picker.visible and game.charge_button.disabled, "Charge starts with explicit unit selection")
+	check(game.action_unit_picker.visible and game.selected == 100 and not game.charge_button.disabled, "Charge preselects the first eligible unit so Roll charge is actionable")
 	var before := var_to_str(game.state)
 	game.action_unit_picker.item_selected.emit(1)
 	check(game.selected == 100 and not game.charge_button.disabled and var_to_str(game.state) == before, "Charge unit selection neither rolls dice nor mutates state")
 	game.state.units[200].position = Vector2(10, 8)
+	game.state.revision += 1
 	game._refresh()
 	check(game.charge_button.disabled and "12 inches" in game.action_groups.contact.reason.text and game.action_unit_picker.is_item_disabled(1), "Out-of-range declaration uses the command's read-only eligibility")
 	game.state.units[200].position = Vector2(-3, -8)
+	game.state.revision += 1
 	check(game.Combat.declare_charge(game.state, 1, 100, game.state.revision, three).error.is_empty(), "Open target selection after charge roll")
 	game._refresh()
 	check(game.charge_targets.visible and game.charge_target_buttons.has(2) and not game.charge_target_buttons[2].disabled, "Rolled charge exposes available enemy units")
@@ -55,16 +100,46 @@ func run() -> void:
 	check(not game.confirm_contact_button.disabled and "Preview valid" in game.contact_flow.instruction.text, "Legal preview enables confirmation")
 	check(game.Combat.finish_contact_move(game.state, 1, game.state.revision).is_empty(), "Confirm charge")
 	check(game.Combat.advance_phase(game.state, 1, game.state.revision).is_empty(), "Enter Fight")
+	# Engagement-seeded melee loop: buff both duelists so neither dies to the
+	# first exchange and the defender retaliation remains deterministic.
+	for id: int in [100, 200]:
+		game.state.units[id].max_wounds = 12
+		game.state.units[id].wounds = 12
+	game.state.revision += 1
 	game._refresh()
 	check(game.action_unit_picker.visible and not game.plan_begin.visible and "Pile-in" in game.contact_flow.labels[1].text, "Pile-in has a unit selector and hides premature attack planning")
-	check(game.Combat.advance_phase(game.state, 1, game.state.revision).is_empty(), "Decline first optional pile-in")
+	check(not game.begin_contact_button.disabled, "Pile-in can be begun from the contact controls")
+	game.begin_contact_button.pressed.emit()
+	check(str(game.state.pending_contact.get("kind", "")) == "pile_in", "Begin pile-in button opens placement")
+	var pile_dest: Vector2 = game.state.units[100].position.move_toward(game.state.units[200].position, 0.5)
+	game._apply_contact_move(1, 100, pile_dest, game.state.revision)
+	game._refresh()
+	check(not game.confirm_contact_button.disabled, "Legal pile-in preview enables confirmation")
+	game.confirm_contact_button.pressed.emit()
+	check(game.state.pending_contact.is_empty(), "Confirmed pile-in finishes placement")
 	check(game.Combat.advance_phase(game.state, 2, game.state.revision).is_empty(), "Decline second optional pile-in")
 	game._refresh()
 	check(game.state.fight_step == "attacks" and game.plan_begin.visible and "Plan attacks" in game.contact_flow.instruction.text, "Fight attacks explicitly lead to the planner")
 	check(not game.action_groups.phase.container.visible and not game.begin_contact_button.visible, "Required melee planning hides redundant progression and ineligible overrun controls")
-	game._begin_attack_plan()
-	check(not game.action_unit_picker.visible, "Attack draft keeps unit selection fixed")
+	check(confirm_guided_melee(game, 100, 2, 2), "Guided melee plan assigns and declares through the planner")
+	check(bool(game.state.squads[1].get("fought", false)) and "melee" in str(game.state.get("last_attack", {}).get("message", "")), "Charging unit completes a melee attack")
 	game.attack_draft = {}
+	check(confirm_guided_melee(game, 200, 1, 1), "Defender retaliates through the guided melee planner")
+	check(bool(game.state.squads[2].get("fought", false)), "Defender completes a melee attack")
+	game._refresh()
+	check(game.state.fight_step == "consolidate", "Both melee attacks finish the attack step")
+	game.selected = 100
+	game._refresh()
+	check(not game.begin_contact_button.disabled, "Consolidation can be begun from the contact controls")
+	game.begin_contact_button.pressed.emit()
+	check(str(game.state.pending_contact.get("kind", "")).begins_with("consolidate"), "Begin consolidation button opens placement")
+	game._apply_contact_move(1, 100, game.state.units[100].position.move_toward(game.state.units[200].position, 0.5), game.state.revision)
+	game._refresh()
+	check(not game.confirm_contact_button.disabled, "Legal consolidation preview enables confirmation")
+	game.confirm_contact_button.pressed.emit()
+	check(game.state.pending_contact.is_empty(), "Confirmed consolidation finishes placement")
+	check(game.Combat.advance_phase(game.state, 2, game.state.revision).is_empty(), "Decline second optional consolidation")
+	check(game.state.fight_step == "complete", "Consolidation completes the Fight phase")
 	fixture(game)
 	game.state.squads[3] = game.state.squads[2].duplicate(true)
 	game.state.units[201].squad = 3
@@ -85,7 +160,7 @@ func run() -> void:
 	game._refresh()
 	before = var_to_str(game.state)
 	game._request_charge_target(200)
-	check(not game.charge_targets.visible and var_to_str(game.state) == before and "Waiting for player 1" in game.decision_label.text, "Inactive client cannot dispatch a target choice")
+	check(not game.charge_targets.visible and var_to_str(game.state) == before and "Resolving charge targets" in game.decision_label.text, "Inactive client cannot dispatch a target choice")
 	fixture(game)
 	game.selected = 100
 	game.Combat.Stratagems.enable(game.state, true)

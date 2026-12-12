@@ -7,7 +7,13 @@ extends SceneTree
 ## a player would click; every action is journaled as JSONL with §intent.
 ##
 ##   godot --path . --script res://tools/agent_playtest_driver.gd -- \
-##       --out <abs-dir> --seed 20261211 --seconds 1500 --probe 0|1
+##       --out <abs-dir> --seed 20261211 --seconds 1500 --probe 0|1 [--melee-fixture 1]
+##
+## --melee-fixture 1 is the one documented exception to "never mutates
+## state": before any play clicks it seeds an engagement-range duel
+## (positions/phase only) and journals FIXTURE_SEED, so the real mouse
+## path through Charge -> contact -> Fight can be exercised at all.
+## Every subsequent action is still a synthetic click.
 
 const Combat = preload("res://scripts/edition_11/combat_scenario.gd")
 
@@ -18,6 +24,9 @@ var seq := 0
 var start_msec := 0
 var deadline_sec := 1500
 var probe := false
+var melee_fixture := false
+var fixture_seeded := false
+var fixture_newmatch_clicked := false
 var rng_seed := 20261211
 
 var last_phase_key := ""
@@ -46,6 +55,7 @@ var prev_handoff_visible := false
 var skip_logged: Dictionary = {}
 var board_framed_key := ""
 var ineffective_clicks: Dictionary = {}
+var contact_attempts: Dictionary = {}
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -85,6 +95,15 @@ func _ensure_out() -> bool:
 # ---------------------------------------------------------------- UI scan
 
 func _collect(node: Node, buttons: Array, labels: Array) -> void:
+	if node is SpinBox:
+		var sb := node as SpinBox
+		if sb.is_visible_in_tree() and sb.size.x > 4.0 and sb.size.y > 4.0:
+			buttons.append({
+				"text": "[spinbox:amount]", "disabled": not sb.editable,
+				"center": [sb.global_position.x + sb.size.x * 0.5, sb.global_position.y + sb.size.y * 0.5],
+				"rect": [sb.global_position.x, sb.global_position.y, sb.size.x, sb.size.y],
+				"kind": "spinbox", "value": sb.value, "min": sb.min_value, "max": sb.max_value,
+			})
 	if node is BaseButton:
 		var b := node as BaseButton
 		if b.is_visible_in_tree() and b.size.x > 4.0 and b.size.y > 4.0:
@@ -151,6 +170,19 @@ func _find_button(scan: Dictionary, needles: Array, enabled_only: bool = true, a
 			if txt.contains(n.to_lower()):
 				return b
 	return {}
+
+func _find_button_scrolled(scan: Dictionary, needles: Array) -> Dictionary:
+	# Panel primary actions often sit below the fold: wheel the panel like a
+	# player would, then rescan, before giving up on the button.
+	var found := _find_button(scan, needles)
+	if not found.is_empty():
+		return found
+	var below := _find_button(scan, needles, true, true)
+	if below.is_empty():
+		return {}
+	await _wheel_over(Vector2(1080, 420), 4)
+	await _wait(0.25)
+	return _find_button(_scan(), needles)
 
 func _button_texts(scan: Dictionary, cap: int = 60) -> Array:
 	var out: Array = []
@@ -471,6 +503,25 @@ func _frame_board(owner: int = 0) -> void:
 	await _press_key(KEY_F)
 	await _wait(0.35)
 
+func _select_via_picker() -> bool:
+	# Fallback unit selection when board clicks land on an overlapping enemy
+	# piece: open the unit OptionButton and arrow-key to the first entry.
+	var scan := _scan()
+	var opt: Dictionary = {}
+	for b: Dictionary in scan["buttons"]:
+		if str(b.get("kind", "")) == "option" and str(b.get("text", "")).contains("[option:"):
+			opt = b
+			break
+	if opt.is_empty():
+		return false
+	await _click_button(opt, "picker-select-unit")
+	await _wait(0.3)
+	await _press_key(KEY_DOWN)
+	await _wait(0.15)
+	await _press_key(KEY_ENTER)
+	await _wait(0.3)
+	return int(game.get("selected")) >= 0
+
 func _select_first_living(owner: int, intent: String) -> int:
 	for mid: int in _living_models(owner):
 		if await _board_click_model(mid, MOUSE_BUTTON_LEFT, intent):
@@ -493,6 +544,104 @@ func _destination_toward(model_id: int, dist: float) -> Vector2:
 	dest.x = clampf(dest.x, -half.x + 1.0, half.x - 1.0)
 	dest.y = clampf(dest.y, -half.y + 1.0, half.y - 1.0)
 	return dest
+
+func _contact_destination(model_id: int) -> Vector2:
+	# Contact-legal staging point: just outside the enemy base, on the line
+	# from this model through the nearest enemy (what a player eyeballs).
+	var foe := _nearest_enemy_model(model_id)
+	var from := _model_pos(model_id)
+	if foe < 0:
+		return from
+	var st: Dictionary = game.state
+	if not st.get("units", {}).has(model_id) or not st.get("units", {}).has(foe):
+		return from
+	var unit: Dictionary = st.units[model_id]
+	var foe_unit: Dictionary = st.units[foe]
+	var radii := float(unit.get("radius", 0.5)) + float(foe_unit.get("radius", 0.5))
+	var to := _model_pos(foe)
+	var dir := to - from
+	if dir.length() < 0.01:
+		return from
+	dir = dir.normalized()
+	var dest: Vector2 = to - dir * (radii + 0.05)
+	if dest.distance_to(from) < 0.05:
+		# Already at contact (consolidation): shuffle diagonally toward the
+		# enemy flank instead of overlapping the base centre.
+		var perp := Vector2(-dir.y, dir.x)
+		dest = from + dir * 0.2 + perp * 0.25
+	var half: Vector2 = game.Rules.half_board(st) if game.get("Rules") != null else Vector2(21, 21)
+	dest.x = clampf(dest.x, -half.x + 1.0, half.x - 1.0)
+	dest.y = clampf(dest.y, -half.y + 1.0, half.y - 1.0)
+	return dest
+
+func _shuffle_destination(model_id: int) -> Vector2:
+	# Pile-in / consolidation: a short shuffle toward the nearest enemy that
+	# closes half the base gap without crossing or overlapping the base.
+	var foe := _nearest_enemy_model(model_id)
+	var from := _model_pos(model_id)
+	if foe < 0:
+		return from
+	var st: Dictionary = game.state
+	if not st.get("units", {}).has(model_id) or not st.get("units", {}).has(foe):
+		return from
+	var unit: Dictionary = st.units[model_id]
+	var foe_unit: Dictionary = st.units[foe]
+	var radii := float(unit.get("radius", 0.5)) + float(foe_unit.get("radius", 0.5))
+	var to := _model_pos(foe)
+	var dir := to - from
+	if dir.length() < 0.01:
+		return from
+	dir = dir.normalized()
+	var gap := dir.length() - radii
+	var dest: Vector2
+	if gap <= 0.1:
+		var perp := Vector2(-dir.y, dir.x)
+		dest = from + dir * 0.05 + perp * 0.25
+	else:
+		dest = from + dir * clampf(gap * 0.5, 0.05, 0.3)
+	var half: Vector2 = game.Rules.half_board(st) if game.get("Rules") != null else Vector2(21, 21)
+	dest.x = clampf(dest.x, -half.x + 1.0, half.x - 1.0)
+	dest.y = clampf(dest.y, -half.y + 1.0, half.y - 1.0)
+	return dest
+
+func _spin_amount_to(needed: int) -> bool:
+	# Click the plan amount SpinBox's up arrow (right edge, top half) with
+	# real mouse events until the shown value reaches the weapon's attacks.
+	for attempt: int in range(16):
+		var scan := _scan()
+		var sb: Dictionary = {}
+		for b: Dictionary in scan["buttons"]:
+			if str(b.get("kind", "")) == "spinbox":
+				sb = b
+				break
+		if sb.is_empty():
+			return false
+		if int(round(float(sb.get("value", 0.0)))) >= needed:
+			return true
+		var rect: Array = sb.get("rect", [])
+		if rect.size() != 4:
+			return false
+		var up := Vector2(float(rect[0]) + float(rect[2]) - 10.0, float(rect[1]) + float(rect[3]) * 0.25)
+		click_count += 1
+		_log("CLICK", {"intent": "spinbox-up", "text": "[spinbox:amount]", "value": float(sb.get("value", 0.0)), "needed": needed, "at": [round(up.x), round(up.y)]})
+		await _click_at(up, MOUSE_BUTTON_LEFT)
+		await _wait(0.12)
+	return false
+
+func _try_melee_assign_all(model_id: int, phase: String) -> void:
+	var st: Dictionary = game.state
+	var needed := 1
+	var options: Array = Combat.AttackPlan.Equipment.choices(st, model_id, true)
+	if not options.is_empty():
+		var atk: Variant = options[0].stats.get("attacks", 1)
+		if atk is int or atk is float:
+			needed = maxi(1, int(round(float(atk))))
+	await _spin_amount_to(needed)
+	var scan := _scan()
+	var all_b := _find_button(scan, ["Assign all ready models to target"])
+	if not all_b.is_empty():
+		await _click_button(all_b, "assign-all-" + phase)
+		await _wait(0.2)
 
 func _try_move_for_squad(owner: int, turn: int) -> bool:
 	var did := false
@@ -525,10 +674,33 @@ func _try_move_for_squad(owner: int, turn: int) -> bool:
 
 # ---------------------------------------------------------------- main run
 
+func _seed_melee_fixture() -> void:
+	# Fixture setup ONLY (see header): two duelists in charge range, both
+	# players to move through the seeded Charge phase by real clicks.
+	var st: Dictionary = game.state
+	for id: int in st.get("units", {}):
+		if id not in [100, 200]:
+			st.units[id].wounds = 0
+	for id: int in [100, 200]:
+		if st.get("units", {}).has(id):
+			st.units[id].max_wounds = 12
+			st.units[id].wounds = 12
+	if st.get("units", {}).has(100):
+		st.units[100].position = Vector2(-8, -8)
+	if st.get("units", {}).has(200):
+		st.units[200].position = Vector2(-3, -8)
+	st.phase = "charge"
+	st.active = 1
+	st.revision = int(st.get("revision", 0)) + 1
+	game.set("selected", -1)
+	_log("FIXTURE_SEED", {"models": [100, 200], "positions": [[-8, -8], [-3, -8]], "phase": "charge"})
+	game._refresh()
+
 func run() -> void:
 	var a := _args()
 	out_dir = str(a.get("out", ""))
 	probe = str(a.get("probe", "0")) == "1"
+	melee_fixture = str(a.get("melee-fixture", "0")) == "1"
 	deadline_sec = int(str(a.get("seconds", "1500")))
 	rng_seed = int(str(a.get("seed", "20261211")))
 	if not _ensure_out():
@@ -550,7 +722,7 @@ func run() -> void:
 	await process_frame
 	await process_frame
 	await process_frame
-	_log("START", {"probe": probe, "seed": rng_seed, "window": [root.size.x, root.size.y]})
+	_log("START", {"probe": probe, "melee_fixture": melee_fixture, "seed": rng_seed, "window": [root.size.x, root.size.y]})
 
 	# --- Title: dismiss first-run prompt, start tactical, wait out model prep.
 	var prep_wait_logged := false
@@ -574,12 +746,27 @@ func run() -> void:
 			await _wait(1.0)
 			continue
 		var start_b := _find_button(scan, ["Start tactical training", "Start Tactical Training"])
-		if not start_b.is_empty():
+		if not start_b.is_empty() and not melee_fixture:
 			_log("TITLE", {"step": "start tactical", "buttons": _button_texts(scan, 16), "solo_seen": solo_seen})
 			await _shot("title")
 			await _click_button(start_b, "start-tactical-training")
 			await _wait(0.8)
 			continue
+		if melee_fixture:
+			var obj_b := _find_button(scan, ["Objective training"])
+			if not obj_b.is_empty():
+				_log("TITLE", {"step": "fixture objectives", "buttons": _button_texts(scan, 16)})
+				await _shot("title_fixture")
+				await _click_button(obj_b, "fixture-start-objectives")
+				await _wait(0.8)
+				continue
+			if not fixture_newmatch_clicked:
+				var nm_b := _find_button(scan, ["New match"])
+				if not nm_b.is_empty():
+					fixture_newmatch_clicked = true
+					await _click_button(nm_b, "fixture-open-new-match")
+					await _wait(0.8)
+					continue
 		# Model-preparation confirmation dialogs.
 		var prep2 := _find_button(scan, ["available models", "Continue with", "Start configured match"])
 		if not prep2.is_empty():
@@ -604,6 +791,12 @@ func run() -> void:
 		scanshot_end("abort-no-match")
 		return
 
+	if melee_fixture and not fixture_seeded:
+		fixture_seeded = true
+		_seed_melee_fixture()
+		await _wait(0.4)
+		await _shot("fixture_seeded")
+
 	# --- Full match loop.
 	var iterations := 0
 	while iterations < 30000:
@@ -616,6 +809,9 @@ func run() -> void:
 			break
 		var result_panel: Variant = game.get("match_result_panel")
 		if result_panel != null and result_panel.visible:
+			break
+		if melee_fixture and fixture_seeded and str(st.get("phase", "")) == "end_turn" and int(st.get("turn", 0)) == 1:
+			_log("FIXTURE_COMPLETE", {"round": int(st.get("round", 0)), "squads_fought": [bool(st.get("squads", {}).get(1, {}).get("fought", false)), bool(st.get("squads", {}).get(2, {}).get("fought", false))]})
 			break
 
 		var phase_key := _phase_key()
@@ -887,7 +1083,7 @@ func _any_shooter(owner: int, turn: int) -> bool:
 	var squads: Dictionary = game.state.get("squads", {})
 	for mid: int in _living_models(owner):
 		var squad := _squad_of(mid)
-		if squad < 0 or shot_squads.has("%d:%d" % [turn, squad]):
+		if squad < 0 or int(shot_squads.get("%d:%d" % [turn, squad], 0)) >= 2:
 			continue
 		if squads.has(squad) and bool(squads[squad].get("shot", false)):
 			continue
@@ -901,7 +1097,7 @@ func _try_shoot(owner: int, turn: int) -> bool:
 	for pass_i: int in range(3):
 		for mid: int in _living_models(owner):
 			var squad := _squad_of(mid)
-			if squad < 0 or shot_squads.has("%d:%d" % [turn, squad]):
+			if squad < 0 or int(shot_squads.get("%d:%d" % [turn, squad], 0)) >= 2:
 				continue
 			if squads.has(squad) and bool(squads[squad].get("shot", false)):
 				continue
@@ -922,11 +1118,17 @@ func _try_shoot(owner: int, turn: int) -> bool:
 			var rev_before := int(game.state.get("revision", -1))
 			if not await _board_click_model(foe, MOUSE_BUTTON_RIGHT, "shoot-target"):
 				_log("SHOOT_NO_TARGET", {"model": mid, "squad": squad, "target": foe})
-				shot_squads["%d:%d" % [turn, squad]] = true
+				var skey := "%d:%d" % [turn, squad]
+				shot_squads[skey] = int(shot_squads.get(skey, 0)) + 1
 				continue
-			shot_squads["%d:%d" % [turn, squad]] = true
+			shot_squads["%d:%d" % [turn, squad]] = 2
 			await _filmstrip("shooting_tray", 4, 0.3)
 			var scan2 := _scan()
+			var all_b := _find_button(scan2, ["Assign all ready models to target"])
+			if not all_b.is_empty():
+				await _click_button(all_b, "assign-all-shooting")
+				await _wait(0.2)
+				scan2 = _scan()
 			var conf := _find_button(scan2, ["Declare shooting", "Declare melee attacks", "Confirm attack", "Resolve attack", "Confirm", "Fire", "Resolve"])
 			if not conf.is_empty():
 				await _click_button(conf, "confirm-attack")
@@ -947,6 +1149,8 @@ func _try_contact_or_attack(owner: int, turn: int, phase: String) -> bool:
 		if p0.x < -9000 or not _board_area().has_point(p0):
 			board_framed_key = _phase_key()
 			await _frame_board(owner)
+	if st.get("pending_contact", {}).is_empty():
+		contact_attempts.clear()
 	# Contact placement (charge into combat / pile-in / consolidate)?
 	if not st.get("pending_contact", {}).is_empty():
 		var foe := -1
@@ -960,21 +1164,64 @@ func _try_contact_or_attack(owner: int, turn: int, phase: String) -> bool:
 		for mid: int in order:
 			foe = _nearest_enemy_model(mid)
 			if foe >= 0:
-				var dest := _destination_toward(mid, 1.2)
+				var akey := "%s|%s|%d" % [_phase_key(), str(st.pending_contact.get("kind", "")), mid]
+				if int(contact_attempts.get(akey, 0)) >= 4:
+					_log("CONTACT_NO_EFFECT", {"phase": phase, "model": mid, "via": "repeat-stage", "status": _scan().get("status", "")})
+					var psq := int(st.pending_contact.get("squad", -1))
+					if psq >= 0:
+						var td: Dictionary = charged_squads if phase == "charge" else fought_squads
+						td["%d:%d:%s" % [turn, psq, str(st.get("fight_step", ""))]] = 3
+					return false
+				if int(game.get("selected")) != mid:
+					await _board_click_model(mid, MOUSE_BUTTON_LEFT, phase + "-contact-select")
+				var ckind := str(st.pending_contact.get("kind", ""))
+				var dest := _contact_destination(mid) if ckind.begins_with("charge") else _shuffle_destination(mid)
+				var cmax := float(st.pending_contact.get("maximum", 0.0))
+				var from_pos := _model_pos(mid)
+				if cmax > 0.3 and dest.distance_to(from_pos) > cmax * 0.8:
+					# Path length includes pivot fees beyond the straight move.
+					dest = from_pos + (dest - from_pos).normalized() * (cmax * 0.8)
+				contact_attempts[akey] = int(contact_attempts.get(akey, 0)) + 1
 				if await _board_click_point(dest, MOUSE_BUTTON_RIGHT, phase + "-contact-place"):
 					await _wait(0.25)
 					await _shot(phase + "_contact")
 					var scan := _scan()
-					var conf := _find_button(scan, ["Confirm", "Finish", "Complete"])
+					var conf := await _find_button_scrolled(scan, ["Confirm contact", "Confirm", "Finish", "Complete"])
 					if not conf.is_empty():
 						await _click_button(conf, phase + "-contact-confirm")
+						return true
+					if ckind.begins_with("pile_in") or ckind.begins_with("consolidate"):
+						# Optional step with an invalid preview: cancel the
+						# placement and decline the step like a player would.
+						var cancel_b := _find_button(_scan(), ["Cancel contact"])
+						if not cancel_b.is_empty():
+							await _click_button(cancel_b, phase + "-contact-cancel")
+							await _wait(0.25)
+						var dec_b := await _find_button_scrolled(_scan(), ["Decline optional", "Decline"])
+						if not dec_b.is_empty():
+							await _click_button(dec_b, phase + "-contact-decline")
+						return true
 					return true
+		return false
+	# Rolled charge with targets marked: begin placement; later iterations stage + confirm it.
+	if phase == "charge" and not st.get("pending_charge", {}).is_empty() and not st.pending_charge.get("targets", []).is_empty():
+		if int(charged_squads.get("%d:%d:%s" % [turn, int(st.pending_charge.get("squad", -1)), str(st.get("fight_step", ""))], 0)) >= 3:
+			return false
+		var scan_pc := _scan()
+		var begin_b := await _find_button_scrolled(scan_pc, ["Begin charge placement", "Begin contact movement", "Begin placement"])
+		if not begin_b.is_empty():
+			await _click_button(begin_b, "charge-begin-placement")
+			await _wait(0.25)
+			return true
 		return false
 	var tried: Dictionary = charged_squads if phase == "charge" else fought_squads
 	var gate := 12.0 if phase == "charge" else 4.5
 	for mid: int in _living_models(owner):
 		var squad := _squad_of(mid)
-		if squad < 0 or tried.has("%d:%d" % [turn, squad]):
+		if squad < 0:
+			continue
+		var tkey := "%d:%d:%s" % [turn, squad, str(st.get("fight_step", ""))]
+		if int(tried.get(tkey, 0)) >= 3:
 			continue
 		var foe2 := _nearest_visible_enemy(mid)
 		if foe2 < 0:
@@ -984,8 +1231,12 @@ func _try_contact_or_attack(owner: int, turn: int, phase: String) -> bool:
 		if _model_pos(mid).distance_to(_model_pos(foe2)) > gate:
 			continue
 		if not await _board_click_model(mid, MOUSE_BUTTON_LEFT, "select-" + phase):
+			tried[tkey] = int(tried.get(tkey, 0)) + 1
 			continue
 		await _wait(0.2)
+		if int(game.get("selected")) != mid:
+			await _select_via_picker()
+			await _wait(0.2)
 		var rev_before := int(game.state.get("revision", -1))
 		# Charge flow: select unit, Roll charge (2D6), then choose the target.
 		var scan_c := _scan()
@@ -999,19 +1250,40 @@ func _try_contact_or_attack(owner: int, turn: int, phase: String) -> bool:
 			if not fight_b.is_empty():
 				await _click_button(fight_b, "plan-fight")
 				await _wait(0.25)
+		if phase == "charge" and not game.state.get("pending_charge", {}).is_empty():
+			# Board clicks do not mark charge targets; the panel toggle does.
+			var foe_squad := _squad_of(foe2)
+			var foe_name := ""
+			if foe_squad >= 0 and game.state.get("squads", {}).has(foe_squad):
+				foe_name = str(game.state.squads[foe_squad].name)
+			var tog: Dictionary = _find_button(_scan(), [foe_name]) if not foe_name.is_empty() else {}
+			if not tog.is_empty():
+				await _click_button(tog, "charge-target-toggle")
+				await _wait(0.25)
+				if not game.state.pending_charge.get("targets", []).is_empty():
+					return true
+				tried[tkey] = int(tried.get(tkey, 0)) + 1
+				_log("CONTACT_NO_EFFECT", {"phase": phase, "model": mid, "target": foe2, "via": "toggle"})
+				return true
 		if await _board_click_model(foe2, MOUSE_BUTTON_RIGHT, phase + "-target"):
 			await _filmstrip(phase + "_tray", 4, 0.3)
+			if phase == "fight":
+				await _try_melee_assign_all(mid, phase)
+			# Charge target marked: placement begins on later iterations; don't consume attempts.
+			if phase == "charge" and not game.state.get("pending_charge", {}).is_empty() and not game.state.pending_charge.get("targets", []).is_empty():
+				return true
 			var scan3 := _scan()
-			var conf3 := _find_button(scan3, ["Confirm charge", "Confirm", "Finish"])
-			if not game.state.get("pending_contact", {}).is_empty() and not conf3.is_empty():
+			var conf3 := _find_button(scan3, ["Declare melee attacks", "Declare shooting", "Confirm contact", "Confirm charge", "Confirm", "Finish"])
+			if not conf3.is_empty() and (phase == "fight" or not game.state.get("pending_contact", {}).is_empty()):
 				await _click_button(conf3, phase + "-confirm")
-			if int(game.state.get("revision", -1)) != rev_before or not game.state.get("pending_contact", {}).is_empty():
-				tried["%d:%d" % [turn, squad]] = true
+			var progressed: bool = int(game.state.get("revision", -1)) != rev_before or not game.state.get("pending_contact", {}).is_empty() or not game.state.get("pending_attack", {}).is_empty()
+			if progressed:
+				tried[tkey] = 3
 			else:
-				tried["%d:%d" % [turn, squad]] = true
+				tried[tkey] = int(tried.get(tkey, 0)) + 1
 				_log("CONTACT_NO_EFFECT", {"phase": phase, "model": mid, "target": foe2, "status": scan3.get("status", "")})
 			return true
-		tried["%d:%d" % [turn, squad]] = true
+		tried[tkey] = int(tried.get(tkey, 0)) + 1
 		_log("CONTACT_NO_TARGET", {"phase": phase, "model": mid, "target": foe2})
 	return false
 
