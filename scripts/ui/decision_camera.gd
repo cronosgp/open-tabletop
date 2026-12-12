@@ -148,7 +148,8 @@ static func plan_points(camera: Camera3D, pivot: Node3D, state: Dictionary, vert
 	center /= vertices.size()
 	center.y = 0.0
 	var start_zoom := max_zoom(state) if overview else 14.0
-	var result := _fit_vertices(camera, pivot, state, vertices, area, angle, center, start_zoom)
+	var ceiling := max_zoom(state) * 1.6 if overview else -1.0
+	var result := _fit_vertices(camera, pivot, state, vertices, area, angle, center, start_zoom, ceiling)
 	if result.is_empty() and vertices.size() > 8:
 		# Partial fit: a wide subject (whole army) may never fit at max zoom.
 		# Frame the largest centre-nearest subset that fits instead of
@@ -160,16 +161,16 @@ static func plan_points(camera: Camera3D, pivot: Node3D, state: Dictionary, vert
 			var subset: Array[Vector3] = []
 			for i: int in range(mini(keep, sorted.size())):
 				subset.append(sorted[i])
-			result = _fit_vertices(camera, pivot, state, subset, area, angle, center, start_zoom)
+			result = _fit_vertices(camera, pivot, state, subset, area, angle, center, start_zoom, ceiling)
 			if not result.is_empty():
 				break
 	return result
 
-static func _fit_vertices(camera: Camera3D, pivot: Node3D, state: Dictionary, vertices: Array[Vector3], area: Rect2, angle: float, center: Vector3, start_zoom: float = 14.0) -> Dictionary:
+static func _fit_vertices(camera: Camera3D, pivot: Node3D, state: Dictionary, vertices: Array[Vector3], area: Rect2, angle: float, center: Vector3, start_zoom: float = 14.0, zoom_ceiling: float = -1.0) -> Dictionary:
 	var old_position := pivot.position
 	var old_camera := camera.transform
 	var result := {}
-	var maximum := max_zoom(state)
+	var maximum := zoom_ceiling if zoom_ceiling > 0.0 else max_zoom(state)
 	var candidate := clampf(start_zoom, 14.0, maximum)
 	# Probe the existing projection synchronously, then restore the camera exactly.
 	# No render frame or rule command occurs while probing.

@@ -504,13 +504,13 @@ func _frame_board(owner: int = 0) -> void:
 	await _press_key(KEY_F)
 	await _wait(0.35)
 
-func _select_via_picker() -> bool:
+func _select_via_picker(needle: String = "[option:") -> bool:
 	# Fallback unit selection when board clicks land on an overlapping enemy
 	# piece: open the unit OptionButton and arrow-key to the first entry.
 	var scan := _scan()
 	var opt: Dictionary = {}
 	for b: Dictionary in scan["buttons"]:
-		if str(b.get("kind", "")) == "option" and str(b.get("text", "")).contains("[option:"):
+		if str(b.get("kind", "")) == "option" and str(b.get("text", "")).contains(needle):
 			opt = b
 			break
 	if opt.is_empty():
@@ -522,6 +522,43 @@ func _select_via_picker() -> bool:
 	await _press_key(KEY_ENTER)
 	await _wait(0.3)
 	return int(game.get("selected")) >= 0
+
+func _try_allocate() -> bool:
+	# Defender allocation window: pick an eligible model (card button or
+	# picker), then the Allocate button. Returns false when no allocation
+	# UI is present so normal phase play continues untouched.
+	var scan := _scan()
+	var alloc := _find_button(scan, ["Allocate this attack", "Allocate damage"])
+	var has_cards := false
+	var card: Dictionary = {}
+	for b: Dictionary in scan["buttons"]:
+		if bool(b.get("disabled", true)):
+			continue
+		if "wounds" in str(b.get("text", "")).to_lower():
+			has_cards = true
+			if card.is_empty():
+				card = b
+	var has_prompt := false
+	for b: Dictionary in scan["buttons"]:
+		if "choose an eligible" in str(b.get("text", "")).to_lower():
+			has_prompt = true
+			break
+	if alloc.is_empty() and not has_cards and not has_prompt:
+		return false
+	if alloc.is_empty() and not card.is_empty():
+		await _click_button(card, "allocate-select-model")
+		await _wait(0.25)
+		scan = _scan()
+		alloc = _find_button(scan, ["Allocate this attack", "Allocate damage"])
+	if alloc.is_empty() and has_prompt:
+		await _select_via_picker("Choose an eligible")
+		await _wait(0.25)
+		scan = _scan()
+		alloc = _find_button(scan, ["Allocate this attack", "Allocate damage"])
+	if alloc.is_empty():
+		return false
+	await _click_button(alloc, "allocate-damage")
+	return true
 
 func _select_first_living(owner: int, intent: String) -> int:
 	for mid: int in _living_models(owner):
@@ -981,6 +1018,10 @@ func run() -> void:
 				_log("PROBE", {"kind": "help-open", "shot": hshot, "buttons": _button_texts(_scan(), 20)})
 				await _press_key(KEY_ESCAPE)
 				await _wait(0.3)
+			continue
+
+		if await _try_allocate():
+			await _wait(0.15)
 			continue
 
 		var acted := false
