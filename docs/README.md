@@ -112,6 +112,7 @@ Use the root [README](../README.md) for a project overview and clean-checkout st
 - [Tactical training playtest procedure and record](verification/tactical-training-playtest.md) — human comprehension gate; no session claimed.
 - [M5 multi-matchup playtest & release build protocol](verification/m5-playtest-protocol.md) — 3-matchup playtest launcher/validator (`tools/run_playtest.py`, `tools/validate_playtest.py`) and reproducible Windows/Linux build procedure (`tools/build_release.py`).
 - [Agent playtest review — tactical training](verification/agent-playtest-2026-12-11.md) — agent-driven full-match feeling/flow critique (951 clicks, draw 0–0); explicitly not human-comprehension evidence.
+- [Human playtest resume](verification/human-playtest-resume.md) — handover for the human session: agent-verified scope/evidence and the remaining comprehension checklist.
 - [Separate-machine LAN validation checklist](verification/lan-validation-checklist.md) — pre-flight firewall/port steps, two-PC launcher commands (`tools/run_lan_validation.py`), and reconnect/replay acceptance criteria.
 - [`v0.1.0` release sign-off & hardware checklist](verification/v0.1-release-signoff.md) — consolidated M7-C remote CI, two-PC LAN, 3-matchup playtest, physical gamepad, and tagging gates.
 - [`v1.0` release sign-off & cross-platform checklist](verification/v1.0-release-signoff.md) — M12-C local release pack certification, Windows/Linux/macOS matrix, localization audit, and deferred external signing/hardware gates.
