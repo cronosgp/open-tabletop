@@ -173,3 +173,27 @@ Honest remaining issues:
 - **Handoffs rose to 88.** Partly legitimate (more kills → more private allocation windows), partly the by-design doctrine handoff each turn. Hot-seat ceremony is reduced, not solved.
 
 Human acceptance gates **still open** (agent evidence does not close them): engaged Charge→Fight feel and pile-in staging against touching bases, forced-kill allocation comprehension, reaction-decline discoverability timing, camera watch round, Help/Mission/Log comprehension mid-decision, save/resume *comprehension* mid-decision (reachability + persistence verified), sound/motion feel, keyboard/gamepad play beyond focus reachability, and UI-scale checks.
+
+## WS2 closure (13 December 2026): phase-start framing and driver flow
+
+The board-skip remainder above was then root-caused with camera-state diagnostics on every `BOARD_SKIP` row. Causes, in order of impact:
+
+1. **Stale/acted selection framing:** at Movement/Shooting starts the camera close-upped the previously selected squad (or stayed on a reaction/allocation close-up), leaving other squads off-screen. Movement/Shooting *selection* now frames the acting army overview; close-ups still occur at pending-move and attack-draft. Acted squads also pull back to the army overview. Regression checks in `test_decision_camera.gd`. (Game: `decision_camera.gd`, `board_refresh_presenter.gd`, `board_view_controller.gd`.)
+2. **Allocation gating:** the driver tried to select the next shooter while a defense allocation was pending. `_try_allocate` now drives card/picker selection and the dynamically-labelled Allocate button to completion first (its label changes to "Allocate attack to …" once a model is selected — that mismatch caused earlier stalls).
+3. **Abandoned attack drafts:** failed plans left a draft open, framing the old squad while the driver tried the next. The driver now cancels abandoned drafts (panel scrolls both ways to find the button) and only marks a squad moved on a real revision change, cancelling rejected move previews.
+4. **Declare discovery:** weapon-profile buttons ("Bolt Rifle - Focused Fire") were matched by the generic "Fire" needle, and valid Declare buttons sat below the panel fold. The driver now finds Declare exactly, scrolls for it, and picks a weapon profile when the plan is invalid.
+5. **Camera tweens:** board clicks now wait-and-recheck once (0.35 s) so mid-flight framing is not counted as a skip.
+
+Final protocol rerun (`.tools/agent-run-final`, same seed, completed round 5, draw, 428 s driver time, no STUCK/TIMEOUT):
+
+| Metric | Run 16 | Final |
+|---|---:|---:|
+| `BOARD_SKIP` | 75 | **2** (target ≤10 met) |
+| `CAMERA_AID` | 6 | 2 |
+| Total clicks | 1068 | 768 |
+| Attack declarations (`confirm-attack`) | 18 | 14 |
+| `SHOOT_UNDECLARED` | 11 | 5 |
+
+The 2 remaining skips are `shoot-target` clicks during an open draft whose dropdown target squad differs from the driver's nearest-enemy pick (`plan:[2]`/`plan:[4]` subjects).
+
+The human acceptance gates listed above remain open and require a human session; nothing in this section closes them.
