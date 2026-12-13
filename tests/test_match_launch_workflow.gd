@@ -12,6 +12,9 @@ func run() -> void:
 	root.add_child(game)
 	await process_frame
 	game._skip_first_run_model_setup()
+	# Downloads on: with them off and no local visuals the launcher fast-paths
+	# straight into built-in miniatures and never enters preparation.
+	game.auto_models.set_pressed_no_signal(true)
 	var preparer = Controlled.install(game)
 	var before := var_to_str(game.state)
 	game.main_menu.guided_button.pressed.emit()

@@ -46,6 +46,18 @@ var _reset_tried: Dictionary = {}
 ## previewing the same model again succeeds without consuming the
 ## window, so the explorer must move on to confirm instead of looping.
 var _place_tried: Dictionary = {}
+## Faction interactive actions already applied successfully this
+## turn+phase: repeatable successes (toggles with no once-per-phase
+## ledger) otherwise loop forever (seed 1182 faction-action loop).
+var _faction_tried: Dictionary = {}
+## Simulated placement points by (turn, action, model, target, anchor,
+## window placements): _choice_point deep-duplicates the state per
+## candidate, so caching keeps multi-model placement windows affordable.
+var _point_cache: Dictionary = {}
+## Deployment nudge destinations already applied successfully: without
+## this, individually-valid nudges ping-pong models between points while
+## the formation never resolves (hundreds of deployment steps).
+var _deploy_nudge_tried: Dictionary = {}
 
 
 func configure(seed_value: int) -> void:
@@ -65,6 +77,9 @@ func reset() -> void:
 	_setup_tried.clear()
 	_reset_tried.clear()
 	_place_tried.clear()
+	_faction_tried.clear()
+	_point_cache.clear()
+	_deploy_nudge_tried.clear()
 
 
 func legal_actions(state: Dictionary, ai_player: int) -> Array[Dictionary]:
@@ -99,15 +114,20 @@ func legal_actions(state: Dictionary, ai_player: int) -> Array[Dictionary]:
 			raw_choices = Combat.CoreReactions.choices(state, ai_player)
 		for choice_var: Variant in raw_choices:
 			if choice_var is Dictionary:
-				var raw_cmd := {"kind": MatchCommandService.SELECT_UNIT_CHOICE, "choice": choice_var, "point": Vector2.ZERO, "revision": rev}
-				raw_cmd["point"] = _choice_point(state, ai_player, raw_cmd)
-				out.append({"command": raw_cmd, "weight": 2, "tag": "raw-unit-choice"})
+				# Placement points are resolved lazily in step() at attempt
+				# time; simulating them for every enumerated row is prohibitive.
+				out.append({"command": {"kind": MatchCommandService.SELECT_UNIT_CHOICE, "choice": choice_var, "point": Vector2.ZERO, "revision": rev}, "weight": 2, "tag": "raw-unit-choice"})
 	if not out.is_empty():
 		return _dedupe(out)
 	# Live faction stratagems / interactive abilities (Milestone B): high
 	# exploration weight, capped at two offers per step; the dispatcher's
 	# once-per-phase ledger prevents repeat cycling.
-	var interactive := FactionInteractiveActions.available_actions(state, ai_player)
+	var interactive_all := FactionInteractiveActions.available_actions(state, ai_player)
+	var interactive: Array = []
+	for descriptor_var: Variant in interactive_all:
+		var descriptor: Dictionary = descriptor_var
+		if not _faction_tried.has(_faction_key(state, descriptor)):
+			interactive.append(descriptor)
 	# Rotate the two offered descriptors by revision so exploration covers
 	# different stratagems over time instead of the same first entries.
 	var offer_start := 0
@@ -137,6 +157,12 @@ func legal_actions(state: Dictionary, ai_player: int) -> Array[Dictionary]:
 							nudge_models.append(mid)
 					if nudge_models.is_empty():
 						nudge_models = _living_squad_models(state, current_squad)
+					# Per-step simulation budget: validating nudges for every
+					# invalid model on every step made deployment loops take
+					# seconds per step (soak match_timeouts). One placement
+					# lands per step anyway; the next step re-evaluates.
+					if nudge_models.size() > 2:
+						nudge_models = nudge_models.slice(0, 2)
 					for mid2: int in nudge_models:
 						var mpos2 := Vector2(state.units[mid2].position)
 						var sim_valid: Array[Vector2] = []
@@ -144,6 +170,10 @@ func legal_actions(state: Dictionary, ai_player: int) -> Array[Dictionary]:
 						var sorted_points := Deployment.nudge_points(state, ai_player, mid2)
 						sorted_points.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_to(mpos2) < b.distance_to(mpos2))
 						for dest2: Vector2 in sorted_points:
+							if sim_valid.size() >= 2:
+								break
+							if _deploy_nudge_tried.has("%d:%d:%.1f:%.1f" % [current_squad, mid2, dest2.x, dest2.y]):
+								continue
 							if dest2.distance_to(mpos2) < 0.05 or not Deployment.position_error(state, mid2, dest2).is_empty():
 								continue
 							if fallback_valid.size() < 4:
@@ -244,6 +274,14 @@ func step(state: Dictionary, ai_player: int, roller: Callable = Callable()) -> D
 		attempts += 1
 		legal_attempts += 1
 		var command: Dictionary = row2.get("command", {})
+		# Resolve placement points only for rows actually attempted:
+		# simulating every enumerated placement row up front dominated
+		# step time in placement windows (soak match_timeouts).
+		if str(command.get("kind", "")) == MatchCommandService.SELECT_UNIT_CHOICE:
+			var attempt_act := str(_row_choice(row2).get("action", ""))
+			if attempt_act.ends_with("-place") and attempt_act != "ingress-place":
+				command = command.duplicate(true)
+				command["point"] = _choice_point(state, ai_player, command)
 		last_command = command.duplicate(true)
 		last_tag = str(row2.get("tag", ""))
 		var out := MatchCommandService.execute(state, ai_player, command, roller)
@@ -258,6 +296,11 @@ func step(state: Dictionary, ai_player: int, roller: Callable = Callable()) -> D
 				_reset_tried["%d:%s:%d:%d" % [int(state.get("turn", 1)), str(acted_choice.get("action", "")), int(acted_choice.get("model", -1)), int(acted_choice.get("target", -1))]] = true
 			if str(acted_choice.get("action", "")).ends_with("-place"):
 				_place_tried["%d:%s:%d:%d" % [int(state.get("turn", 1)), str(acted_choice.get("action", "")), int(acted_choice.get("model", -1)), int(acted_choice.get("target", -1))]] = true
+			if str(command.get("kind", "")) == MatchCommandService.FACTION_INTERACTIVE_ACTION:
+				_faction_tried[_faction_key(state, command)] = true
+			if last_tag == "deploy-place-nudge" and str(command.get("kind", "")) == MatchCommandService.PLACE_MODEL:
+				var nudge_dest: Vector2 = command.get("destination", Vector2.ZERO)
+				_deploy_nudge_tried["%d:%d:%.1f:%.1f" % [Deployment.current(state), int(command.get("model", -1)), nudge_dest.x, nudge_dest.y]] = true
 			if str(command.get("kind", "")) == MatchCommandService.PLACE_MODEL and not state.get("pending_move", {}).is_empty():
 				var placed_mid := int(command.get("model", -1))
 				_move_placed_models[placed_mid] = int(_move_placed_models.get(placed_mid, 0)) + 1
@@ -292,6 +335,10 @@ func step(state: Dictionary, ai_player: int, roller: Callable = Callable()) -> D
 		illegal_attempts += 1
 		last_error = str(adv_out.get("error", ""))
 	return {"acted": false, "error": last_error, "command": last_command, "tag": last_tag, "attempts": attempts}
+
+
+func _faction_key(state: Dictionary, row: Dictionary) -> String:
+	return "%d:%s:%s:%d:%d:%s" % [int(state.get("turn", 1)), str(state.get("phase", "")), str(row.get("action_id", "")), int(row.get("squad", -1)), int(row.get("target_squad", -1)), str(row.get("option", ""))]
 
 
 ## Extracts the unit-choice action id from a legal-action row (decision
@@ -377,8 +424,7 @@ func _decision_command(state: Dictionary, ai_player: int, rev: int, decision: Di
 			if act == "ingress-place":
 				u_pt = _ingress_point(state, int(opt.get("model", -1)))
 			command = {"kind": MatchCommandService.SELECT_UNIT_CHOICE, "choice": u_env, "point": u_pt, "revision": rev}
-			if act != "ingress-place" and act.ends_with("-place"):
-				command["point"] = _choice_point(state, ai_player, command)
+			# Non-ingress placement points are resolved lazily in step().
 			var explore := act.contains("reserve") or act.contains("deep") or act.contains("ingress") or act.begins_with("detachment-stratagem")
 			weight = 3 if explore and not passive else (1 if passive else 2)
 			# During deployment declarations, voluntary reserves must not
@@ -605,17 +651,18 @@ func _dedupe(rows: Array[Dictionary]) -> Array[Dictionary]:
 ## succeeds on a further duplicate. Preview-then-confirm windows (Surge
 ## moves) reject confirms that do not end as close as possible to their
 ## target, so _choice_point keeps searching until the pair validates.
-func _confirm_after_place(sim: Dictionary, ai_player: int, inner: Dictionary) -> bool:
+func _confirm_after_place(sim: Dictionary, ai_player: int, inner: Dictionary, raw_choices: Array) -> bool:
 	var confirm_env: Dictionary = {}
-	var decision := PendingDecisions.current(sim, DECISION_ORDER)
+	# Unit-actions decisions only: confirm options for placement windows live
+	# there, and scanning every decision source per candidate is prohibitive.
+	var decision := PendingDecisions.current(sim, ["unit-actions"])
 	if not decision.is_empty() and int(decision.get("priority_player_id", -1)) == ai_player:
 		for opt_var: Variant in decision.get("legal_options", []):
 			if not opt_var is Dictionary:
 				continue
 			var opt: Dictionary = opt_var
 			if str(opt.get("action", "")).ends_with("-confirm") and int(opt.get("target", -2)) in [int(inner.get("target", -1)), -1]:
-				var matched := _match_unit_choice_in(Combat.unit_choices(sim, ai_player), opt)
-				confirm_env = {"_decision_type": MatchCommandService.UNIT_CHOICE_ENVELOPE, "decision_id": str(decision.get("decision_id", "")), "option_id": str(opt.get("id", "")), "choice": matched}
+				confirm_env = {"_decision_type": MatchCommandService.UNIT_CHOICE_ENVELOPE, "decision_id": str(decision.get("decision_id", "")), "option_id": str(opt.get("id", "")), "choice": _match_unit_choice_in(raw_choices, opt)}
 				break
 	if confirm_env.is_empty():
 		# No projected confirm (raw window): a raw confirm choice is valid.
@@ -674,6 +721,11 @@ func _choice_point(state: Dictionary, ai_player: int, command: Dictionary) -> Ve
 		anchor = Vector2(state.units[model_id].position)
 	elif target_id >= 0 and not _living_squad_models(state, target_id).is_empty():
 		anchor = _squad_center(state, target_id)
+	var cache_win: Dictionary = state.get("unit_abilities", {}).get("window", {}) if state.get("unit_abilities", null) is Dictionary else {}
+	var cache_transport: Dictionary = state.get("unit_abilities", {}).get("transport_window", {}) if state.get("unit_abilities", null) is Dictionary else {}
+	var cache_key := "%d:%s:%d:%d:%s:%s" % [int(state.get("turn", 1)), act, model_id, target_id, var_to_str(anchor), var_to_str([cache_win.get("placements", {}), cache_win.get("positions", {}), cache_transport.get("placements", {})])]
+	if _point_cache.has(cache_key):
+		return _point_cache[cache_key]
 	var candidates: Array[Vector2] = [Vector2.ZERO]
 	for dist: float in [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0]:
 		for step_idx: int in range(8):
@@ -708,6 +760,9 @@ func _choice_point(state: Dictionary, ai_player: int, command: Dictionary) -> Ve
 	var sim_roller := func() -> int: return 3
 	var first_valid := Vector2.ZERO
 	var found_valid := false
+	# Raw choices are state-independent labels; compute once for confirm
+	# matching instead of per candidate simulation.
+	var raw_choices_once: Array = Combat.unit_choices(state, ai_player)
 	for pt: Vector2 in candidates:
 		var sim: Dictionary = state.duplicate(true)
 		var sim_command: Dictionary = command.duplicate(true)
@@ -718,9 +773,12 @@ func _choice_point(state: Dictionary, ai_player: int, command: Dictionary) -> Ve
 			if not found_valid:
 				first_valid = pt
 				found_valid = true
-			if _confirm_after_place(sim, ai_player, inner as Dictionary):
+			if _confirm_after_place(sim, ai_player, inner as Dictionary, raw_choices_once):
+				_point_cache[cache_key] = pt
 				return pt
-	return first_valid if found_valid else Vector2.ZERO
+	var result_point := first_valid if found_valid else Vector2.ZERO
+	_point_cache[cache_key] = result_point
+	return result_point
 
 
 ## First point satisfying the engine's own ingress validation (edge band for

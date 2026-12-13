@@ -274,6 +274,18 @@ func advance_one_player_step(owner: int) -> bool:
 			return true
 		return await wait_for(func(): return game.state.revision > revision_before_recovery, "opponent resolves recovered Fire Overwatch")
 
+	# Coherency casualties block phase close: the owning seat must remove a
+	# model before any end-turn command can advance the revision.
+	var coherency_decision: Dictionary = game._pending_ui_decision(["coherency"])
+	if not coherency_decision.is_empty():
+		var coh_revision: int = game.state.revision
+		if int(coherency_decision.get("priority_player_id", -1)) == owner and not coherency_decision.get("legal_options", []).is_empty():
+			var coh_model: int = int(coherency_decision.legal_options[0].get("model", -1))
+			var coh_payload: Dictionary = game._coherency_choice_payload(coh_model)
+			if game.mode == "client": game.request_coherency_removal.rpc_id(1, coh_payload, coh_revision)
+			else: game._apply_coherency_removal(owner, coh_payload, coh_revision)
+		return await wait_for(func(): return game.state.revision > coh_revision, "coherency removal")
+
 	var decision_owner: int = UnitActions.battle_actor(game.state)
 	var action := "battle-done"
 	if decision_owner <= 0:

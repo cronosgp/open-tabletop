@@ -19,6 +19,9 @@ func run() -> void:
 	root.add_child(game)
 	await process_frame
 	game._skip_first_run_model_setup()
+	# Downloads on so tactical launch enters model preparation (see
+	# test_match_launch_workflow) instead of the built-in fast path.
+	game.auto_models.set_pressed_no_signal(true)
 	game.ui_preferences_path = "user://configuration-parity.cfg"
 	game._open_settings_screen()
 	game.settings_categories.current_tab = 1

@@ -20,6 +20,10 @@ var _stall_count := 0
 ## rounded): prevents placement ping-pong loops when suggested deployment
 ## keeps failing (e.g. coherency) and nudges alone never progress the match.
 var _deploy_nudge_tried: Dictionary = {}
+## Simulated placement points by (turn, action, model, target, anchor,
+## window placements): _choice_point deep-duplicates the state per
+## candidate, so caching keeps multi-model placement windows affordable.
+var _point_cache: Dictionary = {}
 
 func reset() -> void:
 	_attempted.clear()
@@ -29,6 +33,7 @@ func reset() -> void:
 	_stall_key = ""
 	_stall_count = 0
 	_deploy_nudge_tried.clear()
+	_point_cache.clear()
 
 func step(state: Dictionary, ai_player: int, roller: Callable = Callable()) -> Dictionary:
 	if int(state.get("test_winner", 0)) != 0 or int(state.get("round", 1)) > 5:
@@ -718,21 +723,18 @@ func _movement_goal_for_squad(state: Dictionary, ai_player: int, sq: int) -> Vec
 ## succeeds on a further duplicate. Preview-then-confirm windows (Surge
 ## moves) reject confirms that do not end as close as possible to their
 ## target, so _choice_point keeps searching until the pair validates.
-func _confirm_after_place(sim: Dictionary, ai_player: int, inner: Dictionary) -> bool:
+func _confirm_after_place(sim: Dictionary, ai_player: int, inner: Dictionary, raw_choices: Array) -> bool:
 	var confirm_env: Dictionary = {}
-	var decision := PendingDecisions.current(sim, [
-		"mission-preparation", "awakened-attachment", "reanimation",
-		"combat-doctrines", "unit-actions", "oath-of-moment", "vowed-target",
-		"stratagems", "damage-allocation", "coherency", "escape-wounds",
-	])
+	# Unit-actions decisions only: confirm options for placement windows live
+	# there, and scanning every decision source per candidate is prohibitive.
+	var decision := PendingDecisions.current(sim, ["unit-actions"])
 	if not decision.is_empty() and int(decision.get("priority_player_id", -1)) == ai_player:
 		for opt_var: Variant in decision.get("legal_options", []):
 			if not opt_var is Dictionary:
 				continue
 			var opt: Dictionary = opt_var
 			if str(opt.get("action", "")).ends_with("-confirm") and int(opt.get("target", -2)) in [int(inner.get("target", -1)), -1]:
-				var matched := _match_unit_choice_in(Combat.unit_choices(sim, ai_player), opt)
-				confirm_env = {"_decision_type": MatchCommandService.UNIT_CHOICE_ENVELOPE, "decision_id": str(decision.get("decision_id", "")), "option_id": str(opt.get("id", "")), "choice": matched}
+				confirm_env = {"_decision_type": MatchCommandService.UNIT_CHOICE_ENVELOPE, "decision_id": str(decision.get("decision_id", "")), "option_id": str(opt.get("id", "")), "choice": _match_unit_choice_in(raw_choices, opt)}
 				break
 	if confirm_env.is_empty():
 		# No projected confirm (raw window): a raw confirm choice is valid.
@@ -793,6 +795,11 @@ func _choice_point(state: Dictionary, ai_player: int, command: Dictionary) -> Ve
 		anchor = Vector2(state.units[model_id].position)
 	elif target_id >= 0 and not _living_squad_models(state, target_id).is_empty():
 		anchor = _squad_center(state, target_id)
+	var cache_win: Dictionary = state.get("unit_abilities", {}).get("window", {}) if state.get("unit_abilities", null) is Dictionary else {}
+	var cache_transport: Dictionary = state.get("unit_abilities", {}).get("transport_window", {}) if state.get("unit_abilities", null) is Dictionary else {}
+	var cache_key := "%d:%s:%d:%d:%s:%s" % [int(state.get("turn", 1)), act, model_id, target_id, var_to_str(anchor), var_to_str([cache_win.get("placements", {}), cache_win.get("positions", {}), cache_transport.get("placements", {})])]
+	if _point_cache.has(cache_key):
+		return _point_cache[cache_key]
 	var candidates: Array[Vector2] = [Vector2.ZERO]
 	for dist: float in [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0]:
 		for step_idx: int in range(8):
@@ -827,6 +834,9 @@ func _choice_point(state: Dictionary, ai_player: int, command: Dictionary) -> Ve
 	var sim_roller := func() -> int: return 3
 	var first_valid := Vector2.ZERO
 	var found_valid := false
+	# Raw choices are state-independent labels; compute once for confirm
+	# matching instead of per candidate simulation.
+	var raw_choices_once: Array = Combat.unit_choices(state, ai_player)
 	for pt: Vector2 in candidates:
 		var sim: Dictionary = state.duplicate(true)
 		var sim_command: Dictionary = command.duplicate(true)
@@ -837,9 +847,12 @@ func _choice_point(state: Dictionary, ai_player: int, command: Dictionary) -> Ve
 			if not found_valid:
 				first_valid = pt
 				found_valid = true
-			if _confirm_after_place(sim, ai_player, inner as Dictionary):
+			if _confirm_after_place(sim, ai_player, inner as Dictionary, raw_choices_once):
+				_point_cache[cache_key] = pt
 				return pt
-	return first_valid if found_valid else Vector2.ZERO
+	var result_point := first_valid if found_valid else Vector2.ZERO
+	_point_cache[cache_key] = result_point
+	return result_point
 
 
 ## First point satisfying the engine's own ingress validation, or ZERO.
