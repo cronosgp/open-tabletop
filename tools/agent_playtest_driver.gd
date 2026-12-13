@@ -238,16 +238,17 @@ func _click_button(entry: Dictionary, intent: String) -> bool:
 func _wheel_over(pos: Vector2, ticks: int) -> void:
 	_mouse_at(pos)
 	await create_timer(0.03).timeout
-	for i: int in range(ticks):
+	var direction: MouseButton = MOUSE_BUTTON_WHEEL_DOWN if ticks >= 0 else MOUSE_BUTTON_WHEEL_UP
+	for i: int in range(absi(ticks)):
 		var ev := InputEventMouseButton.new()
-		ev.button_index = MOUSE_BUTTON_WHEEL_DOWN
+		ev.button_index = direction
 		ev.position = pos
 		ev.global_position = pos
 		ev.pressed = true
 		Input.parse_input_event(ev)
 		await create_timer(0.05).timeout
 		var rel := InputEventMouseButton.new()
-		rel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+		rel.button_index = direction
 		rel.position = pos
 		rel.global_position = pos
 		rel.pressed = false
@@ -1304,7 +1305,14 @@ func _find_declare(scan: Dictionary) -> Dictionary:
 func _cancel_open_draft() -> bool:
 	var draft: Variant = game.get("attack_draft")
 	if draft is Dictionary and not (draft as Dictionary).is_empty():
-		var b := await _find_button_scrolled(_scan(), ["Cancel plan"])
+		var b := _find_button(_scan(), ["Cancel plan"])
+		if b.is_empty():
+			for step: int in [4, -8, 16]:
+				await _wheel_over(Vector2(1080, 420), step)
+				await _wait(0.2)
+				b = _find_button(_scan(), ["Cancel plan"])
+				if not b.is_empty():
+					break
 		if not b.is_empty():
 			await _click_button(b, "cancel-attack-plan")
 			await _wait(0.2)
@@ -1355,6 +1363,9 @@ func _try_shoot(owner: int, turn: int) -> bool:
 				scan2 = _scan()
 			var conf := _find_declare(scan2)
 			if conf.is_empty():
+				# Declare may sit below the fold of the scrolling panel.
+				conf = await _find_button_scrolled(scan2, ["Declare shooting", "Declare melee attacks"])
+			if conf.is_empty():
 				# Plans with selectable weapon profiles stay invalid until a
 				# profile is chosen: click the offered profile buttons, then
 				# re-check Declare.
@@ -1368,6 +1379,8 @@ func _try_shoot(owner: int, turn: int) -> bool:
 					await _wait(0.2)
 					scan2 = _scan()
 					conf = _find_declare(scan2)
+					if conf.is_empty():
+						conf = await _find_button_scrolled(scan2, ["Declare shooting", "Declare melee attacks"])
 					if not conf.is_empty():
 						break
 			var conf_clicked := false
