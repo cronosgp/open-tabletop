@@ -20,6 +20,8 @@ signal threat_rings_toggled
 signal los_checker_toggled
 signal chat_requested
 signal ping_mode_toggled
+signal yield_mode_cycled
+signal seat_yield_mode_cycled(player: int)
 
 const UiTokens = preload("res://scripts/ui/theme/ui_tokens.gd")
 const UiTheme = preload("res://scripts/ui/theme/ui_theme.gd")
@@ -32,7 +34,7 @@ const ASSET_TOAST_WIDTH := 320.0
 enum Tool {
 	CONNECTION, OVERVIEW, FOCUS, ACTIVE_ACTION, PLAYER_1_SIDE, PLAYER_2_SIDE,
 	DATASHEET, ARMY, MISSION, TAPE_MEASURE, SCREENING_RINGS, THREAT_RINGS, LOS_CHECKER,
-	CHAT, BOARD_PING, GUIDE, HISTORY, DIAGNOSTICS, GUIDE_PROGRESS,
+	CHAT, BOARD_PING, YIELD_P1, YIELD_P2, GUIDE, HISTORY, DIAGNOSTICS, GUIDE_PROGRESS,
 }
 
 const TOOL_ICONS := {
@@ -86,6 +88,11 @@ var los_checker_active := false
 var ping_mode_active := false
 var spectator_mode := false
 var focus_binding := ""
+var yield_mode := "off"
+var yield_prefix := ""
+var yield_p1_label := "Off"
+var yield_p2_label := "Off"
+var yield_button: Button
 var round_label: Label
 var clock_label: Label
 var decision_label: Label
@@ -229,6 +236,17 @@ func _build() -> void:
 	UiTheme.apply_text_style(clock_label, UiTokens.TEXT_CAPTION, "semibold", UiTokens.GOLD_BRIGHT)
 	utility.add_child(clock_label)
 
+	yield_button = Button.new()
+	yield_button.name = "YieldModeButton"
+	yield_button.text = UiText.t("UI_YIELD_BUTTON", "%sYield: %s", ["", UiText.t("UI_YIELD_OFF", "Off")])
+	yield_button.focus_mode = Control.FOCUS_ALL
+	yield_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	yield_button.custom_minimum_size = Vector2(78, 32)
+	yield_button.tooltip_text = "Auto-pass 0 CP optional reactions & keep-roll prompts (Off → Phase → Round). Never spends CP or skips mandatory choices."
+	yield_button.pressed.connect(func(): yield_mode_cycled.emit())
+	UiTheme.apply_toolbar(yield_button)
+	utility.add_child(yield_button)
+
 	command_panel_button = Button.new()
 	command_panel_button.text = UiText.t("UI_HUD_SHOW_PANEL", "Show panel")
 	command_panel_button.focus_mode = Control.FOCUS_ALL
@@ -261,6 +279,8 @@ func _build() -> void:
 	DataslateIcons.apply(menu_button, "menu")
 	utility.add_child(menu_button)
 
+	yield_button.focus_neighbor_right = yield_button.get_path_to(command_panel_button)
+	command_panel_button.focus_neighbor_left = command_panel_button.get_path_to(yield_button)
 	command_panel_button.focus_neighbor_right = command_panel_button.get_path_to(tools_button)
 	tools_button.focus_neighbor_left = tools_button.get_path_to(command_panel_button)
 	tools_button.focus_neighbor_right = tools_button.get_path_to(menu_button)
@@ -475,6 +495,7 @@ func apply_theme_tokens() -> void:
 		tools_button.add_theme_stylebox_override(&"pressed", UiTheme.make_box(UiTokens.SURFACE_ACTIVE, UiTokens.GOLD, UiTokens.RADIUS_SM, 1, 10.0, 5.0))
 		tools_button.add_theme_stylebox_override(&"focus", UiTheme.focus_box(UiTokens.RADIUS_SM))
 		tools_button.add_theme_stylebox_override(&"disabled", UiTheme.make_box(UiTokens.SURFACE_WELL, UiTokens.BORDER_SUBTLE, UiTokens.RADIUS_SM, 1, 10.0, 5.0))
+	_sync_yield_button()
 	_refresh_step_visuals()
 	_refresh_decision_visuals()
 	_format_score()
@@ -691,6 +712,30 @@ func set_clock_text(text: String, flagged: bool = false) -> void:
 	clock_label.add_theme_color_override(&"font_color", UiTokens.DANGER if flagged else UiTokens.GOLD_BRIGHT)
 
 
+func set_yield_status(mode_id: String, prefix: String, p1_label: String, p2_label: String) -> void:
+	yield_mode = mode_id
+	yield_prefix = prefix
+	yield_p1_label = p1_label
+	yield_p2_label = p2_label
+	_sync_yield_button()
+
+
+func _sync_yield_button() -> void:
+	if yield_button == null:
+		return
+	var compact := get_viewport_rect().size.x < 1280.0
+	var mode_cap := UiText.t("UI_YIELD_OFF", "Off") if yield_mode == "off" else ("Ph" if compact and yield_mode == "phase" else ("Rd" if compact and yield_mode == "round" else (UiText.t("UI_YIELD_PHASE", "Phase") if yield_mode == "phase" else UiText.t("UI_YIELD_ROUND", "Round"))))
+	yield_button.text = UiText.t("UI_YIELD_BUTTON", "%sYield: %s", [yield_prefix, mode_cap])
+	if yield_mode == "off":
+		UiTheme.apply_toolbar(yield_button)
+	else:
+		yield_button.add_theme_stylebox_override(&"normal", UiTheme.make_box(UiTokens.SURFACE_ACTIVE, UiTokens.GOLD, UiTokens.RADIUS_SM, 1, 10.0, 5.0))
+		yield_button.add_theme_stylebox_override(&"hover", UiTheme.make_box(UiTokens.SURFACE_CARD, UiTokens.GOLD_BRIGHT, UiTokens.RADIUS_SM, 1, 10.0, 5.0))
+		yield_button.add_theme_stylebox_override(&"pressed", UiTheme.make_box(UiTokens.SURFACE_ACTIVE, UiTokens.GOLD_BRIGHT, UiTokens.RADIUS_SM, 1, 10.0, 5.0))
+		yield_button.add_theme_color_override(&"font_color", UiTokens.GOLD_BRIGHT)
+		yield_button.add_theme_color_override(&"font_hover_color", UiTokens.GOLD_BRIGHT)
+
+
 func set_spectator_mode(enabled: bool) -> void:
 	spectator_mode = enabled
 	if enabled and owner_label != null:
@@ -815,6 +860,8 @@ func _refresh_tools_menu() -> void:
 	_add_tool(Tool.LOS_CHECKER, ("✓ " if los_checker_active else "") + UiText.t("UI_HUD_LOS_CHECKER", "3D LOS checker"), true, "Preview exact 3D line of sight from the selected model to hovered units.")
 	_add_tool(Tool.CHAT, UiText.t("UI_HUD_CHAT", "Match chat"), true, "Open the match chat log and board ping controls.")
 	_add_tool(Tool.BOARD_PING, ("✓ " if ping_mode_active else "") + UiText.t("UI_HUD_PING", "Board ping"), not spectator_mode, "Click the 3D board to place a temporary ping for players.")
+	_add_tool(Tool.YIELD_P1, UiText.t("UI_YIELD_TOOL_P1", "Player 1 auto-pass: %s", [yield_p1_label]), not spectator_mode, "Cycle Player 1 auto-pass for 0 CP optional reactions (Off → Phase → Round).")
+	_add_tool(Tool.YIELD_P2, UiText.t("UI_YIELD_TOOL_P2", "Player 2 auto-pass: %s", [yield_p2_label]), not spectator_mode, "Cycle Player 2 auto-pass for 0 CP optional reactions (Off → Phase → Round).")
 	_add_tool(Tool.GUIDE, UiText.t("UI_HUD_GUIDE", "Guide"), true, "Open the field guide and full explanations.")
 	_add_tool(Tool.HISTORY, UiText.t("UI_HUD_LOG", "Log"), true, "Open the battle log.")
 	_add_tool(Tool.DIAGNOSTICS, UiText.t("UI_HUD_DIAGNOSTICS_WARNING", "Diagnostics · Model warning") if asset_badge.visible else UiText.t("UI_HUD_DIAGNOSTICS", "Diagnostics"))
@@ -870,6 +917,10 @@ func _activate_tool(id: int) -> void:
 		Tool.CHAT: chat_requested.emit()
 		Tool.BOARD_PING:
 			if not spectator_mode: ping_mode_toggled.emit()
+		Tool.YIELD_P1:
+			if not spectator_mode: seat_yield_mode_cycled.emit(1)
+		Tool.YIELD_P2:
+			if not spectator_mode: seat_yield_mode_cycled.emit(2)
 		Tool.GUIDE: help_requested.emit()
 		Tool.HISTORY: history_requested.emit()
 		Tool.DIAGNOSTICS: diagnostics_requested.emit()
@@ -891,6 +942,7 @@ func _fit_hud() -> void:
 	for button: Control in [command_panel_button, tools_button, menu_button]:
 		button.custom_minimum_size.x = utility_button_width
 	_format_score()
+	_sync_yield_button()
 	_sync_header_height()
 	_position_decision_fallback()
 	layout_changed.emit()

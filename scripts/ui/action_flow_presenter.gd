@@ -214,8 +214,12 @@ static func refresh_attack_plan(host) -> void:
 	else: assignment_lines.append("Assigned: " + "; ".join(confirmed_rows))
 	if not unassigned_models.is_empty(): assignment_lines.append("No target yet: " + ", ".join(unassigned_models))
 	host.plan_assignment_status.text = "\n".join(assignment_lines)
-	host.plan_assign_all.visible = not unassigned_models.is_empty()
-	host.plan_assign_all.disabled = host.plan_target.item_count == 0
+	var target_id := int(host.plan_target.get_selected_id())
+	var ready_entries: Array[Dictionary] = host.MainMatchFlow.eligible_unassigned_entries_for_target(host, target_id)
+	host.plan_assign_all.visible = not ready_entries.is_empty()
+	host.plan_assign_all.disabled = host.plan_target.item_count == 0 or ready_entries.is_empty()
+	if not ready_entries.is_empty():
+		host.plan_assign_all.text = UiText.t("UI_ASSIGN_ALL_READY", "Assign all ready models (%d) to target", [ready_entries.size()])
 	host.plan_steps.text += "\nReview: %d assignments • %d target units" % [host.attack_draft.entries.size(), target_order.size()]
 	if not target_names.is_empty(): host.plan_steps.text += "\nResolution order: " + " → ".join(target_names)
 	host.plan_confirm.text = "Declare melee attacks" if host.attack_draft.melee else "Declare shooting"

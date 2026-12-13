@@ -181,7 +181,8 @@ static func toggle_combat(host, layout: String = Combat.Terrain.DEFAULT_LAYOUT) 
 	host.state = candidate
 	host.state.auto_advance_empty_phases = host.auto_advance_empty_phases_choice == null or host.auto_advance_empty_phases_choice.button_pressed
 	host._reset_history()
-	host.selected = -1
+	if host.reaction_autopass != null: host.reaction_autopass.reset()
+	host._set_single_selection(-1)
 	host._spawn_pieces()
 	host.status.text = "Local combat exercise ready. Advance through Start turn and Command to move." if host.combat_enabled else "Local movement preview restored."
 	if not save_target_notice.is_empty(): host.status.text += " " + save_target_notice
@@ -277,6 +278,99 @@ static func apply_move(host, player: int, id: int, target: Vector2, revision: in
 	host.state.units[id].position = target
 	host.state.units[id].moved = true
 	host._feedback(player, "Moved %.2f units." % distance)
+	host._broadcast()
+
+static func apply_move_batch(host, player: int, placements: Array, revision: int = -1) -> void:
+	if host.mode == "host" and host.guest_id == 0:
+		host.status.text = "Wait for player 2."
+		return
+	if host.combat_enabled:
+		var result: Dictionary = host.MatchCommandService.execute(host.state, player, {"kind": host.MatchCommandService.PLACE_MODELS_BATCH, "placements": placements, "revision": revision, "allow_partial": true})
+		var blocked: Array = result.get("blocked", [])
+		var moved: Array = result.get("moved", [])
+		if str(result.get("error", "")).is_empty():
+			host.group_preview_rotation = 0.0
+			host.preview_facing = NAN
+			var telemetry: Variant = host.get("playtest_telemetry")
+			if telemetry != null:
+				telemetry.batch_move(str(host.state.get("phase", "")), placements.size(), moved.size(), blocked.size())
+			if moved.size() >= 1 and host.get("audio_manager") != null:
+				host.audio_manager.play_cue("ui_confirm")
+			if not blocked.is_empty():
+				var blocked_ids: Array[int] = []
+				for b: Dictionary in blocked:
+					blocked_ids.append(int(b.get("model", -1)))
+				var first: Dictionary = blocked[0]
+				var primary := int(first.get("model", -1))
+				if player == host._local_player() and primary >= 0:
+					host._set_batch_selection(blocked_ids, primary)
+				host._placement_result(player, primary, first.get("destination", Vector2.ZERO), str(first.get("reason", "Model blocked.")), float(first.get("destination_elevation", -1.0)), str(first.get("code", "movement_blocked")), str(first.get("recovery", "Choose another destination for the remaining model.")), result.get("details", []))
+			else:
+				var clear_id: int = int(moved[0]) if not moved.is_empty() else int(host.selected)
+				host._placement_result(player, clear_id, Vector2.ZERO, "")
+			host._present_match_command(player, result)
+		else:
+			var fail_id := int(result.get("primary_model", -1))
+			var fail_dest := Vector2.ZERO
+			var fail_elev := -1.0
+			if not blocked.is_empty():
+				var first_fail: Dictionary = blocked[0]
+				fail_id = int(first_fail.get("model", fail_id))
+				fail_dest = first_fail.get("destination", Vector2.ZERO)
+				fail_elev = float(first_fail.get("destination_elevation", -1.0))
+			host._placement_result(player, fail_id, fail_dest, str(result.get("error", "")), fail_elev, str(result.get("error_code", "")), str(result.get("recovery", "")), result.get("details", []))
+			host._present_match_command(player, result)
+		return
+	var working: Dictionary = host.state.duplicate(true)
+	var delta_sum := Vector2.ZERO
+	var valid_entries: Array[Dictionary] = []
+	for raw: Variant in placements:
+		if raw is Dictionary:
+			var id := int(raw.get("model", -1))
+			var dest: Vector2 = raw.get("destination", Vector2.ZERO)
+			if working.units.has(id):
+				valid_entries.append({"model": id, "destination": dest})
+				delta_sum += dest - (working.units[id].position as Vector2)
+	if valid_entries.is_empty():
+		host._feedback(player, "Select at least one miniature to move.")
+		return
+	var avg_dir := delta_sum.normalized() if delta_sum.length() > 0.001 else Vector2.RIGHT
+	valid_entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var pa := working.units[int(a.model)].position as Vector2
+		var pb := working.units[int(b.model)].position as Vector2
+		var da := pa.dot(avg_dir)
+		var db := pb.dot(avg_dir)
+		return int(a.model) < int(b.model) if is_equal_approx(da, db) else da > db
+	)
+	var moved_demo: Array[int] = []
+	var blocked_demo: Array[Dictionary] = []
+	for entry: Dictionary in valid_entries:
+		var id := int(entry.model)
+		var dest := entry.destination as Vector2
+		var val: Dictionary = host.Rules.validate_move_result(working, player, id, dest)
+		if bool(val.get("valid", false)):
+			working.units[id].position = dest
+			working.units[id].moved = true
+			moved_demo.append(id)
+		else:
+			blocked_demo.append({"model": id, "destination": dest, "code": str(val.get("code", "movement_blocked")), "reason": str(val.get("reason", "Movement blocked.")), "recovery": str(val.get("recovery", "Choose another destination."))})
+	if moved_demo.is_empty():
+		var first_demo: Dictionary = blocked_demo[0]
+		host._placement_result(player, int(first_demo.model), first_demo.destination, str(first_demo.reason), -1.0, str(first_demo.code), str(first_demo.recovery))
+		host._feedback(player, str(first_demo.reason))
+		return
+	host.state.clear()
+	host.state.merge(working, true)
+	host.group_preview_rotation = 0.0
+	if not blocked_demo.is_empty():
+		var b_ids: Array[int] = []
+		for b: Dictionary in blocked_demo: b_ids.append(int(b.model))
+		host._set_batch_selection(b_ids, b_ids[0])
+		host._placement_result(player, b_ids[0], blocked_demo[0].destination, str(blocked_demo[0].reason), -1.0, str(blocked_demo[0].code), str(blocked_demo[0].recovery))
+		host._feedback(player, "%d/%d moved; %d blocked." % [moved_demo.size(), valid_entries.size(), blocked_demo.size()])
+	else:
+		host._placement_result(player, moved_demo[0], Vector2.ZERO, "")
+		host._feedback(player, "Moved %d miniatures." % moved_demo.size())
 	host._broadcast()
 
 static func toggle_placement_details(host, expanded: bool) -> void:
@@ -412,6 +506,21 @@ static func apply_begin_contact(host, player: int, model: int, kind: String, rev
 	if not host.combat_enabled or (host.mode == "host" and host.guest_id == 0): return
 	var result: Variant = host.MatchCommandService.execute(host.state, player, {"kind": host.MatchCommandService.BEGIN_CONTACT, "model": model, "move_kind": kind, "revision": revision, "targets": targets, "objective": objective, "use_tactical_focus": use_tactical_focus, "use_devout_push": use_devout_push}, host._d6)
 	host._present_match_command(player, result)
+	if str(result.get("error", "")).is_empty():
+		var contact_window: Dictionary = host.state.get("pending_contact", {})
+		var locked_models: Variant = contact_window.get("locked", {})
+		if not contact_window.is_empty() and locked_models.has(host.selected):
+			var candidates: Array[int] = []
+			for candidate_key: Variant in contact_window.get("origins", {}):
+				candidates.append(int(candidate_key))
+			candidates.sort()
+			for candidate: int in candidates:
+				if locked_models.has(candidate):
+					continue
+				if host.state.units.has(candidate) and int(host.state.units[candidate].get("wounds", 0)) > 0:
+					host._set_single_selection(candidate)
+					host._refresh_for_selection()
+					break
 
 static func apply_contact_move(host, player: int, model: int, destination: Vector2, revision: int, destination_elevation: float = -1.0, destination_facing: float = NAN) -> void:
 	if not host.combat_enabled or (host.mode == "host" and host.guest_id == 0): return

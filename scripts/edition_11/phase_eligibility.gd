@@ -1,7 +1,10 @@
 extends RefCounted
 ## Pure rules-layer eligibility check for auto-skipping strictly empty phases.
-## Never skips when any legal unit action, reaction, or Fight-start trigger exists.
+## Never skips when any legal unit action, reaction, coherency casualty,
+## tactical discard, or Fight-start trigger exists.
 
+const Coherency = preload("res://scripts/edition_11/coherency_decision.gd")
+const Mission = preload("res://scripts/edition_11/chapter_approved.gd")
 const PhaseCloseGate = preload("res://scripts/edition_11/phase_close_gate.gd")
 const UnitActions = preload("res://scripts/edition_11/unit_actions.gd")
 
@@ -11,7 +14,7 @@ static func can_auto_skip(state: Dictionary, hooks: Dictionary = {}) -> Dictiona
 	if int(state.get("test_winner", 0)) != 0:
 		return {"skip": false}
 	var phase := str(state.get("phase", ""))
-	if phase not in ["start_turn", "charge", "fight"]:
+	if phase not in ["start_turn", "charge", "fight", "end_turn"]:
 		return {"skip": false}
 	var active_player := int(state.get("active", 0))
 	if active_player not in [1, 2]:
@@ -22,6 +25,8 @@ static func can_auto_skip(state: Dictionary, hooks: Dictionary = {}) -> Dictiona
 		return _start_turn_skip(state, active_player)
 	if phase == "charge":
 		return _charge_skip(state, active_player, hooks)
+	if phase == "end_turn":
+		return _end_turn_skip(state, active_player)
 	return _fight_skip(state, active_player)
 
 static func _charge_skip(state: Dictionary, active_player: int, hooks: Dictionary) -> Dictionary:
@@ -57,3 +62,12 @@ static func _start_turn_skip(state: Dictionary, active_player: int) -> Dictionar
 	if not UnitActions.choices(state, active_player).is_empty():
 		return {"skip": false}
 	return {"skip": true, "reason": "Start of Turn skipped (no Start of Turn abilities or decisions pending)."}
+
+static func _end_turn_skip(state: Dictionary, active_player: int) -> Dictionary:
+	if Coherency.incoherent_squad(state) != -1:
+		return {"skip": false}
+	if Mission.needs_tactical_end_turn_discard(state):
+		return {"skip": false}
+	if not UnitActions.choices(state, active_player).is_empty() or not UnitActions.choices(state, 3 - active_player).is_empty():
+		return {"skip": false}
+	return {"skip": true, "reason": "End of Turn skipped (no coherency removals or end-of-turn choices pending)."}

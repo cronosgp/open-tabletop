@@ -239,6 +239,53 @@ class VerificationTests(unittest.TestCase):
             # worker even when the early-error path works correctly.
             self.assertLess(runner.results[0]["seconds"], runner.timeout)
 
+    def test_shard_partitions_cover_every_suite_once(self):
+        suites = ["test_a", "test_b", "test_c", "test_d", "test_e", "test_f", "test_g"]
+        shards = [verification.apply_shard(suites, verification.parse_shard("%d/3" % index)) for index in (1, 2, 3)]
+        self.assertEqual(shards[0], ["test_a", "test_d", "test_g"])
+        self.assertEqual(shards[1], ["test_b", "test_e"])
+        self.assertEqual(shards[2], ["test_c", "test_f"])
+        merged = [suite for shard in shards for suite in shard]
+        self.assertEqual(sorted(merged), suites)
+
+    def test_shard_rejects_malformed_specs(self):
+        for bad in ("0/4", "5/4", "1/0", "x/4", "1", "1/2/3", "0/0", "-1/2"):
+            with self.assertRaises(ValueError, msg=bad):
+                verification.parse_shard(bad)
+        self.assertIsNone(verification.parse_shard(""))
+        self.assertIsNone(verification.parse_shard(None))
+        self.assertEqual(verification.apply_shard(["a", "b"], None), ["a", "b"])
+
+    def test_workers_must_be_positive(self):
+        with patch.object(sys, "argv", ["verify.py", "--workers", "0"]), redirect_stdout(io.StringIO()):
+            with self.assertRaises(SystemExit) as caught:
+                verification.main()
+        self.assertNotEqual(caught.exception.code, 0)
+
+    def test_partition_separates_network_suites(self):
+        regular, network = verification.partition_suites(
+            ["test_rules", "test_network", "test_attack_plan_network", "test_ui_localization"])
+        self.assertEqual(regular, ["test_rules", "test_ui_localization"])
+        self.assertEqual(network, ["test_network", "test_attack_plan_network"])
+
+    def test_results_sort_back_to_selection_order(self):
+        results = [{"name": name} for name in (
+            "test_b", "startup", "test_a_network_client", "import",
+            "test_a_network_host", "python")]
+        ordered = [entry["name"] for entry in verification.sort_results(
+            results, ["test_b", "test_a_network"])]
+        self.assertEqual(ordered, [
+            "import", "python", "startup", "test_b",
+            "test_a_network_host", "test_a_network_client"])
+
+    def test_report_metadata_records_workers_shard_and_skip_python(self):
+        report = verification.report_metadata(
+            "nightly", "godot", ["test_a"], True, 30, "2026-10-21T00:00:00+00:00",
+            workers=4, shard=(2, 4), skip_python=True)
+        self.assertEqual(report["workers"], 4)
+        self.assertEqual(report["shard"], "2/4")
+        self.assertTrue(report["skip_python"])
+
     def test_timeout_terminates_process_and_retains_log(self):
         with tempfile.TemporaryDirectory() as directory:
             runner = verification.Runner("unused", Path(directory), Path(directory), 0.4)

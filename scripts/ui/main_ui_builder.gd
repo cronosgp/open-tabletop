@@ -28,6 +28,9 @@ static func build(host) -> void:
 	host.home_nav_button.custom_minimum_size.y = 34
 	host.combat_hud = host.CombatHud.new()
 	layer.add_child(host.combat_hud)
+	host.marquee_overlay = preload("res://scripts/ui/marquee_selection_overlay.gd").new()
+	layer.add_child(host.marquee_overlay)
+	layer.move_child(host.marquee_overlay, 0)
 	host.decision_label = host.combat_hud.decision_label
 	host.objective_summary = host.combat_hud.objective_label
 	host.combat_hud.menu_requested.connect(host._open_home)
@@ -66,6 +69,12 @@ static func build(host) -> void:
 	)
 	host.combat_hud.ping_mode_toggled.connect(func():
 		if host.m11_session != null: host.m11_session.toggle_ping_mode(host)
+	)
+	host.combat_hud.yield_mode_cycled.connect(func():
+		host._cycle_yield_mode()
+	)
+	host.combat_hud.seat_yield_mode_cycled.connect(func(player: int):
+		host._cycle_yield_mode(player)
 	)
 	host.match_tabs = TabContainer.new()
 	host.match_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -385,8 +394,8 @@ static func build(host) -> void:
 	advanced.add_child(host.checked_rosters_choice)
 	host.auto_advance_empty_phases_choice = CheckBox.new()
 	host.auto_advance_empty_phases_choice.button_pressed = true
-	host.auto_advance_empty_phases_choice.text = "Auto-advance empty Start of Turn / Charge / Fight phases"
-	host.auto_advance_empty_phases_choice.tooltip_text = "Automatically skip empty Start of Turn (straight into Command), Charge when zero units can legally charge, and Fight when zero units can fight. Never skips start-of-turn choices, reactions, Fight-start Battle-shock, or pending decisions."
+	host.auto_advance_empty_phases_choice.text = "Auto-advance empty Start of Turn / Charge / Fight / End of Turn phases"
+	host.auto_advance_empty_phases_choice.tooltip_text = "Automatically skip empty Start of Turn (straight into Command), Charge when zero units can legally charge, Fight when zero units can fight (and base-locked Pile-in/Consolidation steps), and empty End of Turn steps. Never skips start-of-turn choices, reactions, Fight-start Battle-shock, coherency removals, Tactical discard, or pending decisions."
 	advanced.add_child(host.auto_advance_empty_phases_choice)
 	host.checked_rosters_choice.toggled.connect(func(active: bool):
 		if active:
@@ -1329,6 +1338,9 @@ static func build(host) -> void:
 	host.movement_choices = preload("res://scripts/ui/movement_choices.gd").new()
 	column.add_child(host.movement_choices)
 	host.movement_choices.choice_selected.connect(func(index: int): host.movement_choice.select(index); host._refresh())
+	host.select_squad_button = host._button(column, "Select whole squad", host._toggle_select_whole_squad)
+	host.select_squad_button.tooltip_text = "Select all living models in the selected squad for formation movement (or double-click / drag a box over models)."
+	host.select_squad_button.visible = false
 	host.begin_move_button = host._button(column, "Begin move", host._request_begin_movement)
 	host.begin_move_button.tooltip_text = "Start the selected move for the unit. Review any roll or required decision before placing models; positions are committed only when you confirm squad movement."
 	host.escape_wound_button = host._button(column, "Allocate escape wound to selected model", host._request_escape_wound)
@@ -1642,7 +1654,7 @@ static func build(host) -> void:
 	field_guide.bbcode_enabled = true
 	field_guide.fit_content = true
 	field_guide.scroll_active = false
-	field_guide.text = "[color=#e3b75c][b]TURN RAIL[/b][/color]\nThe gold phase is active. R# and P# show the round and active player; the decision line identifies who has priority now.\n\n[color=#e3b75c][b]CURRENT ACTION[/b][/color]\nThe banner below the rail names who acts and the next required task. Follow the available controls in the Command panel; phase progression stays gated while required choices remain.\n\n[color=#e3b75c][b]ARMY LIST[/b][/color]\nThe left panel keeps the selected model and the active player's units. Each model is named by its place in the unit, such as Intercessor Sergeant and Intercessor 1. Other squads use their unit names too; a Sergeant label appears only when that unit has a sergeant model. Rows show wounds or Destroyed/Reserves, and the unit row shows Steady or Battle-shocked. Choosing a row selects that model and frames it. The arrow beside a unit hides its models. Models folds or expands every unit. Hide closes the panel. Choose Army in Tools to reopen it.\n\n[color=#e3b75c][b]TABLE CONTROLS[/b][/color]\nLeft-click a miniature to select it. Right-click to place a move or choose a target. Use the wheel to zoom, middle-drag to orbit and the camera pan keys shown in Settings to pan. In Tools, Selected unit centers the selected unit. Player 1 side and Player 2 side return the camera to that player's table edge. The P1 and P2 marks stay on those edges.\n\n[color=#e3b75c][b]PANEL NAVIGATION[/b][/color]\nWhen a panel opens, focus moves to its first available control. Use Tab or the arrow keys to move between controls and Enter/Space to activate. Escape/Cancel closes a tactical overlay. From the match board or local-player handoff it opens the match menu; Escape in that menu returns to the match. The handoff prompt returns without revealing the pending decision.\n\n[color=#e3b75c][b]READ-ONLY PANELS[/b][/color]\nThe army list, Help, Settings and the battle log are local screens. Reading them does not submit a gameplay action. LAN matches continue while they are open."
+	field_guide.text = "[color=#e3b75c][b]TURN RAIL[/b][/color]\nThe gold phase is active. R# and P# show the round and active player; the decision line identifies who has priority now.\n\n[color=#e3b75c][b]CURRENT ACTION[/b][/color]\nThe banner below the rail names who acts and the next required task. Follow the available controls in the Command panel; phase progression stays gated while required choices remain.\n\n[color=#e3b75c][b]ARMY LIST[/b][/color]\nThe left panel keeps the selected model and the active player's units. Each model is named by its place in the unit, such as Intercessor Sergeant and Intercessor 1. Other squads use their unit names too; a Sergeant label appears only when that unit has a sergeant model. Rows show wounds or Destroyed/Reserves, and the unit row shows Steady or Battle-shocked. Choosing a row selects that model and frames it. The arrow beside a unit hides its models. Models folds or expands every unit. Hide closes the panel. Choose Army in Tools to reopen it.\n\n[color=#e3b75c][b]TABLE CONTROLS[/b][/color]\nLeft-click a miniature to select it. Right-click to place a move or choose a target. Use the wheel to zoom, middle-drag to orbit and the camera pan keys shown in Settings to pan. In Tools, Selected unit centers the selected unit. Player 1 side and Player 2 side return the camera to that player's table edge. The P1 and P2 marks stay on those edges.\n\n[color=#e3b75c][b]PANEL NAVIGATION[/b][/color]\nWhen a panel opens, focus moves to its first available control. Use Tab or the arrow keys to move between controls and Enter/Space to activate. Escape/Cancel closes a tactical overlay. From the match board or local-player handoff it opens the match menu; Escape in that menu returns to the match. The handoff prompt returns without revealing the pending decision.\n\n[color=#e3b75c][b]SQUAD FORMATION MOVEMENT[/b][/color]\nIn Movement or Deployment, left-drag a box over your models to select several at once, then right-click the destination to place the whole formation. Double-click a model or press G to toggle between selecting the whole squad and a single model; the Select whole squad button does the same. Shift+Click adds or removes one model from the current selection. Shift+Q/E rotates the formation preview before placing. If some models are blocked, the ready models stage, the blocked ones stay selected, and you can right-click a new destination for the remaining stragglers.\n\n[color=#e3b75c][b]REACTION AUTO-PASS (YIELD)[/b][/color]\nOptional 0 CP reaction and keep-roll prompts never spend CP and never skip a mandatory choice. Press Y, use the Yield chip in the top bar, or choose Player 1/2 auto-pass in Tools to cycle Off, Phase, or Round for the current seat. While armed, eligible optional prompts are declined automatically until the phase or round ends.\n\n[color=#e3b75c][b]READ-ONLY PANELS[/b][/color]\nThe army list, Help, Settings and the battle log are local screens. Reading them does not submit a gameplay action. LAN matches continue while they are open."
 	reference.add_child(field_guide)
 	reference.add_child(host.WeaponKeywordHelp.new())
 	var inspector_btn: Button = host._button(reference, "Capability Provenance Inspector…", func():

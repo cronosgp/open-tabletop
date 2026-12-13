@@ -86,6 +86,37 @@ class TestDetachmentSweep(unittest.TestCase):
                                       False, 10, roster_mode="bogus")
 
 
+class TestShardJobs(unittest.TestCase):
+    def test_round_robin_shards_cover_all_jobs_once(self):
+        jobs = [{"match_id": str(i)} for i in range(10)]
+        shards = [run_rules_soak.shard_jobs(jobs, index, 4) for index in (1, 2, 3, 4)]
+        merged = [job["match_id"] for shard in shards for job in shard]
+        self.assertEqual(sorted(merged, key=int), [str(i) for i in range(10)])
+        self.assertEqual([j["match_id"] for j in shards[0]], ["0", "4", "8"])
+        self.assertEqual(run_rules_soak.shard_jobs(jobs, 1, 1), jobs)
+
+    def test_invalid_shards_rejected(self):
+        for index, count in ((0, 4), (5, 4), (1, 0), (2, 1)):
+            with self.assertRaises(ValueError):
+                run_rules_soak.shard_jobs([], index, count)
+
+    def test_jobs_carry_max_match_seconds(self):
+        jobs = run_rules_soak.build_jobs(2, sorted(CATALOG), CATALOG, "mixed", 0, False, 100,
+                                         max_match_seconds=42)
+        self.assertTrue(all(job["max_match_seconds"] == 42 for job in jobs))
+
+    def test_merge_summaries_combines_matches_and_totals(self):
+        merged = rules_coverage_report.merge_summaries([
+            {"run_id": "s1", "catalog": {"factions": CATALOG},
+             "matches": [{"status": "pass"}, {"status": "stall"}]},
+            {"run_id": "s2", "catalog": {"factions": {}},
+             "matches": [{"status": "pass"}]},
+        ])
+        self.assertEqual(len(merged["matches"]), 3)
+        self.assertEqual(merged["totals"], {"pass": 2, "stall": 1})
+        self.assertEqual(merged["catalog"], {"factions": CATALOG})
+
+
 class TestPartitionMerge(unittest.TestCase):
     def test_partition_round_robin(self):
         jobs = [{"match_id": str(i)} for i in range(10)]

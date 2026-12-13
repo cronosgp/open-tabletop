@@ -188,7 +188,8 @@ func _handle_pending_decisions(state: Dictionary, ai_player: int, rev: int, roll
 				raw_choices = Combat.CoreReactions.choices(state, ai_player)
 			if not raw_choices.is_empty():
 				var picked_raw: Dictionary = _pick_raw_choice(raw_choices, int(state.get("turn", 1)))
-				return _exec(state, ai_player, {"kind": MatchCommandService.SELECT_UNIT_CHOICE, "choice": picked_raw, "point": Vector2.ZERO, "revision": rev}, roller)
+				var raw_point := _choice_point(state, ai_player, {"kind": MatchCommandService.SELECT_UNIT_CHOICE, "choice": picked_raw, "point": Vector2.ZERO, "revision": rev})
+				return _exec(state, ai_player, {"kind": MatchCommandService.SELECT_UNIT_CHOICE, "choice": picked_raw, "point": raw_point, "revision": rev}, roller)
 		return {}
 	if int(decision.get("priority_player_id", -1)) != ai_player:
 		return {}
@@ -219,6 +220,19 @@ func _handle_pending_decisions(state: Dictionary, ai_player: int, rev: int, roll
 			var esc_env := {"_decision_type": MatchCommandService.ESCAPE_WOUND_DECISION_ENVELOPE, "decision_id": dec_id, "option_id": opt_id, "choice": _option_to_choice(chosen)}
 			return _exec(state, ai_player, {"kind": MatchCommandService.ALLOCATE_ESCAPE_WOUND, "choice": esc_env, "revision": rev}, roller)
 		"stratagems":
+			# Validate any paid re-roll against the engine before submitting;
+			# an unavailable stratagem (CP, window flag, wrong roll kind)
+			# falls back to accepting the current result instead of stalling.
+			var strat_id := str(chosen.get("value", ""))
+			if not strat_id.is_empty():
+				var use_err := Combat.Stratagems.use_error(state, ai_player, int(chosen.get("target", -1)), strat_id, rev)
+				if not use_err.is_empty():
+					for fallback_var: Variant in options:
+						var fallback: Dictionary = fallback_var
+						if str(fallback.get("value", "")).is_empty():
+							chosen = fallback
+							opt_id = str(chosen.get("id", ""))
+							break
 			var st_env := {"_decision_type": MatchCommandService.STRATAGEM_DECISION_ENVELOPE, "decision_id": dec_id, "option_id": opt_id, "choice": _option_to_choice(chosen)}
 			return _exec(state, ai_player, {"kind": MatchCommandService.COMMAND_REACTION, "choice": st_env, "revision": rev}, roller)
 		"reanimation":
@@ -230,6 +244,8 @@ func _handle_pending_decisions(state: Dictionary, ai_player: int, rev: int, roll
 			var u_pt := Vector2.ZERO
 			if str(chosen.get("action", "")) == "ingress-place":
 				u_pt = _ingress_point(state, int(chosen.get("model", -1)))
+			elif str(chosen.get("action", "")).ends_with("-place"):
+				u_pt = _choice_point(state, ai_player, {"kind": MatchCommandService.SELECT_UNIT_CHOICE, "choice": u_env, "point": Vector2.ZERO, "revision": rev})
 			var u_res := _exec(state, ai_player, {"kind": MatchCommandService.SELECT_UNIT_CHOICE, "choice": u_env, "point": u_pt, "revision": rev}, roller, options.size() <= 1)
 			if bool(u_res.get("acted", false)) or options.size() <= 1:
 				return u_res
@@ -242,7 +258,12 @@ func _handle_pending_decisions(state: Dictionary, ai_player: int, rev: int, roll
 					_mark_tried("attach:%d:%d" % [ai_player, int(alt.get("model", -1))])
 				var alt_choice := _match_unit_choice_in(raw_choices, alt)
 				var alt_env := {"_decision_type": MatchCommandService.UNIT_CHOICE_ENVELOPE, "decision_id": dec_id, "option_id": alt_id, "choice": alt_choice}
-				var alt_res := _exec(state, ai_player, {"kind": MatchCommandService.SELECT_UNIT_CHOICE, "choice": alt_env, "point": Vector2.ZERO, "revision": rev}, roller, false)
+				var alt_point := Vector2.ZERO
+				if str(alt.get("action", "")) == "ingress-place":
+					alt_point = _ingress_point(state, int(alt.get("model", -1)))
+				elif str(alt.get("action", "")).ends_with("-place"):
+					alt_point = _choice_point(state, ai_player, {"kind": MatchCommandService.SELECT_UNIT_CHOICE, "choice": alt_env, "point": Vector2.ZERO, "revision": rev})
+				var alt_res := _exec(state, ai_player, {"kind": MatchCommandService.SELECT_UNIT_CHOICE, "choice": alt_env, "point": alt_point, "revision": rev}, roller, false)
 				if bool(alt_res.get("acted", false)):
 					return alt_res
 			illegal_commands += 1
@@ -344,6 +365,14 @@ func _opt_key(turn: int, source: String, opt: Dictionary) -> String:
 
 
 func _pick_option(source: String, options: Array, dec_id: String, turn: int = 0) -> Dictionary:
+	# Stratagem reaction windows: keeping the current result (empty value)
+	# always progresses the match, so prefer it even when the tried-cache
+	# already holds an identical accept from an earlier window this turn.
+	if source == "stratagems":
+		for opt_var0: Variant in options:
+			var opt0: Dictionary = opt_var0
+			if str(opt0.get("value", "")).is_empty():
+				return opt0
 	var fallback: Dictionary = options[0]
 	var setup_source := source in ["unit-actions", "mission-preparation"]
 	for opt_var: Variant in options:
@@ -683,6 +712,135 @@ func _movement_goal_for_squad(state: Dictionary, ai_player: int, sq: int) -> Vec
 	var enemy := 2 if ai_player == 1 else 1
 	var tgt := _nearest_target_squad(state, sq, _living_owner_squads(state, enemy))
 	return _squad_center(state, tgt) if tgt >= 0 else origin
+
+## True when a placement previewed on `sim` needs no follow-up confirm, the
+## placement set is still incomplete, or the matching confirm choice also
+## succeeds on a further duplicate. Preview-then-confirm windows (Surge
+## moves) reject confirms that do not end as close as possible to their
+## target, so _choice_point keeps searching until the pair validates.
+func _confirm_after_place(sim: Dictionary, ai_player: int, inner: Dictionary) -> bool:
+	var confirm_env: Dictionary = {}
+	var decision := PendingDecisions.current(sim, [
+		"mission-preparation", "awakened-attachment", "reanimation",
+		"combat-doctrines", "unit-actions", "oath-of-moment", "vowed-target",
+		"stratagems", "damage-allocation", "coherency", "escape-wounds",
+	])
+	if not decision.is_empty() and int(decision.get("priority_player_id", -1)) == ai_player:
+		for opt_var: Variant in decision.get("legal_options", []):
+			if not opt_var is Dictionary:
+				continue
+			var opt: Dictionary = opt_var
+			if str(opt.get("action", "")).ends_with("-confirm") and int(opt.get("target", -2)) in [int(inner.get("target", -1)), -1]:
+				var matched := _match_unit_choice_in(Combat.unit_choices(sim, ai_player), opt)
+				confirm_env = {"_decision_type": MatchCommandService.UNIT_CHOICE_ENVELOPE, "decision_id": str(decision.get("decision_id", "")), "option_id": str(opt.get("id", "")), "choice": matched}
+				break
+	if confirm_env.is_empty():
+		# No projected confirm (raw window): a raw confirm choice is valid.
+		for c_var: Variant in Combat.unit_choices(sim, ai_player):
+			if not c_var is Dictionary:
+				continue
+			var c: Dictionary = c_var
+			if str(c.get("action", "")).ends_with("-confirm") and int(c.get("target", -2)) in [int(inner.get("target", -1)), -1]:
+				confirm_env = c
+				break
+	if confirm_env.is_empty():
+		return true
+	var win: Dictionary = sim.get("unit_abilities", {}).get("window", {}) if sim.get("unit_abilities", null) is Dictionary else {}
+	var placed_count := 0
+	for key: String in ["placements", "positions"]:
+		if win.get(key, null) is Dictionary:
+			placed_count = maxi(placed_count, (win[key] as Dictionary).size())
+	var needed := 0
+	if win.get("models", null) is Array:
+		needed = (win["models"] as Array).size()
+	elif int(inner.get("target", -1)) >= 0:
+		needed = _living_squad_models(sim, int(inner.get("target", -1))).size()
+	if needed > 0 and placed_count < needed:
+		return true
+	var confirm_sim: Dictionary = sim.duplicate(true)
+	var sim_roller := func() -> int: return 3
+	var out: Dictionary = MatchCommandService.execute(confirm_sim, ai_player, {"kind": MatchCommandService.SELECT_UNIT_CHOICE, "choice": confirm_env, "point": Vector2.ZERO, "revision": int(confirm_sim.get("revision", 0))}, sim_roller)
+	return str(out.get("error", "")).is_empty()
+
+
+## First point that the engine itself accepts for a placement-style unit
+## choice, found by simulating the choice on a duplicated state over ring
+## candidates around the relevant anchor (transport for disembarks, else
+## the acting model / target squad). ZERO when the choice is not a
+## placement action or no candidate validates (the caller's fallbacks and
+## pass/confirm options then carry progression). Submitting placement
+## choices at a fixed ZERO point stalls matches (e.g. disembark placements
+## must sit within inches of the transport, not the board centre).
+func _choice_point(state: Dictionary, ai_player: int, command: Dictionary) -> Vector2:
+	var choice: Variant = command.get("choice", {})
+	if not choice is Dictionary:
+		return Vector2.ZERO
+	var inner: Variant = (choice as Dictionary).get("choice", choice)
+	if not inner is Dictionary:
+		return Vector2.ZERO
+	var act := str((inner as Dictionary).get("action", ""))
+	if not act.ends_with("-place"):
+		return Vector2.ZERO
+	var anchor := Vector2.ZERO
+	var model_id := int((inner as Dictionary).get("model", -1))
+	var target_id := int((inner as Dictionary).get("target", -1))
+	if act.begins_with("transport-"):
+		var window: Dictionary = state.get("unit_abilities", {}).get("transport_window", {}) if state.get("unit_abilities", null) is Dictionary else {}
+		var transport_id := int(window.get("transport", -1))
+		if transport_id >= 0 and state.get("units", {}).has(transport_id):
+			anchor = Vector2(state.units[transport_id].position)
+	elif model_id >= 0 and state.get("units", {}).has(model_id):
+		anchor = Vector2(state.units[model_id].position)
+	elif target_id >= 0 and not _living_squad_models(state, target_id).is_empty():
+		anchor = _squad_center(state, target_id)
+	var candidates: Array[Vector2] = [Vector2.ZERO]
+	for dist: float in [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0]:
+		for step_idx: int in range(8):
+			candidates.append(anchor + Vector2.from_angle(TAU * float(step_idx) / 8.0) * dist)
+	# Seek candidates straight at surge/enemy targets: closest-possible
+	# confirms need points along the target bearing, which rings rarely hit.
+	var seek_squads: Array[int] = []
+	var win_now: Dictionary = state.get("unit_abilities", {}).get("window", {}) if state.get("unit_abilities", null) is Dictionary else {}
+	for skey: String in ["surge_target", "enemy_target", "target"]:
+		if int(win_now.get(skey, -1)) >= 0 and int(win_now.get(skey, -1)) not in seek_squads:
+			seek_squads.append(int(win_now.get(skey, -1)))
+	var inner_details: Variant = (inner as Dictionary).get("details", {})
+	if inner_details is Dictionary and int((inner_details as Dictionary).get("enemy_target", -1)) >= 0 and int((inner_details as Dictionary).get("enemy_target", -1)) not in seek_squads:
+		seek_squads.append(int((inner_details as Dictionary).get("enemy_target", -1)))
+	var ref_squad := target_id
+	if model_id >= 0 and state.get("units", {}).has(model_id):
+		ref_squad = int(state.units[model_id].get("squad", -1))
+	if ref_squad >= 0 and state.get("squads", {}).has(ref_squad):
+		var owner_side := int(state.squads[ref_squad].get("owner", ai_player))
+		var nearest_enemy := _nearest_target_squad(state, ref_squad, _living_owner_squads(state, 2 if owner_side == 1 else 1))
+		if nearest_enemy >= 0 and nearest_enemy not in seek_squads:
+			seek_squads.append(nearest_enemy)
+	for seek_sq: int in seek_squads:
+		if seek_sq < 0 or not state.get("squads", {}).has(seek_sq) or _living_squad_models(state, seek_sq).is_empty():
+			continue
+		var seek_center := _squad_center(state, seek_sq)
+		var seek_delta := seek_center - anchor
+		if seek_delta.length() <= 0.01:
+			continue
+		for dist2: float in [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0]:
+			candidates.append(anchor + seek_delta.normalized() * dist2)
+	var sim_roller := func() -> int: return 3
+	var first_valid := Vector2.ZERO
+	var found_valid := false
+	for pt: Vector2 in candidates:
+		var sim: Dictionary = state.duplicate(true)
+		var sim_command: Dictionary = command.duplicate(true)
+		sim_command["point"] = pt
+		sim_command["revision"] = int(sim.get("revision", 0))
+		var out: Dictionary = MatchCommandService.execute(sim, ai_player, sim_command, sim_roller)
+		if str(out.get("error", "")).is_empty():
+			if not found_valid:
+				first_valid = pt
+				found_valid = true
+			if _confirm_after_place(sim, ai_player, inner as Dictionary):
+				return pt
+	return first_valid if found_valid else Vector2.ZERO
+
 
 ## First point satisfying the engine's own ingress validation, or ZERO.
 func _ingress_point(state: Dictionary, model: int) -> Vector2:

@@ -48,6 +48,8 @@ def summarize(records):
     cancels = Counter()
     cancel_dwell = defaultdict(list)
     previews = Counter()
+    batch_moves = []
+    autopass = Counter()
     kinds = Counter()
     for record in records:
         kind = str(record.get("kind", "unknown"))
@@ -64,6 +66,10 @@ def summarize(records):
             cancel_dwell[window].append(float(record.get("dwell_ms", 0) or 0))
         elif kind == "preview_inspected":
             previews[str(record.get("weapon_id", "unknown"))] += 1
+        elif kind == "batch_move":
+            batch_moves.append(record)
+        elif kind == "reaction_autopass":
+            autopass[f"{record.get('mode', '?')} / {record.get('source', record.get('kind', '?'))} / {record.get('phase', '?')}"] += 1
     # Note: illegal_action_attempt records carry their own inner "kind" field
     # for the attempted action; the outer record kind is the telemetry kind.
     lines = [
@@ -97,6 +103,23 @@ def summarize(records):
     lines.append(f"- Total previews: {sum(previews.values())}")
     for weapon, count in previews.most_common(10):
         lines.append(f"- {weapon}: {count}")
+    lines += ["", "## Batch formation moves", ""]
+    if batch_moves:
+        lines.append(f"- Batch moves: {len(batch_moves)}")
+        lines.append(f"- Requested: {sum(int(r.get('requested', 0) or 0) for r in batch_moves)}")
+        lines.append(f"- Moved: {sum(int(r.get('moved', 0) or 0) for r in batch_moves)}")
+        lines.append(f"- Blocked: {sum(int(r.get('blocked', 0) or 0) for r in batch_moves)}")
+        by_phase = Counter(str(r.get("phase", "unknown")) for r in batch_moves)
+        for phase, count in by_phase.most_common(10):
+            lines.append(f"- {phase}: {count}")
+    else:
+        lines.append("- (none recorded)")
+    lines += ["", "## Reaction auto-pass (Yield)", ""]
+    if autopass:
+        for key, count in autopass.most_common(10):
+            lines.append(f"- {key}: {count}")
+    else:
+        lines.append("- (none recorded)")
     lines.append("")
     return "\n".join(lines)
 

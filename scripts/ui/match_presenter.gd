@@ -7,6 +7,11 @@ const PerfMetrics = preload("res://scripts/ui/perf_metrics.gd")
 static func refresh(host) -> void:
 	var t_refresh := PerfMetrics.scope_begin(host, &"refresh_total")
 	host.hover_guides_dirty = true
+	if host.reaction_autopass != null:
+		host.reaction_autopass.sync_state(host.state)
+		host._sync_yield_hud()
+	host._sanitize_selected_models()
+	var active_batch: Array[int] = host._normalized_selected_models()
 	if host._ui_refresh_depth == 0 and host.decision_footer != null: host.decision_footer.restore()
 	host._ui_refresh_depth += 1
 	if host._ui_refresh_depth == 1:
@@ -151,6 +156,7 @@ static func refresh(host) -> void:
 		if unit.moved: color = color.darkened(0.4)
 		if host.combat_enabled and host.state.units.has(host.selected) and unit.squad == host.state.units[host.selected].squad: color = color.lightened(0.12)
 		if id == host.selected: color = Color("f2df83")
+		elif id in active_batch: color = Color("e8d068")
 		if previews.has(id): color = Color("a88fea")
 		var piece_material: Variant = host._material(color)
 		if host.pieces[id].material_override != piece_material:
@@ -518,41 +524,57 @@ static func refresh(host) -> void:
 	host.log_toggle.visible = host.combat_enabled
 	host.event_log.visible = host.combat_enabled and host.log_toggle.button_pressed
 	host._refresh_result_summary()
-	if host.combat_enabled and host.event_log.visible:
-		var log_text := ""
-		for entry: Dictionary in host.state.events: log_text += entry.message + "\n"
-		if host.state.has("last_attack"):
-			var hazard: Dictionary = host.state.last_attack.get("hazardous", {})
-			if not hazard.get("rolls", []).is_empty():
-				log_text += "Hazardous: %s • %d mortal wounds • recipients %s\n" % [str(hazard.rolls), hazard.total, str(hazard.allocations)]
-				for prevention: Dictionary in hazard.get("prevention", []):
-					if prevention.target > 0: log_text += "Feel No Pain: %d+ %s • %d prevented\n" % [prevention.target, str(prevention.rolls), prevention.prevented]
-			for pool: Dictionary in host.state.last_attack.pools:
-				if pool.has("target_squad"): log_text += "Target: %s • %d attacks\n" % [host.state.squads[pool.target_squad].name, pool.attacks]
-				if pool.has("weapon_name"): log_text += pool.weapon_name + "\n"
-				if pool.get("precision_model", -1) >= 0: log_text += "Precision: selected character %d\n" % pool.precision_model
-				if pool.get("allocation_groups", []).size() > 1:
-					var order: Array[String] = []
-					for index: int in pool.allocation_order: order.append(str(pool.allocation_groups[index].models))
-					log_text += "Allocation groups: " + " → ".join(order) + "\n"
-				if pool.get("hit_modifier", 0) != 0: log_text += "Hit modifier: %+d\n" % pool.hit_modifier
-				if pool.get("snap_shooting", false): log_text += "Snap Shooting: hits on unmodified %d+\n" % int(pool.get("snap_hit_threshold", 6))
-				if pool.get("plunging_fire", false): log_text += "Plunging Fire: BS improved by 1\n"
-				for prevention: Dictionary in pool.get("prevention_rolls", []):
-					if prevention.target > 0: log_text += "Feel No Pain: %d+ %s • %d prevented\n" % [prevention.target, str(prevention.rolls), prevention.prevented]
-				if pool.get("devastating_wounds", 0) > 0: log_text += "Devastating Wounds: %d critical wounds • %d mortal damage • %d normal damage\n" % [pool.devastating_wounds, pool.mortal_damage_applied, pool.normal_damage_applied]
-				for generated: Dictionary in pool.get("attack_generation", []):
-					if generated.expression is String or generated.bonus > 0: log_text += "A %s: %s + %d = %d\n" % [str(generated.expression), str(generated.value), generated.bonus, generated.total]
-				for damage: Dictionary in pool.get("damage_rolls", []):
-					if damage.expression is String: log_text += "D %s: %s = %d\n" % [str(damage.expression), str(damage.rolls), damage.value]
-				for retention: Dictionary in pool.get("casualty_retention_rolls", []):
-					var retention_outcome := "remained on the battlefield" if bool(retention.get("kept", false)) else "was removed"
-					log_text += "%s: model %d rolled D6 %d %+d = %d; %s.\n" % [str(retention.get("rule_name", "Model retention")), int(retention.get("model", -1)), int(retention.get("roll", 0)), int(retention.get("modifier", 0)), int(retention.get("total", 0)), retention_outcome]
-				if pool.get("benefit_of_cover", false) and not pool.get("hit_rolls", []).is_empty(): log_text += "Cover: BS worsened to %d+.\n" % pool.effective_skill
-				log_text += "Dice: hit %s / wound %s / save %s\n" % [str(pool.hit_rolls), str(pool.wound_rolls), str(pool.save_rolls)]
-		if host.event_log.text != log_text:
-			host.event_log.text = log_text
-			host.event_log.scroll_to_line(maxi(0, host.event_log.get_line_count() - 1))
+	if host.combat_enabled:
+		var log_sig := "%d|%d|%d|%d" % [
+			int(host.state.get("revision", -1)),
+			host.state.get("events", []).size(),
+			int(host.state.has("last_attack")),
+			int(hash(var_to_str(host.state.get("last_attack", {})))),
+		]
+		var same_log: bool = (
+			host.event_log.has_meta("_log_state")
+			and is_same(host.event_log.get_meta("_log_state"), host.state)
+			and str(host.event_log.get_meta("_log_sig", "")) == log_sig
+		)
+		if not same_log:
+			host.event_log.set_meta("_log_state", host.state)
+			host.event_log.set_meta("_log_sig", log_sig)
+		if not same_log:
+			var log_text := ""
+			for entry: Dictionary in host.state.events: log_text += entry.message + "\n"
+			if host.state.has("last_attack"):
+				var hazard: Dictionary = host.state.last_attack.get("hazardous", {})
+				if not hazard.get("rolls", []).is_empty():
+					log_text += "Hazardous: %s • %d mortal wounds • recipients %s\n" % [str(hazard.rolls), hazard.total, str(hazard.allocations)]
+					for prevention: Dictionary in hazard.get("prevention", []):
+						if prevention.target > 0: log_text += "Feel No Pain: %d+ %s • %d prevented\n" % [prevention.target, str(prevention.rolls), prevention.prevented]
+				for pool: Dictionary in host.state.last_attack.pools:
+					if pool.has("target_squad"): log_text += "Target: %s • %d attacks\n" % [host.state.squads[pool.target_squad].name, pool.attacks]
+					if pool.has("weapon_name"): log_text += pool.weapon_name + "\n"
+					if pool.get("precision_model", -1) >= 0: log_text += "Precision: selected character %d\n" % pool.precision_model
+					if pool.get("allocation_groups", []).size() > 1:
+						var order: Array[String] = []
+						for index: int in pool.allocation_order: order.append(str(pool.allocation_groups[index].models))
+						log_text += "Allocation groups: " + " → ".join(order) + "\n"
+					if pool.get("hit_modifier", 0) != 0: log_text += "Hit modifier: %+d\n" % pool.hit_modifier
+					if pool.get("snap_shooting", false): log_text += "Snap Shooting: hits on unmodified %d+\n" % int(pool.get("snap_hit_threshold", 6))
+					if pool.get("plunging_fire", false): log_text += "Plunging Fire: BS improved by 1\n"
+					for prevention: Dictionary in pool.get("prevention_rolls", []):
+						if prevention.target > 0: log_text += "Feel No Pain: %d+ %s • %d prevented\n" % [prevention.target, str(prevention.rolls), prevention.prevented]
+					if pool.get("devastating_wounds", 0) > 0: log_text += "Devastating Wounds: %d critical wounds • %d mortal damage • %d normal damage\n" % [pool.devastating_wounds, pool.mortal_damage_applied, pool.normal_damage_applied]
+					for generated: Dictionary in pool.get("attack_generation", []):
+						if generated.expression is String or generated.bonus > 0: log_text += "A %s: %s + %d = %d\n" % [str(generated.expression), str(generated.value), generated.bonus, generated.total]
+					for damage: Dictionary in pool.get("damage_rolls", []):
+						if damage.expression is String: log_text += "D %s: %s = %d\n" % [str(damage.expression), str(damage.rolls), damage.value]
+					for retention: Dictionary in pool.get("casualty_retention_rolls", []):
+						var retention_outcome := "remained on the battlefield" if bool(retention.get("kept", false)) else "was removed"
+						log_text += "%s: model %d rolled D6 %d %+d = %d; %s.\n" % [str(retention.get("rule_name", "Model retention")), int(retention.get("model", -1)), int(retention.get("roll", 0)), int(retention.get("modifier", 0)), int(retention.get("total", 0)), retention_outcome]
+					if pool.get("benefit_of_cover", false) and not pool.get("hit_rolls", []).is_empty(): log_text += "Cover: BS worsened to %d+.\n" % pool.effective_skill
+					log_text += "Dice: hit %s / wound %s / save %s\n" % [str(pool.hit_rolls), str(pool.wound_rolls), str(pool.save_rolls)]
+			if host.event_log.text != log_text:
+				host.event_log.text = log_text
+				if host.event_log.visible:
+					host.event_log.scroll_to_line(maxi(0, host.event_log.get_line_count() - 1))
 	host.status.tooltip_text = host.status.text
 	host.host_button.disabled = host.mode != "local"
 	host.join_button.disabled = host.mode != "local"
@@ -620,6 +642,20 @@ static func refresh(host) -> void:
 	host._refresh_defense_presentation(allocating, hazard_pending)
 	host._sync_preview_facing_selection()
 	host._refresh_facing_controls()
+	if host.select_squad_button != null:
+		var can_squad_select: bool = host.combat_enabled and host.state.get("phase", "") in ["movement", "deployment"] and host.state.get("pending_contact", {}).is_empty() and host.state.units.has(host.selected) and int(host.state.units[host.selected].get("owner", -1)) == host._local_player() and int(host.state.units[host.selected].get("wounds", 0)) > 0 and host.Combat.UnitActions.pending(host.state).is_empty() and host.Combat.Reanimation.pending(host.state).is_empty()
+		var eligible_sq: Array[int] = []
+		if can_squad_select:
+			var sq := int(host.state.units[host.selected].get("squad", -1))
+			can_squad_select = not bool(host.state.squads.get(sq, {}).get("moved", false)) or host.state.pending_move.get("squad", -1) == sq
+			if can_squad_select:
+				eligible_sq = host.BoardViewController.eligible_squad_models(host, sq)
+				can_squad_select = eligible_sq.size() > 1
+		host.select_squad_button.visible = can_squad_select
+		if can_squad_select:
+			var all_selected := active_batch.size() >= eligible_sq.size()
+			host.select_squad_button.text = UiText.t("UI_SELECT_SINGLE_MODEL", "Select single model") if all_selected else UiText.t("UI_SELECT_WHOLE_SQUAD", "Select whole squad") + " (%d)" % eligible_sq.size()
+			host.select_squad_button.disabled = not can_act
 	host._refresh_choice_ownership()
 	host._refresh_blockers_help()
 	if host.combat_enabled and not host.end_button.disabled and host.end_button.text == "Advance phase":
@@ -647,6 +683,8 @@ static func refresh(host) -> void:
 	host.call_deferred("_refresh_decision_camera")
 	host._ui_refresh_depth -= 1
 	PerfMetrics.scope_end(host, &"refresh_total", t_refresh)
+	if host._ui_refresh_depth == 0:
+		host._process_reaction_autopass()
 
 static func _sync_status_banner(host) -> void:
 	if not host.combat_enabled:

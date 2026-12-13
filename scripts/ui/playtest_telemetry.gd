@@ -15,6 +15,8 @@ const KIND_FIELDS := {
 	"illegal_action_attempt": ["action_kind", "reason_code", "phase"],
 	"decision_cancelled": ["window_kind", "dwell_ms"],
 	"preview_inspected": ["weapon_id", "chip_count"],
+	"batch_move": ["phase", "requested", "moved", "blocked"],
+	"reaction_autopass": ["mode", "source", "phase"],
 }
 
 var enabled := false
@@ -59,6 +61,8 @@ func record(kind: String, fields: Dictionary = {}) -> void:
 	for key: Variant in allowed:
 		if fields.has(key):
 			entry[str(key)] = fields[key]
+	# The outer record kind always wins over an inner field of the same name.
+	entry["kind"] = kind
 	_buffer.append(entry)
 	if _buffer.size() >= FLUSH_THRESHOLD:
 		flush()
@@ -78,6 +82,15 @@ func decision_cancelled(window_kind: String, dwell_ms: int) -> void:
 
 func preview_inspected(weapon_id: String, chip_count_value: int) -> void:
 	record("preview_inspected", {"weapon_id": weapon_id, "chip_count": chip_count_value})
+
+
+func batch_move(phase: String, requested: int, moved: int, blocked: int) -> void:
+	record("batch_move", {"phase": phase, "requested": requested, "moved": moved, "blocked": blocked})
+
+
+func reaction_autopass(mode: String, kind: String, phase: String) -> void:
+	# Stored as "source" so the decision-source kind cannot clobber the record kind.
+	record("reaction_autopass", {"mode": mode, "source": kind, "phase": phase})
 
 
 ## Returns "" on success or an error string. Clears the buffer on success.

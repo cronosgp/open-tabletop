@@ -88,7 +88,8 @@ def build_jobs(matches: int, pool: list[str], catalog: dict, mode: str,
                seed_start: int, determinism: bool, max_steps: int,
                detachment_filter: list[str] | None = None,
                schedule: str = "faction-round-robin",
-               roster_mode: str = "cheapest") -> list[dict]:
+               roster_mode: str = "cheapest",
+               max_match_seconds: int = 180) -> list[dict]:
     """Deterministic job rotation (same inputs -> same jobs).
 
     ``schedule="detachment-sweep"`` flattens every (faction, detachment)
@@ -147,9 +148,17 @@ def build_jobs(matches: int, pool: list[str], catalog: dict, mode: str,
             "bot_a": bot_a, "bot_b": bot_b,
             "determinism_check": bool(determinism),
             "max_steps": int(max_steps),
+            "max_match_seconds": int(max_match_seconds),
             "roster_mode": roster_mode,
         })
     return jobs
+
+
+def shard_jobs(jobs: list[dict], shard_index: int, shard_count: int) -> list[dict]:
+    """1-based round-robin shard slice (GH Actions matrix runs one shard each)."""
+    if shard_count < 1 or not 1 <= shard_index <= shard_count:
+        raise ValueError("invalid shard %s/%s; expected 1 <= index <= count" % (shard_index, shard_count))
+    return [job for position, job in enumerate(jobs) if position % shard_count == shard_index - 1]
 
 
 def partition_jobs(jobs: list[dict], workers: int) -> list[list[dict]]:
@@ -173,25 +182,38 @@ def _run_worker(task: dict) -> dict:
         {"matches": task["jobs"], "failures_dir": str(task["failures_dir"])}, indent=2),
         encoding="utf-8")
     started = time.time()
-    try:
-        proc = subprocess.run(
+    # Stream worker output straight to its log so a hard timeout still names
+    # the last started match; the runner flushes results after every match,
+    # so partial results survive a kill.
+    timed_out = False
+    returncode = None
+    with log_path.open("w", encoding="utf-8") as log:
+        log.write("worker %d: %d matches\n" % (index, len(task["jobs"])))
+        log.flush()
+        proc = subprocess.Popen(
             [godot, "--headless", "--path", str(ROOT), "--script", RUNNER, "--",
              "--job", str(job_path), "--out", str(out_path)],
-            capture_output=True, text=True, timeout=task["timeout"],
-        )
-        log_path.write_text(
-            "exit=%s elapsed=%.1fs\n--- stdout ---\n%s\n--- stderr ---\n%s"
-            % (proc.returncode, time.time() - started, proc.stdout, proc.stderr),
-            encoding="utf-8")
-        if proc.returncode != 0 or not out_path.is_file():
-            return {"worker": index, "error": "godot exit %s (see %s)" % (proc.returncode, log_path),
-                    "matches": [], "log": str(log_path)}
-    except subprocess.TimeoutExpired:
-        log_path.write_text("worker timed out after %ss" % task["timeout"], encoding="utf-8")
-        return {"worker": index, "error": "timeout", "matches": [], "log": str(log_path)}
-    data = json.loads(out_path.read_text(encoding="utf-8"))
-    return {"worker": index, "error": "", "matches": data.get("matches", []),
-            "log": str(log_path)}
+            stdout=log, stderr=subprocess.STDOUT)
+        try:
+            returncode = proc.wait(timeout=task["timeout"])
+        except subprocess.TimeoutExpired:
+            timed_out = True
+            proc.kill()
+            proc.wait()
+        log.write("exit=%s elapsed=%.1fs timed_out=%s\n"
+                  % (returncode, time.time() - started, timed_out))
+    matches: list[dict] = []
+    if out_path.is_file():
+        try:
+            matches = json.loads(out_path.read_text(encoding="utf-8")).get("matches", [])
+        except (OSError, ValueError):
+            matches = []
+    if timed_out:
+        return {"worker": index, "error": "timeout", "matches": matches, "log": str(log_path)}
+    if returncode != 0 or not out_path.is_file():
+        return {"worker": index, "error": "godot exit %s (see %s)" % (returncode, log_path),
+                "matches": matches, "log": str(log_path)}
+    return {"worker": index, "error": "", "matches": matches, "log": str(log_path)}
 
 
 def merge_results(worker_results: list[dict]) -> dict:
@@ -241,12 +263,24 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed-start", type=int, default=1000)
     parser.add_argument("--determinism", action="store_true")
     parser.add_argument("--max-steps", type=int, default=1500)
+    parser.add_argument("--max-match-seconds", type=int, default=180,
+                        help="per-match wall-clock cap in the runner (0 = unlimited)")
+    parser.add_argument("--shard-index", type=int, default=1, help="1-based shard index")
+    parser.add_argument("--shard-count", type=int, default=1, help="total shard count")
     parser.add_argument("--timeout", type=int, default=1800, help="per-worker timeout seconds")
     parser.add_argument("--run-id", default="")
     args = parser.parse_args(argv)
 
     if args.matches < 1:
         print("--matches must be >= 1", file=sys.stderr)
+        return 2
+    if args.max_match_seconds < 0:
+        print("--max-match-seconds must be >= 0", file=sys.stderr)
+        return 2
+    try:
+        shard_jobs([], args.shard_index, args.shard_count)
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
         return 2
     run_id = args.run_id or run_id_now()
     run_dir = reports_dir() / run_id
@@ -267,7 +301,9 @@ def main(argv: list[str] | None = None) -> int:
     det_filter = [d.strip() for d in args.detachments.split(",") if d.strip()] or None
     jobs = build_jobs(args.matches, pool, catalog, args.mode, args.seed_start,
                       args.determinism, args.max_steps, det_filter,
-                      schedule=args.schedule, roster_mode=args.roster_mode)
+                      schedule=args.schedule, roster_mode=args.roster_mode,
+                      max_match_seconds=args.max_match_seconds)
+    jobs = shard_jobs(jobs, args.shard_index, args.shard_count)
     buckets = partition_jobs(jobs, args.workers)
     tasks = [{"godot": args.godot, "run_dir": str(run_dir), "index": i, "jobs": b,
               "failures_dir": str(failures_dir()), "timeout": args.timeout}
@@ -284,7 +320,9 @@ def main(argv: list[str] | None = None) -> int:
                    "schedule": args.schedule, "roster_mode": args.roster_mode,
                    "factions": pool, "detachments_filter": det_filter,
                    "seed_start": args.seed_start, "determinism": args.determinism,
-                   "max_steps": args.max_steps, "godot": args.godot},
+                   "max_steps": args.max_steps, "max_match_seconds": args.max_match_seconds,
+                   "shard_index": args.shard_index, "shard_count": args.shard_count,
+                   "shard_matches": len(jobs), "godot": args.godot},
         "catalog": {"factions": catalog},
         "totals": merged["totals"],
         "worker_errors": merged["worker_errors"],
@@ -295,8 +333,8 @@ def main(argv: list[str] | None = None) -> int:
     print_table(summary)
     print("summary: %s" % summary_path)
     failed = any(m.get("status") != "pass" for m in merged["matches"]) or merged["worker_errors"]
-    if len(merged["matches"]) != args.matches:
-        print("expected %d match results, got %d" % (args.matches, len(merged["matches"])), file=sys.stderr)
+    if len(merged["matches"]) != len(jobs):
+        print("expected %d match results, got %d" % (len(jobs), len(merged["matches"])), file=sys.stderr)
         failed = True
     return 1 if failed else 0
 

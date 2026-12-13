@@ -10,7 +10,7 @@ func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	var game = load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
-	game._start_objectives()
+	game._start_objectives(1, game.Combat.Terrain.DEFAULT_LAYOUT, true)
 	game._dismiss_home(1)
 	game.board_feedback_toggle.button_pressed = false
 	game.state.phase = "movement"
@@ -71,9 +71,18 @@ func run() -> void:
 	var defender: int = game.state.units[200].squad
 	var attack: Dictionary = game.DecisionCamera.subject(game.state, 100, {"squad": attacker}, {"attack": true, "attack_target": defender})
 	check(attack.models.has(100) and attack.models.has(200), "Attack framing includes attacking and defending units")
+	var plan_no_target: Dictionary = game.DecisionCamera.subject(game.state, 100, {"squad": attacker, "entries": []}, {"attack": true})
+	var plan_has_enemy := false
+	for mid: int in plan_no_target.models:
+		if int(game.state.units[mid].get("owner", 0)) == 2: plan_has_enemy = true
+	check(plan_no_target.models.has(100) and plan_has_enemy, "Open attack plan without a target frames the shooter and nearest enemy")
 	game.state.phase = "shooting"
 	var ordinary: Dictionary = game.DecisionCamera.subject(game.state, 100, {}, {"ordinary": true})
-	check(ordinary.models.has(100) and bool(ordinary.get("overview", false)), "Ordinary shooting selection frames the acting army overview")
+	check(ordinary.models.has(100) and ordinary.models.has(200) and not bool(ordinary.get("overview", false)), "Ordinary shooting selection frames shooter and nearest enemy")
+	game.state.squads[int(game.state.units[100].squad)].shot = true
+	var acted_shoot: Dictionary = game.DecisionCamera.subject(game.state, 100, {}, {"ordinary": true})
+	check(bool(acted_shoot.get("overview", false)), "Acted shooter pulls back to the acting army overview")
+	game.state.squads[int(game.state.units[100].squad)].shot = false
 	game.state.phase = "movement"
 	var fallback: Dictionary = game.DecisionCamera.subject(game.state, 200, {}, {"ordinary": true})
 	check(not str(fallback.get("key", "")).is_empty() and fallback.models.has(100), "No valid selection falls back to the acting army")
@@ -81,7 +90,11 @@ func run() -> void:
 	check(not army_plan.is_empty(), "Acting-army fallback subject fits the board area")
 	check(bool(fallback.get("overview", false)), "Acting-army fallback requests overview framing")
 	var overview_plan: Dictionary = game.DecisionCamera.plan(game.camera, game.pivot, game.state, fallback.models, game._camera_board_area(), game.angle, true)
-	check(not overview_plan.is_empty() and float(overview_plan.get("zoom", 0.0)) >= float(army_plan.get("zoom", 0.0)), "Overview framing fits at least as wide as close framing")
+	var zoom_cap: float = game.DecisionCamera.max_zoom(game.state)
+	check(not overview_plan.is_empty() and float(overview_plan.get("zoom", 0.0)) >= float(army_plan.get("zoom", 0.0)) and float(overview_plan.get("zoom", 0.0)) <= zoom_cap + 0.001, "Overview framing fits within max_zoom and at least as wide as close framing")
+	var tray_area := Rect2(16, 111, 871, 266)
+	var tray_overview_plan: Dictionary = game.DecisionCamera.plan(game.camera, game.pivot, game.state, fallback.models, tray_area, game.angle, true)
+	check(not tray_overview_plan.is_empty() and float(tray_overview_plan.get("zoom", 0.0)) <= zoom_cap + 0.001, "Tray-occluded overview framing stays within max_zoom instead of zooming into orbit")
 	game.auto_frame_toggle.button_pressed = true
 	game.last_camera_key = ""
 	game.set_meta("_camera_phase_seen", "shooting")

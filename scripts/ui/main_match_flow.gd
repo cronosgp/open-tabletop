@@ -12,6 +12,7 @@ static func promote_primary_actions(host) -> void:
 	var primary: Button = null
 	var secondary: Array[Button] = []
 	var disabled_reason := ""
+	var matched_key := ""
 	if host.combat_enabled and int(host.state.get("test_winner", 0)) == 0:
 		var unit_decision_required: bool = (
 			host.Combat.UnitActions.actor(host.state) > 0
@@ -39,11 +40,13 @@ static func promote_primary_actions(host) -> void:
 			# host.selected explicitly; optional inspection is never the primary command.
 			var preferred: Array = {"defense":[host.allocate_button],"reaction":[host.reaction_roll,host.reaction_use],"doctrine":[host.doctrine_confirm],"deployment":[host.deployment_suggested_button,host.deployment_confirm_button],"movement":[host.finish_move_button,host.begin_move_button,host.escape_wound_button,host.coherency_button],"contact":[host.confirm_contact_button,host.begin_contact_button,host.charge_button],"attack":[host.plan_confirm,host.plan_begin,host.plan_add],"unit":[host.unit_action_button,host.setup_finish_button],"phase":[host.end_button]}.get(key, [])
 			# The footer's primary must be the *next* step: while no valid plan
-			# exists, Assign is the actionable control; Declare follows once valid.
-			if key == "attack" and host.plan_confirm != null and host.plan_confirm.disabled and host.plan_add in choices:
-				preferred = [host.plan_add, host.plan_confirm, host.plan_begin]
-			if key == "attack" and host.plan_assign_all != null and host.plan_assign_all.visible and not host.plan_assign_all.disabled:
-				preferred = [host.plan_assign_all, host.plan_add, host.plan_confirm, host.plan_begin]
+			# exists, Assign-all / Assign is the actionable control; once valid,
+			# Declare owns the footer so it is never hidden behind Assign-all.
+			if key == "attack" and host.plan_confirm != null and host.plan_confirm.disabled:
+				if host.plan_assign_all != null and host.plan_assign_all.visible and not host.plan_assign_all.disabled and host.plan_assign_all in choices:
+					preferred = [host.plan_assign_all, host.plan_add, host.plan_confirm, host.plan_begin]
+				elif host.plan_add in choices:
+					preferred = [host.plan_add, host.plan_confirm, host.plan_begin]
 			for candidate in preferred:
 				if candidate in choices:
 					primary = candidate
@@ -53,6 +56,7 @@ static func promote_primary_actions(host) -> void:
 			for candidate in secondary_candidates:
 				if candidate in choices and candidate != primary and candidate not in secondary: secondary.append(candidate)
 			disabled_reason = str(group.reason.text) if not group.reason.text.is_empty() else str(primary.tooltip_text)
+			matched_key = key
 			break
 		if primary != null and primary.disabled and primary != host.end_button and host.action_unit_picker.visible and host.end_button.visible and not host.end_button.disabled and host.BoardRefreshPresenter.has_no_enabled_unit_choices(host):
 			primary = host.end_button
@@ -67,7 +71,8 @@ static func promote_primary_actions(host) -> void:
 				choice_text = closed_label
 			elif full_label != closed_label or host._match_actor() != int(host.state.get("active", host._match_actor())):
 				choice_text = full_label
-	host.decision_footer.present(primary, secondary, disabled_reason, host.local_player_handoff == null or not host.local_player_handoff.visible, choice_text)
+	var show_reason_always: bool = matched_key == "attack" and not host.attack_draft.is_empty() and host.plan_confirm != null and host.plan_confirm.disabled
+	host.decision_footer.present(primary, secondary, disabled_reason, host.local_player_handoff == null or not host.local_player_handoff.visible, choice_text, show_reason_always)
 
 static func refresh_pending_dice(host, window: Dictionary, single: bool, waiting: bool) -> void:
 	for button: Button in host.reaction_dice_buttons.values(): button.visible = false
@@ -823,6 +828,37 @@ static func assign_attack(host) -> void:
 	host.attack_draft.entries = _attack_entries_with(host, host.selected, int(target), choice, int(host.plan_amount.value) if host.attack_draft.melee else 1)
 	host._refresh()
 
+static func _preferred_weapon_choice_for_model(host, model: int, melee: bool, preferred_choice: Variant) -> Dictionary:
+	var options: Array = host.Combat.AttackPlan.Equipment.choices(host.state, model, melee)
+	if options.is_empty(): return {}
+	if preferred_choice is Dictionary and not preferred_choice.is_empty():
+		for option: Dictionary in options:
+			if str(option.get("weapon", "")) == str(preferred_choice.get("weapon", "")) and str(option.get("profile", "")) == str(preferred_choice.get("profile", "")):
+				return option
+	return options[0]
+
+## Returns each unassigned living model in the draft squad whose current weapon
+## legally targets `target`, paired with its selected weapon choice.
+static func eligible_unassigned_entries_for_target(host, target: int) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if host.attack_draft.is_empty() or target < 0: return result
+	var melee := bool(host.attack_draft.melee)
+	var assigned: Dictionary = {}
+	for entry: Dictionary in host.attack_draft.entries:
+		assigned[int(entry.model)] = true
+	var current_choice: Variant = host._plan_weapon_choice()
+	var point_blank: bool = not melee and host.Combat.DetachmentStratagems.point_blank_brutality_available(host.state, host._local_player(), host.attack_draft.squad)
+	for model: int in host.state.units:
+		var unit: Dictionary = host.state.units[model]
+		if int(unit.squad) != int(host.attack_draft.squad) or int(unit.get("wounds", 0)) <= 0 or not bool(unit.get("on_battlefield", true)): continue
+		if assigned.has(model): continue
+		var chosen := _preferred_weapon_choice_for_model(host, model, melee, current_choice)
+		if chosen.is_empty(): continue
+		var legal: Array = host.Combat.AttackPlan.legal_targets(host.state, model, melee, str(chosen.get("weapon", "")), str(chosen.get("profile", "")), bool(host.attack_draft.get("indirect_shooting", false)), point_blank)
+		if legal.has(target):
+			result.append({"model": model, "choice": chosen})
+	return result
+
 ## Squad-default assignment: every not-yet-assigned living model whose
 ## current weapon legally targets the selected target joins the draft with
 ## the same entry shape assign_attack produces. Per-model split assignment
@@ -832,27 +868,10 @@ static func assign_all_attack(host) -> void:
 	if host.attack_draft.is_empty() or host.plan_target.get_selected_id() < 0: return
 	var target := int(host.plan_target.get_selected_id())
 	var melee := bool(host.attack_draft.melee)
-	var assigned: Dictionary = {}
-	for entry: Dictionary in host.attack_draft.entries:
-		assigned[int(entry.model)] = true
-	var current_choice: Variant = host._plan_weapon_choice()
-	var point_blank: bool = not melee and host.Combat.DetachmentStratagems.point_blank_brutality_available(host.state, host._local_player(), host.attack_draft.squad)
+	var ready_entries := eligible_unassigned_entries_for_target(host, target)
 	var added := 0
-	for model: int in host.state.units:
-		var unit: Dictionary = host.state.units[model]
-		if int(unit.squad) != int(host.attack_draft.squad) or int(unit.get("wounds", 0)) <= 0 or not bool(unit.get("on_battlefield", true)): continue
-		if assigned.has(model): continue
-		var options: Array = host.Combat.AttackPlan.Equipment.choices(host.state, model, melee)
-		if options.is_empty(): continue
-		var chosen: Dictionary = options[0]
-		if not current_choice.is_empty():
-			for option: Dictionary in options:
-				if str(option.get("weapon", "")) == str(current_choice.get("weapon", "")) and str(option.get("profile", "")) == str(current_choice.get("profile", "")):
-					chosen = option
-					break
-		var legal: Array = host.Combat.AttackPlan.legal_targets(host.state, model, melee, str(chosen.get("weapon", "")), str(chosen.get("profile", "")), bool(host.attack_draft.get("indirect_shooting", false)), point_blank)
-		if not legal.has(target): continue
-		host.attack_draft.entries = _attack_entries_with(host, model, target, chosen, int(host.plan_amount.value) if melee else 1)
+	for item: Dictionary in ready_entries:
+		host.attack_draft.entries = _attack_entries_with(host, int(item.model), target, item.choice, int(host.plan_amount.value) if melee else 1)
 		added += 1
 	if added > 0: host._refresh()
 

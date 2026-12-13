@@ -1088,12 +1088,11 @@ static func validate_move_result(state: Dictionary, player: int, id: int, destin
 static func validate_move(state: Dictionary, player: int, id: int, destination: Vector2, revision: int, destination_elevation: float = -1.0, destination_facing: float = NAN) -> String:
 	return str(validate_move_result(state, player, id, destination, revision, destination_elevation, destination_facing).get("reason", "Movement validation failed."))
 
-static func move_result(state: Dictionary, player: int, id: int, destination: Vector2, revision: int, destination_elevation: float = -1.0, destination_facing: float = NAN) -> Dictionary:
-	var validation := validate_move_result(state, player, id, destination, revision, destination_elevation, destination_facing)
-	if not bool(validation.get("valid", false)): return validation
+static func _stage_validated_move(state: Dictionary, id: int, destination: Vector2, destination_elevation: float = -1.0, destination_facing: float = NAN) -> Dictionary:
 	var squad: int = state.units[id].squad
 	if state.pending_move.is_empty():
-		if _begin_movement_frame(state, squad, "movement-placement").is_empty(): return _movement_validation_result("movement_frame_unavailable", "Could not open the movement resolution frame.", "Cancel the placement and reopen the move.")
+		if _begin_movement_frame(state, squad, "movement-placement").is_empty():
+			return {"error_result": _movement_validation_result("movement_frame_unavailable", "Could not open the movement resolution frame.", "Cancel the placement and reopen the move.")}
 		state.pending_move = _movement_draft(state, squad, "normal")
 	var current_elevation := float(state.units[id].get("elevation", 0.0))
 	var target_elevation := current_elevation if destination_elevation < 0.0 else destination_elevation
@@ -1120,8 +1119,123 @@ static func move_result(state: Dictionary, player: int, id: int, destination: Ve
 	var elevation_note := " to elevation %.2f inches" % target_elevation if absf(target_elevation - current_elevation) > 0.001 else ""
 	var pivot_note := " (incl. %.0f\" pivot)" % pivot_fee if pivot_fee > 0.0 else ""
 	var remaining_text := "no maximum distance" if state.pending_move.get("transdimensional_displacement", false) else "%.2f inches remaining" % movement_remaining(state, id)
-	_event(state, "Model %d: staged %.2f inches of movement%s%s; %s. Confirm squad when ready." % [id, total_cost, elevation_note, pivot_note, remaining_text])
+	return {"total_cost": total_cost, "elevation_note": elevation_note, "pivot_note": pivot_note, "remaining_text": remaining_text}
+
+static func move_result(state: Dictionary, player: int, id: int, destination: Vector2, revision: int, destination_elevation: float = -1.0, destination_facing: float = NAN) -> Dictionary:
+	var validation := validate_move_result(state, player, id, destination, revision, destination_elevation, destination_facing)
+	if not bool(validation.get("valid", false)): return validation
+	var staged := _stage_validated_move(state, id, destination, destination_elevation, destination_facing)
+	if staged.has("error_result"): return staged.error_result
+	_event(state, "Model %d: staged %.2f inches of movement%s%s; %s. Confirm squad when ready." % [id, float(staged.total_cost), str(staged.elevation_note), str(staged.pivot_note), str(staged.remaining_text)])
 	return _movement_validation_result("valid")
+
+static func move_batch_result(state: Dictionary, player: int, placements: Array, revision: int, allow_partial: bool = true) -> Dictionary:
+	var continuation_action_id := _pending_movement_action_id(state)
+	var cmd_error := _command_error(state, player, revision, continuation_action_id)
+	if not cmd_error.is_empty():
+		var res := _movement_validation_result("command_blocked", cmd_error, "Resolve the current decision before moving.")
+		res["moved"] = []
+		res["blocked"] = []
+		return res
+	if state.phase != "movement":
+		var res := _movement_validation_result("wrong_phase", "Moves are allowed only in the Movement phase.", "Wait until the Movement phase.")
+		res["moved"] = []
+		res["blocked"] = []
+		return res
+	if placements.is_empty():
+		var res := _movement_validation_result("empty_batch", "Select at least one miniature to move.", "Select models before choosing a destination.")
+		res["moved"] = []
+		res["blocked"] = []
+		return res
+	var squad := -1
+	var normalized: Array[Dictionary] = []
+	var seen := {}
+	var delta_sum := Vector2.ZERO
+	for raw: Variant in placements:
+		if not raw is Dictionary:
+			var res := _movement_validation_result("invalid_placement", "Invalid batch movement entry.", "Reselect models and try again.")
+			res["moved"] = []
+			res["blocked"] = []
+			return res
+		var entry: Dictionary = raw
+		var id := int(entry.get("model", -1))
+		if seen.has(id):
+			var res := _movement_validation_result("duplicate_model", "Duplicate model %d in batch move." % id, "Reselect models and try again.", [], id)
+			res["moved"] = []
+			res["blocked"] = []
+			return res
+		seen[id] = true
+		if not state.units.has(id) or int(state.units[id].get("wounds", 0)) <= 0 or not bool(state.units[id].get("on_battlefield", true)):
+			var res := _movement_validation_result("model_unavailable", "Model %d is unavailable on the battlefield." % id, "Select living models on the battlefield.", [], id)
+			res["moved"] = []
+			res["blocked"] = []
+			return res
+		var unit_squad := int(state.units[id].get("squad", -1))
+		if int(state.units[id].get("owner", -1)) != player:
+			var res := _movement_validation_result("wrong_owner", "You cannot move an opponent's miniature.", "Select models you control.", [], id)
+			res["moved"] = []
+			res["blocked"] = []
+			return res
+		if squad < 0:
+			squad = unit_squad
+		elif squad != unit_squad:
+			var res := _movement_validation_result("mixed_squads", "Only models from one squad can move together.", "Select models belonging to a single unit.", [], id)
+			res["moved"] = []
+			res["blocked"] = []
+			return res
+		var dest_val: Variant = entry.get("destination", Vector2.ZERO)
+		if not dest_val is Vector2 or not (dest_val as Vector2).is_finite():
+			var res := _movement_validation_result("invalid_destination", "Invalid destination for model %d." % id, "Choose destinations on the battlefield.", [], id)
+			res["moved"] = []
+			res["blocked"] = []
+			return res
+		var dest := dest_val as Vector2
+		normalized.append({"model": id, "destination": dest, "destination_elevation": float(entry.get("destination_elevation", -1.0)), "facing": float(entry.get("facing", NAN))})
+		delta_sum += dest - (state.units[id].position as Vector2)
+	var avg_dir := delta_sum.normalized() if delta_sum.length() > 0.001 else Vector2.RIGHT
+	normalized.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var pa := state.units[int(a.model)].position as Vector2
+		var pb := state.units[int(b.model)].position as Vector2
+		var da := pa.dot(avg_dir)
+		var db := pb.dot(avg_dir)
+		return int(a.model) < int(b.model) if is_equal_approx(da, db) else da > db
+	)
+	var working: Dictionary = state.duplicate(true)
+	var moved: Array[int] = []
+	var blocked: Array[Dictionary] = []
+	for entry: Dictionary in normalized:
+		var id := int(entry.model)
+		var dest := entry.destination as Vector2
+		var elev := float(entry.destination_elevation)
+		var facing := float(entry.facing)
+		var validation := validate_move_result(working, player, id, dest, revision, elev, facing)
+		if bool(validation.get("valid", false)):
+			var staged := _stage_validated_move(working, id, dest, elev, facing)
+			if staged.has("error_result"):
+				var err_res: Dictionary = staged.error_result
+				blocked.append({"model": id, "destination": dest, "destination_elevation": elev, "code": str(err_res.get("code", "movement_blocked")), "reason": str(err_res.get("reason", "Movement staging failed.")), "recovery": str(err_res.get("recovery", "Choose another destination."))})
+			else:
+				moved.append(id)
+		else:
+			blocked.append({"model": id, "destination": dest, "destination_elevation": elev, "code": str(validation.get("code", "movement_blocked")), "reason": str(validation.get("reason", "Movement validation failed.")), "recovery": str(validation.get("recovery", "Choose another destination."))})
+	var details: Array[String] = []
+	for b: Dictionary in blocked:
+		details.append("Model %d: %s" % [int(b.model), str(b.reason)])
+	if (not allow_partial and not blocked.is_empty()) or moved.is_empty():
+		var first: Dictionary = blocked[0] if not blocked.is_empty() else {"model": -1, "code": "movement_blocked", "reason": "Movement validation failed.", "recovery": "Choose another destination."}
+		var fail := _movement_validation_result(str(first.code), str(first.reason), str(first.recovery), details, int(first.model))
+		fail["moved"] = []
+		fail["blocked"] = blocked
+		return fail
+	state.clear()
+	state.merge(working, true)
+	var squad_name := str(state.squads.get(squad, {}).get("name", "Squad %d" % squad))
+	var blocked_note := " (%d blocked)" % blocked.size() if not blocked.is_empty() else ""
+	_event(state, "%s: staged %d/%d models%s. Confirm squad when ready." % [squad_name, moved.size(), normalized.size(), blocked_note])
+	var ok := _movement_validation_result("valid", "", "", details, -1 if blocked.is_empty() else int(blocked[0].model))
+	ok["moved"] = moved
+	ok["blocked"] = blocked
+	return ok
 
 static func move(state: Dictionary, player: int, id: int, destination: Vector2, revision: int, destination_elevation: float = -1.0, destination_facing: float = NAN) -> String:
 	return str(move_result(state, player, id, destination, revision, destination_elevation, destination_facing).get("reason", "Movement could not be completed."))
@@ -1263,7 +1377,7 @@ static func charge_declaration_error(state: Dictionary, player: int, model: int,
 		for id: int in living(state, squad): nearest = minf(nearest, Contact.distance_to_target(state, state.units[id], enemy))
 	error = CoreReactions.charge_error(state, player, squad)
 	if not error.is_empty(): return error
-	if nearest > 12.0: return "No enemy unit within 12 inches."
+	if nearest > 12.001: return "No enemy unit within 12 inches."
 	return ""
 
 static func declare_charge(state: Dictionary, player: int, model: int, revision: int, roller: Callable, unstoppable_resolved: bool = false, take_to_skies: bool = false, take_to_skies_penalty: float = -1.0) -> Dictionary:
@@ -1351,10 +1465,13 @@ static func resolve_roll_reaction(state: Dictionary, player: int, squad: int, st
 	if window.get("kind") not in ["after_advance_roll", "after_charge_roll"]: return "No Advance or Charge roll is waiting for a decision."
 	var error := Stratagems.choice_error(state, player, squad, revision)
 	if not error.is_empty(): return error
-	if stratagem not in ["", "command-re-roll", "overcharged-engines", "sudden-storm", "unstoppable-valour", "relentless-combatants", "master-shadows", "lord-of-the-ravenwing", "linebreaker-onslaught", "deathwatch-terminatus-assault", "supercharged-engines", "honour-of-vigilance", "wrath-of-the-chapter", "stormseers-wisdom", "righteous-fervour", "bestial-fury", "phaeron-of-the-blades"]: return "Stratagem unavailable for this roll."
+	if stratagem not in ["", "command-re-roll", "overcharged-engines", "sudden-storm", "unstoppable-valour", "relentless-combatants", "master-shadows", "lord-of-the-ravenwing", "linebreaker-onslaught", "deathwatch-terminatus-assault", "supercharged-engines", "honour-of-vigilance", "wrath-of-the-chapter", "stormseers-wisdom", "righteous-fervour", "bestial-fury", "phaeron-of-the-blades", "adeptus-custodes-reroll", "drukhari-reroll", "grey-knights-reroll", "errants-duty", "gallants-duty", "lancers-sigil", "hostile-acquisition-reroll", "purity-of-purpose", "zealous-path", "swift-onslaught", "seekers-instincts", "waaagh-advance"]: return "Stratagem unavailable for this roll."
 	if stratagem == "bestial-fury" and (not window.get("bestial_fury", false) or not UnitAbilities.has(state, squad, "bestial-fury")): return "Bestial Fury is not available for this roll."
 	if stratagem == "phaeron-of-the-blades" and not window.get("phaeron_of_the_blades", false): return "Phaeron of the Blades is not available for this roll."
-	if stratagem == "overcharged-engines":
+	if stratagem == "overcharged-engines" or stratagem in ["adeptus-custodes-reroll", "drukhari-reroll", "grey-knights-reroll", "errants-duty", "gallants-duty", "lancers-sigil", "hostile-acquisition-reroll", "purity-of-purpose", "zealous-path", "swift-onslaught", "seekers-instincts", "waaagh-advance"]:
+		# Faction re-roll abilities are projected/validated by
+		# Stratagems.use_error (window-flag gated, CP-free); enforce the
+		# same validation here so a stale or forged choice cannot reroll.
 		error = Stratagems.use_error(state, player, squad, stratagem, revision)
 		if not error.is_empty(): return error
 	if stratagem == "unstoppable-valour" and (window.kind != "after_charge_roll" or not window.get("valour", false) or not UnitAbilities.has(state, squad, "unstoppable-valour")): return "Unstoppable Valour is not available for this charge."
@@ -1716,7 +1833,8 @@ static func finish_contact_move(state: Dictionary, player: int, revision: int, c
 	return str(finish_contact_move_result(state, player, revision, cancel, roller).get("reason", "Contact movement could not be completed."))
 
 static func finish_contact_move_result(state: Dictionary, player: int, revision: int, cancel: bool = false, roller: Callable = Callable()) -> Dictionary:
-	var pending_move: Dictionary = state.get("pending_contact", {})
+	var pending_value: Variant = state.get("pending_contact", {})
+	var pending_move: Dictionary = pending_value if typeof(pending_value) == TYPE_DICTIONARY else {}
 	var charge_squad := int(pending_move.get("squad", -1))
 	var needs_staging := not cancel and str(pending_move.get("kind", "")) == "charge" and UnitAbilities.has(state, charge_squad, "deathwatch-terminatus-assault")
 	if not needs_staging: return _finish_contact_move_result_in_place(state, player, revision, cancel, roller)
@@ -1871,6 +1989,51 @@ static func charge(state: Dictionary, player: int, target: int, revision: int, r
 static func _pile_eligible(state: Dictionary, squad: int) -> bool:
 	return not living(state, squad).is_empty() and (_engaged(state, squad) or state.squads[squad].charged)
 
+static func _squad_can_contact_move(state: Dictionary, squad: int, step: String) -> bool:
+	var alive_ids := living(state, squad)
+	if alive_ids.is_empty(): return false
+	var engaged_now := _engaged(state, squad)
+	if step == "pile_in":
+		var targets := ContactActions.enemies(state, squad, 2.0) if engaged_now else ContactActions.enemies(state, squad, 5.0)
+		if targets.is_empty(): return false
+		if not engaged_now: return true
+	elif step == "consolidate":
+		var targets := ContactActions.enemies(state, squad, 2.0) if engaged_now else ContactActions.enemies(state, squad, 3.0)
+		if targets.is_empty() and (engaged_now or Objectives.consolidation_candidates(state, squad).is_empty()):
+			return false
+		if not engaged_now: return true
+	else:
+		return false
+	for id: int in alive_ids:
+		var model: Dictionary = state.units[id]
+		var in_base_contact := false
+		for enemy_id: int in state.units:
+			var enemy: Dictionary = state.units[enemy_id]
+			if int(enemy.get("owner", 0)) == int(model.get("owner", 0)) or int(enemy.get("wounds", 0)) <= 0 or not bool(enemy.get("on_battlefield", true)):
+				continue
+			if absf(float(model.get("elevation", 0.0)) - float(enemy.get("elevation", 0.0))) <= ContactActions.EPSILON and Contact.edge(model, enemy) <= ContactActions.EPSILON:
+				in_base_contact = true
+				break
+		if not in_base_contact:
+			return true
+	return false
+
+static func _skip_unmovable_contact_squads(state: Dictionary) -> void:
+	if not bool(state.get("auto_advance_empty_phases", false)): return
+	if state.fight_step not in ["pile_in", "consolidate"]: return
+	var done_key := "pile_done" if state.fight_step == "pile_in" else "consolidate_done"
+	if not state.has(done_key): state[done_key] = []
+	var skipped_names: Array[String] = []
+	for squad: int in FightQueue.pool(state):
+		if _squad_can_contact_move(state, squad, state.fight_step): continue
+		if squad not in state[done_key]:
+			state[done_key].append(squad)
+			skipped_names.append(str(state.squads[squad].get("name", "Unit %d" % squad)))
+	if not skipped_names.is_empty() and state.has("events"):
+		var label := "Pile-in" if state.fight_step == "pile_in" else "Consolidation"
+		state.events.append({"revision": int(state.get("revision", 0)), "message": "%s skipped for %s (no movable models or targets)." % [label, ", ".join(skipped_names)]})
+		if state.events.size() > 30: state.events.pop_front()
+
 static func _begin_fight(state: Dictionary) -> void:
 	state.fight_actor = state.active
 	state.fight_priority = "first"
@@ -1883,8 +2046,9 @@ static func _begin_fight(state: Dictionary) -> void:
 		state.squads[squad].fought = false
 		state.squads[squad].fight_eligible = false
 		state.squads[squad].overrun_used = false
+	_skip_unmovable_contact_squads(state)
 	if not FightQueue.choose_actor(state, state.active):
-		state.fight_step = "complete"
+		_start_fights(state)
 
 static func _eligible_fighter(state: Dictionary, squad: int) -> bool:
 	return FightQueue.eligible(state, squad)
@@ -1892,6 +2056,7 @@ static func _eligible_fighter(state: Dictionary, squad: int) -> bool:
 static func _select_consolidation(state: Dictionary) -> void:
 	state.fight_step = "consolidate"
 	state.fight_selected = -1
+	_skip_unmovable_contact_squads(state)
 	if not FightQueue.choose_actor(state, state.active):
 		state.fight_step = "complete"
 		state.fight_actor = state.active
@@ -1921,6 +2086,7 @@ static func _advance_fight(state: Dictionary, player: int, moved: bool = false, 
 			if squad != -1:
 				if not state.has("pile_done"): state.pile_done = []
 				state.pile_done.append(squad)
+			_skip_unmovable_contact_squads(state)
 			if not FightQueue.choose_actor(state, state.active): _start_fights(state)
 			_event(state, "Player %d, unit %d %s pile-in movement." % [player, squad, "confirmed" if moved else "declined optional"])
 		"attacks", "consolidation_reaction":

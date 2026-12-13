@@ -192,7 +192,7 @@ static func error(s: Dictionary, player: int, squad: int, rule: String, model: i
 		if rule == HEROIC:
 			var near := false
 			for charger: int in s.core_reactions.get("chargers", []):
-				if s.squads.has(charger) and s.squads[charger].owner != player and G.distance_to_target(s, s.units[living(s, squad)[0]], charger) <= 12.001: near = true
+				if s.squads.has(charger) and s.squads[charger].owner != player and G.distance_to_target_at_height(s, s.units[living(s, squad)[0]], charger) <= 12.001: near = true
 			if not near: return "Leap to Defend requires an enemy that declared a charge within 12 inches."
 		if rule == FRAY:
 			# Declaring Into the Fray commits the unit to a charge roll; with
@@ -203,7 +203,10 @@ static func error(s: Dictionary, player: int, squad: int, rule: String, model: i
 				if int(s.squads[enemy2].get("owner", -1)) == player or living(s, enemy2).is_empty():
 					continue
 				for model2: int in living(s, squad):
-					if G.distance_to_target(s, s.units[model2], enemy2) <= 12.001:
+					# Height-aware distance matches charge declaration
+					# reachability; the height-blind variant admits units
+					# that can never declare the committed charge (softlock).
+					if G.distance_to_target_at_height(s, s.units[model2], enemy2) <= 12.001:
 						fray_near = true
 						break
 				if fray_near:

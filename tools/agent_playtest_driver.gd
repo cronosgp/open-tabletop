@@ -16,6 +16,7 @@ extends SceneTree
 ## Every subsequent action is still a synthetic click.
 
 const Combat = preload("res://scripts/edition_11/combat_scenario.gd")
+const DecisionCamera = preload("res://scripts/ui/decision_camera.gd")
 
 var game: Node = null
 var out_dir := ""
@@ -58,6 +59,7 @@ var skip_logged: Dictionary = {}
 var board_framed_key := ""
 var ineffective_clicks: Dictionary = {}
 var contact_attempts: Dictionary = {}
+var camera_out_of_bounds_count := 0
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -96,13 +98,40 @@ func _ensure_out() -> bool:
 
 # ---------------------------------------------------------------- UI scan
 
+func _clipped_button_rect(ctrl: Control) -> Rect2:
+	var rect := ctrl.get_global_rect()
+	var p := ctrl.get_parent()
+	while p != null and p != game:
+		if p is Control:
+			var cp := p as Control
+			if cp.clip_contents:
+				rect = rect.intersection(cp.get_global_rect())
+				if rect.size.x <= 4.0 or rect.size.y <= 4.0:
+					return Rect2()
+		p = p.get_parent()
+	var footer: Variant = game.get("decision_footer") if game != null else null
+	if footer is Control and (footer as Control).is_visible_in_tree():
+		var fc := footer as Control
+		if ctrl != fc and not fc.is_ancestor_of(ctrl):
+			var frect := fc.get_global_rect()
+			if frect.intersects(rect):
+				if rect.position.y >= frect.position.y - 4.0:
+					return Rect2()
+				rect.size.y = maxf(0.0, frect.position.y - rect.position.y)
+				if rect.size.y <= 4.0:
+					return Rect2()
+	return rect
+
 func _collect(node: Node, buttons: Array, labels: Array) -> void:
 	if node is SpinBox:
 		var sb := node as SpinBox
 		if sb.is_visible_in_tree() and sb.size.x > 4.0 and sb.size.y > 4.0:
+			var srect := _clipped_button_rect(sb)
+			var scenter := [srect.position.x + srect.size.x * 0.5, srect.position.y + srect.size.y * 0.5] if srect.size.x > 4.0 and srect.size.y > 4.0 else []
 			buttons.append({
 				"text": "[spinbox:amount]", "disabled": not sb.editable,
 				"center": [sb.global_position.x + sb.size.x * 0.5, sb.global_position.y + sb.size.y * 0.5],
+				"clipped_center": scenter,
 				"rect": [sb.global_position.x, sb.global_position.y, sb.size.x, sb.size.y],
 				"kind": "spinbox", "value": sb.value, "min": sb.min_value, "max": sb.max_value,
 			})
@@ -115,9 +144,12 @@ func _collect(node: Node, buttons: Array, labels: Array) -> void:
 				if ob.selected >= 0 and ob.selected < ob.item_count:
 					txt = "[option: %s]" % ob.get_item_text(ob.selected)
 			if not txt.is_empty():
+				var crect := _clipped_button_rect(b)
+				var ccenter := [crect.position.x + crect.size.x * 0.5, crect.position.y + crect.size.y * 0.5] if crect.size.x > 4.0 and crect.size.y > 4.0 else []
 				buttons.append({
 					"text": txt, "disabled": b.disabled,
 					"center": [b.global_position.x + b.size.x * 0.5, b.global_position.y + b.size.y * 0.5],
+					"clipped_center": ccenter,
 					"rect": [b.global_position.x, b.global_position.y, b.size.x, b.size.y],
 					"pressed": b.button_pressed if b is CheckBox else false,
 					"kind": "checkbox" if b is CheckBox else ("option" if b is OptionButton else "button"),
@@ -164,7 +196,7 @@ func _find_button(scan: Dictionary, needles: Array, enabled_only: bool = true, a
 		if blocked_texts.has(txt_raw):
 			continue
 		if not allow_offscreen:
-			var c: Array = b.get("center", [])
+			var c: Array = b.get("clipped_center", [])
 			if c.size() != 2 or float(c[0]) < 2.0 or float(c[1]) < 2.0 or float(c[0]) > float(root.size.x) - 2.0 or float(c[1]) > float(root.size.y) - 2.0:
 				continue
 		var txt := txt_raw.to_lower()
@@ -222,7 +254,9 @@ func _click_at(pos: Vector2, button_index: MouseButton) -> void:
 func _click_button(entry: Dictionary, intent: String) -> bool:
 	if entry.is_empty():
 		return false
-	var c: Array = entry.get("center", [])
+	var c: Array = entry.get("clipped_center", [])
+	if c.size() != 2:
+		c = entry.get("center", [])
 	if c.size() != 2:
 		return false
 	click_count += 1
@@ -423,7 +457,7 @@ func _decline_click(scan: Dictionary) -> Dictionary:
 func _fallback_click(scan: Dictionary) -> Dictionary:
 	# Last resort: first enabled command-area button that is not destructive
 	# and not window chrome (panel toggles, tools, menu, board-aid chips).
-	var chrome := ["hide panel", "show panel", "tools", "menu", "tape", "threat", "los", "overview", "mission", "log", "chat", "guide", "exit", "settings", "?", "!", "help", "normal", "fast", "reduced motion", "replay dice", "skip animation", "hide dice", "show dice", "hide attack details", "show attack details", "animate dice reveals", "combat sound cues", "use adaptive strategy", "adaptive strategy", "devastator"]
+	var chrome := ["hide panel", "show panel", "tools", "menu", "tape", "threat", "los", "overview", "mission", "log", "chat", "guide", "exit", "settings", "?", "!", "help", "normal", "fast", "reduced motion", "replay dice", "skip animation", "hide dice", "show dice", "hide attack details", "show attack details", "animate dice reveals", "combat sound cues", "use adaptive strategy", "adaptive strategy", "devastator", "why unavailable", "details for this choice", "faction actions", "result details", "copy result", "save result", "export replay", "main menu", "rematch"]
 	var best: Dictionary = {}
 	for b: Dictionary in scan["buttons"]:
 		if bool(b.get("disabled", true)):
@@ -432,7 +466,7 @@ func _fallback_click(scan: Dictionary) -> Dictionary:
 		if blocked_texts.has(txt_raw):
 			continue
 		var t := txt_raw.to_lower()
-		if t.contains("forfeit") or t.contains("end match") or t.contains("delete") or t.contains("overwrite") or t.contains("quit"):
+		if t.contains("forfeit") or t.contains("end match") or t.contains("delete") or t.contains("overwrite") or t.contains("quit") or t.contains("faction actions"):
 			continue
 		var is_chrome := false
 		for cname: String in chrome:
@@ -441,9 +475,9 @@ func _fallback_click(scan: Dictionary) -> Dictionary:
 				break
 		if is_chrome:
 			continue
-		if str(b.get("kind")) == "checkbox":
+		if str(b.get("kind")) in ["checkbox", "option"]:
 			continue
-		var ctr: Array = b.get("center", [])
+		var ctr: Array = b.get("clipped_center", [])
 		if ctr.size() != 2 or float(ctr[0]) < 2.0 or float(ctr[1]) < 2.0 or float(ctr[0]) > float(root.size.x) - 2.0 or float(ctr[1]) > float(root.size.y) - 2.0:
 			continue
 		if float(ctr[0]) >= float(root.size.x) * 0.55:
@@ -467,6 +501,7 @@ func _camera_diag() -> Dictionary:
 		"manual": bool(game.get("camera_manual_override")) if game != null else false,
 		"auto": bool(aft.get("button_pressed")) if aft != null else false,
 		"zoom": float(game.get("zoom")) if game != null else -1.0,
+		"max_zoom": DecisionCamera.max_zoom(game.state) if game != null else -1.0,
 		"overlay": game.get("tactical_overlay_content") != null if game != null else false,
 		"phase": str(game.state.get("phase", "")) if game != null else "",
 		"selected": int(game.get("selected")) if game != null else -99,
@@ -740,7 +775,7 @@ func _try_melee_assign_all(model_id: int, phase: String) -> void:
 			needed = maxi(1, int(round(float(atk))))
 	await _spin_amount_to(needed)
 	var scan := _scan()
-	var all_b := _find_button(scan, ["Assign all ready models to target"])
+	var all_b := _find_button(scan, ["Assign all ready models"])
 	if not all_b.is_empty():
 		await _click_button(all_b, "assign-all-" + phase)
 		await _wait(0.2)
@@ -989,7 +1024,7 @@ func run() -> void:
 		var result_panel: Variant = game.get("match_result_panel")
 		if result_panel != null and result_panel.visible:
 			break
-		if melee_fixture and fixture_seeded and str(st.get("phase", "")) == "end_turn" and int(st.get("turn", 0)) == 1:
+		if melee_fixture and fixture_seeded and ((str(st.get("phase", "")) == "end_turn" and int(st.get("turn", 0)) == 1) or int(st.get("turn", 0)) >= 2):
 			_log("FIXTURE_COMPLETE", {"round": int(st.get("round", 0)), "squads_fought": [bool(st.get("squads", {}).get(1, {}).get("fought", false)), bool(st.get("squads", {}).get(2, {}).get("fought", false))]})
 			break
 
@@ -1009,6 +1044,12 @@ func run() -> void:
 			# Decision-camera plans tween (~0.28s): let the framing settle
 			# before judging/clicking model positions, like a player would.
 			await _wait(0.35)
+			if bool(game.get("combat_enabled")):
+				var z_now := float(game.get("zoom"))
+				var z_cap := DecisionCamera.max_zoom(game.state)
+				if z_now > z_cap + 0.05:
+					camera_out_of_bounds_count += 1
+					_log("CAMERA_OUT_OF_BOUNDS", {"phase_key": phase_key, "zoom": z_now, "max_zoom": z_cap, "camera": _camera_diag()})
 
 		# Solo AI owns P2: wait and observe instead of clicking.
 		var solo_on: bool = false
@@ -1356,7 +1397,7 @@ func _try_shoot(owner: int, turn: int) -> bool:
 			shot_squads["%d:%d" % [turn, squad]] = 2
 			await _filmstrip("shooting_tray", 4, 0.3)
 			var scan2 := _scan()
-			var all_b := _find_button(scan2, ["Assign all ready models to target"])
+			var all_b := _find_button(scan2, ["Assign all ready models"])
 			if not all_b.is_empty():
 				await _click_button(all_b, "assign-all-shooting")
 				await _wait(0.2)
@@ -1558,6 +1599,7 @@ func scanshot_end(reason: String) -> void:
 		"phase": str(st.get("phase", "")), "winner": int(st.get("test_winner", 0)),
 		"cp": st.get("cp", {}), "vp": st.get("vp", {}), "clicks": click_count,
 		"board_clicks": board_click_count, "handoffs": handoff_count, "shots": shots_taken,
+		"camera_out_of_bounds": camera_out_of_bounds_count,
 		"elapsed_ms": Time.get_ticks_msec() - start_msec, "final_shot": shot,
 		"buttons": _button_texts(_scan(), 30)})
 	if journal != null:

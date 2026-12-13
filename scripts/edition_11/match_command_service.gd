@@ -22,6 +22,7 @@ const FIGHT := "fight"
 const START_ACTION := "start-action"
 const UNIT_CHOICE_ENVELOPE := "unit-choice-v1"
 const PLACE_MODEL := "place-model"
+const PLACE_MODELS_BATCH := "place-models-batch"
 const DEPLOYMENT_PRESET := "deployment-preset"
 const DEPLOYMENT_CONFIRM := "deployment-confirm"
 const DEPLOYMENT_DEPLOY_SUGGESTED := "deployment-deploy-suggested"
@@ -60,6 +61,7 @@ static func execute(state: Dictionary, player: int, command: Dictionary, roller:
 		FIGHT: return _apply_dictionary_action(Combat.fight(state, player, int(command.get("attacker", -1)), int(command.get("target", -1)), int(command.get("revision", -1)), roller))
 		START_ACTION: return _start_action(state, player, command)
 		PLACE_MODEL: return _place_model(state, player, command)
+		PLACE_MODELS_BATCH: return _place_models_batch(state, player, command)
 		DEPLOYMENT_PRESET: return _deployment_preset(state, player, command)
 		DEPLOYMENT_CONFIRM: return _deployment_confirm(state, player, command)
 		DEPLOYMENT_DEPLOY_SUGGESTED: return _deployment_suggested(state, player, command)
@@ -284,6 +286,28 @@ static func _place_model(state: Dictionary, player: int, command: Dictionary) ->
 	if state.phase == "deployment":
 		return _apply_string_action(Deployment.place(state, player, model, destination, revision, destination_facing), "Deployment position accepted.")
 	return _apply_validation_action(Combat.move_result(state, player, model, destination, revision, destination_elevation, destination_facing), "Miniature repositioned. Confirm the squad's movement when ready.")
+
+static func _place_models_batch(state: Dictionary, player: int, command: Dictionary) -> Dictionary:
+	var placements: Array = command.get("placements", []) if command.get("placements", []) is Array else []
+	var revision := int(command.get("revision", -1))
+	var allow_partial := bool(command.get("allow_partial", true))
+	var result: Dictionary = Deployment.place_batch_result(state, player, placements, revision, allow_partial) if state.phase == "deployment" else Combat.move_batch_result(state, player, placements, revision, allow_partial)
+	var moved: Array = result.get("moved", [])
+	var blocked: Array = result.get("blocked", [])
+	if not bool(result.get("valid", false)):
+		var failure := _apply_validation_action(result, "")
+		failure["moved"] = moved
+		failure["blocked"] = blocked
+		return failure
+	var msg := "Deployment positions accepted (%d/%d models)." % [moved.size(), placements.size()] if state.phase == "deployment" else ("Formation moved: %d/%d models staged. Confirm squad when ready." % [moved.size(), placements.size()])
+	if not blocked.is_empty():
+		msg = "%d/%d models moved; %d blocked — adjust highlighted model." % [moved.size(), placements.size(), blocked.size()]
+	var success := _success(msg)
+	success["moved"] = moved
+	success["blocked"] = blocked
+	success["details"] = result.get("details", [])
+	success["primary_model"] = int(result.get("primary_model", -1))
+	return success
 
 static func _stage_contact(state: Dictionary, player: int, command: Dictionary) -> Dictionary:
 	var result := Combat.stage_contact_move_result(state, player, int(command.get("model", -1)), command.get("destination", Vector2.ZERO), int(command.get("revision", -1)), float(command.get("destination_elevation", -1.0)), float(command.get("facing", NAN)))

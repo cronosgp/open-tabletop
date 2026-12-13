@@ -9,6 +9,9 @@ on:
   push:
     tags:
       - "v*"
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
 permissions:
   contents: read
 jobs:
@@ -24,13 +27,22 @@ jobs:
           - os: macos-latest
             target: macos
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Cache Godot 4.7.2 and export templates
+        id: release-env-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            engine
+            export_templates
+          key: godot-4.7.2-release-env-${{ runner.os }}
       - name: Install pinned Godot 4.7.2 and official export templates
+        if: steps.release-env-cache.outputs.cache-hit != 'true'
         shell: pwsh
         run: |
           if ($IsWindows) {
@@ -42,6 +54,11 @@ jobs:
           }
           Invoke-WebRequest "https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/$asset" -OutFile godot.zip
           Expand-Archive godot.zip -DestinationPath engine
+          Invoke-WebRequest "https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz" -OutFile templates.zip
+          Expand-Archive templates.zip -DestinationPath export_templates
+      - name: Resolve Godot and install cached export templates
+        shell: pwsh
+        run: |
           if ($IsWindows) {
             $engine = (Resolve-Path engine/Godot_v4.7.2-stable_win64_console.exe).Path
           } elseif ($IsMacOS) {
@@ -51,9 +68,6 @@ jobs:
           }
           if (-not $IsWindows) { chmod +x $engine }
           "GODOT=$engine" >> $env:GITHUB_ENV
-
-          Invoke-WebRequest "https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz" -OutFile templates.zip
-          Expand-Archive templates.zip -DestinationPath export_templates
           $tplDir = (Resolve-Path export_templates/templates).Path
           "GODOT_TEMPLATES=$tplDir" >> $env:GITHUB_ENV
           if ($IsWindows) {
@@ -80,6 +94,7 @@ jobs:
           }
           python tools/build_release.py --godot "$env:GODOT" --target "${{ matrix.target }}" --templates "$env:GODOT_TEMPLATES" --version "$ver" --out-dir release-artifacts --timeout 600
       - name: Upload native build artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: open-tabletop-${{ matrix.target }}

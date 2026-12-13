@@ -1,6 +1,26 @@
 extends RefCounted
 ## `_refresh_first_session_guide` extracted from main.gd; the host owns controls and state.
 
+static func first_session_keyword(term: String, explanation: String) -> PanelContainer:
+	var chip := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("263746")
+	style.border_color = Color("607b91")
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(5)
+	style.content_margin_left = 7
+	style.content_margin_right = 7
+	style.content_margin_top = 3
+	style.content_margin_bottom = 3
+	chip.add_theme_stylebox_override("panel", style)
+	chip.tooltip_text = explanation
+	var label := Label.new()
+	label.text = term
+	label.add_theme_color_override("font_color", Color("e3edf5"))
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chip.add_child(label)
+	return chip
+
 static func refresh(host) -> void:
 	if host.first_session_panel == null: return
 	var guide_active: Variant = host.guided_first_session and host.combat_enabled and host.saved_army_mode
@@ -13,14 +33,30 @@ static func refresh(host) -> void:
 		host.first_session_terms.visible = false
 		if host.combat_hud != null: host.combat_hud.set_guide_progress(false)
 		return
-	var guide_key := "%d|%s|%s|%d|%d|%d|%d" % [
+	var guide_phase := str(host.state.get("phase", ""))
+	var incoherent_id: int = int(host.Combat.incoherent_squad(host.state)) if guide_phase == "end_turn" else -1
+	var moved_any := false
+	if guide_phase == "movement":
+		var acting_for_move := int(host.state.get("active", 0))
+		for squad_dict: Dictionary in host.state.get("squads", {}).values():
+			if int(squad_dict.get("owner", -1)) == acting_for_move and bool(squad_dict.get("moved", false)):
+				moved_any = true
+				break
+	var guide_key := "%d|%s|%s|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d" % [
 		int(host.state.get("revision", -1)),
-		str(host.state.get("phase", "")),
+		guide_phase,
 		str(host.state.get("fight_step", "")),
 		int(host.state.get("turn", 1)),
 		int(host.state.get("test_winner", 0)),
 		int(host.state.has("last_attack")),
 		int(overlay_open),
+		int(host.state.get("active", 0)),
+		int(incoherent_id),
+		int(host.Combat.Mission.actor(host.state)),
+		int(host.Combat.UnitActions.setup_actor(host.state)),
+		int(host.Combat.UnitActions.battle_actor(host.state)),
+		int(host.Combat.Awakened.needs_setup(host.state)),
+		int(moved_any),
 	]
 	if host.first_session_panel.has_meta("_fs_state") and host.first_session_panel.has_meta("_fs_key") and is_same(host.first_session_panel.get_meta("_fs_state"), host.state) and str(host.first_session_panel.get_meta("_fs_key")) == guide_key:
 		return

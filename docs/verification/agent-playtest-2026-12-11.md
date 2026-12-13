@@ -194,6 +194,27 @@ Final protocol rerun (`.tools/agent-run-final`, same seed, completed round 5, dr
 | Attack declarations (`confirm-attack`) | 18 | 14 |
 | `SHOOT_UNDECLARED` | 11 | 5 |
 
-The 2 remaining skips are `shoot-target` clicks during an open draft whose dropdown target squad differs from the driver's nearest-enemy pick (`plan:[2]`/`plan:[4]` subjects).
+The 2 remaining skips are `shoot-target` clicks during an open draft whose dropdown target squad differs from the driver's nearest-enemy pick (`plan:[2]`/`plan:[4]` subjects). **Audit note:** visual inspection of `.tools/agent-run-final/` later caught two regressions in that build that were omitted from the table above (`SHOOT_NO_EFFECT` = 7, `BLOCKED_INERT` = 140): (1) `overview` zoomed out to `max_zoom` / `5× max_zoom`, shrinking the board into a postage stamp (`phase_022_phase.png`, `phase_062_phase.png`) while the Shooting shooter+enemy branch was unreachable dead code; and (2) `plan_assign_all` stayed visible for out-of-range squadmates and hijacked the sticky footer even when `Declare shooting` was valid (`shooting_confirm_f0_038_shooting_confirm_f0.png`).
+
+## Post-fix audit & 11e flow follow-up (13 December 2026)
+
+Fixed both regressions above, aligned the rules/flow loop with [11e playthrough and computer-game flow](../architecture/11e-playthrough-ux-flow.md), and hardened `tools/agent_playtest_driver.gd` (ScrollContainer/footer occlusion checks, UI chrome/OptionButton exclusions in fallback, and `CAMERA_OUT_OF_BOUNDS` legibility guard):
+
+- **Camera legibility & Shooting framing (`decision_camera.gd`):** Removed `start_zoom = max_zoom` and `ceiling = max_zoom * 5.0` so all camera plans stay `<= max_zoom(state)` (`14"` / `22"` start zoom); restored `turn-start:` keys for Command/Start-of-Turn (fixing `test_gameplay_flow_overhaul`); and enabled the Shooting shooter+nearest-enemy branch when an unacted shooter is selected.
+- **Attack planner eligibility & footer priority (`main_match_flow.gd`, `action_flow_presenter.gd`):** `Assign all ready models (N) to target` now checks actual per-model legal target eligibility (`eligible_unassigned_entries_for_target`), hides when no unassigned ready models remain, and only promotes to the sticky footer while `Declare` is disabled (`plan_confirm.disabled`).
+- **11e Turn-flow auto-skips (`phase_eligibility.gd`, `phase_resolution.gd`, `combat_scenario.gd`):** With `auto_advance_empty_phases` enabled, strictly empty `end_turn` steps (no coherency casualty, no Tactical Secondary discard choice, no pending end-of-turn unit actions) now auto-skip straight through `start_turn` into the next player's Command phase; base-contact-locked or zero-target Pile-In / Consolidation squads in Fight also auto-skip.
+
+Verified rerun (`.tools/agent-run-v2`, 450 s, exit 0, no STUCK/TIMEOUT) + `.tools/agent-fixture-melee-v2` (75 clicks, `0` `BLOCKED_INERT`, `0` `camera_out_of_bounds`, both squads fought, auto-skipped Turn 1 End of Turn) + `.tools/agent-uiprobe-v2` (exit 0):
+
+| Metric | `.tools/agent-run-final` | `.tools/agent-run-v2` | Note |
+|---|---:|---:|---|
+| Total clicks | 768 | **633** | Empty `end_turn` auto-skipped; accordion churn eliminated |
+| `BLOCKED_INERT` | 140 | **42** | No `± Faction actions` / `Floor ·` fallback spam |
+| `CAMERA_OUT_OF_BOUNDS` (`zoom > max_zoom`) | not tracked (exceeded) | **0** | Board fills viewport cleanly even with tray open |
+| Attack declarations (`confirm-attack`) | 14 | **18** | |
+| `SHOOT_NO_EFFECT` | 7 | **0** | `Declare shooting` no longer hidden behind `Assign all` |
+| `SHOOT_UNDECLARED` | 5 | **4** | Driver attempts where plan remained invalid |
+| `BOARD_SKIP` | 2 | 8 | 6 `select-shooter` while Captain stayed framed + 2 `shoot-target` |
+| `CAMERA_AID` | 2 | 2 | |
 
 The human acceptance gates listed above remain open and require a human session; nothing in this section closes them.

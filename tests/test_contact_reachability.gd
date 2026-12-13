@@ -11,6 +11,10 @@ func check(condition: bool, message: String) -> void:
 		failures += 1
 func five() -> int: return 5
 
+func set_circle_radius(unit: Dictionary, radius: float) -> void:
+	unit.radius = radius
+	unit.base = {"shape": "circle", "radius_inches": radius}
+
 func fixture() -> Dictionary:
 	var state := Combat.initial_state("legacy-solid-v1")
 	for id: int in state.units:
@@ -194,7 +198,7 @@ func _initialize() -> void:
 	vertical_formation.units[300] = vertical_formation.units[200].duplicate(true)
 	vertical_formation.units[300].squad = 3
 	for id in [100, 101, 200, 300]:
-		vertical_formation.units[id].radius = 0.5
+		set_circle_radius(vertical_formation.units[id], 0.5)
 		if not vertical_formation.units[id].keywords.has("infantry"):
 			vertical_formation.units[id].keywords.append("infantry")
 	vertical_formation.units[100].position = Vector2(-2.1, 0)
@@ -226,7 +230,7 @@ func _initialize() -> void:
 	retained_height_formation.squads[3] = retained_height_formation.squads[2].duplicate(true)
 	retained_height_formation.units[300] = retained_height_formation.units[200].duplicate(true)
 	retained_height_formation.units[300].squad = 3
-	for id in [100, 101, 200, 300]: retained_height_formation.units[id].radius = 0.5
+	for id in [100, 101, 200, 300]: set_circle_radius(retained_height_formation.units[id], 0.5)
 	retained_height_formation.units[100].position = Vector2.ZERO
 	retained_height_formation.units[100].elevation = 5.0
 	retained_height_formation.units[101].position = Vector2(2, 0)
@@ -254,7 +258,7 @@ func _initialize() -> void:
 	unsupported_height_formation.units[300].position = Vector2(2.0, 0.0)
 	unsupported_height_formation.units[300].elevation = 10.0
 	for id in [100, 101, 300]:
-		unsupported_height_formation.units[id].radius = 0.5
+		set_circle_radius(unsupported_height_formation.units[id], 0.5)
 		if not unsupported_height_formation.units[id].keywords.has("infantry"):
 			unsupported_height_formation.units[id].keywords.append("infantry")
 	unsupported_height_formation.units[100].position = Vector2.ZERO
@@ -377,9 +381,9 @@ func _initialize() -> void:
 	# A group proof must include route lower bounds for every supporting model.
 	state = fixture()
 	state.units[101].wounds = 2
-	state.units[100].radius = 0.5
-	state.units[101].radius = 0.5
-	state.units[200].radius = 0.5
+	set_circle_radius(state.units[100], 0.5)
+	set_circle_radius(state.units[101], 0.5)
+	set_circle_radius(state.units[200], 0.5)
 	state.units[100].position = Vector2(1.1, 0)
 	state.units[101].position = Vector2(-1.1, 0)
 	state.units[200].position = Vector2(7.5, 0)
@@ -401,8 +405,8 @@ func _initialize() -> void:
 	# remaining a lower bound for the physical circular blocker.
 	state = fixture()
 	state.terrain.areas = []
-	state.units[100].radius = 0.5
-	state.units[200].radius = 0.5
+	set_circle_radius(state.units[100], 0.5)
+	set_circle_radius(state.units[200], 0.5)
 	state.units[100].position = Vector2(-5, 0)
 	state.units[200].position = Vector2.ZERO
 	state.pending_contact = {"squad": 1, "kind": "surge", "maximum": 12.0,
@@ -498,8 +502,8 @@ func _initialize() -> void:
 	var clutter_state := fixture()
 	clutter_state.board_size = Vector2(44, 30)
 	clutter_state.terrain.areas = []
-	clutter_state.units[100].radius = 0.5
-	clutter_state.units[200].radius = 0.5
+	set_circle_radius(clutter_state.units[100], 0.5)
+	set_circle_radius(clutter_state.units[200], 0.5)
 	clutter_state.units[100].position = Vector2(-5, 0)
 	clutter_state.units[200].position = Vector2.ZERO
 	var remote_obstacles: Array[Rect2] = []

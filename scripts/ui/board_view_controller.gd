@@ -231,17 +231,281 @@ static func pick_model_from_screen(host, screen_position: Vector2) -> int:
 			nearest = id
 	return nearest
 
+static func marquee_allowed(host) -> bool:
+	if (host.replay_controller != null and host.replay_controller.active) or (host.network_extensions != null and host.network_extensions.spectator_mode):
+		return false
+	if not host.combat_enabled:
+		return true
+	var actor: int = int(host._match_actor())
+	if actor != int(host._local_player()) or int(host.state.get("test_winner", 0)) != 0:
+		return false
+	if host.mode == "host" and host.guest_id == 0:
+		return false
+	if not host.Combat.UnitActions.pending(host.state).is_empty() or not host.Combat.Reanimation.pending(host.state).is_empty():
+		return false
+	if host.Combat.OathOfMoment.needs_choice(host.state) or host.Combat.VowedTarget.needs_choice(host.state) or host.Combat.Doctrines.needs_choice(host.state) or host.Combat.Awakened.needs_setup(host.state) or not host.Combat.Stratagems.pending(host.state).is_empty():
+		return false
+	var phase := str(host.state.get("phase", ""))
+	if phase == "deployment":
+		return host.Deployment.current(host.state) >= 0
+	return phase == "movement" and host.state.get("pending_contact", {}).is_empty()
+
+static func eligible_squad_models(host, squad_id: int) -> Array[int]:
+	var models: Array[int] = []
+	var owner := int(host._local_player())
+	for id_val: Variant in host.state.get("units", {}):
+		var id := int(id_val)
+		var unit: Dictionary = host.state.units[id_val]
+		if int(unit.get("squad", -1)) != squad_id:
+			continue
+		if int(unit.get("wounds", 0)) <= 0 or not bool(unit.get("on_battlefield", true)):
+			continue
+		if host.combat_enabled and int(unit.get("owner", 0)) != owner:
+			continue
+		models.append(id)
+	models.sort()
+	return models
+
+static func normalized_selected_models(host) -> Array[int]:
+	var clean: Array[int] = []
+	if host.state.is_empty():
+		return clean
+	var units: Dictionary = host.state.get("units", {})
+	if host.selected >= 0 and units.has(host.selected):
+		var sel_u: Dictionary = units[host.selected]
+		if int(sel_u.get("wounds", 0)) > 0 and bool(sel_u.get("on_battlefield", true)):
+			var sel_sq := int(sel_u.get("squad", -1))
+			for id_val: Variant in host.selected_models:
+				var id := int(id_val)
+				if clean.has(id) or not units.has(id): continue
+				var u: Dictionary = units[id]
+				if int(u.get("wounds", 0)) <= 0 or not bool(u.get("on_battlefield", true)): continue
+				if int(u.get("squad", -2)) != sel_sq: continue
+				clean.append(id)
+			if not clean.has(host.selected):
+				clean.clear()
+				clean.append(host.selected)
+	return clean
+
+static func sanitize_selected_models(host) -> void:
+	host.selected_models = normalized_selected_models(host)
+	if host.selected_models.size() <= 1:
+		host.group_preview_rotation = 0.0
+
+static func set_single_selection(host, model_id: int) -> void:
+	host.selected = model_id
+	host.selected_models.clear()
+	if model_id >= 0:
+		host.selected_models.append(model_id)
+	host.group_preview_rotation = 0.0
+
+static func set_batch_selection(host, models: Array[int], primary: int = -1) -> void:
+	host.selected_models.clear()
+	var seen := {}
+	for id: int in models:
+		if not seen.has(id) and host.state.get("units", {}).has(id):
+			seen[id] = true
+			host.selected_models.append(id)
+	if host.selected_models.is_empty():
+		host.selected = -1
+	elif primary >= 0 and host.selected_models.has(primary):
+		host.selected = primary
+	else:
+		host.selected = host.selected_models[0]
+	host.group_preview_rotation = 0.0
+
+static func toggle_select_whole_squad(host) -> void:
+	if not host.state.get("units", {}).has(host.selected):
+		return
+	var sq := int(host.state.units[host.selected].get("squad", -1))
+	var eligible: Array[int] = eligible_squad_models(host, sq)
+	if eligible.is_empty():
+		return
+	var current := normalized_selected_models(host)
+	if current.size() >= eligible.size() and eligible.size() > 1:
+		set_single_selection(host, host.selected)
+	else:
+		set_batch_selection(host, eligible, host.selected)
+	host._refresh_for_selection()
+
+static func choose_roster_model(host, model_id: int) -> void:
+	if not host.state.units.has(model_id):
+		return
+	host.get_viewport().set_input_as_handled()
+	host._clear_placement_feedback()
+	set_single_selection(host, model_id)
+	host._set_command_panel_open(true)
+	host._finish_roster_choice()
+
+static func finish_roster_choice(host) -> void:
+	host._refresh_for_selection()
+	host._focus_selected_unit()
+
+static func pick_model(host, point: Vector2) -> int:
+	var nearest := -1
+	var closest := 1.0
+	for id: int in host.state.units:
+		var preview: Dictionary = host.Combat.UnitActions.pending(host.state).get("positions", {}) if host.combat_enabled else {}
+		if host.combat_enabled and host.Combat.UnitActions.pending(host.state).get("kind", "") == "healing": preview = host.Combat.UnitActions.pending(host.state).placements
+		if (host.state.units[id].get("wounds", 1) <= 0 or not host.state.units[id].get("on_battlefield", true)) and not preview.has(id): continue
+		var distance: float = point.distance_to(preview.get(id, host.state.units[id].position))
+		if distance < closest:
+			closest = distance
+			nearest = id
+	return nearest
+
+static func place_selection_card(host) -> void:
+	if host.selection_panel == null:
+		return
+	if host.combat_enabled and host.army_card_host != null:
+		if host.selection_panel.get_parent() != host.army_card_host:
+			host.selection_panel.reparent(host.army_card_host)
+	elif host.selection_home != null and host.selection_panel.get_parent() != host.selection_home:
+		host.selection_panel.reparent(host.selection_home)
+		host.selection_home.move_child(host.selection_panel, mini(host.selection_home_index, host.selection_home.get_child_count() - 1))
+
+static func keep_model_card_visible(host) -> void:
+	if host.selection_card == null:
+		return
+	place_selection_card(host)
+	var content: Node = host.selection_card.get_parent()
+	if content == null:
+		return
+	if int(host.state.get("test_winner", 0)) != 0:
+		content.visible = false
+		return
+	if host.state.units.has(host.selected):
+		content.visible = true
+		if host.selection_panel != null:
+			host.selection_panel.visible = true
+
+static func models_in_screen_rect(host, rect: Rect2, owner: int, restricted_squad: int = -1) -> Dictionary:
+	var abs_rect := rect.abs()
+	var center_pt := abs_rect.get_center()
+	var by_squad: Dictionary = {}
+	var screen_dist: Dictionary = {}
+	for id_val: Variant in host.state.get("units", {}):
+		var id := int(id_val)
+		if not host.pieces.has(id) or not host.pieces[id].visible:
+			continue
+		var unit: Dictionary = host.state.units[id_val]
+		if int(unit.get("wounds", 0)) <= 0 or not bool(unit.get("on_battlefield", true)):
+			continue
+		if host.combat_enabled and int(unit.get("owner", -1)) != owner:
+			continue
+		var sq := int(unit.get("squad", -1))
+		if restricted_squad >= 0 and sq != restricted_squad:
+			continue
+		var world: Vector3 = host.pieces[id].global_position
+		if host.camera.is_position_behind(world):
+			continue
+		var center: Vector2 = host.camera.unproject_position(world)
+		var radius: float = float(unit.get("radius", 0.5))
+		var rx := center.distance_to(host.camera.unproject_position(world + Vector3(radius, 0, 0)))
+		var rz := center.distance_to(host.camera.unproject_position(world + Vector3(0, 0, radius)))
+		var pad := maxf(rx, rz) * 0.5
+		var clamped := Vector2(clampf(center.x, abs_rect.position.x, abs_rect.end.x), clampf(center.y, abs_rect.position.y, abs_rect.end.y))
+		if abs_rect.has_point(center) or center.distance_to(clamped) <= pad:
+			if not by_squad.has(sq):
+				by_squad[sq] = []
+			(by_squad[sq] as Array).append(id)
+			screen_dist[id] = center.distance_squared_to(center_pt)
+	if by_squad.is_empty():
+		return {"squad": -1, "models": [], "primary": -1}
+	var current_sq := int(host.state.units[host.selected].get("squad", -1)) if host.state.units.has(host.selected) else -1
+	var winning_sq := -1
+	var best_count := -1
+	for sq_val: Variant in by_squad:
+		var sq := int(sq_val)
+		var count: int = (by_squad[sq] as Array).size()
+		if count > best_count:
+			best_count = count
+			winning_sq = sq
+		elif count == best_count:
+			if sq == current_sq:
+				winning_sq = sq
+			elif winning_sq != current_sq and sq < winning_sq:
+				winning_sq = sq
+	var chosen: Array[int] = []
+	for id_val: Variant in by_squad[winning_sq]:
+		chosen.append(int(id_val))
+	chosen.sort()
+	var primary := chosen[0]
+	var best_d := INF
+	for id: int in chosen:
+		var d := float(screen_dist.get(id, INF))
+		if d < best_d:
+			best_d = d
+			primary = id
+	return {"squad": winning_sq, "models": chosen, "primary": primary}
+
+static func marquee_restricted_squad(host) -> int:
+	if not host.combat_enabled:
+		return -1
+	if str(host.state.get("phase", "")) == "deployment":
+		return host.Deployment.current(host.state)
+	var pending_move: Dictionary = host.state.get("pending_move", {})
+	if not pending_move.is_empty():
+		return int(pending_move.get("squad", -1))
+	return -1
+
+static func sync_marquee_overlay(host) -> void:
+	if host.marquee_overlay == null:
+		return
+	if not host._marquee_dragging:
+		host.marquee_overlay.update_box(false, Rect2(), "")
+		return
+	var rect := Rect2(host._marquee_start, host._marquee_current - host._marquee_start).abs()
+	var restricted := marquee_restricted_squad(host)
+	var picked := models_in_screen_rect(host, rect, int(host._local_player()), restricted)
+	var models: Array = picked.get("models", [])
+	var caption := ""
+	if not models.is_empty():
+		var sq := int(picked.get("squad", -1))
+		var sq_name := str(host.state.get("squads", {}).get(sq, {}).get("name", "Squad"))
+		caption = "%d model%s · %s" % [models.size(), "" if models.size() == 1 else "s", sq_name]
+	else:
+		caption = "No movable models in box"
+	host.marquee_overlay.update_box(true, rect, caption)
+
+static func formation_placements(host, target: Vector2, target_elevation: float, rotation_rad: float) -> Array[Dictionary]:
+	var models: Array[int] = host._normalized_selected_models()
+	var placements: Array[Dictionary] = []
+	if models.is_empty():
+		return placements
+	var centroid := Vector2.ZERO
+	for id: int in models:
+		centroid += host.state.units[id].position as Vector2
+	centroid /= float(models.size())
+	var override_elev := false
+	var sel_elev := float(host.state.units.get(host.selected, {}).get("elevation", 0.0))
+	if host.movement_elevation_choice != null and host.movement_elevation_choice.visible and host.movement_elevation_choice.selected >= 0 and target_elevation >= 0.0:
+		if absf(target_elevation - sel_elev) > 0.001:
+			override_elev = true
+	var rotating := absf(rotation_rad) > 0.001
+	for id: int in models:
+		var unit: Dictionary = host.state.units[id]
+		var rel := (unit.position as Vector2) - centroid
+		var dest := target + (rel.rotated(rotation_rad) if rotating else rel)
+		var facing := NAN
+		if rotating and (not BaseGeometry.is_circular(unit) or float(unit.get("base", {}).get("pivot_inches", 0.0)) > 0.0):
+			facing = wrapf(float(unit.get("facing", 0.0)) + rotation_rad, -PI, PI)
+		var dest_elev := target_elevation if override_elev else -1.0
+		placements.append({"model": id, "destination": dest, "destination_elevation": dest_elev, "facing": facing})
+	return placements
+
 static func can_rotate_preview_facing(host) -> bool:
 	if not host.combat_enabled or not host.state.units.has(host.selected): return false
 	if host._match_actor() != host._local_player() or int(host.state.get("test_winner", 0)) != 0 or (host.mode == "host" and host.guest_id == 0): return false
 	var unit: Dictionary = host.state.units[host.selected]
 	if int(unit.get("owner", -1)) != host._local_player() or int(unit.get("wounds", 0)) <= 0 or not bool(unit.get("on_battlefield", true)): return false
 	if not host.Combat.UnitActions.pending(host.state).is_empty() or not host.Combat.Reanimation.pending(host.state).is_empty(): return false
-	if BaseGeometry.is_circular(unit) and float(unit.get("base", {}).get("pivot_inches", 0.0)) <= 0.0: return false
+	var multi: bool = host._normalized_selected_models().size() > 1
+	if not multi and BaseGeometry.is_circular(unit) and float(unit.get("base", {}).get("pivot_inches", 0.0)) <= 0.0: return false
 	if host.state.phase == "deployment":
 		return host.Combat.Deployment.current(host.state) == int(unit.get("squad", -1))
 	if not host.state.pending_contact.is_empty():
-		return host.state.pending_contact.get("origins", {}).has(host.selected) and not host.state.pending_contact.get("locked", {}).has(host.selected)
+		return not multi and host.state.pending_contact.get("origins", {}).has(host.selected) and not host.state.pending_contact.get("locked", {}).has(host.selected)
 	if host.state.phase == "movement":
 		if not host.state.pending_move.is_empty():
 			return int(host.state.pending_move.get("squad", -1)) == int(unit.get("squad", -2))
@@ -253,6 +517,12 @@ static func refresh_facing_controls(host) -> void:
 	var visible_now := can_rotate_preview_facing(host)
 	host.facing_controls.visible = visible_now
 	if not visible_now: return
+	var multi_count: int = host._normalized_selected_models().size()
+	if multi_count > 1:
+		var rot_deg := "%+.0f°" % rad_to_deg(wrapf(float(host.group_preview_rotation), -PI, PI))
+		host.facing_label.text = "Formation · %s (%d models)" % [rot_deg, multi_count]
+		host.reset_facing_button.disabled = absf(float(host.group_preview_rotation)) <= 0.001
+		return
 	var unit: Dictionary = host.state.units[host.selected]
 	var committed_facing := float(unit.get("facing", 0.0))
 	var active_facing: float = host._current_preview_facing(host.selected)

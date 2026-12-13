@@ -71,6 +71,24 @@ func _write_json(path: String, payload: Dictionary) -> String:
 	return ""
 
 
+## Atomic results flush: write a `.tmp` sibling, then rename over the
+## destination, so a killed worker never leaves a truncated results file.
+func _flush_results(out_path: String, results: Array) -> String:
+	if out_path.is_empty():
+		return ""
+	var tmp_path := out_path + ".tmp"
+	var werr := _write_json(tmp_path, {"matches": results})
+	if not werr.is_empty():
+		return werr
+	var rerr := DirAccess.rename_absolute(tmp_path, out_path)
+	if rerr != OK:
+		DirAccess.remove_absolute(out_path)
+		rerr = DirAccess.rename_absolute(tmp_path, out_path)
+	if rerr != OK:
+		return error_string(rerr)
+	return ""
+
+
 func run() -> void:
 	var args := _user_args()
 	if args.has("list-catalog"):
@@ -90,13 +108,23 @@ func run() -> void:
 	var catalog_node = CatalogScript.new()
 	catalog_node.select_edition("11e")
 	var results: Array = []
+	var out_path := str(args.get("out", ""))
 	for spec_var: Variant in job.get("matches", []):
 		var spec: Dictionary = spec_var
+		# Named before the match runs so a hard worker timeout identifies
+		# the exact in-flight match from the streamed log alone.
+		print("soak-start %s seed=%d %s/%s vs %s/%s" % [
+			str(spec.get("match_id", "?")), int(spec.get("seed", 0)),
+			str(spec.get("faction_a", "?")), str(spec.get("detachment_a", "?")),
+			str(spec.get("faction_b", "?")), str(spec.get("detachment_b", "?"))])
 		var result := _run_match(spec, catalog_node, str(job.get("failures_dir", "")))
 		results.append(result)
 		print("soak %s: %s steps=%d" % [str(result.get("match_id", "?")), str(result.get("status", "?")), int(result.get("steps", 0))])
-	var out_path := str(args.get("out", ""))
-	var werr2 := _write_json(out_path, {"matches": results})
+		# Flush after every match: a hang in match N+1 keeps N results.
+		var ferr := _flush_results(out_path, results)
+		if not ferr.is_empty():
+			push_error("soak incremental results write failed: " + ferr)
+	var werr2 := _flush_results(out_path, results)
 	if not werr2.is_empty():
 		push_error("soak results write failed: " + werr2)
 		quit(2)
@@ -362,7 +390,7 @@ func _run_match(spec: Dictionary, catalog_node, failures_dir: String) -> Diction
 		"faction_a": str(spec.get("faction_a", "")), "faction_b": str(spec.get("faction_b", "")),
 		"detachment_a": str(spec.get("detachment_a", "")), "detachment_b": str(spec.get("detachment_b", "")),
 		"bot_a": str(spec.get("bot_a", "heuristic")), "bot_b": str(spec.get("bot_b", "heuristic")),
-		"status": "setup_error", "steps": 0, "winner": 0, "round": 0,
+		"status": "setup_error", "steps": 0, "seconds": 0.0, "winner": 0, "round": 0,
 		"illegal_attempts": 0, "illegal_commands": 0,
 		"command_kinds": {}, "phases": {}, "triggered_capabilities": [],
 		"admitted_capabilities": [], "interactive_capabilities": [], "passive_capabilities": [],
@@ -403,6 +431,8 @@ func _run_match(spec: Dictionary, catalog_node, failures_dir: String) -> Diction
 		return v
 	var bots := {1: _make_bot(result.bot_a, seed, 1), 2: _make_bot(result.bot_b, seed, 2)}
 	var max_steps := int(spec.get("max_steps", 1500))
+	var max_match_seconds := int(spec.get("max_match_seconds", 180))
+	var match_start_ms := Time.get_ticks_msec()
 	var det_wanted := bool(spec.get("determinism_check", false))
 	var det_done := false
 	var det_result: Dictionary = {}
@@ -415,6 +445,10 @@ func _run_match(spec: Dictionary, catalog_node, failures_dir: String) -> Diction
 	var status := "max_steps"
 	var violations: Array[String] = []
 	while steps < max_steps:
+		if max_match_seconds > 0 and Time.get_ticks_msec() - match_start_ms > max_match_seconds * 1000:
+			status = "match_timeout"
+			result.error = "match exceeded %ds wall clock at step %d" % [max_match_seconds, steps]
+			break
 		if int(state.get("test_winner", 0)) != 0 or int(state.get("round", 1)) > 5:
 			status = "pass"
 			break
@@ -471,6 +505,7 @@ func _run_match(spec: Dictionary, catalog_node, failures_dir: String) -> Diction
 		status = "pass"
 	result.status = status
 	result.steps = steps
+	result.seconds = round(float(Time.get_ticks_msec() - match_start_ms) / 1000.0 * 10.0) / 10.0
 	result.winner = int(state.get("test_winner", 0))
 	result.round = int(state.get("round", 1))
 	result.violations = violations
@@ -604,6 +639,7 @@ func _write_failure_bundle(spec: Dictionary, result: Dictionary, history: Array,
 		"rostered_datasheets": result.get("rostered_datasheets", []),
 		"determinism_check": bool(spec.get("determinism_check", false)),
 		"max_steps": int(spec.get("max_steps", 1500)),
+		"max_match_seconds": int(spec.get("max_match_seconds", 180)),
 		"steps": int(result.get("steps", 0)),
 		"error": str(result.get("error", "")),
 		"violations": result.get("violations", []),

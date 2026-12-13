@@ -211,5 +211,61 @@ func run() -> void:
 		game._apply_allocate_damage(2, victim, rev)
 		if game.state.revision == rev: break
 	check(bool(game.state.squads[1].get("fought", false)), "Assign-all declaration resolves through the validator")
+	# Partial-eligibility assign-all: when one living model is out of reach/range,
+	# Assign-all only counts/assigns ready models, hides once none remain, and
+	# Declare owns the sticky decision footer once the plan is valid.
+	fixture(game)
+	if game.state.units.has(101):
+		game.state.units[101].wounds = int(game.state.units[101].max_wounds)
+		game.state.units[101].position = Vector2(-9.5, -8.0)
+	game.state.units[100].position = Vector2(-4.4, -8.0)
+	game.state.phase = "fight"
+	game.state.fight_step = "attacks"
+	game.state.fight_actor = 1
+	game.state.squads[1].fight_eligible = true
+	game.state.revision += 1
+	game.selected = 100
+	game._refresh()
+	game._begin_attack_plan()
+	for idx: int in range(game.plan_target.item_count):
+		if game.plan_target.get_item_id(idx) == 2:
+			game.plan_target.select(idx)
+			break
+	if not opts.is_empty():
+		var atk2: Variant = opts[0].stats.get("attacks", 1)
+		if atk2 is int or atk2 is float:
+			game.plan_amount.value = int(round(float(atk2)))
+	game._refresh()
+	check(game.plan_assign_all.visible and "(1)" in game.plan_assign_all.text, "Partial-eligibility Assign-all counts only ready models")
+	check(game.decision_footer.primary_slot.get_child_count() == 1 and game.decision_footer.primary_slot.get_child(0) == game.plan_assign_all, "Before assignments exist, Assign-all is promoted to the footer")
+	check(game.decision_footer.reason.visible and "Cannot confirm" in game.decision_footer.reason.text, "Disabled Declare reason stays visible while Assign is the footer primary")
+	game._assign_all_attack()
+	check(game.attack_draft.entries.size() == 1 and not game.plan_assign_all.visible and not game.plan_confirm.disabled, "After assigning ready models, no-op Assign-all hides even when out-of-range squadmates remain")
+	check(game.decision_footer.primary_slot.get_child_count() == 1 and game.decision_footer.primary_slot.get_child(0) == game.plan_confirm, "Once a valid plan exists, Declare owns the sticky decision footer")
+	# Base-locked pile-in: a model already touching an enemy base cannot move,
+	# so beginning pile-in auto-selects the first unlocked living squadmate and
+	# re-selecting the locked model explains why it cannot be placed.
+	fixture(game)
+	if game.state.units.has(101):
+		game.state.units[101].wounds = int(game.state.units[101].max_wounds)
+		game.state.units[101].position = Vector2(-5.5, -8.0)
+	var touch_dist := float(game.state.units[100].radius) + float(game.state.units[200].radius)
+	game.state.units[100].position = Vector2(-3.0, -8.0) - Vector2(touch_dist, 0.0)
+	game.state.units[200].position = Vector2(-3.0, -8.0)
+	game.state.phase = "fight"
+	game.state.fight_step = "pile_in"
+	game.state.fight_actor = 1
+	game.state.active = 1
+	game.state.auto_advance_empty_phases = false
+	game.state.squads[1].fight_eligible = true
+	game.state.revision += 1
+	game.selected = 100
+	game._refresh()
+	game._apply_begin_contact(1, 100, "pile_in", game.state.revision)
+	check(str(game.state.pending_contact.get("kind", "")) == "pile_in" and game.state.pending_contact.get("locked", {}).has(100), "Pile-in opens with the touching model locked in base contact")
+	check(game.selected == 101, "Beginning pile-in auto-selects the first unlocked living model")
+	game.selected = 100
+	game._refresh()
+	check("locked in base contact" in game.contact_reference.text, "Selecting a locked model explains the blocked placement")
 	print("Contact flow UI checks: %d failures" % failures)
 	quit(0 if failures == 0 else 1)

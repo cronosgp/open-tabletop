@@ -46,6 +46,7 @@ def build_job(repro: dict, failures_dir: Path) -> dict:
             "bot_b": repro["bot_b"],
             "determinism_check": bool(repro.get("determinism_check", False)),
             "max_steps": int(repro.get("max_steps", 1500)),
+            "max_match_seconds": int(repro.get("max_match_seconds", 180)),
             "roster_mode": str(repro.get("roster_mode", "cheapest")),
         }],
         "failures_dir": str(failures_dir),

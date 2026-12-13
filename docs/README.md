@@ -85,6 +85,7 @@ Use the root [README](../README.md) for a project overview and clean-checkout st
 - [Architecture direction](architecture.md) — target ownership boundaries and migration plan.
 - [Army Builder and ForceOrg data flow](architecture/army-builder-forceorg-flow.md) — persistence boundaries, compatibility risks and current implementation phases.
 - [Phase, action and decision flow](architecture/phase-action-decision-flow.md) — progression stages, pending decisions, suspension/resume and phase-close gate.
+- [11e playthrough and computer-game flow](architecture/11e-playthrough-ux-flow.md) — authoritative 11e sequence vs. digital UX patterns, implemented auto-skips, and Tier 3 ergonomics backlog.
 - [Match history](architecture/match-history.md)
 - [Match persistence](architecture/match-persistence.md)
 

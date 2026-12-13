@@ -63,7 +63,7 @@ func _pin(source: Button, destination: Container, primary: bool) -> void:
 	if primary:
 		source.theme_type_variation = &"PhaseEndButton" if bool(source.get_meta("is_phase_end", false)) else &"MatchPrimaryAction"
 
-func present(primary: Button, secondary: Array[Button], disabled_reason: String, allow_focus: bool, choice_text: String = "") -> void:
+func present(primary: Button, secondary: Array[Button], disabled_reason: String, allow_focus: bool, choice_text: String = "", show_reason_always: bool = false) -> void:
 	if not sources.is_empty(): restore()
 	visible = primary != null
 	if primary == null:
@@ -74,7 +74,7 @@ func present(primary: Button, secondary: Array[Button], disabled_reason: String,
 	choice.text = choice_text
 	choice.visible = not choice_text.is_empty()
 	reason.text = disabled_reason
-	reason.visible = primary.disabled and not disabled_reason.is_empty()
+	reason.visible = (primary.disabled or show_reason_always) and not disabled_reason.is_empty()
 	_pin(primary, primary_slot, true)
 	for source: Button in secondary:
 		if source != primary: _pin(source, secondary_slot, false)

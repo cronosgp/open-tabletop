@@ -342,6 +342,14 @@ var allocation_markers: Dictionary = {}
 var board_presentation_state: Dictionary = {}
 var board_feedback_effects: Dictionary = {}
 var selected := -1
+var selected_models: Array[int] = []
+var group_preview_rotation := 0.0
+var marquee_overlay: Control
+var _marquee_pressing := false
+var _marquee_dragging := false
+var _marquee_start := Vector2.ZERO
+var _marquee_current := Vector2.ZERO
+var select_squad_button: Button
 var preview_facing := NAN
 var preview_facing_model := -1
 var mode := "local"
@@ -563,6 +571,7 @@ var combat_preview_strip
 var faction_actions_panel
 var playtest_telemetry_enabled := false
 var playtest_telemetry = preload("res://scripts/ui/playtest_telemetry.gd").new()
+var reaction_autopass = preload("res://scripts/ui/reaction_autopass_controller.gd").new()
 var dice_visual: VBoxContainer
 var dice_visual_rolls: HFlowContainer
 var dice_audit_label: Label
@@ -934,27 +943,28 @@ func _show_army_panel() -> void:
 	MainScreenFlow.show_army_panel(self)
 
 func _choose_roster_model(model_id: int) -> void:
-	if not state.units.has(model_id):
-		return
-	get_viewport().set_input_as_handled()
-	_clear_placement_feedback()
-	selected = model_id
-	_set_command_panel_open(true)
-	_finish_roster_choice()
+	BoardViewController.choose_roster_model(self, model_id)
+
+func _normalized_selected_models() -> Array[int]:
+	return BoardViewController.normalized_selected_models(self)
+
+func _sanitize_selected_models() -> void:
+	BoardViewController.sanitize_selected_models(self)
+
+func _set_single_selection(model_id: int) -> void:
+	BoardViewController.set_single_selection(self, model_id)
+
+func _set_batch_selection(models: Array[int], primary: int = -1) -> void:
+	BoardViewController.set_batch_selection(self, models, primary)
+
+func _toggle_select_whole_squad() -> void:
+	BoardViewController.toggle_select_whole_squad(self)
 
 func _finish_roster_choice() -> void:
-	_refresh_for_selection()
-	_focus_selected_unit()
+	BoardViewController.finish_roster_choice(self)
 
 func _place_selection_card() -> void:
-	if selection_panel == null:
-		return
-	if combat_enabled and army_card_host != null:
-		if selection_panel.get_parent() != army_card_host:
-			selection_panel.reparent(army_card_host)
-	elif selection_home != null and selection_panel.get_parent() != selection_home:
-		selection_panel.reparent(selection_home)
-		selection_home.move_child(selection_panel, mini(selection_home_index, selection_home.get_child_count() - 1))
+	BoardViewController.place_selection_card(self)
 
 func _build_command_panel(layer: CanvasLayer) -> void:
 	MainControlBuilder.build_command_panel(self, layer)
@@ -1719,8 +1729,8 @@ func _selection_digest(selection: Dictionary) -> String:
 func _try_saved_armies() -> void:
 	MainMatchFlow.try_saved_armies(self)
 
-func _start_prepared_match() -> void:
-	MainScreenFlow.start_prepared_match(self)
+func _start_prepared_match(current_marine_templates: bool = false) -> void:
+	MainScreenFlow.start_prepared_match(self, current_marine_templates)
 
 func _request_deployment_suggested() -> void:
 	if mode == "client": request_deployment_suggested.rpc_id(1, state.revision)
@@ -1747,8 +1757,8 @@ func _apply_deployment(player: int, revision: int, confirm: bool) -> void:
 func _start_allocation_practice() -> void:
 	MainScreenFlow.start_allocation_practice(self)
 
-func _start_objectives(unit_count: int = 1, layout_id: String = Combat.Terrain.DEFAULT_LAYOUT) -> void:
-	MainScreenFlow.start_objectives(self, unit_count, layout_id)
+func _start_objectives(unit_count: int = 1, layout_id: String = Combat.Terrain.DEFAULT_LAYOUT, current_marine_templates: bool = false) -> void:
+	MainScreenFlow.start_objectives(self, unit_count, layout_id, current_marine_templates)
 
 func _toggle_combat(layout: String = Combat.Terrain.DEFAULT_LAYOUT) -> void:
 	MainCommandActions.toggle_combat(self, layout)
@@ -1926,17 +1936,7 @@ func _pick_model_from_screen(screen_position: Vector2) -> int:
 	return BoardViewController.pick_model_from_screen(self, screen_position)
 
 func _pick_model(point: Vector2) -> int:
-	var nearest := -1
-	var closest := 1.0
-	for id: int in state.units:
-		var preview: Dictionary = Combat.UnitActions.pending(state).get("positions", {}) if combat_enabled else {}
-		if combat_enabled and Combat.UnitActions.pending(state).get("kind", "") == "healing": preview = Combat.UnitActions.pending(state).placements
-		if (state.units[id].get("wounds", 1) <= 0 or not state.units[id].get("on_battlefield", true)) and not preview.has(id): continue
-		var distance: float = point.distance_to(preview.get(id, state.units[id].position))
-		if distance < closest:
-			closest = distance
-			nearest = id
-	return nearest
+	return BoardViewController.pick_model(self, point)
 
 func _ui_projection_valid() -> bool:
 	return _ui_refresh_depth > 0 and is_same(_ui_projection_state, state) and _ui_projection_revision == int(state.get("revision", -1))
@@ -1986,39 +1986,10 @@ func _refresh_first_session_guide() -> void:
 	BoardRefreshPresenter.refresh_first_session_guide(self)
 
 func _first_session_keyword(term: String, explanation: String) -> PanelContainer:
-	var chip := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("263746")
-	style.border_color = Color("607b91")
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(5)
-	style.content_margin_left = 7
-	style.content_margin_right = 7
-	style.content_margin_top = 3
-	style.content_margin_bottom = 3
-	chip.add_theme_stylebox_override("panel", style)
-	chip.tooltip_text = explanation
-	var label := Label.new()
-	label.text = term
-	label.add_theme_color_override("font_color", Color("e3edf5"))
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	chip.add_child(label)
-	return chip
+	return GuidedSessionPresenter.first_session_keyword(term, explanation)
 
 func _keep_model_card_visible() -> void:
-	if selection_card == null:
-		return
-	_place_selection_card()
-	var content := selection_card.get_parent()
-	if content == null:
-		return
-	if int(state.get("test_winner", 0)) != 0:
-		content.visible = false
-		return
-	if state.units.has(selected):
-		content.visible = true
-		if selection_panel != null:
-			selection_panel.visible = true
+	BoardViewController.keep_model_card_visible(self)
 
 func _refresh_army_roster() -> void:
 	BoardRefreshPresenter.refresh_army_roster(self)
@@ -2092,6 +2063,11 @@ func _can_rotate_preview_facing() -> bool:
 
 func _rotate_preview_facing(delta_degrees: float) -> void:
 	if not _can_rotate_preview_facing(): return
+	if _normalized_selected_models().size() > 1:
+		group_preview_rotation = wrapf(group_preview_rotation + deg_to_rad(delta_degrees), -PI, PI)
+		_refresh_facing_controls()
+		_update_hover_guides()
+		return
 	var current_angle := _current_preview_facing(selected)
 	preview_facing_model = selected
 	preview_facing = wrapf(current_angle + deg_to_rad(delta_degrees), -PI, PI)
@@ -2099,6 +2075,7 @@ func _rotate_preview_facing(delta_degrees: float) -> void:
 	_update_hover_guides()
 
 func _reset_preview_facing() -> void:
+	group_preview_rotation = 0.0
 	preview_facing = NAN
 	preview_facing_model = selected
 	_refresh_facing_controls()
@@ -2691,6 +2668,14 @@ func request_move(id: int, target: Vector2, revision: int = -1, destination_elev
 func _apply_move(player: int, id: int, target: Vector2, revision: int = -1, destination_elevation: float = -1.0, destination_facing: float = NAN) -> void:
 	MainCommandActions.apply_move(self, player, id, target, revision, destination_elevation, destination_facing)
 
+@rpc("any_peer", "call_remote", "reliable")
+func request_move_batch(placements: Array, revision: int = -1) -> void:
+	if mode == "host" and match_session.accepts_guest_command(multiplayer.get_remote_sender_id()):
+		_apply_move_batch(2, placements, revision)
+
+func _apply_move_batch(player: int, placements: Array, revision: int = -1) -> void:
+	MainCommandActions.apply_move_batch(self, player, placements, revision)
+
 func _clear_placement_feedback() -> void:
 	placement_feedback.clear()
 	if placement_reason != null: placement_reason.visible = false
@@ -2872,6 +2857,18 @@ func request_end(revision: int = -1, model: int = -1) -> void:
 
 func _apply_end(player: int, revision: int = -1, model: int = -1) -> void:
 	MainCommandActions.apply_end(self, player, revision, model)
+
+func _sync_yield_hud() -> void:
+	if reaction_autopass != null:
+		reaction_autopass.sync_yield_hud(self)
+
+func _cycle_yield_mode(seat_override: int = 0) -> void:
+	if reaction_autopass != null:
+		reaction_autopass.cycle_yield_mode(self, seat_override)
+
+func _process_reaction_autopass() -> void:
+	if reaction_autopass != null:
+		reaction_autopass.process_reaction_autopass(self)
 
 @rpc("any_peer", "call_remote", "reliable")
 func request_attack(attacker: int, target: int, revision: int, use_lethal: bool) -> void:

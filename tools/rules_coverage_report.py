@@ -21,6 +21,24 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_REGISTRY = ROOT / "data" / "edition_11" / "capability_registry.json"
 
 
+def merge_summaries(summaries: list[dict]) -> dict:
+    """Combine per-shard soak summaries into one for coverage reporting."""
+    if not summaries:
+        raise ValueError("no summaries to merge")
+    matches: list[dict] = []
+    totals: Counter = Counter()
+    for summary in summaries:
+        for match in summary.get("matches", []):
+            matches.append(match)
+            totals[match.get("status", "unknown")] += 1
+    return {
+        "run_id": "+".join(str(s.get("run_id", "shard")) for s in summaries),
+        "catalog": summaries[0].get("catalog", {}),
+        "totals": dict(totals),
+        "matches": matches,
+    }
+
+
 def latest_summary_path(reports: Path | None = None) -> Path:
     base = reports or (ROOT / ".tools" / "soak-reports")
     candidates = sorted(base.glob("*/summary.json"), key=lambda p: p.stat().st_mtime)
@@ -272,18 +290,27 @@ def main(argv: list[str] | None = None) -> int:
     group.add_argument("--summary", default="", help="path to a soak summary.json")
     group.add_argument("--run-dir", default="", help="soak run directory containing summary.json")
     group.add_argument("--latest", action="store_true", help="newest run under .tools/soak-reports")
+    group.add_argument("--merge-summaries", nargs="+", default=None,
+                       help="merge several shard summary.json files before reporting")
     parser.add_argument("--registry", default=str(DEFAULT_REGISTRY))
     parser.add_argument("--out-dir", default="", help="defaults to the summary's directory")
     args = parser.parse_args(argv)
 
     try:
-        if args.summary:
+        if args.merge_summaries:
+            summary_path = Path(args.merge_summaries[0])
+            summary = merge_summaries([
+                json.loads(Path(path).read_text(encoding="utf-8"))
+                for path in args.merge_summaries])
+        elif args.summary:
             summary_path = Path(args.summary)
+            summary = json.loads(summary_path.read_text(encoding="utf-8"))
         elif args.run_dir:
             summary_path = Path(args.run_dir) / "summary.json"
+            summary = json.loads(summary_path.read_text(encoding="utf-8"))
         else:
             summary_path = latest_summary_path()
-        summary = json.loads(summary_path.read_text(encoding="utf-8"))
+            summary = json.loads(summary_path.read_text(encoding="utf-8"))
         registry = json.loads(Path(args.registry).read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         print("coverage report failed: %s" % exc, file=sys.stderr)

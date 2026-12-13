@@ -12,9 +12,10 @@ const MAIN_SCENE := "res://scenes/main.tscn"
 
 const SCREEN_METHODS := {
 	"main-menu": [],
-	"army-builder": ["show_army_builder", "open_army_builder", "toggle_army_builder", "_show_army_builder"],
+	"army-builder": ["_open_saved_army_workshop"],
+	"battlefield-editor": ["_open_battlefield_editor"],
 	"combat-hud": ["show_combat_hud", "open_combat_hud", "show_match_hud", "_show_combat_hud"],
-	"mission-overview": ["show_mission_overview", "open_mission_overview", "show_objectives", "_show_mission_overview"],
+	"mission-overview": ["_open_mission_overview"],
 	# In-match HUD with the Faction Actions panel: entered by starting a
 	# prepared match (navigation is a start method, not a show method).
 	"match-hud": ["_start_match_hud_capture"],
@@ -71,6 +72,15 @@ func run() -> void:
 			await process_frame
 		var methods: Array = SCREEN_METHODS.get(screen, [])
 		var navigated := methods.is_empty()
+		if screen == "mission-overview":
+			# The overview only opens inside a match: start a real prepared
+			# match first, then the generic method loop opens it for real.
+			if instance.has_method("_start_prepared_match"):
+				instance.call("_start_prepared_match")
+				for _pre_frame: int in range(8):
+					await process_frame
+				if instance.has_method("_dismiss_home"):
+					instance.call("_dismiss_home", 1)
 		if screen == "match-hud":
 			# Start a real prepared match so the in-match HUD (including the
 			# Faction Actions panel in the command column) is on screen.

@@ -54,30 +54,33 @@ static func subject(state: Dictionary, selected: int, draft: Dictionary, context
 	elif context.get("attack", false) and not draft.is_empty():
 		squads = [draft.squad]
 		var target := int(context.get("attack_target", -1))
-		if state.squads.has(target): squads.append(target)
+		if state.squads.has(target) and target not in squads: squads.append(target)
+		for entry: Dictionary in draft.get("entries", []):
+			var entry_target := int(entry.get("target", -1))
+			if state.squads.has(entry_target) and entry_target not in squads: squads.append(entry_target)
+		if squads.size() == 1:
+			var origin_id := selected if state.get("units", {}).has(selected) and int(state.units[selected].get("squad", -1)) == int(draft.squad) else -1
+			if origin_id < 0:
+				var draft_models := models(state, [draft.squad])
+				origin_id = draft_models[0] if not draft_models.is_empty() else -1
+			if origin_id >= 0:
+				var nearest := _nearest_enemy_squad(state, Vector2(state.units[origin_id].position), actor)
+				if nearest >= 0 and nearest not in squads: squads.append(nearest)
 		key = "plan:%s:%d" % [str(squads), actor]
 	elif context.get("deployment", false):
 		var squad := Combat.Deployment.current(state)
 		squads = [squad]
 		key = "deploy:%d:%d" % [squad, actor]
-	elif context.get("ordinary", false) and state.units.has(selected) and int(state.units[selected].get("owner", 0)) == actor and not _squad_acted(state, selected) and str(state.get("phase", "")) not in ["movement", "shooting"]:
-		# Movement/Shooting selection frames the whole acting army (fallback
-		# below): choosing the next unit to move/shoot needs every squad
-		# visible. Close-ups still occur at pending-move and attack-draft.
+	elif context.get("ordinary", false) and state.units.has(selected) and int(state.units[selected].get("owner", 0)) == actor and not _squad_acted(state, selected) and str(state.get("phase", "")) != "movement":
+		# Movement selection frames the whole acting army (fallback below) so
+		# every squad and destination stays visible; close-ups occur at pending-move.
+		# Shooting selection frames the selected shooter and nearest enemy.
 		var unit: Dictionary = state.units[selected]
 		squads = [unit.squad]
 		if str(state.get("phase", "")) == "shooting":
 			# Frame the likeliest target too: right-click assignment needs the
 			# enemy visible, not just the shooter's close-up.
-			var best_squad := -1
-			var best_dist := INF
-			for other_id: int in state.get("units", {}):
-				var other: Dictionary = state.units[other_id]
-				if int(other.get("owner", 0)) == actor or int(other.get("wounds", 0)) <= 0 or not bool(other.get("on_battlefield", true)): continue
-				var d: float = Vector2(unit.position).distance_to(Vector2(other.position))
-				if d < best_dist:
-					best_dist = d
-					best_squad = int(other.squad)
+			var best_squad := _nearest_enemy_squad(state, Vector2(unit.position), actor)
 			if best_squad >= 0 and best_squad not in squads:
 				squads.append(best_squad)
 		key = "unit:%s:%s:%d" % [str(state.get("phase", "")), str(squads), actor]
@@ -95,9 +98,24 @@ static func subject(state: Dictionary, selected: int, draft: Dictionary, context
 		army_squads.sort()
 		squads = army_squads
 		if not squads.is_empty():
-			key = "army:%s:%d:%d:%s" % [str(state.get("phase", "")), int(state.get("round", 0)), actor, str(squads)]
+			if str(state.get("phase", "")) in ["start_turn", "command"]:
+				key = "turn-start:%d:%d:%s" % [int(state.get("round", 0)), actor, str(squads)]
+			else:
+				key = "army:%s:%d:%d:%s" % [str(state.get("phase", "")), int(state.get("round", 0)), actor, str(squads)]
 			overview = true
 	return {"key": key, "models": models(state, squads), "overview": overview}
+
+static func _nearest_enemy_squad(state: Dictionary, origin_pos: Vector2, actor: int) -> int:
+	var best_squad := -1
+	var best_dist := INF
+	for other_id: int in state.get("units", {}):
+		var other: Dictionary = state.units[other_id]
+		if int(other.get("owner", 0)) == actor or int(other.get("wounds", 0)) <= 0 or not bool(other.get("on_battlefield", true)): continue
+		var d: float = origin_pos.distance_to(Vector2(other.position))
+		if d < best_dist:
+			best_dist = d
+			best_squad = int(other.get("squad", -1))
+	return best_squad
 
 static func _squad_acted(state: Dictionary, model: int) -> bool:
 	if not state.get("units", {}).has(model):
@@ -150,8 +168,8 @@ static func plan_points(camera: Camera3D, pivot: Node3D, state: Dictionary, vert
 	for point: Vector3 in vertices: center += point
 	center /= vertices.size()
 	center.y = 0.0
-	var start_zoom := max_zoom(state) if overview else 14.0
-	var ceiling := max_zoom(state) * 5.0 if overview else -1.0
+	var start_zoom := clampf(22.0, 14.0, max_zoom(state)) if overview else 14.0
+	var ceiling := -1.0
 	var result := _fit_vertices(camera, pivot, state, vertices, area, angle, center, start_zoom, ceiling)
 	if result.is_empty() and vertices.size() > 8:
 		# Partial fit: a wide subject (whole army) may never fit at max zoom.

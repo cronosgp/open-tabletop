@@ -6,7 +6,7 @@
   "error": "",
   "faction_a": "Tyranids",
   "faction_b": "Astra Militarum",
-  "final_hash": "76e55b97d9c44b0f34b3b1ebc11e69c59b1a2a46db3dff17cb0739fffbef9c47",
+  "final_hash": "893b8e6bac7ae2878d855e1e7575c5dcb2d84a8f27cff5d6b5897fe1b257d24f",
   "rounds": [
     {
       "breakdown_trace": {},
@@ -30,7 +30,7 @@
         "1": 1,
         "2": 2
       },
-      "hash": "d6da0e024ff9f332bb1e5a780b7af8882e038c31864cfb04cb3ec1db18985e48",
+      "hash": "a66a7be13df2296029558a184d51f9da50a48a54d01f5da2e1bfa472849170f9",
       "label": "round-2",
       "living": {
         "1": 30,
@@ -51,7 +51,7 @@
         "1": 1,
         "2": 4
       },
-      "hash": "d880f8178d6b12c0367c0a0daff25a394b1a86be740d1419b3d15b828c15f90e",
+      "hash": "0fef8315eb80817aad03025999926572b59ba072a5e534f881d685d6ab800315",
       "label": "round-3",
       "living": {
         "1": 21,
@@ -72,7 +72,7 @@
         "1": 1,
         "2": 4
       },
-      "hash": "b1441808c3dce78fe81891e522debffc72de7a2586afea1280061d488f3ebfd9",
+      "hash": "2d56824c7d1e7f1b5d5d7c3ccdd92a4d80364488c87c7e29f2f8e89937f87513",
       "label": "round-4",
       "living": {
         "1": 20,
@@ -93,7 +93,7 @@
         "1": 1,
         "2": 0
       },
-      "hash": "996f49ab9dc5d81dd112fc281d1988373a7c40d71b0be09c3e6999734614d0b9",
+      "hash": "c15cbcd39b3273676a2b9ce8d19705d55bec36a7dd472dfc8ea038632e5852c5",
       "label": "round-5",
       "living": {
         "1": 11,
@@ -114,7 +114,7 @@
         "1": 1,
         "2": 0
       },
-      "hash": "76e55b97d9c44b0f34b3b1ebc11e69c59b1a2a46db3dff17cb0739fffbef9c47",
+      "hash": "893b8e6bac7ae2878d855e1e7575c5dcb2d84a8f27cff5d6b5897fe1b257d24f",
       "label": "final",
       "living": {
         "1": 10,

@@ -789,7 +789,7 @@ static func update_guides(host) -> void:
 	if not host.guides.visible:
 		host.guide_label.text = "Range guides hidden."
 		return
-	host.guides.rebuild(host.state, host.selected, host.combat_enabled, host._local_player())
+	host.guides.rebuild(host.state, host.selected, host.combat_enabled, host._local_player(), host._normalized_selected_models())
 	host._update_hover_guides()
 
 static func update_hover_guides(host) -> void:
@@ -804,7 +804,13 @@ static func update_hover_guides(host) -> void:
 		var hover_plane_height := preview_elevation if preview_elevation >= 0.0 else 0.0
 		var world: Variant = Plane(Vector3.UP, hover_plane_height).intersects_ray(host.camera.project_ray_origin(mouse), host.camera.project_ray_normal(mouse))
 		if world != null: hit = Vector2(world.x, world.z)
-	host.guides.preview(host.state, host.selected, host.combat_enabled, host._local_player(), hit, preview_elevation, host._current_preview_facing())
+	var batch_models: Array[int] = host._normalized_selected_models()
+	var batch_mode: bool = batch_models.size() > 1 and hit != null and (not host.combat_enabled or str(host.state.get("phase", "")) in ["movement", "deployment"]) and host.state.get("pending_contact", {}).is_empty()
+	if batch_mode:
+		var placements: Array[Dictionary] = host.BoardViewController.formation_placements(host, hit as Vector2, preview_elevation, float(host.group_preview_rotation))
+		host.guides.preview_batch(host.state, placements, host.combat_enabled, host._local_player())
+	else:
+		host.guides.preview(host.state, host.selected, host.combat_enabled, host._local_player(), hit, preview_elevation, host._current_preview_facing())
 	host.guide_label.text = host.guides.caption + ("\n" + host.guides.hover_caption if not host.guides.hover_caption.is_empty() else "")
 	if host.placement_feedback.pinned and host.placement_feedback.destination_marker: host.guide_label.text += "\nA blocked footprint marks the rejected destination; off-screen targets move to the nearest visible edge."
 	if hit != null and host.state.units.has(host.selected):
@@ -1050,7 +1056,7 @@ static func start_quick_match(host) -> void:
 static func start_saved_match(host, local_match: bool = true, tactical_training: bool = false, quick_match: bool = false) -> void:
 	host.SavedMatchLauncher.start(host, local_match, tactical_training, quick_match)
 
-static func start_prepared_match(host) -> void:
+static func start_prepared_match(host, current_marine_templates: bool = false) -> void:
 	if host.mode != "local": return
 	host.local_visual_armies.clear()
 	var use_sealed_reveal: Variant = host._sealed_force_disposition_reveal_available()
@@ -1078,7 +1084,11 @@ static func start_prepared_match(host) -> void:
 	var custom_map := selected_official_custom_battlefield(host)
 	if not custom_map.is_empty():
 		prepared_options.custom_battlefield = custom_map
-	var candidate: Variant = host.PreparedTraining.initial_state(prepared_options)
+	if current_marine_templates:
+		# Current-catalog templates use fixed sourced loadouts, and let the
+		# prepared-match builder run without the legacy starter snapshot.
+		prepared_options["varied_equipment"] = false
+	var candidate: Variant = host.PreparedTraining.initial_state(prepared_options, {}, current_marine_templates)
 	if candidate.has("error"):
 		host.status.text = candidate.error
 		return
@@ -1109,7 +1119,7 @@ static func start_prepared_match(host) -> void:
 	host.unit_abilities = host.unit_abilities_choice.button_pressed
 	host.awakened_dynasty = host.awakened_dynasty_choice.button_pressed
 	host.manual_allocation = host.defender_choice.button_pressed
-	host.varied_equipment = host.equipment_choice.button_pressed
+	host.varied_equipment = bool(prepared_options.get("varied_equipment", false))
 	host.state = candidate
 	host.state.auto_advance_empty_phases = host.auto_advance_empty_phases_choice == null or host.auto_advance_empty_phases_choice.button_pressed
 	host._reset_history()
@@ -1169,10 +1179,13 @@ static func start_allocation_practice(host) -> void:
 	if not save_target_notice.is_empty(): host.status.text += " " + save_target_notice
 	host._dismiss_home(1)
 
-static func start_objectives(host, unit_count: int = 1, layout_id: String = Combat.Terrain.DEFAULT_LAYOUT) -> void:
+static func start_objectives(host, unit_count: int = 1, layout_id: String = Combat.Terrain.DEFAULT_LAYOUT, current_marine_templates: bool = false) -> void:
 	if host.mode != "local": return
 	host.local_visual_armies.clear()
-	var candidate: Variant = host.TestBattlefield.apply(host.Combat.initial_state(layout_id, host.Combat.Objectives.TRAINING, unit_count, host.defender_choice.button_pressed, host.equipment_choice.button_pressed))
+	# Current-catalog templates use fixed sourced loadouts (no varied
+	# equipment) and need no legacy starter snapshot.
+	var varied_equipment: bool = host.equipment_choice.button_pressed and not current_marine_templates
+	var candidate: Variant = host.TestBattlefield.apply(host.Combat.initial_state(layout_id, host.Combat.Objectives.TRAINING, unit_count, host.defender_choice.button_pressed, varied_equipment, current_marine_templates))
 	if candidate.has("error"):
 		host.status.text = candidate.error
 		return
@@ -1204,7 +1217,7 @@ static func start_objectives(host, unit_count: int = 1, layout_id: String = Comb
 	host.mission_id = host.Combat.Objectives.TRAINING
 	host.squads_per_side = unit_count
 	host.manual_allocation = host.defender_choice.button_pressed
-	host.varied_equipment = host.equipment_choice.button_pressed
+	host.varied_equipment = varied_equipment
 	host.state = candidate
 	host.state.auto_advance_empty_phases = host.auto_advance_empty_phases_choice == null or host.auto_advance_empty_phases_choice.button_pressed
 	host._reset_history()
@@ -1292,6 +1305,19 @@ static func unhandled_input(host, event: InputEvent) -> void:
 			if _handle_board_shortcut(host, key_event):
 				host.get_viewport().set_input_as_handled()
 				return
+	if event is InputEventMouseMotion and host._marquee_pressing:
+		if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+			host._marquee_pressing = false
+			host._marquee_dragging = false
+			host.BoardViewController.sync_marquee_overlay(host)
+		else:
+			host._marquee_current = event.position
+			if not host._marquee_dragging and host._marquee_start.distance_to(host._marquee_current) > 6.0 and host.BoardViewController.marquee_allowed(host):
+				host._marquee_dragging = true
+			if host._marquee_dragging:
+				host.BoardViewController.sync_marquee_overlay(host)
+				host.get_viewport().set_input_as_handled()
+				return
 	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE):
 		host._claim_manual_camera_control(false)
 		if not host.orbit_angle_active:
@@ -1302,6 +1328,26 @@ static func unhandled_input(host, event: InputEvent) -> void:
 			host.angle = wrapf(host.orbit_angle_target, -PI, PI)
 			host.orbit_angle_active = false
 			host._update_camera(true)
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		if host._marquee_pressing:
+			var was_dragging: bool = host._marquee_dragging
+			host._marquee_pressing = false
+			host._marquee_dragging = false
+			host.BoardViewController.sync_marquee_overlay(host)
+			if was_dragging:
+				var rect := Rect2(host._marquee_start, event.position - host._marquee_start).abs()
+				var restricted: int = host.BoardViewController.marquee_restricted_squad(host)
+				var picked: Dictionary = host.BoardViewController.models_in_screen_rect(host, rect, int(host._local_player()), restricted)
+				var raw_models: Array = picked.get("models", [])
+				if not raw_models.is_empty():
+					var batch: Array[int] = []
+					for m_val: Variant in raw_models: batch.append(int(m_val))
+					host._clear_placement_feedback()
+					host._set_batch_selection(batch, int(picked.get("primary", -1)))
+					host._set_command_panel_open(true)
+					host._refresh_for_selection()
+				host.get_viewport().set_input_as_handled()
+		return
 	if not event is InputEventMouseButton or not event.pressed:
 		return
 	if event.button_index == MOUSE_BUTTON_WHEEL_UP or event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
@@ -1320,7 +1366,37 @@ static func unhandled_input(host, event: InputEvent) -> void:
 		if host.m11_session != null and host.m11_session.handle_board_ping_click(host, event.position):
 			return
 		host._clear_placement_feedback()
-		host.selected = host._pick_model_from_screen(event.position)
+		var picked_id: int = host._pick_model_from_screen(event.position)
+		if event.double_click and picked_id >= 0 and host.BoardViewController.marquee_allowed(host):
+			var picked_unit: Dictionary = host.state.units.get(picked_id, {})
+			if not host.combat_enabled or int(picked_unit.get("owner", -1)) == int(host._local_player()):
+				var whole: Array[int] = host.BoardViewController.eligible_squad_models(host, int(picked_unit.get("squad", -1)))
+				host._set_batch_selection(whole, picked_id)
+				host._marquee_pressing = false
+				host._marquee_dragging = false
+				host._set_command_panel_open(true)
+				host._refresh_for_selection()
+				return
+		if event.shift_pressed and picked_id >= 0 and host.BoardViewController.marquee_allowed(host):
+			var picked_unit: Dictionary = host.state.units.get(picked_id, {})
+			var current_batch: Array[int] = host._normalized_selected_models()
+			var current_sq: int = int(host.state.units[host.selected].get("squad", -1)) if host.state.units.has(host.selected) else -1
+			if not current_batch.is_empty() and int(picked_unit.get("squad", -2)) == current_sq:
+				if current_batch.has(picked_id):
+					current_batch.erase(picked_id)
+				else:
+					current_batch.append(picked_id)
+				var next_primary := picked_id if current_batch.has(picked_id) else (current_batch[0] if not current_batch.is_empty() else -1)
+				host._set_batch_selection(current_batch, next_primary)
+			else:
+				host._set_single_selection(picked_id)
+		else:
+			host._set_single_selection(picked_id)
+		if host.BoardViewController.marquee_allowed(host) and not event.shift_pressed:
+			host._marquee_pressing = true
+			host._marquee_dragging = false
+			host._marquee_start = event.position
+			host._marquee_current = event.position
 		if host.selected >= 0: host._set_command_panel_open(true)
 		host._refresh_for_selection()
 		return
@@ -1394,6 +1470,13 @@ static func unhandled_input(host, event: InputEvent) -> void:
 			return
 		if host.combat_enabled and host.state.phase == "movement" and host.state.pending_move.is_empty() and host.take_to_skies_choice.button_pressed:
 			host._request_begin_movement()
+			return
+		if host._normalized_selected_models().size() > 1 and (not host.combat_enabled or str(host.state.get("phase", "")) in ["movement", "deployment"]):
+			var placements: Array[Dictionary] = host.BoardViewController.formation_placements(host, target, target_elevation, float(host.group_preview_rotation))
+			if host.mode == "client":
+				host.request_move_batch.rpc_id(1, placements, int(host.state.get("revision", -1)))
+			else:
+				host._apply_move_batch(host._local_player(), placements, int(host.state.get("revision", -1)))
 			return
 		if host.mode == "client":
 			host.request_move.rpc_id(1, host.selected, target, int(host.state.get("revision", -1)), target_elevation, preview_facing)
@@ -2115,6 +2198,12 @@ static func _handle_board_shortcut(host, key_event: InputEventKey) -> bool:
 	if code == KEY_3 or pcode == KEY_3:
 		host._look_from_player_side(2)
 		return true
+	if (code == KEY_Y or pcode == KEY_Y) and not key_event.shift_pressed and host.combat_hud != null and host.combat_hud.visible:
+		host._cycle_yield_mode()
+		return true
+	if (code == KEY_G or pcode == KEY_G) and not key_event.shift_pressed and host.BoardViewController.marquee_allowed(host) and host.state.get("units", {}).has(host.selected):
+		host._toggle_select_whole_squad()
+		return true
 	if (code == KEY_M or pcode == KEY_M) and host.combat_hud != null and host.combat_hud.visible:
 		host.combat_hud.tape_active = not bool(host.combat_hud.tape_active)
 		host.combat_hud.tape_toggled.emit()
@@ -2172,7 +2261,7 @@ static func _cycle_friendly_unit(host, step: int) -> bool:
 	var idx := squad_ids.find(current_sq)
 	var next_idx := 0 if idx < 0 else posmod(idx + step, squad_ids.size())
 	var next_id := int(rep_by_squad[squad_ids[next_idx]])
-	host.selected = next_id
+	host._set_single_selection(next_id)
 	host._set_command_panel_open(true)
 	host._refresh_for_selection()
 	host._focus_selected_unit()

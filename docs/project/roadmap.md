@@ -1,6 +1,6 @@
 # Open Tabletop — Canonical Roadmap
 
-**Last updated:** 9 December 2026  
+**Last updated:** 13 December 2026  
 **Status:** Living plan (overwrite in place; do not append dated changelog paragraphs here).  
 **Historical checkpoints (Oct–Nov 2026):** [roadmap-history-2026-10-to-11.md](archive/roadmap-history-2026-10-to-11.md)
 
@@ -26,16 +26,16 @@ Open Tabletop is a free, open-source desktop application (Godot 4.7.2) for two p
 
 ---
 
-## 3. Current Health Scorecard (6 December 2026)
+## 3. Current Health Scorecard (13 December 2026)
 
 | Pillar | Metric | Current State | Next Target |
 |---|---|---:|---:|
 | **Catalog & Content** | Admitted standard 11e factions | **23 / 23** (`992` profiles, `3` exclusions; `>= 2` detachments each) | Secondary detachments beyond M9 baseline |
 | | Saved-equipment schema hygiene | **548 / 548** reviewed (`444` fixed, `0` stale, `0` unclassified) | Maintain `100%` / `0` stale |
-| | Tracked capabilities (`capability_registry.json`) | **1843** tracked (`1837` supported / **6** blocked) | Expand with secondary detachments |
-| **Architecture** | Largest scripts (`main.gd` / `unit_actions.gd` / `detachment_stratagems.gd` / `army_builder_panel.gd`) | **3,188 / 1,360 / 1,399 / 1,671 LOC** | Keep `<3,200` / `<1,500` / `<1,500` / `<2,000` |
+| | Tracked capabilities (`capability_registry.json`) | **2144** tracked (`2138` supported / **6** blocked) | Expand with secondary detachments |
+| **Architecture** | Largest scripts (`main.gd` / `unit_actions.gd` / `detachment_stratagems.gd` / `army_builder_panel.gd`) | **3,194 / 1,360 / 1,399 / 1,671 LOC** | Keep `<3,200` / `<1,500` / `<1,500` / `<2,000` |
 | | Rules preload graph cycles (`test_architecture.py`) | **0** | Maintain **0** |
-| **Verification & CI** | PR CI coverage vs. total Godot suites | **Tier-1 PR gate (incl. M2–M12) + Nightly data-free (`344` suites)** / `543` `.gd` suites; nightly rules soak (`soak.yml`) exercises all 23 factions headlessly with invariant oracle + determinism branching (see [automated-rules-soak.md](../verification/automated-rules-soak.md)); industry quality suite: modifier pipeline + declarative effects, golden masters, visual regression, UDP fault proxy, combat preview UI, playtest telemetry, bug bundles (see [industry-quality-and-ux-tools.md](../verification/industry-quality-and-ux-tools.md)); three-points roadmap: bot-loop/test-debt stabilization (46/46 soak), live faction interactive wiring for 23 factions, Chapter Approved 25/25 exact + multi-detachment DP + detachment ally pools (see [three-points-roadmap.md](../verification/three-points-roadmap.md)) | Confirm remote GitHub Actions runs |
+| **Verification & CI** | PR CI coverage vs. total Godot suites | **Tier-1 PR gate (incl. M2–M12, `verify.py --workers 4`, cached Godot) + Nightly data-free (`387` suites, 4 Ubuntu shards × 4 workers + 1 Windows parity job)** / `599` `.gd` suites; nightly rules soak (`soak.yml`, 4 Ubuntu shards + 32-match Windows smoke, 180s per-match timeout) exercises all 23 factions headlessly with invariant oracle + determinism branching (see [automated-rules-soak.md](../verification/automated-rules-soak.md)); industry quality suite: modifier pipeline + declarative effects, golden masters (dedicated PR job), visual regression, UDP fault proxy, combat preview UI, playtest telemetry, bug bundles (see [industry-quality-and-ux-tools.md](../verification/industry-quality-and-ux-tools.md)); three-points roadmap: bot-loop/test-debt stabilization (46/46 soak), live faction interactive wiring for 23 factions, Chapter Approved 25/25 exact + multi-detachment DP + detachment ally pools (see [three-points-roadmap.md](../verification/three-points-roadmap.md)) | Confirm remote GitHub Actions runs |
 | | Separate-machine LAN validation | **0** (deferred) | >=1 full 5-round match + reconnect |
 | **Playability & UX** | Human 5-round playtest sign-offs | **0** (harness ready; human sessions open) | 3 matchups with 0 crashes/deadlocks |
 | **Gameplay & Release** | M0–M12 software & tooling milestones | **M0–M12 Implemented & Locally Validated** (Solo AI, LAN discovery, Spectator, Clock, Chat/Pings live-wired) | External CI, LAN, human & hardware sign-off (`v0.1.0` / `v1.0.0`) |
@@ -168,7 +168,7 @@ For exact per-faction coverage and runtime boundaries, see [support-matrix.md](s
 
 All **M0–M12** software, rules, UI/UX, Solo AI, LAN/Spectator/Social wiring, localization, and packaging milestones are implemented and locally validated. The remaining open gates require remote CI runners, separate physical hardware, or unassisted human sessions:
 
-1. **Remote Multi-OS CI Verification:** Push to GitHub and confirm green runs of `.github/workflows/verify.yml` (`windows-latest`, `ubuntu-latest`), `.github/workflows/nightly.yml` (`344` data-free suites), and `.github/workflows/release-builds.yml` (`windows-latest`, `ubuntu-latest`, `macos-latest`).
+1. **Remote Multi-OS CI Verification:** Push to GitHub and confirm green runs of `.github/workflows/verify.yml` (`windows-latest`, `ubuntu-latest`), `.github/workflows/nightly.yml` (`387` data-free suites, sharded), and `.github/workflows/release-builds.yml` (`windows-latest`, `ubuntu-latest`, `macos-latest`).
 2. **Separate-Machine Two-PC Physical LAN Validation:** Execute `tools/run_lan_validation.py` and the interactive reconnect/Spectator/`ChessClock`/`SocialChannel` checklist ([lan-validation-checklist.md](../verification/lan-validation-checklist.md)) across two physical computers and record matching `FINAL STATE SHA-256`.
 3. **Human Playtest & Comprehension Gates:** Complete `>= 3` unassisted 5-round matchups (`tools/run_playtest.py` + `tools/validate_playtest.py`) plus the tactical training comprehension session ([tactical-training-playtest.md](../verification/tactical-training-playtest.md)).
 4. **Physical Gamepad & Release Signing / Tagging:** Verify physical joypad navigation at `100%` and `120%` UI scale ([v0.1-release-signoff.md](../verification/v0.1-release-signoff.md)), configure optional Windows/macOS signing (`--sign-cmd`) if distributing signed installers ([v1.0-release-signoff.md](../verification/v1.0-release-signoff.md)), and tag `v0.1.0` / `v1.0.0`.

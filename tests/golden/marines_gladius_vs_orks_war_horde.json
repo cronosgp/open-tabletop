@@ -6,7 +6,7 @@
   "error": "",
   "faction_a": "Space Marines",
   "faction_b": "Orks",
-  "final_hash": "d2355a0cda515e3cbd94a9b69eb64ef877ff1311a382e15d6465a32f108f04d1",
+  "final_hash": "ef2840ab76bf5b2cff6b83aa6079bf77526d63407cd45d6ba410e563bd0a692e",
   "rounds": [
     {
       "breakdown_trace": {},
@@ -35,7 +35,7 @@
         "1": 2,
         "2": 0
       },
-      "hash": "3a0a5b3087fca62e2610e4820dc6a2db0cfb63e77e41e40494867221fa3fec1b",
+      "hash": "0bae90b0ce954a5a728933694832f21bdced1165b17b58b6c2d505cb0a1fabd7",
       "label": "round-2",
       "living": {
         "1": 14,
@@ -56,7 +56,7 @@
         "1": 4,
         "2": 0
       },
-      "hash": "b975f75d6b6f1630226309107622bc8b6d4151cbf75e8e7e97b9d6d3f1ccfb4e",
+      "hash": "8d4730fe97a7be021a2daac133b1363646aac8f3324b8103bd85722bb1e986fc",
       "label": "round-3",
       "living": {
         "1": 14,
@@ -77,7 +77,7 @@
         "1": 4,
         "2": 0
       },
-      "hash": "e54ada4f3e36fb53a418d479047373aa01807863e9cbb415286f16a66fec123b",
+      "hash": "bfa01d1fdd302ba47d14940dcfb5d768143ae1fa5aee5cebab075e8599c72f3e",
       "label": "round-4",
       "living": {
         "1": 14,
@@ -98,7 +98,7 @@
         "1": 4,
         "2": 0
       },
-      "hash": "696dfbb06fff47c80d3c191be92acfdb7d30d82022cc6807aef273f8e9c86678",
+      "hash": "080de9c64751f97123d1495ca2cfacea90205b284b9d6e325f5e162dac1d1041",
       "label": "round-5",
       "living": {
         "1": 14,
@@ -119,7 +119,7 @@
         "1": 6,
         "2": 0
       },
-      "hash": "d2355a0cda515e3cbd94a9b69eb64ef877ff1311a382e15d6465a32f108f04d1",
+      "hash": "ef2840ab76bf5b2cff6b83aa6079bf77526d63407cd45d6ba410e563bd0a692e",
       "label": "final",
       "living": {
         "1": 14,

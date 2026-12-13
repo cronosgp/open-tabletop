@@ -9,7 +9,9 @@ import shutil
 import socket
 import subprocess
 import sys
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -355,6 +357,13 @@ DATA_FREE_RUNTIME_SUITES = {
     "test_marine_machine_spirits",
     "test_rhino_saved_loadout",
     "test_saved_loadout_restart",
+    # Tier 1-3 UX/flow suites launch current-catalog matches explicitly
+    # (current_marine_templates=true), so they never read the legacy
+    # starter snapshot even though their launchers share its name.
+    "test_batch_movement",
+    "test_reaction_autopass",
+    "test_decision_camera",
+    "test_gameplay_flow_overhaul",
 }
 
 
@@ -390,6 +399,65 @@ def select_suites(profile, suites, requested, network):
             raise ValueError("Selected network suite requires --network")
         selected = [name for name in selected if name not in network_suites]
     return [name for name in selected if profile != "demo" or name in DEMO]
+
+
+def is_network_suite(name):
+    return name == "test_network" or name.endswith("_network")
+
+
+def partition_suites(selected):
+    """Split into (regular, network); network pairs share one loopback port
+    and must run sequentially, regular suites are parallel-safe."""
+    regular = [name for name in selected if not is_network_suite(name)]
+    network = [name for name in selected if is_network_suite(name)]
+    return regular, network
+
+
+def parse_shard(value):
+    """Parse a 1-based ``I/K`` shard spec; ``None``/empty means no sharding."""
+    if not value:
+        return None
+    parts = str(value).split("/")
+    if len(parts) != 2:
+        raise ValueError("Invalid --shard %r; expected I/K with 1 <= I <= K" % value)
+    try:
+        index, count = int(parts[0]), int(parts[1])
+    except ValueError:
+        raise ValueError("Invalid --shard %r; expected I/K with 1 <= I <= K" % value) from None
+    if count < 1 or not 1 <= index <= count:
+        raise ValueError("Invalid --shard %r; expected 1 <= I <= K" % value)
+    return index, count
+
+
+def apply_shard(suites, shard):
+    """Round-robin slice: shard I of K takes suites at indices I-1 mod K."""
+    if shard is None:
+        return list(suites)
+    index, count = shard
+    return [name for position, name in enumerate(suites) if position % count == index - 1]
+
+
+def result_labels(selected_suites):
+    """Deterministic report order: scaffolding, then suites in selection order
+    (network host/client pairs and variants adjacent to their suite)."""
+    labels = ["import", "python", "startup"]
+    for suite in selected_suites:
+        if is_network_suite(suite):
+            base = suite
+            labels.append(base + "_host")
+            labels.append(base + "_client")
+            for variant in VARIANTS.get(suite, []):
+                variant_label = base + "_" + variant.removeprefix("--")
+                labels.append(variant_label + "_host")
+                labels.append(variant_label + "_client")
+        else:
+            labels.append(suite)
+    return labels
+
+
+def sort_results(results, selected_suites):
+    order = {label: position for position, label in enumerate(result_labels(selected_suites))}
+    return sorted(results, key=lambda result: order.get(result.get("name", ""), len(order)))
 
 
 # Runtime test entry points that launch starter-11e-v1 fixtures without a static
@@ -458,7 +526,8 @@ def suite_names():
     return sorted(path.stem for path in (ROOT / "tests").glob("test_*.gd"))
 
 
-def report_metadata(profile, engine, selected_suites, network, timeout, started_at):
+def report_metadata(profile, engine, selected_suites, network, timeout, started_at,
+                    workers=1, shard=None, skip_python=False):
     return {
         "report_version": 1,
         "profile": profile,
@@ -467,6 +536,9 @@ def report_metadata(profile, engine, selected_suites, network, timeout, started_
         "selected_suites": list(selected_suites),
         "legacy_starter_staged": requires_legacy_starter(profile, selected_suites),
         "network": network,
+        "workers": workers,
+        "shard": ("%d/%d" % shard) if shard else None,
+        "skip_python": bool(skip_python),
         "started_at_utc": started_at,
     }
 
@@ -513,6 +585,7 @@ class Runner:
     def __init__(self, engine, project, directory, timeout):
         self.engine, self.project, self.directory, self.timeout = engine, project, directory, timeout
         self.results = []
+        self._results_lock = threading.Lock()
 
     def start(self, label, command):
         profile = self.directory / "profiles" / label
@@ -561,10 +634,11 @@ class Runner:
                       seconds=round(time.monotonic() - started, 2), log=str(log),
                       stopped_on_error=early_failure,
                       headless_rid_cleanup_diagnostics=has_headless_rid_cleanup(output))
-        self.results.append(result)
-        print(f"{status.upper():7} {label}", flush=True)
-        if status != "passed":
-            print(output[-3500:], flush=True)
+        with self._results_lock:
+            self.results.append(result)
+            print(f"{status.upper():7} {label}", flush=True)
+            if status != "passed":
+                print(output[-3500:], flush=True)
 
     def command(self, label, script=None, flags=()):
         command = [self.engine, "--headless", "--path", str(self.project),
@@ -605,6 +679,11 @@ def main():
     parser.add_argument("--network", action="store_true", help="Run sequential host/client loopback pairs")
     parser.add_argument("--only", action="append", help="Exact Godot test stem; repeat to select several")
     parser.add_argument("--timeout", type=float, default=45, help="Seconds per process")
+    parser.add_argument("--workers", type=int, default=1,
+                        help="Parallel regular-suite workers (network suites always run sequentially)")
+    parser.add_argument("--shard", default="", help="1-based I/K round-robin shard of the selected suites")
+    parser.add_argument("--skip-python", action="store_true",
+                        help="Skip the Python unittest step (another invocation already ran it)")
     parser.add_argument("--list-suites", action="store_true", help="List exact Godot test names and exit without running checks")
     args = parser.parse_args()
     suites = suite_names()
@@ -614,14 +693,17 @@ def main():
         return 0
     if args.timeout <= 0:
         parser.error("--timeout must be positive")
+    if args.workers < 1:
+        parser.error("--workers must be >= 1")
     engine = shutil.which(args.godot)
     if not engine:
         parser.error("Godot not found; pass --godot /path/to/godot")
     try:
-        selected_suites = select_suites(args.profile, suites, args.only, args.network)
+        shard = parse_shard(args.shard)
+        selected_suites = apply_shard(select_suites(args.profile, suites, args.only, args.network), shard)
     except ValueError as error:
         parser.error(str(error))
-    run_network = args.network and any(name == "test_network" or name.endswith("_network") for name in selected_suites)
+    run_network = args.network and any(is_network_suite(name) for name in selected_suites)
     started_at = datetime.now(timezone.utc).isoformat()
     directory = ROOT / ".tools/verification" / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     directory.mkdir(parents=True)
@@ -643,21 +725,34 @@ def main():
         runner.run("import", [runner.engine, "--headless", "--path", str(project),
                               "--log-file", str(directory / "import.engine.log"), "--editor", "--import"])
         runner.timeout = args.timeout
-        if runner.results[-1]["status"] == "passed":
+        scaffolding_ok = runner.results[-1]["status"] == "passed"
+        if scaffolding_ok and not args.skip_python:
             runner.run("python", python_command(args.profile))
-        if runner.results[-1]["status"] == "passed" and args.profile not in QUICK_PROFILES:
+            scaffolding_ok = runner.results[-1]["status"] == "passed"
+        if scaffolding_ok and args.profile not in QUICK_PROFILES:
             runner.run("startup", runner.command("startup"))
-        if runner.results[-1]["status"] == "passed":
-            for suite in selected_suites:
-                if suite == "test_network" or suite.endswith("_network"):
-                    if run_network:
-                        runner.network(suite)
-                        for variant in VARIANTS.get(suite, []):
-                            runner.network(suite, (variant,))
-                else:
-                    runner.run(suite, runner.command(suite, suite))
-        report = report_metadata(args.profile, engine, selected_suites, run_network, args.timeout, started_at)
-        report["results"] = runner.results
+            scaffolding_ok = runner.results[-1]["status"] == "passed"
+        if scaffolding_ok:
+            regular_suites, network_suites = partition_suites(selected_suites)
+
+            def run_regular(suite):
+                runner.run(suite, runner.command(suite, suite))
+
+            if args.workers > 1 and len(regular_suites) > 1:
+                with ThreadPoolExecutor(max_workers=args.workers) as pool:
+                    list(pool.map(run_regular, regular_suites))
+            else:
+                for suite in regular_suites:
+                    run_regular(suite)
+            if run_network:
+                for suite in network_suites:
+                    runner.network(suite)
+                    for variant in VARIANTS.get(suite, []):
+                        runner.network(suite, (variant,))
+        report = report_metadata(args.profile, engine, selected_suites, run_network, args.timeout,
+                                 started_at, workers=args.workers, shard=shard,
+                                 skip_python=args.skip_python)
+        report["results"] = sort_results(runner.results, selected_suites)
         (directory / "results.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
         passed = all(result["status"] == "passed" for result in runner.results)
         print(f"{len(runner.results)} processes; {'PASS' if passed else 'FAIL'}; {directory / 'results.json'}")

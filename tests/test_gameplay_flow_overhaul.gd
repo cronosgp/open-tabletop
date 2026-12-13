@@ -107,7 +107,7 @@ func _test_phase_3_doctrine_panel() -> void:
 	help.free()
 
 func _test_phase_4_phase_eligibility() -> void:
-	var base := Combat.initial_state()
+	var base := Combat.initial_state(Combat.Terrain.DEFAULT_LAYOUT, "elimination", 1, false, false, true)
 	base.phase = "charge"
 	base.active = 1
 	var never_charge := {"can_declare_charge": func(_s: Dictionary, _p: int, _id: int) -> bool: return false}
@@ -130,6 +130,22 @@ func _test_phase_4_phase_eligibility() -> void:
 	check(not bool(PhaseEligibility.can_auto_skip(start_turn_disabled, never_charge).get("skip", false)), "Option A: start_turn stays manual when auto_advance_empty_phases is false")
 	var start_turn_battle := enabled.duplicate(true)
 	start_turn_battle["battle_setup_owner"] = 1
+	var end_turn_skip := enabled.duplicate(true)
+	for id: int in end_turn_skip.units:
+		if id not in [100, 200]:
+			end_turn_skip.units[id].wounds = 0
+	end_turn_skip.phase = "end_turn"
+	check(bool(PhaseEligibility.can_auto_skip(end_turn_skip, never_charge).get("skip", false)), "Empty end_turn auto-skips when auto_advance_empty_phases is enabled")
+	var end_turn_incoherent := end_turn_skip.duplicate(true)
+	end_turn_incoherent.units[101].wounds = 2
+	end_turn_incoherent.units[101].position = Vector2(20, 20)
+	check(not bool(PhaseEligibility.can_auto_skip(end_turn_incoherent, never_charge).get("skip", false)), "end_turn does NOT auto-skip when a squad is incoherent")
+	var cascade := end_turn_skip.duplicate(true)
+	cascade.phase = "shooting"
+	cascade.units[100].position = Vector2(-18, 0)
+	cascade.units[200].position = Vector2(18, 0)
+	check(Combat.advance_phase(cascade, 1, cascade.revision).is_empty(), "Cascade advance from Shooting completes cleanly")
+	check(cascade.phase == "command" and int(cascade.active) == 2 and int(cascade.turn) == 2, "Cascade advance skips empty Charge, Fight, End of Turn, and Start of Turn straight to P2 Command")
 	var DecisionCamera = preload("res://scripts/ui/decision_camera.gd")
 	var cam_state := {
 		"round": 1, "phase": "command", "active": 1, "turn": 1,

@@ -6,7 +6,7 @@ static func refresh_model_download_status(host) -> void:
 	if host.auto_models.button_pressed:
 		host.local_model_status.text = "Models: ForceOrg miniatures download for local matches; tactical training prepares selected units and matched Intercessor Sergeant loadouts before play. Saved links are reused."
 	else:
-		host.local_model_status.text = "Models: Automatic downloads are off for other local matches. Tactical training still prepares selected visuals before play."
+		host.local_model_status.text = "Models: Automatic downloads are off. Matches use already-available local visuals or built-in miniatures."
 
 static func refresh_local_handoff(host) -> void:
 	if host.local_player_handoff == null: return
@@ -30,6 +30,9 @@ static func refresh_local_handoff(host) -> void:
 		# host.state already belongs to Player 2, cover it with the handoff prompt.
 		host.local_handoff_last_owner = 1
 	if actor == host.local_handoff_last_owner:
+		host.local_player_handoff.visible = false
+		return
+	if host.reaction_autopass != null and host.reaction_autopass.will_autopass_handoff(host):
 		host.local_player_handoff.visible = false
 		return
 	# Public transitions (phase advances, reaction returns) need no cover

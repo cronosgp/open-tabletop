@@ -94,6 +94,11 @@ static func refresh_contact_flow(host) -> void:
 		message = "Select each model, choose its destination height, then right-click. Confirm when every model is placed."
 		var vertical_ignored: bool = (str(host.state.pending_contact.get("kind", "")) == "charge" and bool(host.state.pending_contact.get("take_to_skies", false)) and host.state.units.has(host.selected) and host.Combat.Terrain.has_keyword(host.state.units[host.selected], ["fly"])) or (host.state.units.has(host.selected) and bool(host.state.squads.get(int(host.state.units[host.selected].get("squad", -1)), {}).get("reiver_grapnel_launchers", false)))
 		host.contact_reference.text += "\n\nDESTINATION HEIGHT • " + ("vertical distance is ignored for this model" if vertical_ignored else "vertical distance and supported wall access apply")
+		var contact_locked: Variant = host.state.pending_contact.get("locked", {})
+		if contact_locked.has(host.selected):
+			var locked_reason := "Model %d is locked in base contact — select an unlocked model or Confirm." % host.selected
+			host._action_reason("contact", locked_reason)
+			host.contact_reference.text += "\n\n" + locked_reason
 		var error: Variant = host.Combat.ContactActions.final_error(host.state)
 		host.confirm_contact_button.disabled = host.confirm_contact_button.disabled or not error.is_empty()
 		if not error.is_empty():

@@ -67,7 +67,7 @@ def main() -> int:
         prev_t = t
     print()
 
-    for kind in ("STUCK", "PROBE", "HANDOFF", "BOARD_SKIP", "AI_TURN", "TITLE_WAIT", "TIMEOUT", "ABORT"):
+    for kind in ("STUCK", "PROBE", "HANDOFF", "BOARD_SKIP", "CAMERA_AID", "CAMERA_OUT_OF_BOUNDS", "SHOOT_NO_EFFECT", "SHOOT_UNDECLARED", "SHOOT_NO_TARGET", "AI_TURN", "TITLE_WAIT", "TIMEOUT", "ABORT"):
         hits = [r for r in rows if r.get("event") == kind]
         if hits:
             print(f"## {kind} ({len(hits)})")

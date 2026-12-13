@@ -131,6 +131,71 @@ static func place(state: Dictionary, player: int, model: int, position: Vector2,
 	_event(state, "Player %d placed model %d for deployment." % [player, model])
 	return ""
 
+static func place_batch_result(state: Dictionary, player: int, placements: Array, revision: int, allow_partial: bool = true) -> Dictionary:
+	var error := command_error(state, player, revision)
+	if not error.is_empty():
+		return {"valid": false, "code": "command_blocked", "reason": error, "recovery": "Resolve the current decision before placing models.", "details": [], "primary_model": -1, "moved": [], "blocked": []}
+	if placements.is_empty():
+		return {"valid": false, "code": "empty_batch", "reason": "Select at least one miniature to place.", "recovery": "Drag a selection box over models in the deploying unit.", "details": [], "primary_model": -1, "moved": [], "blocked": []}
+	var squad := current(state)
+	var normalized: Array[Dictionary] = []
+	var seen := {}
+	var delta_sum := Vector2.ZERO
+	for raw: Variant in placements:
+		if not raw is Dictionary:
+			return {"valid": false, "code": "invalid_placement", "reason": "Invalid batch placement entry.", "recovery": "Select miniatures again before placing.", "details": [], "primary_model": -1, "moved": [], "blocked": []}
+		var entry: Dictionary = raw
+		var id := int(entry.get("model", -1))
+		if seen.has(id):
+			return {"valid": false, "code": "duplicate_model", "reason": "Duplicate model %d in batch placement." % id, "recovery": "Reselect the unit and try again.", "details": [], "primary_model": id, "moved": [], "blocked": []}
+		seen[id] = true
+		if not state.units.has(id) or int(state.units[id].get("wounds", 0)) <= 0 or not bool(state.units[id].get("on_battlefield", true)):
+			return {"valid": false, "code": "model_unavailable", "reason": "Model %d is unavailable for deployment." % id, "recovery": "Select living models on the battlefield.", "details": [], "primary_model": id, "moved": [], "blocked": []}
+		if int(state.units[id].get("squad", -1)) != squad:
+			return {"valid": false, "code": "wrong_squad", "reason": "All batch-placed models must belong to the unit currently deploying.", "recovery": "Select models from %s." % str(state.squads.get(squad, {}).get("name", "the active unit")), "details": [], "primary_model": id, "moved": [], "blocked": []}
+		var dest_val: Variant = entry.get("destination", Vector2.ZERO)
+		if not dest_val is Vector2 or not (dest_val as Vector2).is_finite():
+			return {"valid": false, "code": "invalid_destination", "reason": "Invalid destination for model %d." % id, "recovery": "Choose points inside your deployment zone.", "details": [], "primary_model": id, "moved": [], "blocked": []}
+		var dest := dest_val as Vector2
+		var facing := float(entry.get("facing", NAN))
+		normalized.append({"model": id, "destination": dest, "facing": facing})
+		delta_sum += dest - (state.units[id].position as Vector2)
+	var avg_dir := delta_sum.normalized() if delta_sum.length() > 0.001 else Vector2.RIGHT
+	normalized.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var pa := state.units[int(a.model)].position as Vector2
+		var pb := state.units[int(b.model)].position as Vector2
+		var da := pa.dot(avg_dir)
+		var db := pb.dot(avg_dir)
+		return int(a.model) < int(b.model) if is_equal_approx(da, db) else da > db
+	)
+	var working: Dictionary = state.duplicate(true)
+	var moved: Array[int] = []
+	var blocked: Array[Dictionary] = []
+	for entry: Dictionary in normalized:
+		var id := int(entry.model)
+		var dest := entry.destination as Vector2
+		var facing := float(entry.facing)
+		var err := position_error(working, id, dest, facing)
+		if err.is_empty():
+			working.units[id].position = dest
+			if not is_nan(facing):
+				working.units[id].facing = wrapf(facing, -PI, PI)
+			working.deployment.placed[id] = true
+			moved.append(id)
+		else:
+			blocked.append({"model": id, "destination": dest, "destination_elevation": -1.0, "code": "deployment_blocked", "reason": err, "recovery": "Choose another deployment position."})
+	var details: Array[String] = []
+	for b: Dictionary in blocked:
+		details.append("Model %d: %s" % [int(b.model), str(b.reason)])
+	if (not allow_partial and not blocked.is_empty()) or moved.is_empty():
+		var first: Dictionary = blocked[0] if not blocked.is_empty() else {"model": -1, "code": "deployment_blocked", "reason": "Deployment placement failed.", "recovery": "Choose another deployment position."}
+		return {"valid": false, "code": str(first.code), "reason": str(first.reason), "recovery": str(first.recovery), "details": details, "primary_model": int(first.model), "moved": [], "blocked": blocked}
+	state.clear()
+	state.merge(working, true)
+	var note := " (%d blocked)" % blocked.size() if not blocked.is_empty() else ""
+	_event(state, "Player %d placed %d/%d models for deployment%s." % [player, moved.size(), normalized.size(), note])
+	return {"valid": true, "code": "valid", "reason": "", "recovery": "", "details": details, "primary_model": -1 if blocked.is_empty() else int(blocked[0].model), "moved": moved, "blocked": blocked}
+
 static func preset(state: Dictionary, player: int, revision: int) -> String:
 	var error := command_error(state, player, revision)
 	if not error.is_empty(): return error

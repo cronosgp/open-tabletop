@@ -25,6 +25,9 @@ var current_range := 0.0
 var hover_valid := false
 var targets: Dictionary = {}
 var static_vertices := 0
+var _buffered_hover := false
+var _hover_tris: PackedVector3Array = PackedVector3Array()
+var _hover_cols: PackedColorArray = PackedColorArray()
 
 func _ready() -> void:
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -40,13 +43,16 @@ func _ready() -> void:
 func _polygon(mesh: ImmediateMesh, points: PackedVector2Array, color: Color, height: float = 0.045) -> void:
 	for clipped: PackedVector2Array in Geometry2D.intersect_polygons(points, board):
 		var indices := Geometry2D.triangulate_polygon(clipped)
-		mesh.surface_set_color(color)
-		mesh.surface_set_normal(Vector3.UP)
-		for index: int in indices:
-			mesh.surface_add_vertex(Vector3(clipped[index].x, height, clipped[index].y))
-			if mesh == static_mesh: static_vertices += 1
+		for i in range(0, indices.size() - 2, 3):
+			_emit_tri(mesh, clipped[indices[i]], clipped[indices[i + 1]], clipped[indices[i + 2]], color, height)
 
 func _emit_tri(mesh: ImmediateMesh, a: Vector2, b: Vector2, c: Vector2, color: Color, height: float) -> void:
+	if _buffered_hover and mesh == hover_mesh:
+		_hover_cols.append(color)
+		_hover_tris.append(Vector3(a.x, height, a.y))
+		_hover_tris.append(Vector3(b.x, height, b.y))
+		_hover_tris.append(Vector3(c.x, height, c.y))
+		return
 	mesh.surface_set_color(color)
 	mesh.surface_set_normal(Vector3.UP)
 	mesh.surface_add_vertex(Vector3(a.x, height, a.y))
@@ -221,7 +227,7 @@ func _set_board(state: Dictionary) -> void:
 	_board_half = half
 	board = PackedVector2Array([Vector2(-half.x, -half.y), Vector2(half.x, -half.y), half, Vector2(-half.x, half.y)])
 
-func rebuild(state: Dictionary, selected: int, combat: bool, player: int) -> void:
+func rebuild(state: Dictionary, selected: int, combat: bool, player: int, selected_models: Array[int] = []) -> void:
 	_set_board(state)
 	static_mesh.clear_surfaces()
 	hover_mesh.clear_surfaces()
@@ -263,6 +269,12 @@ func rebuild(state: Dictionary, selected: int, combat: bool, player: int) -> voi
 	static_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, material)
 	_footprint_ring(static_mesh, unit, WHITE, 0.10, 0.06, 0.16)
 	_facing_chevron(static_mesh, unit, WHITE, 0.075)
+	for extra_id: int in selected_models:
+		if extra_id == selected or not state.units.has(extra_id): continue
+		var extra_unit: Dictionary = state.units[extra_id]
+		if int(extra_unit.get("wounds", 0)) <= 0 or not bool(extra_unit.get("on_battlefield", true)): continue
+		_footprint_ring(static_mesh, extra_unit, Color(1.0, 0.88, 0.42, 0.95), 0.08, 0.06, 0.14)
+		_facing_chevron(static_mesh, extra_unit, Color(1.0, 0.88, 0.42, 0.95), 0.075)
 	if not combat:
 		current_range = 0.0 if unit.moved else float(unit.movement)
 		_range(unit.position, current_range, GREEN)
@@ -352,6 +364,9 @@ func rebuild(state: Dictionary, selected: int, combat: bool, player: int) -> voi
 		else:
 			caption = "Model %d selected. Range guides appear in Movement, Shooting, Charge and Fight." % selected
 		if unit.owner != player: caption += "\nInspecting the opponent's miniature."
+		if selected_models.size() > 1:
+			var sq_name := str(state.get("squads", {}).get(int(unit.get("squad", -1)), {}).get("name", "Squad"))
+			caption = "Formation (%d models · %s): hover to preview, right-click to move.\nShift+Click toggles models · Shift+Q/E rotates formation.\n" % [selected_models.size(), sq_name] + caption
 	static_mesh.surface_end()
 
 func preview(state: Dictionary, selected: int, combat: bool, player: int, destination: Variant, destination_elevation: float = -1.0, destination_facing: float = NAN) -> void:
@@ -491,3 +506,143 @@ func preview(state: Dictionary, selected: int, combat: bool, player: int, destin
 	_footprint_ring(hover_mesh, preview_model, tint, 0.08, ring_height)
 	_facing_chevron(hover_mesh, preview_model, tint, ring_height + 0.015)
 	hover_mesh.surface_end()
+
+func preview_batch(state: Dictionary, placements: Array, combat: bool, player: int) -> void:
+	_set_board(state)
+	hover_mesh.clear_surfaces()
+	hover_valid = false
+	hover_caption = ""
+	hover_error = ""
+	hover_error_code = ""
+	hover_recovery = ""
+	if placements.is_empty(): return
+	if combat and Combat.UnitActions.actor(state) > 0: return
+	if combat and not Combat.Reanimation.pending(state).is_empty(): return
+	if combat and Combat.Awakened.needs_setup(state): return
+	if combat and Combat.Doctrines.needs_choice(state): return
+	if combat and Combat.OathOfMoment.needs_choice(state): return
+	if combat and not Combat.Stratagems.pending(state).is_empty(): return
+	var delta_sum := Vector2.ZERO
+	var valid_entries: Array[Dictionary] = []
+	for raw: Variant in placements:
+		if not raw is Dictionary: continue
+		var entry: Dictionary = raw
+		var id := int(entry.get("model", -1))
+		if not state.units.has(id): continue
+		var unit: Dictionary = state.units[id]
+		if int(unit.get("wounds", 0)) <= 0 or not bool(unit.get("on_battlefield", true)): continue
+		var dest_val: Variant = entry.get("destination", null)
+		if not dest_val is Vector2 or not (dest_val as Vector2).is_finite(): continue
+		valid_entries.append({"model": id, "destination": dest_val as Vector2, "destination_elevation": float(entry.get("destination_elevation", -1.0)), "facing": float(entry.get("facing", NAN))})
+		delta_sum += (dest_val as Vector2) - (unit.position as Vector2)
+	if valid_entries.is_empty(): return
+	var avg_dir := delta_sum.normalized() if delta_sum.length() > 0.001 else Vector2.RIGHT
+	valid_entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var pa := state.units[int(a.model)].position as Vector2
+		var pb := state.units[int(b.model)].position as Vector2
+		var da := pa.dot(avg_dir)
+		var db := pb.dot(avg_dir)
+		return int(a.model) < int(b.model) if is_equal_approx(da, db) else da > db
+	)
+	var working: Dictionary = state.duplicate(true)
+	var revision := int(working.get("revision", 0))
+	var moved_count := 0
+	var blocked_count := 0
+	var first_blocked: Dictionary = {}
+	var max_dist := 0.0
+	var deploying := combat and str(working.get("phase", "")) == "deployment"
+	_hover_tris.clear()
+	_hover_cols.clear()
+	_buffered_hover = true
+	for entry: Dictionary in valid_entries:
+		var id := int(entry.model)
+		var unit: Dictionary = working.units[id]
+		var dest := entry.destination as Vector2
+		var elev_req := float(entry.destination_elevation)
+		var target_elev := float(unit.get("elevation", 0.0)) if elev_req < 0.0 else elev_req
+		var cur_facing := float(unit.get("facing", 0.0))
+		var req_facing := float(entry.facing)
+		var target_facing := cur_facing if is_nan(req_facing) else wrapf(req_facing, -PI, PI)
+		var ok := false
+		var reason := ""
+		var code := "movement_blocked"
+		var recovery := "Choose another destination."
+		if deploying:
+			reason = Combat.Deployment.command_error(working, player, revision)
+			if reason.is_empty():
+				reason = Combat.Deployment.position_error(working, id, dest, target_facing)
+			ok = reason.is_empty()
+			if ok:
+				working.units[id].position = dest
+				if not is_nan(req_facing): working.units[id].facing = target_facing
+				working.deployment.placed[id] = true
+			else:
+				code = "deployment_blocked"
+		elif combat:
+			var validation := Combat.validate_move_result(working, player, id, dest, revision, target_elev, req_facing)
+			ok = bool(validation.get("valid", false))
+			if ok:
+				var ignores_v := Combat.Terrain.ignores_vertical_movement(working, id)
+				var pivot_fee := BaseGeometry.pivot_cost(unit, cur_facing, target_facing) if (absf(angle_difference(cur_facing, target_facing)) > 0.001 and not bool(working.get("pending_move", {}).get("pivoted", {}).get(id, false))) else 0.0
+				max_dist = maxf(max_dist, Combat.Terrain.movement_distance(unit.position, float(unit.get("elevation", 0.0)), dest, target_elev, ignores_v) + pivot_fee)
+				Combat._stage_validated_move(working, id, dest, target_elev, req_facing)
+			else:
+				reason = str(validation.get("reason", "Movement blocked."))
+				code = str(validation.get("code", "movement_blocked"))
+				recovery = str(validation.get("recovery", "Choose another destination."))
+		else:
+			var validation := Rules.validate_move_result(working, player, id, dest)
+			ok = bool(validation.get("valid", false))
+			if ok:
+				max_dist = maxf(max_dist, (unit.position as Vector2).distance_to(dest))
+				working.units[id].position = dest
+				working.units[id].moved = true
+			else:
+				reason = str(validation.get("reason", "Movement blocked."))
+		if ok:
+			moved_count += 1
+		else:
+			blocked_count += 1
+			if first_blocked.is_empty():
+				first_blocked = {"model": id, "reason": reason, "code": code, "recovery": recovery}
+		var preview_model := unit.duplicate(false)
+		preview_model.position = dest
+		preview_model.facing = target_facing
+		var tint := GREEN if ok else RED
+		var half := Rules.half_board(state)
+		var extents := BaseGeometry.aabb_half_extents(preview_model)
+		if dest.is_finite() and absf(dest.x) < half.x + extents.x + 1.0 and absf(dest.y) < half.y + extents.y + 1.0:
+			var line_h := (float(unit.get("elevation", 0.0)) + target_elev) * 0.5 + 0.07 if combat else 0.07
+			var ring_h := target_elev + 0.06 if combat else 0.06
+			_line(hover_mesh, unit.position, dest, tint, 0.055, line_h)
+			var fill := tint
+			fill.a = 0.24
+			_footprint_disk(hover_mesh, preview_model, fill, ring_h - 0.015)
+			_footprint_ring(hover_mesh, preview_model, tint, 0.075, ring_h)
+			_facing_chevron(hover_mesh, preview_model, tint, ring_h + 0.015)
+	_buffered_hover = false
+	if not _hover_tris.is_empty():
+		hover_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, material)
+		var tri_count: int = _hover_tris.size() / 3
+		for t_idx in range(tri_count):
+			var base_i: int = t_idx * 3
+			hover_mesh.surface_set_color(_hover_cols[t_idx])
+			hover_mesh.surface_set_normal(Vector3.UP)
+			hover_mesh.surface_add_vertex(_hover_tris[base_i])
+			hover_mesh.surface_add_vertex(_hover_tris[base_i + 1])
+			hover_mesh.surface_add_vertex(_hover_tris[base_i + 2])
+		hover_mesh.surface_end()
+	_hover_tris.clear()
+	_hover_cols.clear()
+	hover_valid = moved_count > 0
+	if blocked_count == 0:
+		hover_caption = "Formation: %d/%d valid (max %.2f\") — right-click to stage." % [moved_count, valid_entries.size(), max_dist]
+		if deploying:
+			hover_caption = "Formation deploy: %d/%d valid — right-click to place." % [moved_count, valid_entries.size()]
+	elif moved_count > 0:
+		hover_caption = "Formation partial: %d/%d valid · %d blocked (Model %d: %s)" % [moved_count, valid_entries.size(), blocked_count, int(first_blocked.model), str(first_blocked.reason)]
+	else:
+		hover_error = str(first_blocked.get("reason", "Formation move blocked."))
+		hover_error_code = str(first_blocked.get("code", "movement_blocked"))
+		hover_recovery = str(first_blocked.get("recovery", "Choose another destination."))
+		hover_caption = "Formation blocked (0/%d valid): %s" % [valid_entries.size(), hover_error]

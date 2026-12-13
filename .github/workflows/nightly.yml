@@ -3,37 +3,124 @@ on:
   schedule:
     - cron: "0 4 * * *"
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
-  nightly-data-free:
+  nightly-linux:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 180
+        shard: [1, 2, 3, 4]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Cache pinned Godot 4.7.2
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: engine
+          key: godot-4.7.2-stable-${{ runner.os }}
       - name: Install pinned Godot
-        shell: pwsh
+        if: steps.godot-cache.outputs.cache-hit != 'true'
         run: |
-          $asset = if ($IsWindows) { 'Godot_v4.7.2-stable_win64.exe.zip' } else { 'Godot_v4.7.2-stable_linux.x86_64.zip' }
-          Invoke-WebRequest "https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/$asset" -OutFile godot.zip
-          Expand-Archive godot.zip -DestinationPath engine
-          $engine = if ($IsWindows) { (Resolve-Path engine/Godot_v4.7.2-stable_win64_console.exe).Path } else { (Resolve-Path engine/Godot_v4.7.2-stable_linux.x86_64).Path }
-          if (-not $IsWindows) { chmod +x $engine }
-          "GODOT=$engine" >> $env:GITHUB_ENV
-      - name: Run full data-free verification sweep
-        run: python tools/verify.py --profile nightly --network --timeout 300
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip"
+          unzip -q godot.zip -d engine
+          chmod +x engine/Godot_v4.7.2-stable_linux.x86_64
+      - name: Resolve Godot
+        run: echo "GODOT=$PWD/engine/Godot_v4.7.2-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Run nightly shard ${{ matrix.shard }}/4
+        run: |
+          EXTRA="--skip-python"
+          if [ "${{ matrix.shard }}" = "1" ]; then EXTRA=""; fi
+          python tools/verify.py --profile nightly --network --workers 4 \
+            --shard ${{ matrix.shard }}/4 --timeout 300 $EXTRA
       - name: Retain reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: nightly-verification-${{ matrix.os }}
+          name: nightly-verification-linux-shard-${{ matrix.shard }}
           path: |
             .tools/verification/*/results.json
             .tools/verification/*/*.log
+  nightly-windows-parity:
+    # OS-parity job: Windows-sensitive UI, filesystem/save/replay, network
+    # loopback, and pack-export suites. The Linux shards above cover the
+    # full data-free sweep, so this curated subset keeps Windows billing
+    # (2x multiplier) proportionate. All suites listed are data-free and
+    # run under the focused profile on a clean checkout.
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cache pinned Godot 4.7.2
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: engine
+          key: godot-4.7.2-stable-${{ runner.os }}
+      - name: Install pinned Godot
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          Invoke-WebRequest "https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_win64.exe.zip" -OutFile godot.zip
+          Expand-Archive godot.zip -DestinationPath engine
+          $engine = (Resolve-Path engine/Godot_v4.7.2-stable_win64_console.exe).Path
+          "GODOT=$engine" >> $env:GITHUB_ENV
+      - name: Resolve Godot
+        shell: pwsh
+        run: |
+          $engine = (Resolve-Path engine/Godot_v4.7.2-stable_win64_console.exe).Path
+          "GODOT=$engine" >> $env:GITHUB_ENV
+      - name: Run Windows-parity suites
+        run: >
+          python tools/verify.py --profile focused --network --workers 4 --skip-python --timeout 300
+          --only test_m5_accessibility_ui
+          --only test_ui_localization
+          --only test_local_handoff_ui
+          --only test_battlefield_editor_ui
+          --only test_battlefield_library_io
+          --only test_battlefield_validator
+          --only test_custom_battlefield_match
+          --only test_map_object_catalog
+          --only test_combat_preview_ui
+          --only test_doctrine_choice_ui
+          --only test_roll_choice_ui
+          --only test_save_outcome_ui
+          --only test_match_result_panel_ui
+          --only test_decision_camera
+          --only test_batch_movement
+          --only test_reaction_autopass
+          --only test_m10_tabletop_aids_audio_feel
+          --only test_m12_roster_inspector_visuals
+          --only test_army_builder
+          --only test_match_replay
+          --only test_save_migration
+          --only test_saved_match_interruption
+          --only test_saved_mission_pair_resume
+          --only test_tactical_training
+          --only test_tactical_combat_flow
+          --only test_network
+          --only test_network_checkpoint
+          --only test_current_reference_match_network
+          --only test_lan_reconnect_mid_decision_network
+      - name: Export and start demo pack
+        run: python tools/build_demo.py --timeout 300
+      - name: Retain reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-verification-windows-parity
+          path: |
+            .tools/verification/*/results.json
+            .tools/verification/*/*.log
+            .tools/verification/*/open-tabletop-demo.pck

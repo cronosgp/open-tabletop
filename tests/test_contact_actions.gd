@@ -147,5 +147,17 @@ func _initialize() -> void:
 	state.fight_step = "consolidate"
 	state.squads[1].fight_eligible = true
 	check(not Combat.begin_contact_move(state, 1, 100, "consolidate", 0).is_empty(), "Objective consolidation silently accepted without objectives")
+	# Base-contact-locked Pile-in / Consolidation auto-skip when enabled.
+	state = fixture()
+	state.auto_advance_empty_phases = true
+	var touch_radii: float = float(state.units[100].radius) + float(state.units[200].radius)
+	state.units[100].position = Vector2(state.units[200].position.x - touch_radii, state.units[200].position.y)
+	state.phase = "charge"
+	check(Combat.advance_phase(state, 1, state.revision).is_empty(), "Advance from Charge into Fight with base-contact models")
+	check(state.phase == "fight" and state.fight_step == "attacks" and Combat.actor(state) == 1, "Base-contact-locked Pile-in skips directly to Fight attacks when auto-advance is enabled")
+	check(Combat.fight(state, 1, 100, 200, state.revision, six).error == "", "Base-contact squad 1 completes melee attack")
+	if Combat.actor(state) == 2 and state.fight_step == "attacks":
+		check(Combat.fight(state, 2, 200, 100, state.revision, six).error == "", "Base-contact squad 2 completes melee attack")
+	check(state.phase == "end_turn" or (state.phase == "fight" and state.fight_step == "complete"), "Base-contact-locked Consolidation skips cleanly once both squads fought")
 	print("Manual contact movement checks complete: %d failures" % failures)
 	quit(1 if failures else 0)
