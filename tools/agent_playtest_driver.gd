@@ -455,6 +455,21 @@ func _filmstrip(tag: String, frames_n: int, gap: float) -> void:
 		await _shot("%s_f%d" % [tag, i])
 		await _wait(gap)
 
+func _camera_diag() -> Dictionary:
+	# Read-only camera state snapshot for BOARD_SKIP rows (diagnostics).
+	var aft: Variant = game.get("auto_frame_toggle") if game != null else null
+	return {
+		"subject_key": str(game._decision_camera_subject().get("key", "")) if game != null else "",
+		"last_key": str(game.get("last_camera_key")) if game != null else "",
+		"meta_phase": str(game.get_meta("_camera_phase_seen", "none")) if game != null else "",
+		"manual": bool(game.get("camera_manual_override")) if game != null else false,
+		"auto": bool(aft.get("button_pressed")) if aft != null else false,
+		"zoom": float(game.get("zoom")) if game != null else -1.0,
+		"overlay": game.get("tactical_overlay_content") != null if game != null else false,
+		"phase": str(game.state.get("phase", "")) if game != null else "",
+		"selected": int(game.get("selected")) if game != null else -99,
+	}
+
 func _board_click_model(model_id: int, button_index: MouseButton, intent: String) -> bool:
 	var pos := _screen_of_model(model_id)
 	var area := _board_area()
@@ -468,7 +483,7 @@ func _board_click_model(model_id: int, button_index: MouseButton, intent: String
 		var skey := "%s|%s|%d" % [_phase_key(), intent, model_id]
 		if not skip_logged.has(skey):
 			skip_logged[skey] = true
-			_log("BOARD_SKIP", {"intent": intent, "reason": "model off board area", "model": model_id, "screen": [pos.x, pos.y], "board_area": [area.position.x, area.position.y, area.size.x, area.size.y]})
+			_log("BOARD_SKIP", {"intent": intent, "reason": "model off board area", "model": model_id, "screen": [pos.x, pos.y], "board_area": [area.position.x, area.position.y, area.size.x, area.size.y], "camera": _camera_diag()})
 		await create_timer(0.05).timeout
 		return false
 	board_click_count += 1
@@ -484,7 +499,7 @@ func _board_click_point(board_pos: Vector2, button_index: MouseButton, intent: S
 		pos = _screen_of_world(board_pos)
 		area = _board_area()
 	if pos.x < -9000 or not area.has_point(pos):
-		_log("BOARD_SKIP", {"intent": intent, "reason": "point off board area", "board": [board_pos.x, board_pos.y], "screen": [pos.x, pos.y]})
+		_log("BOARD_SKIP", {"intent": intent, "reason": "point off board area", "board": [board_pos.x, board_pos.y], "screen": [pos.x, pos.y], "camera": _camera_diag()})
 		return false
 	board_click_count += 1
 	_log("BOARD_CLICK", {"intent": intent, "board": [board_pos.x, board_pos.y], "button": str(button_index), "at": [round(pos.x), round(pos.y)]})
@@ -534,41 +549,52 @@ func _select_via_picker(needle: String = "[option:") -> bool:
 	return int(game.get("selected")) >= 0
 
 func _try_allocate() -> bool:
-	# Defender allocation window: pick an eligible model (card button or
-	# picker), then the Allocate button. Returns false when no allocation
-	# UI is present so normal phase play continues untouched.
-	var scan := _scan()
-	var alloc := _find_button(scan, ["Allocate this attack", "Allocate damage"])
-	var has_cards := false
-	var card: Dictionary = {}
-	for b: Dictionary in scan["buttons"]:
-		if bool(b.get("disabled", true)):
+	# Defender allocation window: pick an eligible model (right-panel card
+	# button or picker), then the Allocate button. Loops internally until
+	# the allocation UI clears; returns false when no allocation UI is
+	# present so normal phase play continues untouched. Cards outside the
+	# command panel (army/inspect cards also mention wounds) are ignored.
+	var acted_any := false
+	var clicked_cards: Dictionary = {}
+	for attempt: int in range(6):
+		var scan := _scan()
+		var alloc := _find_button(scan, ["Allocate this attack", "Allocate damage"])
+		if not alloc.is_empty():
+			await _click_button(alloc, "allocate-damage")
+			acted_any = true
+			await _wait(0.2)
 			continue
-		if "wounds" in str(b.get("text", "")).to_lower():
-			has_cards = true
+		var card: Dictionary = {}
+		var has_prompt := false
+		for b: Dictionary in scan["buttons"]:
+			var t := str(b.get("text", "")).to_lower()
+			if "choose an eligible" in t:
+				has_prompt = true
+			if bool(b.get("disabled", true)):
+				continue
+			if not "wounds" in t:
+				continue
+			var c: Array = b.get("center", [])
+			if c.size() != 2 or float(c[0]) < float(root.size.x) * 0.55:
+				continue
+			if clicked_cards.has(str(b.get("text", ""))):
+				continue
 			if card.is_empty():
 				card = b
-	var has_prompt := false
-	for b: Dictionary in scan["buttons"]:
-		if "choose an eligible" in str(b.get("text", "")).to_lower():
-			has_prompt = true
-			break
-	if alloc.is_empty() and not has_cards and not has_prompt:
-		return false
-	if alloc.is_empty() and not card.is_empty():
-		await _click_button(card, "allocate-select-model")
-		await _wait(0.25)
-		scan = _scan()
-		alloc = _find_button(scan, ["Allocate this attack", "Allocate damage"])
-	if alloc.is_empty() and has_prompt:
-		await _select_via_picker("Choose an eligible")
-		await _wait(0.25)
-		scan = _scan()
-		alloc = _find_button(scan, ["Allocate this attack", "Allocate damage"])
-	if alloc.is_empty():
-		return false
-	await _click_button(alloc, "allocate-damage")
-	return true
+		if card.is_empty() and not has_prompt:
+			return acted_any
+		if not card.is_empty():
+			clicked_cards[str(card.get("text", ""))] = true
+			await _click_button(card, "allocate-select-model")
+			acted_any = true
+			await _wait(0.25)
+			continue
+		if await _select_via_picker("Choose an eligible"):
+			acted_any = true
+			await _wait(0.25)
+			continue
+		return acted_any
+	return acted_any
 
 func _select_first_living(owner: int, intent: String) -> int:
 	for mid: int in _living_models(owner):
