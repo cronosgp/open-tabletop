@@ -598,6 +598,31 @@ func _try_allocate() -> bool:
 		return acted_any
 	return acted_any
 
+func _try_coherency_remove() -> bool:
+	# End-of-turn coherency: select a model on the board, then the remove
+	# button enables. Returns false when no coherency UI is present.
+	var scan := _scan()
+	var present := false
+	for b: Dictionary in scan["buttons"]:
+		if "remove selected model" in str(b.get("text", "")).to_lower():
+			present = true
+			break
+	if not present:
+		return false
+	var btn := _find_button(scan, ["Remove selected model for coherency", "Remove selected model"])
+	if not btn.is_empty():
+		await _click_button(btn, "coherency-remove")
+		return true
+	var actor := int(Combat.actor(game.state))
+	for mid: int in _living_models(actor):
+		if await _board_click_model(mid, MOUSE_BUTTON_LEFT, "coherency-select"):
+			await _wait(0.25)
+			btn = _find_button(_scan(), ["Remove selected model for coherency", "Remove selected model"])
+			if not btn.is_empty():
+				await _click_button(btn, "coherency-remove")
+				return true
+	return false
+
 func _select_first_living(owner: int, intent: String) -> int:
 	for mid: int in _living_models(owner):
 		if await _board_click_model(mid, MOUSE_BUTTON_LEFT, intent):
@@ -1075,6 +1100,9 @@ func run() -> void:
 			continue
 
 		if await _try_allocate():
+			await _wait(0.15)
+			continue
+		if await _try_coherency_remove():
 			await _wait(0.15)
 			continue
 

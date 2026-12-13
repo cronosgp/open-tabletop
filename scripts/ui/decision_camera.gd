@@ -60,7 +60,10 @@ static func subject(state: Dictionary, selected: int, draft: Dictionary, context
 		var squad := Combat.Deployment.current(state)
 		squads = [squad]
 		key = "deploy:%d:%d" % [squad, actor]
-	elif context.get("ordinary", false) and state.units.has(selected) and int(state.units[selected].get("owner", 0)) == actor and not _squad_acted(state, selected):
+	elif context.get("ordinary", false) and state.units.has(selected) and int(state.units[selected].get("owner", 0)) == actor and not _squad_acted(state, selected) and str(state.get("phase", "")) not in ["movement", "shooting"]:
+		# Movement/Shooting selection frames the whole acting army (fallback
+		# below): choosing the next unit to move/shoot needs every squad
+		# visible. Close-ups still occur at pending-move and attack-draft.
 		var unit: Dictionary = state.units[selected]
 		squads = [unit.squad]
 		if str(state.get("phase", "")) == "shooting":

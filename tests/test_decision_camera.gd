@@ -73,7 +73,7 @@ func run() -> void:
 	check(attack.models.has(100) and attack.models.has(200), "Attack framing includes attacking and defending units")
 	game.state.phase = "shooting"
 	var ordinary: Dictionary = game.DecisionCamera.subject(game.state, 100, {}, {"ordinary": true})
-	check(ordinary.models.has(100) and ordinary.models.has(200), "Ordinary shooting frames shooter and nearest enemy")
+	check(ordinary.models.has(100) and bool(ordinary.get("overview", false)), "Ordinary shooting selection frames the acting army overview")
 	game.state.phase = "movement"
 	var fallback: Dictionary = game.DecisionCamera.subject(game.state, 200, {}, {"ordinary": true})
 	check(not str(fallback.get("key", "")).is_empty() and fallback.models.has(100), "No valid selection falls back to the acting army")
@@ -88,7 +88,7 @@ func run() -> void:
 	game._refresh_decision_camera()
 	check(str(game.get_meta("_camera_phase_seen")) == "movement" and str(game.last_camera_key).begins_with("army:movement"), "Phase start frames the acting army overview")
 	var unacted: Dictionary = game.DecisionCamera.subject(game.state, 101, {}, {"ordinary": true})
-	check(not bool(unacted.get("overview", false)), "Unacted selected squad keeps ordinary framing")
+	check(bool(unacted.get("overview", false)), "Movement selection frames the acting army overview")
 	game.state.squads[int(game.state.units[101].squad)].moved = true
 	var acted: Dictionary = game.DecisionCamera.subject(game.state, 101, {}, {"ordinary": true})
 	check(bool(acted.get("overview", false)), "Acted selected squad pulls back to the army overview")
