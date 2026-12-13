@@ -550,20 +550,19 @@ func _select_via_picker(needle: String = "[option:") -> bool:
 
 func _try_allocate() -> bool:
 	# Defender allocation window: pick an eligible model (right-panel card
-	# button or picker), then the Allocate button. Loops internally until
-	# the allocation UI clears; returns false when no allocation UI is
-	# present so normal phase play continues untouched. Cards outside the
-	# command panel (army/inspect cards also mention wounds) are ignored.
+	# button or picker), then the Allocate button (its label changes once a
+	# model is selected: "Allocate attack to ..."). Returns false when no
+	# allocation UI is present so normal phase play continues untouched.
+	# Cards outside the command panel (army/inspect cards also mention
+	# wounds) and OptionButton pseudo-entries are ignored.
 	var acted_any := false
 	var clicked_cards: Dictionary = {}
 	for attempt: int in range(6):
 		var scan := _scan()
-		var alloc := _find_button(scan, ["Allocate this attack", "Allocate damage"])
+		var alloc := _find_button(scan, ["Allocate", "Confirm allocation group"])
 		if not alloc.is_empty():
 			await _click_button(alloc, "allocate-damage")
-			acted_any = true
-			await _wait(0.2)
-			continue
+			return true
 		var card: Dictionary = {}
 		var has_prompt := false
 		for b: Dictionary in scan["buttons"]:
@@ -571,6 +570,8 @@ func _try_allocate() -> bool:
 			if "choose an eligible" in t:
 				has_prompt = true
 			if bool(b.get("disabled", true)):
+				continue
+			if str(b.get("kind", "")) == "option":
 				continue
 			if not "wounds" in t:
 				continue
