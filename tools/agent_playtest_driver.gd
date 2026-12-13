@@ -1279,10 +1279,32 @@ func _any_shooter(owner: int, turn: int) -> bool:
 			return true
 	return false
 
+func _find_declare(scan: Dictionary) -> Dictionary:
+	# Prefer exact Declare/Confirm-attack buttons; weapon-profile buttons
+	# (e.g. "Bolt Rifle - Focused Fire") must never match generic needles.
+	var exact := _find_button(scan, ["Declare shooting", "Declare melee attacks", "Confirm attack", "Resolve attack", "Confirm charge", "Confirm contact"])
+	if not exact.is_empty():
+		return exact
+	for b: Dictionary in scan["buttons"]:
+		if bool(b.get("disabled", true)):
+			continue
+		var txt_raw := str(b.get("text", ""))
+		if blocked_texts.has(txt_raw):
+			continue
+		var t := txt_raw.to_lower()
+		if t.contains("focused fire") or t.contains("bolt rifle"):
+			continue
+		var c: Array = b.get("center", [])
+		if c.size() != 2 or float(c[0]) < 2.0 or float(c[1]) < 2.0 or float(c[0]) > float(root.size.x) - 2.0 or float(c[1]) > float(root.size.y) - 2.0:
+			continue
+		if t.begins_with("confirm") or t.begins_with("resolve") or t == "fire":
+			return b
+	return {}
+
 func _cancel_open_draft() -> bool:
 	var draft: Variant = game.get("attack_draft")
 	if draft is Dictionary and not (draft as Dictionary).is_empty():
-		var b := _find_button(_scan(), ["Cancel plan"])
+		var b := await _find_button_scrolled(_scan(), ["Cancel plan"])
 		if not b.is_empty():
 			await _click_button(b, "cancel-attack-plan")
 			await _wait(0.2)
@@ -1331,7 +1353,7 @@ func _try_shoot(owner: int, turn: int) -> bool:
 				await _click_button(all_b, "assign-all-shooting")
 				await _wait(0.2)
 				scan2 = _scan()
-			var conf := _find_button(scan2, ["Declare shooting", "Declare melee attacks", "Confirm attack", "Resolve attack", "Confirm", "Fire", "Resolve"])
+			var conf := _find_declare(scan2)
 			var conf_clicked := false
 			if not conf.is_empty():
 				await _click_button(conf, "confirm-attack")
@@ -1481,7 +1503,9 @@ func _try_contact_or_attack(owner: int, turn: int, phase: String) -> bool:
 			if phase == "charge" and not game.state.get("pending_charge", {}).is_empty() and not game.state.pending_charge.get("targets", []).is_empty():
 				return true
 			var scan3 := _scan()
-			var conf3 := _find_button(scan3, ["Declare melee attacks", "Declare shooting", "Confirm contact", "Confirm charge", "Confirm", "Finish"])
+			var conf3 := _find_declare(scan3)
+			if conf3.is_empty():
+				conf3 = _find_button(scan3, ["Finish"])
 			if not conf3.is_empty() and (phase == "fight" or not game.state.get("pending_contact", {}).is_empty()):
 				await _click_button(conf3, phase + "-confirm")
 			var progressed: bool = int(game.state.get("revision", -1)) != rev_before or not game.state.get("pending_contact", {}).is_empty() or not game.state.get("pending_attack", {}).is_empty()
