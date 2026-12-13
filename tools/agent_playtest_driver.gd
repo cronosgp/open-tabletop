@@ -39,6 +39,7 @@ var board_click_count := 0
 var handoff_count := 0
 var shots_taken := 0
 var moved_squads: Dictionary = {}  # "turn:squad" -> true
+var failed_moves: Dictionary = {}  # "turn:squad" -> failed confirm attempts
 var shot_squads: Dictionary = {}
 var charged_squads: Dictionary = {}
 var fought_squads: Dictionary = {}
@@ -735,15 +736,28 @@ func _try_move_for_squad(owner: int, turn: int) -> bool:
 			await _click_button(mv, "choose-move-type")
 			await _wait(0.15)
 		var dest := _destination_toward(mid, 4.0)
+		var rev_before_move := int(game.state.get("revision", -1))
 		if await _board_click_point(dest, MOUSE_BUTTON_RIGHT, "move-destination"):
 			did = true
-			moved_squads["%d:%d" % [turn, squad]] = true
 			await _wait(0.25)
 			await _shot("move_pending")
 			var scan2 := _scan()
 			var conf := _find_button(scan2, ["Confirm move", "Finish movement", "Complete move", "Confirm", "Finish"])
 			if not conf.is_empty():
 				await _click_button(conf, "confirm-move")
+			await _wait(0.15)
+			if int(game.state.get("revision", -1)) != rev_before_move or _unit_moved(squad, turn):
+				moved_squads["%d:%d" % [turn, squad]] = true
+			else:
+				# Rejected/unconfirmed move: cancel any staged preview so the
+				# camera/selection state stays honest for the next squad.
+				var fkey := "%d:%d" % [turn, squad]
+				failed_moves[fkey] = int(failed_moves.get(fkey, 0)) + 1
+				var cancel_b := _find_button(_scan(), ["Cancel pending movement"])
+				if not cancel_b.is_empty():
+					await _click_button(cancel_b, "cancel-move")
+				if int(failed_moves[fkey]) >= 2:
+					moved_squads[fkey] = true
 			break
 	return did
 
@@ -1237,6 +1251,16 @@ func _any_shooter(owner: int, turn: int) -> bool:
 			return true
 	return false
 
+func _cancel_open_draft() -> bool:
+	var draft: Variant = game.get("attack_draft")
+	if draft is Dictionary and not (draft as Dictionary).is_empty():
+		var b := _find_button(_scan(), ["Cancel plan"])
+		if not b.is_empty():
+			await _click_button(b, "cancel-attack-plan")
+			await _wait(0.2)
+			return true
+	return false
+
 func _try_shoot(owner: int, turn: int) -> bool:
 	var st: Dictionary = game.state
 	var squads: Dictionary = st.get("squads", {})
@@ -1252,6 +1276,9 @@ func _try_shoot(owner: int, turn: int) -> bool:
 				foe = _nearest_enemy_model(mid)
 			if foe < 0:
 				continue
+			var open_draft: Variant = game.get("attack_draft")
+			if open_draft is Dictionary and not (open_draft as Dictionary).is_empty() and int((open_draft as Dictionary).get("squad", -1)) != squad:
+				await _cancel_open_draft()
 			if not await _board_click_model(mid, MOUSE_BUTTON_LEFT, "select-shooter"):
 				continue
 			await _wait(0.2)
@@ -1266,6 +1293,7 @@ func _try_shoot(owner: int, turn: int) -> bool:
 				_log("SHOOT_NO_TARGET", {"model": mid, "squad": squad, "target": foe})
 				var skey := "%d:%d" % [turn, squad]
 				shot_squads[skey] = int(shot_squads.get(skey, 0)) + 1
+				await _cancel_open_draft()
 				continue
 			shot_squads["%d:%d" % [turn, squad]] = 2
 			await _filmstrip("shooting_tray", 4, 0.3)
@@ -1286,6 +1314,7 @@ func _try_shoot(owner: int, turn: int) -> bool:
 					_log("SHOOT_NO_EFFECT", {"model": mid, "squad": squad, "target": foe, "status": scan2.get("status", "")})
 				else:
 					_log("SHOOT_UNDECLARED", {"model": mid, "squad": squad, "target": foe, "status": scan2.get("status", "")})
+				await _cancel_open_draft()
 			return true
 		if pass_i == 0 and board_framed_key != _phase_key():
 			board_framed_key = _phase_key()
@@ -1433,6 +1462,7 @@ func _try_contact_or_attack(owner: int, turn: int, phase: String) -> bool:
 			else:
 				tried[tkey] = int(tried.get(tkey, 0)) + 1
 				_log("CONTACT_NO_EFFECT", {"phase": phase, "model": mid, "target": foe2, "status": scan3.get("status", "")})
+				await _cancel_open_draft()
 			return true
 		tried[tkey] = int(tried.get(tkey, 0)) + 1
 		_log("CONTACT_NO_TARGET", {"phase": phase, "model": mid, "target": foe2})
