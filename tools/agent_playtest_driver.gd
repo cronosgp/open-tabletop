@@ -1354,6 +1354,22 @@ func _try_shoot(owner: int, turn: int) -> bool:
 				await _wait(0.2)
 				scan2 = _scan()
 			var conf := _find_declare(scan2)
+			if conf.is_empty():
+				# Plans with selectable weapon profiles stay invalid until a
+				# profile is chosen: click the offered profile buttons, then
+				# re-check Declare.
+				for wb: Dictionary in scan2["buttons"]:
+					if bool(wb.get("disabled", true)):
+						continue
+					var wt := str(wb.get("text", "")).to_lower()
+					if not ("focused fire" in wt or "rapid fire" in wt or wt.begins_with("bolt rifle")):
+						continue
+					await _click_button(wb, "choose-weapon-profile")
+					await _wait(0.2)
+					scan2 = _scan()
+					conf = _find_declare(scan2)
+					if not conf.is_empty():
+						break
 			var conf_clicked := false
 			if not conf.is_empty():
 				await _click_button(conf, "confirm-attack")
