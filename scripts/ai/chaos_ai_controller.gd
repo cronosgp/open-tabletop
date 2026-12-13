@@ -652,6 +652,25 @@ func _dedupe(rows: Array[Dictionary]) -> Array[Dictionary]:
 ## moves) reject confirms that do not end as close as possible to their
 ## target, so _choice_point keeps searching until the pair validates.
 func _confirm_after_place(sim: Dictionary, ai_player: int, inner: Dictionary, raw_choices: Array) -> bool:
+	# Cheap incomplete-set exit first: decision lookups per candidate are
+	# the expensive part and cannot change the outcome mid-placement.
+	var early_win: Dictionary = sim.get("unit_abilities", {}).get("window", {}) if sim.get("unit_abilities", null) is Dictionary else {}
+	var early_transport: Dictionary = sim.get("unit_abilities", {}).get("transport_window", {}) if sim.get("unit_abilities", null) is Dictionary else {}
+	var early_placed := 0
+	for src_var: Variant in [early_win, early_transport]:
+		var src: Dictionary = src_var
+		for pkey: String in ["placements", "positions"]:
+			if src.get(pkey, null) is Dictionary:
+				early_placed = maxi(early_placed, (src[pkey] as Dictionary).size())
+	var early_needed := 0
+	if early_transport.get("models", null) is Array:
+		early_needed = (early_transport["models"] as Array).size()
+	elif early_win.get("models", null) is Array:
+		early_needed = (early_win["models"] as Array).size()
+	elif int(inner.get("target", -1)) >= 0:
+		early_needed = _living_squad_models(sim, int(inner.get("target", -1))).size()
+	if early_needed > 0 and early_placed < early_needed:
+		return true
 	var confirm_env: Dictionary = {}
 	# Unit-actions decisions only: confirm options for placement windows live
 	# there, and scanning every decision source per candidate is prohibitive.
@@ -726,6 +745,35 @@ func _choice_point(state: Dictionary, ai_player: int, command: Dictionary) -> Ve
 	var cache_key := "%d:%s:%d:%d:%s:%s" % [int(state.get("turn", 1)), act, model_id, target_id, var_to_str(anchor), var_to_str([cache_win.get("placements", {}), cache_win.get("positions", {}), cache_transport.get("placements", {})])]
 	if _point_cache.has(cache_key):
 		return _point_cache[cache_key]
+	if act == "transport-disembark-place":
+		# Direct engine validation per candidate is far cheaper than a
+		# duplicated-state simulation per point; verify the winner with
+		# one simulation (emergency closest-possible checks live there).
+		var fast_transport := int(cache_transport.get("transport", -1))
+		if fast_transport >= 0 and state.get("units", {}).has(fast_transport) and model_id >= 0 and state.get("units", {}).has(model_id):
+			var fast_window: Dictionary = cache_transport.duplicate(true)
+			if str((inner as Dictionary).get("value", "")) == "engaged":
+				fast_window["allow_engaged"] = true
+			var fast_anchor := Vector2(state.units[fast_transport].position)
+			var fast_lower := float(state.units[fast_transport].get("radius", 0.0)) + float(state.units[model_id].get("radius", 0.0))
+			var fast_radius := fast_lower
+			var fast_found := Vector2.INF
+			while fast_radius <= fast_lower + 6.001 and fast_found == Vector2.INF:
+				for fast_deg: int in range(0, 360, 15):
+					var fast_pt := fast_anchor + Vector2.from_angle(deg_to_rad(float(fast_deg))) * fast_radius
+					if Combat.TransportRules._position_error(state, fast_window, model_id, fast_pt).is_empty():
+						fast_found = fast_pt
+						break
+				fast_radius += 0.5
+			if fast_found != Vector2.INF:
+				var fast_sim: Dictionary = state.duplicate(true)
+				var fast_cmd: Dictionary = command.duplicate(true)
+				fast_cmd["point"] = fast_found
+				fast_cmd["revision"] = int(fast_sim.get("revision", 0))
+				var fast_out: Dictionary = MatchCommandService.execute(fast_sim, ai_player, fast_cmd, func() -> int: return 3)
+				if str(fast_out.get("error", "")).is_empty():
+					_point_cache[cache_key] = fast_found
+					return fast_found
 	var candidates: Array[Vector2] = [Vector2.ZERO]
 	for dist: float in [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0]:
 		for step_idx: int in range(8):

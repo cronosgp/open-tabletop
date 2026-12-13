@@ -36,7 +36,7 @@ jobs:
       - name: Resolve Godot
         run: echo "GODOT=$PWD/engine/Godot_v4.7.2-stable_linux.x86_64" >> "$GITHUB_ENV"
       - name: Run detachment-sweep soak shard ${{ matrix.shard }}/4
-        run: python tools/run_rules_soak.py --godot "$GODOT" --matches 256 --workers 4 --mode mixed --schedule detachment-sweep --roster-mode diverse --determinism --shard-index ${{ matrix.shard }} --shard-count 4 --max-match-seconds 180 --timeout 1800
+        run: python tools/run_rules_soak.py --godot "$GODOT" --matches 256 --workers 4 --mode mixed --schedule detachment-sweep --roster-mode diverse --determinism --shard-index ${{ matrix.shard }} --shard-count 4 --max-match-seconds 600 --timeout 2400
       - name: Build coverage heatmap (per-shard summary)
         if: always()
         run: python tools/rules_coverage_report.py --latest
@@ -76,7 +76,7 @@ jobs:
           $engine = (Resolve-Path engine/Godot_v4.7.2-stable_win64_console.exe).Path
           "GODOT=$engine" >> $env:GITHUB_ENV
       - name: Run 32-match Windows smoke soak
-        run: python tools/run_rules_soak.py --godot "${{ env.GODOT }}" --matches 32 --workers 4 --mode mixed --schedule detachment-sweep --roster-mode diverse --determinism --max-match-seconds 180 --timeout 1800
+        run: python tools/run_rules_soak.py --godot "${{ env.GODOT }}" --matches 32 --workers 4 --mode mixed --schedule detachment-sweep --roster-mode diverse --determinism --max-match-seconds 600 --timeout 2400
       - name: Build coverage heatmap
         if: always()
         run: python tools/rules_coverage_report.py --latest

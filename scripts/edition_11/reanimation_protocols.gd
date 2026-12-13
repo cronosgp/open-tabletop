@@ -146,12 +146,16 @@ static func necron_army(state: Dictionary, owner: int) -> bool:
 		found = true
 	return found
 
-static func supported_unit(state: Dictionary, squad: int) -> bool:
+static func supported_unit(state: Dictionary, squad: int, ignore_wounded_survivors: bool = false) -> bool:
+	# Multiple wounded survivors block the roll itself (healing allocation
+	# choices are not modeled), but that alone must not softlock the phase:
+	# phase_error passes ignore_wounded_survivors so implemented profiles
+	# are skipped for this activation instead of blocking forever.
 	var wounded_survivors := 0
 	for model: Dictionary in state.units.values():
 		if model.squad != squad: continue
 		if int(model.wounds) > 0 and int(model.wounds) < int(model.max_wounds): wounded_survivors += 1
-	if wounded_survivors > 1: return false
+	if wounded_survivors > 1 and not ignore_wounded_survivors: return false
 	if state.squads[squad].get("attached", false): return _supported_attachment(state, squad)
 	var identity := ""
 	var models := 0
@@ -365,7 +369,7 @@ static func phase_error(state: Dictionary) -> String:
 	if state.reanimation.command_turn != state.turn: return "Missing Command-entry snapshot for Reanimation Protocols."
 	for squad: int in state.squads:
 		if state.squads[squad].owner != state.active or Geometry.alive(state, squad).is_empty() or not on_battlefield(state, squad): continue
-		if not supported_unit(state, squad): return "Reanimation is not implemented for every Necron profile currently on the battlefield."
+		if not supported_unit(state, squad, true): return "Reanimation is not implemented for every Necron profile currently on the battlefield."
 	return ""
 
 static func morale_done(state: Dictionary) -> bool:
@@ -375,7 +379,10 @@ static func open_end_command(state: Dictionary) -> bool:
 	if not enabled(state) or not necron_army(state, state.active) or state.reanimation.done_turn.get(state.active, -1) == state.turn: return false
 	var squads: Array[int] = []
 	for squad: int in state.squads:
-		if state.squads[squad].owner == state.active and on_battlefield(state, squad) and not Geometry.alive(state, squad).is_empty(): squads.append(squad)
+		# Only currently-supported units enter the window; implemented but
+		# temporarily unsupported units (e.g. multiple wounded survivors)
+		# are skipped this activation rather than wedging the phase.
+		if state.squads[squad].owner == state.active and on_battlefield(state, squad) and not Geometry.alive(state, squad).is_empty() and supported_unit(state, squad): squads.append(squad)
 	squads.sort()
 	state.reanimation.morale_turn = state.turn
 	if squads.is_empty():
