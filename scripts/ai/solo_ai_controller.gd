@@ -739,6 +739,8 @@ func _confirm_after_place(sim: Dictionary, ai_player: int, inner: Dictionary, ra
 		early_needed = (early_transport["models"] as Array).size()
 	elif early_win.get("models", null) is Array:
 		early_needed = (early_win["models"] as Array).size()
+	elif early_win.get("origins", null) is Dictionary:
+		early_needed = (early_win["origins"] as Dictionary).size()
 	elif int(inner.get("target", -1)) >= 0:
 		early_needed = _living_squad_models(sim, int(inner.get("target", -1))).size()
 	if early_needed > 0 and early_placed < early_needed:
@@ -774,6 +776,8 @@ func _confirm_after_place(sim: Dictionary, ai_player: int, inner: Dictionary, ra
 	var needed := 0
 	if win.get("models", null) is Array:
 		needed = (win["models"] as Array).size()
+	elif win.get("origins", null) is Dictionary:
+		needed = (win["origins"] as Dictionary).size()
 	elif int(inner.get("target", -1)) >= 0:
 		needed = _living_squad_models(sim, int(inner.get("target", -1))).size()
 	if needed > 0 and placed_count < needed:
@@ -782,6 +786,79 @@ func _confirm_after_place(sim: Dictionary, ai_player: int, inner: Dictionary, ra
 	var sim_roller := func() -> int: return 3
 	var out: Dictionary = MatchCommandService.execute(confirm_sim, ai_player, {"kind": MatchCommandService.SELECT_UNIT_CHOICE, "choice": confirm_env, "point": Vector2.ZERO, "revision": int(confirm_sim.get("revision", 0))}, sim_roller)
 	return str(out.get("error", "")).is_empty()
+
+
+## Joint surge solution: simulate placing every surge model at a uniform
+## translation toward the surge target (several scales), then confirming.
+## Returns {model: point} for the first scale whose full sequence confirms,
+## else {}. Multi-model surge confirms validate the whole formation
+## (closest-possible + coherency), which per-model previews cannot ensure.
+func _joint_surge_points(state: Dictionary, ai_player: int, inner: Dictionary) -> Dictionary:
+	var win: Dictionary = state.get("unit_abilities", {}).get("window", {}) if state.get("unit_abilities", null) is Dictionary else {}
+	var target_sq := int(win.get("surge_target", -1))
+	var own_sq := int(win.get("squad", int(inner.get("target", -1))))
+	if target_sq < 0 or own_sq < 0 or not state.get("squads", {}).has(target_sq) or not state.get("squads", {}).has(own_sq):
+		return {}
+	if not win.get("origins", null) is Dictionary or (win["origins"] as Dictionary).is_empty():
+		return {}
+	var origins: Dictionary = win["origins"]
+	var cache_key := "joint:%s:%s:%d" % [str(win.get("phase_key", "")), var_to_str(origins), target_sq]
+	if _point_cache.has(cache_key):
+		return _point_cache[cache_key]
+	var result: Dictionary = {}
+	var dir := _squad_center(state, target_sq) - _squad_center(state, own_sq)
+	if dir.length() > 0.01:
+		dir = dir.normalized()
+		var dist_max := float(win.get("distance", 3.0))
+		var models: Array[int] = []
+		for m_var: Variant in origins.keys():
+			models.append(int(m_var))
+		models.sort_custom(func(a: int, b: int) -> bool: return Vector2(origins[a]).dot(dir) < Vector2(origins[b]).dot(dir))
+		var raw_choices: Array = Combat.unit_choices(state, ai_player)
+		var sim_roller := func() -> int: return 3
+		for scale: float in [1.0, 0.9, 0.75, 0.6, 0.45, 0.3]:
+			var sim: Dictionary = state.duplicate(true)
+			var points: Dictionary = {}
+			var ok := true
+			for m: int in models:
+				var pt: Vector2 = Vector2(origins[m]) + dir * dist_max * scale
+				var dec := PendingDecisions.current(sim, ["unit-actions"])
+				if dec.is_empty() or int(dec.get("priority_player_id", -1)) != ai_player:
+					ok = false
+					break
+				var env: Dictionary = {}
+				for opt_var: Variant in dec.get("legal_options", []):
+					var opt: Dictionary = opt_var
+					if str(opt.get("action", "")) == str(inner.get("action", "")) and int(opt.get("model", -2)) == m:
+						env = {"_decision_type": MatchCommandService.UNIT_CHOICE_ENVELOPE, "decision_id": str(dec.get("decision_id", "")), "option_id": str(opt.get("id", "")), "choice": _match_unit_choice_in(raw_choices, opt)}
+						break
+				if env.is_empty():
+					ok = false
+					break
+				var out: Dictionary = MatchCommandService.execute(sim, ai_player, {"kind": MatchCommandService.SELECT_UNIT_CHOICE, "choice": env, "point": pt, "revision": int(sim.get("revision", 0))}, sim_roller)
+				if not str(out.get("error", "")).is_empty():
+					ok = false
+					break
+				points[m] = pt
+			if not ok:
+				continue
+			var dec2 := PendingDecisions.current(sim, ["unit-actions"])
+			if dec2.is_empty():
+				continue
+			var confirm_env: Dictionary = {}
+			for opt_var2: Variant in dec2.get("legal_options", []):
+				var opt2: Dictionary = opt_var2
+				if str(opt2.get("action", "")).ends_with("-confirm"):
+					confirm_env = {"_decision_type": MatchCommandService.UNIT_CHOICE_ENVELOPE, "decision_id": str(dec2.get("decision_id", "")), "option_id": str(opt2.get("id", "")), "choice": _match_unit_choice_in(raw_choices, opt2)}
+					break
+			if confirm_env.is_empty():
+				continue
+			var confirm_out: Dictionary = MatchCommandService.execute(sim, ai_player, {"kind": MatchCommandService.SELECT_UNIT_CHOICE, "choice": confirm_env, "point": Vector2.ZERO, "revision": int(sim.get("revision", 0))}, sim_roller)
+			if str(confirm_out.get("error", "")).is_empty():
+				result = points
+				break
+	_point_cache[cache_key] = result
+	return result
 
 
 ## First point that the engine itself accepts for a placement-style unit
@@ -848,12 +925,15 @@ func _choice_point(state: Dictionary, ai_player: int, command: Dictionary) -> Ve
 				if str(fast_out.get("error", "")).is_empty():
 					_point_cache[cache_key] = fast_found
 					return fast_found
-	var candidates: Array[Vector2] = [Vector2.ZERO]
-	for dist: float in [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0]:
-		for step_idx: int in range(8):
-			candidates.append(anchor + Vector2.from_angle(TAU * float(step_idx) / 8.0) * dist)
+	var joint_points := _joint_surge_points(state, ai_player, inner as Dictionary)
+	if joint_points.has(model_id):
+		var joint_pt: Vector2 = joint_points[model_id]
+		_point_cache[cache_key] = joint_pt
+		return joint_pt
 	# Seek candidates straight at surge/enemy targets: closest-possible
 	# confirms need points along the target bearing, which rings rarely hit.
+	# In surge windows they go first so confirm-valid points are found
+	# without simulating every ring candidate.
 	var seek_squads: Array[int] = []
 	var win_now: Dictionary = state.get("unit_abilities", {}).get("window", {}) if state.get("unit_abilities", null) is Dictionary else {}
 	for skey: String in ["surge_target", "enemy_target", "target"]:
@@ -870,6 +950,7 @@ func _choice_point(state: Dictionary, ai_player: int, command: Dictionary) -> Ve
 		var nearest_enemy := _nearest_target_squad(state, ref_squad, _living_owner_squads(state, 2 if owner_side == 1 else 1))
 		if nearest_enemy >= 0 and nearest_enemy not in seek_squads:
 			seek_squads.append(nearest_enemy)
+	var seek_points: Array[Vector2] = []
 	for seek_sq: int in seek_squads:
 		if seek_sq < 0 or not state.get("squads", {}).has(seek_sq) or _living_squad_models(state, seek_sq).is_empty():
 			continue
@@ -877,8 +958,39 @@ func _choice_point(state: Dictionary, ai_player: int, command: Dictionary) -> Ve
 		var seek_delta := seek_center - anchor
 		if seek_delta.length() <= 0.01:
 			continue
-		for dist2: float in [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0]:
-			candidates.append(anchor + seek_delta.normalized() * dist2)
+		var seek_dists: Array[float] = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0]
+		if int(win_now.get("surge_target", -1)) >= 0:
+			# Surge confirms require ending as close as possible: longest
+			# legal seek points first (over-distance ones reject cheaply).
+			seek_dists.reverse()
+		for dist2: float in seek_dists:
+			seek_points.append(anchor + seek_delta.normalized() * dist2)
+	var surge_first: bool = int(win_now.get("surge_target", -1)) >= 0
+	# Uniform formation translation toward the surge target: every model
+	# shifts by the same vector, preserving spacing/coherency while ending
+	# as close as the surge distance allows (multi-model surge confirms
+	# validate the whole formation, not per-model previews).
+	var uniform_points: Array[Vector2] = []
+	if surge_first and win_now.get("origins", null) is Dictionary and (win_now["origins"] as Dictionary).has(model_id):
+		var surge_sq := int(win_now.get("surge_target", -1))
+		var own_sq := int(win_now.get("squad", target_id))
+		if surge_sq >= 0 and own_sq >= 0 and state.get("squads", {}).has(surge_sq) and state.get("squads", {}).has(own_sq):
+			var u_dir := _squad_center(state, surge_sq) - _squad_center(state, own_sq)
+			if u_dir.length() > 0.01:
+				var u_dist := float(win_now.get("distance", 3.0))
+				var u_origin := Vector2((win_now["origins"] as Dictionary)[model_id])
+				for scale: float in [1.0, 0.9, 0.75, 0.6, 0.45, 0.3]:
+					uniform_points.append(u_origin + u_dir.normalized() * u_dist * scale)
+	var candidates: Array[Vector2] = []
+	candidates.append_array(uniform_points)
+	candidates.append(Vector2.ZERO)
+	if surge_first:
+		candidates.append_array(seek_points)
+	for dist: float in [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0]:
+		for step_idx: int in range(8):
+			candidates.append(anchor + Vector2.from_angle(TAU * float(step_idx) / 8.0) * dist)
+	if not surge_first:
+		candidates.append_array(seek_points)
 	var sim_roller := func() -> int: return 3
 	var first_valid := Vector2.ZERO
 	var found_valid := false

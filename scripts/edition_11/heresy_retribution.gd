@@ -304,7 +304,13 @@ static func enemy_target_end_error(original: Dictionary, projected: Dictionary, 
 		var engagement_proof := Reachability.certify_impossible(formation, model, [target], 2.0, SURGE_CERTIFICATE_BOX_LIMIT, certificate_context)
 		if not bool(engagement_proof.get("impossible", false)):
 			return "Each model that can reach Engagement Range of the Surge target in a coherent placement must end engaged with it."
-		return "A model that cannot engage the Surge target must end as close as possible to it."
+		# Engagement is impossible: the model may end non-engaged only if it
+		# actually ended as close as reachable (mirrors the Death Company
+		# surge validator). Without this comparison every non-engaged
+		# model failed confirmation regardless of placement quality.
+		var closest := _closest_reachable_distance(original, model, target, maximum)
+		if is_inf(closest): return "This local Surge move cannot find a supported route to its target."
+		if edge_distance > closest + 0.08: return "A model that cannot engage the Surge target must end as close as possible to it."
 	if _engaged_with_other_enemy(projected, squad, target):
 		return "The Surge move cannot end engaged with an enemy unit other than its selected target."
 	return ""
