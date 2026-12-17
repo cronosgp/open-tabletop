@@ -106,7 +106,9 @@ static func levels(state: Dictionary, objective: Dictionary, control_value: Call
 	var result := {1: 0, 2: 0}
 	var units: Dictionary = state.get("units", {})
 	var terrain_goal := str(objective.get("kind", "")) == "terrain"
-	var polygons: Array[PackedVector2Array] = _objective_polygons(objective) if terrain_goal else []
+	var polygons: Array[PackedVector2Array] = []
+	if terrain_goal:
+		polygons = _objective_polygons(objective)
 	var bounds_value: Variant = objective.get("bounds", null) if terrain_goal else null
 	for id: int in units:
 		var unit: Dictionary = units[id]
@@ -126,7 +128,9 @@ static func resolve_control(state: Dictionary, control_value: Callable) -> void:
 	for objective_variant: Variant in objectives:
 		var objective: Dictionary = objective_variant
 		var terrain_goal := str(objective.get("kind", "")) == "terrain"
-		var polygons: Array[PackedVector2Array] = _objective_polygons(objective) if terrain_goal else []
+		var polygons: Array[PackedVector2Array] = []
+		if terrain_goal:
+			polygons = _objective_polygons(objective)
 		var bounds_value: Variant = objective.get("bounds", null) if terrain_goal else null
 		var totals := {1: 0, 2: 0}
 		var controlled_by_owner := {1: [], 2: []}

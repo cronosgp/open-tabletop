@@ -788,13 +788,15 @@ static func end_visibility_scope() -> void:
 
 static func _visibility_area_cache(state: Dictionary) -> Array[Dictionary]:
 	var terrain_data: Dictionary = state.get("terrain", {}) if state.get("terrain", {}) is Dictionary else {}
-	var rules_key := str(terrain_data.get("rules_hash", ""))
+	var terrain_areas: Array = areas(state)
+	var base_rules_key := str(terrain_data.get("rules_hash", ""))
+	var rules_key := "%s|%d" % [base_rules_key, terrain_areas.size()] if not base_rules_key.is_empty() else ""
 	if not rules_key.is_empty():
 		var cached_value: Variant = _visibility_cache_by_rules.get(rules_key, null)
 		if cached_value is Array:
 			return cached_value
 	var cached: Array[Dictionary] = []
-	for area: Dictionary in areas(state):
+	for area: Dictionary in terrain_areas:
 		var feature_entries: Array[Dictionary] = []
 		for feature: Dictionary in area.get("features", []):
 			var feature_polygon := _feature_polygon(feature)

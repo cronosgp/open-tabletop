@@ -132,6 +132,7 @@ func run() -> void:
 		nth_state.units[m1].on_battlefield = true
 		nth_state.units[m2].position = Vector2(10.0, 0.0)
 		nth_state.units[m2].on_battlefield = true
+		nth_state.terrain.erase("rules_hash")
 		nth_state.terrain.areas = [
 			{"name": "Dense Woods", "category": "dense", "bounds": Rect2(-2.0, -4.0, 4.0, 8.0), "features": []},
 		]
