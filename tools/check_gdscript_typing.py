@@ -102,6 +102,18 @@ def _runner_source(paths: list[str]) -> str:
 
 
 def collect_warnings(godot: str, timeout: int = 300) -> tuple[dict[str, int], list[str]]:
+    class_cache = ROOT / ".godot" / "global_script_class_cache.cfg"
+    if not class_cache.exists():
+        subprocess.run(
+            [godot, "--headless", "--path", str(ROOT), "--import", "--quit"],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout,
+            check=False,
+        )
     paths = _all_script_paths()
     original_bytes = PROJECT_PATH.read_bytes()
     original_text = original_bytes.decode("utf-8")
