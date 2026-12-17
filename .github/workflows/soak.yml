@@ -17,13 +17,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Cache pinned Godot 4.7.2
         id: godot-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: engine
           key: godot-4.7.2-stable-${{ runner.os }}
@@ -42,7 +42,7 @@ jobs:
         run: python tools/rules_coverage_report.py --latest
       - name: Upload soak reports and failure bundles
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: rules-soak-linux-shard-${{ matrix.shard }}
           path: |
@@ -54,13 +54,13 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Cache pinned Godot 4.7.2
         id: godot-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: engine
           key: godot-4.7.2-stable-${{ runner.os }}
@@ -82,7 +82,7 @@ jobs:
         run: python tools/rules_coverage_report.py --latest
       - name: Upload soak reports and failure bundles
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: rules-soak-windows-smoke
           path: |

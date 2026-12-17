@@ -18,13 +18,13 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Cache pinned Godot 4.7.2
         id: godot-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: engine
           key: godot-4.7.2-stable-${{ runner.os }}
@@ -45,6 +45,12 @@ jobs:
         run: |
           python tools/localization_tool.py audit
           python tools/localization_tool.py extract-keys
+      - name: Verify GDScript typing ratchet
+        run: python tools/check_gdscript_typing.py --godot "${{ env.GODOT }}"
+      - name: Verify GDScript typing manifest
+        run: python -m unittest tests.test_architecture tests.test_gdscript_typing
+      - name: Verify Noray Room Code loopback
+        run: python tools/run_noray_loopback.py --godot "${{ env.GODOT }}"
       - name: Verify demo and loopback
         run: python tools/verify.py --profile demo --network --workers 4 --timeout 300
       - name: Verify current-catalog, UI, Tier 1-3 UX, 23-faction smoke, and M8-M12 suites
@@ -97,11 +103,20 @@ jobs:
           --only test_m10_tabletop_aids_audio_feel
           --only test_m11_lan_social_rpc_and_ai
           --only test_m12_roster_inspector_visuals
+          --only test_async_board_visual_loader
+          --only test_async_ai_planning
+          --only test_noray_ui
+          --only test_declarative_effects
+          --only test_declarative_parity
+          --only test_multi_detachment_runtime
+          --only test_official_11e_boards
+          --only test_classic_formations
+          --only test_classic_battles_ui
       - name: Export and start demo pack
         run: python tools/build_demo.py --timeout 300
       - name: Retain reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: verification-${{ matrix.os }}
           path: |
@@ -112,13 +127,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Cache pinned Godot 4.7.2
         id: godot-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: engine
           key: godot-4.7.2-stable-${{ runner.os }}
