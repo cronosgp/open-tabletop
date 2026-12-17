@@ -37,8 +37,11 @@ static func validate(envelope: Variant) -> String:
 		return "Command envelope requires a non-empty idempotency token (<= 96 chars)."
 	if int(env.get("expected_revision", -2)) < -1:
 		return "Command envelope has invalid expected_revision."
-	var cmd: Variant = env.get("command", null)
-	if not cmd is Dictionary or str((cmd as Dictionary).get("kind", "")).strip_edges().is_empty():
+	var cmd_value: Variant = env.get("command", null)
+	if not cmd_value is Dictionary:
+		return "Command envelope requires a command dictionary with kind."
+	var cmd: Dictionary = cmd_value
+	if str(cmd.get("kind", "")).strip_edges().is_empty():
 		return "Command envelope requires a command dictionary with kind."
 	return ""
 
@@ -58,14 +61,19 @@ func admit_or_replay(envelope: Dictionary, executor: Callable) -> Dictionary:
 		return {"ok": false, "replayed": false, "error": err, "result": {}}
 	var key := "%d:%s" % [int(envelope.seat), str(envelope.token).strip_edges()]
 	if _ledger.has(key):
+		var cached_value: Variant = _ledger[key]
+		var cached: Dictionary = cached_value if cached_value is Dictionary else {}
 		return {
 			"ok": true,
 			"replayed": true,
 			"error": "",
-			"result": (_ledger[key] as Dictionary).duplicate(true),
+			"result": cached.duplicate(true),
 		}
 	var outcome: Variant = executor.call(envelope)
-	var result: Dictionary = outcome.duplicate(true) if outcome is Dictionary else {"ok": false, "error": "Command executor returned invalid result."}
+	var result: Dictionary = {"ok": false, "error": "Command executor returned invalid result."}
+	if outcome is Dictionary:
+		var outcome_dict: Dictionary = outcome
+		result = outcome_dict.duplicate(true)
 	_ledger[key] = result.duplicate(true)
 	_order.append(key)
 	while _order.size() > MAX_TOKENS:

@@ -3,8 +3,10 @@ extends RefCounted
 ## Imperialis Fleet (000000895: At all Costs 000009137), Enhancements, and Stratagems.
 
 const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 const Objectives = preload("res://scripts/edition_11/objectives.gd")
 const DatasheetAbilities = preload("res://scripts/edition_11/imperial_agents_unit_abilities.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 
 const ID := "imperial-agents-11e-imperialis-fleet-v1"
 const DETACHMENT_ID := "imperialis-fleet"
@@ -331,11 +333,22 @@ static func is_faction_player(state: Dictionary, owner: int) -> bool:
 	return false
 
 static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 2: DETACHMENT_ID}) -> void:
-	var det_map := {}
+	var raw_map: Dictionary = {}
 	if detachments is Dictionary:
-		det_map = detachments
-	elif detachments is String:
-		det_map = {1: str(detachments), 2: str(detachments)}
+		raw_map = detachments
+	elif detachments is Array:
+		var arr_ids: Array[String] = DetachmentStateScript.normalize_ids(detachments)
+		var first_id: String = arr_ids[0] if not arr_ids.is_empty() else DETACHMENT_ID
+		raw_map = {1: arr_ids if arr_ids.size() > 1 else first_id, 2: arr_ids if arr_ids.size() > 1 else first_id}
+	else:
+		raw_map = {1: str(detachments), 2: str(detachments)}
+	var det_map: Dictionary = {}
+	for raw_k: Variant in raw_map:
+		var ids: Array[String] = DetachmentStateScript.normalize_ids(raw_map[raw_k])
+		var primary_id: String = ids[0] if not ids.is_empty() else DETACHMENT_ID
+		det_map[raw_k] = primary_id
+		if ids.size() > 1:
+			DetachmentStateScript.register_owner_detachments(state, int(raw_k), ids)
 	state["imperial_agents"] = {
 		"enabled": true,
 		"detachments": det_map,
@@ -350,7 +363,14 @@ static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 
 	DatasheetAbilities.ensure_state(state)
 	Capabilities.admit(state, "assigned-agents", ID)
 	Capabilities.admit(state, "imperialis-fleet", ID)
-	if "ordo-malleus-daemon-hunters" in det_map.values():
+	var has_ordo_malleus := "ordo-malleus-daemon-hunters" in det_map.values()
+	if not has_ordo_malleus:
+		for owner_key: int in [1, 2]:
+			var fallback_det: Variant = det_map.get(owner_key, det_map.get(str(owner_key), null))
+			if "ordo-malleus-daemon-hunters" in DetachmentStateScript.owner_detachments(state, owner_key, fallback_det):
+				has_ordo_malleus = true
+				break
+	if has_ordo_malleus:
 		Capabilities.admit(state, "ordo-malleus-daemon-hunters", ID)
 	for capability: String in DATASHEET_CAPABILITIES:
 		Capabilities.admit(state, capability, DatasheetAbilities.ID)
@@ -368,10 +388,20 @@ static func enabled(state: Dictionary) -> bool:
 static func detachment_for(state: Dictionary, owner: int) -> String:
 	return str(state.get("imperial_agents", {}).get("detachments", {}).get(owner, DETACHMENT_ID))
 
+static func detachments_for(state: Dictionary, owner: int) -> Array[String]:
+	if not enabled(state):
+		return []
+	return DetachmentStateScript.owner_detachments(state, owner, detachment_for(state, owner))
+
+static func has_detachment(state: Dictionary, owner: int, detachment_id: String) -> bool:
+	if not enabled(state):
+		return false
+	return DetachmentStateScript.has_detachment(state, owner, detachment_id, detachment_for(state, owner))
+
 static func select_at_all_costs(state: Dictionary, owner: int, mode: String, target: Variant) -> Dictionary:
 	if not enabled(state):
 		return {"error": "Imperial Agents rules are not enabled."}
-	if detachment_for(state, owner) != DETACHMENT_ID:
+	if not has_detachment(state, owner, DETACHMENT_ID):
 		return {"error": "At all Costs requires the Imperialis Fleet detachment."}
 	if mode not in ["eliminate", "acquire"]:
 		return {"error": "At all Costs mode must be 'eliminate' or 'acquire'."}
@@ -392,7 +422,7 @@ static func start_command(state: Dictionary) -> void:
 		return
 	DatasheetAbilities.start_command(state)
 	var active := int(state.get("active", -1))
-	if not is_faction_player(state, active) or detachment_for(state, active) != DETACHMENT_ID:
+	if not is_faction_player(state, active) or not has_detachment(state, active, DETACHMENT_ID):
 		return
 	state.imperial_agents.at_all_costs.erase(active)
 	# Clear prior turn self-stratagems belonging to active player
@@ -508,7 +538,8 @@ static func hit_reroll(state: Dictionary, squad: int, model_id: int, _target_squ
 		return "none"
 	var mode := DatasheetAbilities.hit_reroll(state, squad, model_id, _target_squad, _melee, _weapon_keywords)
 	var owner := _squad_owner(state, squad)
-	if detachment_for(state, owner) == "ordo-malleus-daemon-hunters":
+	if has_detachment(state, owner, "ordo-malleus-daemon-hunters") \
+			and not EffectDescriptorEngine.is_authoritative("destroy-daemonic-hit-reroll"):
 		var u: Dictionary = state.get("units", {}).get(model_id, {})
 		if _unit_is_destroy_daemonic_eligible(u):
 			mode = _combine_reroll_mode(mode, "ones")
@@ -521,7 +552,8 @@ static func wound_reroll(state: Dictionary, squad: int, model_id: int, target_sq
 		return "none"
 	var mode := DatasheetAbilities.wound_reroll(state, squad, model_id, target_squad, _melee)
 	var owner := _squad_owner(state, squad)
-	if detachment_for(state, owner) == "ordo-malleus-daemon-hunters":
+	if has_detachment(state, owner, "ordo-malleus-daemon-hunters") \
+			and not EffectDescriptorEngine.is_authoritative("destroy-daemonic-wound-reroll"):
 		var u: Dictionary = state.get("units", {}).get(model_id, {})
 		if _unit_is_destroy_daemonic_eligible(u) and _squad_has_keyword(state, target_squad, "DAEMON"):
 			mode = _combine_reroll_mode(mode, "ones")
@@ -532,8 +564,7 @@ static func can_use_stratagem(state: Dictionary, owner: int, squad: int, stratag
 		return false
 	if _squad_owner(state, squad) != owner or not _squad_is_agents(state, squad):
 		return false
-	var det := detachment_for(state, owner)
-	if str(STRATAGEMS[stratagem_id].get("detachment", "")) != det:
+	if not has_detachment(state, owner, str(STRATAGEMS[stratagem_id].get("detachment", ""))):
 		return false
 	if stratagem_id in ["close-quarters-barrage", "masters-of-the-void"]:
 		for u: Dictionary in _squad_units(state, squad, true):
@@ -607,7 +638,7 @@ static func stratagem_cp_discount(state: Dictionary, owner: int, squad: int, str
 	var datasheet := DatasheetAbilities.stratagem_cp_discount(state, owner, squad, stratagem_id)
 	if datasheet > 0:
 		return datasheet
-	if detachment_for(state, owner) != DETACHMENT_ID:
+	if not has_detachment(state, owner, DETACHMENT_ID):
 		return 0
 	if stratagem_id not in ["violent-acquisition", "masters-of-the-void", "close-quarters-barrage"]:
 		return 0
@@ -726,7 +757,7 @@ static func _squad_has_enhancement(state: Dictionary, squad: int, enhancement_id
 	return false
 
 static func select_mission_tactic(state: Dictionary, owner: int, tactic: String) -> Dictionary:
-	if not enabled(state) or detachment_for(state, owner) != "ordo-xenos-alien-hunters":
+	if not enabled(state) or not has_detachment(state, owner, "ordo-xenos-alien-hunters"):
 		return {"error": "Deathwatch Mission Tactics requires the Ordo Xenos Alien Hunters detachment."}
 	if tactic not in MISSION_TACTICS:
 		return {"error": "Unknown Mission Tactic: %s" % tactic}
@@ -753,7 +784,7 @@ static func mission_tactic_for(state: Dictionary, squad: int) -> String:
 	return str(record.get("tactic", ""))
 
 static func set_adaptive_tactics(state: Dictionary, squad: int, tactic: String) -> Dictionary:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "ordo-xenos-alien-hunters":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "ordo-xenos-alien-hunters"):
 		return {"error": "Adaptive Tactics requires the Ordo Xenos Alien Hunters detachment."}
 	if tactic not in MISSION_TACTICS:
 		return {"error": "Unknown Mission Tactic: %s" % tactic}
@@ -763,7 +794,7 @@ static func set_adaptive_tactics(state: Dictionary, squad: int, tactic: String) 
 	return {"ok": true, "tactic": tactic}
 
 static func root_out_heresy_applies(state: Dictionary, squad: int) -> bool:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "ordo-hereticus-purgation-force":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "ordo-hereticus-purgation-force"):
 		return false
 	return _squad_has_keyword(state, squad, "ADEPTUS ARBITES") or _squad_has_keyword(state, squad, "INQUISITOR") or _squad_has_keyword(state, squad, "INQUISITORIAL AGENTS") or _squad_has_keyword(state, squad, "ORDO HERETICUS")
 
@@ -806,7 +837,7 @@ static func extremis_ability_available(state: Dictionary, model_id: int, ability
 	if not enabled(state) or not state.get("units", {}).has(model_id):
 		return false
 	var unit: Dictionary = state.units[model_id]
-	if detachment_for(state, int(unit.get("owner", -1))) != "veiled-blade-elimination-force":
+	if not has_detachment(state, int(unit.get("owner", -1)), "veiled-blade-elimination-force"):
 		return false
 	if not _unit_has_keyword(unit, "OFFICIO ASSASSINORUM"):
 		return false
@@ -827,3 +858,25 @@ static func use_extremis_ability(state: Dictionary, model_id: int, ability: Stri
 	record["battle_round"] = int(state.get("battle_round", 0))
 	state.imperial_agents.extremis_uses[key] = record
 	return {"ok": true, "uses": int(record.uses)}
+
+## Generic consuming layer (StratagemEffects) for detachment stratagems whose
+## verified Wahapedia 11e effects map to supported combat/movement primitives.
+const STRATAGEM_EFFECTS := {
+	"armour-of-contempt": {"damage_reduction": 1},
+	"dispense-justice": {"keywords": ["lethal-hits"]},
+	"inviolate-jurisdiction": {"fnp": 5},
+	"prime-target": {"wound_reroll": "ones"},
+	"stun-grenades": {"hit_modifier_against": -1},
+	"will-sapping-salvo": {"keywords": ["sustained-hits:1"], "ranged_only": true},
+	"truesilver-armour": {"worsen_ap": 1},
+}
+
+const STRATAGEM_FLAGS := {
+	"steel-heart": {"shoot_after_fallback": true, "charge_after_fallback": true, "duration": "turn"},
+	"stun-grenades": {"battleshock_enemy": true, "battleshock_range": 8},
+	"rites-of-exorcism": {"battleshock_enemy": true, "battleshock_range": 12},
+}
+
+const STRATAGEM_IMMEDIATES := {
+	"rapid-tactical-relocation": {"redeploy_reserves": true},
+}

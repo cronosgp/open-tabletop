@@ -6,7 +6,7 @@
   "error": "",
   "faction_a": "Aeldari",
   "faction_b": "Thousand Sons",
-  "final_hash": "7f7effc0f0906a613ab1911dea7585b83a9c5bef381643be3434813b28fba7cb",
+  "final_hash": "12148ff926d16ef7a260376b2c3d4df3354187f1a4b255f1a0675656ee12dfe6",
   "rounds": [
     {
       "breakdown_trace": {},
@@ -25,42 +25,32 @@
       "vp": {}
     },
     {
-      "breakdown_trace": {
-        "hit_modifier": 0,
-        "weapon_name": "Bright lance",
-        "wound_modifier": 0,
-        "wound_target": 2
-      },
+      "breakdown_trace": {},
       "cp": {
         "1": 2,
         "2": 2
       },
-      "hash": "3e64cba1e43b067a65c6eb871e1846194b37efcd6565eb929d0fbadef13b7e98",
+      "hash": "c892adf6997b42c3aa2f5cd51d2abbaf8317ce0b9e6cd02d3df61278cce7452f",
       "label": "round-2",
       "living": {
         "1": 26,
-        "2": 24
+        "2": 25
       },
       "phase": "start_turn",
       "round": 2,
       "vp": {}
     },
     {
-      "breakdown_trace": {
-        "hit_modifier": 0,
-        "weapon_name": "Bright lance",
-        "wound_modifier": 0,
-        "wound_target": 2
-      },
+      "breakdown_trace": {},
       "cp": {
-        "1": 2,
+        "1": 4,
         "2": 4
       },
-      "hash": "93cb409ddd569b94a7aecc72f12f7b03ae4ecd711f301de5082632ae8f0a3919",
+      "hash": "0c1cb6925010870ceec4c6f65ed743e697af2ffbadb0a97d6fe1860a67f6c68c",
       "label": "round-3",
       "living": {
         "1": 26,
-        "2": 18
+        "2": 25
       },
       "phase": "start_turn",
       "round": 3,
@@ -69,19 +59,19 @@
     {
       "breakdown_trace": {
         "hit_modifier": 0,
-        "weapon_name": "Bright lance",
+        "weapon_name": "Blaster",
         "wound_modifier": 0,
         "wound_target": 2
       },
       "cp": {
-        "1": 2,
+        "1": 5,
         "2": 4
       },
-      "hash": "4dadafb46017202231e9fbe41f71a45947e40f90fa2f330e36aef69c19daa692",
+      "hash": "a6edd6d713672ec8f32f852a81cf70d3d26ac4704fed76311d815c86d7b84ccd",
       "label": "round-4",
       "living": {
         "1": 26,
-        "2": 12
+        "2": 24
       },
       "phase": "start_turn",
       "round": 4,
@@ -90,19 +80,19 @@
     {
       "breakdown_trace": {
         "hit_modifier": 0,
-        "weapon_name": "Bright lance",
+        "weapon_name": "Blaster",
         "wound_modifier": 0,
         "wound_target": 2
       },
       "cp": {
-        "1": 3,
-        "2": 5
+        "1": 6,
+        "2": 4
       },
-      "hash": "f9308451c8b83dd447950ff0bcab343a99a7382f9c9f956ff2cfbe1ce38fa8e9",
+      "hash": "ac4528d34af037c582d8d653233c2d0b0b927a1eca49b9222094d7a09b755a57",
       "label": "round-5",
       "living": {
         "1": 26,
-        "2": 12
+        "2": 22
       },
       "phase": "start_turn",
       "round": 5,
@@ -113,17 +103,17 @@
         "hit_modifier": 0,
         "weapon_name": "Blaster",
         "wound_modifier": 0,
-        "wound_target": 3
+        "wound_target": 2
       },
       "cp": {
-        "1": 4,
-        "2": 6
+        "1": 7,
+        "2": 4
       },
-      "hash": "7f7effc0f0906a613ab1911dea7585b83a9c5bef381643be3434813b28fba7cb",
+      "hash": "12148ff926d16ef7a260376b2c3d4df3354187f1a4b255f1a0675656ee12dfe6",
       "label": "final",
       "living": {
         "1": 26,
-        "2": 12
+        "2": 20
       },
       "phase": "end_turn",
       "round": 5,
@@ -133,6 +123,6 @@
   "scenario_id": "aeldari_warhost_vs_thousand_sons_grand_coven",
   "seed": 4105,
   "status": "pass",
-  "steps": 200,
+  "steps": 230,
   "winner": 1
 }

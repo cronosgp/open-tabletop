@@ -22,6 +22,7 @@ const Determinism = preload("res://scripts/edition_11/determinism_checker.gd")
 const MatchReplay = preload("res://scripts/match_replay.gd")
 const JournalScript = preload("res://scripts/match_journal.gd")
 const CatalogScript = preload("res://scripts/implemented_army_catalog.gd")
+const ClassicFormations = preload("res://scripts/edition_11/classic_formations.gd")
 const AttackPlan = preload("res://scripts/edition_11/attack_plan.gd")
 const ChapterRules = preload("res://scripts/edition_11/chapter_rules.gd")
 const MarineProfiles = preload("res://scripts/edition_11/current_reference_marine_profiles.gd")
@@ -387,6 +388,8 @@ func _run_match(spec: Dictionary, catalog_node, failures_dir: String) -> Diction
 	var seed := int(spec.get("seed", 1))
 	var result: Dictionary = {
 		"match_id": match_id, "seed": seed,
+		"battle_id": str(spec.get("battle_id", "")), "tier": str(spec.get("tier", "")),
+		"terrain_layout": "", "board": "",
 		"faction_a": str(spec.get("faction_a", "")), "faction_b": str(spec.get("faction_b", "")),
 		"detachment_a": str(spec.get("detachment_a", "")), "detachment_b": str(spec.get("detachment_b", "")),
 		"bot_a": str(spec.get("bot_a", "heuristic")), "bot_b": str(spec.get("bot_b", "heuristic")),
@@ -401,22 +404,58 @@ func _run_match(spec: Dictionary, catalog_node, failures_dir: String) -> Diction
 		"violations": [], "determinism": {}, "error": "", "repro_path": "", "final_hash": "",
 	}
 	var roster_mode := str(spec.get("roster_mode", "cheapest"))
-	var sel_a := _selection_for(catalog_node, result.faction_a, result.detachment_a, seed, 1, roster_mode)
-	var sel_b := _selection_for(catalog_node, result.faction_b, result.detachment_b, seed, 2, roster_mode)
-	if sel_a.has("error") or sel_b.has("error"):
-		result.error = str(sel_a.get("error", sel_b.get("error", "")))
-		return result
-	for entry_var: Variant in sel_a.get("entries", []):
-		if entry_var is Dictionary:
-			result.rostered_datasheets_a.append(str((entry_var as Dictionary).get("definition_id", "")))
-	for entry_var2: Variant in sel_b.get("entries", []):
-		if entry_var2 is Dictionary:
-			result.rostered_datasheets_b.append(str((entry_var2 as Dictionary).get("definition_id", "")))
-	result.rostered_datasheets = (result.rostered_datasheets_a as Array) + (result.rostered_datasheets_b as Array)
-	var state := PreparedTraining.initial_state(_options_for(spec), {1: sel_a, 2: sel_b})
-	if state.has("error"):
-		result.error = str(state.error)
-		return result
+	var state: Dictionary = {}
+	var battle_id := str(spec.get("battle_id", ""))
+	if not battle_id.is_empty():
+		var config: Dictionary = ClassicFormations.battle_launch_config(battle_id, bool(spec.get("swapped", false)))
+		if not str(config.get("error", "")).is_empty():
+			result.error = str(config.get("error", ""))
+			return result
+		var battle: Dictionary = config.get("battle", {}) if config.get("battle", {}) is Dictionary else {}
+		result.tier = str(battle.get("tier", result.tier))
+		result.terrain_layout = str(config.get("terrain_layout", ""))
+		result.board = result.terrain_layout
+		var formation_ids: Dictionary = config.get("formation_ids", {}) if config.get("formation_ids", {}) is Dictionary else {}
+		var formation_a: Dictionary = ClassicFormations.formation_by_id(str(formation_ids.get(1, "")))
+		var formation_b: Dictionary = ClassicFormations.formation_by_id(str(formation_ids.get(2, "")))
+		result.faction_a = str(formation_a.get("faction", ""))
+		result.faction_b = str(formation_b.get("faction", ""))
+		result.detachment_a = str(formation_a.get("detachment_id", ""))
+		result.detachment_b = str(formation_b.get("detachment_id", ""))
+		var config_lists: Dictionary = config.get("lists", {}) if config.get("lists", {}) is Dictionary else {}
+		for owner: int in [1, 2]:
+			var owner_list: Dictionary = config_lists.get(owner, {}) if config_lists.get(owner, {}) is Dictionary else {}
+			for entry_var: Variant in owner_list.get("entries", []):
+				if entry_var is Dictionary:
+					var unit_id := str((entry_var as Dictionary).get("unit_id", ""))
+					if owner == 1:
+						result.rostered_datasheets_a.append(unit_id)
+					else:
+						result.rostered_datasheets_b.append(unit_id)
+		result.rostered_datasheets = (result.rostered_datasheets_a as Array) + (result.rostered_datasheets_b as Array)
+		state = PreparedTraining.initial_state(config.get("options", {}), config.get("selections", {}))
+		if state.has("error"):
+			result.error = str(state.error)
+			return result
+	else:
+		var sel_a := _selection_for(catalog_node, result.faction_a, result.detachment_a, seed, 1, roster_mode)
+		var sel_b := _selection_for(catalog_node, result.faction_b, result.detachment_b, seed, 2, roster_mode)
+		if sel_a.has("error") or sel_b.has("error"):
+			result.error = str(sel_a.get("error", sel_b.get("error", "")))
+			return result
+		for entry_var2: Variant in sel_a.get("entries", []):
+			if entry_var2 is Dictionary:
+				result.rostered_datasheets_a.append(str((entry_var2 as Dictionary).get("definition_id", "")))
+		for entry_var3: Variant in sel_b.get("entries", []):
+			if entry_var3 is Dictionary:
+				result.rostered_datasheets_b.append(str((entry_var3 as Dictionary).get("definition_id", "")))
+		result.rostered_datasheets = (result.rostered_datasheets_a as Array) + (result.rostered_datasheets_b as Array)
+		state = PreparedTraining.initial_state(_options_for(spec), {1: sel_a, 2: sel_b})
+		if state.has("error"):
+			result.error = str(state.error)
+			return result
+		result.terrain_layout = str(state.get("terrain", {}).get("id", ""))
+		result.board = result.terrain_layout
 	# NOTE: PreparedTraining materializes squads on a fixed 7" grid; entry
 	# selection in _selection_for already rejects combinations whose predicted
 	# formations would overlap, so deployment starts from legal previews.
@@ -622,7 +661,8 @@ func _run_branch(state_in: Dictionary, spec: Dictionary, rng_state: int) -> Dict
 func _write_failure_bundle(spec: Dictionary, result: Dictionary, history: Array, journal: RefCounted, failures_dir: String, status: String) -> String:
 	if failures_dir.is_empty():
 		return ""
-	var dir := failures_dir.path_join(str(result.get("match_id", "failure")))
+	var bundle_name := str(result.get("match_id", "failure")).replace(":", "_").replace("/", "_").replace("\\", "_")
+	var dir := failures_dir.path_join(bundle_name)
 	var derr := DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
 	if derr != OK:
 		result.error = str(result.get("error", "")) + " (bundle dir failed)"
@@ -636,6 +676,10 @@ func _write_failure_bundle(spec: Dictionary, result: Dictionary, history: Array,
 		"detachment_a": str(result.get("detachment_a", "")), "detachment_b": str(result.get("detachment_b", "")),
 		"bot_a": str(result.get("bot_a", "")), "bot_b": str(result.get("bot_b", "")),
 		"roster_mode": str(spec.get("roster_mode", "cheapest")),
+		"battle_id": str(result.get("battle_id", "")),
+		"tier": str(result.get("tier", "")),
+		"terrain_layout": str(result.get("terrain_layout", "")),
+		"swapped": bool(spec.get("swapped", false)),
 		"rostered_datasheets": result.get("rostered_datasheets", []),
 		"determinism_check": bool(spec.get("determinism_check", false)),
 		"max_steps": int(spec.get("max_steps", 1500)),

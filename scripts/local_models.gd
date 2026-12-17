@@ -1689,48 +1689,55 @@ static func save_baked_mapping_asset(mapping: Dictionary, asset: Dictionary) -> 
 	_record_profile_metric("baked_cache_write", Time.get_ticks_usec() - started_usec)
 	return true
 
-## Load a hash-verified native binary PackedScene (.scn) if all source files are unchanged.
-static func load_baked_mapping_asset(mapping: Dictionary) -> Dictionary:
-	var started_usec := Time.get_ticks_usec()
+static func baked_mapping_key(mapping: Dictionary) -> String:
+	return _baked_mapping_key(mapping)
+
+## Worker-safe manifest verification: checks the baked .scn hash and every
+## source input hash without touching ResourceLoader or the scene tree.
+static func verify_baked_manifest(mapping: Dictionary) -> Dictionary:
 	var key := _baked_mapping_key(mapping)
 	var base_dir := ProjectSettings.globalize_path(BAKE_CACHE_DIR)
 	var manifest_path := base_dir.path_join(key + ".json")
 	var scn_res_path := BAKE_CACHE_DIR.path_join(key + ".scn")
 	var scn_path := ProjectSettings.globalize_path(scn_res_path)
 	if not FileAccess.file_exists(manifest_path) or not FileAccess.file_exists(scn_path):
-		return {}
+		return {"valid": false, "reason": "not_baked"}
 	var manifest_text := read_text(manifest_path)
 	if not manifest_text.error.is_empty():
-		return {}
+		return {"valid": false, "reason": "manifest_unreadable"}
 	var manifest: Variant = JSON.parse_string(manifest_text.text)
 	if not manifest is Dictionary or int(manifest.get("version", -1)) != BAKE_CACHE_VERSION:
-		return {}
+		return {"valid": false, "reason": "version_mismatch"}
 	if FileAccess.get_size(scn_path) > MAX_BYTES or FileAccess.get_sha256(scn_path) != str(manifest.get("scn_sha256", "")):
-		return {}
+		return {"valid": false, "reason": "scn_hash_mismatch"}
 	var expected_fp := str(mapping.get("fingerprint", ""))
 	if not expected_fp.is_empty() and str(manifest.get("fingerprint", "")) != expected_fp:
-		return {}
+		return {"valid": false, "reason": "fingerprint_mismatch"}
 	var is_composite := bool(manifest.get("is_composite", false))
 	var expected_tfp := str(mapping.get("texture_fingerprint", ""))
 	if not is_composite and not expected_tfp.is_empty() and str(manifest.get("texture_fingerprint", "")) != expected_tfp:
-		return {}
+		return {"valid": false, "reason": "texture_mismatch"}
 	var inputs: Variant = manifest.get("inputs", {})
 	if not inputs is Dictionary or inputs.is_empty() or inputs.size() > 2048:
-		return {}
+		return {"valid": false, "reason": "inputs_missing"}
 	for input_path: Variant in inputs:
 		var path_str := str(input_path)
 		var expected_hash := str(inputs[input_path])
 		if path_str.is_empty() or expected_hash == "oversize":
-			return {}
+			return {"valid": false, "reason": "input_invalid"}
 		if _package_file_hash(path_str) != expected_hash:
-			return {}
-	var packed := ResourceLoader.load(scn_res_path, "PackedScene", ResourceLoader.CACHE_MODE_IGNORE) as PackedScene
+			return {"valid": false, "reason": "input_changed"}
+	return {"valid": true, "key": key, "manifest": manifest, "scn_res_path": scn_res_path, "scn_path": scn_path}
+
+static func baked_asset_from_scene(mapping: Dictionary, manifest: Dictionary, packed: PackedScene) -> Dictionary:
 	if packed == null or not packed.can_instantiate():
 		return {}
 	var scene_root := packed.instantiate()
 	if not _baked_scene_is_safe(scene_root):
 		if scene_root != null: scene_root.free()
 		return {}
+	var is_composite := bool(manifest.get("is_composite", false))
+	var inputs: Variant = manifest.get("inputs", {})
 	var result: Dictionary = {}
 	if is_composite:
 		var parts_meta: Variant = manifest.get("parts_meta", [])
@@ -1803,5 +1810,26 @@ static func load_baked_mapping_asset(mapping: Dictionary) -> Dictionary:
 			"inputs": inputs,
 		}
 	scene_root.free()
+	return result
+
+static func verify_baked_manifest_and_asset(mapping: Dictionary, packed: PackedScene) -> Dictionary:
+	var verified := verify_baked_manifest(mapping)
+	if not bool(verified.get("valid", false)):
+		return {}
+	return baked_asset_from_scene(mapping, verified.manifest, packed)
+
+## Load a hash-verified native binary PackedScene (.scn) if all source files are unchanged.
+static func load_baked_mapping_asset(mapping: Dictionary) -> Dictionary:
+	var started_usec := Time.get_ticks_usec()
+	var verified := verify_baked_manifest(mapping)
+	if not bool(verified.get("valid", false)):
+		return {}
+	var packed := ResourceLoader.load(str(verified.get("scn_res_path", "")), "PackedScene", ResourceLoader.CACHE_MODE_IGNORE) as PackedScene
+	if packed == null or not packed.can_instantiate():
+		return {}
+	var manifest: Dictionary = verified.get("manifest", {})
+	var result := baked_asset_from_scene(mapping, manifest, packed)
+	if result.is_empty():
+		return {}
 	_record_profile_metric("baked_cache_read", Time.get_ticks_usec() - started_usec)
 	return result

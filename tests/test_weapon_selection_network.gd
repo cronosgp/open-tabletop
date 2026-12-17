@@ -44,7 +44,9 @@ func run() -> void:
 			for step in range(20):
 				if game.state.pending_attack.is_empty(): break
 				var eligible: Array[int] = game.Combat.Allocation.eligible(game.state)
-				game._apply_allocate_damage(1, eligible[0], game.state.revision)
+				if eligible.is_empty(): break
+				var identity: Dictionary = game._damage_decision_identity(eligible[0])
+				game._apply_allocate_damage(1, eligible[0], game.state.revision, str(identity.get("decision_id", "")), str(identity.get("option_id", "")))
 				await create_timer(0.1).timeout
 		passed = passed and game.state.squads[1].fought and game.state.last_attack.assignments.size() == 3 and game.state.last_attack.pools.size() == 2
 		print("WEAPON SELECTION HOST ", "MANUAL" if manual else "AUTO", ": ", "PASS" if passed else "FAIL")
@@ -79,7 +81,12 @@ func run() -> void:
 	passed = passed and before == var_to_str(game.state)
 	game._confirm_attack_plan()
 	for attempt in range(100):
+		if manual and not game.state.pending_attack.is_empty(): break
 		if game.state.squads[1].fought: break
+		await create_timer(0.1).timeout
+	for step in range(100):
+		if game.state.squads[1].fought: break
+		if not manual or game.state.pending_attack.is_empty(): break
 		await create_timer(0.1).timeout
 	passed = passed and game.state.squads[1].fought and game.attack_draft.is_empty() and game.state.last_attack.assignments.size() == 3 and "Hunter" in game.event_log.text and "Extra Attacks" in game.event_log.text
 	print("WEAPON SELECTION CLIENT ", "MANUAL" if manual else "AUTO", ": ", "PASS" if passed else "FAIL")

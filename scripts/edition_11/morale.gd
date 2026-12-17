@@ -1,6 +1,7 @@
 extends RefCounted
 ## Per-model Leadership/OC overrides support preconfigured attached units.
 const Ancient = preload("res://scripts/edition_11/ancient_rules.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
 const UnitAbilities = preload("res://scripts/edition_11/unit_abilities.gd")
 const FightQueue = preload("res://scripts/edition_11/fight_queue.gd")
@@ -71,7 +72,9 @@ static func needs_command_roll(state: Dictionary, squad: int) -> bool:
 
 static func objective_control(state: Dictionary, id: int) -> int:
 	if not state.units.has(id) or state.units[id].wounds <= 0 or not state.units[id].get("on_battlefield", true): return 0
-	var squad: Dictionary = state.squads[state.units[id].squad]
+	var squad_value: Dictionary = state.squads.get(state.units[id].squad, {}) if state.units[id].squad != null else {}
+	if squad_value.is_empty(): return 0
+	var squad: Dictionary = squad_value
 	if squad.battle_shocked: return 0
 	var value := int(state.units[id].get("objective_control", squad.stats.objective_control))
 	if UnitAbilities.has(state, int(state.units[id].squad), "damaged-5") and UnitAbilities.identity(state.units[id]) != "hekaton-land-fortress" and int(state.units[id].get("wounds", 0)) <= 5: value = maxi(0, value - 3)
@@ -96,6 +99,8 @@ static func objective_control(state: Dictionary, id: int) -> int:
 	if MarineEnhancements.active(state, int(state.units[id].squad), MarineEnhancements.IMMOVABLE_CONQUERORS): value += 1
 	if UnitAbilities.seeker_of_the_unfound_active(state, id): value += 9
 	value += MissionTwists.warlord_oc_bonus(state, id)
+	# Authoritative oc_bonus descriptors are evaluated through the faction rules
+	# dispatch above (AdMechRules.oc_bonus) so they are applied once.
 	if terror_troops_applies(state, id): value -= 1
 	if lord_of_pyroclasts_applies(state, id): value -= 1
 	if UnitAbilities.black_rage_restricted(state, int(state.units[id].squad)): return 0

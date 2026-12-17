@@ -43,7 +43,7 @@ func run() -> void:
 	assert(before == var_to_bytes(state))
 	state = bytes_to_var(var_to_bytes(state))
 	assert(react(state, true).is_empty() and state.cp[1] == 3 and state.pending_hazard.is_empty() and state.squads[1].shot and ResolutionFrames.current(state).is_empty())
-	assert(state.last_attack.hazardous.rolls == [6] and state.last_attack.hazardous.rerolls == [{"index": 0, "original": 1, "replacement": 6}])
+	assert(state.last_attack.hazardous.rolls == [6] and state.last_attack.hazardous.rerolls == [{"index": 0, "original": 1, "replacement": 6, "source": "Command Re-roll"}])
 	assert(not react(state, true).is_empty() and count == 3)
 	# All-pass results can become failures; no FNP is rolled until allocation.
 	state = fixture()
@@ -102,6 +102,8 @@ func run() -> void:
 	root.add_child(game)
 	game.hazard_reroll_choice.button_pressed = true
 	game.equipment_choice.button_pressed = true
+	# Curated varied equipment is incompatible with current unit abilities.
+	game.unit_abilities_choice.button_pressed = false
 	game._start_prepared_match()
 	game.state.phase = "shooting"
 	game.state.cp[1] = 2

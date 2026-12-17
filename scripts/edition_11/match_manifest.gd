@@ -68,6 +68,20 @@ static func seal(state: Dictionary, options: Dictionary, reports: Dictionary, ef
 		state.match_manifest.marine_chapter_selections = state.get("marine_chapter_selections", {1: "", 2: ""}).duplicate(true)
 	if options.get("awakened_dynasty", false): state.match_manifest.awakened_dynasty = Awakened.ID
 	if not state.get("detachments", {}).is_empty(): state.match_manifest.faction_detachments = state.detachments.duplicate(true)
+	var all_dets_value: Variant = state.get("detachments_all", null)
+	if all_dets_value is Dictionary:
+		var all_dets: Dictionary = all_dets_value
+		var has_multi_det := false
+		for owner_key: Variant in all_dets:
+			var owner_dets: Variant = all_dets[owner_key]
+			if owner_dets is Array:
+				var owner_det_list: Array = owner_dets
+				if owner_det_list.size() > 1:
+					has_multi_det = true
+					break
+		if has_multi_det:
+			var manifest_dict: Dictionary = state.match_manifest
+			manifest_dict["detachments_all"] = all_dets.duplicate(true)
 	if options.get("unit_abilities", false): state.match_manifest.unit_abilities = UnitAbilities.ID
 	if DetachmentStratagems.enabled(state): state.match_manifest.detachment_stratagems = DetachmentStratagems.ID
 	if not reports.is_empty():

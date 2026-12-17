@@ -6,6 +6,7 @@ const A = preload("res://scripts/edition_11/unit_abilities.gd")
 const G = preload("res://scripts/edition_11/contact_movement.gd")
 const Queue = preload("res://scripts/edition_11/fight_queue.gd")
 const Terrain = preload("res://scripts/edition_11/terrain.gd")
+const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
 const Groups = preload("res://scripts/edition_11/defender_groups.gd")
 const Prevention = preload("res://scripts/edition_11/wound_prevention.gd")
 const Actions = preload("res://scripts/edition_11/actions.gd")
@@ -129,12 +130,57 @@ static func visible_within(s: Dictionary, squad: int, target: int, inches: float
 		if Terrain.is_visible_within(s, model, target, inches): return true
 	return false
 
+static func _unit_extent(unit: Dictionary) -> float:
+	var base_value: Variant = unit.get("base", {})
+	if base_value is Dictionary:
+		var base: Dictionary = base_value
+		var shape := str(base.get("shape", "circle"))
+		if base.has("half_length_inches") and shape in ["oval", "hull"]:
+			var half_length := float(base.get("half_length_inches", 0.0))
+			var half_width := float(base.get("half_width_inches", half_length))
+			if shape == "oval": return maxf(half_length, half_width)
+			return sqrt(half_length * half_length + half_width * half_width)
+		if base.has("radius_inches"):
+			return float(base.get("radius_inches"))
+	return maxf(1.0, float(unit.get("radius", 10.0)))
+
 static func overwatch_targets(s: Dictionary, squad: int) -> Array[int]:
 	var result: Array[int] = []
+	var alive_by_squad: Dictionary = {}
+	for id: int in s.units:
+		var unit: Dictionary = s.units[id]
+		if int(unit.get("wounds", 0)) <= 0 or not unit.get("on_battlefield", true): continue
+		var sq := int(unit.get("squad", -1))
+		if not alive_by_squad.has(sq): alive_by_squad[sq] = []
+		var bucket: Array = alive_by_squad[sq]
+		bucket.append(id)
+	var own_models: Array = alive_by_squad.get(squad, [])
+	if own_models.is_empty(): return result
+	var own_squad_record: Dictionary = s.squads[squad]
+	var own_owner := int(own_squad_record.get("owner", -1))
 	for target: int in s.squads:
-		if s.squads[target].owner == s.squads[squad].owner or living(s, target).is_empty(): continue
+		var target_models: Array = alive_by_squad.get(target, [])
+		var target_record: Dictionary = s.squads[target]
+		if int(target_record.get("owner", -1)) == own_owner or target_models.is_empty(): continue
 		if DrukhariRules.blocks_fire_overwatch(s, target) or GreyKnightsRules.blocks_fire_overwatch(s, target): continue
-		if visible_within(s, squad, target, 24.0): result.append(target)
+		var near_observers: Array[int] = []
+		for own_id: int in own_models:
+			var own_unit: Dictionary = s.units[own_id]
+			var own_pos: Vector2 = own_unit.get("position", Vector2.ZERO)
+			var own_ext := _unit_extent(own_unit)
+			for target_id: int in target_models:
+				var target_unit: Dictionary = s.units[target_id]
+				var target_pos: Vector2 = target_unit.get("position", Vector2.ZERO)
+				var reach := own_ext + _unit_extent(target_unit) + 24.001
+				if absf(own_pos.x - target_pos.x) > reach or absf(own_pos.y - target_pos.y) > reach: continue
+				if BaseGeometry.edge_distance(own_unit, target_unit) <= 24.0 + BaseGeometry.EPSILON:
+					near_observers.append(own_id)
+					break
+		if near_observers.is_empty(): continue
+		for own_id: int in near_observers:
+			if Terrain.is_visible_within(s, own_id, target, 24.0):
+				result.append(target)
+				break
 	return result
 
 static func inescapable_death_free(s: Dictionary, squad: int) -> bool:
@@ -313,31 +359,63 @@ static func choices(s: Dictionary, player: int) -> Array:
 	var shot: Dictionary = s.core_reactions.get("overwatch", {})
 	if shot.get("phase_key", "") == phase_key(s) and int(shot.get("player", -1)) == player:
 		result.append({"label": "Decline remaining Fire Overwatch shooting", "action": "overwatch-pass", "model": -1, "target": int(shot.squad), "value": ""})
+	var phase := str(s.get("phase", ""))
+	if phase not in ["shooting", "movement", "charge", "fight"]: return result
+	var alive_by_squad: Dictionary = {}
+	for id: int in s.units:
+		var unit: Dictionary = s.units[id]
+		if int(unit.get("wounds", 0)) <= 0 or not unit.get("on_battlefield", true): continue
+		var squad_id: int = int(unit.get("squad", -1))
+		if not alive_by_squad.has(squad_id): alive_by_squad[squad_id] = []
+		var bucket: Array = alive_by_squad[squad_id]
+		bucket.append(id)
 	for squad: int in s.squads:
-		for model: int in living(s, squad):
-			if not error(s, player, squad, EXPLOSIVES, model).is_empty(): continue
-			for target: int in s.squads:
-				if explosives_target(s, model, target):
-					result.append({"label": "Explosives: %s model %d → %s (%d CP)" % [s.squads[squad].name, model, s.squads[target].name, cost_of(s, player, squad, EXPLOSIVES)], "action": "explosives", "model": model, "target": target, "value": EXPLOSIVES})
-		if error(s, player, squad, SMOKE).is_empty():
-			result.append({"label": "Smokescreen: %s (%d CP)" % [str(s.squads[squad].name).replace(" Squad", ""), cost_of(s, player, squad, SMOKE)], "action": "core-stratagem", "model": -1, "target": squad, "value": SMOKE})
-		if error(s, player, squad, OVERWATCH).is_empty():
-			result.append({"label": "Fire Overwatch: %s (snap shooting; %d CP)" % [s.squads[squad].name, cost_of(s, player, squad, OVERWATCH)], "action": "core-stratagem", "model": -1, "target": squad, "value": OVERWATCH})
-		if error(s, player, squad, HEROIC).is_empty():
-			result.append({"label": "Heroic Intervention — Leap to Defend: %s (%d CP)" % [s.squads[squad].name, cost_of(s, player, squad, HEROIC)], "action": "core-stratagem", "model": -1, "target": squad, "value": HEROIC})
-		if error(s, player, squad, FRAY).is_empty():
-			result.append({"label": "Heroic Intervention — Into the Fray: %s (charge cap 6; %d CP)" % [s.squads[squad].name, cost_of(s, player, squad, FRAY)], "action": "core-stratagem", "model": -1, "target": squad, "value": FRAY})
-		if error(s, player, squad, COUNTER).is_empty():
-			result.append({"label": "Counteroffensive: %s (Fights First; %d CP)" % [s.squads[squad].name, cost_of(s, player, squad, COUNTER)], "action": "core-stratagem", "model": -1, "target": squad, "value": COUNTER})
-		for id: int in living(s, squad):
-			if error(s, player, squad, EPIC, id).is_empty():
-				result.append({"label": "Epic Challenge: %s model %d (melee Precision; %d CP)" % [s.squads[squad].name, id, cost_of(s, player, squad, EPIC)], "action": "core-stratagem", "model": id, "target": squad, "value": EPIC})
-				break
+		var squad_record: Dictionary = s.squads[squad]
+		if int(squad_record.get("owner", -1)) != player: continue
+		var squad_models: Array = alive_by_squad.get(squad, [])
+		if squad_models.is_empty(): continue
+		if phase == "shooting":
+			var explosive_models: Array[int] = []
+			for model: int in squad_models:
+				if Terrain.has_keyword(s.units[model], ["explosives", "grenades"]): explosive_models.append(model)
+			if not explosive_models.is_empty():
+				var explosive_targets: Array[int] = []
+				for target: int in s.squads:
+					var target_record: Dictionary = s.squads[target]
+					var target_models: Array = alive_by_squad.get(target, [])
+					if int(target_record.get("owner", -1)) == player or target_models.is_empty(): continue
+					explosive_targets.append(target)
+				for model: int in explosive_models:
+					if not error(s, player, squad, EXPLOSIVES, model).is_empty(): continue
+					for target: int in explosive_targets:
+						if not Queue.engaged(s, target) and G.distance_to_target(s, s.units[model], target) <= 9.0:
+							var sight := Terrain.targeting(s, model, target)
+							if sight.visible and sight.distance <= 8.001:
+								result.append({"label": "Explosives: %s model %d → %s (%d CP)" % [s.squads[squad].name, model, s.squads[target].name, cost_of(s, player, squad, EXPLOSIVES)], "action": "explosives", "model": model, "target": target, "value": EXPLOSIVES})
+			if error(s, player, squad, SMOKE).is_empty():
+				result.append({"label": "Smokescreen: %s (%d CP)" % [str(s.squads[squad].name).replace(" Squad", ""), cost_of(s, player, squad, SMOKE)], "action": "core-stratagem", "model": -1, "target": squad, "value": SMOKE})
+		elif phase == "movement":
+			if error(s, player, squad, OVERWATCH).is_empty():
+				result.append({"label": "Fire Overwatch: %s (snap shooting; %d CP)" % [s.squads[squad].name, cost_of(s, player, squad, OVERWATCH)], "action": "core-stratagem", "model": -1, "target": squad, "value": OVERWATCH})
+		elif phase == "charge":
+			if error(s, player, squad, HEROIC).is_empty():
+				result.append({"label": "Heroic Intervention — Leap to Defend: %s (%d CP)" % [s.squads[squad].name, cost_of(s, player, squad, HEROIC)], "action": "core-stratagem", "model": -1, "target": squad, "value": HEROIC})
+			if error(s, player, squad, FRAY).is_empty():
+				result.append({"label": "Heroic Intervention — Into the Fray: %s (charge cap 6; %d CP)" % [s.squads[squad].name, cost_of(s, player, squad, FRAY)], "action": "core-stratagem", "model": -1, "target": squad, "value": FRAY})
+		elif phase == "fight":
+			if error(s, player, squad, COUNTER).is_empty():
+				result.append({"label": "Counteroffensive: %s (Fights First; %d CP)" % [s.squads[squad].name, cost_of(s, player, squad, COUNTER)], "action": "core-stratagem", "model": -1, "target": squad, "value": COUNTER})
+			for id: int in squad_models:
+				if error(s, player, squad, EPIC, id).is_empty():
+					result.append({"label": "Epic Challenge: %s model %d (melee Precision; %d CP)" % [s.squads[squad].name, id, cost_of(s, player, squad, EPIC)], "action": "core-stratagem", "model": id, "target": squad, "value": EPIC})
+					break
 	return result
 
 static func explosives_target(s: Dictionary, model: int, target: int) -> bool:
 	if not s.units.has(model) or not s.squads.has(target) or living(s, target).is_empty(): return false
-	if s.units[model].owner == s.squads[target].owner or Queue.engaged(s, target): return false
+	if s.units[model].owner == s.squads[target].owner: return false
+	if G.distance_to_target(s, s.units[model], target) > 9.0: return false
+	if Queue.engaged(s, target): return false
 	var sight := Terrain.targeting(s, model, target)
 	return sight.visible and sight.distance <= 8.001
 

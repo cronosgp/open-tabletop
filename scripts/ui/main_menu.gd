@@ -16,6 +16,7 @@ signal save_requested
 signal recovery_browse_requested
 signal recovery_dismiss_requested
 signal battlefield_editor_requested
+signal classic_battles_requested
 
 const UiTokens = preload("res://scripts/ui/theme/ui_tokens.gd")
 const UiTheme = preload("res://scripts/ui/theme/ui_theme.gd")
@@ -45,6 +46,8 @@ var compact_resume_button: Button
 var compact_guided_button: Button
 var compact_new_match_button: Button
 var compact_settings_button: Button
+var classic_battles_button: Button
+var compact_classic_battles_button: Button
 var training_swap_choice: CheckBox
 var training_summary: Label
 var training_teaser: Label
@@ -95,6 +98,9 @@ var pause_dim: ColorRect
 var title_scrim: TextureRect
 var scope_badge: ScopeBadge
 var edition_label: Label
+
+func _emit_classic_battles_requested() -> void:
+	classic_battles_requested.emit()
 
 func _ready() -> void:
 	theme = UiTheme.build()
@@ -258,6 +264,9 @@ func _build_left_panel(parent: BoxContainer) -> void:
 	compact_guided_button = _action_button(compact_actions, UiText.t("UI_MENU_START_TRAINING", "Start tactical training"), "Fire and Manoeuvre vs Close Assault. Select this to continue with available model visuals.", false, true, _guided_icon_gold)
 	compact_guided_button.name = "CompactStartTrainingButton"
 	compact_guided_button.pressed.connect(func(): start_guided_requested.emit())
+	compact_classic_battles_button = _action_button(compact_actions, UiText.t("UI_MENU_CLASSIC_BATTLES", "Classic battles & starters"), "Curated starter skirmishes and classic incursion battles across all 23 factions.", false, true, _load_icon("dice.svg"))
+	compact_classic_battles_button.name = "CompactClassicBattlesButton"
+	compact_classic_battles_button.pressed.connect(Callable(self, "_emit_classic_battles_requested"))
 	compact_new_match_button = _action_button(compact_actions, UiText.t("UI_MENU_NEW_MATCH", "New match"), "Choose a local exercise, saved armies or LAN setup.", false, true, _load_icon("new_match.svg"))
 	compact_new_match_button.name = "CompactNewMatchButton"
 	compact_new_match_button.pressed.connect(func(): new_match_requested.emit())
@@ -330,7 +339,7 @@ func _build_right_actions(parent: BoxContainer) -> void:
 	guided_button = _action_button(right_vbox, UiText.t("UI_MENU_START_TRAINING", "Start tactical training"), "Fire and Manoeuvre vs Close Assault. Gladius abilities and stratagems; free play with tips.", false, false, _guided_icon_gold)
 	guided_button.name = "StartTrainingButton"
 	guided_button.pressed.connect(func(): start_guided_requested.emit())
-	# Training details button and teaser omitted; keep only the side-swap under Start training.
+	# Training details button and teaser omitted; keep only the side-swap directly under Start training.
 	training_details_button = null
 	training_teaser = null
 	training_details = VBoxContainer.new()
@@ -360,6 +369,9 @@ func _build_right_actions(parent: BoxContainer) -> void:
 	MenuTheme.apply_subtle_check(training_swap_choice)
 	training_column.add_child(training_swap_choice)
 	training_swap_choice.toggled.connect(func(swapped: bool): training_sides_changed.emit(swapped))
+	classic_battles_button = _action_button(right_vbox, UiText.t("UI_MENU_CLASSIC_BATTLES", "Classic battles & starters"), "Curated starter skirmishes and classic incursion battles across all 23 factions. Launch solo vs AI, hot-seat, or load into match setup.", false, false, _load_icon("dice.svg"))
+	classic_battles_button.name = "ClassicBattlesButton"
+	classic_battles_button.pressed.connect(Callable(self, "_emit_classic_battles_requested"))
 	new_match_button = _action_button(right_vbox, UiText.t("UI_MENU_NEW_MATCH", "New match"), "Choose a local exercise, saved armies or LAN setup.", false, false, _load_icon("new_match.svg"))
 	new_match_button.name = "NewMatchButton"
 	new_match_button.pressed.connect(func(): new_match_requested.emit())
@@ -648,6 +660,8 @@ func set_in_match_mode(active: bool) -> void:
 		training_details.visible = not active
 	if new_match_button != null:
 		new_match_button.visible = not active
+	if classic_battles_button != null:
+		classic_battles_button.visible = not active
 	if army_builder_button != null:
 		army_builder_button.visible = not active
 	if title_settings_button != null:
@@ -692,6 +706,8 @@ func apply_localization() -> void:
 		compact_resume_button.text = UiText.t("UI_MENU_SAVED_MATCHES", "Saved matches")
 	if compact_guided_button != null:
 		compact_guided_button.text = UiText.t("UI_MENU_START_TRAINING", "Start tactical training")
+	if compact_classic_battles_button != null:
+		compact_classic_battles_button.text = UiText.t("UI_MENU_CLASSIC_BATTLES", "Classic battles & starters")
 	if compact_new_match_button != null:
 		compact_new_match_button.text = UiText.t("UI_MENU_NEW_MATCH", "New match")
 	if compact_settings_button != null:
@@ -706,6 +722,8 @@ func apply_localization() -> void:
 		training_swap_choice.text = UiText.t("UI_MENU_SWAP_SIDES", "Swap training sides")
 	if new_match_button != null:
 		new_match_button.text = UiText.t("UI_MENU_NEW_MATCH", "New match")
+	if classic_battles_button != null:
+		classic_battles_button.text = UiText.t("UI_MENU_CLASSIC_BATTLES", "Classic battles & starters")
 	if title_settings_button != null:
 		title_settings_button.text = UiText.t("UI_MENU_SETTINGS", "Settings")
 	if history_button != null:
@@ -770,6 +788,7 @@ func _apply_responsive_layout() -> void:
 	if compact_actions != null: compact_actions.visible = compact and not match_section.visible
 	if preparation_continue_button != null: preparation_continue_button.visible = preparation_continue_pending and not compact and not match_section.visible
 	if guided_button != null: guided_button.visible = not compact and not preparation_continue_pending and not match_section.visible
+	if classic_battles_button != null: classic_battles_button.visible = not compact and not match_section.visible
 	if edition_label != null: UiTheme.apply_text_style(edition_label, UiTokens.TEXT_CAPTION, "semibold", UiTokens.INK_SECONDARY)
 	if subtitle_label != null: UiTheme.apply_text_style(subtitle_label, UiTokens.TEXT_CAPTION, "semibold", UiTokens.INK_SECONDARY)
 	if status_label != null: UiTheme.apply_text_style(status_label, UiTokens.TEXT_CAPTION, "medium", UiTokens.GOLD_BRIGHT)
@@ -810,6 +829,11 @@ func _sync_compact_actions() -> void:
 	compact_settings_button.text = title_settings_button.text
 	compact_settings_button.disabled = title_settings_button.disabled
 	compact_settings_button.tooltip_text = title_settings_button.tooltip_text
+	if classic_battles_button != null and compact_classic_battles_button != null:
+		compact_classic_battles_button.text = classic_battles_button.text
+		compact_classic_battles_button.visible = classic_battles_button.visible
+		compact_classic_battles_button.disabled = classic_battles_button.disabled
+		compact_classic_battles_button.tooltip_text = classic_battles_button.tooltip_text
 
 func _set_emphasis(button: Button, emphasized: bool) -> void:
 	if button == null:

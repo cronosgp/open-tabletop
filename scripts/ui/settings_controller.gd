@@ -354,6 +354,17 @@ static func _refresh_localized_surfaces(host) -> void:
 			host.display_mode_picker.set_item_text(2, UiText.t("UI_SETTINGS_FULLSCREEN", "Exclusive fullscreen"))
 	if host.main_menu != null and host.main_menu.has_method("apply_localization"):
 		host.main_menu.apply_localization()
+	if host.classic_battles_browse_button != null:
+		host.classic_battles_browse_button.text = UiText.t("UI_CLASSIC_BROWSE", "Browse Classic Battles & Starters…")
+		host.classic_battles_browse_button.tooltip_text = UiText.t("UI_CLASSIC_BROWSE_TOOLTIP", "Launch a curated starter skirmish or classic incursion battle, or assign any faction formation to a player.")
+	if host.official_use_layout_a_button != null:
+		host.official_use_layout_a_button.text = UiText.t("UI_CLASSIC_USE_LAYOUT_A", "Use Layout A")
+	if host.official_random_layout_button != null:
+		host.official_random_layout_button.text = UiText.t("UI_CLASSIC_RANDOM_LAYOUT", "Random A/B/C")
+	var classic_dialog_value: Variant = host.classic_battles_dialog
+	if classic_dialog_value is Control:
+		var classic_dialog: Control = classic_dialog_value
+		classic_dialog.call("apply_localization")
 	if host.combat_hud != null and host.combat_hud.has_method("apply_localization"):
 		host.combat_hud.apply_localization()
 	if host.combat_tray != null and host.combat_tray.has_method("apply_localization"):

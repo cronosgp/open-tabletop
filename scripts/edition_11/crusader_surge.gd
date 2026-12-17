@@ -27,7 +27,7 @@ static func is_crusader_squad(state: Dictionary, squad: int) -> bool:
 
 static func fist_active(state: Dictionary, player: int) -> bool:
 	var chapters: Dictionary = state.get("marine_chapters", {})
-	return Doctrines.enabled(state) and Doctrines.detachment_for(state, player) == FIST and str(chapters.get(player, chapters.get(str(player), ""))) == "BLACK TEMPLARS" and Capabilities.enabled(state, "purge-and-sanctify")
+	return Doctrines.enabled(state) and Doctrines.has_detachment(state, player, FIST) and str(chapters.get(player, chapters.get(str(player), ""))) == "BLACK TEMPLARS" and Capabilities.enabled(state, "purge-and-sanctify")
 
 static func _engaged(state: Dictionary, squad: int) -> bool:
 	return HeresyRetribution._unit_engaged(state, squad)

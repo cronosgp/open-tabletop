@@ -8,6 +8,28 @@ const ArmyList = preload("res://scripts/ui/army_roster.gd")
 const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
 const PerfMetrics = preload("res://scripts/ui/perf_metrics.gd")
 
+## Pending human placement for an interactive immediate stratagem whose
+## descriptor carries a placement_mode. Static (single app host) so the
+## pending state lives outside main.gd's line budget; cleared on submit,
+## Auto-place, or Esc before any command is sent (no CP spent on cancel).
+static var pending_faction_action: Dictionary = {}
+
+
+static func pending_placement() -> Dictionary:
+	return pending_faction_action.duplicate(true)
+
+
+static func begin_pending_placement(host, descriptor: Dictionary) -> void:
+	pending_faction_action = descriptor.duplicate(true)
+	if host.faction_actions_panel != null and host.faction_actions_panel.has_method("show_placement_prompt"):
+		host.faction_actions_panel.show_placement_prompt(descriptor)
+
+
+static func clear_pending_placement(host) -> void:
+	pending_faction_action = {}
+	if host != null and host.faction_actions_panel != null and host.faction_actions_panel.has_method("clear_placement_prompt"):
+		host.faction_actions_panel.clear_placement_prompt()
+
 static func look_from_player_side(host, player: int = 0, manual: bool = true) -> void:
 	if host.camera == null or host.pivot == null: return
 	if manual:

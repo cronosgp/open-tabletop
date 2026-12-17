@@ -91,7 +91,8 @@ static func _probe(identity: String, source: String, rationale: String, probe: C
 	if probe.is_valid(): result = probe.call(identity)
 	var assessment: Dictionary = {}
 	if result is Dictionary:
-		assessment = result.duplicate(true)
+		var result_dict: Dictionary = result
+		assessment = result_dict.duplicate(true)
 	elif result is Node3D:
 		assessment = {"ready": true, "availability": "ready", "visual": result}
 	if bool(assessment.get("ready", false)) and assessment.get("visual") is Node3D:

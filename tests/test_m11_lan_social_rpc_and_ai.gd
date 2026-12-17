@@ -109,10 +109,178 @@ func run() -> void:
 	var summary := ai.play_full_match(ai_state, roller, 1500)
 	check(bool(summary.completed) and int(summary.illegal_commands) == 0, "Solo AI completes full 5-round match cleanly without deadlocks or illegal commands (steps=%d, round=%d, turn=%d, phase=%s, stage=%s, winner=%d, cmd=%s, err=%s)" % [int(summary.steps), int(summary.round), int(ai_state.get("turn", 0)), str(ai_state.get("phase", "")), str(ai_state.get("mission", {}).get("stage", "")), int(summary.winner), str(ai.last_command), str(summary.last_error)])
 
+	# 7. Track 5 Solo AI tactics: real charge placement, ranked shooting
+	# fallback, batch movement, objective spreading, CP reserve.
+	check(not ai._cp_reserve_allows(1, 1, false) and ai._cp_reserve_allows(2, 1, false) and ai._cp_reserve_allows(1, 1, true), "CP reserve keeps 1 CP unless the offensive exception applies")
+	var charge_run_a := _run_solo_charge_scenario()
+	var charge_run_b := _run_solo_charge_scenario()
+	check(charge_run_a.has("engaged") and bool(charge_run_a.engaged), "Solo AI charge completes into Engagement Range: kinds=%s" % str(charge_run_a.get("kinds", [])))
+	check(charge_run_a.get("kinds", []).has("begin-contact") and charge_run_a.get("kinds", []).has("stage-contact"), "Solo AI opens BEGIN_CONTACT and stages models instead of instant-finishing")
+	check(charge_run_a.get("positions", []) == charge_run_b.get("positions", []), "Solo AI charge placement is deterministic across identical runs")
+	var shoot_run := _run_solo_shooting_scenario()
+	check(shoot_run.get("ranked_first", -1) == shoot_run.get("open_enemy", -2), "Shooting ranking falls back past the LOS-blocked nearest enemy to the open target: %s" % str(shoot_run))
+	# Movement: batch placement under a real movement phase.
+	var move_state := PreparedTraining.initial_state({
+		"manual_allocation": false, "unit_abilities": true, "combat_doctrines": true, "core_stratagems": true,
+	}, F.current_marine_selections(), true)
+	if not move_state.has("error"):
+		_battle_ready(move_state, "movement", 1)
+		var m_a := _solo_squad_for(move_state, 1)
+		var m_idx := 0
+		for mid: int in _solo_living(move_state, m_a):
+			move_state.units[mid].position = Vector2(-18.0 + float(m_idx % 3) * 1.2, float(m_idx / 3) * 1.2 - 1.2)
+			move_state.units[mid].elevation = 0.0
+			m_idx += 1
+		var move_ai := SoloAi.new()
+		var move_starts := {}
+		for mid: int in _solo_living(move_state, m_a):
+			move_starts[mid] = Vector2(move_state.units[mid].position)
+		var move_kinds: Array[String] = []
+		for _step_i in range(40):
+			var move_res := move_ai.step(move_state, 1, func() -> int: return 3)
+			if not str(move_ai.last_command.get("kind", "")).is_empty():
+				move_kinds.append(str(move_ai.last_command.get("kind", "")))
+			if str(move_state.get("phase", "")) != "movement":
+				break
+			if not bool(move_res.get("acted", false)) and move_state.get("pending_move", {}).is_empty():
+				break
+		var move_displacement := 0.0
+		for mid: int in _solo_living(move_state, m_a):
+			move_displacement = maxf(move_displacement, (Vector2(move_state.units[mid].position) - Vector2(move_starts.get(mid, Vector2.ZERO))).length())
+		check(move_displacement > 1.0, "Solo AI batch movement actually displaces models toward goals (max %.2f\", kinds=%s)" % [move_displacement, str(move_kinds)])
+	else:
+		check(false, "Solo movement scenario prepares: %s" % str(move_state.get("error", "")))
+	# Objective goal spreading incl. terrain objectives (unit-level).
+	var goal_state := {
+		"round": 1, "turn": 1, "phase": "movement",
+		"squads": {1: {"owner": 1}, 2: {"owner": 1}, 3: {"owner": 2}},
+		"units": {
+			10: {"squad": 1, "owner": 1, "wounds": 2, "max_wounds": 2, "position": Vector2(0, 0), "on_battlefield": true, "keywords": ["INFANTRY"]},
+			20: {"squad": 2, "owner": 1, "wounds": 2, "max_wounds": 2, "position": Vector2(0, 4), "on_battlefield": true, "keywords": ["INFANTRY"]},
+			30: {"squad": 3, "owner": 2, "wounds": 2, "max_wounds": 2, "position": Vector2(40, 0), "on_battlefield": true, "keywords": ["INFANTRY"]},
+		},
+		"mission": {"objectives": [
+			{"kind": "terrain", "bounds": Rect2(8, -2, 4, 4), "controller": 0},
+			{"kind": "marker", "position": Vector2(20, 0), "controller": 0},
+		]},
+		"terrain": {"areas": []},
+	}
+	var goal_ai := SoloAi.new()
+	var goal_one: Vector2 = goal_ai._movement_goal_for_squad(goal_state, 1, 1, true)
+	var goal_two: Vector2 = goal_ai._movement_goal_for_squad(goal_state, 1, 2, true)
+	check(goal_one.x >= 8.0 and goal_one.x <= 12.0 and goal_one.y >= -2.0 and goal_one.y <= 2.0, "First squad claims the nearer terrain objective inside its bounds: %s" % str(goal_one))
+	check(goal_two == Vector2(20, 0), "Second squad spreads to the unclaimed marker instead of clumping: %s" % str(goal_two))
+
 	await process_frame
 	await _test_live_main_scene_wiring()
 	print("M11 LAN, social, RPC & Solo AI checks: %d failures" % failures)
 	quit(0 if failures == 0 else 1)
+
+func _solo_living(state: Dictionary, squad: int) -> Array[int]:
+	var out: Array[int] = []
+	for mid_var: Variant in state.get("units", {}):
+		var unit: Dictionary = state.units[mid_var]
+		if int(unit.get("squad", -1)) == squad and int(unit.get("wounds", 0)) > 0 and bool(unit.get("on_battlefield", true)):
+			out.append(int(mid_var))
+	out.sort()
+	return out
+
+
+func _solo_squad_for(state: Dictionary, owner: int) -> int:
+	var squads: Array[int] = []
+	for sq_var: Variant in state.get("squads", {}):
+		if int(state.squads[sq_var].get("owner", -1)) == owner and not _solo_living(state, int(sq_var)).is_empty():
+			squads.append(int(sq_var))
+	squads.sort()
+	return squads[0] if not squads.is_empty() else -1
+
+
+func _battle_ready(state: Dictionary, phase: String, active: int) -> void:
+	var combat: Variant = PreparedTraining.Combat
+	state.phase = phase
+	state.active = active
+	state.turn = 3
+	state.round = 2
+	state.deployment.complete = true
+	state.mission.stage = "battle"
+	if state.get("unit_abilities", null) is Dictionary:
+		state.unit_abilities.setup_done = true
+		state.unit_abilities.setup_players = [1, 2]
+		state.unit_abilities.battle_players = [1, 2]
+		state.unit_abilities.window = {}
+		state.unit_abilities.phase_key = combat.UnitActions.key(state)
+	state.pending_move = {}
+	state.pending_contact = {}
+	state.pending_attack = {}
+	state.resolution_frames = []
+	state.cp[1] = 3
+	state.cp[2] = 3
+
+
+func _grid_positions(state: Dictionary, squad: int, origin: Vector2) -> void:
+	var idx := 0
+	for mid: int in _solo_living(state, squad):
+		state.units[mid].position = origin + Vector2(float(idx % 3) * 1.2 - 1.2, float(idx / 3) * 1.2 - 1.2)
+		state.units[mid].elevation = 0.0
+		idx += 1
+
+
+func _run_solo_charge_scenario() -> Dictionary:
+	var state := PreparedTraining.initial_state({
+		"manual_allocation": false, "unit_abilities": true, "combat_doctrines": true, "core_stratagems": true,
+	}, F.current_marine_selections(), true)
+	if state.has("error"):
+		return {"engaged": false, "kinds": [], "positions": []}
+	_battle_ready(state, "charge", 1)
+	var a_squad := _solo_squad_for(state, 1)
+	var b_squad := _solo_squad_for(state, 2)
+	_grid_positions(state, a_squad, Vector2(0, 0))
+	_grid_positions(state, b_squad, Vector2(7, 0))
+	var ai := SoloAi.new()
+	var kinds: Array[String] = []
+	for _i in range(80):
+		var res := ai.step(state, 1, func() -> int: return 6)
+		if not str(ai.last_command.get("kind", "")).is_empty():
+			kinds.append(str(ai.last_command.get("kind", "")))
+		if str(state.get("phase", "")) != "charge":
+			break
+		if not bool(res.get("acted", false)) and state.get("pending_charge", {}).is_empty() and state.get("pending_contact", {}).is_empty():
+			break
+	var engaged := false
+	var positions: Array = []
+	for ma: int in _solo_living(state, a_squad):
+		positions.append(Vector2(state.units[ma].position))
+		for mb: int in _solo_living(state, b_squad):
+			if PreparedTraining.Combat.BaseGeometry.edge_distance(state.units[ma], state.units[mb]) <= 1.01:
+				engaged = true
+	return {"engaged": engaged, "kinds": kinds, "positions": positions}
+
+
+func _run_solo_shooting_scenario() -> Dictionary:
+	var state := PreparedTraining.initial_state({
+		"manual_allocation": false, "unit_abilities": true, "combat_doctrines": true, "core_stratagems": true,
+	}, F.current_marine_selections(), true)
+	if state.has("error"):
+		return {}
+	_battle_ready(state, "shooting", 1)
+	var a_squad := _solo_squad_for(state, 1)
+	var enemies: Array[int] = []
+	for sq_var: Variant in state.get("squads", {}):
+		if int(state.squads[sq_var].get("owner", -1)) == 2 and not _solo_living(state, int(sq_var)).is_empty():
+			enemies.append(int(sq_var))
+	enemies.sort()
+	if enemies.size() < 2:
+		return {}
+	var blocked_enemy: int = enemies[0]
+	var open_enemy: int = enemies[1]
+	_grid_positions(state, a_squad, Vector2(0, 0))
+	_grid_positions(state, blocked_enemy, Vector2(10, 0))
+	_grid_positions(state, open_enemy, Vector2(8, 12))
+	state["terrain"] = {"id": "solo-shooting-wall", "areas": [{"name": "Wall", "category": "legacy", "bounds": Rect2(-16, -22, 32, 44), "features": [{"bounds": Rect2(4, -6, 0.5, 12), "height": 6.0, "blocks_end": true}]}]}
+	var ai := SoloAi.new()
+	var ranked := ai._rank_targets(state, a_squad, [blocked_enemy, open_enemy], false)
+	return {"ranked_first": ranked[0] if not ranked.is_empty() else -1, "open_enemy": open_enemy, "ranked": ranked}
+
 
 func _test_live_main_scene_wiring() -> void:
 	var game = load("res://scenes/main.tscn").instantiate()

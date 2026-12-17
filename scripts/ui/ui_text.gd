@@ -49,11 +49,15 @@ static func ensure_loaded() -> void:
 		var key := str(row[0]).strip_edges()
 		if key.is_empty():
 			continue
-		for col in translations:
+		for col_value: Variant in translations:
+			var col := int(col_value)
 			if col < row.size():
 				var value := str(row[col]).replace("\\n", "\n")
 				if not value.is_empty():
-					(translations[col] as Translation).add_message(StringName(key), value)
+					var translation_value: Variant = translations[col]
+					if translation_value is Translation:
+						var translation: Translation = translation_value
+						translation.add_message(StringName(key), value)
 	file.close()
 	for tr_obj: Translation in translations.values():
 		TranslationServer.add_translation(tr_obj)

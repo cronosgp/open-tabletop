@@ -44,7 +44,7 @@ func purgation_fixture() -> Dictionary:
 	selections[1].entries.pop_back()
 	selections[1].entries.append({"definition_id": UNIT_ID, "models": 1, "copies": 1})
 	var state: Dictionary = F.P.initial_state({
-		"checked_rosters": false, "official_mission": true, "terrain_layout": C.Mission.DEFAULT_TERRAIN_LAYOUT,
+		"checked_rosters": false, "official_mission": true, "terrain_layout": "ca-2026-27-take-and-hold-mirror-a-v1",
 		"unit_abilities": true, "combat_doctrines": true, "reanimation_protocols": true,
 		"awakened_dynasty": true, "core_stratagems": true,
 		"manual_allocation": true

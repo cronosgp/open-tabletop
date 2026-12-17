@@ -2,6 +2,8 @@ extends SceneTree
 const P = preload("res://scripts/edition_11/prepared_training.gd")
 const C = P.Combat
 const D = C.Doctrines
+const Classic = preload("res://scripts/edition_11/classic_formations.gd")
+const TrainingRoster = preload("res://scripts/edition_11/training_roster.gd")
 const Save = preload("res://scripts/match_save.gd")
 const MatchCommandService = preload("res://scripts/edition_11/match_command_service.gd")
 const ResolutionFrames = preload("res://scripts/edition_11/resolution_frame.gd")
@@ -71,7 +73,24 @@ func run() -> void:
 	var configured_stormlance := P.initial_state({"combat_doctrines": true, "marine_detachment": "stormlance", "unit_abilities": true, "core_stratagems": true})
 	check(configured_stormlance.has("detachment_stratagems") and configured_stormlance.capabilities["stormlance-sudden-onslaught"].enabled and configured_stormlance.match_manifest.detachment_stratagems == C.DetachmentStratagems.ID, "Stormlance stratagem implementation is enabled only with current unit data and core stratagems")
 	check(P.initial_state({"marine_detachment": "stormlance"}).has("error") and P.initial_state({"combat_doctrines": true, "marine_detachment": "unknown"}).has("error"), "Detachment requires Combat Doctrines and a supported choice")
-	check(P.initial_state({"combat_doctrines": true, "marine_detachment": "stormlance", "official_mission": true}).has("error"), "Stormlance cannot claim compatibility with the selected CA mission")
+	var official_current := {"unit_abilities": true, "combat_doctrines": true, "reanimation_protocols": true, "awakened_dynasty": true, "core_stratagems": true, "official_mission": true, "terrain_layout": "ca-2026-27-take-and-hold-mirror-a-v2"}
+	check(P.initial_state({"combat_doctrines": true, "marine_detachment": "stormlance", "official_mission": true}).has("error"), "Official mission still requires the current rule options and terrain layout")
+	var starter_report: Dictionary = TrainingRoster.admit_current_catalog(Classic.to_roster_list("starter:space-marines"))
+	var official_selections := {1: starter_report.get("selection", {}), 2: starter_report.get("selection", {})}
+	for official_detachment: String in C.Doctrines.DETACHMENTS:
+		if official_detachment == "none":
+			continue
+		var official_options := official_current.duplicate(true)
+		official_options["marine_detachment"] = official_detachment
+		var required_chapter: String = P.ChapterRules.required_chapter_for_detachment(official_detachment)
+		if not required_chapter.is_empty():
+			official_options["marine_chapters"] = {1: required_chapter, 2: required_chapter}
+		var official_state := P.initial_state(official_options, official_selections)
+		check(not official_state.has("error"), "Current-catalog CA mission accepts every implemented Space Marine detachment: %s (%s)" % [official_detachment, str(official_state.get("error", ""))])
+	var checked_stormlance := official_current.duplicate(true)
+	checked_stormlance["marine_detachment"] = "stormlance"
+	checked_stormlance["checked_rosters"] = true
+	check(P.initial_state(checked_stormlance).has("error"), "Legacy checked-roster CA profile still rejects unsupported Stormlance")
 	check(P.initial_state({"combat_doctrines": true, "oath_of_moment": true}).has("error"), "Current doctrines cannot mix with historical Oath")
 	var storm_state := C.initial_state("legacy-solid-v1", C.Objectives.TRAINING, 1, false, false)
 	for id: int in storm_state.units:

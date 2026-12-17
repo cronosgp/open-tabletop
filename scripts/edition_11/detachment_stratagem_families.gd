@@ -17,7 +17,7 @@ static func enable_gauntlet(host,s: Dictionary) -> void:
 
 
 static func gauntlet_enabled(host,s: Dictionary, player: int) -> bool:
-	return host.enabled(s) and "gauntlet-task-force" in s.detachment_stratagems.get("modes", []) and host.Doctrines.enabled(s) and player in s.get("combat_doctrines", {}).get("owners", []) and host.Doctrines.detachment_for(s, player) == "gauntlet-task-force"
+	return host.enabled(s) and "gauntlet-task-force" in s.detachment_stratagems.get("modes", []) and host.Doctrines.enabled(s) and player in s.get("combat_doctrines", {}).get("owners", []) and host.Doctrines.has_detachment(s, player, "gauntlet-task-force")
 
 
 
@@ -189,17 +189,17 @@ static func enable_darkflight(host,s: Dictionary) -> void:
 
 
 static func ironstorm_enabled(host,s: Dictionary, player: int) -> bool:
-	return host.enabled(s) and "ironstorm" in s.detachment_stratagems.get("modes", []) and host.Doctrines.detachment_for(s, player) == "ironstorm-spearhead" and player in s.get("combat_doctrines", {}).get("owners", [])
+	return host.enabled(s) and "ironstorm" in s.detachment_stratagems.get("modes", []) and host.Doctrines.has_detachment(s, player, "ironstorm-spearhead") and player in s.get("combat_doctrines", {}).get("owners", [])
 
 
 
 static func phobos_shock_detachment_enabled(host,s: Dictionary, player: int) -> bool:
-	return host.enabled(s) and "phobos-shock-force" in s.detachment_stratagems.get("modes", []) and host.Doctrines.enabled(s) and host.Doctrines.detachment_for(s, player) == "phobos-shock-force" and player in s.get("combat_doctrines", {}).get("owners", [])
+	return host.enabled(s) and "phobos-shock-force" in s.detachment_stratagems.get("modes", []) and host.Doctrines.enabled(s) and host.Doctrines.has_detachment(s, player, "phobos-shock-force") and player in s.get("combat_doctrines", {}).get("owners", [])
 
 
 
 static func phobos_shadow_detachment_enabled(host,s: Dictionary, player: int) -> bool:
-	return host.enabled(s) and "phobos-shadow-force" in s.detachment_stratagems.get("modes", []) and host.Doctrines.enabled(s) and host.Doctrines.detachment_for(s, player) == "phobos-shadow-force" and player in s.get("combat_doctrines", {}).get("owners", [])
+	return host.enabled(s) and "phobos-shadow-force" in s.detachment_stratagems.get("modes", []) and host.Doctrines.enabled(s) and host.Doctrines.has_detachment(s, player, "phobos-shadow-force") and player in s.get("combat_doctrines", {}).get("owners", [])
 
 
 
@@ -372,7 +372,7 @@ static func phobos_umbral_enabled(host,s: Dictionary, player: int) -> bool:
 
 static func medusa_wrath_enabled(host,s: Dictionary, player: int) -> bool:
 	var chapters: Dictionary = s.get("marine_chapters", {})
-	return host.enabled(s) and "medusa-wrath" in s.detachment_stratagems.get("modes", []) and host.Doctrines.enabled(s) and host.Doctrines.detachment_for(s, player) == "medusa-wrath" and player in s.get("combat_doctrines", {}).get("owners", []) and str(chapters.get(player, chapters.get(str(player), ""))) == "IRON HANDS"
+	return host.enabled(s) and "medusa-wrath" in s.detachment_stratagems.get("modes", []) and host.Doctrines.enabled(s) and host.Doctrines.has_detachment(s, player, "medusa-wrath") and player in s.get("combat_doctrines", {}).get("owners", []) and str(chapters.get(player, chapters.get(str(player), ""))) == "IRON HANDS"
 
 
 
@@ -543,13 +543,13 @@ static func _ironstorm_squad_for_model(host,s: Dictionary, model: int) -> int:
 
 static func fist_enabled(host,s: Dictionary, player: int) -> bool:
 	var chapters: Dictionary = s.get("marine_chapters", {})
-	return host.enabled(s) and "fist-of-the-god-emperor" in s.detachment_stratagems.get("modes", []) and host.Doctrines.enabled(s) and player in s.get("combat_doctrines", {}).get("owners", []) and host.Doctrines.detachment_for(s, player) == "fist-of-the-god-emperor" and str(chapters.get(player, chapters.get(str(player), ""))) == "BLACK TEMPLARS" and host.Registry.enabled(s, host.FIST_PURGE_AND_SANCTIFY)
+	return host.enabled(s) and "fist-of-the-god-emperor" in s.detachment_stratagems.get("modes", []) and host.Doctrines.enabled(s) and player in s.get("combat_doctrines", {}).get("owners", []) and host.Doctrines.has_detachment(s, player, "fist-of-the-god-emperor") and str(chapters.get(player, chapters.get(str(player), ""))) == "BLACK TEMPLARS" and host.Registry.enabled(s, host.FIST_PURGE_AND_SANCTIFY)
 
 
 
 static func darkflight_enabled(host,s: Dictionary, player: int) -> bool:
 	if not host.enabled(s) or "darkflight-pursuit" not in s.detachment_stratagems.get("modes", []): return false
-	if not host.Doctrines.enabled(s) or player not in s.get("combat_doctrines", {}).get("owners", []) or host.Doctrines.detachment_for(s, player) != "darkflight-pursuit": return false
+	if not host.Doctrines.enabled(s) or player not in s.get("combat_doctrines", {}).get("owners", []) or not host.Doctrines.has_detachment(s, player, "darkflight-pursuit"): return false
 	var chapters: Dictionary = s.get("marine_chapters", {})
 	return str(chapters.get(player, chapters.get(str(player), ""))) == "DARK ANGELS"
 
@@ -627,7 +627,7 @@ static func deathwing_or_ravenwing_unit(host,s: Dictionary, squad: int) -> bool:
 
 static func inner_circle_enabled(host,s: Dictionary, player: int) -> bool:
 	if not host.enabled(s) or not host.Doctrines.enabled(s) or player not in s.get("combat_doctrines", {}).get("owners", []) or not host.Marines.marine_army(s, player): return false
-	if "inner-circle-task-force" not in s.detachment_stratagems.get("modes", []) or host.Doctrines.detachment_for(s, player) != "inner-circle-task-force": return false
+	if "inner-circle-task-force" not in s.detachment_stratagems.get("modes", []) or not host.Doctrines.has_detachment(s, player, "inner-circle-task-force"): return false
 	var chapters: Dictionary = s.get("marine_chapters", {})
 	return str(chapters.get(player, chapters.get(str(player), ""))) == "DARK ANGELS"
 

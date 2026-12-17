@@ -1,6 +1,7 @@
 extends RefCounted
 ## Unit-wide grants are computed from living sources, not copied permanently to recipients.
 const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
 const Detection = preload("res://scripts/edition_11/detection_rules.gd")
 const MarineEnhancements = preload("res://scripts/edition_11/stormlance_enhancements.gd")
@@ -61,6 +62,14 @@ static func rules(state: Dictionary, model: int) -> Variant:
  if not personal is Array: return personal
  var result: Array = personal.duplicate(true)
  var squad: int = int(state.units[model].get("squad", -1))
+ for descriptor_entry: Variant in EffectDescriptorEngine.passive_entries_for_state("fnp_grant", state, squad, model):
+  if not descriptor_entry is Dictionary:
+   continue
+  var descriptor_outcome: Dictionary = descriptor_entry
+  var fnp_target := int(descriptor_outcome.get("value", 0))
+  if fnp_target >= 2 and fnp_target <= 6:
+   var descriptor_rule := {"target": fnp_target, "against": "any"}
+   if descriptor_rule not in result: result.append(descriptor_rule)
  var layered: Dictionary = state.get("detachment_stratagems", {}).get("layered_ceramite", {}).get(squad, {})
  var phase_key := "%d:%s" % [int(state.get("turn", 0)), str(state.get("phase", ""))]
  if Capabilities.enabled(state, "ironstorm-layered-ceramite") and layered.get("phase_key", "") == phase_key:

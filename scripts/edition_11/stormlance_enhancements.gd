@@ -83,6 +83,7 @@ const Current = preload("res://scripts/edition_11/current_reference_marine_profi
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
 const Sanguinor = preload("res://scripts/edition_11/sanguinor.gd")
 const FightQueue = preload("res://scripts/edition_11/fight_queue.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 ## Enhancement records live in data/edition_11/stormlance_enhancement_records.json (M1-C).
 ## Re-export with tools/export_reference_data.gd after editing the records, then run
 ## tests/test_reference_data_schema.py.
@@ -105,64 +106,84 @@ static func _load_records() -> Dictionary:
 		return {}
 	return ReferenceData.normalize(table)
 
+static func _record_matches_profile(id: String, record: Dictionary, short_id: String, profile: Dictionary) -> bool:
+	if short_id in record.datasheets:
+		return true
+	if profile.is_empty():
+		return false
+	var keywords: Array = profile.get("keywords", [])
+	var source_id := str(profile.get("source_datasheet_id", ""))
+	var source_role := str(profile.get("source_role", ""))
+	var required: Array = record.get("required_keywords", [])
+	var source_eligible: bool = source_id in record.get("source_datasheet_ids", []) and source_id not in record.get("blocked_source_datasheet_ids", [])
+	var named_captain := id in [ADEPT_OF_THE_CODEX, STUDENT_OF_THE_CODEX] and str(profile.get("name", "")) == "Captain"
+	var named_ancient := id == STANDARD_OF_THE_EMPEROR_ASCENDANT and str(profile.get("name", "")) in ["Ancient", "Bladeguard Ancient", "Ancient in Terminator Armour"]
+	var eligible: bool = source_eligible or not required.is_empty() or named_captain or named_ancient
+	if record.get("source_restricted", false) and not source_eligible: eligible = false
+	if source_role in record.get("excluded_source_roles", []): eligible = false
+	if not record.get("required_unit_keywords", []).is_empty():
+		for keyword: String in record.required_unit_keywords:
+			if keyword not in keywords: eligible = false
+	for group_value: Variant in record.get("required_unit_keyword_groups", []):
+		if not group_value is Array:
+			eligible = false
+			continue
+		var group_matches := false
+		for keyword_value: Variant in group_value:
+			if str(keyword_value) in keywords:
+				group_matches = true
+				break
+		if not group_matches: eligible = false
+	for keyword: String in required:
+		if keyword not in keywords and not named_captain and not named_ancient: eligible = false
+	if record.get("required_keywords", []).is_empty() and not source_eligible and not named_captain and not named_ancient: eligible = false
+	for keyword: String in record.get("forbidden_keywords", []):
+		if keyword in keywords: eligible = false
+	return eligible
+
 static func for_datasheet(identity: String, detachment: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
+	var short_id := identity.get_slice(":", 3)
+	var profile: Variant = null
 	for id: String in RECORDS:
 		var record: Dictionary = RECORDS[id]
 		if str(record.detachment) != detachment: continue
-		var short_id := identity.get_slice(":", 3)
 		if short_id in record.datasheets:
 			result.append(record.duplicate(true))
 			continue
-		var profile := Current.profile(short_id)
-		var keywords: Array = profile.get("keywords", [])
-		var source_id := str(profile.get("source_datasheet_id", ""))
-		var source_role := str(profile.get("source_role", ""))
-		var required: Array = record.get("required_keywords", [])
-		var source_eligible: bool = source_id in record.get("source_datasheet_ids", []) and source_id not in record.get("blocked_source_datasheet_ids", [])
-		var named_captain := id in [ADEPT_OF_THE_CODEX, STUDENT_OF_THE_CODEX] and str(profile.get("name", "")) == "Captain"
-		var named_ancient := id == STANDARD_OF_THE_EMPEROR_ASCENDANT and str(profile.get("name", "")) in ["Ancient", "Bladeguard Ancient", "Ancient in Terminator Armour"]
-		var eligible: bool = not profile.is_empty() and (source_eligible or not required.is_empty() or named_captain or named_ancient)
-		if record.get("source_restricted", false) and not source_eligible: eligible = false
-		if source_role in record.get("excluded_source_roles", []): eligible = false
-		if not record.get("required_unit_keywords", []).is_empty():
-			for keyword: String in record.required_unit_keywords:
-				if keyword not in keywords: eligible = false
-		for group_value: Variant in record.get("required_unit_keyword_groups", []):
-			if not group_value is Array:
-				eligible = false
-				continue
-			var group_matches := false
-			for keyword_value: Variant in group_value:
-				if str(keyword_value) in keywords:
-					group_matches = true
-					break
-			if not group_matches: eligible = false
-		for keyword: String in required:
-			if keyword not in keywords and not named_captain and not named_ancient: eligible = false
-		if record.get("required_keywords", []).is_empty() and not source_eligible and not named_captain and not named_ancient: eligible = false
-		for keyword: String in record.get("forbidden_keywords", []):
-			if keyword in keywords: eligible = false
-		if eligible: result.append(record.duplicate(true))
+		if profile == null:
+			profile = Current.profile(short_id)
+		if _record_matches_profile(id, record, short_id, profile):
+			result.append(record.duplicate(true))
 	return result
 
 static func valid_for(identity: String, enhancement_id: String, detachment: String) -> bool:
 	if bool(RECORDS.get(enhancement_id, {}).get("admission_blocked", false)): return false
-	for record: Dictionary in for_datasheet(identity, detachment):
-		if record.id == enhancement_id: return true
-	return false
+	var record: Dictionary = RECORDS.get(enhancement_id, {})
+	if record.is_empty() or str(record.get("detachment", "")) != detachment: return false
+	var short_id := identity.get_slice(":", 3)
+	if short_id in record.datasheets: return true
+	return _record_matches_profile(enhancement_id, record, short_id, Current.profile(short_id))
 
 static func catalog_records(eligible_identities: Array) -> Array[Dictionary]:
+	var marine_profiles: Array[Dictionary] = []
+	for identity: String in eligible_identities:
+		if not identity.begins_with("40kdc:11e:adeptus-astartes:"):
+			continue
+		var short_id := identity.get_slice(":", 3)
+		marine_profiles.append({"short_id": short_id, "profile": Current.profile(short_id)})
 	var result: Array[Dictionary] = []
 	for id: String in RECORDS:
-		var record: Dictionary = RECORDS[id].duplicate(true)
-		if record.get("admission_blocked", false): continue
+		var source_record: Dictionary = RECORDS[id]
+		if source_record.get("admission_blocked", false): continue
+		var record: Dictionary = source_record.duplicate(true)
 		record.datasheets = []
 		var source_ids: Array = record.get("source_datasheet_ids", []).duplicate()
-		for identity: String in eligible_identities:
-			if not valid_for(identity, id, str(record.detachment)): continue
-			record.datasheets.append(identity.get_slice(":", 3))
-			var profile := Current.profile(identity.get_slice(":", 3))
+		for item: Dictionary in marine_profiles:
+			var short_id := str(item.short_id)
+			var profile: Dictionary = item.profile
+			if not _record_matches_profile(id, source_record, short_id, profile): continue
+			record.datasheets.append(short_id)
 			var source_id := str(profile.get("source_datasheet_id", ""))
 			if not source_id.is_empty() and source_id not in source_ids: source_ids.append(source_id)
 		record.source_datasheet_ids = source_ids
@@ -380,10 +401,15 @@ static func active_detachment(state: Dictionary, detachment: String, player: int
 	var doctrine_state: Dictionary = state.get("combat_doctrines", {})
 	if player >= 0:
 		var assignments: Dictionary = doctrine_state.get("detachments", {})
-		var values: Array = assignments.values()
-		if not values.is_empty() and values.all(func(value: Variant) -> bool: return str(value) == str(values[0])) and not str(doctrine_state.get("detachment", "")).is_empty(): return str(doctrine_state.detachment) == detachment
-		return str(assignments.get(player, assignments.get(str(player), doctrine_state.get("detachment", "")))) == detachment
-	return str(doctrine_state.get("detachment", "")) == detachment
+		var primary := str(assignments.get(player, assignments.get(str(player), doctrine_state.get("detachment", ""))))
+		return DetachmentStateScript.has_detachment(state, player, detachment, primary)
+	if str(doctrine_state.get("detachment", "")) == detachment:
+		return true
+	for owner in [1, 2]:
+		var fallback := str(doctrine_state.get("detachments", {}).get(owner, doctrine_state.get("detachments", {}).get(str(owner), "")))
+		if DetachmentStateScript.has_detachment(state, owner, detachment, fallback):
+			return true
+	return false
 
 static func stormseers_wisdom_active(state: Dictionary, squad: int) -> bool:
 	return active(state, squad, STORMSEERS_WISDOM)

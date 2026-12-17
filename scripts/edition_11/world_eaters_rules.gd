@@ -5,6 +5,7 @@ extends RefCounted
 const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
 const RandomStat = preload("res://scripts/edition_11/random_characteristic.gd")
 const DatasheetAbilities = preload("res://scripts/edition_11/world_eaters_unit_abilities.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 
 const ID := "world-eaters-11e-berzerker-warband-v1"
 const DETACHMENT_ID := "berzerker-warband"
@@ -207,7 +208,22 @@ static func is_faction_player(state: Dictionary, owner: int) -> bool:
 	return false
 
 static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 2: DETACHMENT_ID}) -> void:
-	var det_map: Dictionary = detachments if detachments is Dictionary else {1: str(detachments), 2: str(detachments)}
+	var raw_map: Dictionary = {}
+	if detachments is Dictionary:
+		raw_map = detachments
+	elif detachments is Array:
+		var arr_ids: Array[String] = DetachmentStateScript.normalize_ids(detachments)
+		var first_id: String = arr_ids[0] if not arr_ids.is_empty() else DETACHMENT_ID
+		raw_map = {1: arr_ids if arr_ids.size() > 1 else first_id, 2: arr_ids if arr_ids.size() > 1 else first_id}
+	else:
+		raw_map = {1: str(detachments), 2: str(detachments)}
+	var det_map: Dictionary = {}
+	for raw_k: Variant in raw_map:
+		var ids: Array[String] = DetachmentStateScript.normalize_ids(raw_map[raw_k])
+		var primary_id: String = ids[0] if not ids.is_empty() else DETACHMENT_ID
+		det_map[raw_k] = primary_id
+		if ids.size() > 1:
+			DetachmentStateScript.register_owner_detachments(state, int(raw_k), ids)
 	state["world_eaters"] = {
 		"enabled": true,
 		"detachments": det_map,
@@ -228,7 +244,17 @@ static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 
 	Capabilities.admit(state, "berzerker-warband", ID)
 	for capability: String in DATASHEET_CAPABILITIES:
 		Capabilities.admit(state, capability, DatasheetAbilities.ID)
-	for detachment_id: String in det_map.values():
+	var admitted_det_caps: Array[String] = []
+	for owner_key: int in [1, 2]:
+		var fallback_det: Variant = det_map.get(owner_key, det_map.get(str(owner_key), null))
+		for detachment_id: String in DetachmentStateScript.owner_detachments(state, owner_key, fallback_det):
+			if detachment_id not in admitted_det_caps:
+				admitted_det_caps.append(detachment_id)
+	for extra_val: Variant in det_map.values():
+		var extra_id := str(extra_val)
+		if not extra_id.is_empty() and extra_id not in admitted_det_caps:
+			admitted_det_caps.append(extra_id)
+	for detachment_id: String in admitted_det_caps:
 		if SUPPORTED_DETACHMENT_CAPABILITIES.has(detachment_id):
 			Capabilities.admit(state, detachment_id, ID)
 	for sq_var: Variant in state.get("squads", {}):
@@ -243,6 +269,16 @@ static func enabled(state: Dictionary) -> bool:
 
 static func detachment_for(state: Dictionary, owner: int) -> String:
 	return str(state.get("world_eaters", {}).get("detachments", {}).get(owner, DETACHMENT_ID))
+
+static func detachments_for(state: Dictionary, owner: int) -> Array[String]:
+	if not enabled(state):
+		return []
+	return DetachmentStateScript.owner_detachments(state, owner, detachment_for(state, owner))
+
+static func has_detachment(state: Dictionary, owner: int, detachment_id: String) -> bool:
+	if not enabled(state):
+		return false
+	return DetachmentStateScript.has_detachment(state, owner, detachment_id, detachment_for(state, owner))
 
 static func start_battle_round(state: Dictionary) -> void:
 	if not enabled(state):
@@ -402,7 +438,7 @@ static func melee_attack_bonus(state: Dictionary, model_id: int, weapon: Variant
 		return 0
 	var bonus := 0
 	var owner := int(u.get("owner", -1))
-	if detachment_for(state, owner) == DETACHMENT_ID:
+	if has_detachment(state, owner, DETACHMENT_ID):
 		bonus += 1
 	if str(u.get("enhancement_id", "")) == "berzerker-glaive":
 		var is_extra := weapon is Dictionary and bool(weapon.get("keywords", {}).get("extra-attacks", false))
@@ -414,7 +450,7 @@ static func set_wrath_of_khorne_mode(state: Dictionary, squad: int, mode: String
 	if not enabled(state):
 		return {"error": "World Eaters rules are not enabled."}
 	var owner := _squad_owner(state, squad)
-	if detachment_for(state, owner) != "vessels-of-wrath":
+	if not has_detachment(state, owner, "vessels-of-wrath"):
 		return {"error": "Wrath of Khorne requires the Vessels of Wrath detachment."}
 	if mode not in ["cleave", "ap"]:
 		return {"error": "Wrath of Khorne mode must be 'cleave' or 'ap'."}
@@ -430,7 +466,7 @@ static func apply_weapon_bonuses(state: Dictionary, squad: int, model_id: int, t
 	var u: Dictionary = state.get("units", {}).get(model_id, {})
 	var kws: Dictionary = profile.get("keywords", {})
 	var upper_kw := _upper_keywords(u.get("keywords", []))
-	if detachment_for(state, owner) == "vessels-of-wrath" and "WORLD EATERS" in upper_kw and "CHARACTER" in upper_kw and "EPIC HERO" not in upper_kw:
+	if has_detachment(state, owner, "vessels-of-wrath") and "WORLD EATERS" in upper_kw and "CHARACTER" in upper_kw and "EPIC HERO" not in upper_kw:
 		var mode := str(state.world_eaters.get("wrath_of_khorne_modes", {}).get(squad, "ap"))
 		if mode == "cleave":
 			kws["cleave"] = maxi(1, int(kws.get("cleave", 0)))
@@ -496,7 +532,7 @@ static func _is_jakhals_or_goremongers(state: Dictionary, squad: int) -> bool:
 # --- Cult of Blood: Idols of Khorne ---------------------------------------
 
 static func select_idol_of_khorne(state: Dictionary, owner: int, mode: String) -> Dictionary:
-	if not enabled(state) or detachment_for(state, owner) != "cult-of-blood":
+	if not enabled(state) or not has_detachment(state, owner, "cult-of-blood"):
 		return {"error": "Idols of Khorne requires the Cult of Blood detachment."}
 	if mode not in IDOL_MODES:
 		return {"error": "Unknown Idol of Khorne: %s" % mode}
@@ -552,7 +588,7 @@ static func blood_tithe_points(state: Dictionary, owner: int) -> int:
 	return int(state.get("world_eaters", {}).get("blood_tithe", {}).get(owner, 0))
 
 static func gain_blood_tithe(state: Dictionary, owner: int, roller: Callable = Callable()) -> Dictionary:
-	if not enabled(state) or detachment_for(state, owner) != "khorne-daemonkin":
+	if not enabled(state) or not has_detachment(state, owner, "khorne-daemonkin"):
 		return {"error": "Blood Tithe requires the Khorne Daemonkin detachment."}
 	var roll := int(roller.call()) if roller.is_valid() else 1
 	if roll < 3:
@@ -565,7 +601,7 @@ static func blood_tithe_active(state: Dictionary, owner: int, ability: String) -
 	return enabled(state) and ability in state.get("world_eaters", {}).get("blood_tithe_active", {}).get(owner, [])
 
 static func spend_blood_tithe(state: Dictionary, owner: int, ability: String) -> Dictionary:
-	if not enabled(state) or detachment_for(state, owner) != "khorne-daemonkin":
+	if not enabled(state) or not has_detachment(state, owner, "khorne-daemonkin"):
 		return {"error": "Blood Tithe requires the Khorne Daemonkin detachment."}
 	if not BLOOD_TITHE_COSTS.has(ability):
 		return {"error": "Unknown Blood Tithe ability: %s" % ability}
@@ -587,12 +623,12 @@ static func blood_tithe_ally_limit(category: String) -> int:
 	return int(BLOOD_TITHE_LIMITS.get(category, 500))
 
 static func blood_tithe_allies_allowed(state: Dictionary, owner: int) -> bool:
-	return enabled(state) and detachment_for(state, owner) == "khorne-daemonkin"
+	return enabled(state) and has_detachment(state, owner, "khorne-daemonkin")
 
 # --- Possessed Slaughterband: Brazen Fury --------------------------------
 
 static func brazen_fury_applies(state: Dictionary, squad: int) -> bool:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "possessed-slaughterband":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "possessed-slaughterband"):
 		return false
 	return _squad_has_keyword(state, squad, "POSSESSED") or _squad_has_slug(state, squad, "eightbound") or _squad_has_slug(state, squad, "exalted-eightbound")
 
@@ -619,7 +655,7 @@ static func mark_disembarked(state: Dictionary, squad: int) -> void:
 	state.world_eaters.rush_to_the_fray[squad] = {"turn": int(state.get("turn", 0))}
 
 static func rush_to_the_fray_active(state: Dictionary, squad: int) -> bool:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "goretrack-onslaught":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "goretrack-onslaught"):
 		return false
 	var record: Variant = state.get("world_eaters", {}).get("rush_to_the_fray", {}).get(squad, {})
 	return record is Dictionary and int(record.get("turn", -1)) == int(state.get("turn", -2))
@@ -627,7 +663,7 @@ static func rush_to_the_fray_active(state: Dictionary, squad: int) -> bool:
 # --- Brazen Engines: Rampaging Terrors -----------------------------------
 
 static func terror_of_khorne_applies(state: Dictionary, squad: int) -> bool:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "brazen-engines":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "brazen-engines"):
 		return false
 	return _squad_has_keyword(state, squad, "DAEMON") and _squad_has_keyword(state, squad, "VEHICLE")
 
@@ -647,7 +683,7 @@ static func terror_of_khorne_test_modifier(state: Dictionary, enemy_squad: int) 
 # --- Butchers of Khorne: Adamantine Avalanche ----------------------------
 
 static func activate_adamantine_avalanche(state: Dictionary, owner: int, blessing: String, terminator_squad: int) -> Dictionary:
-	if not enabled(state) or detachment_for(state, owner) != "butchers-of-khorne":
+	if not enabled(state) or not has_detachment(state, owner, "butchers-of-khorne"):
 		return {"error": "Adamantine Avalanche requires the Butchers of Khorne detachment."}
 	if str(state.get("phase", "")) != "fight":
 		return {"error": "Adamantine Avalanche is used at the start of the Fight phase."}
@@ -739,7 +775,7 @@ static func _stratagem_error(state: Dictionary, player: int, squad: int, stratag
 		return "Unknown stratagem: " + stratagem_id
 	var spec: Dictionary = STRATAGEMS[stratagem_id]
 	var wanted_detachment := str(spec.get("detachment", ""))
-	if not wanted_detachment.is_empty() and wanted_detachment != detachment_for(state, player):
+	if not wanted_detachment.is_empty() and not has_detachment(state, player, wanted_detachment):
 		return "%s requires the %s detachment." % [str(spec.get("name", stratagem_id)), wanted_detachment]
 	if not state.get("squads", {}).has(squad) or int(state.squads[squad].get("owner", -1)) != player:
 		return "Choose a living friendly unit."

@@ -581,7 +581,7 @@ static func apply_awakened_attachment(host, player: int, bodyguard: int, revisio
 	var result: Variant = host.MatchCommandService.execute(host.state, player, {"kind": host.MatchCommandService.SELECT_AWAKENED_ATTACHMENT, "bodyguard": bodyguard, "revision": revision, "decision_id": decision_id, "option_id": option_id})
 	host._present_match_command(player, result)
 
-static func apply_faction_interactive_action(host, descriptor: Dictionary) -> void:
+static func apply_faction_interactive_action(host, descriptor: Dictionary, extra_params: Dictionary = {}) -> void:
 	if not host.combat_enabled or (host.mode == "host" and host.guest_id == 0): return
 	if not host.state.get("units", {}).is_empty() and int(host.state.get("test_winner", 0)) != 0: return
 	var player: int = host._local_player()
@@ -595,6 +595,10 @@ static func apply_faction_interactive_action(host, descriptor: Dictionary) -> vo
 		"faction_id": str(descriptor.get("faction_id", "")),
 		"revision": int(host.state.get("revision", 0)),
 	}
+	# Human board placement rides the whitelisted `params` slot (position /
+	# direction); empty params keep the deterministic auto-placement path.
+	if not extra_params.is_empty():
+		command["params"] = extra_params.duplicate(true)
 	if host.mode == "client":
 		host.request_faction_interactive_action.rpc_id(1, command)
 		return

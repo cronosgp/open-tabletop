@@ -20,9 +20,14 @@ static func create(stat_name: String, base_value: int, min_val: int, max_val: in
 	}
 
 static func add_entry(pipe: Dictionary, source_id: String, label: String, layer: int, value: Variant, note: String = "") -> void:
+	var entries: Array
 	if not pipe.has("entries") or not pipe["entries"] is Array:
-		pipe["entries"] = []
-	pipe["entries"].append({
+		entries = []
+		pipe["entries"] = entries
+	else:
+		var existing: Variant = pipe["entries"]
+		entries = existing
+	entries.append({
 		"source_id": source_id,
 		"label": label,
 		"layer": layer,

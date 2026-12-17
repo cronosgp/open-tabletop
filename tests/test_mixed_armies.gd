@@ -21,9 +21,11 @@ func run() -> void:
 	if not a.error.is_empty() or not b.error.is_empty():
 		quit(1)
 		return
-	check(a.total == 550 and b.total == 480 and a.unit_count == 4 and b.unit_count == 6, "Reference compositions use canonical local prices and distinct point totals")
+	# Necron reference: Warriors 4x85 + Immortals 2x65 = 470 (snapshot
+	# necrons-e11-fixed-reference-2026-10-31-v2 prices).
+	check(a.total == 550 and b.total == 470 and a.unit_count == 4 and b.unit_count == 6, "Reference compositions use canonical local prices and distinct point totals")
 	check(Training.admit_current_catalog(marines.list).error.is_empty(), "The local Wahapedia Marine reference is eligible for new match construction")
-	check(not Training.admit_current_catalog(necrons.list).error.is_empty(), "Historical Necron references remain inspectable drafts, outside new match construction")
+	check(Training.admit_current_catalog(necrons.list).error.is_empty(), "The local Wahapedia Necron reference is eligible for new match construction")
 	var private_list: Dictionary = marines.list.duplicate(true)
 	private_list.name = "PRIVATE NAME"
 	private_list.notes = "PRIVATE NOTES"
@@ -75,16 +77,16 @@ func run() -> void:
 	var game = load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
 	game.auto_models.button_pressed = false
-	var saved_legacy: Dictionary = game.army_builder.store.save_list(necrons.list)
-	check(saved_legacy.error.is_empty(), "Historical profile remains preservable in the local library")
+	var saved_current: Dictionary = game.army_builder.store.save_list(necrons.list)
+	check(saved_current.error.is_empty(), "Current Necron reference remains preservable in the local library")
 	game._refresh_army_choices()
 	var picker: OptionButton = game.saved_army_pickers[2]
 	for index in range(picker.item_count):
 		var candidate: Variant = picker.get_item_metadata(index)
 		if candidate is Dictionary and candidate.get("id", "") == necrons.list.id: picker.select(index)
 	game._review_saved_armies()
-	var state_before_legacy_start := var_to_str(game.state)
+	var state_before_start := var_to_str(game.state)
 	game._start_saved_match()
-	check(var_to_str(game.state) == state_before_legacy_start and game.saved_army_review.text.contains("legacy draft"), "Legacy Necron drafts cannot enter a newly constructed current-catalog match")
+	check(var_to_str(game.state) != state_before_start and not game.saved_army_review.text.contains("blocked"), "Current Necron references enter a newly constructed current-catalog match")
 	print("Current and legacy army boundary checks: %d failures" % failures)
 	quit(0 if failures == 0 else 1)

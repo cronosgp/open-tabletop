@@ -17,6 +17,9 @@ func make_game() -> void:
 	game.count_reroll_choice.button_pressed = counting
 	game.save_reroll_choice.button_pressed = saving
 	game.defender_choice.button_pressed = false
+	# Keep the checkpoint revisions exact: Gladius doctrines would open an
+	# Armour of Contempt defensive window before the dice are rolled.
+	game.combat_doctrines_choice.button_pressed = false
 	game._start_prepared_match()
 func wait_for(predicate: Callable, label: String) -> bool:
 	for attempt in range(150):
@@ -43,7 +46,11 @@ func run() -> void:
 			for id: int in game.state.units:
 				if id not in [100, 200, 300, 400]: game.state.units[id].wounds = 0
 				game.state.units[id].position = Vector2(-12 if game.state.units[id].owner == (1 if saving else 2) else -2, -8 if id < 300 else 8)
-			game.state.squads[1 if saving else 2].weapon = {"name": "Network checkpoint", "attacks": "2D3+1" if counting else 2, "skill": 2, "strength": 10, "ap": -6 if damaging else 0, "damage": "2D3+1" if damaging else 1, "range_inches": 30, "keywords": {"hazardous": true} if hazarding else {}}
+			var checkpoint_weapon: Dictionary = {"name": "Network checkpoint", "attacks": "2D3+1" if counting else 2, "skill": 2, "strength": 10, "ap": -6 if damaging else 0, "damage": "2D3+1" if damaging else 1, "range_inches": 30, "keywords": {"hazardous": true} if hazarding else {}}
+			game.state.squads[1 if saving else 2].weapon = checkpoint_weapon
+			# Model equipment is authoritative now; give attackers the same profile.
+			for attacker_model: int in C.living(game.state, 1 if saving else 2):
+				game.state.units[attacker_model].ranged_weapons = [{"id": "network-checkpoint", "profiles": {"standard": checkpoint_weapon}}]
 			var probe := RandomNumberGenerator.new()
 			for candidate in range(1, 1000):
 				probe.seed = candidate
@@ -70,6 +77,9 @@ func run() -> void:
 			for line in output: print(line)
 			quit(code)
 			return
+		# Phase-1 autosave landed in the first slot; make_game rotated to a
+		# fresh empty slot, so return to slot 1 before loading.
+		game._set_active_save_slot(1)
 		game._load_match(true)
 		assert(game.mode == "host" and (game.count_rerolls if counting else (game.hazard_rerolls if hazarding else (game.damage_rerolls if damaging else (game.save_rerolls if saving else game.attack_rerolls)))) and game.state.revision == target_revision)
 		var prediction: Dictionary = game.state.duplicate(true)
@@ -94,24 +104,35 @@ func run() -> void:
 	if wound:
 		game._request_command_reaction("")
 		if not await wait_for(func(): return game.state.revision == 2, "wound window"): quit(1); return
-	assert(S.pending(game.state).kind == ("after_attack_count_roll" if counting else ("after_hazardous_roll" if hazarding else ("after_damage_roll" if damaging else ("after_save_roll" if saving else ("after_wound_roll" if wound else "after_hit_roll"))))))
+	var expected_window_kind: String = "after_attack_count_roll" if counting else ("after_hazardous_roll" if hazarding else ("after_damage_roll" if damaging else ("after_save_roll" if saving else ("after_wound_roll" if wound else "after_hit_roll"))))
+	if not await wait_for(func(): return S.pending(game.state).get("kind", "") == expected_window_kind, "reroll window"): quit(1); return
+	assert(S.pending(game.state).kind == expected_window_kind)
 	var original: Array = S.pending(game.state).rolls.duplicate()
 	game._offline("Testing attack checkpoint after host restart")
 	game.free()
 	await create_timer(1.1).timeout
 	make_game()
-	game._join()
-	if not await wait_for(func(): return game.state.revision == target_revision, "restored checkpoint"): quit(1); return
+	var restored_synced := false
+	for join_attempt in range(12):
+		game._join()
+		for wait_attempt in range(40):
+			await create_timer(0.1).timeout
+			if game.state.revision == target_revision:
+				restored_synced = true
+				break
+		if restored_synced: break
+		game._offline("Retry restored join")
+	assert(restored_synced, "restored checkpoint sync")
 	assert(S.pending(game.state).rolls == original and game.state.cp[2] == 4)
-	game.request_command_reaction.rpc_id(1, 1, "command-re-roll", target_revision, 0)
-	game.request_command_reaction.rpc_id(1, 2, "command-re-roll", target_revision - 1, 0)
-	game.request_command_reaction.rpc_id(1, 2, "command-re-roll", target_revision, 99)
+	game.request_command_reaction.rpc_id(1, game._stratagem_choice_payload(1, "command-re-roll", 0), target_revision)
+	game.request_command_reaction.rpc_id(1, game._stratagem_choice_payload(2, "command-re-roll", 0), target_revision - 1)
+	game.request_command_reaction.rpc_id(1, game._stratagem_choice_payload(2, "command-re-roll", 99), target_revision)
 	await create_timer(0.15).timeout
 	assert(game.state.revision == target_revision and game.state.cp[2] == 4)
 	game._request_use_reaction()
 	if not await wait_for(func(): return game.state.revision == target_revision + 1, "accepted"): quit(1); return
-	game.request_command_reaction.rpc_id(1, 2, "command-re-roll", target_revision, 0)
-	game.request_command_reaction.rpc_id(1, 2, "command-re-roll", target_revision + 1, 0)
+	game.request_command_reaction.rpc_id(1, game._stratagem_choice_payload(2, "command-re-roll", 0), target_revision)
+	game.request_command_reaction.rpc_id(1, game._stratagem_choice_payload(2, "command-re-roll", 0), target_revision + 1)
 	await create_timer(0.15).timeout
 	assert(game.state.cp[2] == 3 and game.state.stratagems.uses.size() == 1)
 	print("ATTACK REROLLS CLIENT: PASS")

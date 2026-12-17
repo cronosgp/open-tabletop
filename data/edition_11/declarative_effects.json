@@ -1,29 +1,1006 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "provenance": {
-    "source": "Open Tabletop pilot declarative effect catalog (item #2)",
+    "source": "Verified local Wahapedia 11e Data Export snapshot (Detachment_abilities.csv / Abilities.csv ability ids in source_id); runtime detachment slugs cross-checked against scripts/edition_11/*_rules.gd tables. Managed local snapshot: .tools/wahapedia/11e/.",
     "edition": "11e",
-    "note": "Pilot descriptors are opt-in (state flag declarative_effects_enabled) so existing GDScript rules keep 100% numeric parity until each effect is migrated individually with golden-master coverage."
+    "note": "Schema v2 adds status (pilot | authoritative), distinct datasheet/weapon conditions, combat/stat triggers and exact-parity helpers (all-keyword conjunction/negation, keyword/slug tags, selected-model tags, recursive any_of/none_of condition groups, allied-unit gate and squad-wide distance matching). Authoritative descriptors always run and the owning imperative branch is guarded so there is no double application; pilot descriptors stay behind state flag declarative_effects_enabled for future unverified entries. All 50 descriptors are source-checked against the verified local Wahapedia 11e snapshot (.tools/wahapedia/11e/) and promoted to authoritative with exact clauses, including Bonded Heroes Strength/AP, Fury of Titan Deep Strike arrival, Hallowed Ground visible/melee full re-roll gating, Walking Fortress Normal move, Power Matrix wholly-within full re-roll, Loci of Power non-Monster Legionnaire Characters, Wreckin' and Lootin' Shooting-phase objective range, Flow of Magic Psychic Attack re-roll/+1 Wound switch, Defend at All Costs model list and objective range, Mechanised Murder Transport-or-disembark, and Prey on the Weak HERETIC ASTARTES INFANTRY FLY conjunction with at-or-below half-strength. Drukhari, World Eaters and Death Guard have no clean expressible detachment/datasheet source in the verified snapshot (choice/state-gated or defender-side effects only) and are documented exclusions, not silent gaps."
   },
   "effects": [
-    {"id": "gladius-charge-hit", "source_id": "gladius-tactical-doctrine", "label": "Gladius: charged melee hit", "faction": "Space Marines", "detachment_id": "gladius", "trigger": "hit_modifier", "value": 1, "conditions": {"melee_only": true, "charged_this_turn": true}},
-    {"id": "gladius-stationary-hit", "source_id": "gladius-tactical-doctrine", "label": "Gladius: stationary ranged hit", "faction": "Space Marines", "detachment_id": "gladius", "trigger": "hit_modifier", "value": 1, "conditions": {"ranged_only": true, "remained_stationary": true}},
-    {"id": "awakened-below-half-wound", "source_id": "awakened-dynasty", "label": "Awakened: wound vs below-half-strength", "faction": "Necrons", "detachment_id": "awakened-dynasty", "trigger": "wound_modifier", "value": 1, "conditions": {"target_below_half_strength": true}},
-    {"id": "war-horde-melee-hit", "source_id": "war-horde", "label": "War Horde: melee hit", "faction": "Orks", "detachment_id": "war-horde", "trigger": "hit_modifier", "value": 1, "conditions": {"melee_only": true}},
-    {"id": "war-horde-charge-wound", "source_id": "war-horde", "label": "War Horde: charged wound", "faction": "Orks", "detachment_id": "war-horde", "trigger": "wound_modifier", "value": 1, "conditions": {"melee_only": true, "charged_this_turn": true}},
-    {"id": "combined-arms-ranged-ap", "source_id": "combined-arms", "label": "Combined Arms: ranged AP", "faction": "Astra Militarum", "detachment_id": "combined-arms", "trigger": "ap_modifier", "value": -1, "conditions": {"ranged_only": true}},
-    {"id": "invasion-synapse-wound", "source_id": "invasion-fleet", "label": "Invasion Fleet: synapse wound", "faction": "Tyranids", "detachment_id": "invasion-fleet", "trigger": "wound_modifier", "value": 1, "conditions": {"melee_only": true}},
-    {"id": "lions-oc-bonus", "source_id": "shield-host", "label": "Shield Host: objective control", "faction": "Adeptus Custodes", "detachment_id": "lions-of-the-emperor", "trigger": "oc_bonus", "value": 2, "conditions": {"target_on_objective": true}},
-    {"id": "warhost-advance-hit", "source_id": "warhost", "label": "Warhost: advanced hit", "faction": "Aeldari", "detachment_id": "warhost", "trigger": "hit_modifier", "value": 1, "conditions": {"ranged_only": true}},
-    {"id": "traitoris-close-hunter", "source_id": "traitoris-lance", "label": "Traitoris Lance: close range hit", "faction": "Chaos Knights", "detachment_id": "traitoris-lance", "trigger": "hit_modifier", "value": 1, "conditions": {"ranged_only": true, "within_range_inches": 12}},
-    {"id": "valourstrike-monster-vehicle-hit", "source_id": "valourstrike", "label": "Valourstrike: vs Monster/Vehicle hit", "faction": "Imperial Knights", "detachment_id": "valourstrike-lance", "trigger": "hit_modifier", "value": 1, "conditions": {"target_keywords": ["MONSTER", "VEHICLE"]}},
-    {"id": "grand-coven-psyker-wound", "source_id": "grand-coven", "label": "Grand Coven: psyker wound", "faction": "Thousand Sons", "detachment_id": "grand-coven", "trigger": "wound_modifier", "value": 1, "conditions": {"attacker_keywords": ["PSYKER"]}},
-    {"id": "needgaard-vehicle-ap", "source_id": "needgaard-medium", "label": "Needgaard Medium: AP vs Vehicle", "faction": "Leagues of Votann", "detachment_id": "needgaard-oathband", "trigger": "ap_modifier", "value": -1, "conditions": {"target_keywords": ["VEHICLE"]}},
-    {"id": "skysplinter-charge-hit", "source_id": "realspace-raiders", "label": "Realspace Raiders: charged hit", "faction": "Drukhari", "detachment_id": "skysplinter-assault", "trigger": "hit_modifier", "value": 1, "conditions": {"melee_only": true, "charged_this_turn": true}},
-    {"id": "index-equipped-hit-reroll", "source_id": "pilot-reroll", "label": "Pilot: hit reroll ones vs Infantry", "faction": "Space Marines", "detachment_id": "gladius", "trigger": "hit_reroll", "value": "ones", "conditions": {"target_keywords": ["INFANTRY"]}},
-    {"id": "pilot-wound-reroll-monster", "source_id": "pilot-reroll", "label": "Pilot: wound reroll ones vs Monster", "faction": "Necrons", "detachment_id": "awakened-dynasty", "trigger": "wound_reroll", "value": "ones", "conditions": {"target_keywords": ["MONSTER"]}},
-    {"id": "pilot-lethal-vs-infantry", "source_id": "pilot-keyword", "label": "Pilot: lethal hits vs Infantry", "faction": "Orks", "detachment_id": "war-horde", "trigger": "grant_keyword", "value": "lethal-hits", "conditions": {"target_keywords": ["INFANTRY"]}},
-    {"id": "pilot-fnp-below-half", "source_id": "pilot-fnp", "label": "Pilot: feel no pain vs below-half-strength", "faction": "Tyranids", "detachment_id": "invasion-fleet", "trigger": "fnp_grant", "value": 6, "conditions": {"target_below_half_strength": true}},
-    {"id": "pilot-move-stationary", "source_id": "pilot-move", "label": "Pilot: move bonus when stationary doctrine", "faction": "Aeldari", "detachment_id": "warhost", "trigger": "move_bonus", "value": 2, "conditions": {"remained_stationary": true}}
+    {
+      "id": "renegade-raiders-ap",
+      "source_id": "000008967",
+      "label": "Renegade Raiders: AP vs objective-range target",
+      "faction": "Chaos Space Marines",
+      "trigger": "ap_modifier",
+      "value": -1,
+      "conditions": {
+        "target_on_objective": true,
+        "detachment_id": "renegade-raiders",
+        "attacker_keywords_all": [
+          "HERETIC ASTARTES"
+        ]
+      },
+      "detachment_id": "renegade-raiders",
+      "status": "authoritative"
+    },
+    {
+      "id": "destroy-daemonic-hit-reroll",
+      "source_id": "000009133",
+      "label": "Destroy the Daemonic: re-roll Hit 1",
+      "faction": "Imperial Agents",
+      "trigger": "hit_reroll",
+      "value": "ones",
+      "conditions": {
+        "detachment_id": "ordo-malleus-daemon-hunters",
+        "attacker_keywords_all": [
+          "AGENTS OF THE IMPERIUM"
+        ],
+        "attacker_model_tags_any": [
+          "INQUISITOR",
+          "INQUISITORIAL AGENTS",
+          "ORDO MALLEUS",
+          "inquisitor",
+          "ordo-malleus"
+        ]
+      },
+      "detachment_id": "ordo-malleus-daemon-hunters",
+      "status": "authoritative"
+    },
+    {
+      "id": "destroy-daemonic-wound-reroll",
+      "source_id": "000009133",
+      "label": "Destroy the Daemonic: re-roll Wound 1 vs Daemon",
+      "faction": "Imperial Agents",
+      "trigger": "wound_reroll",
+      "value": "ones",
+      "conditions": {
+        "target_keywords": [
+          "DAEMON"
+        ],
+        "detachment_id": "ordo-malleus-daemon-hunters",
+        "attacker_keywords_all": [
+          "AGENTS OF THE IMPERIUM"
+        ],
+        "attacker_model_tags_any": [
+          "INQUISITOR",
+          "INQUISITORIAL AGENTS",
+          "ORDO MALLEUS",
+          "inquisitor",
+          "ordo-malleus"
+        ]
+      },
+      "detachment_id": "ordo-malleus-daemon-hunters",
+      "status": "authoritative"
+    },
+    {
+      "id": "farseekers-hit",
+      "source_id": "000011059",
+      "label": "Farseekers Eye of the Hunt: Hernkyn ranged +1 Hit within 12\"",
+      "faction": "Leagues of Votann",
+      "trigger": "hit_modifier",
+      "value": 1,
+      "conditions": {
+        "ranged_only": true,
+        "attacker_keywords": [
+          "HERNKYN"
+        ],
+        "detachment_id": "farseekers",
+        "target_within_squad_distance_inches": 12
+      },
+      "detachment_id": "farseekers",
+      "status": "authoritative"
+    },
+    {
+      "id": "hearthguard-wound-reroll",
+      "source_id": "000011063",
+      "label": "Hearthguard Covenant: re-roll Wound 1 within 9\"",
+      "faction": "Leagues of Votann",
+      "trigger": "wound_reroll",
+      "value": "ones",
+      "conditions": {
+        "ranged_only": true,
+        "attacker_keywords": [
+          "K\u00c2HL",
+          "EINHYR CHAMPION",
+          "EINHYR HEARTHGUARD",
+          "\u00dbTHAR THE DESTINED"
+        ],
+        "detachment_id": "hearthguard-covenant",
+        "target_within_squad_distance_inches": 9
+      },
+      "detachment_id": "hearthguard-covenant",
+      "status": "authoritative"
+    },
+    {
+      "id": "freeblade-fnp",
+      "source_id": "000010754",
+      "label": "Freeblade Company Knights of Legend: Feel No Pain 6+",
+      "faction": "Imperial Knights",
+      "status": "authoritative",
+      "trigger": "fnp_grant",
+      "value": 6,
+      "conditions": {
+        "detachment_id": "freeblade-company"
+      },
+      "detachment_id": "freeblade-company"
+    },
+    {
+      "id": "techpriest-fnp",
+      "source_id": "000010874",
+      "label": "Lords of the Forge War-Form Mantles: Tech-Priest Feel No Pain 5+",
+      "faction": "Adeptus Mechanicus",
+      "status": "authoritative",
+      "trigger": "fnp_grant",
+      "value": 5,
+      "conditions": {
+        "attacker_keywords": [
+          "TECH-PRIEST"
+        ],
+        "detachment_id": "lords-of-the-forge"
+      },
+      "detachment_id": "lords-of-the-forge"
+    },
+    {
+      "id": "ambush-hit-reroll",
+      "source_id": "000010935",
+      "label": "Ambush Predators Mindhunger: Lictor/Neurolictor re-roll Hit 1 vs Character",
+      "faction": "Tyranids",
+      "trigger": "hit_reroll",
+      "value": "ones",
+      "conditions": {
+        "target_keywords": [
+          "CHARACTER"
+        ],
+        "detachment_id": "ambush-predators",
+        "attacker_tags_any": [
+          "LICTOR",
+          "NEUROLICTOR",
+          "deathleaper"
+        ]
+      },
+      "detachment_id": "ambush-predators",
+      "status": "authoritative"
+    },
+    {
+      "id": "subterranean-hit-reroll",
+      "source_id": "000010146",
+      "label": "Subterranean Assault Surprise Assault: re-roll Hit 1",
+      "faction": "Tyranids",
+      "trigger": "hit_reroll",
+      "value": "ones",
+      "conditions": {
+        "detachment_id": "subterranean-assault",
+        "attacker_keywords": [
+          "TYRANIDS"
+        ]
+      },
+      "detachment_id": "subterranean-assault",
+      "status": "authoritative"
+    },
+    {
+      "id": "crusher-hit",
+      "source_id": "000008403",
+      "label": "Crusher Stampede Enraged Behemoths: Monster +1 Hit below Starting Strength",
+      "faction": "Tyranids",
+      "trigger": "hit_modifier",
+      "value": 1,
+      "conditions": {
+        "attacker_below_starting_strength": true,
+        "detachment_id": "crusher-stampede",
+        "attacker_keywords_all": [
+          "TYRANIDS",
+          "MONSTER"
+        ]
+      },
+      "detachment_id": "crusher-stampede",
+      "status": "authoritative"
+    },
+    {
+      "id": "crusher-wound",
+      "source_id": "000008403",
+      "label": "Crusher Stampede Enraged Behemoths: Monster +1 Wound below Half-strength",
+      "faction": "Tyranids",
+      "trigger": "wound_modifier",
+      "value": 1,
+      "conditions": {
+        "attacker_below_half_strength": true,
+        "detachment_id": "crusher-stampede",
+        "attacker_keywords_all": [
+          "TYRANIDS",
+          "MONSTER"
+        ]
+      },
+      "detachment_id": "crusher-stampede",
+      "status": "authoritative"
+    },
+    {
+      "id": "retaliation-ap",
+      "source_id": "000008814",
+      "label": "Retaliation Cadre Bonded Heroes: Battlesuit AP within 8\"",
+      "faction": "Tau Empire",
+      "trigger": "ap_modifier",
+      "value": -1,
+      "conditions": {
+        "ranged_only": true,
+        "within_range_inches": 8,
+        "attacker_model_keywords_all": [
+          "T'AU EMPIRE",
+          "BATTLESUIT"
+        ],
+        "detachment_id": "retaliation-cadre"
+      },
+      "detachment_id": "retaliation-cadre",
+      "status": "authoritative"
+    },
+    {
+      "id": "retaliation-strength",
+      "source_id": "000008814",
+      "label": "Retaliation Cadre Bonded Heroes: Battlesuit Strength within 12\"",
+      "faction": "Tau Empire",
+      "trigger": "strength_modifier",
+      "value": 1,
+      "conditions": {
+        "ranged_only": true,
+        "within_range_inches": 12,
+        "attacker_model_keywords_all": [
+          "T'AU EMPIRE",
+          "BATTLESUIT"
+        ],
+        "detachment_id": "retaliation-cadre"
+      },
+      "detachment_id": "retaliation-cadre",
+      "status": "authoritative"
+    },
+    {
+      "id": "bridgehead-hit",
+      "source_id": "000009799",
+      "label": "Bridgehead Strike Fire Zone Purge: Tempestus +1 Hit after set-up",
+      "faction": "Astra Militarum",
+      "trigger": "hit_modifier",
+      "value": 1,
+      "conditions": {
+        "ranged_only": true,
+        "set_up_this_turn": true,
+        "detachment_id": "bridgehead-strike",
+        "attacker_keywords_all": [
+          "MILITARUM TEMPESTUS"
+        ]
+      },
+      "detachment_id": "bridgehead-strike",
+      "status": "authoritative"
+    },
+    {
+      "id": "hammer-move",
+      "source_id": "000009864",
+      "label": "Hammer of the Emperor Iron Tread: Squadron +6\" Move on Advance",
+      "faction": "Astra Militarum",
+      "trigger": "move_bonus",
+      "value": 6,
+      "conditions": {
+        "attacker_keywords": [
+          "SQUADRON"
+        ],
+        "advanced_this_turn": true,
+        "detachment_id": "hammer-of-the-emperor"
+      },
+      "detachment_id": "hammer-of-the-emperor",
+      "status": "authoritative"
+    },
+    {
+      "id": "sanctic-move",
+      "source_id": "000010359",
+      "label": "Sanctic Spearhead Mailed Fist: Vehicle +6\" Move on Advance",
+      "faction": "Grey Knights",
+      "trigger": "move_bonus",
+      "value": 6,
+      "conditions": {
+        "advanced_this_turn": true,
+        "detachment_id": "sanctic-spearhead",
+        "attacker_keywords_all": [
+          "GREY KNIGHTS",
+          "VEHICLE"
+        ]
+      },
+      "detachment_id": "sanctic-spearhead",
+      "status": "authoritative"
+    },
+    {
+      "id": "brotherhood-hit-reroll",
+      "source_id": "000010347",
+      "label": "Brotherhood Strike Fury of Titan: re-roll Hit 1",
+      "faction": "Grey Knights",
+      "trigger": "hit_reroll",
+      "value": "ones",
+      "conditions": {
+        "deep_strike_setup_this_turn": true,
+        "detachment_id": "brotherhood-strike"
+      },
+      "detachment_id": "brotherhood-strike",
+      "status": "authoritative"
+    },
+    {
+      "id": "brotherhood-wound-reroll",
+      "source_id": "000010347",
+      "label": "Brotherhood Strike Fury of Titan: re-roll Wound 1",
+      "faction": "Grey Knights",
+      "trigger": "wound_reroll",
+      "value": "ones",
+      "conditions": {
+        "deep_strike_setup_this_turn": true,
+        "detachment_id": "brotherhood-strike"
+      },
+      "detachment_id": "brotherhood-strike",
+      "status": "authoritative"
+    },
+    {
+      "id": "warpbane-hit-reroll",
+      "source_id": "000009776",
+      "label": "Warpbane Task Force Hallowed Ground: re-roll Hit 1 (visible ranged or melee)",
+      "faction": "Grey Knights",
+      "trigger": "hit_reroll",
+      "value": "ones",
+      "conditions": {
+        "attacker_keywords_all": [
+          "GREY KNIGHTS"
+        ],
+        "detachment_id": "warpbane-task-force",
+        "any_of": [
+          {
+            "melee_only": true
+          },
+          {
+            "ranged_only": true,
+            "target_visible": true
+          }
+        ],
+        "none_of": [
+          {
+            "attacker_tags_any": [
+              "PURIFIER SQUAD",
+              "purifier-squad"
+            ]
+          },
+          {
+            "attacker_wholly_in_hallowed_ground": true
+          }
+        ]
+      },
+      "detachment_id": "warpbane-task-force",
+      "status": "authoritative"
+    },
+    {
+      "id": "warpbane-hit-reroll-full",
+      "source_id": "000009776",
+      "label": "Warpbane Task Force Hallowed Ground: full re-roll Hit (Purifier or wholly in Hallowed Ground)",
+      "faction": "Grey Knights",
+      "trigger": "hit_reroll",
+      "value": "all",
+      "conditions": {
+        "attacker_keywords_all": [
+          "GREY KNIGHTS"
+        ],
+        "detachment_id": "warpbane-task-force",
+        "any_of": [
+          {
+            "melee_only": true,
+            "attacker_tags_any": [
+              "PURIFIER SQUAD",
+              "purifier-squad"
+            ]
+          },
+          {
+            "melee_only": true,
+            "attacker_wholly_in_hallowed_ground": true
+          },
+          {
+            "ranged_only": true,
+            "target_visible": true,
+            "attacker_tags_any": [
+              "PURIFIER SQUAD",
+              "purifier-squad"
+            ]
+          },
+          {
+            "ranged_only": true,
+            "target_visible": true,
+            "attacker_wholly_in_hallowed_ground": true
+          }
+        ]
+      },
+      "detachment_id": "warpbane-task-force",
+      "status": "authoritative"
+    },
+    {
+      "id": "moritoi-oc",
+      "source_id": "000010991",
+      "label": "Might of the Moritoi: Dreadnought +2 OC at Starting Strength",
+      "faction": "Adeptus Custodes",
+      "trigger": "oc_bonus",
+      "value": 2,
+      "conditions": {
+        "attacker_at_starting_strength": true,
+        "detachment_id": "might-of-the-moritoi",
+        "attacker_keywords_all": [
+          "ADEPTUS CUSTODES",
+          "DREADNOUGHT"
+        ]
+      },
+      "detachment_id": "might-of-the-moritoi",
+      "status": "authoritative"
+    },
+    {
+      "id": "moritoi-wound-reroll",
+      "source_id": "000010991",
+      "label": "Might of the Moritoi: Dreadnought below half-strength re-roll Wound 1",
+      "faction": "Adeptus Custodes",
+      "trigger": "wound_reroll",
+      "value": "ones",
+      "conditions": {
+        "attacker_below_half_strength": true,
+        "detachment_id": "might-of-the-moritoi",
+        "attacker_keywords_all": [
+          "ADEPTUS CUSTODES",
+          "DREADNOUGHT"
+        ]
+      },
+      "detachment_id": "might-of-the-moritoi",
+      "status": "authoritative"
+    },
+    {
+      "id": "honoured-wound-reroll",
+      "source_id": "000011244",
+      "label": "Honoured Companions Companion's Watch: re-roll Wound 1 on objective",
+      "faction": "Adeptus Custodes",
+      "trigger": "wound_reroll",
+      "value": "ones",
+      "conditions": {
+        "attacker_on_objective": true,
+        "detachment_id": "honoured-companions",
+        "attacker_keywords_all": [
+          "TRUSTED SENTINEL"
+        ]
+      },
+      "detachment_id": "honoured-companions",
+      "status": "authoritative"
+    },
+    {
+      "id": "ironclad-hit-reroll",
+      "source_id": "000011223",
+      "label": "Ironclad Champions Enduring Vengeance: Dreadnought re-roll Hit 1",
+      "faction": "Space Marines",
+      "trigger": "hit_reroll",
+      "value": "ones",
+      "conditions": {
+        "detachment_id": "ironclad-champions",
+        "attacker_keywords_all": [
+          "ADEPTUS ASTARTES",
+          "DREADNOUGHT"
+        ]
+      },
+      "detachment_id": "ironclad-champions",
+      "status": "authoritative"
+    },
+    {
+      "id": "gravis-hit",
+      "source_id": "000011207",
+      "label": "Gravis Linebreaker Walking Fortress: Gravis ranged +1 Hit after move",
+      "faction": "Space Marines",
+      "trigger": "hit_modifier",
+      "value": 1,
+      "conditions": {
+        "ranged_only": true,
+        "attacker_keywords_all": [
+          "ADEPTUS ASTARTES"
+        ],
+        "attacker_keywords": [
+          "GRAVIS"
+        ],
+        "normal_moved_this_turn": true,
+        "detachment_id": "gravis-linebreaker-force"
+      },
+      "detachment_id": "gravis-linebreaker-force",
+      "status": "authoritative"
+    },
+    {
+      "id": "ceramite-wound-reroll",
+      "source_id": "000010758",
+      "label": "Ceramite Sentinels Adaptive Defence: re-roll Wound 1 in terrain area",
+      "faction": "Space Marines",
+      "trigger": "wound_reroll",
+      "value": "ones",
+      "conditions": {
+        "attacker_in_terrain_area": true,
+        "detachment_id": "ceramite-sentinels",
+        "attacker_keywords_all": [
+          "ADEPTUS ASTARTES"
+        ]
+      },
+      "detachment_id": "ceramite-sentinels",
+      "status": "authoritative"
+    },
+    {
+      "id": "canoptek-hit-reroll",
+      "source_id": "000008545",
+      "label": "Canoptek Court Power Matrix: Cryptek/Canoptek re-roll Hit 1 (not wholly in Power Matrix)",
+      "faction": "Necrons",
+      "trigger": "hit_reroll",
+      "value": "ones",
+      "conditions": {
+        "attacker_keywords": [
+          "CRYPTEK",
+          "CANOPTEK"
+        ],
+        "attacker_wholly_in_power_matrix": false,
+        "detachment_id": "canoptek-court"
+      },
+      "detachment_id": "canoptek-court",
+      "status": "authoritative"
+    },
+    {
+      "id": "canoptek-hit-reroll-full",
+      "source_id": "000008545",
+      "label": "Canoptek Court Power Matrix: Cryptek/Canoptek full re-roll Hit (wholly in Power Matrix)",
+      "faction": "Necrons",
+      "trigger": "hit_reroll",
+      "value": "all",
+      "conditions": {
+        "attacker_keywords": [
+          "CRYPTEK",
+          "CANOPTEK"
+        ],
+        "attacker_wholly_in_power_matrix": true,
+        "detachment_id": "canoptek-court"
+      },
+      "detachment_id": "canoptek-court",
+      "status": "authoritative"
+    },
+    {
+      "id": "martyrs-hit",
+      "source_id": "000008468",
+      "label": "Hallowed Martyrs Blood of Martyrs: +1 Hit below Starting Strength",
+      "faction": "Adepta Sororitas",
+      "trigger": "hit_modifier",
+      "value": 1,
+      "conditions": {
+        "attacker_below_starting_strength": true,
+        "detachment_id": "hallowed-martyrs",
+        "attacker_keywords_all": [
+          "ADEPTA SORORITAS"
+        ]
+      },
+      "detachment_id": "hallowed-martyrs",
+      "status": "authoritative"
+    },
+    {
+      "id": "martyrs-wound",
+      "source_id": "000008468",
+      "label": "Hallowed Martyrs Blood of Martyrs: +1 Wound below Half-strength",
+      "faction": "Adepta Sororitas",
+      "trigger": "wound_modifier",
+      "value": 1,
+      "conditions": {
+        "attacker_below_half_strength": true,
+        "detachment_id": "hallowed-martyrs",
+        "attacker_keywords_all": [
+          "ADEPTA SORORITAS"
+        ]
+      },
+      "detachment_id": "hallowed-martyrs",
+      "status": "authoritative"
+    },
+    {
+      "id": "tyrannical-oc",
+      "source_id": "000010307",
+      "label": "Lords of Dread Tyrannical Court: Character +2 OC",
+      "faction": "Chaos Knights",
+      "trigger": "oc_bonus",
+      "value": 2,
+      "conditions": {
+        "detachment_id": "lords-of-dread",
+        "attacker_keywords_all": [
+          "CHAOS KNIGHTS",
+          "CHARACTER"
+        ],
+        "attacker_not_allied": true
+      },
+      "detachment_id": "lords-of-dread",
+      "status": "authoritative"
+    },
+    {
+      "id": "harbingers-wound",
+      "source_id": "000008512",
+      "label": "Harbingers of Doom: +1 Wound vs Battle-shocked target",
+      "faction": "Chaos Knights",
+      "trigger": "wound_modifier",
+      "value": 1,
+      "conditions": {
+        "target_battle_shocked": true,
+        "attacker_keywords_all": [
+          "CHAOS KNIGHTS"
+        ],
+        "active_dread_ability": "doom"
+      },
+      "status": "authoritative"
+    },
+    {
+      "id": "loci-oc",
+      "source_id": "000011023",
+      "label": "Lords of the Warp Loci of Power: Character +1 OC",
+      "faction": "Chaos Daemons",
+      "trigger": "oc_bonus",
+      "value": 1,
+      "conditions": {
+        "attacker_keywords_all": [
+          "LEGIONES DAEMONICA",
+          "CHARACTER"
+        ],
+        "attacker_keywords_none": [
+          "MONSTER"
+        ],
+        "detachment_id": "lords-of-the-warp"
+      },
+      "detachment_id": "lords-of-the-warp",
+      "status": "authoritative"
+    },
+    {
+      "id": "rapid-takeover-oc",
+      "source_id": "000009078",
+      "label": "Outlander Claw Rapid Takeover: Mounted/Vehicle +1 OC",
+      "faction": "Genestealer Cults",
+      "trigger": "oc_bonus",
+      "value": 1,
+      "conditions": {
+        "attacker_keywords": [
+          "MOUNTED",
+          "VEHICLE"
+        ],
+        "attacker_not_battle_shocked": true,
+        "detachment_id": "outlander-claw",
+        "attacker_keywords_all": [
+          "GENESTEALER CULTS"
+        ]
+      },
+      "detachment_id": "outlander-claw",
+      "status": "authoritative"
+    },
+    {
+      "id": "killer-hit-reroll",
+      "source_id": "000010899",
+      "label": "Heroes of the Uprising Killer Reputation: re-roll Hit 1",
+      "faction": "Genestealer Cults",
+      "trigger": "hit_reroll",
+      "value": "ones",
+      "conditions": {
+        "attacker_keywords": [
+          "KELERMORPH",
+          "LOCUS",
+          "REDUCTUS SABOTEUR",
+          "SANCTUS"
+        ],
+        "detachment_id": "heroes-of-the-uprising"
+      },
+      "detachment_id": "heroes-of-the-uprising",
+      "status": "authoritative"
+    },
+    {
+      "id": "killer-wound-reroll",
+      "source_id": "000010899",
+      "label": "Heroes of the Uprising Killer Reputation: re-roll Wound 1",
+      "faction": "Genestealer Cults",
+      "trigger": "wound_reroll",
+      "value": "ones",
+      "conditions": {
+        "attacker_keywords": [
+          "KELERMORPH",
+          "LOCUS",
+          "REDUCTUS SABOTEUR",
+          "SANCTUS"
+        ],
+        "detachment_id": "heroes-of-the-uprising"
+      },
+      "detachment_id": "heroes-of-the-uprising",
+      "status": "authoritative"
+    },
+    {
+      "id": "cyberpsalm-move",
+      "source_id": "000008571",
+      "label": "Cohort Cybernetica Cyber-Psalm: Legio Cybernetica +2\" Move",
+      "faction": "Adeptus Mechanicus",
+      "status": "authoritative",
+      "trigger": "move_bonus",
+      "value": 2,
+      "conditions": {
+        "attacker_keywords": [
+          "LEGIO CYBERNETICA"
+        ],
+        "detachment_id": "cohort-cybernetica"
+      },
+      "detachment_id": "cohort-cybernetica"
+    },
+    {
+      "id": "cyberpsalm-oc",
+      "source_id": "000008571",
+      "label": "Cohort Cybernetica Cyber-Psalm: Legio Cybernetica +1 OC",
+      "faction": "Adeptus Mechanicus",
+      "status": "authoritative",
+      "trigger": "oc_bonus",
+      "value": 1,
+      "conditions": {
+        "attacker_keywords": [
+          "LEGIO CYBERNETICA"
+        ],
+        "attacker_not_battle_shocked": true,
+        "detachment_id": "cohort-cybernetica"
+      },
+      "detachment_id": "cohort-cybernetica"
+    },
+    {
+      "id": "war-horde-sustained",
+      "source_id": "000008365",
+      "label": "War Horde Get Stuck In: melee Sustained Hits 1",
+      "faction": "Orks",
+      "trigger": "grant_keyword",
+      "value": "sustained-hits",
+      "conditions": {
+        "melee_only": true,
+        "detachment_id": "war-horde",
+        "attacker_keywords_all": [
+          "ORKS"
+        ]
+      },
+      "detachment_id": "war-horde",
+      "status": "authoritative"
+    },
+    {
+      "id": "wreckas-hit-reroll",
+      "source_id": "000011131",
+      "label": "Wreckas Wreckin' and Lootin': re-roll Hit 1 vs objective target",
+      "faction": "Orks",
+      "trigger": "hit_reroll",
+      "value": "ones",
+      "conditions": {
+        "attacker_tags_any": [
+          "BREAKA BOYZ",
+          "FLASH GITZ",
+          "TANKBUSTAS",
+          "breaka-boyz",
+          "flash-gitz",
+          "tankbustas"
+        ],
+        "detachment_id": "wreckas",
+        "phase": "shooting",
+        "ranged_only": true,
+        "any_of": [
+          {
+            "attacker_on_objective": true
+          },
+          {
+            "target_on_objective": true
+          }
+        ]
+      },
+      "detachment_id": "wreckas",
+      "status": "authoritative"
+    },
+    {
+      "id": "flow-wound-reroll",
+      "source_id": "000009740",
+      "label": "Hexwarp Thrallband Flow of Magic: re-roll Wound 1",
+      "faction": "Thousand Sons",
+      "trigger": "wound_reroll",
+      "value": "ones",
+      "conditions": {
+        "attacker_keywords_all": [
+          "THOUSAND SONS"
+        ],
+        "weapon_keywords": [
+          "PSYCHIC"
+        ],
+        "attacker_wholly_in_flow_of_magic": false,
+        "detachment_id": "hexwarp-thrallband"
+      },
+      "detachment_id": "hexwarp-thrallband",
+      "status": "authoritative"
+    },
+    {
+      "id": "flow-wound-bonus",
+      "source_id": "000009740",
+      "label": "Hexwarp Thrallband Flow of Magic: Psychic Attack +1 Wound wholly in Flow of Magic",
+      "faction": "Thousand Sons",
+      "trigger": "wound_modifier",
+      "value": 1,
+      "conditions": {
+        "attacker_keywords_all": [
+          "THOUSAND SONS"
+        ],
+        "weapon_keywords": [
+          "PSYCHIC"
+        ],
+        "attacker_wholly_in_flow_of_magic": true,
+        "detachment_id": "hexwarp-thrallband"
+      },
+      "detachment_id": "hexwarp-thrallband",
+      "status": "authoritative"
+    },
+    {
+      "id": "defend-hit",
+      "source_id": "000009910",
+      "label": "Guardian Battlehost Defend at All Costs: +1 Hit vs objective target",
+      "faction": "Aeldari",
+      "trigger": "hit_modifier",
+      "value": 1,
+      "conditions": {
+        "attacker_model_tags_any": [
+          "DIRE AVENGERS",
+          "DIRE AVENGER",
+          "GUARDIANS",
+          "SUPPORT WEAPON",
+          "WAR WALKERS",
+          "WAR WALKER",
+          "dire-avengers",
+          "guardian-defenders",
+          "storm-guardians",
+          "war-walkers",
+          "support-weapon"
+        ],
+        "detachment_id": "guardian-battlehost",
+        "any_of": [
+          {
+            "attacker_on_objective": true
+          },
+          {
+            "target_on_objective": true
+          }
+        ]
+      },
+      "detachment_id": "guardian-battlehost",
+      "status": "authoritative"
+    },
+    {
+      "id": "dominus-hit",
+      "source_id": "000011003",
+      "label": "Dominus Foebreakers Rain of Devastation: Dominus +1 Hit vs terrain-area target",
+      "faction": "Imperial Knights",
+      "trigger": "hit_modifier",
+      "value": 1,
+      "conditions": {
+        "target_in_terrain_area": true,
+        "detachment_id": "dominus-foebreakers",
+        "attacker_keywords_all": [
+          "IMPERIAL KNIGHTS",
+          "DOMINUS"
+        ]
+      },
+      "detachment_id": "dominus-foebreakers",
+      "status": "authoritative"
+    },
+    {
+      "id": "mechanised-hit-reroll",
+      "source_id": "000010005",
+      "label": "Rapid Evisceration Mechanised Murder: Transport re-roll Hit 1",
+      "faction": "Emperor's Children",
+      "trigger": "hit_reroll",
+      "value": "ones",
+      "conditions": {
+        "attacker_model_keywords_all": [
+          "EMPEROR'S CHILDREN"
+        ],
+        "detachment_id": "rapid-evisceration",
+        "any_of": [
+          {
+            "attacker_model_keywords_all": [
+              "TRANSPORT"
+            ]
+          },
+          {
+            "disembarked_this_turn": true
+          }
+        ]
+      },
+      "detachment_id": "rapid-evisceration",
+      "status": "authoritative"
+    },
+    {
+      "id": "mechanised-wound-reroll",
+      "source_id": "000010005",
+      "label": "Rapid Evisceration Mechanised Murder: Transport re-roll Wound 1",
+      "faction": "Emperor's Children",
+      "trigger": "wound_reroll",
+      "value": "ones",
+      "conditions": {
+        "attacker_model_keywords_all": [
+          "EMPEROR'S CHILDREN"
+        ],
+        "detachment_id": "rapid-evisceration",
+        "any_of": [
+          {
+            "attacker_model_keywords_all": [
+              "TRANSPORT"
+            ]
+          },
+          {
+            "disembarked_this_turn": true
+          }
+        ]
+      },
+      "detachment_id": "rapid-evisceration",
+      "status": "authoritative"
+    },
+    {
+      "id": "murdertalon-hit-battleshocked",
+      "source_id": "000010987",
+      "label": "Murdertalon Raiders Prey on the Weak: re-roll Hit 1 vs Battle-shocked",
+      "faction": "Chaos Space Marines",
+      "trigger": "hit_reroll",
+      "value": "ones",
+      "conditions": {
+        "attacker_keywords_all": [
+          "HERETIC ASTARTES",
+          "INFANTRY",
+          "FLY"
+        ],
+        "detachment_id": "murdertalon-raiders",
+        "target_battle_shocked": true
+      },
+      "detachment_id": "murdertalon-raiders",
+      "status": "authoritative"
+    },
+    {
+      "id": "murdertalon-hit-belowhalf",
+      "source_id": "000010987",
+      "label": "Murdertalon Raiders Prey on the Weak: re-roll Hit 1 vs unit at or below half-strength",
+      "faction": "Chaos Space Marines",
+      "trigger": "hit_reroll",
+      "value": "ones",
+      "conditions": {
+        "attacker_keywords_all": [
+          "HERETIC ASTARTES",
+          "INFANTRY",
+          "FLY"
+        ],
+        "detachment_id": "murdertalon-raiders",
+        "target_battle_shocked": false,
+        "target_at_or_below_half_strength": true
+      },
+      "detachment_id": "murdertalon-raiders",
+      "status": "authoritative"
+    },
+    {
+      "id": "crusher-oc",
+      "source_id": "000008403",
+      "label": "Crusher Stampede Enraged Behemoths: Monster +2 OC at Starting Strength",
+      "faction": "Tyranids",
+      "status": "authoritative",
+      "trigger": "oc_bonus",
+      "value": 2,
+      "conditions": {
+        "attacker_keywords_all": [
+          "TYRANIDS",
+          "MONSTER"
+        ],
+        "attacker_at_starting_strength": true,
+        "attacker_not_battle_shocked": true,
+        "detachment_id": "crusher-stampede"
+      },
+      "detachment_id": "crusher-stampede"
+    },
+    {
+      "id": "moritoi-hit-reroll",
+      "source_id": "000010991",
+      "label": "Might of the Moritoi: Dreadnought below starting strength re-roll Hit 1",
+      "faction": "Adeptus Custodes",
+      "status": "authoritative",
+      "trigger": "hit_reroll",
+      "value": "ones",
+      "conditions": {
+        "attacker_keywords_all": [
+          "ADEPTUS CUSTODES",
+          "DREADNOUGHT"
+        ],
+        "attacker_below_starting_strength": true,
+        "detachment_id": "might-of-the-moritoi"
+      },
+      "detachment_id": "might-of-the-moritoi"
+    }
   ]
 }

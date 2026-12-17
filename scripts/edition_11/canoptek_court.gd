@@ -4,7 +4,9 @@ extends RefCounted
 
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
 const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
+const DeploymentGeometry = preload("res://scripts/edition_11/deployment_geometry.gd")
 const Terrain = preload("res://scripts/edition_11/terrain.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 
 const DETACHMENT_ID := "canoptek-court"
 const SOURCE_DETACHMENT_ID := "000000816"
@@ -39,12 +41,24 @@ const STRATAGEMS := {
 }
 
 static func is_canoptek_court(state: Dictionary, player: int) -> bool:
-	var det := str(state.get("detachments", {}).get(player, ""))
-	if det.is_empty():
-		det = str(state.get("combat_doctrines", {}).get("detachments", {}).get(player, ""))
-	if det == DETACHMENT_ID:
+	var doc_raw: Variant = state.get("combat_doctrines", null)
+	var doc_det: Variant = null
+	if doc_raw is Dictionary:
+		var doc_dict: Dictionary = doc_raw
+		var doc_dets: Variant = doc_dict.get("detachments", null)
+		if doc_dets is Dictionary:
+			var doc_dets_dict: Dictionary = doc_dets
+			doc_det = doc_dets_dict.get(player, null)
+	if DetachmentStateScript.has_detachment(state, player, DETACHMENT_ID, doc_det):
 		return true
-	return player in state.get("canoptek_court", {}).get("owners", [])
+	var cc_raw: Variant = state.get("canoptek_court", null)
+	if cc_raw is Dictionary:
+		var cc_dict: Dictionary = cc_raw
+		var owners_val: Variant = cc_dict.get("owners", null)
+		if owners_val is Array:
+			var owners_arr: Array = owners_val
+			return player in owners_arr
+	return false
 
 static func enable(state: Dictionary, owner_detachments: Dictionary) -> void:
 	if not state.has("detachments") or not state.detachments is Dictionary:
@@ -52,9 +66,14 @@ static func enable(state: Dictionary, owner_detachments: Dictionary) -> void:
 	var owners: Array[int] = []
 	for raw_owner: Variant in owner_detachments:
 		var owner := int(raw_owner)
-		if str(owner_detachments[raw_owner]) == DETACHMENT_ID:
-			state.detachments[owner] = DETACHMENT_ID
-			owners.append(owner)
+		var owner_ids: Array[String] = DetachmentStateScript.normalize_ids(owner_detachments[raw_owner])
+		if DETACHMENT_ID in owner_ids or DetachmentStateScript.has_detachment(state, owner, DETACHMENT_ID):
+			if owner_ids.size() > 1:
+				DetachmentStateScript.register_owner_detachments(state, owner, owner_ids)
+			if str(state.detachments.get(owner, "")).is_empty() or DetachmentStateScript.owner_detachments(state, owner).size() <= 1:
+				state.detachments[owner] = DETACHMENT_ID
+			if owner not in owners:
+				owners.append(owner)
 	state.canoptek_court = {
 		"owners": owners,
 		"cynosure": {},
@@ -93,12 +112,22 @@ static func _zone_for_x(pos_x: float, player: int) -> String:
 	return "nml"
 
 static func _model_zone(state: Dictionary, unit: Dictionary, player: int) -> String:
-	var zones: Variant = state.get("deployment", {}).get("zones", {})
-	if zones is Dictionary and zones.has(player) and zones[player] is Rect2:
-		if BaseGeometry.within_rect(unit, zones[player], Terrain.EPSILON): return "own_dz"
-		var opp: Variant = zones.get(3 - player, null)
-		if opp is Rect2 and BaseGeometry.within_rect(unit, opp, Terrain.EPSILON): return "enemy_dz"
-		return "nml"
+	var zones: Dictionary = {}
+	var deployment_value: Variant = state.get("deployment", {})
+	if deployment_value is Dictionary:
+		var deployment_dict: Dictionary = deployment_value
+		var zones_value: Variant = deployment_dict.get("zones", {})
+		if zones_value is Dictionary:
+			var zones_dict: Dictionary = zones_value
+			zones = zones_dict
+	if zones.has(player):
+		var own_zone: Variant = zones[player]
+		if own_zone is Rect2 or own_zone is Dictionary:
+			if DeploymentGeometry.fits_inside_zone(unit, own_zone, Terrain.EPSILON): return "own_dz"
+			var opp: Variant = zones.get(3 - player, null)
+			if opp is Rect2 or opp is Dictionary:
+				if DeploymentGeometry.fits_inside_zone(unit, opp, Terrain.EPSILON): return "enemy_dz"
+			return "nml"
 	var pos: Vector2 = unit.get("position", Vector2.ZERO)
 	return _zone_for_x(pos.x, player)
 

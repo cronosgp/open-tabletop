@@ -17,6 +17,7 @@ const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
 const Terrain = preload("res://scripts/edition_11/terrain.gd")
 const LordsOfDread = preload("res://scripts/edition_11/lords_of_dread.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 
 const ID := "chaos-knights-secondary-detachments-2026-12-v1"
 const FACTION := "Chaos Knights"
@@ -217,19 +218,24 @@ static func enable(state: Dictionary, detachments_by_owner: Dictionary = {}) -> 
 		if not detachments_by_owner.has(owner) and not detachments_by_owner.has(str(owner)) and not is_faction_player(state, owner):
 			continue
 		var requested: Variant = detachments_by_owner.get(owner, detachments_by_owner.get(str(owner), secondary.detachments.get(owner, "traitoris-lance")))
-		var chosen := str(requested).strip_edges().to_lower()
+		var req_ids: Array[String] = DetachmentStateScript.normalize_ids(requested)
+		var chosen := (req_ids[0] if not req_ids.is_empty() else str(requested)).strip_edges().to_lower()
 		if chosen.is_empty() or not DETACHMENTS.has(chosen):
 			chosen = "traitoris-lance"
+		if req_ids.size() > 1:
+			DetachmentStateScript.register_owner_detachments(state, owner, req_ids)
 		secondary.detachments[owner] = chosen
 		if owner not in secondary.owners:
 			secondary.owners.append(owner)
 		if not state.has("detachments") or not state.detachments is Dictionary:
 			state.detachments = {}
 		state.detachments[owner] = chosen
-		if chosen in SUPPORTED_DETACHMENT_CAPABILITIES:
-			Capabilities.admit(state, chosen, str(DETACHMENTS[chosen].get("source_id", ID)))
-		if chosen == "lords-of-dread":
-			LordsOfDread.enable(state, {owner: chosen})
+		var all_dets := DetachmentStateScript.owner_detachments(state, owner, chosen)
+		for det_id: String in all_dets:
+			if det_id in SUPPORTED_DETACHMENT_CAPABILITIES and DETACHMENTS.has(det_id):
+				Capabilities.admit(state, det_id, str(DETACHMENTS[det_id].get("source_id", ID)))
+		if "lords-of-dread" in all_dets:
+			LordsOfDread.enable(state, {owner: "lords-of-dread"})
 	secondary.owners.sort()
 	return state
 
@@ -244,6 +250,18 @@ static func detachment_for(state: Dictionary, player: int) -> String:
 	if not player_enabled(state, player):
 		return ""
 	return str(state.chaos_knights.secondary.get("detachments", {}).get(player, "traitoris-lance"))
+
+static func detachments_for(state: Dictionary, player: int) -> Array[String]:
+	var primary := detachment_for(state, player)
+	if primary.is_empty():
+		return []
+	return DetachmentStateScript.owner_detachments(state, player, primary)
+
+static func has_detachment(state: Dictionary, player: int, detachment_id: String) -> bool:
+	var primary := detachment_for(state, player)
+	if primary.is_empty():
+		return false
+	return DetachmentStateScript.has_detachment(state, player, detachment_id, primary)
 
 static func active_detachment(state: Dictionary) -> String:
 	return detachment_for(state, int(state.get("active", 1)))
@@ -365,14 +383,14 @@ static func _slug_has(slug: String, needle: String) -> bool:
 # ---------------------------------------------------------------------------
 
 static func wretched_thralls_allowed(state: Dictionary, player: int) -> bool:
-	return player_enabled(state, player) and detachment_for(state, player) == "iconoclast-fiefdom"
+	return player_enabled(state, player) and has_detachment(state, player, "iconoclast-fiefdom")
 
 static func damned_leadership_reroll(state: Dictionary, squad: int) -> bool:
 	var owner := _squad_owner(state, squad)
-	return player_enabled(state, owner) and detachment_for(state, owner) == "iconoclast-fiefdom" and _squad_has_keyword(state, squad, "DAMNED")
+	return player_enabled(state, owner) and has_detachment(state, owner, "iconoclast-fiefdom") and _squad_has_keyword(state, squad, "DAMNED")
 
 static func mark_enemy(state: Dictionary, player: int, target_squad: int) -> Dictionary:
-	if not player_enabled(state, player) or detachment_for(state, player) != "iconoclast-fiefdom":
+	if not player_enabled(state, player) or not has_detachment(state, player, "iconoclast-fiefdom"):
 		return {"error": "Avenge the Masters! requires the Iconoclast Fiefdom detachment."}
 	if not state.get("squads", {}).has(target_squad) or _squad_owner(state, target_squad) == player:
 		return {"error": "Avenge the Masters! marks one enemy unit."}
@@ -384,7 +402,7 @@ static func is_marked(state: Dictionary, target_squad: int) -> bool:
 	return not state.get("chaos_knights", {}).get("secondary", {}).get("marked", {}).get(target_squad, {}).is_empty()
 
 static func make_malefic_surge(state: Dictionary, player: int, squad: int, leadership_roll: int, chosen_ability: String = "") -> Dictionary:
-	if not player_enabled(state, player) or detachment_for(state, player) != "infernal-lance":
+	if not player_enabled(state, player) or not has_detachment(state, player, "infernal-lance"):
 		return {"error": "Malefic Surge requires the Infernal Lance detachment."}
 	if str(state.get("phase", "")) != "command":
 		return {"error": "Malefic Surge is used in your Command phase."}
@@ -424,7 +442,7 @@ static func use_malefic_ability(state: Dictionary, squad: int) -> void:
 		secondary.malefic[squad]["used"] = true
 
 static func select_marked_prey(state: Dictionary, player: int, target_squad: int) -> Dictionary:
-	if not player_enabled(state, player) or detachment_for(state, player) != "houndpack-lance":
+	if not player_enabled(state, player) or not has_detachment(state, player, "houndpack-lance"):
 		return {"error": "Marked Prey requires the Houndpack Lance detachment."}
 	if not state.get("squads", {}).has(target_squad) or _squad_owner(state, target_squad) == player:
 		return {"error": "Marked Prey selects one enemy unit."}
@@ -446,8 +464,9 @@ static func unit_has_battleline(state: Dictionary, squad: int) -> bool:
 	for model: int in _living_squad_models(state, squad):
 		if _model_has_keyword(state.units[model], "BATTLELINE"):
 			return true
-		if grants_battleline_for_slug(detachment_for(state, owner), _slug(state.units[model])):
-			return true
+		for det_id: String in detachments_for(state, owner):
+			if grants_battleline_for_slug(det_id, _slug(state.units[model])):
+				return true
 	return false
 
 static func selected_war_dog_characters(state: Dictionary, player: int) -> Array:
@@ -455,7 +474,7 @@ static func selected_war_dog_characters(state: Dictionary, player: int) -> Array
 	return (secondary.get("characters", {}).get(player, []) as Array).duplicate()
 
 static func select_war_dog_characters(state: Dictionary, player: int, squads: Array) -> Dictionary:
-	if not player_enabled(state, player) or detachment_for(state, player) != "houndpack-lance":
+	if not player_enabled(state, player) or not has_detachment(state, player, "houndpack-lance"):
 		return {"error": "Houndpack Lance CHARACTER selection requires the Houndpack Lance detachment."}
 	if squads.size() != 3:
 		return {"error": "Select exactly three WAR DOG units."}
@@ -470,7 +489,7 @@ static func select_war_dog_characters(state: Dictionary, player: int, squads: Ar
 
 static func masters_of_the_pack_active(state: Dictionary, model: Dictionary) -> bool:
 	var owner := int(model.get("owner", -1))
-	if not player_enabled(state, owner) or detachment_for(state, owner) != "helhunt-lance":
+	if not player_enabled(state, owner) or not has_detachment(state, owner, "helhunt-lance"):
 		return false
 	if not _model_has_keyword(model, "TITANIC") or not _model_has_keyword(model, "CHAOS KNIGHTS"):
 		return false
@@ -485,7 +504,7 @@ static func masters_of_the_pack_active(state: Dictionary, model: Dictionary) -> 
 	return count >= 2
 
 static func scenting_fear(state: Dictionary, player: int, target_squad: int) -> Dictionary:
-	if not player_enabled(state, player) or detachment_for(state, player) != "hunting-warpack":
+	if not player_enabled(state, player) or not has_detachment(state, player, "hunting-warpack"):
 		return {"error": "Scenting Fear requires the Hunting Warpack detachment."}
 	if not state.get("squads", {}).has(target_squad) or _squad_owner(state, target_squad) == player:
 		return {"error": "Scenting Fear selects one visible enemy unit."}
@@ -525,7 +544,7 @@ static func hit_bonus(state: Dictionary, squad: int, _model: int, target_squad: 
 	if not player_enabled(state, owner):
 		return 0
 	var bonus := 0
-	if detachment_for(state, owner) == "bastions-of-tyranny" and _squad_has_slug(state, squad, "knight-tyrant") and bool(state.squads[target_squad].get("battle_shocked", false)):
+	if has_detachment(state, owner, "bastions-of-tyranny") and _squad_has_slug(state, squad, "knight-tyrant") and bool(state.squads[target_squad].get("battle_shocked", false)):
 		bonus += 1
 	if target_suppressed(state, target_squad):
 		bonus -= 1
@@ -582,9 +601,9 @@ static func move_bonus(state: Dictionary, squad: int) -> float:
 	if not player_enabled(state, owner):
 		return 0.0
 	var bonus := 0.0
-	if detachment_for(state, owner) == "infernal-lance" and malefic_ability(state, squad) == "unholy-hunger":
+	if has_detachment(state, owner, "infernal-lance") and malefic_ability(state, squad) == "unholy-hunger":
 		bonus += 3.0
-	if detachment_for(state, owner) == "iconoclast-fiefdom" and _squad_has_keyword(state, squad, "DAMNED"):
+	if has_detachment(state, owner, "iconoclast-fiefdom") and _squad_has_keyword(state, squad, "DAMNED"):
 		for model: Dictionary in state.get("units", {}).values():
 			if int(model.get("owner", -1)) == owner and int(model.get("wounds", 0)) > 0 and _squad_has_enhancement(state, int(model.get("squad", -1)), "cruel-lashmaster") and Geometry.distance_to_target(state, model, squad) <= 6.0 + Terrain.EPSILON:
 				bonus += 2.0
@@ -619,14 +638,14 @@ static func invulnerable_save_override(state: Dictionary, unit: Dictionary, mele
 	var best := 0
 	if _buff_active(state, squad, "diabolic-bulwark") and not melee:
 		best = 4
-	if detachment_for(state, _squad_owner(state, squad)) == "infernal-lance" and malefic_ability(state, squad) == "unnatural-fortitude":
+	if has_detachment(state, _squad_owner(state, squad), "infernal-lance") and malefic_ability(state, squad) == "unnatural-fortitude":
 		best = 5 if best == 0 else mini(best, 5)
 	return best
 
 static func feels_no_pain_for_unit(state: Dictionary, unit: Dictionary) -> Array:
 	var squad := int(unit.get("squad", -1))
 	var result: Array = []
-	if detachment_for(state, _squad_owner(state, squad)) == "infernal-lance" and malefic_ability(state, squad) == "unnatural-fortitude":
+	if has_detachment(state, _squad_owner(state, squad), "infernal-lance") and malefic_ability(state, squad) == "unnatural-fortitude":
 		result.append({"target": 6, "against": "any"})
 	if _buff_active(state, squad, "feral-arrogance") or _buff_active(state, squad, "rune-cursed-stronghold"):
 		result.append({"target": 5, "against": "mortal"})
@@ -642,9 +661,9 @@ static func applies_weapon_bonus(state: Dictionary, squad: int, target_squad: in
 		profile["keywords"] = {}
 	var keywords: Dictionary = profile["keywords"]
 	if not melee:
-		if detachment_for(state, owner) == "iconoclast-fiefdom" and _squad_has_keyword(state, squad, "DAMNED") and is_marked(state, target_squad):
+		if has_detachment(state, owner, "iconoclast-fiefdom") and _squad_has_keyword(state, squad, "DAMNED") and is_marked(state, target_squad):
 			keywords["lethal-hits"] = true
-		if detachment_for(state, owner) == "houndpack-lance" and _squad_has_keyword(state, squad, "WAR DOG"):
+		if has_detachment(state, owner, "houndpack-lance") and _squad_has_keyword(state, squad, "WAR DOG"):
 			var marked := marked_prey_for(state, owner)
 			if marked == target_squad:
 				keywords["sustained-hits"] = maxi(1, int(keywords.get("sustained-hits", 0)))
@@ -680,7 +699,7 @@ static func oc_bonus(state: Dictionary, model_id: int) -> int:
 static func stratagem_cp_discount(state: Dictionary, player: int, squad: int, stratagem_id: String = "") -> int:
 	if not player_enabled(state, player):
 		return 0
-	if detachment_for(state, player) != "iconoclast-fiefdom" or stratagem_id != "heroic-intervention":
+	if not has_detachment(state, player, "iconoclast-fiefdom") or stratagem_id != "heroic-intervention":
 		return 0
 	if not _squad_has_keyword(state, squad, "DAMNED"):
 		return 0
@@ -693,7 +712,7 @@ static func stratagem_cp_discount(state: Dictionary, player: int, squad: int, st
 static func start_command(state: Dictionary) -> void:
 	for owner_var: Variant in state.get("chaos_knights", {}).get("secondary", {}).get("owners", []):
 		var owner := int(owner_var)
-		if detachment_for(state, owner) != "houndpack-lance":
+		if not has_detachment(state, owner, "houndpack-lance"):
 			continue
 		var marked := marked_prey_for(state, owner)
 		if marked >= 0:
@@ -736,7 +755,7 @@ static func can_use_stratagem(state: Dictionary, player: int, squad: int, strata
 	if not STRATAGEMS.has(stratagem_id):
 		return "Unsupported Chaos Knights stratagem: " + stratagem_id
 	var rec: Dictionary = STRATAGEMS[stratagem_id]
-	if not player_enabled(state, player) or detachment_for(state, player) != str(rec.get("detachment", "")):
+	if not player_enabled(state, player) or not has_detachment(state, player, str(rec.get("detachment", ""))):
 		return "This stratagem belongs to another detachment."
 	if not _phase_matches(str(rec.get("phase", "any")), _phase_key(state)):
 		return "This stratagem is used in the %s phase." % str(rec.get("phase", "any"))

@@ -2,6 +2,7 @@ extends SceneTree
 ## Focused checks for the eight remaining Tyranids secondary detachments.
 const Rules = preload("res://scripts/edition_11/tyranids_rules.gd")
 const DetachmentCatalog = preload("res://scripts/edition_11/detachment_catalog.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 
 var failures := 0
 
@@ -129,7 +130,9 @@ func run() -> void:
 	_add(state, 1, 1, 1, "trygon", Vector2.ZERO, ["TYRANIDS", "TRYGON", "BURROWER", "MONSTER"])
 	_add(state, 2, 2, 2, "intercessor-squad", Vector2(10, 0), ["ADEPTUS ASTARTES", "INFANTRY"])
 	check(Rules.burrower_applies(state, 1), "Trygons are Burrowers")
-	check(Rules.hit_reroll(state, 1, 1, 2, false) == "ones", "Surprise Assault re-rolls Hit 1s")
+	var surprise_ctx := {}
+	var surprise_fired := EffectDescriptorEngine.apply_to_combat(state, 1, 2, 1, false, surprise_ctx, {"keywords": {}})
+	check(Rules.hit_reroll(state, 1, 1, 2, false) == "none" and str(surprise_ctx.get("hit_reroll", "none")) == "ones" and surprise_fired.any(func(row: Dictionary) -> bool: return str(row.get("id", "")) == "subterranean-hit-reroll"), "Surprise Assault authoritative descriptor re-rolls Hit 1s once")
 	Rules.place_tunnel_marker(state, 1, Vector2.ZERO)
 	check(Rules.tunnel_marker_ingress_applies(state, 1, Vector2(3, 0)), "Tunnel Markers enable ingress within 9\"")
 
@@ -138,7 +141,9 @@ func run() -> void:
 	_add(state, 1, 1, 1, "lictor", Vector2.ZERO, ["TYRANIDS", "LICTOR", "VANGUARD INVADER", "INFANTRY"])
 	_add(state, 2, 2, 2, "intercessor-squad", Vector2(10, 0), ["ADEPTUS ASTARTES", "INFANTRY", "CHARACTER"])
 	check(Rules.mindhunger_applies(state, 1), "Lictors gain Mindhunger")
-	check(Rules.hit_reroll(state, 1, 1, 2, false) == "ones", "Mindhunger re-rolls Hit 1s against Characters")
+	var mindhunger_ctx := {}
+	var mindhunger_fired := EffectDescriptorEngine.apply_to_combat(state, 1, 2, 1, false, mindhunger_ctx, {"keywords": {}})
+	check(Rules.hit_reroll(state, 1, 1, 2, false) == "none" and str(mindhunger_ctx.get("hit_reroll", "none")) == "ones" and mindhunger_fired.any(func(row: Dictionary) -> bool: return str(row.get("id", "")) == "ambush-hit-reroll"), "Mindhunger authoritative descriptor re-rolls Hit 1s against Characters once")
 
 	# Talons of the Norn Queen: Higher Imperatives.
 	state = _state("talons-of-the-norn-queen")

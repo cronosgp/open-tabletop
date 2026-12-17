@@ -11,12 +11,30 @@ const CheckpointBarrier = preload("res://tests/network_checkpoint_barrier.gd")
 
 var game: Node
 var is_host := false
+var cross_machine_test := false
+
+func requested_host_address() -> String:
+	for argument in OS.get_cmdline_user_args():
+		if str(argument).begins_with("--host-address="):
+			var address := str(argument).trim_prefix("--host-address=").strip_edges()
+			if not address.is_empty():
+				return address
+	return "127.0.0.1"
+
+func requested_port() -> int:
+	for argument in OS.get_cmdline_user_args():
+		if str(argument).begins_with("--port="):
+			var raw := str(argument).trim_prefix("--port=").strip_edges()
+			if raw.is_valid_int():
+				return clampi(int(raw), LanInfo.MIN_PORT, LanInfo.MAX_PORT)
+	return LanInfo.DEFAULT_PORT
 
 func _initialize() -> void:
 	call_deferred("run")
 
 func wait_for(predicate: Callable, label: String, timeout: float = 25.0) -> bool:
-	var deadline := Time.get_ticks_msec() + int(timeout * 1000.0)
+	var effective_timeout := maxf(timeout, 60.0) if cross_machine_test else timeout
+	var deadline := Time.get_ticks_msec() + int(effective_timeout * 1000.0)
 	while Time.get_ticks_msec() < deadline:
 		if predicate.call():
 			return true
@@ -55,8 +73,8 @@ func _setup_saved_army_game() -> void:
 		option.set_pressed_no_signal(false)
 	game.stratagem_choice.set_pressed_no_signal(true)
 	game.reroll_choice.set_pressed_no_signal(true)
-	game.lan_panel.set_port(24560)
-	game.address.text = "127.0.0.1"
+	game.lan_panel.set_port(requested_port())
+	game.address.text = requested_host_address()
 	game._start_saved_match(false)
 
 func _select_list(owner: int) -> Dictionary:
@@ -168,6 +186,7 @@ func _finish_game(code: int) -> void:
 
 func run() -> void:
 	is_host = "--host-test" in OS.get_cmdline_user_args()
+	cross_machine_test = "--cross-machine-test" in OS.get_cmdline_user_args()
 	if is_host:
 		_unit_checks()
 	_setup_saved_army_game()
@@ -176,7 +195,7 @@ func run() -> void:
 		game._host()
 		game._dismiss_home(1, false)
 		assert(game.lan_status_banner.visible, "Host banner must explain LAN endpoint while waiting for Player 2")
-		if not await wait_for(func(): return game.guest_id != 0, "initial guest auth"):
+		if not await wait_for(func(): return game.guest_id != 0, "initial guest auth", 180.0 if cross_machine_test else 25.0):
 			await _finish_game(1)
 			return
 		assert(not game.lan_status_banner.visible, "Banner hides once Player 2 authenticates")
@@ -190,7 +209,7 @@ func run() -> void:
 		game.local_visual_armies[1] = {
 			"schema_version": 1,
 			"faction": "Space Marines",
-			"entries": [{"unit_id": "40kdc:11e:adeptus-astartes:intercessor-squad", "copies": 1, "visual_variants": ["host-only-variant"]}],
+			"entries": [{"unit_id": "40kdc:11e:adeptus-astartes:intercessor-squad", "models": 5, "copies": 1, "visual_variants": ["host-only-variant"]}],
 		}
 		if not await wait_for(func(): return game.state.get("phase", "") == "deployment", "deployment starts"):
 			await _finish_game(1)
@@ -246,7 +265,7 @@ func run() -> void:
 			await _finish_game(1)
 			return
 		var resolved_state_hash: String = CheckpointBarrier.digest(game.state)
-		await create_timer(0.35).timeout
+		await create_timer(2.5 if cross_machine_test else 0.35).timeout
 
 		# Verify host-confirmed seat release when paused.
 		var second_drop_peer: int = game.guest_id
@@ -263,15 +282,21 @@ func run() -> void:
 		assert(str(game.host_session.get("token", "")) != paused_token, "Fresh guest claim issues a new seat token")
 		assert(CheckpointBarrier.digest(game.state) == resolved_state_hash)
 		print("LAN RECONNECT MID-DECISION HOST: PASS; hash=" + resolved_state_hash)
-		await create_timer(0.6).timeout
+		print("FINAL STATE SHA-256 (canonical): " + resolved_state_hash)
+		await create_timer(1.5 if cross_machine_test else 0.6).timeout
 		await _finish_game(0)
 		return
 
 	# Client flow
-	game._join()
-	if not await wait_for(func(): return game.mode == "client" and game.status.text == "State synchronized with host." and game.saved_army_pickers[2].item_count > 1, "guest ready for army selection"):
-		await _finish_game(1)
-		return
+	for _join_try in range(4 if cross_machine_test else 1):
+		game._join()
+		if await wait_for(func(): return (game.mode == "client" and game.status.text == "State synchronized with host." and game.saved_army_pickers[2].item_count > 1) or (cross_machine_test and game.mode == "local" and game.status.text == "Connection failed."), "guest ready for army selection", 45.0 if cross_machine_test else 25.0):
+			if game.mode == "client":
+				break
+		if not cross_machine_test or _join_try == 3:
+			await _finish_game(1)
+			return
+		await create_timer(2.0).timeout
 	var p2_selection := _select_list(2)
 	assert(not p2_selection.is_empty())
 	game._submit_saved_army()
@@ -328,12 +353,13 @@ func run() -> void:
 	if not await wait_for(func(): return game.mode == "local" and game.reconnect_coordinator.has_target(), "client observes second disconnect"):
 		await _finish_game(1)
 		return
-	await create_timer(0.4).timeout
+	await create_timer(1.2 if cross_machine_test else 0.4).timeout
 	game.lan_status_banner.reconnect_button.pressed.emit()
 	if not await wait_for(func(): return game.mode == "client" and int(game.state.get("revision", -1)) > pending_rev, "client rejoins after seat release"):
 		await _finish_game(1)
 		return
 	assert(CheckpointBarrier.digest(game.state) == client_resolved_hash)
 	print("LAN RECONNECT MID-DECISION CLIENT: PASS; hash=" + client_resolved_hash)
+	print("FINAL STATE SHA-256 (canonical): " + client_resolved_hash)
 	await create_timer(0.3).timeout
 	await _finish_game(0)

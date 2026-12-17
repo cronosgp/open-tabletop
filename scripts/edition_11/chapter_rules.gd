@@ -3,6 +3,7 @@ extends RefCounted
 const CurrentMarineProfiles = preload("res://scripts/edition_11/current_reference_marine_profiles.gd")
 const AbilityCatalog = preload("res://scripts/edition_11/unit_ability_catalog.gd")
 const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 const ID := "space-marine-conditional-chapter-keywords-v8-deathwing-terminator-squad"
 const DETACHMENT_CHAPTERS := {
 	"wrath-of-the-rock": "DARK ANGELS",
@@ -133,12 +134,16 @@ static func resolve_and_apply(state: Dictionary, detachment_assignments: Diction
 		var chapter := selected
 		if chapter.is_empty() and not represented.is_empty():
 			chapter = represented[0]
-		var detachment := str(detachment_assignments.get(owner, detachment_assignments.get(str(owner), "none")))
-		var required_chapter := required_chapter_for_detachment(detachment)
-		if chapter.is_empty() and not required_chapter.is_empty():
-			chapter = required_chapter
-		elif not required_chapter.is_empty() and chapter != required_chapter:
-			return {"error": "%s requires %s Chapter context for Player %d." % [detachment_name(detachment), CurrentMarineProfiles.chapter_name(required_chapter), owner]}
+		var raw_det: Variant = detachment_assignments.get(owner, detachment_assignments.get(str(owner), "none"))
+		var det_list: Array[String] = DetachmentStateScript.normalize_ids(raw_det)
+		if det_list.is_empty():
+			det_list.append("none")
+		for detachment: String in det_list:
+			var required_chapter := required_chapter_for_detachment(detachment)
+			if chapter.is_empty() and not required_chapter.is_empty():
+				chapter = required_chapter
+			elif not required_chapter.is_empty() and chapter != required_chapter:
+				return {"error": "%s requires %s Chapter context for Player %d." % [detachment_name(detachment), CurrentMarineProfiles.chapter_name(required_chapter), owner]}
 		if not chapter.is_empty() and not has_current_adeptus_astartes:
 			return {"error": "Player %d's Chapter context requires a current-reference Adeptus Astartes roster." % owner}
 		resolved[owner] = chapter

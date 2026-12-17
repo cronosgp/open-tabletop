@@ -9,6 +9,7 @@ const Objectives = preload("res://scripts/edition_11/objectives.gd")
 const Profiles = preload("res://scripts/edition_11/current_reference_votann_profiles.gd")
 const Secondary = preload("res://scripts/edition_11/votann_secondary_detachments.gd")
 const DatasheetAbilities = preload("res://scripts/edition_11/votann_unit_abilities.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 
 const FACTION_NAME := "Leagues of Votann"
 const PRIORITISED_EFFICIENCY_ID := "000010432"
@@ -78,9 +79,12 @@ static func enable(state: Dictionary, detachment_by_owner: Dictionary = {}) -> v
 	var votann: Dictionary = state.votann
 	for owner: Variant in detachment_by_owner:
 		var owner_int := int(owner)
-		var det := str(detachment_by_owner[owner]).strip_edges().to_lower()
+		var req_ids: Array[String] = DetachmentStateScript.normalize_ids(detachment_by_owner[owner])
+		var det: String = (req_ids[0] if not req_ids.is_empty() else str(detachment_by_owner[owner])).strip_edges().to_lower()
 		if det.is_empty() or det == "none":
 			det = DETACHMENT_ID
+		if req_ids.size() > 1:
+			DetachmentStateScript.register_owner_detachments(state, owner_int, req_ids)
 		votann.detachments[owner_int] = det
 		if owner_int not in votann.owners and is_votann_player(state, owner_int):
 			votann.owners.append(owner_int)
@@ -88,12 +92,14 @@ static func enable(state: Dictionary, detachment_by_owner: Dictionary = {}) -> v
 			votann.yield_points[owner_int] = 0
 		if not votann.efficiency_modes.has(owner_int):
 			votann.efficiency_modes[owner_int] = MODE_HOSTILE
-		if det == "mercenary-oathband" and not votann.get("mercenary_mode", {}).has(owner_int):
+		var all_dets := DetachmentStateScript.owner_detachments(state, owner_int, det)
+		if "mercenary-oathband" in all_dets and not votann.get("mercenary_mode", {}).has(owner_int):
 			if not votann.has("mercenary_mode"):
 				votann.mercenary_mode = {}
 			votann.mercenary_mode[owner_int] = MODE_HOSTILE
-		if DETACHMENTS.has(det):
-			Capabilities.admit(state, det, str(DETACHMENTS[det].get("source_id", "")))
+		for det_id: String in all_dets:
+			if DETACHMENTS.has(det_id):
+				Capabilities.admit(state, det_id, str(DETACHMENTS[det_id].get("source_id", "")))
 	DatasheetAbilities.ensure_state(state)
 	for capability: String in DATASHEET_CAPABILITIES:
 		Capabilities.admit(state, capability, DatasheetAbilities.ID)

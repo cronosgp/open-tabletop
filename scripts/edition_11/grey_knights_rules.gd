@@ -7,8 +7,10 @@ const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
 const Objectives = preload("res://scripts/edition_11/objectives.gd")
 const RandomStat = preload("res://scripts/edition_11/random_characteristic.gd")
 const AbilityCatalog = preload("res://scripts/edition_11/unit_ability_catalog.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 
 const DatasheetAbilities = preload("res://scripts/edition_11/grey_knights_unit_abilities.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 
 const ID := "grey-knights-11e-brotherhood-strike-v1"
 const DETACHMENT_ID := "brotherhood-strike"
@@ -824,6 +826,18 @@ static func detachment_for(state: Dictionary, owner: int) -> String:
 		return str(detachments[str(owner)])
 	return str(state.grey_knights.get("detachment", DETACHMENT_ID))
 
+static func detachments_for(state: Dictionary, owner: int) -> Array[String]:
+	var primary := detachment_for(state, owner)
+	if primary.is_empty():
+		return []
+	return DetachmentStateScript.owner_detachments(state, owner, primary)
+
+static func has_detachment(state: Dictionary, owner: int, detachment_id: String) -> bool:
+	var primary := detachment_for(state, owner)
+	if primary.is_empty():
+		return false
+	return DetachmentStateScript.has_detachment(state, owner, detachment_id, primary)
+
 static func enhancement_allowed_for_unit(enhancement_id: String, identity: String, keywords: Array) -> bool:
 	if not ENHANCEMENTS.has(enhancement_id):
 		return false
@@ -863,11 +877,19 @@ static func enable(state: Dictionary, detachment: Variant = DETACHMENT_ID) -> vo
 		if not is_grey_knights_player(state, owner):
 			continue
 		owners.append(owner)
-		var selected := str(requested.get(owner, requested.get(str(owner), legacy_detachment)))
+		var raw_req: Variant = requested.get(owner, requested.get(str(owner), legacy_detachment))
+		var req_ids: Array[String] = DetachmentStateScript.normalize_ids(raw_req)
+		var selected: String = req_ids[0] if not req_ids.is_empty() else DETACHMENT_ID
 		if selected.is_empty():
 			selected = DETACHMENT_ID
 		detachments[owner] = selected
+		if req_ids.size() > 1:
+			DetachmentStateScript.register_owner_detachments(state, owner, req_ids)
 	var selected_values: Array[String] = []
+	for owner_key: int in owners:
+		for sel_id: String in DetachmentStateScript.owner_detachments(state, owner_key, detachments.get(owner_key, null)):
+			if sel_id not in selected_values:
+				selected_values.append(sel_id)
 	for selected: Variant in detachments.values():
 		if str(selected) not in selected_values:
 			selected_values.append(str(selected))
@@ -953,11 +975,11 @@ static func _squad_has_enhancement(state: Dictionary, squad: int, enhancement_id
 # ---------------------------------------------------------------------------
 
 static func duty_before_all_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "hallowed-conclave" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "hallowed-conclave") \
 		and _squad_has_keyword(state, squad, "TERMINATOR") and _squad_has_keyword(state, squad, "GREY KNIGHTS")
 
 static func channelled_force(state: Dictionary, squad: int, mode: String) -> Dictionary:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "banishers":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "banishers"):
 		return {"error": "Channelled Force requires the Banishers detachment."}
 	if not _squad_has_keyword(state, squad, "GREY KNIGHTS"):
 		return {"error": "Channelled Force requires a Grey Knights unit."}
@@ -966,23 +988,30 @@ static func channelled_force(state: Dictionary, squad: int, mode: String) -> Dic
 	return {"ok": true, "mode": mode}
 
 static func mailed_fist_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "sanctic-spearhead" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "sanctic-spearhead") \
 		and _squad_has_keyword(state, squad, "VEHICLE") and _squad_has_keyword(state, squad, "GREY KNIGHTS")
 
+static func advance_override(state: Dictionary, squad: int) -> int:
+	if not enabled(state):
+		return 0
+	if EffectDescriptorEngine.is_authoritative("sanctic-move"):
+		return EffectDescriptorEngine.passive_total_for_state("move_bonus", state, squad, -1, {"advanced_this_turn": true})
+	return 6 if mailed_fist_applies(state, squad) else 0
+
 static func prescient_redeployment_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "augurium-task-force" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "augurium-task-force") \
 		and _squad_has_keyword(state, squad, "GREY KNIGHTS") and int(state.get("battle_round", 1)) >= 2
 
 static func dauntless_champions_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "argent-assault" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "argent-assault") \
 		and (_squad_has_keyword(state, squad, "PALADIN SQUAD") or _squad_has_slug(state, squad, "paladin-squad"))
 
 static func searing_soulflame_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "fires-of-purgation" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "fires-of-purgation") \
 		and (_squad_has_keyword(state, squad, "PURGATION SQUAD") or _squad_has_slug(state, squad, "purgation-squad"))
 
 static func echojump_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "immaterial-interdiction" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "immaterial-interdiction") \
 		and (_squad_has_keyword(state, squad, "INTERCEPTOR SQUAD") or _squad_has_slug(state, squad, "interceptor-squad"))
 
 static func _target_has_keyword(state: Dictionary, target_squad: int, keyword: String) -> bool:
@@ -1173,11 +1202,17 @@ static func deep_strike_setup_this_turn(state: Dictionary, squad: int) -> bool:
 	var sq: Dictionary = state.squads[squad]
 	return bool(sq.get("set_up_this_turn", false)) and bool(sq.get("set_up_with_deep_strike", false))
 
+static func record_ingress_setup(state: Dictionary, squad: int) -> void:
+	if not enabled(state) or not state.get("squads", {}).has(squad):
+		return
+	if bool(state.squads[squad].get("set_up_with_deep_strike", false)):
+		record_deep_strike_setup(state, squad)
+
 static func fury_of_titan_active(state: Dictionary, squad: int) -> bool:
 	if not enabled(state):
 		return false
 	var owner := _squad_owner(state, squad)
-	if detachment_for(state, owner) != DETACHMENT_ID:
+	if not has_detachment(state, owner, DETACHMENT_ID):
 		return false
 	return deep_strike_setup_this_turn(state, squad)
 
@@ -1235,7 +1270,7 @@ static func can_reroll_charge(state: Dictionary, squad: int) -> bool:
 static func activate_stratagem(state: Dictionary, owner: int, strat_id: String, squad: int) -> Dictionary:
 	if not enabled(state):
 		return {"error": "Grey Knights rules are not enabled."}
-	if detachment_for(state, owner) != DETACHMENT_ID or not STRATAGEMS.has(strat_id):
+	if not has_detachment(state, owner, DETACHMENT_ID) or not STRATAGEMS.has(strat_id):
 		return {"error": "Unsupported Brotherhood Strike stratagem."}
 	if _squad_owner(state, squad) != owner or _squad_units(state, squad, true).is_empty():
 		return {"error": "Target unit must belong to the active Grey Knights player."}
@@ -1607,39 +1642,7 @@ static func hit_bonus(state: Dictionary, squad: int, model: int, target_squad: i
 static func in_hallowed_ground(state: Dictionary, squad: int) -> bool:
 	if not enabled(state):
 		return false
-	if bool(state.grey_knights.get("hallowed_ground_override", {}).get(squad, false)):
-		return true
-	var owner := _squad_owner(state, squad)
-	if detachment_for(state, owner) != "warpbane-task-force":
-		return false
-	var units := _squad_units(state, squad, true)
-	if units.is_empty():
-		return false
-	# Within 6" of any friendly Purifier Squad unit (or Purifier Squad itself).
-	if _squad_has_slug(state, squad, "purifier-squad") or _squad_has_keyword(state, squad, "PURIFIER SQUAD"):
-		return true
-	for uid: Variant in state.get("units", {}):
-		var pur: Dictionary = state.units[uid]
-		if int(pur.get("owner", -2)) != owner or int(pur.get("wounds", 0)) <= 0 or not bool(pur.get("on_battlefield", true)):
-			continue
-		if _unit_slug(pur) == "purifier-squad" or "PURIFIER SQUAD" in _normalized_keywords(pur):
-			for ally: Dictionary in units:
-				if Geometry.edge(pur, ally) <= 6.0 + Geometry.EPSILON:
-					return true
-	# Controlled No Man's Land objective >= half or owner's deployment zone objectives.
-	var nml_total := 0
-	var nml_owned := 0
-	for obj: Variant in state.get("mission", {}).get("objectives", []):
-		if not obj is Dictionary:
-			continue
-		var zone := str(obj.get("zone", "no_mans_land"))
-		if zone == "no_mans_land":
-			nml_total += 1
-			if int(obj.get("controller", 0)) == owner:
-				nml_owned += 1
-	if nml_total > 0 and nml_owned * 2 >= nml_total:
-		return true
-	return false
+	return EffectDescriptorEngine.wholly_in_hallowed_ground(state, squad)
 
 static func hit_reroll(state: Dictionary, squad: int, model: int, target_squad: int, melee: bool, _weapon_keywords: Dictionary = {}) -> String:
 	if not enabled(state):
@@ -1651,9 +1654,11 @@ static func hit_reroll(state: Dictionary, squad: int, model: int, target_squad: 
 		if melee and mslug == "grand-master-in-nemesis-dreadknight" and (_squad_has_keyword(state, target_squad, "MONSTER") or _squad_has_keyword(state, target_squad, "VEHICLE")):
 			return "all"
 	var owner := _squad_owner(state, squad)
-	if detachment_for(state, owner) == "warpbane-task-force" and _squad_has_keyword(state, squad, "GREY KNIGHTS"):
+	if has_detachment(state, owner, "warpbane-task-force") and _squad_has_keyword(state, squad, "GREY KNIGHTS") \
+			and not EffectDescriptorEngine.is_authoritative("warpbane-hit-reroll") \
+			and not EffectDescriptorEngine.is_authoritative("warpbane-hit-reroll-full"):
 		return "all" if (_squad_has_slug(state, squad, "purifier-squad") or in_hallowed_ground(state, squad)) else "ones"
-	if fury_of_titan_active(state, squad):
+	if fury_of_titan_active(state, squad) and not EffectDescriptorEngine.is_authoritative("brotherhood-hit-reroll"):
 		return "ones"
 	if _squad_has_enhancement(state, squad, "sigil-of-the-hunt"):
 		return "ones"
@@ -1679,7 +1684,7 @@ static func wound_reroll(state: Dictionary, squad: int, model: int, target_squad
 			return "all"
 	if _squad_has_slug(state, squad, "purifier-squad"):
 		return "all" if _squad_near_objective(state, target_squad) else "ones"
-	if fury_of_titan_active(state, squad):
+	if fury_of_titan_active(state, squad) and not EffectDescriptorEngine.is_authoritative("brotherhood-wound-reroll"):
 		return "ones"
 	return "none"
 

@@ -121,7 +121,7 @@ func _initialize() -> void:
 	var pending_hail: Dictionary = s.detachment_stratagems.get("hail_of_vengeance_pending", {})
 	var complete_hail := C._complete_attack_resolution_frame(s, "attack:hail-test")
 	var hail_decision := C.UnitActions.pending_decision(s)
-	check(not hail_frame.is_empty() and complete_hail.is_empty() and hail_decision.get("source", "") == "unit-actions" and hail_decision.get("priority_player_id", -1) == 1 and hail_decision.get("timing", "") == "shooting:vengeful-reaction", "Hail of Vengeance is exposed as the defending player's normalized post-attack decision")
+	check(not hail_frame.is_empty() and complete_hail.is_empty() and hail_decision.get("source", "") == "unit-actions" and hail_decision.get("priority_player_id", -1) == 1 and hail_decision.get("timing", "") == "shooting:post-shot-reaction", "Hail of Vengeance is exposed as the defending player's normalized post-attack decision")
 	check(not C.PhaseCloseGate.close_request_error(s, 2, s.revision).is_empty() and str(hail_decision.get("resume_frame_id", "")) == str(C.ResolutionFrames.current(s).get("frame_id", "")), "The Hail decision blocks phase close and retains the suspended attack continuation")
 	var hail := submit_choice(s, 1, "detachment-stratagem", 1, -1, D.HAIL_OF_VENGEANCE)
 	check(pending_hail.get("victims", []).has(1) and str(hail.get("error", "")).is_empty() and s.cp[1] == 1, "Hail of Vengeance is offered through the normalized command after a model is destroyed and costs 2 CP")

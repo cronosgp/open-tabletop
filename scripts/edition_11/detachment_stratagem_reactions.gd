@@ -402,7 +402,7 @@ static func after_attacks(host, s: Dictionary, attacker: int, targets: Array, ki
 			s.detachment_stratagems.gravis_suppression_pending.erase(attacker)
 			if not suppression_targets.is_empty():
 				s.detachment_stratagems.gravis_suppression_pending[attacker] = {"owner": owner, "phase_key": host.phase_key(s), "targets": suppression_targets}
-	if s.squads.has(attacker) and host.Doctrines.detachment_for(s, int(s.squads[attacker].get("owner", -1))) == "tactical-brethren" and "tactical-brethren" in s.detachment_stratagems.get("modes", []) and s.phase == "shooting" and int(s.active) == int(s.squads[attacker].owner):
+	if s.squads.has(attacker) and host.Doctrines.has_detachment(s, int(s.squads[attacker].get("owner", -1)), "tactical-brethren") and "tactical-brethren" in s.detachment_stratagems.get("modes", []) and s.phase == "shooting" and int(s.active) == int(s.squads[attacker].owner):
 		var hit_targets: Array[int] = []
 		var batches: Array = prepared.get("batches", [])
 		var pools: Array = resolved.get("pools", [])

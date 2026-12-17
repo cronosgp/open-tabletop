@@ -45,6 +45,20 @@ static func is_rect_zone(raw: Variant) -> bool:
 		return true
 	return raw is Dictionary and str(raw.get("kind", "")).to_lower() == "rect"
 
+static func is_empty_zone(raw: Variant) -> bool:
+	if raw == null:
+		return true
+	var zone := zone_from_value(raw)
+	if str(zone.get("kind", "")) == "polygon":
+		var pts_var: Variant = zone.get("points", PackedVector2Array())
+		var pts: PackedVector2Array = PackedVector2Array(pts_var) if pts_var is Array or pts_var is PackedVector2Array else PackedVector2Array()
+		return pts.size() < 3
+	var rect: Variant = zone.get("rect", Rect2())
+	if not rect is Rect2:
+		return true
+	var rect_value: Rect2 = rect
+	return rect_value.size == Vector2.ZERO
+
 static func _point_in_polygon_margin(point: Vector2, pts: PackedVector2Array, margin: float) -> bool:
 	if pts.size() < 3:
 		return false
@@ -312,6 +326,52 @@ static func zone_area(zone_raw: Variant) -> float:
 		area = maxf(1.0, area - 0.25 * PI * r * r)
 	return area
 
+static func blocked_zone_area_polygon(zone_raw: Variant, feature_poly: PackedVector2Array) -> float:
+	if feature_poly.size() < 3:
+		return 0.0
+	var zone := zone_from_value(zone_raw)
+	var zone_poly: PackedVector2Array
+	if zone.kind == "rect":
+		zone_poly = BaseGeometry.polygon_from_rect(zone.rect)
+	else:
+		zone_poly = zone.get("points", PackedVector2Array())
+		if zone.has("exclude_circle"):
+			# Subtract an excluded center circle by bounded sampling inside the polygon intersection.
+			var excluded: Dictionary = zone.exclude_circle
+			var intersections := Geometry2D.intersect_polygons(zone_poly, feature_poly)
+			if intersections.is_empty():
+				return 0.0
+			var bounds := Rect2()
+			var first := true
+			for polygon: PackedVector2Array in intersections:
+				var polygon_bounds := BaseGeometry.polygon_aabb(polygon)
+				if first:
+					bounds = polygon_bounds
+					first = false
+				else:
+					bounds = bounds.merge(polygon_bounds)
+			var nx := maxi(2, mini(48, int(ceilf(bounds.size.x * 2.0))))
+			var ny := maxi(2, mini(48, int(ceilf(bounds.size.y * 2.0))))
+			var cell_area := (bounds.size.x / float(nx)) * (bounds.size.y / float(ny))
+			var blocked := 0.0
+			for ix in range(nx):
+				var px := bounds.position.x + (float(ix) + 0.5) * (bounds.size.x / float(nx))
+				for iy in range(ny):
+					var py := bounds.position.y + (float(iy) + 0.5) * (bounds.size.y / float(ny))
+					var point := Vector2(px, py)
+					if point.distance_to(excluded.center) < float(excluded.radius) - EPSILON:
+						continue
+					for polygon: PackedVector2Array in intersections:
+						if BaseGeometry.point_in_convex_polygon(point, polygon, 0.0):
+							blocked += cell_area
+							break
+			return blocked
+	var intersections := Geometry2D.intersect_polygons(zone_poly, feature_poly)
+	var area := 0.0
+	for polygon: PackedVector2Array in intersections:
+		area += BaseGeometry._polygon_area(polygon)
+	return area
+
 static func blocked_zone_area(zone_raw: Variant, feature_rect: Rect2) -> float:
 	var zone := zone_from_value(zone_raw)
 	if zone.kind == "rect":
@@ -390,9 +450,33 @@ static func in_no_mans_land(model: Dictionary, zone_a_raw: Variant, zone_b_raw: 
 		return false
 	return true
 
-static func point_in_territory(point: Vector2, own_zone_raw: Variant, opp_zone_raw: Variant, _board_size: Vector2) -> bool:
+static func _territory_line_points(territory_line: Dictionary) -> Dictionary:
+	if territory_line.is_empty():
+		return {}
+	var raw_a: Variant = territory_line.get("a", null)
+	var raw_b: Variant = territory_line.get("b", null)
+	if raw_a == null or raw_b == null:
+		return {}
+	var a := _to_vec2(raw_a)
+	var b := _to_vec2(raw_b)
+	var direction := b - a
+	if direction.length_squared() <= 1e-8:
+		return {}
+	return {"a": a, "direction": direction, "attacker_side": float(territory_line.get("attacker_side", 0.0))}
+
+static func point_in_territory(point: Vector2, own_zone_raw: Variant, opp_zone_raw: Variant, _board_size: Vector2, territory_line: Dictionary = {}) -> bool:
 	var own_zone := zone_from_value(own_zone_raw)
 	var opp_zone := zone_from_value(opp_zone_raw)
+	var line := _territory_line_points(territory_line)
+	if not line.is_empty():
+		var own_center := zone_center(own_zone)
+		var line_dir: Vector2 = line.direction
+		var own_side := (own_center - Vector2(line.a)).cross(line_dir)
+		if absf(own_side) > EPSILON:
+			var point_side := (point - Vector2(line.a)).cross(line_dir)
+			if absf(point_side) <= EPSILON:
+				return false
+			return signf(point_side) == signf(own_side)
 	if own_zone.kind == "rect" and opp_zone.kind == "rect":
 		var center: Vector2 = own_zone.rect.get_center()
 		var horizontal_split := absf(center.x) >= absf(center.y)
@@ -410,11 +494,23 @@ static func point_in_territory(point: Vector2, own_zone_raw: Variant, opp_zone_r
 	var proj := (point - midpoint).dot(axis.normalized())
 	return proj < -EPSILON
 
-static func model_outside_own_territory(model: Dictionary, own_zone_raw: Variant, opp_zone_raw: Variant, _board_size: Vector2) -> bool:
+static func model_outside_own_territory(model: Dictionary, own_zone_raw: Variant, opp_zone_raw: Variant, _board_size: Vector2, territory_line: Dictionary = {}) -> bool:
 	var own_zone := zone_from_value(own_zone_raw)
 	var opp_zone := zone_from_value(opp_zone_raw)
 	var own_center := zone_center(own_zone)
 	var opp_center := zone_center(opp_zone)
+	var line := _territory_line_points(territory_line)
+	if not line.is_empty():
+		var line_dir: Vector2 = line.direction
+		var own_side := (own_center - Vector2(line.a)).cross(line_dir)
+		if absf(own_side) <= EPSILON:
+			return false
+		var own_sign := signf(own_side)
+		for perimeter_point: Vector2 in _model_perimeter_points(model):
+			var side := (perimeter_point - Vector2(line.a)).cross(line_dir)
+			if side * own_sign >= -EPSILON:
+				return false
+		return true
 	if own_zone.kind == "rect" and opp_zone.kind == "rect":
 		var horizontal_split := absf(own_center.x) >= absf(own_center.y)
 		var owner_on_negative := own_center.x < 0.0 if horizontal_split else own_center.y < 0.0
@@ -438,11 +534,23 @@ static func model_outside_own_territory(model: Dictionary, own_zone_raw: Variant
 			return false
 	return true
 
-static func model_wholly_in_territory(model: Dictionary, own_zone_raw: Variant, opp_zone_raw: Variant, _board_size: Vector2) -> bool:
+static func model_wholly_in_territory(model: Dictionary, own_zone_raw: Variant, opp_zone_raw: Variant, _board_size: Vector2, territory_line: Dictionary = {}) -> bool:
 	var own_zone := zone_from_value(own_zone_raw)
 	var opp_zone := zone_from_value(opp_zone_raw)
 	var own_center := zone_center(own_zone)
 	var opp_center := zone_center(opp_zone)
+	var line := _territory_line_points(territory_line)
+	if not line.is_empty():
+		var line_dir: Vector2 = line.direction
+		var own_side := (own_center - Vector2(line.a)).cross(line_dir)
+		if absf(own_side) <= EPSILON:
+			return false
+		var own_sign := signf(own_side)
+		for perimeter_point: Vector2 in _model_perimeter_points(model):
+			var side := (perimeter_point - Vector2(line.a)).cross(line_dir)
+			if side * own_sign <= EPSILON:
+				return false
+		return true
 	if own_zone.kind == "rect" and opp_zone.kind == "rect":
 		var horizontal_split := absf(own_center.x) >= absf(own_center.y)
 		var owner_on_negative := own_center.x < 0.0 if horizontal_split else own_center.y < 0.0

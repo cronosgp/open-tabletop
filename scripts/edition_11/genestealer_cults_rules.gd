@@ -6,8 +6,10 @@ const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
 const Objectives = preload("res://scripts/edition_11/objectives.gd")
 const RandomStat = preload("res://scripts/edition_11/random_characteristic.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 
 const DatasheetAbilities = preload("res://scripts/edition_11/genestealer_cults_unit_abilities.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 
 const ID := "genestealer-cults-11e-host-of-ascension-v1"
 const DETACHMENT_ID := "host-of-ascension"
@@ -776,6 +778,18 @@ static func detachment_for(state: Dictionary, owner: int) -> String:
 		return str(detachments[str(owner)])
 	return str(state.genestealer_cults.get("detachment", DETACHMENT_ID))
 
+static func detachments_for(state: Dictionary, owner: int) -> Array[String]:
+	var primary := detachment_for(state, owner)
+	if primary.is_empty():
+		return []
+	return DetachmentStateScript.owner_detachments(state, owner, primary)
+
+static func has_detachment(state: Dictionary, owner: int, detachment_id: String) -> bool:
+	var primary := detachment_for(state, owner)
+	if primary.is_empty():
+		return false
+	return DetachmentStateScript.has_detachment(state, owner, detachment_id, primary)
+
 static func enhancement_allowed_for_unit(enhancement_id: String, identity: String, keywords: Array) -> bool:
 	if not ENHANCEMENTS.has(enhancement_id):
 		return false
@@ -833,12 +847,20 @@ static func enable(state: Dictionary, detachment: Variant = DETACHMENT_ID) -> vo
 		if not is_genestealer_cults_player(state, owner):
 			continue
 		owners.append(owner)
-		var selected := str(requested.get(owner, requested.get(str(owner), legacy_detachment)))
+		var raw_req: Variant = requested.get(owner, requested.get(str(owner), legacy_detachment))
+		var req_ids: Array[String] = DetachmentStateScript.normalize_ids(raw_req)
+		var selected: String = req_ids[0] if not req_ids.is_empty() else DETACHMENT_ID
 		if selected.is_empty():
 			selected = DETACHMENT_ID
 		detachments[owner] = selected
+		if req_ids.size() > 1:
+			DetachmentStateScript.register_owner_detachments(state, owner, req_ids)
 		resurgence[owner] = base_resurgence
 	var selected_values: Array[String] = []
+	for owner_key: int in owners:
+		for sel_id: String in DetachmentStateScript.owner_detachments(state, owner_key, detachments.get(owner_key, null)):
+			if sel_id not in selected_values:
+				selected_values.append(sel_id)
 	for selected: Variant in detachments.values():
 		if str(selected) not in selected_values:
 			selected_values.append(str(selected))
@@ -948,14 +970,14 @@ static func _squad_owner(state: Dictionary, squad: int) -> int:
 # ---------------------------------------------------------------------------
 
 static func unquestioning_fanaticism_applies(state: Dictionary, squad: int) -> bool:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "xenocreed-congregation":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "xenocreed-congregation"):
 		return false
 	if not (_squad_has_keyword(state, squad, "ACOLYTE HYBRIDS") or _squad_has_keyword(state, squad, "HYBRID METAMORPHS") or _squad_has_keyword(state, squad, "NEOPHYTE HYBRIDS")):
 		return false
 	return bool(state.get("squads", {}).get(squad, {}).get("attached", false))
 
 static func rapid_takeover_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "outlander-claw" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "outlander-claw") \
 		and (_squad_has_keyword(state, squad, "MOUNTED") or _squad_has_keyword(state, squad, "VEHICLE"))
 
 static func mark_overlapping_fire(state: Dictionary, enemy_squad: int) -> void:
@@ -966,20 +988,20 @@ static func overlapping_fire_applies(state: Dictionary, enemy_squad: int) -> boo
 	return int(state.get("genestealer_cults", {}).get("overlapping_fire", {}).get(enemy_squad, -1)) == int(state.get("turn", -2))
 
 static func psionic_parasitism_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "final-day" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "final-day") \
 		and _squad_has_keyword(state, squad, "GENESTEALER CULTS")
 
 static func killer_reputation_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "heroes-of-the-uprising" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "heroes-of-the-uprising") \
 		and (_squad_has_keyword(state, squad, "KELERMORPH") or _squad_has_keyword(state, squad, "LOCUS") \
 			or _squad_has_keyword(state, squad, "REDUCTUS SABOTEUR") or _squad_has_keyword(state, squad, "SANCTUS"))
 
 static func enemy_within_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "purestrain-broodswarm" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "purestrain-broodswarm") \
 		and _squad_has_keyword(state, squad, "PURESTRAIN GENESTEALERS")
 
 static func hordes_of_the_faithful_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "xenocult-masses" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "xenocult-masses") \
 		and _squad_has_keyword(state, squad, "NEOPHYTE HYBRIDS") \
 		and bool(state.get("squads", {}).get(squad, {}).get("in_terrain", false))
 
@@ -1332,7 +1354,7 @@ static func reinforcements_buff_active(state: Dictionary, squad: int) -> bool:
 	if not enabled(state):
 		return false
 	var owner := _squad_owner(state, squad)
-	if detachment_for(state, owner) != DETACHMENT_ID and not has_enhancement(state, squad, "a-chink-in-their-armour"):
+	if not has_detachment(state, owner, DETACHMENT_ID) and not has_enhancement(state, squad, "a-chink-in-their-armour"):
 		return false
 	return state.genestealer_cults.get("reinforcements_buffed", {}).has(squad)
 
@@ -1354,7 +1376,7 @@ static func scrambler_array_min_distance(state: Dictionary, attacker_owner: int,
 static func activate_stratagem(state: Dictionary, owner: int, strat_id: String, squad: int, secondary_squad: int = -1, target_enemy_squad: int = -1) -> Dictionary:
 	if not enabled(state):
 		return {"error": "Genestealer Cults rules are not enabled."}
-	if detachment_for(state, owner) != DETACHMENT_ID or not STRATAGEMS.has(strat_id):
+	if not has_detachment(state, owner, DETACHMENT_ID) or not STRATAGEMS.has(strat_id):
 		return {"error": "Unsupported Host of Ascension stratagem."}
 	var strat: Dictionary = STRATAGEMS[strat_id]
 	if _squad_owner(state, squad) != owner:
@@ -1512,7 +1534,7 @@ static func charge_bonus(state: Dictionary, squad: int) -> int:
 	var active: Variant = state.genestealer_cults.get("our_time_is_nigh_active", {}).get(squad, {})
 	if active is Dictionary and int(active.get("turn", -1)) == int(state.get("turn", -2)):
 		bonus += 2
-	if detachment_for(state, _squad_owner(state, squad)) == "biosanctic-broodsurge" and _is_biosanctic_unit(state, squad):
+	if has_detachment(state, _squad_owner(state, squad), "biosanctic-broodsurge") and _is_biosanctic_unit(state, squad):
 		bonus += 1
 	return bonus
 
@@ -1544,7 +1566,7 @@ static func ignores_cover(state: Dictionary, squad: int, target_squad: int, mele
 	if not enabled(state) or melee:
 		return false
 	var owner := _squad_owner(state, squad)
-	if detachment_for(state, owner) == DETACHMENT_ID and reinforcements_buff_active(state, squad):
+	if has_detachment(state, owner, DETACHMENT_ID) and reinforcements_buff_active(state, squad):
 		return true
 	var mark: Variant = state.genestealer_cults.get("survey_augur_marked", {}).get(target_squad, {})
 	if mark is Dictionary and int(mark.get("turn", -1)) == int(state.get("turn", -2)) and str(mark.get("phase", "")) == str(state.get("phase", "")):
@@ -1580,7 +1602,7 @@ static func hit_reroll(state: Dictionary, squad: int, model: int, target_squad: 
 		var pt: Variant = state.genestealer_cults.get("priority_target_marked", {}).get(target_squad, {})
 		if pt is Dictionary and int(pt.get("turn", -1)) == int(state.get("turn", -2)) and str(pt.get("phase", "")) == str(state.get("phase", "")):
 			return "ones"
-	if killer_reputation_applies(state, squad):
+	if killer_reputation_applies(state, squad) and not EffectDescriptorEngine.is_authoritative("killer-hit-reroll"):
 		return "ones"
 	return "none"
 
@@ -1606,7 +1628,7 @@ static func wound_reroll(state: Dictionary, squad: int, model: int, target_squad
 			return "failed"
 	if _squad_has_slug(state, squad, "acolyte-hybrids-with-hand-flamers") and (not melee or true):
 		return "failed" if _squad_near_objective(state, target_squad) else "ones"
-	if killer_reputation_applies(state, squad):
+	if killer_reputation_applies(state, squad) and not EffectDescriptorEngine.is_authoritative("killer-wound-reroll"):
 		return "ones"
 	return "none"
 
@@ -1650,7 +1672,7 @@ static func melee_attack_bonus(state: Dictionary, model: int, weapon: Variant) -
 	var bonus := 0
 	if state.get("units", {}).has(model):
 		var squad := int(state.units[model].get("squad", -1))
-		if squad >= 0 and bool(state.get("squads", {}).get(squad, {}).get("charged", false)) and detachment_for(state, _squad_owner(state, squad)) == "biosanctic-broodsurge" and _is_biosanctic_unit(state, squad):
+		if squad >= 0 and bool(state.get("squads", {}).get(squad, {}).get("charged", false)) and has_detachment(state, _squad_owner(state, squad), "biosanctic-broodsurge") and _is_biosanctic_unit(state, squad):
 			bonus += 1
 	var weapon_name := str(weapon.get("name", "")) if weapon is Dictionary else str(weapon)
 	if weapon_name != "Injector goad" and weapon_name != "injector-goad":
@@ -1666,9 +1688,9 @@ static func apply_weapon_bonuses(state: Dictionary, squad: int, model: int, targ
 	if not profile.has("keywords"):
 		profile.keywords = kw
 	var owner := _squad_owner(state, squad)
-	if melee and bool(state.get("squads", {}).get(squad, {}).get("charged", false)) and detachment_for(state, owner) == "biosanctic-broodsurge" and _is_biosanctic_unit(state, squad):
+	if melee and bool(state.get("squads", {}).get(squad, {}).get("charged", false)) and has_detachment(state, owner, "biosanctic-broodsurge") and _is_biosanctic_unit(state, squad):
 		profile.attacks = RandomStat.add_bonus(profile.attacks, 1)
-	if detachment_for(state, owner) == DETACHMENT_ID and reinforcements_buff_active(state, squad):
+	if has_detachment(state, owner, DETACHMENT_ID) and reinforcements_buff_active(state, squad):
 		kw["sustained-hits"] = maxi(1, int(kw.get("sustained-hits", 0)))
 		kw["ignores-cover"] = true
 	if not melee and has_enhancement(state, squad, "a-chink-in-their-armour") and reinforcements_buff_active(state, squad):
@@ -1707,6 +1729,8 @@ static func oc_bonus(state: Dictionary, model_id: int) -> int:
 	var unit: Dictionary = state.units[model_id]
 	var squad := int(unit.get("squad", -1))
 	if rapid_takeover_applies(state, squad) and not bool(state.get("squads", {}).get(squad, {}).get("battle_shocked", false)):
+		if EffectDescriptorEngine.is_authoritative("rapid-takeover-oc"):
+			return EffectDescriptorEngine.passive_total_for_state("oc_bonus", state, squad, model_id)
 		return 1
 	return 0
 

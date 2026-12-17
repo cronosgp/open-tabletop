@@ -364,6 +364,10 @@ func test_surge_routes() -> void:
 	state.units[enemy].wounds = 0
 	state.units[mover].radius = 0.5
 	state.units[blocker].radius = 0.5
+	# Keep footprint geometry consistent with the simplified 0.5" radii:
+	# reachability certificates derive inscribed radii from the base profile.
+	state.units[mover].base = {"shape": "circle", "radius_inches": 0.5}
+	state.units[blocker].base = {"shape": "circle", "radius_inches": 0.5}
 	state.units[mover].position = Vector2(1.1, 0)
 	state.units[blocker].position = Vector2(-1.1, 0)
 	state.terrain.areas = [{"name": "Formation wall", "category": "legacy", "bounds": Rect2(-0.5, -10, 1.0, 20), "features": [{"bounds": Rect2(-0.5, -10, 1.0, 20), "height": 3.0, "blocks_end": true}]}]
@@ -719,6 +723,7 @@ func test_surge_cross_surface_access_gap() -> void:
 	var mover: int = movers[0]
 	state.units[mover].wounds = 1
 	state.units[mover].radius = 0.25
+	state.units[mover].base = {"shape": "circle", "radius_inches": 0.25}
 	state.units[mover].position = Vector2(-3.0, 0.0)
 	state.units[mover].elevation = 0.0
 	var blockers: Array[Vector2] = [Vector2(2.0, 0.0), Vector2(1.5, 1.3), Vector2(1.5, -1.3)]
@@ -726,6 +731,7 @@ func test_surge_cross_surface_access_gap() -> void:
 		var blocker: int = enemies[index]
 		state.units[blocker].wounds = 1
 		state.units[blocker].radius = 0.25
+		state.units[blocker].base = {"shape": "circle", "radius_inches": 0.25}
 		state.units[blocker].position = blockers[index]
 		state.units[blocker].elevation = 0.0
 	var access_wall := Rect2(-0.2, -0.5, 0.4, 1.0)
@@ -1043,6 +1049,7 @@ func test_surge_multiple_surface_transitions() -> void:
 	for model: int in [first_mover, second_mover, enemy]:
 		state.units[model].wounds = 1
 		state.units[model].radius = 0.25
+		state.units[model].base = {"shape": "circle", "radius_inches": 0.25}
 	state.units[first_mover].position = Vector2(-0.7, 0.0)
 	state.units[second_mover].position = Vector2(-0.7, 0.5)
 	state.units[enemy].position = Vector2(10.0, 10.0)
@@ -1121,6 +1128,7 @@ func test_surge_multilevel_solo_objective_closest() -> void:
 	var mover: int = movers[0]
 	state.units[mover].wounds = 1
 	state.units[mover].radius = 0.25
+	state.units[mover].base = {"shape": "circle", "radius_inches": 0.25}
 	state.units[mover].position = Vector2(-0.7, 0.0)
 	state.units[mover].elevation = 0.0
 	var first_wall := Rect2(-0.1, -50.0, 0.2, 100.0)
@@ -1166,6 +1174,7 @@ func test_surge_three_surface_transitions() -> void:
 	var mover: int = movers[0]
 	state.units[mover].wounds = 1
 	state.units[mover].radius = 0.25
+	state.units[mover].base = {"shape": "circle", "radius_inches": 0.25}
 	state.units[mover].position = Vector2(-0.7, 0.0)
 	state.units[mover].elevation = 0.0
 	var first_wall := Rect2(-0.1, -50.0, 0.2, 100.0)
@@ -1222,6 +1231,7 @@ func test_surge_ground_intermediate_surface_route() -> void:
 	var mover: int = movers[0]
 	state.units[mover].wounds = 1
 	state.units[mover].radius = 0.25
+	state.units[mover].base = {"shape": "circle", "radius_inches": 0.25}
 	state.units[mover].position = Vector2(-0.7, 0.0)
 	state.units[mover].elevation = 1.0
 	var source_wall := Rect2(-0.1, -50.0, 0.2, 100.0)
@@ -1277,6 +1287,7 @@ func test_surge_same_floor_ground_detour() -> void:
 		allocations.append({"model": model, "wounds_before": wounds_before, "wounds_after": 0})
 	state.units[mover].wounds = 1
 	state.units[mover].radius = 0.25
+	state.units[mover].base = {"shape": "circle", "radius_inches": 0.25}
 	state.units[mover].position = Vector2(-0.5, 0.0)
 	state.units[mover].elevation = 1.8
 	var destination := Vector2(0.5, 0.0)
@@ -1332,6 +1343,7 @@ func test_surge_same_height_surface_transition() -> void:
 	state.units[second_mover].wounds = 1
 	for model: int in [mover, second_mover]:
 		state.units[model].radius = 0.25
+		state.units[model].base = {"shape": "circle", "radius_inches": 0.25}
 		state.units[model].elevation = 1.0
 	state.units[mover].position = Vector2(-1.5, -0.5)
 	state.units[second_mover].position = Vector2(-1.5, 0.5)
@@ -1408,6 +1420,7 @@ func test_duplicate_surface_ids_do_not_connect_platforms() -> void:
 	var mover: int = movers[0]
 	state.units[mover].wounds = 1
 	state.units[mover].radius = 0.25
+	state.units[mover].base = {"shape": "circle", "radius_inches": 0.25}
 	state.units[mover].position = Vector2(-8.0, 0.0)
 	state.units[mover].elevation = 1.0
 	var first_floor := {"id": "reused-floor-id", "name": "First disconnected floor", "bounds": Rect2(-10.0, -4.0, 4.0, 8.0),

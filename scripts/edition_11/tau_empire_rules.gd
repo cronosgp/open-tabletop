@@ -3,7 +3,9 @@ extends RefCounted
 ## Kauyon (000000781: Patient Hunter 000008441), Enhancements, Stratagems.
 
 const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 const DatasheetAbilities = preload("res://scripts/edition_11/tau_empire_unit_abilities.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 
 const ID := "tau-empire-11e-kauyon-v1"
 const DETACHMENT_ID := "kauyon"
@@ -177,7 +179,22 @@ static func enhancement_allowed_for_unit(enhancement_id: String, identity: Strin
 	return true
 
 static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 2: DETACHMENT_ID}) -> void:
-	var det_map: Dictionary = detachments if detachments is Dictionary else {1: str(detachments), 2: str(detachments)}
+	var raw_map: Dictionary = {}
+	if detachments is Dictionary:
+		raw_map = detachments
+	elif detachments is Array:
+		var arr_ids: Array[String] = DetachmentStateScript.normalize_ids(detachments)
+		var first_id: String = arr_ids[0] if not arr_ids.is_empty() else DETACHMENT_ID
+		raw_map = {1: arr_ids if arr_ids.size() > 1 else first_id, 2: arr_ids if arr_ids.size() > 1 else first_id}
+	else:
+		raw_map = {1: str(detachments), 2: str(detachments)}
+	var det_map: Dictionary = {}
+	for raw_k: Variant in raw_map:
+		var ids: Array[String] = DetachmentStateScript.normalize_ids(raw_map[raw_k])
+		var primary_id: String = ids[0] if not ids.is_empty() else DETACHMENT_ID
+		det_map[raw_k] = primary_id
+		if ids.size() > 1:
+			DetachmentStateScript.register_owner_detachments(state, int(raw_k), ids)
 	state["tau_empire"] = {
 		"enabled": true,
 		"detachments": det_map,
@@ -192,7 +209,17 @@ static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 
 	Capabilities.admit(state, "kauyon", ID)
 	for capability: String in DATASHEET_CAPABILITIES:
 		Capabilities.admit(state, capability, DatasheetAbilities.ID)
-	for detachment_id: String in det_map.values():
+	var admitted_det_caps: Array[String] = []
+	for owner_key: int in [1, 2]:
+		var fallback_det: Variant = det_map.get(owner_key, det_map.get(str(owner_key), null))
+		for detachment_id: String in DetachmentStateScript.owner_detachments(state, owner_key, fallback_det):
+			if detachment_id not in admitted_det_caps:
+				admitted_det_caps.append(detachment_id)
+	for extra_val: Variant in det_map.values():
+		var extra_id := str(extra_val)
+		if not extra_id.is_empty() and extra_id not in admitted_det_caps:
+			admitted_det_caps.append(extra_id)
+	for detachment_id: String in admitted_det_caps:
 		if SUPPORTED_DETACHMENT_CAPABILITIES.has(detachment_id):
 			Capabilities.admit(state, detachment_id, ID)
 	for sq_var: Variant in state.get("squads", {}):
@@ -207,6 +234,16 @@ static func enabled(state: Dictionary) -> bool:
 
 static func detachment_for(state: Dictionary, owner: int) -> String:
 	return str(state.get("tau_empire", {}).get("detachments", {}).get(owner, DETACHMENT_ID))
+
+static func detachments_for(state: Dictionary, owner: int) -> Array[String]:
+	if not enabled(state):
+		return []
+	return DetachmentStateScript.owner_detachments(state, owner, detachment_for(state, owner))
+
+static func has_detachment(state: Dictionary, owner: int, detachment_id: String) -> bool:
+	if not enabled(state):
+		return false
+	return DetachmentStateScript.has_detachment(state, owner, detachment_id, detachment_for(state, owner))
 
 static func start_command(state: Dictionary) -> void:
 	if not enabled(state):
@@ -299,14 +336,13 @@ static func apply_weapon_bonuses(state: Dictionary, squad: int, model_id: int, t
 		profile["keywords"] = kws
 		return
 	var owner := _squad_owner(state, squad)
-	var det := detachment_for(state, owner)
 	var round_num := int(state.get("round", 1))
 	# Kroot Hunting Pack: Nomadic Hunter and Kroothawk Flock.
 	if _squad_has_enhancement(state, squad, "nomadic-hunter"):
 		kws["assault"] = true
 	if _squad_has_enhancement(state, squad, "kroothawk-flock"):
 		kws["ignores-cover"] = true
-	if det == "montka":
+	if has_detachment(state, owner, "montka"):
 		var has_exemplar := false
 		for u: Dictionary in _squad_units(state, squad, true):
 			if str(u.get("enhancement_id", "")) == "exemplar-of-the-montka":
@@ -316,9 +352,7 @@ static func apply_weapon_bonuses(state: Dictionary, squad: int, model_id: int, t
 			kws["assault"] = true
 			if is_guided_against(state, squad, target_squad):
 				kws["lethal-hits"] = true
-		profile["keywords"] = kws
-		return
-	if det == DETACHMENT_ID:
+	if has_detachment(state, owner, DETACHMENT_ID):
 		var active_rounds := round_num >= 3
 		if not active_rounds:
 			for u: Dictionary in _squad_units(state, squad, true):
@@ -328,15 +362,15 @@ static func apply_weapon_bonuses(state: Dictionary, squad: int, model_id: int, t
 		if active_rounds:
 			var sh := 2 if is_guided_against(state, squad, target_squad) else 1
 			kws["sustained-hits"] = maxi(int(kws.get("sustained-hits", 0)), sh)
-	# Retaliation Cadre: Bonded Heroes.
-	if det == "retaliation-cadre" and _squad_has_keyword(state, squad, "BATTLESUIT"):
+	# Retaliation Cadre: Bonded Heroes (owned by authoritative descriptors).
+	if has_detachment(state, owner, "retaliation-cadre") and _squad_has_keyword(state, squad, "BATTLESUIT"):
 		var distance := _distance_to_target(state, model_id, target_squad)
-		if distance <= 12.001:
+		if distance <= 12.001 and not EffectDescriptorEngine.is_authoritative("retaliation-strength"):
 			profile["strength"] = int(profile.get("strength", 0)) + 1
-		if distance <= 8.001:
+		if distance <= 8.001 and not EffectDescriptorEngine.is_authoritative("retaliation-ap"):
 			profile["ap"] = int(profile.get("ap", 0)) - 1
 	# Experimental Prototype Cadre: Superior Craftsmanship and weapon upgrades.
-	if det == "experimental-prototype-cadre" and _squad_has_keyword(state, squad, "BATTLESUIT") and _squad_has_keyword(state, squad, "CHARACTER"):
+	if has_detachment(state, owner, "experimental-prototype-cadre") and _squad_has_keyword(state, squad, "BATTLESUIT") and _squad_has_keyword(state, squad, "CHARACTER"):
 		profile["range_inches"] = float(profile.get("range_inches", 0.0)) + 6.0
 	if _squad_has_enhancement(state, squad, "thermoneutronic-projector") and _weapon_name_has(profile, "flamer"):
 		profile["strength"] = int(profile.get("strength", 0)) + 2
@@ -520,7 +554,7 @@ static func _weapon_name_has(profile: Dictionary, fragment: String) -> bool:
 # --- Auxiliary Cadre: Integrated Command Structure -----------------------
 
 static func mark_prey(state: Dictionary, squad: int, enemy_squad: int) -> Dictionary:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "auxiliary-cadre":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "auxiliary-cadre"):
 		return {"error": "Harnessed Alien Instincts requires the Auxiliary Cadre detachment."}
 	if not (_squad_has_keyword(state, squad, "KROOT") or _squad_has_keyword(state, squad, "VESPID STINGWINGS")):
 		return {"error": "Harnessed Alien Instincts requires a Kroot or Vespid Stingwings unit."}
@@ -534,7 +568,7 @@ static func is_prey_marked(state: Dictionary, enemy_squad: int) -> bool:
 	return record is Dictionary and int(record.get("turn", -1)) == int(state.get("turn", -2)) and str(record.get("phase", "")) == str(state.get("phase", ""))
 
 static func localised_stealth_projectors_applies(state: Dictionary, squad: int) -> bool:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "auxiliary-cadre":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "auxiliary-cadre"):
 		return false
 	if not (_squad_has_slug(state, squad, "ghostkeel-battlesuit") or _squad_has_slug(state, squad, "stealth-battlesuits")):
 		return false
@@ -553,7 +587,7 @@ static func localised_stealth_projectors_applies(state: Dictionary, squad: int) 
 # --- Advanced Acquisition Cadre: Expert Fieldcraft -----------------------
 
 static func expert_fieldcraft_applies(state: Dictionary, squad: int) -> bool:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "advanced-acquisition-cadre":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "advanced-acquisition-cadre"):
 		return false
 	return _squad_has_slug(state, squad, "pathfinder-team") or _squad_has_slug(state, squad, "stealth-battlesuits")
 
@@ -636,7 +670,7 @@ static func _stratagem_error(state: Dictionary, player: int, squad: int, stratag
 		return "Unknown stratagem: " + stratagem_id
 	var spec: Dictionary = STRATAGEMS[stratagem_id]
 	var wanted_detachment := str(spec.get("detachment", ""))
-	if not wanted_detachment.is_empty() and wanted_detachment != detachment_for(state, player):
+	if not wanted_detachment.is_empty() and not has_detachment(state, player, wanted_detachment):
 		return "%s requires the %s detachment." % [str(spec.get("name", stratagem_id)), wanted_detachment]
 	if not state.get("squads", {}).has(squad) or int(state.squads[squad].get("owner", -1)) != player:
 		return "Choose a living friendly unit."

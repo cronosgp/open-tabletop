@@ -38,6 +38,41 @@ UI_MENU_TRAINING_TOOLS,Training Tools,Ferramentas de Treino
 UI_MENU_RESULTS,Results,Resultados
 UI_MENU_GUIDE,Guide,Guia
 UI_MENU_EXIT,Exit,Sair
+UI_MENU_CLASSIC_BATTLES,Classic battles & starters,Batalhas clássicas e iniciais
+UI_CLASSIC_DIALOG_TITLE,Classic Battles & Starters,Batalhas Clássicas e Iniciais
+UI_CLASSIC_TAB_BATTLES,Classic & Starter Battles,Batalhas Clássicas e de Início
+UI_CLASSIC_TAB_FORMATIONS,Faction Formations,Formações de Facções
+UI_CLASSIC_TIER_ALL,All,Todas
+UI_CLASSIC_TIER_STARTER,Starters,Iniciais
+UI_CLASSIC_TIER_CLASSIC,Classic,Clássicas
+UI_CLASSIC_TIER_STRIKE_FORCE,Strike Force,Strike Force
+UI_CLASSIC_USE_LAYOUT_A,Use Layout A,Usar Layout A
+UI_CLASSIC_RANDOM_LAYOUT,Random A/B/C,Aleatório A/B/C
+UI_CLASSIC_ALLIES,Allies,Aliados
+UI_CLASSIC_TIER_SKIRMISH,Skirmish,Escaramuça
+UI_CLASSIC_FACTION_ALL,All factions,Todas as facções
+UI_CLASSIC_LAUNCH_BATTLE,Launch Battle,Iniciar Batalha
+UI_CLASSIC_LOAD_SETUP,Load into New Match Setup,Carregar na Configuração da Partida
+UI_CLASSIC_ASSIGN_P1,Assign to Player 1,Atribuir ao Jogador 1
+UI_CLASSIC_ASSIGN_P2,Assign to Player 2,Atribuir ao Jogador 2
+UI_CLASSIC_CLONE_BUILDER,Clone to Army Builder,Clonar para o Construtor de Exércitos
+UI_CLASSIC_SWAP_SIDES,Swap sides,Trocar lados
+UI_CLASSIC_SCOPE_LOCAL,11e Local Catalog · Legality Checked,Catálogo Local 11e · Legalidade Verificada
+UI_CLASSIC_BADGE_STARTER,Starter Skirmish,Escaramuça Inicial
+UI_CLASSIC_BADGE_CLASSIC,Classic Incursion,Incursão Clássica
+UI_CLASSIC_BADGE_STRIKE_FORCE,Strike Force · 2000 pts,Strike Force · 2000 pts
+UI_CLASSIC_LEGALITY_OK,Legality checked · matched play,Legalidade verificada · jogo competitivo
+UI_CLASSIC_LEGALITY_FAILED,Legality check failed,Verificação de legalidade falhou
+UI_CLASSIC_PLAYER1,Player 1,Jogador 1
+UI_CLASSIC_PLAYER2,Player 2,Jogador 2
+UI_CLASSIC_WARLORD,Warlord,Warlord
+UI_CLASSIC_BROWSE,Browse Classic Battles & Starters…,Procurar Batalhas Clássicas e Iniciais…
+UI_CLASSIC_BROWSE_TOOLTIP,"Launch a curated starter skirmish or classic incursion battle, or assign any faction formation to a player.","Inicie uma escaramuça inicial ou batalha de incursão clássica, ou atribua qualquer formação de facção a um jogador."
+UI_CLASSIC_BATTLEFIELD,Battlefield,Campo de Batalha
+UI_CLASSIC_DEPLOYMENT,Deployment,Deployment · Implantação
+UI_CLASSIC_STREAMLINED_ROUNDS,Streamlined 5-round mission,Missão simplificada de 5 rodadas
+UI_CLASSIC_CA_MISSION,Chapter Approved 2026-27 mission,Missão Chapter Approved 2026-27
+UI_CLASSIC_MULTI_DETACHMENT_RUNTIME,"Runtime: all selected detachments active simultaneously (DP stacked per 11e rules).","Em execução: todos os destacamentos selecionados ficam ativos simultaneamente (DP somados pelas regras da 11ª ed.)."
 UI_HUD_ACTIONS,Actions,Ações
 UI_HUD_HIDE,Hide,Ocultar
 UI_HUD_HIDE_PANEL,Hide panel,Ocultar painel
@@ -276,6 +311,9 @@ UI_FACTION_ACTIONS_TITLE,"Faction actions","Acoes de faccao"
 UI_FACTION_ACTIONS_EMPTY,"No faction actions available in this phase.","Nenhuma acao de faccao disponivel nesta fase."
 UI_FACTION_ACTIONS_STRATAGEMS,"Detachment stratagems","Estratagemas de destacamento"
 UI_FACTION_ACTIONS_ABILITIES,"Faction abilities","Habilidades de faccao"
+UI_FACTION_AUTO_PLACE,"Auto-place","Posicao automatica"
+UI_FACTION_CANCEL_PLACE,"Cancel","Cancelar"
+UI_FACTION_PLACE_HINT,"Right-click board to place · Esc to cancel","Clique com botao direito no tabuleiro para posicionar · Esc para cancelar"
 UI_YIELD_BUTTON,"%sYield: %s","%sYield: %s"
 UI_YIELD_OFF,"Off","Desligado"
 UI_YIELD_PHASE,"Phase","Fase"
@@ -288,3 +326,37 @@ UI_YIELD_TOAST_PASSED,"Player %d auto-passed (%s) · Yield: %s","Jogador %d pass
 UI_SELECT_WHOLE_SQUAD,"Select whole squad","Selecionar esquadrao inteiro"
 UI_SELECT_SINGLE_MODEL,"Select single model","Selecionar modelo unico"
 UI_ASSIGN_ALL_READY,"Assign all ready models (%d) to target","Atribuir todos os modelos prontos (%d) ao alvo"
+UI_PREVIEW_PLUNGING_FIRE,"Plunging Fire (+1 BS)","Fogo Descendente (+1 BS)"
+UI_PREVIEW_PLUNGING_TIP,"Elevated attacker gains +1 BS against a target unit containing a ground-level model.","Atacante elevado ganha +1 BS contra uma unidade alvo que contenha um modelo no nivel do solo."
+UI_PREVIEW_PLUNGING_NOT_APPLIED,"Plunging Fire: %s","Fogo Descendente: %s"
+UI_EDITOR_FLOOR_HEIGHTS,"Platform heights (rules geometry):","Alturas da plataforma (geometria de regras):"
+UI_VERTICAL_CLIMB,"climb","escalada"
+UI_VERTICAL_HORIZ,"horiz","horiz"
+UI_NETWORK_MODE_LABEL,Connection mode,Modo de conexao
+UI_NETWORK_MODE_DIRECT,Direct LAN,LAN direta
+UI_NETWORK_MODE_ONLINE,Online (Room Code),Online (Codigo da Sala)
+UI_ONLINE_SERVER_LABEL,Relay / Noray Server,Servidor Relay / Noray
+UI_ONLINE_SERVER_PLACEHOLDER,relay.example.com:8890,relay.exemplo.com:8890
+UI_ONLINE_SERVER_TOOLTIP,Noray server host:port. Leave blank until you have a relay server or self-host guide configured.,Host:porta do servidor Noray. Deixe em branco ate configurar um servidor relay ou o guia de auto-hospedagem.
+UI_ONLINE_HOST_BUTTON,Host Online,Hospedar Online
+UI_ONLINE_HOST_TIP,Register a room code and wait for an online player or spectator.,Registrar um codigo de sala e aguardar um jogador ou espectador online.
+UI_ONLINE_ROOM_PLACEHOLDER,Room code (e.g. OT-7K3M-9P2X),Codigo da sala (ex.: OT-7K3M-9P2X)
+UI_ONLINE_JOIN_BUTTON,Join Online,Entrar Online
+UI_ONLINE_SPECTATE_BUTTON,Spectate Online,Assistir Online
+UI_ONLINE_CANCEL_BUTTON,Cancel,Cancelar
+UI_ONLINE_COPY_CODE_BUTTON,Copy Code,Copiar Codigo
+UI_ONLINE_ROOM_LABEL,Room Code: %s,Codigo da Sala: %s
+UI_ONLINE_WAITING_PLAYER,Share this room code. Waiting for a player or spectator…,Compartilhe este codigo. Aguardando jogador ou espectador…
+UI_ONLINE_TRANSPORT_DIRECT,Direct P2P,P2P direto
+UI_ONLINE_TRANSPORT_RELAY,UDP Relay,Relay UDP
+UI_ONLINE_TRANSPORT_PENDING,Transport pending,Transporte pendente
+UI_ONLINE_RETRYING_RELAY,NAT punch failed — retrying via UDP Relay…,Perfuracao NAT falhou — tentando via Relay UDP…
+UI_ONLINE_SELF_HOST_TIP,Self-host guide: docker run -p 8890:8890 -p 8809:8809/udp ... ghcr.io/foxssake/noray:main,Guia de auto-hospedagem: docker run -p 8890:8890 -p 8809:8809/udp ... ghcr.io/foxssake/noray:main
+UI_ONLINE_FALLBACK_HELP,"If the relay is unavailable, use Direct LAN or a VPN with a port-forwarded host.","Se o relay estiver indisponivel, use LAN direta ou uma VPN com host encaminhado."
+UI_ONLINE_REGISTERING,Registering with Noray…,Registrando no Noray…
+UI_ONLINE_CONNECTING,Connecting via room code…,Conectando pelo codigo da sala…
+UI_ONLINE_CANCELLED,Online connection cancelled.,Conexao online cancelada.
+UI_ONLINE_COPIED,Copied room code %s.,Codigo da sala %s copiado.
+UI_ONLINE_SERVER_REQUIRED,Enter a Relay / Noray Server address first.,Informe primeiro um endereco do Servidor Relay / Noray.
+UI_ONLINE_ROOM_REQUIRED,Enter a room code first.,Informe primeiro um codigo de sala.
+UI_ONLINE_UNREACHABLE,Could not reach the Relay / Noray server. Check the address or self-host guide.,Nao foi possivel alcancar o servidor Relay / Noray. Verifique o endereco ou o guia de auto-hospedagem.

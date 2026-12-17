@@ -36,6 +36,7 @@ static func spawn_pieces(host) -> void:
 	host.allocation_markers.clear()
 	host.board_presentation_state.clear()
 	var appearance_indices_by_squad := {}
+	var visual_jobs: Array[Dictionary] = []
 	for id: int in host.state.units:
 		var unit_data: Dictionary = host.state.units[id]
 		var fp := BaseGeometry.footprint(unit_data)
@@ -117,8 +118,20 @@ static func spawn_pieces(host) -> void:
 			var appearance_key := "%d|%s" % [squad_id, definition]
 			if not appearance_indices_by_squad.has(appearance_key):
 				appearance_indices_by_squad[appearance_key] = host._local_unit_appearance_index(id)
-			host._sync_local_model_visual(id, int(appearance_indices_by_squad[appearance_key]))
+			visual_jobs.append({"model_id": id, "appearance_index": int(appearance_indices_by_squad[appearance_key])})
 	host._remember_player_side()
+	var visual_loader_script := preload("res://scripts/ui/async_board_visual_loader.gd")
+	var existing_loader: Variant = host.get("async_board_visual_loader") if host.get("async_board_visual_loader") != null else null
+	var async_active: bool = existing_loader != null and is_instance_valid(existing_loader) and bool(existing_loader.get("force_async_for_tests"))
+	if not async_active and visual_loader_script.should_use_async(host):
+		async_active = true
+		if existing_loader == null or not is_instance_valid(existing_loader):
+			existing_loader = host._async_board_visual_loader()
+	if async_active and existing_loader != null and is_instance_valid(existing_loader):
+		existing_loader.begin_batch(visual_jobs)
+	else:
+		for visual_job: Dictionary in visual_jobs:
+			host._sync_local_model_visual(int(visual_job.get("model_id", -1)), int(visual_job.get("appearance_index", -2)))
 	_update_lan_visual_readiness(host)
 
 static func _update_lan_visual_readiness(host) -> void:

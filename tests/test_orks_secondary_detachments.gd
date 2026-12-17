@@ -2,6 +2,7 @@ extends SceneTree
 ## Focused checks for the 13 remaining Orks standard detachments (Track B).
 ## Mirrors tests/test_drukhari_secondary_detachments.gd for the Orks rules module.
 const Rules = preload("res://scripts/edition_11/orks_rules.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 const DetachmentCatalog = preload("res://scripts/edition_11/detachment_catalog.gd")
 const OrksWaaagh = preload("res://scripts/edition_11/orks_waaagh.gd")
 const ArmyLegality = preload("res://scripts/edition_11/army_legality.gd")
@@ -215,7 +216,9 @@ func run() -> void:
 	_add(state, 2, 2, 2, "boyz", Vector2(10, 0), ["ORKS", "INFANTRY"])
 	state.mission = {"objectives": [{"kind": "circle", "position": Vector2.ZERO, "zone": "nml", "radius": 3.0}]}
 	state.phase = "shooting"
-	check(Rules.hit_reroll(state, 1, 1, 2, false) == "ones", "Wreckin' and Lootin' re-rolls Hit 1s while the unit is within range of an objective")
+	var wrecka_ctx := {}
+	var wrecka_fired := EffectDescriptorEngine.apply_to_combat(state, 1, 2, 1, false, wrecka_ctx, {"keywords": {}})
+	check(Rules.hit_reroll(state, 1, 1, 2, false) == "none" and str(wrecka_ctx.get("hit_reroll", "none")) == "ones" and wrecka_fired.any(func(row: Dictionary) -> bool: return str(row.get("id", "")) == "wreckas-hit-reroll"), "Wreckin' and Lootin' authoritative descriptor re-rolls Hit 1s once while the unit is within range of an objective")
 	check(Rules.enhancement_allowed_for_unit("supa-snazz-dakka", "40kdc:11e:orks:flash-gitz", ["ORKS", "INFANTRY"]), "Supa-snazz Dakka is legal on Flash Gitz")
 
 	# 10. Runt Swarm: Sneaky Little Gitz.
@@ -311,7 +314,10 @@ func run() -> void:
 	_add(wrecka_state, 1, 1, 1, "flash-gitz", Vector2.ZERO, ["ORKS", "INFANTRY"], "", 2)
 	_add(wrecka_state, 2, 2, 2, "boyz", Vector2(10, 0), ["ORKS", "INFANTRY"])
 	wrecka_state.mission = {"objectives": [{"kind": "circle", "position": Vector2.ZERO, "zone": "nml", "radius": 3.0}]}
-	check(FactionRegistry.hook_hit_reroll(wrecka_state, 1, 1, 2, false) == "ones", "FactionRegistry.hook_hit_reroll dispatches Wreckin' and Lootin'")
+	wrecka_state.phase = "shooting"
+	var wrecka_registry_ctx := {}
+	EffectDescriptorEngine.apply_to_combat(wrecka_state, 1, 2, 1, false, wrecka_registry_ctx, {"keywords": {}})
+	check(FactionRegistry.hook_hit_reroll(wrecka_state, 1, 1, 2, false) == "none" and str(wrecka_registry_ctx.get("hit_reroll", "none")) == "ones", "Wreckin' and Lootin' legacy branch is guarded and authoritative descriptor applies once through the combat context")
 
 	if failures == 0:
 		print("ORKS SECONDARY DETACHMENTS: PASS")

@@ -194,13 +194,15 @@ func run() -> void:
 	game.escape_reroll_choice.button_pressed = false
 	game._start_prepared_match()
 	game._save_match()
-	var old: Dictionary = game.MatchSave.read()
+	# Manual fixture writes must target the active slot path the loader
+	# reads, not the legacy default save path.
+	var old: Dictionary = game.MatchSave.read(game.match_save_path)
 	old.config.erase("escape_rerolls")
-	check(game.MatchSave.write(old.state, old.config, old.rng_state, old.attack_draft, game.MatchSave.PATH, old.session, old.journal).is_empty(), "Build old-config fixture")
+	check(game.MatchSave.write(old.state, old.config, old.rng_state, old.attack_draft, game.match_save_path, old.session, old.journal).is_empty(), "Build old-config fixture")
 	game._load_match()
 	check(not game.escape_rerolls and not game.state.stratagems.get("escape_rerolls", false), "Old saves default to disabled")
 	old.config.escape_rerolls = true
-	game.MatchSave.write(old.state, old.config, old.rng_state, old.attack_draft, game.MatchSave.PATH, old.session, old.journal)
+	game.MatchSave.write(old.state, old.config, old.rng_state, old.attack_draft, game.match_save_path, old.session, old.journal)
 	snapshot = var_to_bytes(game.state)
 	game._load_match()
 	check(var_to_bytes(game.state) == snapshot and "Desperate Escape" in game.status.text, "Conflicting save flag cannot replace the match")

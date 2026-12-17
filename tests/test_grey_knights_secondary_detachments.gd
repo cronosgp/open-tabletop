@@ -90,6 +90,7 @@ func run() -> void:
 	_add(state, 1, 1, 1, "nemesis-dreadknight", Vector2.ZERO, ["GREY KNIGHTS", "VEHICLE", "WALKER"])
 	_enable(state, "sanctic-spearhead")
 	check(Rules.mailed_fist_applies(state, 1), "Mailed Fist applies to Grey Knights Vehicles")
+	check(Rules.advance_override(state, 1) == 6, "Mailed Fist authoritative descriptor fixes Advance at +6\" without a roll")
 
 	# Augurium Task Force: Prescient Redeployment.
 	state = _state()

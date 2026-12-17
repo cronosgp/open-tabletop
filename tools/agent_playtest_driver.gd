@@ -60,6 +60,8 @@ var board_framed_key := ""
 var ineffective_clicks: Dictionary = {}
 var contact_attempts: Dictionary = {}
 var camera_out_of_bounds_count := 0
+var use_yield := false
+var yield_toggled := false
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -250,6 +252,38 @@ func _click_at(pos: Vector2, button_index: MouseButton) -> void:
 	rel.global_position = pos
 	rel.pressed = false
 	Input.parse_input_event(rel)
+
+## Press-drag-release with motion while held: the game's marquee path
+## needs >6px of motion under a held left button before release picking.
+func _drag_rect(from_pos: Vector2, to_pos: Vector2) -> void:
+	_mouse_at(from_pos)
+	await create_timer(0.03).timeout
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.position = from_pos
+	press.global_position = from_pos
+	press.pressed = true
+	Input.parse_input_event(press)
+	await create_timer(0.05).timeout
+	for i: int in range(1, 7):
+		_mouse_at(from_pos.lerp(to_pos, float(i) / 6.0))
+		await create_timer(0.03).timeout
+	var rel := InputEventMouseButton.new()
+	rel.button_index = MOUSE_BUTTON_LEFT
+	rel.position = to_pos
+	rel.global_position = to_pos
+	rel.pressed = false
+	Input.parse_input_event(rel)
+	await process_frame
+	await process_frame
+
+
+func _selected_models() -> Array:
+	if game == null or not game.has_method("_normalized_selected_models"):
+		return []
+	var v: Variant = game.call("_normalized_selected_models")
+	return v if v is Array else []
+
 
 func _click_button(entry: Dictionary, intent: String) -> bool:
 	if entry.is_empty():
@@ -789,6 +823,40 @@ func _try_move_for_squad(owner: int, turn: int) -> bool:
 		if not await _board_click_model(mid, MOUSE_BUTTON_LEFT, "select-mover"):
 			continue
 		await _wait(0.2)
+		# Whole-squad selection first (G shortcut, then marquee box-drag as
+		# fallback) so multi-model squads move as formations through the
+		# real batch-placement path instead of one model at a time.
+		var squad_models: Array = []
+		for other_mid: int in _living_models(owner):
+			if _squad_of(other_mid) == squad:
+				squad_models.append(other_mid)
+		var batch_selected: Array = []
+		if squad_models.size() > 1:
+			await _press_key(KEY_G)
+			await _wait(0.2)
+			batch_selected = _selected_models()
+			var via := "key_g"
+			if batch_selected.size() <= 1:
+				var area := _board_area()
+				var lo := Vector2(INF, INF)
+				var hi := Vector2(-INF, -INF)
+				for other_mid2: int in squad_models:
+					var sp: Vector2 = _screen_of_model(other_mid2)
+					if sp.x < -9000 or not area.has_point(sp):
+						continue
+					lo = Vector2(minf(lo.x, sp.x), minf(lo.y, sp.y))
+					hi = Vector2(maxf(hi.x, sp.x), maxf(hi.y, sp.y))
+				if lo.x < hi.x:
+					var from_pos := Vector2(clampf(lo.x - 40.0, area.position.x + 2.0, area.end.x - 2.0), clampf(lo.y - 40.0, area.position.y + 2.0, area.end.y - 2.0))
+					var to_pos := Vector2(clampf(hi.x + 40.0, area.position.x + 2.0, area.end.x - 2.0), clampf(hi.y + 40.0, area.position.y + 2.0, area.end.y - 2.0))
+					_log("BOARD_CLICK", {"intent": "marquee-drag", "model": mid, "button": str(MOUSE_BUTTON_LEFT), "at": [round(from_pos.x), round(from_pos.y)]})
+					board_click_count += 1
+					await _drag_rect(from_pos, to_pos)
+					await _wait(0.25)
+					batch_selected = _selected_models()
+					via = "drag"
+			if batch_selected.size() > 1:
+				_log("MARQUEE_SELECT", {"squad": squad, "count": batch_selected.size(), "via": via})
 		# Pick a normal-move style button if offered; otherwise right-clicking
 		# the table is the documented move request.
 		var scan := _scan()
@@ -800,6 +868,8 @@ func _try_move_for_squad(owner: int, turn: int) -> bool:
 		var rev_before_move := int(game.state.get("revision", -1))
 		if await _board_click_point(dest, MOUSE_BUTTON_RIGHT, "move-destination"):
 			did = true
+			if batch_selected.size() > 1:
+				_log("BATCH_MOVE", {"squad": squad, "count": batch_selected.size(), "dest": [round(dest.x * 10.0) / 10.0, round(dest.y * 10.0) / 10.0]})
 			await _wait(0.25)
 			await _shot("move_pending")
 			var scan2 := _scan()
@@ -911,6 +981,7 @@ func run() -> void:
 	probe = str(a.get("probe", "0")) == "1"
 	ui_probe = str(a.get("ui-probe", "0")) == "1"
 	melee_fixture = str(a.get("melee-fixture", "0")) == "1"
+	use_yield = str(a.get("use-yield", "0")) == "1"
 	deadline_sec = int(str(a.get("seconds", "1500")))
 	rng_seed = int(str(a.get("seed", "20261211")))
 	if not _ensure_out():
@@ -1044,6 +1115,29 @@ func run() -> void:
 			# Decision-camera plans tween (~0.28s): let the framing settle
 			# before judging/clicking model positions, like a player would.
 			await _wait(0.35)
+			# Optional Yield exercise: cycle Off -> Phase with the real Y key
+			# once per match, then read the button text back as evidence.
+			if use_yield and not yield_toggled and bool(game.get("combat_enabled")):
+				yield_toggled = true
+				var before_text := ""
+				for b: Dictionary in scan.get("buttons", []):
+					if str(b.get("text", "")).contains("Yield:"):
+						before_text = str(b.get("text", ""))
+						break
+				await _press_key(KEY_Y)
+				await _wait(0.3)
+				var after_text := ""
+				var scan_after := _scan()
+				for b2: Dictionary in scan_after.get("buttons", []):
+					if str(b2.get("text", "")).contains("Yield:"):
+						after_text = str(b2.get("text", ""))
+						break
+				var auto_pass_seen := false
+				for label_text: String in scan_after.get("labels", []):
+					if label_text.to_lower().contains("auto-pass"):
+						auto_pass_seen = true
+						break
+				_log("YIELD_TOGGLE", {"key": phase_key, "before": before_text, "after": after_text, "auto_pass_toast": auto_pass_seen})
 			if bool(game.get("combat_enabled")):
 				var z_now := float(game.get("zoom"))
 				var z_cap := DecisionCamera.max_zoom(game.state)

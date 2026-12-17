@@ -132,6 +132,12 @@ func run() -> void:
 	var configured := P.initial_state({"core_stratagems": true, "attack_rerolls": true}, {1: marine, 2: necron})
 	assert(P.from_setup(configured.saved_army_setup).pack_hash == configured.pack_hash)
 	game.attack_rerolls = false
+	# Align every earlier receiver settings gate with the configured state
+	# so receipt reaches (and fails at) the attack re-roll gate specifically.
+	game.unit_abilities = false
+	game.awakened_dynasty = false
+	game.combat_doctrines = false
+	game.reanimation_protocols = false
 	game.saved_army_mode = true
 	game.mode = "client"
 	game.submitted_army = necron

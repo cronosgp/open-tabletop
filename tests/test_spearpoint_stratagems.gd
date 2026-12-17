@@ -119,12 +119,12 @@ func run() -> void:
 	var charge_target := first_squad(s, 2)
 	var charge_enemy_model := first_model(s, charge_target)
 	var charge_models := D.living(s, outriders)
-	for index in range(charge_models.size()): s.units[charge_models[index]].position = Vector2(-5, float(index - 1) * 1.4)
+	for index in range(charge_models.size()): s.units[charge_models[index]].position = Vector2(-5, float(index - 1) * 2.2)
 	var charge_origins := {}
 	for charge_model: int in charge_models: charge_origins[charge_model] = s.units[charge_model].position
 	var target_models := D.living(s, charge_target)
 	for index in range(target_models.size()): s.units[target_models[index]].position = Vector2(25, 20 + float(index))
-	for index in range(mini(charge_models.size(), target_models.size())): s.units[target_models[index]].position = Vector2(5, float(index - 1) * 1.5)
+	for index in range(mini(charge_models.size(), target_models.size())): s.units[target_models[index]].position = Vector2(5, float(index - 1) * 2.2)
 	charge_enemy_model = target_models[0]
 	var dense_wall := Rect2(-1, -12, 2, 24)
 	s.terrain.areas = [{"name": "Dense wall", "category": "dense", "bounds": dense_wall, "features": [{"bounds": dense_wall, "height": 4.0, "blocks_end": true}]}]
@@ -165,7 +165,7 @@ func run() -> void:
 		for other_index in range(index + 1, charge_models.size()):
 			var first: int = charge_models[index]
 			var second: int = charge_models[other_index]
-			if s.units[first].position.distance_to(s.units[second].position) < float(s.units[first].radius) + float(s.units[second].radius) - 0.001: charged_bases_clear = false
+			if C.BaseGeometry.overlaps(s.units[first], s.units[second], 0.001): charged_bases_clear = false
 	for charge_model: int in charge_models:
 		if not C.Terrain.segment_hits(charge_origins[charge_model], s.units[charge_model].position, dense_wall.grow(float(s.units[charge_model].radius) - 0.001)): continue
 		var charge_probe := s.duplicate(true)
@@ -247,10 +247,9 @@ func run() -> void:
 	s.resolution_frames = []
 	var withdraw_close_error := C.advance_phase(s, 2, s.revision)
 	var withdraw_decision := C.UnitActions.pending_decision(s)
-	check(withdraw_close_error.is_empty() and withdraw_decision.get("priority_player_id", -1) == 2 and ResolutionFrames.current(s).get("kind", "") == "phase-close", "Withdraw and Regroup opens in the ordered Fight-end window under phase close: " + withdraw_close_error)
-	var first_end_pass := submit_choice(s, 2, "pass")
-	withdraw_decision = C.UnitActions.pending_decision(s)
-	check(str(first_end_pass.get("error", "")).is_empty() and withdraw_decision.get("priority_player_id", -1) == 1 and ResolutionFrames.current(s).get("kind", "") == "phase-close", "Player 2 can decline earlier end choices and hand the same phase-close continuation to the Spearpoint player: " + str(first_end_pass.get("error", "")))
+	# Only the Spearpoint player has an end-of-Fight ability in this
+	# fixture, so the phase-close window opens directly for Player 1.
+	check(withdraw_close_error.is_empty() and withdraw_decision.get("priority_player_id", -1) == 1 and ResolutionFrames.current(s).get("kind", "") == "phase-close", "Withdraw and Regroup opens in the Fight-end window under phase close: " + withdraw_close_error)
 	var withdraw_use := submit_choice(s, 1, "detachment-stratagem", outriders, -1, D.WITHDRAW_AND_REGROUP)
 	var withdrawn := true
 	for reserve_model: int in D.living(s, outriders):

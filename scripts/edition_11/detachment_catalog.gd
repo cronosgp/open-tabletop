@@ -155,7 +155,8 @@ static func total_dp(detachments: Array) -> int:
 	var total := 0
 	for item: Variant in detachments:
 		if item is Dictionary:
-			total += int(item.get("dp", 0))
+			var det: Dictionary = item
+			total += int(det.get("dp", 0))
 	return total
 
 
@@ -182,12 +183,16 @@ static func dp_error(detachments: Array, category: String = "incursion") -> Stri
 	var seen: Dictionary = {}
 	var total := 0
 	for item: Variant in detachments:
-		if not item is Dictionary or not item.get("id") is String:
+		if not item is Dictionary:
 			return "Invalid detachment."
-		var dp_val: Variant = item.get("dp")
+		var det: Dictionary = item
+		var id_value: Variant = det.get("id")
+		if not id_value is String:
+			return "Invalid detachment."
+		var dp_val: Variant = det.get("dp")
 		if not (dp_val is int or (dp_val is float and dp_val == floor(dp_val))) or int(dp_val) < 1 or int(dp_val) > 3:
 			return "Invalid detachment DP cost."
-		var det_id := str(item.id)
+		var det_id := str(id_value)
 		if seen.has(det_id):
 			return "A detachment cannot be selected twice."
 		seen[det_id] = true

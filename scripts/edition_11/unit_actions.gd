@@ -205,6 +205,16 @@ static func phase_decision_actor(state: Dictionary) -> int:
 	if not owners is Array or owners.is_empty() or not owners[0] is int or int(owners[0]) not in [1, 2]: return -1
 	return int(owners[0])
 
+## Cheap availability check for phase start/end windows without projecting options.
+static func has_phase_decision(state: Dictionary) -> bool:
+	var window := UnitActionDispatch.pending(state)
+	var kind := str(window.get("kind", ""))
+	if kind not in ["start", "end"] or not A.enabled(state): return false
+	var owners_value: Variant = window.get("owners", [])
+	if not owners_value is Array: return false
+	var owners: Array = owners_value
+	return not owners.is_empty()
+
 static func phase_decision(state: Dictionary) -> Dictionary:
 	var window := UnitActionDispatch.pending(state)
 	var kind := str(window.get("kind", ""))

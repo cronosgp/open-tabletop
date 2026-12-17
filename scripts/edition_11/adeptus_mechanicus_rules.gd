@@ -4,6 +4,8 @@ extends RefCounted
 
 const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
 const DatasheetAbilities = preload("res://scripts/edition_11/adeptus_mechanicus_unit_abilities.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 
 const ID := "adeptus-mechanicus-11e-rad-zone-corps-v1"
 const DETACHMENT_ID := "rad-zone-corps"
@@ -251,7 +253,7 @@ static func _charged(state: Dictionary, squad: int) -> bool:
 # --- Data-Psalm Conclave: Benedictions of the Omnissiah -----------------
 
 static func select_benediction(state: Dictionary, owner: int, benediction: String) -> Dictionary:
-	if not enabled(state) or detachment_for(state, owner) != "data-psalm-conclave":
+	if not enabled(state) or not has_detachment(state, owner, "data-psalm-conclave"):
 		return {"error": "Benedictions of the Omnissiah require the Data-Psalm Conclave detachment."}
 	if benediction not in BENEDICTIONS:
 		return {"error": "Unknown Benediction of the Omnissiah: %s" % benediction}
@@ -277,7 +279,7 @@ static func data_blessed_autosermon_applies(state: Dictionary, squad: int) -> bo
 # --- Explorator Maniple: Acquisition At Any Cost ------------------------
 
 static func select_acquisition_objective(state: Dictionary, owner: int, objective_id: Variant) -> Dictionary:
-	if not enabled(state) or detachment_for(state, owner) != "explorator-maniple":
+	if not enabled(state) or not has_detachment(state, owner, "explorator-maniple"):
 		return {"error": "Acquisition At Any Cost requires the Explorator Maniple detachment."}
 	state.adeptus_mechanicus.acquisition[owner] = objective_id
 	return {"ok": true, "objective": objective_id}
@@ -295,13 +297,13 @@ static func within_acquisition(state: Dictionary, squad: int, objective_id: Vari
 # --- Cohort Cybernetica: Cyber-Psalm Programming ------------------------
 
 static func cyber_psalm_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "cohort-cybernetica" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "cohort-cybernetica") \
 		and _squad_has_keyword(state, squad, "LEGIO CYBERNETICA")
 
 # --- Haloscreed Battle Clade: Noospheric Transference -------------------
 
 static func select_halo_units(state: Dictionary, owner: int, squads: Array) -> Dictionary:
-	if not enabled(state) or detachment_for(state, owner) != "haloscreed-battle-clade":
+	if not enabled(state) or not has_detachment(state, owner, "haloscreed-battle-clade"):
 		return {"error": "Noospheric Transference requires the Haloscreed Battle Clade detachment."}
 	var chosen: Array = []
 	for squad_var: Variant in squads:
@@ -313,7 +315,7 @@ static func select_halo_units(state: Dictionary, owner: int, squads: Array) -> D
 	return {"ok": true, "squads": chosen}
 
 static func select_halo_override(state: Dictionary, owner: int, override: String) -> Dictionary:
-	if not enabled(state) or detachment_for(state, owner) != "haloscreed-battle-clade":
+	if not enabled(state) or not has_detachment(state, owner, "haloscreed-battle-clade"):
 		return {"error": "Noospheric Transference requires the Haloscreed Battle Clade detachment."}
 	if override not in HALO_OVERRIDES:
 		return {"error": "Unknown Override ability: %s" % override}
@@ -321,7 +323,7 @@ static func select_halo_override(state: Dictionary, owner: int, override: String
 	return {"ok": true, "override": override}
 
 static func halo_unit(state: Dictionary, squad: int) -> bool:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "haloscreed-battle-clade":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "haloscreed-battle-clade"):
 		return false
 	if _squad_has_enhancement(state, squad, "transoracular-dyad-wafers"):
 		return true
@@ -333,13 +335,13 @@ static func halo_override(state: Dictionary, squad: int) -> String:
 # --- Eradication Cohort: Murderous Imperative ---------------------------
 
 static func murderous_imperative_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "eradication-cohort" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "eradication-cohort") \
 		and _squad_has_keyword(state, squad, "SKITARII")
 
 # --- Cohort Acquisitus: Noospheric Recon --------------------------------
 
 static func recon_augury_applies(state: Dictionary, squad: int) -> bool:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "cohort-acquisitus":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "cohort-acquisitus"):
 		return false
 	return _squad_has_keyword(state, squad, "PTERAXII") or _squad_has_keyword(state, squad, "INFILTRATORS") \
 		or _squad_has_keyword(state, squad, "RANGERS") or _squad_has_keyword(state, squad, "SERBERYS RAIDERS") \
@@ -358,17 +360,17 @@ static func is_analysed(state: Dictionary, enemy_squad: int) -> bool:
 # --- Lords of the Forge: War-Form Mantles -------------------------------
 
 static func war_form_mantle_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "lords-of-the-forge" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "lords-of-the-forge") \
 		and _squad_has_keyword(state, squad, "TECH-PRIEST")
 
 # --- Luminen Auto-choir: Cyber-Static Canticles -------------------------
 
 static func cyber_static_canticles_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "luminen-auto-choir" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "luminen-auto-choir") \
 		and _squad_has_keyword(state, squad, "CORPUSCARII")
 
 static func heal_after_fight(state: Dictionary, squad: int, amount: int = 0) -> int:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "luminen-auto-choir" \
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "luminen-auto-choir") \
 			or not _squad_has_keyword(state, squad, "FULGURITE"):
 		return 0
 	var heal := amount if amount > 0 else 2
@@ -429,7 +431,22 @@ static func is_faction_player(state: Dictionary, owner: int) -> bool:
 	return false
 
 static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 2: DETACHMENT_ID}) -> void:
-	var det_map: Dictionary = detachments if detachments is Dictionary else {1: str(detachments), 2: str(detachments)}
+	var raw_map: Dictionary = {}
+	if detachments is Dictionary:
+		raw_map = detachments
+	elif detachments is Array:
+		var arr_ids: Array[String] = DetachmentStateScript.normalize_ids(detachments)
+		var first_id: String = arr_ids[0] if not arr_ids.is_empty() else DETACHMENT_ID
+		raw_map = {1: arr_ids if arr_ids.size() > 1 else first_id, 2: arr_ids if arr_ids.size() > 1 else first_id}
+	else:
+		raw_map = {1: str(detachments), 2: str(detachments)}
+	var det_map: Dictionary = {}
+	for raw_k: Variant in raw_map:
+		var ids: Array[String] = DetachmentStateScript.normalize_ids(raw_map[raw_k])
+		var primary_id: String = ids[0] if not ids.is_empty() else DETACHMENT_ID
+		det_map[raw_k] = primary_id
+		if ids.size() > 1:
+			DetachmentStateScript.register_owner_detachments(state, int(raw_k), ids)
 	state["adeptus_mechanicus"] = {
 		"enabled": true,
 		"detachments": det_map,
@@ -445,7 +462,17 @@ static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 
 	Capabilities.admit(state, "doctrina-imperatives", ID)
 	for capability: String in DATASHEET_CAPABILITIES:
 		Capabilities.admit(state, capability, DatasheetAbilities.ID)
-	for detachment_id: String in det_map.values():
+	var admitted_det_caps: Array[String] = []
+	for owner_key: int in [1, 2]:
+		var fallback_det: Variant = det_map.get(owner_key, det_map.get(str(owner_key), null))
+		for detachment_id: String in DetachmentStateScript.owner_detachments(state, owner_key, fallback_det):
+			if detachment_id not in admitted_det_caps:
+				admitted_det_caps.append(detachment_id)
+	for extra_val: Variant in det_map.values():
+		var extra_id := str(extra_val)
+		if not extra_id.is_empty() and extra_id not in admitted_det_caps:
+			admitted_det_caps.append(extra_id)
+	for detachment_id: String in admitted_det_caps:
 		if SUPPORTED_DETACHMENT_CAPABILITIES.has(detachment_id):
 			Capabilities.admit(state, detachment_id, ID)
 	for sq_var: Variant in state.get("squads", {}):
@@ -460,6 +487,16 @@ static func enabled(state: Dictionary) -> bool:
 
 static func detachment_for(state: Dictionary, owner: int) -> String:
 	return str(state.get("adeptus_mechanicus", {}).get("detachments", {}).get(owner, DETACHMENT_ID))
+
+static func detachments_for(state: Dictionary, owner: int) -> Array[String]:
+	if not enabled(state):
+		return []
+	return DetachmentStateScript.owner_detachments(state, owner, detachment_for(state, owner))
+
+static func has_detachment(state: Dictionary, owner: int, detachment_id: String) -> bool:
+	if not enabled(state):
+		return false
+	return DetachmentStateScript.has_detachment(state, owner, detachment_id, detachment_for(state, owner))
 
 static func select_imperative(state: Dictionary, owner: int, imperative: String) -> Dictionary:
 	if not enabled(state) or imperative not in ["protector", "conqueror"]:
@@ -516,7 +553,7 @@ static func unit_has_stealth(state: Dictionary, target_squad: int) -> bool:
 	if not enabled(state):
 		return false
 	var owner := _squad_owner(state, target_squad)
-	var is_shc := detachment_for(state, owner) == "skitarii-hunter-cohort"
+	var is_shc := has_detachment(state, owner, "skitarii-hunter-cohort")
 	if halo_unit(state, target_squad) and halo_override(state, target_squad) == "muted-servomotors":
 		return true
 	if electromiasmic_brazier_applies(state, target_squad):
@@ -637,7 +674,10 @@ static func oc_bonus(state: Dictionary, model_id: int) -> int:
 	var unit: Dictionary = state.get("units", {}).get(model_id, {})
 	var squad := int(unit.get("squad", -1))
 	if cyber_psalm_applies(state, squad) and not _battle_shocked(state, squad):
-		bonus += 1
+		if EffectDescriptorEngine.is_authoritative("cyberpsalm-oc"):
+			bonus += EffectDescriptorEngine.passive_total_for_state("oc_bonus", state, squad, model_id)
+		else:
+			bonus += 1
 	return bonus
 
 static func invulnerable_save_override(state: Dictionary, unit: Dictionary, melee: bool) -> int:
@@ -708,7 +748,10 @@ static func move_bonus(state: Dictionary, squad: int) -> float:
 		return 0.0
 	var bonus := 0.0
 	if cyber_psalm_applies(state, squad):
-		bonus += 2.0
+		if EffectDescriptorEngine.is_authoritative("cyberpsalm-move"):
+			bonus += float(EffectDescriptorEngine.passive_total_for_state("move_bonus", state, squad, -1))
+		else:
+			bonus += 2.0
 	if halo_unit(state, squad) and halo_override(state, squad) == "electromotive-energisation":
 		bonus += 2.0
 	return bonus
@@ -766,7 +809,7 @@ static func _stratagem_error(state: Dictionary, player: int, squad: int, stratag
 		return "Unknown stratagem: " + stratagem_id
 	var spec: Dictionary = STRATAGEMS[stratagem_id]
 	var wanted_detachment := str(spec.get("detachment", ""))
-	if not wanted_detachment.is_empty() and wanted_detachment != detachment_for(state, player):
+	if not wanted_detachment.is_empty() and not has_detachment(state, player, wanted_detachment):
 		return "%s requires the %s detachment." % [str(spec.get("name", stratagem_id)), wanted_detachment]
 	if not state.get("squads", {}).has(squad) or int(state.squads[squad].get("owner", -1)) != player:
 		return "Choose a living friendly unit."
@@ -817,7 +860,7 @@ static func activate_stratagem(state: Dictionary, player: int, squad: int, strat
 const STRATAGEM_EFFECTS := {
 	"aggressive-impulse": {"duration": "turn"},
 	"analytic-reprisals": {"duration": "battle"},
-	"auto-divinatory-targeting": {"keywords": ["ignores-cover"], "ranged_only": true, "duration": "turn"},
+	"auto-divinatory-targeting": {"keywords": ["ignores-cover"], "ranged_only": true, "duration": "turn", "set_ballistic_skill": 3},
 	"auto-oracular-retrieval": {"wound_modifier": 1},
 	"benevolence-of-the-omnissiah": {"fnp": 6, "fnp_mortal_only": true, "duration": "turn"},
 	"bionic-endurance": {"fnp": 5},

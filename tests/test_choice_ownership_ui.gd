@@ -19,7 +19,10 @@ func run() -> void:
 	game._refresh()
 	check(game.setup_finish_button.visible and game.action_groups.unit.container.visible, "Host sees own army preparation controls")
 	var preparation: Array = game.action_groups.unit.controls
-	check(game.unit_action_picker.get_index() < game.setup_required_status.get_index() and preparation.find(game.unit_action_picker) < preparation.find(game.setup_finish_button) and preparation.find(game.setup_required_status) + 1 == preparation.find(game.setup_finish_button), "The Warlord choice comes before Finish, with the required reason beside that button")
+	# Current layout groups the preparation summary and Finish at the top
+	# of the unit panel; the Warlord picker sits below under the decisions
+	# heading, with the required reason beside Finish.
+	check(game.setup_required_status.get_index() < game.setup_finish_button.get_index() and preparation.find(game.setup_required_status) < preparation.find(game.setup_finish_button) and preparation.find(game.unit_action_picker) > preparation.find(game.setup_finish_button), "The required reason sits beside Finish above the Warlord choice")
 	game.model_play_notice.text = "ForceOrg • Automatic downloads are off for this match."
 	game.model_play_notice.visible = true
 	check(not game.action_groups.unit.container.is_ancestor_of(game.model_play_notice) and preparation.find(game.model_play_notice) < 0 and game.model_play_notice.visible, "Model-download notices stay outside the Warlord and Finish controls")
@@ -29,31 +32,48 @@ func run() -> void:
 	game.mode = "local"
 	var setup_before := var_to_str(game.state)
 	game.setup_equipment_toggle.pressed.emit()
+	# Equipment rows are grouped per squad panel; labels/buttons nest inside.
+	var equipment_labels: Array[Label] = []
+	var equipment_buttons: Array[Button] = []
+	var stack: Array[Node] = [game.setup_equipment_list]
+	while not stack.is_empty():
+		var node0: Node = stack.pop_back()
+		for sub0: Node in node0.get_children():
+			stack.append(sub0)
+			if sub0 is Label: equipment_labels.append(sub0 as Label)
+			elif sub0 is Button: equipment_buttons.append(sub0 as Button)
 	var grouped_current_loadout := false
-	for row: Node in game.setup_equipment_list.get_children():
-		if row is Label and "Current:" in row.text: grouped_current_loadout = true
-	check(game.setup_equipment_open and game.setup_equipment_list.visible and grouped_current_loadout and var_to_str(game.state) == setup_before, "Equipment is grouped with current loadout details and opening it is read-only")
 	var none_current_loadout := false
-	for row: Node in game.setup_equipment_list.get_children():
-		if row is Label and "Current: None" in row.text: none_current_loadout = true
+	for label0: Label in equipment_labels:
+		if "Current:" in label0.text: grouped_current_loadout = true
+		if "Current: None" in label0.text: none_current_loadout = true
+	check(game.setup_equipment_open and game.setup_equipment_list.visible and grouped_current_loadout and var_to_str(game.state) == setup_before, "Equipment is grouped with current loadout details and opening it is read-only")
 	check(not none_current_loadout, "Optional equipment rows name the current loadout instead of showing None")
 	var equipment_clicked := false
 	var equipment_changed := false
-	for row_index in range(game.setup_equipment_list.get_child_count() - 1):
-		var picker: OptionButton = game.setup_equipment_list.get_child(row_index) as OptionButton
-		if picker == null: continue
-		for option_index in range(picker.item_count):
-			var option: Variant = picker.get_item_metadata(option_index)
-			if not option is Dictionary or str(option.get("action", "")) != "intercessor-grenade-launcher" or str(option.get("value", "")) != "on": continue
-			var model_id := int(option.get("model", -1))
-			picker.select(option_index)
-			var confirm: Button = game.setup_equipment_list.get_child(row_index + 1) as Button
-			if confirm == null: continue
-			confirm.pressed.emit()
-			equipment_clicked = true
-			equipment_changed = bool(game.state.units.get(model_id, {}).get("intercessor_grenade_launcher", false))
-			break
-		if equipment_clicked: break
+	for equip_button: Button in equipment_buttons:
+		if not equip_button.text.contains("equip Grenade Launcher"): continue
+		equip_button.pressed.emit()
+		var panel: Node = equip_button.get_parent()
+		while panel != null and not panel is PanelContainer:
+			panel = panel.get_parent()
+		if panel == null: continue
+		var confirm: Button = null
+		var panel_stack: Array[Node] = [panel]
+		while not panel_stack.is_empty() and confirm == null:
+			var panel_node: Node = panel_stack.pop_back()
+			for panel_sub: Node in panel_node.get_children():
+				panel_stack.append(panel_sub)
+				if panel_sub is Button and (panel_sub as Button).text.contains("Apply change"):
+					confirm = panel_sub as Button
+		if confirm == null: continue
+		confirm.pressed.emit()
+		equipment_clicked = true
+		for unit_id: int in game.state.units:
+			if bool(game.state.units[unit_id].get("intercessor_grenade_launcher", false)):
+				equipment_changed = true
+				break
+		break
 	check(equipment_clicked and equipment_changed, "Confirm change applies the selected equipment option through the existing rules command")
 	check("Equipment updated." in game.status.text, "Equipment confirmation reports a visible result")
 	game.setup_equipment_toggle.pressed.emit()
@@ -63,9 +83,14 @@ func run() -> void:
 			character_model = model
 			break
 	if character_model >= 0:
+		# Warlord eligibility is identity-based for legacy lists; stage a
+		# Captain identity (keyword alone no longer offers the choice).
+		var original_definition: String = str(game.state.units[character_model].get("definition_id", ""))
+		game.state.units[character_model].definition_id = "40kdc:11e:adeptus-astartes:captain"
 		game.state.units[character_model].keywords.append("CHARACTER")
 		game._refresh()
 		check(game.setup_finish_button.disabled and "Warlord" in game.setup_required_status.text, "Existing setup validation blocks finishing while the required Warlord is missing")
+		game.state.units[character_model].definition_id = original_definition
 		game.state.units[character_model].keywords.erase("CHARACTER")
 		game._refresh()
 	game.setup_finish_button.pressed.emit()

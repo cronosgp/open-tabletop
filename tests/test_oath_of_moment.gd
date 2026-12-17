@@ -116,6 +116,10 @@ func run() -> void:
 	root.add_child(game)
 	game.auto_models.button_pressed = false
 	game.oath_of_moment_choice.button_pressed = true
+	# Historical Oath profile cannot combine with current unit abilities
+	# or Combat Doctrines (admission rejects the combination).
+	game.unit_abilities_choice.button_pressed = false
+	game.combat_doctrines_choice.button_pressed = false
 	game._start_prepared_match()
 	game.state.phase = "start_turn"
 	game._reset_history()
@@ -129,13 +133,13 @@ func run() -> void:
 	check(not O.needs_choice(game.state) and game.state.oath_of_moment.targets[1] == 2 and game.rng.state == rng_state, "UI confirms the faction target without rolling dice")
 	game._start_objectives()
 	game._save_match()
-	var old := Save.read()
+	var old := Save.read(game.match_save_path)
 	old.config.erase("oath_of_moment")
-	Save.write(old.state, old.config, old.rng_state, old.attack_draft, Save.PATH, old.session, old.journal)
+	Save.write(old.state, old.config, old.rng_state, old.attack_draft, game.match_save_path, old.session, old.journal)
 	game._load_match()
 	check(not game.oath_of_moment and not game.state.has("oath_of_moment"), "Old saves restore disabled")
 	old.config.oath_of_moment = true
-	Save.write(old.state, old.config, old.rng_state, old.attack_draft, Save.PATH, old.session, old.journal)
+	Save.write(old.state, old.config, old.rng_state, old.attack_draft, game.match_save_path, old.session, old.journal)
 	before = var_to_bytes(game.state)
 	game._load_match()
 	check(var_to_bytes(game.state) == before and "Oath of Moment" in game.status.text, "Conflicting save flag rejected")

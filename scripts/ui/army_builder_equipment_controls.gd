@@ -1011,7 +1011,7 @@ static func new_reference(host) -> void:
 		host.notice.text = "Current reference construction is available only for the local Space Marine catalog."
 		return
 	if host.draft.faction != "Space Marines":
-		host.notice.text = "Current Necron profiles are not in the local construction catalog. Existing Necron lists remain legacy drafts."
+		host.notice.text = "Current reference construction is available only for the local Space Marine catalog. All 23 factions are in the consolidated local catalog; build from the catalog or clone a classic formation template instead."
 		return
 	var result: Variant = host.Training.Capabilities.reference_army(host.draft.faction)
 	if not result.error.is_empty():

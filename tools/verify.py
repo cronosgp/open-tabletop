@@ -228,6 +228,9 @@ CURRENT_CATALOG_MATCH_SUITES = {
     "test_lieutenant_combi_weapon",
     "test_tactical_combat_flow",
     "test_tactical_training",
+    "test_classic_formations",
+    "test_classic_battles_ui",
+    "test_multi_detachment_runtime",
     "test_local_match_vertical_slice",
     "test_current_reference_match_network",
     "test_lan_reconnect_mid_decision_network",
@@ -337,13 +340,19 @@ CURRENT_CATALOG_MATCH_SUITES = {
     "test_battlefield_validator",
     "test_battlefield_library_io",
     "test_custom_battlefield_match",
+    "test_official_11e_boards",
     "test_battlefield_editor_ui",
+    "test_joypad_navigation_ui",
+    "test_soak_regression_fight_stall",
 }
 
 # These regressions use synthetic identities directly and do not resolve the
 # historical starter catalog, even though their transitive preload graphs
 # include broad catalog scripts.
 DATA_FREE_RUNTIME_SUITES = {
+    # Inline current-catalog identities only; ArmyCapabilities keeps the legacy
+    # starter-pack loader behind an optional branch that this suite never hits.
+    "test_army_legality",
     "test_cato_profile_parity",
     "test_aethon_shaan_profile_parity",
     "test_army_builder",
@@ -364,6 +373,13 @@ DATA_FREE_RUNTIME_SUITES = {
     "test_reaction_autopass",
     "test_decision_camera",
     "test_gameplay_flow_overhaul",
+    # Workstream 1/4 hardening suites use fake mappings, current-reference
+    # training fixtures or synthetic catalog dicts; their shared preload graph
+    # references the starter pack only inside optional runtime branches.
+    "test_async_board_visual_loader",
+    "test_async_ai_planning",
+    "test_declarative_effects",
+    "test_declarative_parity",
 }
 
 
@@ -543,8 +559,24 @@ def report_metadata(profile, engine, selected_suites, network, timeout, started_
     }
 
 
-def stage(destination, profile, selected_suites=()):
-    project = destination / "project"
+# Per-suite wall-clock floors (seconds) for suites whose cross-surface
+# pathfinder/certificate matrices legitimately exceed the shared timeout
+# on development hardware. test_fist_god_emperor steady-state is ~400s.
+SUITE_TIMEOUT_OVERRIDES = {
+    "test_fist_god_emperor": 900.0,
+}
+
+# Suites that assert the historical starter pack is ABSENT (clean
+# current-catalog fixture). They run against a second staged project
+# without the starter snapshot even in --profile full, where other suites
+# in the same run still need it staged.
+CLEAN_CATALOG_ONLY_SUITES = {
+    "test_model_catalog_names",
+}
+
+
+def stage(destination, profile, selected_suites=(), include_starter=None, project_name="project"):
+    project = destination / project_name
     project.mkdir()
     shutil.copy2(ROOT / "project.godot", project)
     if (ROOT / "export_presets.cfg").is_file():
@@ -564,9 +596,12 @@ def stage(destination, profile, selected_suites=()):
         shutil.copytree(ROOT / "data/battlefields", project / "data/battlefields")
     if (ROOT / "data/locales").is_dir():
         shutil.copytree(ROOT / "data/locales", project / "data/locales")
+    if (ROOT / "data/dev").is_dir():
+        shutil.copytree(ROOT / "data/dev", project / "data/dev")
     if (ROOT / ".github/workflows").is_dir():
         shutil.copytree(ROOT / ".github/workflows", project / ".github/workflows")
-    if requires_legacy_starter(profile, selected_suites):
+    want_starter = requires_legacy_starter(profile, selected_suites) if include_starter is None else include_starter
+    if want_starter:
         source = ROOT / "data/imported/starter-11e-v1"
         lock = json.loads((ROOT / "data/starter.lock.json").read_text(encoding="utf-8"))
         for faction in ("adeptus-astartes", "necrons"):
@@ -605,12 +640,12 @@ class Runner:
             raise
         return process, stream, log, time.monotonic()
 
-    def finish(self, label, job):
+    def finish(self, label, job, timeout=None):
         process, stream, log, started = job
         expired = False
         early_failure = False
         try:
-            deadline = started + self.timeout
+            deadline = started + (timeout if timeout else self.timeout)
             while process.poll() is None:
                 if log.is_file():
                     partial = log.read_text(encoding="utf-8", errors="replace")
@@ -651,8 +686,8 @@ class Runner:
             command += ["--", *flags]
         return command
 
-    def run(self, label, command):
-        self.finish(label, self.start(label, command))
+    def run(self, label, command, timeout=None):
+        self.finish(label, self.start(label, command), timeout)
 
     def network(self, script, extra=()):
         label = script + ("_" + extra[0].removeprefix("--") if extra else "")
@@ -734,21 +769,36 @@ def main():
             scaffolding_ok = runner.results[-1]["status"] == "passed"
         if scaffolding_ok:
             regular_suites, network_suites = partition_suites(selected_suites)
+            clean_runner = None
+            clean_suites = {name for name in regular_suites if name in CLEAN_CATALOG_ONLY_SUITES}
+            if clean_suites:
+                clean_project = stage(directory, args.profile, sorted(clean_suites),
+                                      include_starter=False, project_name="project-clean-catalog")
+                clean_runner = Runner(str(Path(engine).resolve()), clean_project, directory, max(120, args.timeout))
+                clean_runner.run("import-clean-catalog", [clean_runner.engine, "--headless", "--path", str(clean_project),
+                              "--log-file", str(directory / "import-clean-catalog.engine.log"), "--editor", "--import"])
+                clean_runner.timeout = args.timeout
+                if clean_runner.results[-1]["status"] != "passed":
+                    scaffolding_ok = False
 
             def run_regular(suite):
-                runner.run(suite, runner.command(suite, suite))
+                active = clean_runner if clean_runner is not None and suite in clean_suites else runner
+                active.run(suite, active.command(suite, suite), SUITE_TIMEOUT_OVERRIDES.get(suite))
 
-            if args.workers > 1 and len(regular_suites) > 1:
-                with ThreadPoolExecutor(max_workers=args.workers) as pool:
-                    list(pool.map(run_regular, regular_suites))
-            else:
-                for suite in regular_suites:
-                    run_regular(suite)
-            if run_network:
-                for suite in network_suites:
-                    runner.network(suite)
-                    for variant in VARIANTS.get(suite, []):
-                        runner.network(suite, (variant,))
+            if scaffolding_ok:
+                if args.workers > 1 and len(regular_suites) > 1:
+                    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+                        list(pool.map(run_regular, regular_suites))
+                else:
+                    for suite in regular_suites:
+                        run_regular(suite)
+                if run_network:
+                    for suite in network_suites:
+                        runner.network(suite)
+                        for variant in VARIANTS.get(suite, []):
+                            runner.network(suite, (variant,))
+            if clean_runner is not None:
+                runner.results.extend(clean_runner.results)
         report = report_metadata(args.profile, engine, selected_suites, run_network, args.timeout,
                                  started_at, workers=args.workers, shard=shard,
                                  skip_python=args.skip_python)

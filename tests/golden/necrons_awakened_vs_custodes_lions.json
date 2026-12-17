@@ -6,7 +6,7 @@
   "error": "",
   "faction_a": "Necrons",
   "faction_b": "Adeptus Custodes",
-  "final_hash": "6ba754fb35e5591b2e958051467417c741585d1fe402e946c45bafc716ef58b9",
+  "final_hash": "ce4c3be23968e7dd191e467d207b51635c0d9d910c06f84b5c7e9737063826fd",
   "rounds": [
     {
       "breakdown_trace": {},
@@ -27,19 +27,19 @@
     {
       "breakdown_trace": {
         "hit_modifier": 0,
-        "weapon_name": "Guardian Spear",
+        "weapon_name": "Sentinel Blade",
         "wound_modifier": 0,
-        "wound_target": 5
+        "wound_target": 3
       },
       "cp": {
         "1": 1,
         "2": 2
       },
-      "hash": "07a366efdedda2454a610e27992f25790bc483d1080675b6e9e41ce21be49912",
+      "hash": "f7e60523d1d2560b4b06dc2ea68e77075241b3ab689ba7968a612d9d3e2fb50b",
       "label": "round-2",
       "living": {
-        "1": 16,
-        "2": 10
+        "1": 6,
+        "2": 8
       },
       "phase": "start_turn",
       "round": 2,
@@ -48,19 +48,19 @@
     {
       "breakdown_trace": {
         "hit_modifier": 0,
-        "weapon_name": "Boltgun",
+        "weapon_name": "Sentinel Blade",
         "wound_modifier": 0,
-        "wound_target": 5
+        "wound_target": 3
       },
       "cp": {
         "1": 1,
-        "2": 4
+        "2": 3
       },
-      "hash": "f0b7b8be80baa00c53eed21324c4305825d68187b3dc147e8c73d9b8f41d1a2b",
+      "hash": "c8417a66120bdb5193f0d6ca73cb98375e929625939d9b497e08050c112f4dc0",
       "label": "round-3",
       "living": {
-        "1": 16,
-        "2": 10
+        "1": 4,
+        "2": 6
       },
       "phase": "start_turn",
       "round": 3,
@@ -69,19 +69,19 @@
     {
       "breakdown_trace": {
         "hit_modifier": 0,
-        "weapon_name": "Boltgun",
+        "weapon_name": "Sentinel Blade",
         "wound_modifier": 0,
-        "wound_target": 5
+        "wound_target": 4
       },
       "cp": {
         "1": 1,
         "2": 4
       },
-      "hash": "53ccd36239cb8e3bdfdf6cb56fac24c71d3746921eb5886aba265c012477a207",
+      "hash": "0997346d7adaba5c26cc73d1712ee2824c1744d89c2bbd99d0fed152fb1fca9e",
       "label": "round-4",
       "living": {
-        "1": 16,
-        "2": 10
+        "1": 4,
+        "2": 6
       },
       "phase": "start_turn",
       "round": 4,
@@ -90,19 +90,19 @@
     {
       "breakdown_trace": {
         "hit_modifier": 0,
-        "weapon_name": "Boltgun",
+        "weapon_name": "Sentinel Blade",
         "wound_modifier": 0,
-        "wound_target": 5
+        "wound_target": 4
       },
       "cp": {
         "1": 1,
-        "2": 4
+        "2": 5
       },
-      "hash": "78e2a875cfc6d741f4920306804cf67be01c069f19d86ed2f15e9e38e7da9ffe",
+      "hash": "128d8d7391688f9d477b1ddbe4b37aeddffd544ccc8b1b487420b9d58e302538",
       "label": "round-5",
       "living": {
-        "1": 16,
-        "2": 10
+        "1": 2,
+        "2": 6
       },
       "phase": "start_turn",
       "round": 5,
@@ -111,19 +111,19 @@
     {
       "breakdown_trace": {
         "hit_modifier": 0,
-        "weapon_name": "Boltgun",
+        "weapon_name": "Gauss blaster",
         "wound_modifier": 0,
         "wound_target": 5
       },
       "cp": {
         "1": 1,
-        "2": 4
+        "2": 6
       },
-      "hash": "6ba754fb35e5591b2e958051467417c741585d1fe402e946c45bafc716ef58b9",
+      "hash": "ce4c3be23968e7dd191e467d207b51635c0d9d910c06f84b5c7e9737063826fd",
       "label": "final",
       "living": {
-        "1": 16,
-        "2": 9
+        "1": 2,
+        "2": 5
       },
       "phase": "end_turn",
       "round": 5,
@@ -133,6 +133,6 @@
   "scenario_id": "necrons_awakened_vs_custodes_lions",
   "seed": 4102,
   "status": "pass",
-  "steps": 210,
-  "winner": 1
+  "steps": 274,
+  "winner": 2
 }

@@ -1,5 +1,7 @@
 extends RefCounted
 const Combat = preload("res://scripts/edition_11/combat_scenario.gd")
+const ClassicFormations = preload("res://scripts/edition_11/classic_formations.gd")
+const SavedMatchLauncher = preload("res://scripts/ui/saved_match_launcher.gd")
 const MatchResult = preload("res://scripts/match_result.gd")
 const TerrainRenderer = preload("res://scripts/ui/terrain_renderer.gd")
 const BattlefieldEditor = preload("res://scripts/ui/battlefield_editor.gd")
@@ -137,8 +139,12 @@ static func sync_board(host) -> void:
 	host.zoom = maxf(18.0, maxf(size.x, size.y) * 0.82)
 	if host.camera != null: host._update_camera()
 
-static func sync_local_model_visual(host, model_id: int, appearance_index: int = -2) -> void:
-	if host.model_imports == null or not host.pieces.has(model_id) or not host.state.units.has(model_id): return
+## Pure metadata resolution for one local model visual. Never loads meshes,
+## textures or scene nodes; AsyncBoardVisualLoader uses this to determine which
+## raw assets to prepare off-thread, then sync_local_model_visual applies the
+## exact same VisualResolver precedence on the main thread.
+static func resolve_visual_request(host, model_id: int, appearance_index: int = -2) -> Dictionary:
+	if host == null or host.model_imports == null or not host.state.units.has(model_id): return {}
 	var unit: Dictionary = host.state.units[model_id]
 	var definition := str(unit.get("definition_id", ""))
 	if appearance_index == -2: appearance_index = host._local_unit_appearance_index(model_id)
@@ -148,7 +154,8 @@ static func sync_local_model_visual(host, model_id: int, appearance_index: int =
 	var palette: Variant = host._local_palette_variant(model_id, appearance_index)
 	var candidate_ids: Array[String] = []
 	if not manual.is_empty(): candidate_ids.append(manual)
-	for identity: String in host._local_equipment_visual_variants(model_id, appearance_index):
+	var equipment_variants: Array[String] = host._local_equipment_visual_variants(model_id, appearance_index)
+	for identity: String in equipment_variants:
 		if identity not in candidate_ids: candidate_ids.append(identity)
 	for identity: String in [shared, palette]:
 		if not identity.is_empty() and identity not in candidate_ids: candidate_ids.append(identity)
@@ -169,6 +176,54 @@ static func sync_local_model_visual(host, model_id: int, appearance_index: int =
 		candidate_states.append([default_variant, str(default_status.get("state", "missing")), str(default_status.get("reason", ""))])
 	var matching_mode := str(host.model_imports.visual_matching_mode()) if host.model_imports.has_method("visual_matching_mode") else "cohesive_squad"
 	var cache_identity := "%s|%s|%s|%s" % [str(candidate_states), str(prefer_user_default), str(suppress_automatic), matching_mode] if (not candidate_states.is_empty() or prefer_user_default or suppress_automatic or matching_mode != "cohesive_squad") else "default:" + definition
+	var variant_fetch_ids: Array[String] = []
+	if host.model_imports.get("variant_mappings") is Dictionary:
+		for identity: String in candidate_ids:
+			if host.model_imports.variant_mappings.has(identity) and identity not in variant_fetch_ids:
+				variant_fetch_ids.append(identity)
+	var default_fetch_definition := ""
+	if not default_variant.is_empty() and host.model_imports.mappings.has(definition):
+		default_fetch_definition = definition
+	return {
+		"model_id": model_id,
+		"appearance_index": appearance_index,
+		"definition": definition,
+		"loadout_signature": loadout_signature,
+		"manual": manual,
+		"equipment_variants": equipment_variants,
+		"shared": shared,
+		"palette": palette,
+		"family_identity": family_identity,
+		"visual_family": visual_family,
+		"prefer_user_default": prefer_user_default,
+		"suppress_automatic": suppress_automatic,
+		"automatic_fallbacks": automatic_fallbacks,
+		"candidate_ids": candidate_ids,
+		"candidate_states": candidate_states,
+		"default_variant": default_variant,
+		"matching_mode": matching_mode,
+		"cache_identity": cache_identity,
+		"variant_fetch_ids": variant_fetch_ids,
+		"default_fetch_definition": default_fetch_definition,
+	}
+
+static func sync_local_model_visual(host, model_id: int, appearance_index: int = -2) -> void:
+	if host.model_imports == null or not host.pieces.has(model_id) or not host.state.units.has(model_id): return
+	var request := resolve_visual_request(host, model_id, appearance_index)
+	if request.is_empty(): return
+	var unit: Dictionary = host.state.units[model_id]
+	var definition := str(request.definition)
+	appearance_index = int(request.appearance_index)
+	var loadout_signature: Variant = request.loadout_signature
+	var manual: Variant = request.manual
+	var shared: Variant = request.shared
+	var palette: Variant = request.palette
+	var candidate_ids: Array[String] = request.candidate_ids
+	var automatic_fallbacks: Array[String] = request.automatic_fallbacks
+	var prefer_user_default := bool(request.prefer_user_default)
+	var suppress_automatic := bool(request.suppress_automatic)
+	var default_variant: Variant = request.default_variant
+	var cache_identity := str(request.cache_identity)
 	var piece: MeshInstance3D = host.pieces[model_id]
 	if str(piece.get_meta("local_visual_identity", "")) == cache_identity:
 		if not bool(piece.get_meta("imported_visual", false)) and str(piece.get_meta("local_visual_loadout_signature", "")) != loadout_signature:
@@ -702,28 +757,134 @@ static func close_battlefield_editor(host) -> void:
 	if host.main_menu != null and host.main_menu.visible:
 		host.main_menu.focus_primary_action()
 
-static func refresh_official_terrain_choices(host) -> void:
-	if host.official_layout_choice == null: return
+static func _append_picker_group(picker: OptionButton, entries: Array[Dictionary], separator_title: String) -> void:
+	if entries.is_empty():
+		return
+	if picker.item_count > 0:
+		picker.add_separator(separator_title)
+	for entry: Dictionary in entries:
+		picker.add_item(str(entry.label))
+		picker.set_item_metadata(picker.item_count - 1, str(entry.id))
+
+static func _populate_official_terrain_picker(host, layouts: Array[Dictionary]) -> void:
+	if host.official_layout_choice == null:
+		return
+	var picker: OptionButton = host.official_layout_choice
 	var prior_id := selected_official_terrain_layout(host)
-	host.official_layout_choice.clear()
+	var slot_by_board: Dictionary = {}
+	for rec: Dictionary in layouts:
+		var rec_id := str(rec.get("board_id", ""))
+		if not rec_id.is_empty():
+			slot_by_board[rec_id] = str(rec.get("slot", ""))
+
+	var recommended_entries: Array[Dictionary] = []
+	var mirror_entries: Array[Dictionary] = []
+	var cross_entries: Array[Dictionary] = []
+	var single_entries: Array[Dictionary] = []
+	var custom_entries: Array[Dictionary] = []
+	var legacy_entries: Array[Dictionary] = []
+
+	var all_options: Array[Dictionary] = host.Combat.Terrain.all_event_layout_options()
+	var option_by_id: Dictionary = {}
+	for option: Dictionary in all_options:
+		option_by_id[str(option.id)] = option
+
+	var pinned_ids: Dictionary = {}
+	for rec: Dictionary in layouts:
+		var rec_id := str(rec.get("board_id", ""))
+		if rec_id.is_empty() or pinned_ids.has(rec_id) or not option_by_id.has(rec_id):
+			continue
+		pinned_ids[rec_id] = true
+		var opt: Dictionary = option_by_id[rec_id]
+		recommended_entries.append({
+			"id": rec_id,
+			"label": "[Recommended · %s] %s" % [str(rec.get("slot", "")), str(opt.label)],
+		})
+
+	for option: Dictionary in all_options:
+		var bid := str(option.id)
+		if pinned_ids.has(bid):
+			continue
+		var entry := {"id": bid, "label": str(option.label)}
+		if bool(option.get("legacy_proxy", false)):
+			legacy_entries.append(entry)
+		elif "-mirror-" in bid:
+			mirror_entries.append(entry)
+		elif "-vs-" in bid:
+			cross_entries.append(entry)
+		else:
+			single_entries.append(entry)
+
 	host.official_custom_maps.clear()
-	for option: Dictionary in host.Combat.Terrain.all_event_layout_options():
-		host.official_layout_choice.add_item(str(option.label))
-		host.official_layout_choice.set_item_metadata(host.official_layout_choice.item_count - 1, str(option.id))
 	for custom: Dictionary in BattlefieldLibrary.list_playable_maps():
 		if str(custom.deployment_map_id) not in BattlefieldMap.ca_deployment_map_ids():
 			continue
 		var layout_id := str(custom.layout_id)
 		host.official_custom_maps[layout_id] = custom.map.duplicate(true)
-		host.official_layout_choice.add_item("[Custom] %s" % str(custom.name))
-		host.official_layout_choice.set_item_metadata(host.official_layout_choice.item_count - 1, layout_id)
-	var target_index := 0
-	for index in host.official_layout_choice.item_count:
-		if str(host.official_layout_choice.get_item_metadata(index)) == prior_id:
+		var label := "[Custom] %s" % str(custom.name)
+		if slot_by_board.has(layout_id):
+			label = "[Recommended · %s] %s" % [str(slot_by_board[layout_id]), label]
+		custom_entries.append({"id": layout_id, "label": label})
+
+	var desired: Array[Dictionary] = []
+	for group_spec: Array in [
+		["Recommended for Matchup", recommended_entries],
+		["Mirror Layouts (15)", mirror_entries],
+		["Cross-Disposition Layouts (30)", cross_entries],
+		["Single-Map & Skirmish (7)", single_entries],
+		["Custom Battlefields", custom_entries],
+		["Legacy Proxies", legacy_entries],
+	]:
+		var sep_title := str(group_spec[0])
+		var items: Array[Dictionary] = group_spec[1]
+		if items.is_empty():
+			continue
+		if not desired.is_empty():
+			desired.append({"sep": true, "label": sep_title, "id": ""})
+		for item: Dictionary in items:
+			desired.append(item)
+
+	var unchanged := desired.size() == picker.item_count
+	if unchanged:
+		for idx: int in range(desired.size()):
+			var row: Dictionary = desired[idx]
+			if bool(row.get("sep", false)) != picker.is_item_separator(idx):
+				unchanged = false
+				break
+			if not bool(row.get("sep", false)) and (str(picker.get_item_metadata(idx)) != str(row.id) or picker.get_item_text(idx) != str(row.label)):
+				unchanged = false
+				break
+	if unchanged:
+		return
+
+	picker.clear()
+	for row: Dictionary in desired:
+		if bool(row.get("sep", false)):
+			picker.add_separator(str(row.label))
+		else:
+			picker.add_item(str(row.label))
+			picker.set_item_metadata(picker.item_count - 1, str(row.id))
+
+	var target_index := -1
+	var first_selectable := -1
+	for index: int in range(picker.item_count):
+		if picker.is_item_separator(index):
+			continue
+		if first_selectable < 0:
+			first_selectable = index
+		if str(picker.get_item_metadata(index)) == prior_id:
 			target_index = index
 			break
-	host.official_layout_choice.select(target_index)
+	if target_index < 0:
+		target_index = maxi(0, first_selectable)
+	if picker.item_count > 0:
+		picker.select(target_index)
 	host.official_terrain_layout = selected_official_terrain_layout(host)
+
+static func refresh_official_terrain_choices(host) -> void:
+	if host.official_layout_choice == null: return
+	var recommended: Array[Dictionary] = recommended_layouts_for_host(host)
+	_populate_official_terrain_picker(host, recommended)
 	host._refresh_official_layout_preview()
 
 static func selected_official_custom_battlefield(host) -> Dictionary:
@@ -805,8 +966,11 @@ static func update_hover_guides(host) -> void:
 		var world: Variant = Plane(Vector3.UP, hover_plane_height).intersects_ray(host.camera.project_ray_origin(mouse), host.camera.project_ray_normal(mouse))
 		if world != null: hit = Vector2(world.x, world.z)
 	var batch_models: Array[int] = host._normalized_selected_models()
+	var pending_faction_hover: Dictionary = host.BoardViewController.pending_placement()
 	var batch_mode: bool = batch_models.size() > 1 and hit != null and (not host.combat_enabled or str(host.state.get("phase", "")) in ["movement", "deployment"]) and host.state.get("pending_contact", {}).is_empty()
-	if batch_mode:
+	if host.combat_enabled and not pending_faction_hover.is_empty() and hit != null:
+		host.guides.preview_faction_placement(host.state, pending_faction_hover, hit as Vector2, host._local_player())
+	elif batch_mode:
 		var placements: Array[Dictionary] = host.BoardViewController.formation_placements(host, hit as Vector2, preview_elevation, float(host.group_preview_rotation))
 		host.guides.preview_batch(host.state, placements, host.combat_enabled, host._local_player())
 	else:
@@ -844,8 +1008,10 @@ static func selected_marine_chapters(host) -> Dictionary:
 	return {1: host._selected_marine_chapter_for(host.marine_chapter_choice_p1), 2: host._selected_marine_chapter_for(host.marine_chapter_choice_p2)}
 
 static func selected_official_terrain_layout(host) -> String:
-	if host.official_layout_choice == null or host.official_layout_choice.selected < 0: return host.Combat.Mission.DEFAULT_TERRAIN_LAYOUT
-	return str(host.official_layout_choice.get_item_metadata(host.official_layout_choice.selected))
+	if host.official_layout_choice == null or host.official_layout_choice.selected < 0 or host.official_layout_choice.is_item_separator(host.official_layout_choice.selected):
+		return host.Combat.Mission.DEFAULT_TERRAIN_LAYOUT
+	var meta := str(host.official_layout_choice.get_item_metadata(host.official_layout_choice.selected))
+	return meta if not meta.is_empty() else host.Combat.Mission.DEFAULT_TERRAIN_LAYOUT
 
 static func selected_official_primary_mission(host, player: int = 1) -> String:
 	var picker: OptionButton = host.official_primary_choice if player == 1 else host.official_primary_choice_p2
@@ -1054,7 +1220,228 @@ static func start_quick_match(host) -> void:
 	host._start_saved_match(true, false, true)
 
 static func start_saved_match(host, local_match: bool = true, tactical_training: bool = false, quick_match: bool = false) -> void:
-	host.SavedMatchLauncher.start(host, local_match, tactical_training, quick_match)
+	SavedMatchLauncher.start(host, local_match, tactical_training, quick_match)
+
+static func open_classic_battles_dialog(host: Object, initial_tab: int = 0, faction_filter: String = "", context: String = "new_match") -> void:
+	var dialog: Variant = host.get("classic_battles_dialog")
+	if dialog is Control:
+		var dialog_control: Control = dialog
+		dialog_control.call("open_dialog", initial_tab, faction_filter, context)
+
+static func _select_saved_army_list(host: Object, owner: int, list_id: String) -> bool:
+	var pickers: Variant = host.get("saved_army_pickers")
+	if not pickers is Dictionary:
+		return false
+	var pickers_dict: Dictionary = pickers
+	var picker_var: Variant = pickers_dict.get(owner, null)
+	if not picker_var is OptionButton:
+		return false
+	var picker: OptionButton = picker_var
+	for index in range(picker.item_count):
+		var meta: Variant = picker.get_item_metadata(index)
+		if meta is Dictionary:
+			var meta_dict: Dictionary = meta
+			if str(meta_dict.get("id", "")) == list_id:
+				picker.select(index)
+				return true
+	return false
+
+static func _host_status(host: Object, message: String) -> void:
+	var status: Variant = host.get("status")
+	if status is Label:
+		var status_label: Label = status
+		status_label.text = message
+
+static func _host_check_box(host: Object, property_name: String) -> CheckBox:
+	var value: Variant = host.get(property_name)
+	if value is CheckBox:
+		var check_box: CheckBox = value
+		return check_box
+	return null
+
+static func _host_option_button(host: Object, property_name: String) -> OptionButton:
+	var value: Variant = host.get(property_name)
+	if value is OptionButton:
+		var option_button: OptionButton = value
+		return option_button
+	return null
+
+static func _set_host_toggle(host: Object, property_name: String, pressed: bool) -> void:
+	var value: Variant = host.get(property_name)
+	if value is CheckBox:
+		var box: CheckBox = value
+		box.set_pressed_no_signal(pressed)
+
+static func _prepare_classic_mission_controls(host: Object, options: Dictionary, official_mission: bool) -> void:
+	var primary_id := str(options.get("primary_mission", "battlefield-dominance"))
+	var secondary_pair := str(options.get("secondary_pair", "engage-assassination"))
+	var ui_value: Variant = host.get("official_mission_ui")
+	if ui_value is Dictionary:
+		var ui: Dictionary = ui_value
+		var mode_value: Variant = ui.get("secondary_mode_choice", null)
+		if mode_value is OptionButton:
+			var mode_picker: OptionButton = mode_value
+			for index: int in range(mode_picker.item_count):
+				if str(mode_picker.get_item_metadata(index)) == "fixed":
+					mode_picker.select(index)
+					break
+		var custom_value: Variant = ui.get("custom_secondary_toggle", null)
+		if custom_value is CheckBox:
+			var custom_toggle: CheckBox = custom_value
+			custom_toggle.set_pressed_no_signal(false)
+		var twist_value: Variant = ui.get("twist_choice", null)
+		if twist_value is OptionButton:
+			var twist_picker: OptionButton = twist_value
+			var none_index := 0
+			for index: int in range(twist_picker.item_count):
+				if str(twist_picker.get_item_metadata(index)) == "none":
+					none_index = index
+					break
+			twist_picker.select(none_index)
+		var underdog_value: Variant = ui.get("underdog_choice", null)
+		if underdog_value is CheckBox:
+			var underdog: CheckBox = underdog_value
+			underdog.set_pressed_no_signal(false)
+		var sealed_value: Variant = ui.get("sealed_simultaneous_choice", null)
+		if sealed_value is CheckBox:
+			var sealed: CheckBox = sealed_value
+			sealed.set_pressed_no_signal(false)
+	host.call("_select_official_primary_missions", {1: primary_id, 2: primary_id})
+	host.call("_select_official_primary_overrides", {1: true, 2: true})
+	host.call("_select_official_secondary_pair", secondary_pair)
+	if not official_mission:
+		host.call("_refresh_official_layout_preview")
+
+static func apply_classic_battle_to_setup(host: Object, battle_id: String, swapped: bool = false, solo_ai: bool = false) -> Dictionary:
+	var config: Dictionary = ClassicFormations.battle_launch_config(battle_id, swapped)
+	if not str(config.get("error", "")).is_empty():
+		_host_status(host, str(config.get("error", "Classic battle could not be loaded.")))
+		return config
+	var lists: Dictionary = config.get("lists", {}) if config.get("lists", {}) is Dictionary else {}
+	var options: Dictionary = config.get("options", {}) if config.get("options", {}) is Dictionary else {}
+	var marine_chapters: Dictionary = config.get("marine_chapters", {}) if config.get("marine_chapters", {}) is Dictionary else {}
+	var marine_detachments: Dictionary = config.get("marine_detachments", {}) if config.get("marine_detachments", {}) is Dictionary else {}
+	var terrain_layout := str(config.get("terrain_layout", "terrain-11e-v1"))
+	var official_mission := bool(config.get("official_mission", false))
+	var chapter_pickers: Array[OptionButton] = [_host_option_button(host, "marine_chapter_choice_p1"), _host_option_button(host, "marine_chapter_choice_p2")]
+	var det_pickers: Array[OptionButton] = [_host_option_button(host, "marine_detachment_choice"), _host_option_button(host, "marine_detachment_choice_p2")]
+	for owner: int in [1, 2]:
+		var list: Dictionary = lists.get(owner, {}) if lists.get(owner, {}) is Dictionary else {}
+		_select_saved_army_list(host, owner, str(list.get("id", "")))
+		SavedMatchLauncher.sync_preset_detachment(host, owner)
+		# A stale Chapter picker from a previous Marine selection is fatal for
+		# a non-Marine roster, so always re-apply both owners' chapter context.
+		var chapter_picker: OptionButton = chapter_pickers[owner - 1]
+		if chapter_picker != null:
+			var chapter_keyword := str(marine_chapters.get(owner, ""))
+			if chapter_keyword.is_empty():
+				chapter_picker.select(0)
+			else:
+				SavedMatchLauncher._select_picker_by_metadata(chapter_picker, chapter_keyword)
+		# A stale Marine detachment picker (e.g. Vow-sworn Crusaders, which
+		# requires a Black Templars context) also leaks into PreparedTraining
+		# chapter resolution for a non-Marine owner, so re-apply both pickers.
+		var marine_det_picker: OptionButton = det_pickers[owner - 1]
+		if marine_det_picker != null:
+			var det_value := str(marine_detachments.get(owner, "none"))
+			if det_value == "none" or det_value.is_empty():
+				marine_det_picker.select(0)
+			else:
+				SavedMatchLauncher._select_picker_by_metadata(marine_det_picker, det_value)
+	host.set("terrain_layout", terrain_layout)
+	host.call("_select_official_terrain_layout", terrain_layout)
+	_prepare_classic_mission_controls(host, options, official_mission)
+	# Mirror the authoritative PreparedTraining option dictionary into the
+	# lobby controls so direct launch, review and load-into-setup all agree.
+	var toggle_properties: Dictionary = {
+		"manual_allocation": "defender_choice",
+		"varied_equipment": "equipment_choice",
+		"core_stratagems": "stratagem_choice",
+		"movement_rerolls": "reroll_choice",
+		"attack_rerolls": "attack_reroll_choice",
+		"save_rerolls": "save_reroll_choice",
+		"damage_rerolls": "damage_reroll_choice",
+		"hazard_rerolls": "hazard_reroll_choice",
+		"count_rerolls": "count_reroll_choice",
+		"escape_rerolls": "escape_reroll_choice",
+		"objective_secured": "objective_secured_choice",
+		"implacable_eradication": "implacable_eradication_choice",
+		"hail_of_bolts": "hail_of_bolts_choice",
+		"oath_of_moment": "oath_of_moment_choice",
+		"reanimation_protocols": "reanimation_protocols_choice",
+		"combat_doctrines": "combat_doctrines_choice",
+		"awakened_dynasty": "awakened_dynasty_choice",
+		"unit_abilities": "unit_abilities_choice",
+		"official_mission": "official_mission_choice",
+		"checked_rosters": "checked_rosters_choice",
+	}
+	for option_key: String in toggle_properties:
+		_set_host_toggle(host, str(toggle_properties[option_key]), bool(options.get(option_key, false)))
+	var m11: Variant = host.get("m11_session")
+	if m11 is Object:
+		var m11_obj: Object = m11
+		m11_obj.set("solo_ai_enabled", solo_ai)
+		var ai_value: Variant = m11_obj.get("solo_ai_choice")
+		if ai_value is CheckBox:
+			var ai_choice: CheckBox = ai_value
+			ai_choice.set_pressed_no_signal(solo_ai)
+	host.call("_refresh_setup_option_controls")
+	host.call("_refresh_official_layout_controls")
+	host.call("_refresh_official_layout_preview")
+	host.call("_review_saved_armies")
+	open_new_match_workspace(host)
+	var dialog: Variant = host.get("classic_battles_dialog")
+	if dialog is Control:
+		var dialog_control: Control = dialog
+		dialog_control.call("close_dialog")
+	return config
+
+static func launch_classic_battle(host: Object, battle_id: String, swapped: bool = false, solo_ai: bool = false) -> void:
+	var config: Dictionary = apply_classic_battle_to_setup(host, battle_id, swapped, solo_ai)
+	if not str(config.get("error", "")).is_empty():
+		return
+	var dialog: Variant = host.get("classic_battles_dialog")
+	if dialog is Control:
+		var dialog_control: Control = dialog
+		dialog_control.call("close_dialog")
+	host.call("_start_saved_match", true, false, false)
+
+static func assign_classic_formation(host: Object, owner: int, formation_id: String) -> void:
+	var list: Dictionary = ClassicFormations.to_roster_list(formation_id)
+	if not str(list.get("error", "")).is_empty():
+		_host_status(host, str(list.get("error", "Formation could not be loaded.")))
+		return
+	if not _select_saved_army_list(host, owner, str(list.get("id", ""))):
+		_host_status(host, "Formation %s is not available in the army picker." % formation_id)
+		return
+	SavedMatchLauncher.sync_preset_detachment(host, owner)
+	if str(list.get("faction", "")) != "Space Marines":
+		var stale_chapter_picker: OptionButton = _host_option_button(host, "marine_chapter_choice_p1" if owner == 1 else "marine_chapter_choice_p2")
+		if stale_chapter_picker != null:
+			stale_chapter_picker.select(0)
+		var stale_det_picker: OptionButton = _host_option_button(host, "marine_detachment_choice" if owner == 1 else "marine_detachment_choice_p2")
+		if stale_det_picker != null:
+			stale_det_picker.select(0)
+	if str(list.get("faction", "")) == "Space Marines":
+		var doctrines_choice: CheckBox = _host_check_box(host, "combat_doctrines_choice")
+		if doctrines_choice != null:
+			doctrines_choice.button_pressed = true
+	var abilities_choice: CheckBox = _host_check_box(host, "unit_abilities_choice")
+	if abilities_choice != null:
+		abilities_choice.button_pressed = true
+	host.call("_review_saved_armies")
+
+static func clone_classic_formation_to_builder(host: Object, formation_id: String) -> void:
+	var builder: Variant = host.get("army_builder")
+	if not builder is Object:
+		return
+	var builder_obj: Object = builder
+	var dialog: Variant = host.get("classic_battles_dialog")
+	if dialog is Control:
+		var dialog_control: Control = dialog
+		dialog_control.call("close_dialog")
+	builder_obj.call("load_formation_template", formation_id)
+	open_saved_army_workshop(host)
 
 static func start_prepared_match(host, current_marine_templates: bool = false) -> void:
 	if host.mode != "local": return
@@ -1258,6 +1645,10 @@ static func unhandled_input(host, event: InputEvent) -> void:
 	if host._handle_pending_control_binding(event):
 		host.get_viewport().set_input_as_handled()
 		return
+	if not host.BoardViewController.pending_placement().is_empty() and (event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.keycode == KEY_ESCAPE and event.pressed)):
+		host.BoardViewController.clear_pending_placement(host)
+		host.get_viewport().set_input_as_handled()
+		return
 	if host.tactical_overlay_content != null and event.is_action_pressed("ui_cancel"):
 		host._close_tactical_screen()
 		host.get_viewport().set_input_as_handled()
@@ -1421,6 +1812,30 @@ static func unhandled_input(host, event: InputEvent) -> void:
 	if hit == null:
 		return
 	var target := Vector2(hit.x, hit.z)
+	# Human faction-action placement takes precedence over every other
+	# right-click meaning while pending; submitting clears it first so a
+	# rejected command never leaves a stale placement armed.
+	var pending_faction: Dictionary = host.BoardViewController.pending_placement()
+	if host.combat_enabled and not pending_faction.is_empty():
+		var placement_params := {}
+		if str(pending_faction.get("placement_mode", "")) == "direction":
+			var centroid := Vector2.ZERO
+			var counted := 0
+			for unit_id: Variant in host.state.get("units", {}):
+				var unit_dict: Dictionary = host.state.units[unit_id]
+				if int(unit_dict.get("squad", -1)) == int(pending_faction.get("squad", -2)) and int(unit_dict.get("wounds", 0)) > 0:
+					centroid += unit_dict.get("position", Vector2.ZERO)
+					counted += 1
+			if counted > 0:
+				centroid /= float(counted)
+				var direction_vec := target - centroid
+				if direction_vec.length() > 0.001:
+					placement_params["direction"] = direction_vec.normalized()
+		else:
+			placement_params["position"] = target
+		host.BoardViewController.clear_pending_placement(host)
+		host.MainCommandActions.apply_faction_interactive_action(host, pending_faction, placement_params)
+		return
 	if event.button_index == MOUSE_BUTTON_RIGHT:
 		if host.combat_enabled and host.Combat.UnitAbilities.enabled(host.state) and (host.unit_action_picker.is_visible_in_tree() or host.doctrine_action_panel.is_visible_in_tree()) and host.unit_action_picker.selected >= 0:
 			var ability: Dictionary = host.unit_action_picker.get_selected_metadata()
@@ -1608,13 +2023,17 @@ static func sync_terrain(host) -> void:
 	var visual_props: Array = host.state.get("terrain", {}).get("visual_props", [])
 	var show_zones: bool = host.state.get("phase", "") == "deployment"
 	var zones: Dictionary = host.state.get("deployment", {}).get("zones", {})
+	var deployment_map_id := str(host.state.get("mission", {}).get("deployment_map_id", ""))
+	if deployment_map_id.is_empty():
+		deployment_map_id = host.Combat.Terrain.deployment_map_for_layout(str(host.state.get("terrain", {}).get("id", host.Combat.Terrain.DEFAULT_LAYOUT)))
+	var territory_line: Dictionary = host.Combat.Mission.deployment_map_spec(deployment_map_id).get("territory_line", {})
 	var obj_key := ""
 	for obj: Variant in objectives:
 		if obj is Dictionary:
 			obj_key += "%s:%d;" % [str(obj.get("name", "")), int(obj.get("controller", 0))]
 	if not host.terrain_signature.is_empty() and is_same(host._terrain_areas_ref, areas) and is_same(host._terrain_surfaces_ref, surfaces) and is_same(host._terrain_props_ref, visual_props) and is_same(host._terrain_zones_ref, zones) and host._terrain_show_zones == show_zones and host._terrain_objectives_key == obj_key:
 		return
-	var signature: Variant = var_to_str(areas) + var_to_str(surfaces) + var_to_str(objectives) + var_to_str(visual_props) + str(show_zones) + var_to_str(zones)
+	var signature: Variant = var_to_str(areas) + var_to_str(surfaces) + var_to_str(objectives) + var_to_str(visual_props) + str(show_zones) + var_to_str(zones) + var_to_str(territory_line)
 	host._terrain_areas_ref = areas
 	host._terrain_surfaces_ref = surfaces
 	host._terrain_props_ref = visual_props
@@ -1624,12 +2043,16 @@ static func sync_terrain(host) -> void:
 	if signature == host.terrain_signature: return
 	host.terrain_signature = signature
 	host.terrain_annotations.clear()
+	var fallback_board_size: Vector2 = host.Rules.half_board(host.state) * 2.0
+	var board_size_value: Variant = host.state.get("board_size", fallback_board_size)
 	TerrainRenderer.sync(host.terrain_root, {
 		"areas": areas,
 		"surfaces": surfaces,
 		"objectives": objectives,
 		"deployment_zones": zones,
 		"show_deployment_zones": show_zones,
+		"territory_line": territory_line,
+		"board_size": board_size_value if board_size_value is Vector2 else fallback_board_size,
 		"visual_props": visual_props,
 		"show_decorations": true,
 		"show_geometry_overlay": false,
@@ -1731,7 +2154,7 @@ static func save_snapshot_to_slot(host, target_slot: int) -> String:
 	host.journal.retired_ids = copied_retired_ids
 	if target_slot != host.active_save_slot: host.journal.cleanup_pending = true
 	host._set_active_save_slot(target_slot)
-	if host.mode == "local": host.MatchRecovery.mark(target_slot, host.journal.id, int(host.state.revision))
+	if host.mode == "local": host.MatchRecovery.mark(target_slot, host.journal.id, int(host.state.get("revision", 0)))
 	host.journal.prune_retired_files()
 	return ""
 
@@ -2131,6 +2554,7 @@ static func select_official_force_dispositions(host, force_dispositions: Diction
 
 static func select_official_terrain_layout(host, layout_id: String) -> void:
 	var valid_custom: bool = host.Combat.Terrain.is_custom_layout_id(layout_id)
+	host.official_layout_manual_override = true
 	host.official_terrain_layout = layout_id if (host.Combat.Terrain.is_event_layout(layout_id) or valid_custom) else host.Combat.Mission.DEFAULT_TERRAIN_LAYOUT
 	if host.official_layout_choice == null: return
 	var selected_index := -1
@@ -2144,6 +2568,110 @@ static func select_official_terrain_layout(host, layout_id: String) -> void:
 		host.official_layout_choice.set_item_metadata(selected_index, layout_id)
 	host.official_layout_choice.select(maxi(0, selected_index))
 	host._refresh_official_layout_preview()
+
+static func known_force_dispositions(host: Object) -> Dictionary:
+	var combat_enabled := bool(host.get("combat_enabled"))
+	var state_value: Variant = host.get("state")
+	if combat_enabled and state_value is Dictionary:
+		var state_dict: Dictionary = state_value
+		var combat_ref: Variant = host.get("Combat")
+		if combat_ref is Object:
+			var combat_obj: Object = combat_ref
+			var mission_ref: Variant = combat_obj.get("Mission")
+			if mission_ref is Object:
+				var mission_obj: Object = mission_ref
+				if bool(mission_obj.call("enabled", state_dict)):
+					var assigned: Variant = mission_obj.call("force_disposition_assignments", state_dict)
+					if assigned is Dictionary:
+						var assigned_dict: Dictionary = assigned
+						if assigned_dict.size() == 2:
+							return assigned_dict.duplicate(true)
+					return {}
+	var checked_choice: Variant = host.get("checked_rosters_choice")
+	var mission_choice: Variant = host.get("official_mission_choice")
+	if checked_choice != null and bool(checked_choice.get("button_pressed")) and mission_choice != null and bool(mission_choice.get("button_pressed")):
+		return {1: str(host.call("_selected_official_force_disposition", 1)), 2: str(host.call("_selected_official_force_disposition", 2))}
+	return {}
+
+static func recommended_layouts_for_host(host: Object) -> Array[Dictionary]:
+	var dispositions: Dictionary = known_force_dispositions(host)
+	var empty: Array[Dictionary] = []
+	if dispositions.size() != 2:
+		return empty
+	var fd1 := str(dispositions.get(1, dispositions.get("1", "")))
+	var fd2 := str(dispositions.get(2, dispositions.get("2", "")))
+	return BattlefieldMap.recommended_layouts_for_dispositions(fd1, fd2)
+
+static func recommended_layouts_text(layouts: Array[Dictionary]) -> String:
+	var parts: Array[String] = []
+	for entry: Dictionary in layouts:
+		var slot := str(entry.get("slot", "?"))
+		var board_id := str(entry.get("board_id", ""))
+		var board_name := str(BattlefieldMap.official_board(board_id).get("name", board_id))
+		var provenance := "exact Event Companion" if str(entry.get("provenance", "")) == "event_companion_exact" else "pair-matched"
+		parts.append("Layout %s: %s (%s)" % [slot, board_name, provenance])
+	return "Recommended Event Companion boards — %s. Use Layout A or Random A/B/C, or keep an explicit battlefield choice." % "; ".join(parts)
+
+static func update_recommended_layout_labels(host: Object, layouts: Array[Dictionary]) -> void:
+	var choice_value: Variant = host.get("official_layout_choice")
+	if not choice_value is OptionButton:
+		return
+	_populate_official_terrain_picker(host, layouts)
+
+static func update_recommended_layout_actions(host: Object, layouts: Array[Dictionary]) -> void:
+	var row_value: Variant = host.get("official_recommended_layout_row")
+	if not row_value is HBoxContainer:
+		return
+	var row: HBoxContainer = row_value
+	var combat_enabled := bool(host.get("combat_enabled"))
+	var mission_value: Variant = host.get("official_mission_choice")
+	var mission_pressed := mission_value != null and bool(mission_value.get("button_pressed"))
+	var can_use: bool = not layouts.is_empty() and not combat_enabled and mission_pressed
+	row.visible = can_use
+	var use_a_value: Variant = host.get("official_use_layout_a_button")
+	if use_a_value is Button:
+		var use_a: Button = use_a_value
+		use_a.disabled = not can_use or str(host.get("mode")) != "local"
+	var random_value: Variant = host.get("official_random_layout_button")
+	if random_value is Button:
+		var random_button: Button = random_value
+		random_button.disabled = not can_use or str(host.get("mode")) != "local"
+
+static func auto_select_recommended_layout(host: Object, layouts: Array[Dictionary]) -> void:
+	if bool(host.get("combat_enabled")) or bool(host.get("official_layout_manual_override")) or layouts.is_empty():
+		return
+	var choice_value: Variant = host.get("official_layout_choice")
+	if not choice_value is OptionButton:
+		return
+	var layout_choice: OptionButton = choice_value
+	var target := str(layouts[0].get("board_id", ""))
+	if target.is_empty() or str(host.call("_selected_official_terrain_layout")) == target:
+		return
+	for index in range(layout_choice.item_count):
+		if str(layout_choice.get_item_metadata(index)) == target:
+			layout_choice.select(index)
+			host.set("official_terrain_layout", target)
+			host.call("_refresh_official_layout_preview")
+			return
+
+static func use_recommended_layout_a(host: Object) -> void:
+	if bool(host.get("combat_enabled")):
+		return
+	var layouts: Array[Dictionary] = recommended_layouts_for_host(host)
+	if layouts.is_empty():
+		return
+	select_official_terrain_layout(host, str(layouts[0].get("board_id", "")))
+	host.call("_refresh_force_disposition_help")
+
+static func random_recommended_layout(host: Object) -> void:
+	if bool(host.get("combat_enabled")):
+		return
+	var layouts: Array[Dictionary] = recommended_layouts_for_host(host)
+	if layouts.is_empty():
+		return
+	var choice_index := randi_range(0, layouts.size() - 1)
+	select_official_terrain_layout(host, str(layouts[choice_index].get("board_id", "")))
+	host.call("_refresh_force_disposition_help")
 
 static func saved_army_report(host, owner: int) -> Dictionary:
 	var list: Dictionary = host._picked_army(owner)
@@ -2338,3 +2866,163 @@ static func request_setup_finish(host) -> void:
 	var submitted: Dictionary = host.MainScreenFlow.unit_choice_payload(host, choice)
 	if host.mode == "client": host.request_unit_action.rpc_id(1, submitted, Vector2.ZERO, host.state.revision)
 	else: host._apply_unit_action(host._local_player(), submitted, Vector2.ZERO, host.state.revision)
+
+
+static func close_model_showcase(host: Node) -> void:
+	var showcase: Variant = host.get("model_showcase")
+	if showcase == null: return
+	(showcase as Node).queue_free()
+	host.set("model_showcase", null)
+	var imports: Variant = host.get("model_imports")
+	if imports != null: (imports as Node).call("clear_cached_visuals")
+	var cam: Variant = host.get("camera")
+	if cam != null: (cam as Camera3D).make_current()
+	var overlay: Variant = host.get("tactical_overlay")
+	if overlay != null: (overlay as Control).visible = true
+	var menu: Variant = host.get("main_menu")
+	if menu != null: (menu as Control).visible = true
+	var showcase_btn: Variant = host.get("showcase_button")
+	if showcase_btn != null and (showcase_btn as Button).is_visible_in_tree(): (showcase_btn as Button).grab_focus()
+
+
+static func populate_marine_chapter_choice(host: Node, picker: OptionButton) -> void:
+	picker.add_item("Infer from roster / detachment")
+	picker.set_item_metadata(0, "")
+	var profiles: Variant = host.get("CurrentMarineProfiles")
+	var chapter_dict: Dictionary = profiles.get("CHAPTER_KEYWORD_NAMES")
+	var chapter_keywords: Array = chapter_dict.keys()
+	chapter_keywords.sort()
+	for keyword: Variant in chapter_keywords:
+		picker.add_item(str(profiles.call("chapter_name", str(keyword))))
+		picker.set_item_metadata(picker.item_count - 1, str(keyword))
+
+
+static func marine_chapter_assignments_equal(left: Dictionary, right: Dictionary) -> bool:
+	for owner: int in [1, 2]:
+		var left_value := str(left.get(owner, left.get(str(owner), ""))).strip_edges().to_upper()
+		var right_value := str(right.get(owner, right.get(str(owner), ""))).strip_edges().to_upper()
+		if left_value != right_value: return false
+	return true
+
+
+static func select_marine_chapter(picker: OptionButton, chapter: String) -> void:
+	if picker == null: return
+	var normalized := chapter.strip_edges().to_upper()
+	for index: int in range(picker.item_count):
+		if str(picker.get_item_metadata(index)).to_upper() == normalized:
+			picker.select(index)
+			return
+	picker.select(0)
+
+
+static func marine_detachment_assignments_equal(left: Dictionary, right: Dictionary) -> bool:
+	for owner: int in [1, 2]:
+		var left_value := str(left.get(owner, left.get(str(owner), "none")))
+		var right_value := str(right.get(owner, right.get(str(owner), "none")))
+		if left_value != right_value: return false
+	return true
+
+
+static func select_marine_detachment(picker: OptionButton, detachment: String) -> void:
+	if picker == null: return
+	for index: int in range(picker.item_count):
+		if str(picker.get_item_metadata(index)) == detachment:
+			picker.select(index)
+			return
+
+
+static func select_official_primary_overrides(host: Node, primary_overrides: Dictionary) -> void:
+	var defaults: Dictionary = host.get("official_primary_matchup_defaults")
+	for player: int in [1, 2]:
+		var raw_override: Variant = primary_overrides.get(player, primary_overrides.get(str(player), true))
+		var use_matchup_default := not bool(raw_override)
+		defaults[player] = use_matchup_default
+		var choice: Variant = host.get("official_primary_matchup_default_p1" if player == 1 else "official_primary_matchup_default_p2")
+		if choice != null: (choice as CheckBox).set_pressed_no_signal(use_matchup_default)
+	host.call("_refresh_primary_mission_help", 1)
+	host.call("_refresh_primary_mission_help", 2)
+
+
+static func select_official_secondary_pair(host: Node, pair_id: String) -> void:
+	var picker: Variant = host.get("official_secondary_choice")
+	if picker == null: return
+	var option_btn: OptionButton = picker
+	var selected_index := 0
+	for index: int in range(option_btn.item_count):
+		if str(option_btn.get_item_metadata(index)) == pair_id:
+			selected_index = index
+			break
+	option_btn.select(selected_index)
+	host.call("_refresh_secondary_mission_help")
+
+
+static func select_official_primary_mission(host: Node, primary_id: String, player: int = 1) -> void:
+	var picker_var: Variant = host.get("official_primary_choice" if player == 1 else "official_primary_choice_p2")
+	if picker_var == null: return
+	var picker: OptionButton = picker_var
+	var selected_index := 0
+	for index: int in range(picker.item_count):
+		if str(picker.get_item_metadata(index)) == primary_id:
+			selected_index = index
+			break
+	picker.select(selected_index)
+	host.call("_refresh_primary_mission_help", player)
+	var missions: Dictionary = host.get("official_primary_missions")
+	missions[player] = host.call("_selected_official_primary_mission", player)
+
+
+static func select_official_primary_missions(host: Node, primary_ids: Dictionary) -> void:
+	var fallback := str(primary_ids.get(1, primary_ids.get("1", "battlefield-dominance")))
+	select_official_primary_mission(host, fallback, 1)
+	select_official_primary_mission(host, str(primary_ids.get(2, primary_ids.get("2", fallback))), 2)
+	host.set("official_primary_missions", host.call("_selected_official_primary_missions"))
+
+
+static func load_tactical_visual_catalog(host: Node) -> String:
+	var imports_var: Variant = host.get("model_imports")
+	if imports_var == null or (imports_var as Node).get("source_path") == null: return "Model preparation is unavailable."
+	var imports: Node = imports_var
+	var source_path_edit: LineEdit = imports.get("source_path")
+	var path: String = source_path_edit.text.strip_edges()
+	if path.is_empty():
+		var candidates: Array[String] = ["user://ForceOrg.json", "res://ForceOrg.json", OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS).path_join("My Games/Tabletop Simulator/Saves/ForceOrg.json")]
+		for candidate: String in candidates:
+			if FileAccess.file_exists(candidate):
+				path = candidate
+				break
+	if path.is_empty() or not FileAccess.file_exists(path): return "No local ForceOrg catalog is available."
+	return await imports.call("load_catalog_file_async", path)
+
+
+static func mark_tactical_training_started(host: Node) -> void:
+	var st: Dictionary = host.get("state")
+	var setup: Variant = st.get("saved_army_setup", {})
+	if not bool(host.get("saved_army_mode")) or not st.has("saved_army_setup") or not (setup is Dictionary) or (setup as Dictionary).get("armies", {}).size() != 2: return
+	host.set("guided_first_session", true)
+	var tabs: TabContainer = host.get("match_tabs")
+	tabs.current_tab = 1
+	host.call("_refresh")
+	var status_lbl: Label = host.get("status")
+	status_lbl.text = "Tactical training ready: Fire and Manoeuvre vs Close Assault. Declare the Captain and Chaplain as Warlords and attach each to its Intercessor unit. You control both sides; abilities and stratagems are optional."
+	host.set("local_visual_preflight_succeeded", false)
+	host.set("local_visual_preflight_tactical", false)
+	var menu_var: Variant = host.get("main_menu")
+	if menu_var != null:
+		host.call("_set_tactical_launch_button", "Start tactical training", false, "Free play with contextual tips, current unit abilities and Core/Gladius stratagems. Selected ForceOrg visuals, including matched Intercessor Sergeant loadouts, prepare locally before play. You control both players locally. Review list points below; full army legality and competitive balance are not certified.")
+		(menu_var as Control).call("show_status", "")
+
+
+static func cancel_local_visual_preparation(host: Node) -> void:
+	host.set("local_visual_preflight_pending", false)
+	var imports_var: Variant = host.get("model_imports")
+	if imports_var != null and bool((imports_var as Node).get("automatic_running")): (imports_var as Node).call("cancel_automatic")
+	host.call("_refresh_local_match_preparation_progress", false)
+	host.set("local_visuals_ready_for_launch", true)
+	host.set("local_visual_preflight_digest", host.call("_selected_army_visual_digest"))
+	host.set("local_visual_preflight_succeeded", false)
+	host.call("_set_visual_preflight_button", "Start with available models", false, "Continue now with built-in miniatures wherever a local model is not ready.")
+	var menu_var: Variant = host.get("main_menu")
+	if menu_var != null and bool(host.get("local_visual_preflight_tactical")):
+		(menu_var as Control).call("show_status", "Model preparation cancelled. Start with available models or retry from Models / Import.")
+	var local_status_var: Variant = host.get("local_match_status")
+	if local_status_var != null: (local_status_var as Label).text = "Model preparation cancelled. Start with available models or retry from Models / Import."

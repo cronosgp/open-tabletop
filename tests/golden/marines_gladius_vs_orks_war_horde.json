@@ -6,7 +6,7 @@
   "error": "",
   "faction_a": "Space Marines",
   "faction_b": "Orks",
-  "final_hash": "ef2840ab76bf5b2cff6b83aa6079bf77526d63407cd45d6ba410e563bd0a692e",
+  "final_hash": "c7dbccf3b44ce471695baa3689433fe6823af0293eab7837d48e6e32c95758e7",
   "rounds": [
     {
       "breakdown_trace": {},
@@ -32,10 +32,10 @@
         "wound_target": 5
       },
       "cp": {
-        "1": 2,
+        "1": 0,
         "2": 0
       },
-      "hash": "0bae90b0ce954a5a728933694832f21bdced1165b17b58b6c2d505cb0a1fabd7",
+      "hash": "fda36ae5d0a3c62abad11c74299b354c1ef7d049c17ac4d6d14cd64089f6d190",
       "label": "round-2",
       "living": {
         "1": 14,
@@ -48,15 +48,15 @@
     {
       "breakdown_trace": {
         "hit_modifier": 0,
-        "weapon_name": "Big Shoota",
+        "weapon_name": "Power Weapon",
         "wound_modifier": 0,
-        "wound_target": 5
+        "wound_target": 4
       },
       "cp": {
-        "1": 4,
+        "1": 0,
         "2": 0
       },
-      "hash": "8d4730fe97a7be021a2daac133b1363646aac8f3324b8103bd85722bb1e986fc",
+      "hash": "081210dbbb74791f8bc261444fe0469d1f700a95d8f7d227e2a41bee52dd301c",
       "label": "round-3",
       "living": {
         "1": 14,
@@ -74,14 +74,14 @@
         "wound_target": 5
       },
       "cp": {
-        "1": 4,
+        "1": 1,
         "2": 0
       },
-      "hash": "bfa01d1fdd302ba47d14940dcfb5d768143ae1fa5aee5cebab075e8599c72f3e",
+      "hash": "eaebd51629e948f810eb4db497353adcbddfc1fafde67f7955e3817259c5eef8",
       "label": "round-4",
       "living": {
         "1": 14,
-        "2": 10
+        "2": 14
       },
       "phase": "start_turn",
       "round": 4,
@@ -90,19 +90,19 @@
     {
       "breakdown_trace": {
         "hit_modifier": 0,
-        "weapon_name": "Slugga",
+        "weapon_name": "Big Shoota",
         "wound_modifier": 0,
         "wound_target": 5
       },
       "cp": {
-        "1": 4,
+        "1": 2,
         "2": 0
       },
-      "hash": "080de9c64751f97123d1495ca2cfacea90205b284b9d6e325f5e162dac1d1041",
+      "hash": "31e7dfa99158872bb9e063a6f5fc69ff638fb98840752457ad10c57346cf932b",
       "label": "round-5",
       "living": {
         "1": 14,
-        "2": 9
+        "2": 12
       },
       "phase": "start_turn",
       "round": 5,
@@ -110,20 +110,20 @@
     },
     {
       "breakdown_trace": {
-        "hit_modifier": 1,
-        "weapon_name": "Bolt Rifle - Focused Fire",
+        "hit_modifier": 0,
+        "weapon_name": "Big Choppa",
         "wound_modifier": 0,
         "wound_target": 3
       },
       "cp": {
-        "1": 6,
+        "1": 2,
         "2": 0
       },
-      "hash": "ef2840ab76bf5b2cff6b83aa6079bf77526d63407cd45d6ba410e563bd0a692e",
+      "hash": "c7dbccf3b44ce471695baa3689433fe6823af0293eab7837d48e6e32c95758e7",
       "label": "final",
       "living": {
-        "1": 14,
-        "2": 1
+        "1": 9,
+        "2": 9
       },
       "phase": "end_turn",
       "round": 5,
@@ -133,6 +133,6 @@
   "scenario_id": "marines_gladius_vs_orks_war_horde",
   "seed": 4101,
   "status": "pass",
-  "steps": 188,
+  "steps": 270,
   "winner": 1
 }

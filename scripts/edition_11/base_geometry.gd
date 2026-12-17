@@ -37,13 +37,18 @@ static func resolve_profile_base(slug: String, profile: Dictionary, role: String
 	if not override.is_empty():
 		var shape := str(override.get("shape", "circle"))
 		if shape == "hull":
-			return base_from_mm(0.0, keywords, false, Vector2(float(override.get("length_mm", 0.0)), float(override.get("width_mm", 0.0))), str(override.get("dimensions_source", "curated_hull_proxy")))
+			var hull_result := base_from_mm(0.0, keywords, false, Vector2(float(override.get("length_mm", 0.0)), float(override.get("width_mm", 0.0))), str(override.get("dimensions_source", "curated_hull_proxy")))
+			var hull_volumes := normalize_sub_volumes(override.get("sub_volumes", []))
+			if not hull_volumes.is_empty(): hull_result["sub_volumes"] = hull_volumes
+			return hull_result
 		if shape == "oval":
 			var length_mm := float(override.get("length_mm", 0.0))
 			var width_mm := float(override.get("width_mm", 0.0))
 			var result := base_from_mm([length_mm, width_mm], keywords, bool(override.get("flying_stem_or_hover_stand", false)), Vector2.ZERO, str(override.get("dimensions_source", "wahapedia_11e_exact")))
 			if bool(override.get("flying_stem_or_hover_stand", false)):
 				result["flying_stem_or_hover_stand"] = true
+			var oval_volumes := normalize_sub_volumes(override.get("sub_volumes", []))
+			if not oval_volumes.is_empty(): result["sub_volumes"] = oval_volumes
 			return result
 		if shape == "circle" and bool(override.get("flying_stem_or_hover_stand", false)):
 			var diameter_mm := float(override.get("diameter_mm", 0.0))
@@ -75,6 +80,7 @@ static func footprint(model: Dictionary, position_override: Variant = null, faci
 		var bound := maxf(hl, hw) if shape == "oval" else sqrt(hl * hl + hw * hw)
 		if pivot <= 0.0 and not base.has("pivot_inches"):
 			pivot = _inferred_pivot(model, shape, false)
+		var volumes: Array = base.get("sub_volumes", []) if base.get("sub_volumes", []) is Array else []
 		return {
 			"shape": shape,
 			"position": pos,
@@ -84,6 +90,7 @@ static func footprint(model: Dictionary, position_override: Variant = null, faci
 			"radius_inches": bound,
 			"dimensions_source": str(base.get("dimensions_source", "wahapedia_11e_exact" if shape == "oval" else "curated_hull_proxy")),
 			"pivot_inches": pivot,
+			"sub_volumes": volumes,
 		}
 	var radius := maxf(0.0, float(base.get("radius_inches", model.get("radius", 0.0))))
 	if pivot <= 0.0 and not base.has("pivot_inches"):
@@ -194,6 +201,77 @@ static func parse_oval_mm(value: Variant) -> Vector2:
 					return Vector2(maxf(a, b), minf(a, b))
 	return Vector2.ZERO
 
+## Deterministic multi-part 3D hull proxy volumes (chassis + turret/deck) used
+## for elevated visibility only. Bounds are local [x, z, width, depth] in
+## inches relative to the base centre; heights are above the model elevation.
+## This preserves unequal-cache LAN parity because peers use the same curated
+## proxy table rather than local imported sculpt meshes.
+static func normalize_sub_volumes(raw: Variant) -> Array:
+	var out: Array = []
+	if not raw is Array:
+		return out
+	for item: Variant in raw:
+		if not item is Dictionary:
+			continue
+		var raw_bounds: Variant = item.get("bounds", item.get("local_bounds", null))
+		if not raw_bounds is Array or (raw_bounds as Array).size() != 4:
+			continue
+		var numeric := true
+		for value: Variant in (raw_bounds as Array):
+			if typeof(value) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(float(value)):
+				numeric = false
+				break
+		if not numeric:
+			continue
+		var w := float((raw_bounds as Array)[2])
+		var d := float((raw_bounds as Array)[3])
+		if w <= 0.0 or d <= 0.0:
+			continue
+		var base_h := maxf(0.0, float(item.get("base_inches", 0.0)))
+		var height := maxf(0.05, float(item.get("height_inches", 1.0)))
+		out.append({
+			"name": str(item.get("name", "hull")),
+			"bounds": [float((raw_bounds as Array)[0]), float((raw_bounds as Array)[1]), w, d],
+			"base_inches": base_h,
+			"height_inches": height,
+		})
+	return out
+
+## Returns deterministic 3D sample points [{position, height}] for a model's
+## curated sub-volumes, or [] when the model uses the single-part cylinder proxy.
+static func visibility_sub_volume_points(model: Dictionary) -> Array[Dictionary]:
+	var fp := footprint(model)
+	var volumes: Array = fp.get("sub_volumes", []) if fp.get("sub_volumes", []) is Array else []
+	var points: Array[Dictionary] = []
+	if volumes.is_empty():
+		return points
+	var pos: Vector2 = fp.position
+	var theta := float(fp.facing)
+	for volume: Variant in volumes:
+		if not volume is Dictionary:
+			continue
+		var bounds: Array = volume.get("bounds", [])
+		if bounds.size() != 4:
+			continue
+		var x := float(bounds[0])
+		var z := float(bounds[1])
+		var w := float(bounds[2])
+		var d := float(bounds[3])
+		var local_samples: Array[Vector2] = [
+			Vector2(x + w * 0.5, z + d * 0.5),
+			Vector2(x, z),
+			Vector2(x + w, z),
+			Vector2(x + w, z + d),
+			Vector2(x, z + d),
+		]
+		var base_h := float(volume.get("base_inches", 0.0))
+		var top_h := base_h + float(volume.get("height_inches", 1.0))
+		for local: Vector2 in local_samples:
+			var world := pos + local.rotated(theta)
+			points.append({"position": world, "height_offset": base_h})
+			points.append({"position": world, "height_offset": top_h})
+	return points
+
 static func aabb_half_extents(model: Dictionary, facing_override: float = NAN) -> Vector2:
 	var fp := footprint(model, null, facing_override)
 	if fp.shape == "circle":
@@ -233,12 +311,31 @@ static func _shrink_footprint(fp: Dictionary, inset: float) -> Dictionary:
 	if inset <= 0.0:
 		return fp
 	var copy := fp.duplicate()
+	if fp.shape == "polygon":
+		var polygon: PackedVector2Array = fp.get("polygon", PackedVector2Array())
+		var shrunk := expand_convex_polygon(polygon, -inset)
+		copy["polygon"] = shrunk if shrunk.size() >= 3 else polygon
+		copy["radius_inches"] = maxf(0.0, float(fp.radius_inches) - inset)
+		return copy
 	copy.half_length_inches = maxf(0.0, float(fp.half_length_inches) - inset)
 	copy.half_width_inches = maxf(0.0, float(fp.half_width_inches) - inset)
 	copy.radius_inches = maxf(0.0, float(fp.radius_inches) - inset)
 	return copy
 
 static func _support(fp: Dictionary, dir: Vector2) -> Vector2:
+	if fp.shape == "polygon":
+		var polygon: PackedVector2Array = fp.get("polygon", PackedVector2Array())
+		if polygon.is_empty():
+			return Vector2.ZERO
+		var best := polygon[0]
+		var best_dot := best.dot(dir)
+		for index in range(1, polygon.size()):
+			var candidate := polygon[index]
+			var dot_value := candidate.dot(dir)
+			if dot_value > best_dot:
+				best_dot = dot_value
+				best = candidate
+		return best
 	var pos: Vector2 = fp.position
 	if fp.shape == "circle":
 		var len_sq := dir.length_squared()
@@ -259,6 +356,8 @@ static func _support(fp: Dictionary, dir: Vector2) -> Vector2:
 	return pos + local_support.rotated(theta)
 
 static func _point_distance_fp(fp: Dictionary, point: Vector2) -> float:
+	if fp.shape == "polygon":
+		return _point_polygon_distance(point, fp.get("polygon", PackedVector2Array()))
 	var delta: Vector2 = point - Vector2(fp.position)
 	if fp.shape == "circle":
 		return maxf(0.0, delta.length() - float(fp.radius_inches))
@@ -278,6 +377,10 @@ static func _point_distance_fp(fp: Dictionary, point: Vector2) -> float:
 	return Vector2(px - closest.x, py - closest.y).length()
 
 static func _point_signed_distance_fp(fp: Dictionary, point: Vector2) -> float:
+	if fp.shape == "polygon":
+		var polygon: PackedVector2Array = fp.get("polygon", PackedVector2Array())
+		var distance := _point_polygon_distance(point, polygon)
+		return -distance if _point_in_polygon_interior(point, polygon) else distance
 	var delta: Vector2 = point - Vector2(fp.position)
 	if fp.shape == "circle":
 		return delta.length() - float(fp.radius_inches)
@@ -454,16 +557,63 @@ static func _overlaps_fps(fp_a: Dictionary, fp_b: Dictionary, margin: float = EP
 	var half_margin := margin * 0.5
 	return _gjk_intersects_fps(_shrink_footprint(fp_a, half_margin), _shrink_footprint(fp_b, half_margin))
 
+static func spatial_extent(model: Dictionary) -> float:
+	var raw_base: Variant = model.get("base", {})
+	if raw_base is Dictionary:
+		var base: Dictionary = raw_base
+		var shape := str(base.get("shape", "circle")).to_lower()
+		if base.has("half_length_inches") and shape in ["oval", "hull"]:
+			var half_length := float(base.get("half_length_inches", 0.0))
+			var half_width := float(base.get("half_width_inches", half_length))
+			if shape == "oval": return maxf(half_length, half_width)
+			return sqrt(half_length * half_length + half_width * half_width)
+		if base.has("radius_inches"):
+			return float(base.get("radius_inches"))
+	return maxf(1.0, float(model.get("radius", 10.0)))
+
+static func _circle_radius(model: Dictionary) -> float:
+	var raw_base: Variant = model.get("base", {})
+	if raw_base is Dictionary:
+		var base: Dictionary = raw_base
+		var shape := str(base.get("shape", "circle")).to_lower()
+		if shape in ["oval", "hull"]: return -1.0
+		return maxf(0.0, float(base.get("radius_inches", model.get("radius", 0.0))))
+	return maxf(0.0, float(model.get("radius", 0.0)))
+
 static func edge_distance(first: Dictionary, second: Dictionary) -> float:
+	var first_radius := _circle_radius(first)
+	var second_radius := _circle_radius(second)
+	if first_radius >= 0.0 and second_radius >= 0.0:
+		var first_pos: Vector2 = first.get("position", Vector2.ZERO)
+		var second_pos: Vector2 = second.get("position", Vector2.ZERO)
+		return maxf(0.0, first_pos.distance_to(second_pos) - first_radius - second_radius)
+	if first_radius >= 0.0:
+		return maxf(0.0, _point_distance_fp(footprint(second), first.get("position", Vector2.ZERO)) - first_radius)
+	if second_radius >= 0.0:
+		return maxf(0.0, _point_distance_fp(footprint(first), second.get("position", Vector2.ZERO)) - second_radius)
 	return _edge_distance_fps(footprint(first), footprint(second))
 
 static func overlaps(first: Dictionary, second: Dictionary, margin: float = EPSILON) -> bool:
+	var first_radius := _circle_radius(first)
+	var second_radius := _circle_radius(second)
+	if first_radius >= 0.0 and second_radius >= 0.0:
+		var first_pos: Vector2 = first.get("position", Vector2.ZERO)
+		var second_pos: Vector2 = second.get("position", Vector2.ZERO)
+		return first_pos.distance_to(second_pos) < first_radius + second_radius - margin
 	return _overlaps_fps(footprint(first), footprint(second), margin)
 
 static func distance_to_point(model: Dictionary, point: Vector2) -> float:
+	var radius := _circle_radius(model)
+	if radius >= 0.0:
+		var pos: Vector2 = model.get("position", Vector2.ZERO)
+		return maxf(0.0, pos.distance_to(point) - radius)
 	return _point_distance_fp(footprint(model), point)
 
 static func distance_to_rect(model: Dictionary, rect: Rect2) -> float:
+	var radius := _circle_radius(model)
+	if radius >= 0.0:
+		var pos: Vector2 = model.get("position", Vector2.ZERO)
+		return maxf(0.0, pos.distance_to(pos.clamp(rect.position, rect.end)) - radius)
 	var fp := footprint(model)
 	if fp.shape == "circle":
 		var pos: Vector2 = fp.position
@@ -507,9 +657,21 @@ static func _swept_hull_support(fp_start: Dictionary, fp_end: Dictionary, dir: V
 	var s1 := _support(fp_end, dir)
 	return s1 if s1.dot(dir) > s0.dot(dir) else s0
 
+static func _fp_reference_center(fp: Dictionary) -> Vector2:
+	if fp.shape == "polygon":
+		var polygon: PackedVector2Array = fp.get("polygon", PackedVector2Array())
+		if polygon.is_empty():
+			return Vector2.ZERO
+		return polygon_aabb(polygon).get_center()
+	return Vector2(fp.position)
+
 static func _gjk_swept_intersects(fp_start: Dictionary, fp_end: Dictionary, fp_obs: Dictionary) -> bool:
+	if _gjk_intersects_fps(fp_start, fp_obs) or _gjk_intersects_fps(fp_end, fp_obs):
+		return true
 	var mid_pos: Vector2 = (Vector2(fp_start.position) + Vector2(fp_end.position)) * 0.5
-	var d: Vector2 = Vector2(fp_obs.position) - mid_pos
+	if fp_start.shape == "polygon":
+		mid_pos = (_fp_reference_center(fp_start) + _fp_reference_center(fp_end)) * 0.5
+	var d: Vector2 = _fp_reference_center(fp_obs) - mid_pos
 	if d.length_squared() <= 1e-12:
 		d = Vector2.RIGHT
 	var a0 := _swept_hull_support(fp_start, fp_end, d) - _support(fp_obs, -d)
@@ -685,5 +847,266 @@ static func _segment_hits_rect(first: Vector2, last: Vector2, rect: Rect2) -> bo
 	var corners: Array[Vector2] = [rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)]
 	for index in range(4):
 		if Geometry2D.segment_intersects_segment(first, last, corners[index], corners[(index + 1) % 4]) != null:
+			return true
+	return false
+
+# --- Convex polygon footprint helpers (terrain areas, rotated ruins, chamfered mats) ---
+
+static func polygon_from_rect(rect: Rect2) -> PackedVector2Array:
+	return PackedVector2Array([
+		rect.position,
+		Vector2(rect.end.x, rect.position.y),
+		rect.end,
+		Vector2(rect.position.x, rect.end.y),
+	])
+
+static func polygon_from_obb(center: Vector2, size: Vector2, rotation_deg: float) -> PackedVector2Array:
+	var hx := maxf(0.0, size.x) * 0.5
+	var hz := maxf(0.0, size.y) * 0.5
+	var local := PackedVector2Array([
+		Vector2(-hx, -hz), Vector2(hx, -hz), Vector2(hx, hz), Vector2(-hx, hz),
+	])
+	var out := PackedVector2Array()
+	var theta := deg_to_rad(rotation_deg)
+	for point: Vector2 in local:
+		out.append(center + point.rotated(theta))
+	return out
+
+static func polygon_aabb(points: PackedVector2Array) -> Rect2:
+	if points.is_empty():
+		return Rect2()
+	var min_x := points[0].x
+	var max_x := points[0].x
+	var min_y := points[0].y
+	var max_y := points[0].y
+	for index in range(1, points.size()):
+		var point := points[index]
+		min_x = minf(min_x, point.x)
+		max_x = maxf(max_x, point.x)
+		min_y = minf(min_y, point.y)
+		max_y = maxf(max_y, point.y)
+	return Rect2(Vector2(min_x, min_y), Vector2(max_x - min_x, max_y - min_y))
+
+static func _polygon_signed_area(points: PackedVector2Array) -> float:
+	if points.size() < 3:
+		return 0.0
+	var acc := 0.0
+	for index in range(points.size()):
+		var a := points[index]
+		var b := points[(index + 1) % points.size()]
+		acc += a.x * b.y - b.x * a.y
+	return acc * 0.5
+
+static func _polygon_area(points: PackedVector2Array) -> float:
+	return absf(_polygon_signed_area(points))
+
+static func _point_to_polygon_edges_distance(point: Vector2, points: PackedVector2Array) -> float:
+	if points.size() < 2:
+		return INF
+	var best := INF
+	for index in range(points.size()):
+		var a := points[index]
+		var b := points[(index + 1) % points.size()]
+		var closest := Geometry2D.get_closest_point_to_segment(point, a, b)
+		best = minf(best, point.distance_to(closest))
+	return best
+
+static func _point_in_polygon_interior(point: Vector2, points: PackedVector2Array) -> bool:
+	if points.size() < 3:
+		return false
+	return Geometry2D.is_point_in_polygon(point, points)
+
+static func _point_polygon_distance(point: Vector2, points: PackedVector2Array) -> float:
+	if points.size() < 3:
+		return INF
+	if _point_in_polygon_interior(point, points):
+		return 0.0
+	return _point_to_polygon_edges_distance(point, points)
+
+static func _polygon_footprint(points: PackedVector2Array) -> Dictionary:
+	if points.is_empty():
+		return {"shape": "polygon", "position": Vector2.ZERO, "facing": 0.0, "polygon": points, "radius_inches": 0.0}
+	var aabb := polygon_aabb(points)
+	var radius := 0.0
+	for point: Vector2 in points:
+		radius = maxf(radius, point.length())
+	return {
+		"shape": "polygon",
+		"position": Vector2.ZERO,
+		"facing": 0.0,
+		"polygon": points,
+		"radius_inches": radius,
+		"half_length_inches": aabb.size.x * 0.5,
+		"half_width_inches": aabb.size.y * 0.5,
+	}
+
+static func point_in_convex_polygon(point: Vector2, points: PackedVector2Array, margin: float = EPSILON) -> bool:
+	if points.size() < 3 or not point.is_finite():
+		return false
+	if _point_in_polygon_interior(point, points):
+		return true
+	return _point_to_polygon_edges_distance(point, points) <= margin
+
+static func _line_intersection(first_point: Vector2, first_dir: Vector2, second_point: Vector2, second_dir: Vector2) -> Variant:
+	var det := first_dir.cross(second_dir)
+	if absf(det) <= 1e-9:
+		return null
+	var t := (second_point - first_point).cross(second_dir) / det
+	return first_point + first_dir * t
+
+static func expand_convex_polygon(points: PackedVector2Array, margin: float) -> PackedVector2Array:
+	if points.size() < 3:
+		return PackedVector2Array(points)
+	if absf(margin) <= 1e-9:
+		return PackedVector2Array(points)
+	var positive_area := _polygon_signed_area(points) > 0.0
+	var count := points.size()
+	var offset_lines_point := PackedVector2Array()
+	var offset_lines_dir := PackedVector2Array()
+	var normals := PackedVector2Array()
+	offset_lines_point.resize(count)
+	offset_lines_dir.resize(count)
+	normals.resize(count)
+	for index in range(count):
+		var a := points[index]
+		var b := points[(index + 1) % count]
+		var edge := b - a
+		if edge.length_squared() <= 1e-12:
+			return PackedVector2Array(points)
+		var direction := edge.normalized()
+		var normal := Vector2(direction.y, -direction.x)
+		if not positive_area:
+			normal = -normal
+		normals[index] = normal
+		offset_lines_dir[index] = direction
+		offset_lines_point[index] = a + normal * margin
+	var result := PackedVector2Array()
+	result.resize(count)
+	var miter_limit := maxf(0.05, absf(margin) * 4.0)
+	for index in range(count):
+		var previous := (index - 1 + count) % count
+		var intersection: Variant = _line_intersection(
+			offset_lines_point[previous], offset_lines_dir[previous],
+			offset_lines_point[index], offset_lines_dir[index])
+		if intersection is Vector2:
+			var candidate: Vector2 = intersection
+			if candidate.distance_to(points[index]) <= miter_limit:
+				result[index] = candidate
+			else:
+				result[index] = points[index] + (normals[previous] + normals[index]).normalized() * margin
+		else:
+			result[index] = points[index] + normals[index] * margin
+	return result
+
+static func _footprint_perimeter_points(fp: Dictionary, position_override: Variant = null, facing_override: float = NAN) -> Array[Vector2]:
+	var points: Array[Vector2] = []
+	if fp.shape == "polygon":
+		for point: Vector2 in fp.get("polygon", PackedVector2Array()):
+			points.append(point)
+		return points
+	var pos: Vector2 = position_override if position_override is Vector2 else fp.position
+	var theta := float(fp.facing) if is_nan(facing_override) else facing_override
+	if fp.shape == "circle":
+		var radius := float(fp.radius_inches)
+		if radius <= 1e-9:
+			return [pos]
+		for index in range(24):
+			points.append(pos + Vector2.from_angle(float(index) * TAU / 24.0) * radius)
+		return points
+	var a := float(fp.half_length_inches)
+	var b := float(fp.half_width_inches)
+	var ux := Vector2.RIGHT.rotated(theta)
+	var uy := Vector2.DOWN.rotated(theta)
+	if fp.shape == "hull":
+		return [
+			pos + ux * a + uy * b,
+			pos + ux * a - uy * b,
+			pos - ux * a - uy * b,
+			pos - ux * a + uy * b,
+		]
+	for index in range(24):
+		var angle := float(index) * TAU / 24.0
+		points.append(pos + ux * (a * cos(angle)) + uy * (b * sin(angle)))
+	return points
+
+static func distance_to_polygon(model: Dictionary, points: PackedVector2Array) -> float:
+	if points.size() < 3:
+		return INF
+	return _edge_distance_fps(footprint(model), _polygon_footprint(points))
+
+static func overlaps_polygon(model: Dictionary, points: PackedVector2Array, margin: float = EPSILON) -> bool:
+	if points.size() < 3:
+		return false
+	return _overlaps_fps(footprint(model), _polygon_footprint(points), margin)
+
+static func within_polygon(model: Dictionary, points: PackedVector2Array, tolerance: float = EPSILON) -> bool:
+	if points.size() < 3:
+		return false
+	return fits_inside_polygon(model, points, tolerance)
+
+static func fits_inside_polygon(model: Dictionary, points: PackedVector2Array, margin: float = EPSILON, position_override: Variant = null, facing_override: float = NAN) -> bool:
+	if points.size() < 3:
+		return false
+	var fp := footprint(model, position_override, facing_override)
+	var perimeter := _footprint_perimeter_points(fp, position_override, facing_override)
+	if perimeter.is_empty():
+		return false
+	for point: Vector2 in perimeter:
+		if not point_in_convex_polygon(point, points, margin):
+			return false
+	return true
+
+static func swept_overlaps_polygon(mover: Dictionary, destination: Vector2, dest_facing: float, points: PackedVector2Array, margin: float = EPSILON) -> bool:
+	if points.size() < 3:
+		return false
+	return _swept_segment_hits_fp(footprint(mover), destination, dest_facing, _polygon_footprint(points), margin)
+
+static func clip_segment_polygon(start: Vector2, end: Vector2, points: PackedVector2Array) -> Vector2:
+	if points.size() < 3:
+		return Vector2(-1.0, -1.0)
+	var positive_area := _polygon_signed_area(points) > 0.0
+	var delta := end - start
+	var t_enter := 0.0
+	var t_exit := 1.0
+	for index in range(points.size()):
+		var a := points[index]
+		var b := points[(index + 1) % points.size()]
+		var edge := b - a
+		if edge.length_squared() <= 1e-12:
+			continue
+		var normal := Vector2(edge.y, -edge.x).normalized()
+		if not positive_area:
+			normal = -normal
+		var numerator := (start - a).dot(normal)
+		var denominator := delta.dot(normal)
+		if absf(denominator) <= 1e-12:
+			if numerator > EPSILON:
+				return Vector2(-1.0, -1.0)
+			continue
+		var t := -numerator / denominator
+		if denominator > 0.0:
+			t_exit = minf(t_exit, t)
+		else:
+			t_enter = maxf(t_enter, t)
+		if t_enter > t_exit + EPSILON:
+			return Vector2(-1.0, -1.0)
+	return Vector2(clampf(t_enter, 0.0, 1.0), clampf(t_exit, 0.0, 1.0))
+
+static func segment_hits_polygon(first: Vector2, last: Vector2, points: PackedVector2Array) -> bool:
+	if points.size() < 3:
+		return false
+	if point_in_convex_polygon(first, points, 0.0) or point_in_convex_polygon(last, points, 0.0):
+		return true
+	var interval := clip_segment_polygon(first, last, points)
+	return interval.x >= 0.0 and interval.y >= interval.x - EPSILON and interval.y > -1.0
+
+static func hull_hits_polygon(observer: Vector2, target: Dictionary, points: PackedVector2Array) -> bool:
+	if points.size() < 3:
+		return false
+	if overlaps_polygon(target, points, 0.0):
+		return true
+	var target_points := visibility_sample_points(target)
+	for point: Vector2 in target_points:
+		if segment_hits_polygon(observer, point, points):
 			return true
 	return false

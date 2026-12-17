@@ -8,6 +8,7 @@ const Links = preload("res://scripts/edition_11/marine_leader_links.gd")
 const Abilities = preload("res://scripts/edition_11/unit_abilities.gd")
 const Morale = preload("res://scripts/edition_11/morale.gd")
 const PublicUnitCommand = preload("res://tests/public_unit_command.gd")
+const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
 
 const UNIT := "wolf-guard-headtakers"
 const ENTRY := "40kdc:11e:adeptus-astartes:wolf-guard-headtakers"
@@ -91,6 +92,10 @@ func run() -> void:
 	check(profile.points_by_models == {6: 115, 12: 230} and profile.third_plus_points_by_models == {6: 125, 12: 240} and Army.construction_model_sizes(UNIT, profile) == [6, 12], "Only the MFM-priced mixed compositions compatible with the Wahapedia minimum composition are exposed")
 	check(profile.composition_options.size() == 2 and profile.composition_options[0].roles.count("wolf-guard-headtaker") == 3 and profile.composition_options[0].roles.count("hunting-wolf") == 3 and profile.composition_options[1].roles.count("wolf-guard-headtaker") == 6 and profile.composition_options[1].roles.count("hunting-wolf") == 6, "The two admitted choices preserve each source-listed Headtaker and Hunting Wolf count")
 	check(Profiles.wolf_guard_headtaker_model_loadout("wolf-guard-headtaker").stats.wounds == 3 and Profiles.wolf_guard_headtaker_model_loadout("hunting-wolf").stats.objective_control == 0 and Profiles.wolf_guard_headtaker_model_loadout("hunting-wolf").base_radius_inches == 30.0 / 25.4, "Role-specific characteristics and the Hunting Wolf base proxy are recorded")
+	var wolf_resolved_base: Dictionary = BaseGeometry.resolve_profile_base(UNIT, Profiles.wolf_guard_headtaker_model_loadout("hunting-wolf"), "hunting-wolf")
+	check(str(wolf_resolved_base.get("shape", "")) == "oval" and is_equal_approx(float(wolf_resolved_base.get("half_length_inches", 0.0)), 30.0 / 25.4) and is_equal_approx(float(wolf_resolved_base.get("half_width_inches", 0.0)), 35.5 / 2.0 / 25.4) and str(wolf_resolved_base.get("dimensions_source", "")) == "wahapedia_11e_exact" and is_equal_approx(float(wolf_resolved_base.get("pivot_inches", 0.0)), 1.0), "Hunting Wolf role resolves to the exact 60 x 35.5mm oval base with 1\" pivot cost: %s" % str(wolf_resolved_base))
+	var headtaker_resolved_base: Dictionary = BaseGeometry.resolve_profile_base(UNIT, Profiles.wolf_guard_headtaker_model_loadout("wolf-guard-headtaker"), "wolf-guard-headtaker")
+	check(str(headtaker_resolved_base.get("shape", "")) == "circle" and is_equal_approx(float(headtaker_resolved_base.get("radius_inches", 0.0)), 20.0 / 25.4), "Wolf Guard Headtaker role resolves to the circular 40mm base: %s" % str(headtaker_resolved_base))
 	var shield_profile := Profiles.wolf_guard_headtaker_model_loadout("wolf-guard-headtaker", true)
 	check(shield_profile.stats.invulnerable_target == 4 and shield_profile.melee[0].profiles.standard.attacks == 4 and shield_profile.melee[0].id == "master-crafted-power-weapon", "Storm Shield replaces paired weapons and grants the source-listed 4+ invulnerable save")
 	check(Army.SPECS.has(UNIT) and Army.SPECS[UNIT].get("current_reference", false) and "wolf-guard-headtakers" in Links.targets("ragnar-blackmane"), "The partial current profile and source-listed Leader endpoint are present")
@@ -99,6 +104,18 @@ func run() -> void:
 	var invalid_three := Army.admit({"schema_version": 2, "faction": "Space Marines", "category": "custom", "points_limit": 1000, "entries": [entry(UNIT, 3, "three-headtakers")]})
 	var invalid_only := Army.admit({"schema_version": 2, "faction": "Space Marines", "category": "custom", "points_limit": 1000, "entries": [entry(UNIT, 6, "six-headtakers-only")]})
 	check(not str(invalid_three.get("error", "")).is_empty() and not str(invalid_only.get("error", "")).is_empty(), "Headtakers-only cost rows remain blocked against the selected Wahapedia composition")
+	check("blocked pending source reconciliation" in str(invalid_three.get("error", "")) and "Unsupported source-defined model-role composition" in str(invalid_only.get("error", "")), "Blocked Headtakers compositions fail closed with an explicit source-bound reason: three=%s only=%s" % [str(invalid_three.get("error", "")), str(invalid_only.get("error", ""))])
+	for unpriced_models: int in [7, 9, 11]:
+		var unpriced := Army.admit({"schema_version": 2, "faction": "Space Marines", "category": "custom", "points_limit": 1000, "entries": [entry(UNIT, unpriced_models)]})
+		check("blocked pending source reconciliation" in str(unpriced.get("error", "")), "Unpriced %d-model role mixes remain fail-closed: %s" % [unpriced_models, str(unpriced.get("error", ""))])
+	var three_copies_entry := entry(UNIT, 6, "six-mixed")
+	three_copies_entry.copies = 3
+	var three_copies := Army.admit({"schema_version": 2, "faction": "Space Marines", "category": "custom", "points_limit": 1000, "entries": [three_copies_entry]})
+	check(str(three_copies.get("error", "")).is_empty() and int(three_copies.get("total", -1)) == 115 + 115 + 125, "Three six-model mixed copies price at both MFM copy tiers (115+115+125): %s" % str(three_copies.get("total", three_copies.get("error", ""))))
+	var three_twelve_entry := entry(UNIT, 12, "twelve-mixed")
+	three_twelve_entry.copies = 3
+	var three_twelve := Army.admit({"schema_version": 2, "faction": "Space Marines", "category": "custom", "points_limit": 3000, "entries": [three_twelve_entry]})
+	check(str(three_twelve.get("error", "")).is_empty() and int(three_twelve.get("total", -1)) == 230 + 230 + 240, "Three twelve-model mixed copies price at both MFM copy tiers (230+230+240): %s" % str(three_twelve.get("total", three_twelve.get("error", ""))))
 	var leader_endpoints := ["wolf-priest", "wolf-guard-battle-leader", "ragnar-blackmane", "ulrik-the-slayer", "njal-stormcaller", "iron-priest"]
 	for leader_identity: String in leader_endpoints:
 		var leader_selections: Dictionary = selections()
@@ -131,6 +148,17 @@ func run() -> void:
 	var headtaker := model_with_role(state, friendly[0], "wolf-guard-headtaker")
 	var hunting_wolf := model_with_role(state, friendly[0], "hunting-wolf")
 	check(headtaker >= 0 and hunting_wolf >= 0 and state.units[headtaker].defense.toughness == 5 and state.units[headtaker].ranged_weapons[0].id == "heavy-bolt-pistol" and state.units[hunting_wolf].defense.toughness == 4 and state.units[hunting_wolf].melee_weapons[0].id == "teeth-and-claws", "Prepared model roles carry their own source weapons and characteristics")
+	var wolf_spawn_base: Dictionary = state.units[hunting_wolf].get("base", {})
+	var headtaker_spawn_base: Dictionary = state.units[headtaker].get("base", {})
+	check(str(wolf_spawn_base.get("shape", "")) == "oval" and is_equal_approx(float(wolf_spawn_base.get("half_length_inches", 0.0)), 30.0 / 25.4) and is_equal_approx(float(wolf_spawn_base.get("half_width_inches", 0.0)), 35.5 / 2.0 / 25.4) and str(wolf_spawn_base.get("dimensions_source", "")) == "wahapedia_11e_exact" and is_equal_approx(BaseGeometry.pivot_cost(state.units[hunting_wolf], 0.0, PI), 1.0), "Spawned Hunting Wolves carry the exact oval base and 1\" pivot cost: %s" % str(wolf_spawn_base))
+	check(str(headtaker_spawn_base.get("shape", "")) == "circle" and is_equal_approx(float(headtaker_spawn_base.get("radius_inches", 0.0)), 20.0 / 25.4) and is_equal_approx(BaseGeometry.pivot_cost(state.units[headtaker], 0.0, PI), 0.0), "Spawned Wolf Guard Headtakers carry the circular 40mm base: %s" % str(headtaker_spawn_base))
+	var all_spawn_bases_ok := true
+	for spawn_model: int in models_for(state, enemy[0]):
+		var spawn_base: Dictionary = state.units[spawn_model].get("base", {})
+		var spawn_role := str(state.units[spawn_model].get("wolf_guard_headtaker_role", ""))
+		if spawn_role == "hunting-wolf" and str(spawn_base.get("shape", "")) != "oval": all_spawn_bases_ok = false
+		if spawn_role == "wolf-guard-headtaker" and str(spawn_base.get("shape", "")) != "circle": all_spawn_bases_ok = false
+	check(all_spawn_bases_ok, "Every spawned model in the twelve-model mixed formation carries its role base")
 	var shield_choice := find_choice(state, 1, "wolf-guard-headtaker-storm-shield", headtaker, friendly[0], "on")
 	var shield_result := PublicUnitCommand.submit(state, 1, shield_choice, Vector2.ZERO)
 	check(not shield_choice.is_empty() and str(shield_result.get("error", "")).is_empty() and state.units[headtaker].defense.invulnerable_target == 4 and state.units[headtaker].melee_weapons[0].id == "master-crafted-power-weapon" and Abilities.has(state, friendly[0], "storm-shield"), "The public setup choice equips a Storm Shield on one Headtaker only")
@@ -148,6 +176,7 @@ func run() -> void:
 	var wolf_squad := int(state.units[hunting_wolf].squad)
 	check(not split_choice.is_empty() and str(split_result.get("error", "")).is_empty() and wolf_squad != friendly[0] and models_for(state, friendly[0], "wolf-guard-headtaker").size() == 3 and models_for(state, wolf_squad, "hunting-wolf").size() == 3, "Let Loose the Wolves separates all Hunting Wolves into a new unit")
 	check(int(state.units[ragnar].squad) == friendly[0] and state.squads[friendly[0]].starting_strength == 4 and state.squads[wolf_squad].starting_strength == 3 and int(state.squads[friendly[0]].training_cost) + int(state.squads[wolf_squad].training_cost) == 215, "The split retains its attached Leader, updates starting strengths and preserves the combined roster cost")
+	check(str(state.units[hunting_wolf].get("base", {}).get("shape", "")) == "oval" and str(state.units[headtaker].get("base", {}).get("shape", "")) == "circle", "The split preserves each role's spawned base footprint")
 	check(Abilities.has(state, friendly[0], "headhunter-quarry") and Abilities.has(state, wolf_squad, "headhunter-quarry") and Abilities.has(state, wolf_squad, "hunting-hounds"), "Both resulting units retain their datasheet abilities")
 	var ragnar_unit: Dictionary = state.units[ragnar]
 	state.units[hunting_wolf].position = Vector2.ZERO

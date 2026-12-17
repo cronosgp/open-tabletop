@@ -140,7 +140,10 @@ func discovered_hosts() -> Array[Dictionary]:
 	keys.sort()
 	var out: Array[Dictionary] = []
 	for k: Variant in keys:
-		out.append((_discovered[k] as Dictionary).duplicate(true))
+		var entry: Variant = _discovered[k]
+		if entry is Dictionary:
+			var record: Dictionary = entry
+			out.append(record.duplicate(true))
 	return out
 
 func _exit_tree() -> void:

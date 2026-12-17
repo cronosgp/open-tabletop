@@ -51,9 +51,15 @@ func run() -> void:
 	for prop: Dictionary in props:
 		check(prop.get("affects_rules", true) == false, "Every compiled visual_prop enforces affects_rules=false")
 
-	# Unknown catalog ID or non-90 rotation fails closed.
 	check(not str(Catalog.compile_placement({"uid": "bad", "catalog_id": "missing-id", "position": [0, 0], "rotation_deg": 0}).error).is_empty(), "Unknown catalog_id fails closed")
-	check(not str(Catalog.compile_placement({"uid": "bad-rot", "catalog_id": "ruin-l-medium", "position": [0, 0], "rotation_deg": 45}).error).is_empty(), "Non-90-degree rotation fails closed")
+	# Arbitrary-angle rotations are accepted and normalized into [0, 360) at 0.5-degree precision.
+	var angled := Catalog.compile_placement({"uid": "angled", "catalog_id": "ruin-l-medium", "position": [0, 0], "rotation_deg": 30})
+	check(str(angled.get("error", "")).is_empty(), "Arbitrary 30-degree rotation compiles cleanly")
+	if str(angled.get("error", "")).is_empty():
+		check(absf(float(angled.area.get("rotation_deg", -1.0)) - 30.0) < 0.01, "Compiled placement preserves rotation_deg")
+		check(angled.area.has("polygon") and (angled.area.polygon as PackedVector2Array).size() == 4, "Compiled placement emits a convex polygon footprint")
+		check(str(Catalog.compile_placement({"catalog_id": "ruin-l-medium", "position": [0, 0], "rotation_deg": 372.5}).get("error", "")) == "" and absf(float(Catalog.normalize_rotation(372.5)) - 12.5) < 0.01, "Angles normalize modulo 360 at 0.5 degree precision")
+	check(not str(Catalog.compile_placement({"uid": "bad-rot", "catalog_id": "ruin-l-medium", "position": [0, 0], "rotation_deg": "ninety"}).error).is_empty(), "Non-numeric rotation fails closed")
 
 	# Symmetry partner checks.
 	var sym := BattlefieldMap.symmetry_partner(Vector2(-15.0, 8.0), 90, "rotational_180")

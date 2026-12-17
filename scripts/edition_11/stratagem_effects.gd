@@ -20,6 +20,11 @@ const MODULES := {
 	"Astra Militarum": ["astra_militarum", "res://scripts/edition_11/astra_militarum_rules.gd"],
 	"Death Guard": ["death_guard", "res://scripts/edition_11/death_guard_rules.gd"],
 	"World Eaters": ["world_eaters", "res://scripts/edition_11/world_eaters_rules.gd"],
+	"Chaos Daemons": ["chaos_daemons", "res://scripts/edition_11/chaos_daemons_rules.gd"],
+	"Drukhari": ["drukhari_rules", "res://scripts/edition_11/drukhari_rules.gd"],
+	"Imperial Agents": ["imperial_agents", "res://scripts/edition_11/imperial_agents_rules.gd"],
+	"Necrons": ["necron_rules", "res://scripts/edition_11/necron_rules.gd"],
+	"Leagues of Votann Secondary": ["votann", "res://scripts/edition_11/votann_secondary_detachments.gd"],
 }
 
 static var _table_cache: Dictionary = {}
@@ -48,7 +53,10 @@ static func _duration_ok(effect: Dictionary, entry: Dictionary, state: Dictionar
 		"turn":
 			return int(entry.get("turn", -1)) == int(state.get("turn", 1))
 		_:
-			return str(entry.get("phase_key", "")) == "%d:%s" % [int(state.get("turn", 1)), str(state.get("phase", ""))]
+			var phase_key := str(entry.get("phase_key", ""))
+			if not phase_key.is_empty():
+				return phase_key == "%d:%s" % [int(state.get("turn", 1)), str(state.get("phase", ""))]
+			return int(entry.get("turn", -1)) == int(state.get("turn", 1)) and str(entry.get("phase", "")) == str(state.get("phase", ""))
 
 
 static func _melee_ok(effect: Dictionary, melee: bool) -> bool:
@@ -104,12 +112,41 @@ static func wound_modifier(state: Dictionary, squad: int, melee: bool) -> int:
 	return _sum_int(state, squad, "wound_modifier", melee)
 
 
+static func _sum_int_once(state: Dictionary, squad: int, field: String) -> int:
+	var total := 0
+	for effect: Dictionary in effects_for(state, squad):
+		if effect.has(field):
+			total += int(effect[field])
+	return total
+
+
 static func hit_modifier_against(state: Dictionary, target_squad: int) -> int:
-	return _sum_int(state, target_squad, "hit_modifier_against", true) + _sum_int(state, target_squad, "hit_modifier_against", false)
+	return _sum_int_once(state, target_squad, "hit_modifier_against")
 
 
 static func wound_modifier_against(state: Dictionary, target_squad: int) -> int:
-	return _sum_int(state, target_squad, "wound_modifier_against", true) + _sum_int(state, target_squad, "wound_modifier_against", false)
+	return _sum_int_once(state, target_squad, "wound_modifier_against")
+
+
+## Set-stage skill readers (11e §04: Set applies before Add/Sub). Returns 0
+## when no live effect sets the characteristic; multiple Sets take the best
+## (lowest target), matching crit_threshold's deterministic override rule.
+static func _set_skill(state: Dictionary, squad: int, field: String, melee: bool) -> int:
+	var result := 0
+	for effect: Dictionary in effects_for(state, squad):
+		if _melee_ok(effect, melee) and effect.has(field):
+			var candidate := int(effect[field])
+			if candidate > 0 and (result == 0 or candidate < result):
+				result = candidate
+	return result
+
+
+static func set_ballistic_skill(state: Dictionary, squad: int, melee: bool) -> int:
+	return _set_skill(state, squad, "set_ballistic_skill", melee)
+
+
+static func set_weapon_skill(state: Dictionary, squad: int, melee: bool) -> int:
+	return _set_skill(state, squad, "set_weapon_skill", melee)
 
 
 static func crit_threshold(state: Dictionary, squad: int, melee: bool, current: int = 6) -> int:
@@ -174,7 +211,7 @@ static func apply_to_profile(state: Dictionary, squad: int, profile: Dictionary,
 
 
 static func worsen_ap(state: Dictionary, target_squad: int) -> int:
-	return _sum_int(state, target_squad, "worsen_ap", true) + _sum_int(state, target_squad, "worsen_ap", false)
+	return _sum_int_once(state, target_squad, "worsen_ap")
 
 
 static func fnp_entries(state: Dictionary, model_id: int) -> Array:
@@ -194,7 +231,7 @@ static func damage_reduction(state: Dictionary, model_id: int, _damage_kind: Str
 	if not state.get("units", {}).has(model_id):
 		return 0
 	var squad := int(state.units[model_id].get("squad", -1))
-	return _sum_int(state, squad, "damage_reduction", true) + _sum_int(state, squad, "damage_reduction", false)
+	return _sum_int_once(state, squad, "damage_reduction")
 
 
 ## Movement/eligibility flags from STRATAGEM_FLAGS tables (same buckets).

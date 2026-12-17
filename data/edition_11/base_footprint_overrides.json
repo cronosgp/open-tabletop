@@ -1,7 +1,7 @@
 {
 	"reference_id": "base-footprint-overrides-11e-m2a",
 	"source_scope": "wahapedia-11e-exact-ovals-and-curated-hull-proxies",
-	"notes": "Exact oval dimensions come from local Wahapedia 11e Datasheets_models.csv; Use-model vehicles/fortifications use explicitly labelled approximate hull proxies.",
+	"notes": "Exact oval dimensions come from local Wahapedia 11e Datasheets_models.csv; Use-model vehicles/fortifications use explicitly labelled approximate hull proxies. Large curated hull proxies include deterministic multi-part sub_volumes (chassis + turret) for elevated 3D visibility; local imported sculpt meshes are never raycast or transmitted.",
 	"overrides": {
 		"achilles-ridgerunners": {
 			"shape": "oval",
@@ -84,7 +84,31 @@
 			"length_mm": 210.0,
 			"width_mm": 135.0,
 			"dimensions_source": "curated_hull_proxy",
-			"wahapedia_base_size": "Use model"
+			"wahapedia_base_size": "Use model",
+			"sub_volumes": [
+				{
+					"name": "chassis",
+					"bounds": [
+						-3.969,
+						-2.551,
+						7.937,
+						5.102
+					],
+					"base_inches": 0.0,
+					"height_inches": 1.4
+				},
+				{
+					"name": "turret",
+					"bounds": [
+						-1.984,
+						-1.382,
+						3.969,
+						2.764
+					],
+					"base_inches": 1.25,
+					"height_inches": 0.85
+				}
+			]
 		},
 		"banehammer": {
 			"shape": "hull",
@@ -112,7 +136,31 @@
 			"length_mm": 165.0,
 			"width_mm": 95.0,
 			"dimensions_source": "curated_hull_proxy",
-			"wahapedia_base_size": "Use model"
+			"wahapedia_base_size": "Use model",
+			"sub_volumes": [
+				{
+					"name": "chassis",
+					"bounds": [
+						-3.118,
+						-1.795,
+						6.236,
+						3.591
+					],
+					"base_inches": 0.0,
+					"height_inches": 1.4
+				},
+				{
+					"name": "turret",
+					"bounds": [
+						-1.559,
+						-0.972,
+						3.118,
+						1.945
+					],
+					"base_inches": 1.25,
+					"height_inches": 0.9
+				}
+			]
 		},
 		"belisarius-cawl": {
 			"shape": "oval",
@@ -281,7 +329,31 @@
 			"length_mm": 170.0,
 			"width_mm": 140.0,
 			"dimensions_source": "curated_hull_proxy",
-			"wahapedia_base_size": "Use model"
+			"wahapedia_base_size": "Use model",
+			"sub_volumes": [
+				{
+					"name": "chassis",
+					"bounds": [
+						-3.213,
+						-2.646,
+						6.425,
+						5.291
+					],
+					"base_inches": 0.0,
+					"height_inches": 1.2
+				},
+				{
+					"name": "turret",
+					"bounds": [
+						-1.606,
+						-1.433,
+						3.213,
+						2.866
+					],
+					"base_inches": 1.05,
+					"height_inches": 0.7
+				}
+			]
 		},
 		"chaos-predator-annihilator": {
 			"shape": "hull",
@@ -360,7 +432,31 @@
 			"length_mm": 170.0,
 			"width_mm": 120.0,
 			"dimensions_source": "curated_hull_proxy",
-			"wahapedia_base_size": "Use model"
+			"wahapedia_base_size": "Use model",
+			"sub_volumes": [
+				{
+					"name": "chassis",
+					"bounds": [
+						-3.213,
+						-2.268,
+						6.425,
+						4.535
+					],
+					"base_inches": 0.0,
+					"height_inches": 1.5
+				},
+				{
+					"name": "turret",
+					"bounds": [
+						-1.606,
+						-1.228,
+						3.213,
+						2.457
+					],
+					"base_inches": 1.35,
+					"height_inches": 0.9
+				}
+			]
 		},
 		"chaos-space-marines-maulerfiend": {
 			"shape": "oval",
@@ -713,7 +809,31 @@
 			"length_mm": 165.0,
 			"width_mm": 95.0,
 			"dimensions_source": "curated_hull_proxy",
-			"wahapedia_base_size": "Use model"
+			"wahapedia_base_size": "Use model",
+			"sub_volumes": [
+				{
+					"name": "chassis",
+					"bounds": [
+						-3.118,
+						-1.795,
+						6.236,
+						3.591
+					],
+					"base_inches": 0.0,
+					"height_inches": 1.4
+				},
+				{
+					"name": "turret",
+					"bounds": [
+						-1.559,
+						-0.972,
+						3.118,
+						1.945
+					],
+					"base_inches": 1.25,
+					"height_inches": 0.9
+				}
+			]
 		},
 		"gyrfalcon-jetbike-sodality": {
 			"shape": "oval",
@@ -926,7 +1046,31 @@
 			"length_mm": 180.0,
 			"width_mm": 120.0,
 			"dimensions_source": "curated_hull_proxy",
-			"wahapedia_base_size": "Use model"
+			"wahapedia_base_size": "Use model",
+			"sub_volumes": [
+				{
+					"name": "chassis",
+					"bounds": [
+						-3.402,
+						-2.268,
+						6.803,
+						4.535
+					],
+					"base_inches": 0.0,
+					"height_inches": 1.5
+				},
+				{
+					"name": "turret",
+					"bounds": [
+						-1.701,
+						-1.228,
+						3.402,
+						2.457
+					],
+					"base_inches": 1.35,
+					"height_inches": 0.9
+				}
+			]
 		},
 		"kill-rig": {
 			"shape": "oval",
@@ -1069,28 +1213,124 @@
 			"length_mm": 170.0,
 			"width_mm": 140.0,
 			"dimensions_source": "curated_hull_proxy",
-			"wahapedia_base_size": "Use model"
+			"wahapedia_base_size": "Use model",
+			"sub_volumes": [
+				{
+					"name": "chassis",
+					"bounds": [
+						-3.213,
+						-2.646,
+						6.425,
+						5.291
+					],
+					"base_inches": 0.0,
+					"height_inches": 1.2
+				},
+				{
+					"name": "turret",
+					"bounds": [
+						-1.606,
+						-1.433,
+						3.213,
+						2.866
+					],
+					"base_inches": 1.05,
+					"height_inches": 0.7
+				}
+			]
 		},
 		"land-raider-crusader": {
 			"shape": "hull",
 			"length_mm": 170.0,
 			"width_mm": 140.0,
 			"dimensions_source": "curated_hull_proxy",
-			"wahapedia_base_size": "Use model"
+			"wahapedia_base_size": "Use model",
+			"sub_volumes": [
+				{
+					"name": "chassis",
+					"bounds": [
+						-3.213,
+						-2.646,
+						6.425,
+						5.291
+					],
+					"base_inches": 0.0,
+					"height_inches": 1.2
+				},
+				{
+					"name": "turret",
+					"bounds": [
+						-1.606,
+						-1.433,
+						3.213,
+						2.866
+					],
+					"base_inches": 1.05,
+					"height_inches": 0.7
+				}
+			]
 		},
 		"land-raider-excelsior": {
 			"shape": "hull",
 			"length_mm": 170.0,
 			"width_mm": 140.0,
 			"dimensions_source": "curated_hull_proxy",
-			"wahapedia_base_size": "Use model"
+			"wahapedia_base_size": "Use model",
+			"sub_volumes": [
+				{
+					"name": "chassis",
+					"bounds": [
+						-3.213,
+						-2.646,
+						6.425,
+						5.291
+					],
+					"base_inches": 0.0,
+					"height_inches": 1.2
+				},
+				{
+					"name": "turret",
+					"bounds": [
+						-1.606,
+						-1.433,
+						3.213,
+						2.866
+					],
+					"base_inches": 1.05,
+					"height_inches": 0.7
+				}
+			]
 		},
 		"land-raider-redeemer": {
 			"shape": "hull",
 			"length_mm": 170.0,
 			"width_mm": 140.0,
 			"dimensions_source": "curated_hull_proxy",
-			"wahapedia_base_size": "Use model"
+			"wahapedia_base_size": "Use model",
+			"sub_volumes": [
+				{
+					"name": "chassis",
+					"bounds": [
+						-3.213,
+						-2.646,
+						6.425,
+						5.291
+					],
+					"base_inches": 0.0,
+					"height_inches": 1.2
+				},
+				{
+					"name": "turret",
+					"bounds": [
+						-1.606,
+						-1.433,
+						3.213,
+						2.866
+					],
+					"base_inches": 1.05,
+					"height_inches": 0.7
+				}
+			]
 		},
 		"land-speeder": {
 			"shape": "oval",
@@ -1223,7 +1463,31 @@
 			"length_mm": 235.0,
 			"width_mm": 155.0,
 			"dimensions_source": "curated_hull_proxy",
-			"wahapedia_base_size": "Use model"
+			"wahapedia_base_size": "Use model",
+			"sub_volumes": [
+				{
+					"name": "chassis",
+					"bounds": [
+						-4.441,
+						-2.929,
+						8.882,
+						5.858
+					],
+					"base_inches": 0.0,
+					"height_inches": 1.6
+				},
+				{
+					"name": "turret",
+					"bounds": [
+						-2.22,
+						-1.587,
+						4.441,
+						3.173
+					],
+					"base_inches": 1.4500000000000002,
+					"height_inches": 0.95
+				}
+			]
 		},
 		"maulerfiend": {
 			"shape": "oval",
@@ -1541,7 +1805,31 @@
 			"length_mm": 210.0,
 			"width_mm": 135.0,
 			"dimensions_source": "curated_hull_proxy",
-			"wahapedia_base_size": "Use model"
+			"wahapedia_base_size": "Use model",
+			"sub_volumes": [
+				{
+					"name": "chassis",
+					"bounds": [
+						-3.969,
+						-2.551,
+						7.937,
+						5.102
+					],
+					"base_inches": 0.0,
+					"height_inches": 1.4
+				},
+				{
+					"name": "turret",
+					"bounds": [
+						-1.984,
+						-1.382,
+						3.969,
+						2.764
+					],
+					"base_inches": 1.25,
+					"height_inches": 0.85
+				}
+			]
 		},
 		"shield-captain-on-dawneagle-jetbike": {
 			"shape": "oval",
@@ -1630,7 +1918,31 @@
 			"length_mm": 210.0,
 			"width_mm": 165.0,
 			"dimensions_source": "curated_hull_proxy",
-			"wahapedia_base_size": "Use model"
+			"wahapedia_base_size": "Use model",
+			"sub_volumes": [
+				{
+					"name": "chassis",
+					"bounds": [
+						-3.969,
+						-3.118,
+						7.937,
+						6.236
+					],
+					"base_inches": 0.0,
+					"height_inches": 2.3
+				},
+				{
+					"name": "turret",
+					"bounds": [
+						-1.984,
+						-1.689,
+						3.969,
+						3.378
+					],
+					"base_inches": 2.15,
+					"height_inches": 1.35
+				}
+			]
 		},
 		"stonesinger": {
 			"shape": "oval",
@@ -1676,7 +1988,31 @@
 			"length_mm": 210.0,
 			"width_mm": 135.0,
 			"dimensions_source": "curated_hull_proxy",
-			"wahapedia_base_size": "Use model"
+			"wahapedia_base_size": "Use model",
+			"sub_volumes": [
+				{
+					"name": "chassis",
+					"bounds": [
+						-3.969,
+						-2.551,
+						7.937,
+						5.102
+					],
+					"base_inches": 0.0,
+					"height_inches": 1.4
+				},
+				{
+					"name": "turret",
+					"bounds": [
+						-1.984,
+						-1.382,
+						3.969,
+						2.764
+					],
+					"base_inches": 1.25,
+					"height_inches": 0.85
+				}
+			]
 		},
 		"stormtalon-gunship": {
 			"shape": "oval",

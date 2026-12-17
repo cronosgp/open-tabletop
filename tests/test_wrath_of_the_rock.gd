@@ -4,6 +4,7 @@ const Prepared = preload("res://scripts/edition_11/prepared_training.gd")
 const ArmyCapabilities = preload("res://scripts/edition_11/army_capabilities.gd")
 const Enhancements = preload("res://scripts/edition_11/stormlance_enhancements.gd")
 const CurrentProfiles = preload("res://scripts/edition_11/current_reference_marine_profiles.gd")
+const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
 const MatchCommands = preload("res://scripts/edition_11/match_command_service.gd")
 const C = Prepared.Combat
 
@@ -78,7 +79,7 @@ func run() -> void:
 		print("Wrath of the Rock checks: %d failures" % failures)
 		quit(1)
 		return
-	check(C.Capabilities.enabled(state, "lord-of-the-ravenwing"), "The current capability registry enables Lord of the Ravenwing only for the selected Wrath match")
+	check(Capabilities.enabled(state, "lord-of-the-ravenwing"), "The current capability registry enables Lord of the Ravenwing only for the selected Wrath match")
 	check(Enhancements.lord_of_the_ravenwing_active(state, bike_squad), "The assigned enhancement activates for its eligible unit in Wrath of the Rock")
 	var wrong_detachment: Dictionary = state.duplicate(true)
 	wrong_detachment.combat_doctrines.detachment = "stormlance-task-force"

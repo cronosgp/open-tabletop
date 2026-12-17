@@ -23,7 +23,11 @@ python tools/run_lan_validation.py --role client --godot /path/to/godot --host-a
 
 Repeat with `--tactical` on both machines to verify the asymmetric Fire and Manoeuvre vs. Close Assault profile. Confirm both JSON reports under `.tools/` record `exit_code: 0` and **identical** `final_state_sha256`.
 
+For automated bidirectional execution over SSH (including UDP `24560`/`24562` preflight, `mirror`, `tactical`, `reconnect`, `m11` + Spectator/Chess Clock/discovery/remote `.otreplay` playback, `reverse-reconnect`, `reverse-mirror`, and optional `--include-fault-stress`), run `python tools/run_ssh_lan_suite.py --remote <user@host> --local-godot <path-to-godot>`.
+
 ## 2. Interactive UI Match & Mid-Decision Recovery
+
+> Automated coverage (14 Dec 2026): `tests/test_lan_gui_checklist_network.gd` via `tools/run_ssh_lan_suite.py --include-gui-checklist [--windowed-host-captures]` drives these same widgets across two PCs (panel copy/scan/host/join, unequal cache, paused banner + blocked mutations, reconnect, `ConfirmationDialog` seat release, UI replay export + remote `ReplayControlsBar` scrubbing) with matching FINAL STATE SHA-256. The steps below remain the human-operated version of this checklist.
 
 1. **Unequal Local Asset Cache:** On Machine A, configure `ForceOrg.json` with local miniatures; on Machine B, choose **Continue without models** (no `ForceOrg.json`).
 2. **Host & Join via LAN Panel:** Machine A copies its LAN `IP:Port` from **Play over LAN** (`Copy address`) and presses **Host LAN**. Machine B enters that `IP:Port` and presses **Join**. Verify both armies deploy and reach Turn 1.

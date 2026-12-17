@@ -34,9 +34,11 @@ func run() -> void:
 	var sm := Capabilities.admit(sm_selection())
 	var nec := Capabilities.admit(necron_selection())
 	check(sm.error.is_empty() and sm.total == 640, "Captain-led current Space Marine list admits at canonical local points")
-	check(nec.error.is_empty() and nec.total == 400, "Overlord-led Necron list admits at 400 points")
+	# Wahapedia snapshot necrons-e11-fixed-reference-2026-10-31-v2:
+	# Overlord 90 + Warriors 2x85 + Immortals 2x65 = 390.
+	check(nec.error.is_empty() and nec.total == 390, "Overlord-led Necron list admits at 390 points")
 	check(sm.warnings.is_empty(), "Current Marine entries do not inherit unsupported legacy ability records")
-	check(var_to_str(nec.warnings).contains("Overlord:") and var_to_str(nec.warnings).contains("resurrection-orb"), "Overlord declares its unimplemented abilities")
+	check(nec.warnings.is_empty(), "Current Overlord abilities (incl. Resurrection Orb) are implemented; no unresolved warnings")
 	var state := Prepared.initial_state({"unit_abilities": true}, {1: sm.selection, 2: sm.selection})
 	check(not state.has("error"), "Current Space Marine commanders build a mirror match")
 	var captain_squad := -1

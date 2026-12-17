@@ -23,19 +23,54 @@ godot --headless --path . --script res://tests/test_modifier_pipeline.gd
 
 ## 2. Declarative effect descriptors
 
-`data/edition_11/declarative_effects.json` (schema v1) holds a 19-effect
-pilot catalog across factions; `scripts/edition_11/effect_descriptor_engine.gd`
-validates and evaluates descriptors (triggers: `hit_modifier`,
-`wound_modifier`, `ap_modifier`, `grant_keyword`, `hit_reroll`,
-`wound_reroll`, `move_bonus`, `oc_bonus`, `fnp_grant`; keyword conditions
-use any-of semantics) and registers int handlers on `RuleTriggerRegistry`.
+`data/edition_11/declarative_effects.json` (schema v2) holds the 50-descriptor
+verified 11e catalog across 20 factions (sourced from the local verified
+Wahapedia 11e snapshot under `.tools/wahapedia/11e/`). Each descriptor may
+declare `status: "pilot" | "authoritative"` (default pilot); **all 50 are
+authoritative exact-clause entries** and none remain pilot (the pilot gate
+stays for future unverified additions).
 
-Migration is **opt-in per match** (`state["declarative_effects_enabled"]`),
-so the existing GDScript rules keep 100% numeric parity until each pilot
-effect is migrated individually under golden-master coverage.
+`scripts/edition_11/effect_descriptor_engine.gd` validates and evaluates
+descriptors with an indexed lookup cache by trigger and detachment/datasheet
+bucket, emits full `ModifierPipeline` entries (`source_id`, `label`, `layer`,
+`value`) for preview chips, and registers int handlers on
+`RuleTriggerRegistry`. Supported triggers: `hit_modifier`, `wound_modifier`,
+`ap_modifier`, `strength_modifier`, `attacks_modifier`, `damage_modifier`,
+`critical_hit_threshold`, `defender_hit_modifier`, `defender_wound_modifier`,
+`defender_ap_modifier`, `grant_keyword`, `hit_reroll`, `wound_reroll`,
+`move_bonus`, `oc_bonus`, `fnp_grant`. Schema v2 conditions cover datasheet /
+weapon profile scoping, squad-state flags, objective/terrain/strength state
+and exact-parity helpers (`attacker_keywords_all`,
+`attacker_keywords_none`, `attacker_model_keywords_all`, `attacker_tags_any`,
+`attacker_model_tags_any`, `attacker_not_allied`, recursive `any_of` /
+`none_of`, `phase`, `target_visible`, Deep Strike/disembark/Normal move,
+at-or-below half-strength, Hallowed Ground / Power Matrix / Flow of Magic
+zone membership, `target_within_squad_distance_inches` and
+`active_dread_ability`), with geometry from the shared `BaseGeometry` /
+`DeploymentGeometry` / `Objectives` / `Terrain` helpers.
+
+Authoritative descriptors always run in `AttackPlan` and in passive
+consumers (movement, objectives, damage prevention) without the opt-in flag;
+pilot descriptors remain behind `state["declarative_effects_enabled"]`.
+All 50 catalog descriptors are authoritative exact clauses, including passive
+FNP/move/OC, exact combat/AP/reroll/stat rules across Space Marines,
+Necrons, Orks, Grey Knights, T'au Empire, Chaos Knights, Imperial Knights,
+Leagues of Votann, Adeptus Custodes, Adepta Sororitas, Genestealer Cults,
+Tyranids, Astra Militarum, Imperial Agents, Chaos Space Marines, Chaos
+Daemons, Emperor's Children, Thousand Sons and Aeldari, plus Iron Tread /
+Mailed Fist fixed Advance overrides and full-tier reroll/switch clauses for
+Retaliation Cadre, Hallowed Ground, Power Matrix and Flow of Magic. Each
+promotion adds owner-module delegation or guards so the legacy imperative
+branch is skipped and the rule applies exactly once. Corrected Ordo Malleus
+and Murdertalon wiring, added Crusher Stampede OC / Moritoi Ancients hit
+re-roll, and verified all 6 golden masters after promotion. No descriptor
+relies on an Approx/Subset note; Drukhari, World Eaters and Death Guard
+remain documented source exclusions. `tools/rules_coverage_report.py`
+reports `declarative 50/50 authoritative`.
 
 ```powershell
 godot --headless --path . --script res://tests/test_declarative_effects.gd
+godot --headless --path . --script res://tests/test_declarative_parity.gd
 python -m unittest tests.test_declarative_effects_schema tests.test_architecture
 ```
 

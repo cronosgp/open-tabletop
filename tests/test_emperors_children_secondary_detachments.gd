@@ -1,6 +1,7 @@
 extends SceneTree
 ## Focused checks for the eight remaining Emperor's Children secondary detachments.
 const Rules = preload("res://scripts/edition_11/emperors_children_rules.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 const DetachmentCatalog = preload("res://scripts/edition_11/detachment_catalog.gd")
 
 var failures := 0
@@ -78,7 +79,9 @@ func run() -> void:
 	_add(state, 2, 2, 2, "intercessor-squad", Vector2(10, 0), ["ADEPTUS ASTARTES", "INFANTRY"])
 	_enable(state, "rapid-evisceration")
 	check(Rules.mechanised_murder_applies(state, 1), "Mechanised Murder applies to Transports")
-	check(Rules.hit_reroll(state, 1, 1, 2, false, {}) == "ones", "Mechanised Murder re-rolls Hit 1s")
+	var mechanised_ctx := {}
+	var mechanised_fired := EffectDescriptorEngine.apply_to_combat(state, 1, 2, 1, false, mechanised_ctx, {"keywords": {}})
+	check(Rules.hit_reroll(state, 1, 1, 2, false, {}) == "none" and str(mechanised_ctx.get("hit_reroll", "none")) == "ones" and str(mechanised_ctx.get("wound_reroll", "none")) == "ones" and mechanised_fired.any(func(row: Dictionary) -> bool: return str(row.get("id", "")) == "mechanised-hit-reroll") and mechanised_fired.any(func(row: Dictionary) -> bool: return str(row.get("id", "")) == "mechanised-wound-reroll"), "Mechanised Murder authoritative descriptors re-roll Hit/Wound 1s once")
 
 	# Carnival of Excess: Daemonic Empowerment.
 	state = _state()

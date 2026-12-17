@@ -4,9 +4,11 @@ extends RefCounted
 ## Enhancements, and Stratagems.
 
 const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 const Objectives = preload("res://scripts/edition_11/objectives.gd")
 const RandomStat = preload("res://scripts/edition_11/random_characteristic.gd")
 const DatasheetAbilities = preload("res://scripts/edition_11/chaos_daemons_unit_abilities.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 
 const ID := "chaos-daemons-11e-daemonic-incursion-v1"
 const DETACHMENT_ID := "daemonic-incursion"
@@ -276,11 +278,22 @@ static func is_faction_player(state: Dictionary, owner: int) -> bool:
 	return false
 
 static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 2: DETACHMENT_ID}) -> void:
-	var det_map := {}
+	var raw_map: Dictionary = {}
 	if detachments is Dictionary:
-		det_map = detachments
-	elif detachments is String:
-		det_map = {1: str(detachments), 2: str(detachments)}
+		raw_map = detachments
+	elif detachments is Array:
+		var arr_ids: Array[String] = DetachmentStateScript.normalize_ids(detachments)
+		var first_id: String = arr_ids[0] if not arr_ids.is_empty() else DETACHMENT_ID
+		raw_map = {1: arr_ids if arr_ids.size() > 1 else first_id, 2: arr_ids if arr_ids.size() > 1 else first_id}
+	else:
+		raw_map = {1: str(detachments), 2: str(detachments)}
+	var det_map: Dictionary = {}
+	for raw_k: Variant in raw_map:
+		var ids: Array[String] = DetachmentStateScript.normalize_ids(raw_map[raw_k])
+		var primary_id: String = ids[0] if not ids.is_empty() else DETACHMENT_ID
+		det_map[raw_k] = primary_id
+		if ids.size() > 1:
+			DetachmentStateScript.register_owner_detachments(state, int(raw_k), ids)
 	state["chaos_daemons"] = {
 		"enabled": true,
 		"detachments": det_map,
@@ -298,7 +311,17 @@ static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 
 	Capabilities.admit(state, "daemonic-incursion", ID)
 	for capability: String in DATASHEET_CAPABILITIES:
 		Capabilities.admit(state, capability, DatasheetAbilities.ID)
-	for detachment_id: String in det_map.values():
+	var admitted_det_caps: Array[String] = []
+	for owner_key: int in [1, 2]:
+		var fallback_det: Variant = det_map.get(owner_key, det_map.get(str(owner_key), null))
+		for detachment_id: String in DetachmentStateScript.owner_detachments(state, owner_key, fallback_det):
+			if detachment_id not in admitted_det_caps:
+				admitted_det_caps.append(detachment_id)
+	for extra_val: Variant in det_map.values():
+		var extra_id := str(extra_val)
+		if not extra_id.is_empty() and extra_id not in admitted_det_caps:
+			admitted_det_caps.append(extra_id)
+	for detachment_id: String in admitted_det_caps:
 		if SUPPORTED_DETACHMENT_CAPABILITIES.has(detachment_id):
 			Capabilities.admit(state, detachment_id, ID)
 	for sq_var: Variant in state.get("squads", {}):
@@ -313,6 +336,16 @@ static func enabled(state: Dictionary) -> bool:
 
 static func detachment_for(state: Dictionary, owner: int) -> String:
 	return str(state.get("chaos_daemons", {}).get("detachments", {}).get(owner, DETACHMENT_ID))
+
+static func detachments_for(state: Dictionary, owner: int) -> Array[String]:
+	if not enabled(state):
+		return []
+	return DetachmentStateScript.owner_detachments(state, owner, detachment_for(state, owner))
+
+static func has_detachment(state: Dictionary, owner: int, detachment_id: String) -> bool:
+	if not enabled(state):
+		return false
+	return DetachmentStateScript.has_detachment(state, owner, detachment_id, detachment_for(state, owner))
 
 static func _zone_bounds_x(state: Dictionary) -> Vector2:
 	return Vector2(float(state.get("board_width", 60.0)), float(state.get("dz_depth", 12.0)))
@@ -521,7 +554,10 @@ static func leadership_override(state: Dictionary, squad: int, base_ld: int) -> 
 static func oc_bonus(state: Dictionary, model_id: int) -> int:
 	var bonus := DatasheetAbilities.oc_bonus(state, model_id)
 	if enabled(state) and state.get("units", {}).has(model_id):
-		if loci_of_power_applies(state, int(state.units[model_id].get("squad", -1))):
+		var squad := int(state.units[model_id].get("squad", -1))
+		if EffectDescriptorEngine.is_authoritative("loci-oc"):
+			bonus += EffectDescriptorEngine.passive_total_for_state("oc_bonus", state, squad, model_id)
+		elif loci_of_power_applies(state, squad):
 			bonus += 1
 	return bonus
 
@@ -535,7 +571,7 @@ static func can_reroll_charge(state: Dictionary, squad: int) -> bool:
 	return DatasheetAbilities.can_reroll_charge(state, squad)
 
 static func charge_after_fallback(state: Dictionary, squad: int) -> bool:
-	if enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "legion-of-excess" and _squad_has_keyword(state, squad, "SLAANESH"):
+	if enabled(state) and has_detachment(state, _squad_owner(state, squad), "legion-of-excess") and _squad_has_keyword(state, squad, "SLAANESH"):
 		return true
 	if unholy_avalanche_applies(state, squad):
 		return true
@@ -567,7 +603,7 @@ static func murdercall_eligible_squads(state: Dictionary, enemy_squad: int) -> A
 		return eligible
 	var enemy_owner := _squad_owner(state, enemy_squad)
 	var owner := 2 if enemy_owner == 1 else 1
-	if detachment_for(state, owner) != "blood-legion":
+	if not has_detachment(state, owner, "blood-legion"):
 		return eligible
 	var enemies := _squad_units(state, enemy_squad, true)
 	if enemies.is_empty():
@@ -590,7 +626,7 @@ static func murdercall_eligible_squads(state: Dictionary, enemy_squad: int) -> A
 	return eligible
 
 static func record_blood_tainted_objective(state: Dictionary, owner: int, objective_id: String) -> Dictionary:
-	if not enabled(state) or detachment_for(state, owner) != "blood-legion" or objective_id.is_empty():
+	if not enabled(state) or not has_detachment(state, owner, "blood-legion") or objective_id.is_empty():
 		return {"error": "Blood Tainted requires Blood Legion detachment and a valid objective ID."}
 	if not state.chaos_daemons.has("blood_tainted_objectives"):
 		state.chaos_daemons["blood_tainted_objectives"] = {}
@@ -603,7 +639,7 @@ static func record_blood_tainted_objective(state: Dictionary, owner: int, object
 static func apply_stratagem(state: Dictionary, owner: int, squad: int, stratagem_id: String, objective_id: String = "") -> Dictionary:
 	if not enabled(state) or not STRATAGEMS.has(stratagem_id):
 		return {"error": "Unknown Chaos Daemons stratagem: %s" % stratagem_id}
-	if str(STRATAGEMS[stratagem_id].get("detachment", "")) != detachment_for(state, owner):
+	if not has_detachment(state, owner, str(STRATAGEMS[stratagem_id].get("detachment", ""))):
 		return {"error": "Stratagem %s is not active for this detachment." % stratagem_id}
 	if _squad_owner(state, squad) != owner or not _squad_is_daemon(state, squad):
 		return {"error": "Stratagem %s is not eligible for this Chaos Daemons squad." % stratagem_id}
@@ -656,7 +692,7 @@ static func _below_starting_strength(state: Dictionary, squad: int) -> bool:
 # --- Legion of Excess: Beguiling Aura / Seductive Gambit ----------------
 
 static func activate_seductive_gambit(state: Dictionary, squad: int) -> Dictionary:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "legion-of-excess":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "legion-of-excess"):
 		return {"error": "Seductive Gambit requires the Legion of Excess detachment."}
 	if not _squad_has_keyword(state, squad, "SLAANESH"):
 		return {"error": "Seductive Gambit requires a Slaanesh unit."}
@@ -679,7 +715,7 @@ static func gain_flux(state: Dictionary, owner: int, amount: int = 1) -> int:
 	return int(state.chaos_daemons.flux_tokens[owner])
 
 static func spend_flux(state: Dictionary, owner: int) -> bool:
-	if not enabled(state) or detachment_for(state, owner) != "scintillating-legion":
+	if not enabled(state) or not has_detachment(state, owner, "scintillating-legion"):
 		return false
 	if flux_tokens(state, owner) <= 0:
 		return false
@@ -691,7 +727,7 @@ static func spend_flux(state: Dictionary, owner: int) -> bool:
 # --- Plague Legion: Melancholic Miasma ----------------------------------
 
 static func melancholic_miasma_applies(state: Dictionary, owner: int, squad: int) -> bool:
-	if not enabled(state) or detachment_for(state, owner) != "plague-legion":
+	if not enabled(state) or not has_detachment(state, owner, "plague-legion"):
 		return false
 	for unit_key: Variant in state.get("units", {}):
 		var source: Dictionary = state.units[unit_key]
@@ -715,13 +751,13 @@ static func select_miasma_target(state: Dictionary, owner: int, enemy_squad: int
 # --- Shadow Legion: Thralls / First Prince of Chaos ---------------------
 
 static func shadow_legion_allowed(state: Dictionary, owner: int) -> bool:
-	return enabled(state) and detachment_for(state, owner) == "shadow-legion"
+	return enabled(state) and has_detachment(state, owner, "shadow-legion")
 
 static func shadow_legion_ally_limit(category: String) -> int:
 	return int({"incursion": 500, "strike_force": 1000, "onslaught": 1500}.get(category, 500))
 
 static func shadow_legion_ability_applies(state: Dictionary, squad: int, ability: String) -> bool:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "shadow-legion":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "shadow-legion"):
 		return false
 	var god := ""
 	if ability == "murderers-cowl":
@@ -739,7 +775,7 @@ static func shadow_legion_ability_applies(state: Dictionary, squad: int, ability
 # --- Cavalcade of Chaos: Unholy Avalanche -------------------------------
 
 static func unholy_avalanche_applies(state: Dictionary, squad: int) -> bool:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "cavalcade-of-chaos":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "cavalcade-of-chaos"):
 		return false
 	if not _squad_has_keyword(state, squad, "MOUNTED"):
 		return false
@@ -748,14 +784,14 @@ static func unholy_avalanche_applies(state: Dictionary, squad: int) -> bool:
 # --- Lords of the Warp: Loci of Power -----------------------------------
 
 static func loci_of_power_applies(state: Dictionary, squad: int) -> bool:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "lords-of-the-warp":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "lords-of-the-warp"):
 		return false
-	return _squad_has_keyword(state, squad, "CHARACTER") and not _squad_has_keyword(state, squad, "MONSTER")
+	return _squad_has_keyword(state, squad, "LEGIONES DAEMONICA") and _squad_has_keyword(state, squad, "CHARACTER") and not _squad_has_keyword(state, squad, "MONSTER")
 
 # --- Warptide: Shudderblink ---------------------------------------------
 
 static func shudderblink_active(state: Dictionary, squad: int) -> bool:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "warptide":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "warptide"):
 		return false
 	if not _squad_has_keyword(state, squad, "BATTLELINE"):
 		return false
@@ -817,3 +853,31 @@ static func resolve_shadow_battle_shock_result(state: Dictionary, squad: int, pa
 				units[0].wounds = maxi(0, int(units[0].get("wounds", 0)) - mw)
 				return {"daemonic_terror_mortal_wounds": mw}
 	return {}
+
+## Generic consuming layer (StratagemEffects) for detachment stratagems
+## whose verified local Wahapedia 11e card text maps to a supported primitive.
+## Cards with bespoke hooks above remain module-consumed and are not repeated.
+const STRATAGEM_EFFECTS := {
+	"archagonists": {"wound_modifier": 1},
+	"overwhelming-excess": {"hit_modifier_against": -1},
+	"pyrogenesis": {"strength_modifier": 2},
+	"seeping-virulence": {"crit_threshold": 5},
+	"fever-visions": {"hit_modifier": 1},
+	"encroaching-darkness": {"keywords": ["ignores-cover"]},
+	"channelled-wrath": {"keywords": ["lance"], "melee_only": true},
+	"call-to-murder": {"attacks_modifier": 1, "melee_only": true},
+	"skirling-magicks": {"keywords": ["lethal-hits"], "ranged_only": true},
+	"daemonic-infestation": {"heal": "3"},
+	"death-denied": {"heal": "3"},
+	"foetid-resurgence": {"return_models": "1"},
+}
+
+const STRATAGEM_IMMEDIATES := {
+	"denizens-of-the-warp": {"setup_anywhere": true, "setup_exclusion": 6},
+	"the-realm-of-chaos": {"redeploy_reserves": true},
+	"delirium-unmade": {"redeploy_reserves": true},
+	"binding-shadow": {"redeploy_reserves": true},
+	"daemonic-infestation": {"heal": "3"},
+	"death-denied": {"heal": "3"},
+	"foetid-resurgence": {"return_models": "1"},
+}

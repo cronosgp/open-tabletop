@@ -230,6 +230,77 @@ def merge_results(worker_results: list[dict]) -> dict:
     return {"matches": matches, "totals": totals, "worker_errors": errors}
 
 
+def load_classic_battles() -> list[dict]:
+    path = ROOT / "data" / "edition_11" / "classic_formations.json"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    battles = doc.get("battles", [])
+    if not isinstance(battles, list) or not battles:
+        raise RuntimeError("classic_formations.json contains no battles")
+    return [b for b in battles if isinstance(b, dict)]
+
+
+def build_classic_battle_jobs(battles: list[dict], tier: str = "all",
+                               battle_filter: list[str] | None = None,
+                               swapped: bool = False, determinism: bool = False,
+                               max_steps: int = 2500, max_match_seconds: int = 180,
+                               mode: str = "heuristic") -> list[dict]:
+    selected = [b for b in battles if tier == "all" or str(b.get("tier", "")) == tier]
+    if battle_filter:
+        wanted = {str(item) for item in battle_filter}
+        selected = [b for b in selected if str(b.get("id", "")) in wanted]
+    if mode == "mixed":
+        mode = "heuristic"
+    jobs: list[dict] = []
+    for index, battle in enumerate(selected):
+        battle_id = str(battle.get("id", ""))
+        jobs.append({
+            "match_id": "classic-%02d-%s" % (index, battle_id),
+            "seed": 4200 + index,
+            "battle_id": battle_id,
+            "tier": str(battle.get("tier", "")),
+            "swapped": bool(swapped),
+            "bot_a": mode, "bot_b": mode,
+            "determinism_check": bool(determinism),
+            "max_steps": int(max_steps),
+            "max_match_seconds": int(max_match_seconds),
+        })
+    return jobs
+
+
+def print_classic_table(summary: dict) -> None:
+    print("%-34s %-12s %-42s %-8s %-5s %-6s %-6s %-9s %-8s %-7s" % (
+        "battle_id", "tier", "board", "status", "round", "steps", "winner",
+        "violations", "determ", "secs"))
+    for m in summary["matches"]:
+        det = m.get("determinism", {}) if isinstance(m.get("determinism"), dict) else {}
+        if det.get("enabled"):
+            det_text = "ok" if det.get("completed") and not det.get("error") else "FAIL"
+        else:
+            det_text = "-"
+        violations = len(m.get("violations", [])) if isinstance(m.get("violations"), list) else 0
+        print("%-34s %-12s %-42s %-8s %-5s %-6s %-6s %-9d %-8s %-7s" % (
+            str(m.get("battle_id", m.get("match_id", "?"))),
+            str(m.get("tier", "")),
+            str(m.get("terrain_layout", m.get("board", ""))),
+            str(m.get("status", "?")),
+            str(m.get("round", 0)),
+            str(m.get("steps", 0)),
+            str(m.get("winner", 0)),
+            violations,
+            det_text,
+            str(m.get("seconds", 0.0)),
+        ))
+        if m.get("error"):
+            print("    error: %s" % str(m.get("error"))[:240])
+        if violations:
+            print("    violation: %s" % str(m["violations"][0])[:240])
+        if det.get("error"):
+            print("    determinism: %s" % str(det.get("error"))[:240])
+    for err in summary.get("worker_errors", []):
+        print("WORKER ERROR: %s" % err)
+    print("totals: %s" % json.dumps(summary["totals"], sort_keys=True))
+
+
 def print_table(summary: dict) -> None:
     for m in summary["matches"]:
         print("%-28s %-8s %s vs %s (%s/%s) steps=%s %s" % (
@@ -269,7 +340,22 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--shard-count", type=int, default=1, help="total shard count")
     parser.add_argument("--timeout", type=int, default=1800, help="per-worker timeout seconds")
     parser.add_argument("--run-id", default="")
+    parser.add_argument("--classic-battles", action="store_true",
+                        help="run curated classic battles from classic_formations.json (one job per battle)")
+    parser.add_argument("--tier", choices=["all", "skirmish", "classic", "strike_force"], default="all",
+                        help="with --classic-battles: filter curated battles by tier")
+    parser.add_argument("--battle", action="append", default=[],
+                        help="with --classic-battles: filter to a battle id (repeatable or comma-separated)")
+    parser.add_argument("--swap-sides", action="store_true",
+                        help="with --classic-battles: launch each battle with swapped sides")
+    parser.add_argument("--determinism-every", type=int, default=0,
+                        help="enable determinism branch checks for curated AI soak jobs (stored per job)")
     args = parser.parse_args(argv)
+    if args.determinism_every < 0:
+        print("--determinism-every must be >= 0", file=sys.stderr)
+        return 2
+    if args.determinism_every > 0:
+        args.determinism = True
 
     if args.matches < 1:
         print("--matches must be >= 1", file=sys.stderr)
@@ -285,24 +371,50 @@ def main(argv: list[str] | None = None) -> int:
     run_id = args.run_id or run_id_now()
     run_dir = reports_dir() / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
-    try:
-        catalog = load_catalog(args.godot, run_dir / "catalog.json")
-    except (RuntimeError, subprocess.SubprocessError, OSError) as exc:
-        print("catalog dump failed: %s\npass --godot /path/to/godot" % exc, file=sys.stderr)
-        return 2
-    if args.factions.strip().lower() == "all":
-        pool = sorted(catalog.keys())
-    else:
-        pool = [f.strip() for f in args.factions.split(",") if f.strip()]
-        unknown = [f for f in pool if f not in catalog]
-        if unknown:
-            print("unknown factions: %s\nknown: %s" % (unknown, sorted(catalog)), file=sys.stderr)
+    catalog: dict = {}
+    battle_filter: list[str] = []
+    for item in args.battle:
+        battle_filter.extend(part.strip() for part in item.split(",") if part.strip())
+    if args.classic_battles:
+        try:
+            battles = load_classic_battles()
+        except (OSError, ValueError, RuntimeError) as exc:
+            print("classic battle catalog unavailable: %s" % exc, file=sys.stderr)
             return 2
-    det_filter = [d.strip() for d in args.detachments.split(",") if d.strip()] or None
-    jobs = build_jobs(args.matches, pool, catalog, args.mode, args.seed_start,
-                      args.determinism, args.max_steps, det_filter,
-                      schedule=args.schedule, roster_mode=args.roster_mode,
-                      max_match_seconds=args.max_match_seconds)
+        known = {str(b.get("id", "")) for b in battles}
+        unknown = [b for b in battle_filter if b not in known]
+        if unknown:
+            print("unknown battles: %s\nknown: %s" % (unknown, sorted(known)), file=sys.stderr)
+            return 2
+        jobs = build_classic_battle_jobs(
+            battles, tier=args.tier, battle_filter=battle_filter or None,
+            swapped=args.swap_sides, determinism=args.determinism,
+            max_steps=args.max_steps, max_match_seconds=args.max_match_seconds,
+            mode=args.mode)
+        if not jobs:
+            print("no curated battles matched tier/battle filter", file=sys.stderr)
+            return 2
+        pool: list[str] = []
+        det_filter = None
+    else:
+        try:
+            catalog = load_catalog(args.godot, run_dir / "catalog.json")
+        except (RuntimeError, subprocess.SubprocessError, OSError) as exc:
+            print("catalog dump failed: %s\npass --godot /path/to/godot" % exc, file=sys.stderr)
+            return 2
+        if args.factions.strip().lower() == "all":
+            pool = sorted(catalog.keys())
+        else:
+            pool = [f.strip() for f in args.factions.split(",") if f.strip()]
+            unknown_factions = [f for f in pool if f not in catalog]
+            if unknown_factions:
+                print("unknown factions: %s\nknown: %s" % (unknown_factions, sorted(catalog)), file=sys.stderr)
+                return 2
+        det_filter = [d.strip() for d in args.detachments.split(",") if d.strip()] or None
+        jobs = build_jobs(args.matches, pool, catalog, args.mode, args.seed_start,
+                          args.determinism, args.max_steps, det_filter,
+                          schedule=args.schedule, roster_mode=args.roster_mode,
+                          max_match_seconds=args.max_match_seconds)
     jobs = shard_jobs(jobs, args.shard_index, args.shard_count)
     buckets = partition_jobs(jobs, args.workers)
     tasks = [{"godot": args.godot, "run_dir": str(run_dir), "index": i, "jobs": b,
@@ -322,15 +434,20 @@ def main(argv: list[str] | None = None) -> int:
                    "seed_start": args.seed_start, "determinism": args.determinism,
                    "max_steps": args.max_steps, "max_match_seconds": args.max_match_seconds,
                    "shard_index": args.shard_index, "shard_count": args.shard_count,
-                   "shard_matches": len(jobs), "godot": args.godot},
-        "catalog": {"factions": catalog},
+                   "shard_matches": len(jobs), "godot": args.godot,
+                   "classic_battles": bool(args.classic_battles), "tier": args.tier,
+                   "battle_filter": battle_filter, "swap_sides": bool(args.swap_sides)},
+        "catalog": {"factions": catalog, "classic_battles": [str(b.get("id", "")) for b in jobs] if args.classic_battles else []},
         "totals": merged["totals"],
         "worker_errors": merged["worker_errors"],
         "matches": merged["matches"],
     }
     summary_path = run_dir / "summary.json"
     summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    print_table(summary)
+    if args.classic_battles:
+        print_classic_table(summary)
+    else:
+        print_table(summary)
     print("summary: %s" % summary_path)
     failed = any(m.get("status") != "pass" for m in merged["matches"]) or merged["worker_errors"]
     if len(merged["matches"]) != len(jobs):

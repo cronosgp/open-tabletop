@@ -9,8 +9,10 @@ const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
 const Objectives = preload("res://scripts/edition_11/objectives.gd")
 const RandomStat = preload("res://scripts/edition_11/random_characteristic.gd")
 const AbilityCatalog = preload("res://scripts/edition_11/unit_ability_catalog.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 
 const DatasheetAbilities = preload("res://scripts/edition_11/adeptus_custodes_unit_abilities.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 
 const ID := "adeptus-custodes-11e-lions-of-the-emperor-v1"
 const DETACHMENT_ID := "lions-of-the-emperor"
@@ -847,6 +849,18 @@ static func detachment_for(state: Dictionary, owner: int) -> String:
 		return str(detachments[str(owner)])
 	return str(state.adeptus_custodes.get("detachment", DETACHMENT_ID))
 
+static func detachments_for(state: Dictionary, owner: int) -> Array[String]:
+	var primary := detachment_for(state, owner)
+	if primary.is_empty():
+		return []
+	return DetachmentStateScript.owner_detachments(state, owner, primary)
+
+static func has_detachment(state: Dictionary, owner: int, detachment_id: String) -> bool:
+	var primary := detachment_for(state, owner)
+	if primary.is_empty():
+		return false
+	return DetachmentStateScript.has_detachment(state, owner, detachment_id, primary)
+
 static func enhancement_allowed_for_unit(enhancement_id: String, identity: String, keywords: Array) -> bool:
 	if not ENHANCEMENTS.has(enhancement_id):
 		return false
@@ -878,11 +892,19 @@ static func enable(state: Dictionary, detachment: Variant = DETACHMENT_ID) -> vo
 		if not is_adeptus_custodes_player(state, owner):
 			continue
 		owners.append(owner)
-		var selected := str(requested.get(owner, requested.get(str(owner), legacy_detachment)))
+		var raw_req: Variant = requested.get(owner, requested.get(str(owner), legacy_detachment))
+		var req_ids: Array[String] = DetachmentStateScript.normalize_ids(raw_req)
+		var selected: String = req_ids[0] if not req_ids.is_empty() else DETACHMENT_ID
 		if selected.is_empty():
 			selected = DETACHMENT_ID
 		detachments[owner] = selected
+		if req_ids.size() > 1:
+			DetachmentStateScript.register_owner_detachments(state, owner, req_ids)
 	var selected_values: Array[String] = []
+	for owner_key: int in owners:
+		for sel_id: String in DetachmentStateScript.owner_detachments(state, owner_key, detachments.get(owner_key, null)):
+			if sel_id not in selected_values:
+				selected_values.append(sel_id)
 	for selected: Variant in detachments.values():
 		if str(selected) not in selected_values:
 			selected_values.append(str(selected))
@@ -979,49 +1001,49 @@ static func _squad_has_enhancement(state: Dictionary, squad: int, enhancement_id
 # ---------------------------------------------------------------------------
 
 static func silent_sisterhood_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "null-maiden-vigil" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "null-maiden-vigil") \
 		and _squad_has_keyword(state, squad, "ANATHEMA PSYKANA")
 
 static func moritoi_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "might-of-the-moritoi" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "might-of-the-moritoi") \
 		and _squad_has_keyword(state, squad, "DREADNOUGHT")
 
 static func wardens_of_dark_cells_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "shadowkeepers" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "shadowkeepers") \
 		and _squad_has_keyword(state, squad, "ADEPTUS CUSTODES") \
 		and not _squad_has_keyword(state, squad, "MONSTER") and not _squad_has_keyword(state, squad, "VEHICLE")
 
 static func martial_mastery_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "guardians-of-the-throne" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "guardians-of-the-throne") \
 		and _squad_has_keyword(state, squad, "ADEPTUS CUSTODES")
 
 static func companions_watch_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "honoured-companions" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "honoured-companions") \
 		and _squad_has_keyword(state, squad, "TRUSTED SENTINEL")
 
 static func talon_sortie_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "solar-watch" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "solar-watch") \
 		and _squad_has_keyword(state, squad, "ADEPTUS CUSTODES")
 
 static func magna_imperator_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "emperors-chosen" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "emperors-chosen") \
 		and _squad_has_keyword(state, squad, "ADEPTUS CUSTODES")
 
 static func heralds_of_the_throne_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "emissaries-imperatus" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "emissaries-imperatus") \
 		and _squad_has_keyword(state, squad, "ADEPTUS CUSTODES")
 
 static func gilded_guardians_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "aquilan-shield" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "aquilan-shield") \
 		and _squad_has_keyword(state, squad, "ADEPTUS CUSTODES") \
 		and not _squad_has_keyword(state, squad, "MONSTER") and not _squad_has_keyword(state, squad, "VEHICLE")
 
 static func flare_shields_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "grav-assault-force" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "grav-assault-force") \
 		and _squad_has_keyword(state, squad, "GRAV ASSAULT")
 
 static func instruments_of_wrath_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "dread-host" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "dread-host") \
 		and _squad_has_keyword(state, squad, "ADEPTUS CUSTODES")
 
 static func _squad_has_ability(state: Dictionary, squad: int, rule_slug: String) -> bool:
@@ -1254,7 +1276,7 @@ static func _place_squad_in_strategic_reserves(state: Dictionary, squad: int, so
 
 static func eligible_on_gilded_wings_squads(state: Dictionary, owner: int) -> Array[int]:
 	var result: Array[int] = []
-	if not enabled(state) or detachment_for(state, owner) != DETACHMENT_ID:
+	if not enabled(state) or not has_detachment(state, owner, DETACHMENT_ID):
 		return result
 	for sq_var: Variant in state.get("squads", {}):
 		var sq := int(sq_var)
@@ -1274,7 +1296,7 @@ static func eligible_on_gilded_wings_squads(state: Dictionary, owner: int) -> Ar
 static func use_on_gilded_wings(state: Dictionary, owner: int, squad_ids: Array) -> Dictionary:
 	if not enabled(state):
 		return {"error": "Adeptus Custodes rules are not enabled."}
-	if detachment_for(state, owner) != DETACHMENT_ID:
+	if not has_detachment(state, owner, DETACHMENT_ID):
 		return {"error": "On Gilded Wings requires the Lions of the Emperor detachment."}
 	var eligible := eligible_on_gilded_wings_squads(state, owner)
 	var placed: Array[int] = []
@@ -1337,7 +1359,7 @@ static func ingress_setup_this_turn(state: Dictionary, squad: int) -> bool:
 static func activate_stratagem(state: Dictionary, owner: int, strat_id: String, squad: int) -> Dictionary:
 	if not enabled(state):
 		return {"error": "Adeptus Custodes rules are not enabled."}
-	if detachment_for(state, owner) != DETACHMENT_ID or not STRATAGEMS.has(strat_id):
+	if not has_detachment(state, owner, DETACHMENT_ID) or not STRATAGEMS.has(strat_id):
 		return {"error": "Unsupported Lions of the Emperor stratagem."}
 	if _squad_owner(state, squad) != owner or _squad_units(state, squad, true).is_empty():
 		return {"error": "Target unit must belong to the Adeptus Custodes player."}
@@ -1599,15 +1621,20 @@ static func oc_bonus(state: Dictionary, model_id: int) -> int:
 	var squad := int(state.units[model_id].get("squad", -1))
 	if squad < 0:
 		return 0
+	var bonus := 0
 	for u: Dictionary in _squad_units(state, squad, true):
 		if bool(u.get("ac_vexilla", false)):
-			return 1
+			bonus += 1
+			break
 	if moritoi_applies(state, squad):
-		var alive := _squad_units(state, squad, true).size()
-		var start := int(state.get("squads", {}).get(squad, {}).get("starting_strength", alive))
-		if alive >= start:
-			return 2
-	return 0
+		if EffectDescriptorEngine.is_authoritative("moritoi-oc"):
+			bonus += EffectDescriptorEngine.passive_total_for_state("oc_bonus", state, squad, model_id)
+		else:
+			var alive := _squad_units(state, squad, true).size()
+			var start := int(state.get("squads", {}).get(squad, {}).get("starting_strength", alive))
+			if alive >= start:
+				bonus += 2
+	return bonus
 
 static func ignores_leadership_modifiers(state: Dictionary, squad: int) -> bool:
 	if not enabled(state):
@@ -1670,7 +1697,7 @@ static func attacker_wound_modifier(state: Dictionary, squad: int, model: int, t
 		if int(state.adeptus_custodes.get("blade_champion_mark", {}).get(model, -1)) == target_squad:
 			bonus += 1
 	var owner := _squad_owner(state, squad)
-	if detachment_for(state, owner) == "auric-champions" and int(state.adeptus_custodes.get("dreadful_foe", {}).get(owner, -1)) == target_squad and state.get("units", {}).has(model):
+	if has_detachment(state, owner, "auric-champions") and int(state.adeptus_custodes.get("dreadful_foe", {}).get(owner, -1)) == target_squad and state.get("units", {}).has(model):
 		var atk_kws := _normalized_keywords(state.units[model])
 		if "ADEPTUS CUSTODES" in atk_kws and "CHARACTER" in atk_kws:
 			bonus += 1
@@ -1707,7 +1734,7 @@ static func hit_reroll(state: Dictionary, squad: int, _model: int, target_squad:
 		ones = true
 	if _squad_has_ability(state, squad, "reap-a-terrible-tally") and _squad_has_keyword(state, target_squad, "INFANTRY"):
 		ones = true
-	if moritoi_applies(state, squad):
+	if moritoi_applies(state, squad) and not EffectDescriptorEngine.is_authoritative("moritoi-hit-reroll"):
 		var alive := _squad_units(state, squad, true).size()
 		var start := int(state.get("squads", {}).get(squad, {}).get("starting_strength", alive))
 		if alive < start:
@@ -1723,6 +1750,19 @@ static func wound_reroll(state: Dictionary, squad: int, _model: int, target_squa
 		return "ones"
 	if _squad_has_ability(state, squad, "reap-a-terrible-tally") and _squad_has_keyword(state, target_squad, "INFANTRY"):
 		return "ones"
+	if companions_watch_applies(state, squad) and _squad_near_objective(state, squad) \
+			and not EffectDescriptorEngine.is_authoritative("honoured-wound-reroll"):
+		return "ones"
+	if moritoi_applies(state, squad) and not EffectDescriptorEngine.is_authoritative("moritoi-wound-reroll"):
+		var living := _squad_units(state, squad, true)
+		var squads: Dictionary = state.get("squads", {})
+		var squad_info: Dictionary = squads.get(squad, {})
+		var start := int(squad_info.get("starting_strength", living.size()))
+		if start == 1 and living.size() == 1:
+			if int(living[0].get("wounds", 1)) * 2 < int(living[0].get("max_wounds", 1)):
+				return "ones"
+		elif living.size() * 2 < start:
+			return "ones"
 	return "none"
 
 static func free_damage_reroll(state: Dictionary, model: int, target_squad: int, melee: bool) -> bool:

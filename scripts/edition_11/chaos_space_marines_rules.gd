@@ -3,8 +3,10 @@ extends RefCounted
 ## Veterans of the Long War (000000867: Focus of Hatred 000008959), Enhancements, Stratagems.
 
 const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 const Objectives = preload("res://scripts/edition_11/objectives.gd")
 const DatasheetAbilities = preload("res://scripts/edition_11/chaos_space_marines_unit_abilities.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 
 const ID := "chaos-space-marines-11e-veterans-v1"
 const DETACHMENT_ID := "veterans-of-the-long-war"
@@ -274,7 +276,7 @@ static func _battle_shocked(state: Dictionary, squad: int) -> bool:
 # --- Pactbound Zealots: Marks of Chaos --------------------------------
 
 static func select_mark(state: Dictionary, squad: int, mark: String) -> Dictionary:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "pactbound-zealots":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "pactbound-zealots"):
 		return {"error": "Marks of Chaos require the Pactbound Zealots detachment."}
 	if mark not in ["khorne", "tzeentch", "nurgle", "slaanesh", "chaos-undivided"]:
 		return {"error": "Unknown Mark of Chaos: %s" % mark}
@@ -287,7 +289,7 @@ static func mark_active(state: Dictionary, squad: int, mark: String) -> bool:
 # --- Deceptors: Masters of Misdirection -------------------------------
 
 static func deceptors_infiltrators_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "deceptors" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "deceptors") \
 		and (_squad_has_keyword(state, squad, "LEGIONARIES") or _squad_has_keyword(state, squad, "CULTIST MOB"))
 
 # --- Dread Talons: Terror Descends (Aura) -----------------------------
@@ -307,7 +309,7 @@ static func dread_talons_battle_shock_applies(state: Dictionary, enemy_squad: in
 # --- Fellhammer Siege-host: Iron Fortitude ----------------------------
 
 static func fellhammer_wound_modifier(state: Dictionary, target_squad: int, strength: int, toughness: int, melee: bool) -> int:
-	if not enabled(state) or melee or detachment_for(state, _squad_owner(state, target_squad)) != "fellhammer-siege-host":
+	if not enabled(state) or melee or not has_detachment(state, _squad_owner(state, target_squad), "fellhammer-siege-host"):
 		return 0
 	if _squad_has_keyword(state, target_squad, "DAMNED"):
 		return 0
@@ -316,7 +318,7 @@ static func fellhammer_wound_modifier(state: Dictionary, target_squad: int, stre
 # --- Chaos Cult: Desperate Devotion -----------------------------------
 
 static func desperate_pact(state: Dictionary, squad: int) -> Dictionary:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "chaos-cult":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "chaos-cult"):
 		return {"error": "Desperate Pacts require the Chaos Cult detachment."}
 	if not _squad_has_keyword(state, squad, "DAMNED"):
 		return {"error": "Desperate Pacts require a Damned unit."}
@@ -330,7 +332,7 @@ static func desperate_pact_active(state: Dictionary, squad: int) -> bool:
 # --- Soulforged Warpack: Debt to the Soul Forge -----------------------
 
 static func invoke_contract(state: Dictionary, squad: int) -> Dictionary:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "soulforged-warpack":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "soulforged-warpack"):
 		return {"error": "Soul Forge contracts require the Soulforged Warpack detachment."}
 	if not (_squad_has_keyword(state, squad, "DAEMON") and _squad_has_keyword(state, squad, "VEHICLE")):
 		return {"error": "Soul Forge contracts require a Heretic Astartes Daemon Vehicle unit."}
@@ -344,7 +346,7 @@ static func contract_active(state: Dictionary, squad: int) -> bool:
 # --- Creations of Bile: Experimental Augmentations --------------------
 
 static func select_augmentations(state: Dictionary, owner: int, augmentations: Array) -> Dictionary:
-	if not enabled(state) or detachment_for(state, owner) != "creations-of-bile":
+	if not enabled(state) or not has_detachment(state, owner, "creations-of-bile"):
 		return {"error": "Experimental Augmentations require the Creations of Bile detachment."}
 	state.chaos_space_marines.marks["augmentations-%d" % owner] = augmentations
 	return {"ok": true, "augmentations": augmentations}
@@ -371,13 +373,13 @@ static func spend_cabal_token(state: Dictionary, owner: int) -> bool:
 # --- Nightmare Hunt: Terror Made Manifest -----------------------------
 
 static func terror_made_manifest_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "nightmare-hunt" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "nightmare-hunt") \
 		and _squad_has_keyword(state, squad, "HERETIC ASTARTES")
 
 # --- Huron's Marauders: Tyrannical Motivation -------------------------
 
 static func select_vendetta_target(state: Dictionary, owner: int, enemy_squad: int) -> Dictionary:
-	if not enabled(state) or detachment_for(state, owner) != "hurons-marauders":
+	if not enabled(state) or not has_detachment(state, owner, "hurons-marauders"):
 		return {"error": "Tyrannical Motivation requires Huron's Marauders."}
 	state.chaos_space_marines.vendetta[owner] = enemy_squad
 	return {"ok": true, "target": enemy_squad}
@@ -388,19 +390,19 @@ static func vendetta_target(state: Dictionary, owner: int) -> int:
 # --- Renegade Warband: Twisted Doctrine -------------------------------
 
 static func select_doctrine(state: Dictionary, owner: int, doctrine: String) -> Dictionary:
-	if not enabled(state) or detachment_for(state, owner) != "renegade-warband":
+	if not enabled(state) or not has_detachment(state, owner, "renegade-warband"):
 		return {"error": "Twisted Doctrine requires the Renegade Warband detachment."}
 	state.chaos_space_marines.marks["doctrine-%d" % owner] = doctrine
 	return {"ok": true, "doctrine": doctrine}
 
 static func twisted_doctrine_applies(state: Dictionary, owner: int) -> bool:
-	return enabled(state) and detachment_for(state, owner) == "renegade-warband" \
+	return enabled(state) and has_detachment(state, owner, "renegade-warband") \
 		and state.get("chaos_space_marines", {}).get("marks", {}).has("doctrine-%d" % owner)
 
 # --- Warpstrike Champions: Warp Portals -------------------------------
 
 static func place_warp_portal(state: Dictionary, owner: int, position: Vector2) -> Dictionary:
-	if not enabled(state) or detachment_for(state, owner) != "warpstrike-champions":
+	if not enabled(state) or not has_detachment(state, owner, "warpstrike-champions"):
 		return {"error": "Warp Portals require the Warpstrike Champions detachment."}
 	if not state.chaos_space_marines.warp_portals.has(owner):
 		state.chaos_space_marines.warp_portals[owner] = []
@@ -410,7 +412,7 @@ static func place_warp_portal(state: Dictionary, owner: int, position: Vector2) 
 	return {"ok": true, "portals": portals.size()}
 
 static func warp_portal_ingress_applies(state: Dictionary, squad: int, position: Vector2) -> bool:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "warpstrike-champions":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "warpstrike-champions"):
 		return false
 	var portals: Array = state.get("chaos_space_marines", {}).get("warp_portals", {}).get(_squad_owner(state, squad), [])
 	for portal: Variant in portals:
@@ -421,24 +423,31 @@ static func warp_portal_ingress_applies(state: Dictionary, squad: int, position:
 # --- Cult of the Arkifane: Soul Forge Boons ---------------------------
 
 static func soul_forge_boon_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "cult-of-the-arkifane" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "cult-of-the-arkifane") \
 		and (_squad_has_keyword(state, squad, "SOUL FORGE") or _squad_has_enhancement(state, squad, "cybinfernal-font"))
 
 # --- Devotees of Destruction: Rain of Ruin ----------------------------
 
 static func rain_of_ruin_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "devotees-of-destruction" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "devotees-of-destruction") \
 		and _squad_has_keyword(state, squad, "WARPSMITH")
 
 # --- Murdertalon Raiders: Prey on the Weak ----------------------------
 
 static func prey_on_the_weak_applies(state: Dictionary, enemy_squad: int) -> bool:
-	if not enabled(state):
+	if not enabled(state) or not state.get("squads", {}).has(enemy_squad):
 		return false
-	var status: Dictionary = state.get("squads", {}).get(enemy_squad, {})
-	var starting := int(status.get("starting_strength", 1))
-	var alive := _squad_units(state, enemy_squad, true).size()
-	return alive * 2 < starting
+	var status: Dictionary = state.squads[enemy_squad]
+	var starting := int(status.get("starting_strength", 0))
+	if starting <= 0:
+		return false
+	var alive := _squad_units(state, enemy_squad, true)
+	if alive.is_empty():
+		return false
+	if starting == 1:
+		var only: Dictionary = alive[0]
+		return int(only.get("wounds", 0)) * 2 <= int(only.get("max_wounds", only.get("wounds", 1)))
+	return alive.size() * 2 <= starting
 
 static func is_faction_player(state: Dictionary, owner: int) -> bool:
 	for id_var: Variant in state.get("units", {}):
@@ -447,7 +456,22 @@ static func is_faction_player(state: Dictionary, owner: int) -> bool:
 	return false
 
 static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 2: DETACHMENT_ID}) -> void:
-	var det_map: Dictionary = detachments if detachments is Dictionary else {1: str(detachments), 2: str(detachments)}
+	var raw_map: Dictionary = {}
+	if detachments is Dictionary:
+		raw_map = detachments
+	elif detachments is Array:
+		var arr_ids: Array[String] = DetachmentStateScript.normalize_ids(detachments)
+		var first_id: String = arr_ids[0] if not arr_ids.is_empty() else DETACHMENT_ID
+		raw_map = {1: arr_ids if arr_ids.size() > 1 else first_id, 2: arr_ids if arr_ids.size() > 1 else first_id}
+	else:
+		raw_map = {1: str(detachments), 2: str(detachments)}
+	var det_map: Dictionary = {}
+	for raw_k: Variant in raw_map:
+		var ids: Array[String] = DetachmentStateScript.normalize_ids(raw_map[raw_k])
+		var primary_id: String = ids[0] if not ids.is_empty() else DETACHMENT_ID
+		det_map[raw_k] = primary_id
+		if ids.size() > 1:
+			DetachmentStateScript.register_owner_detachments(state, int(raw_k), ids)
 	state["chaos_space_marines"] = {
 		"enabled": true,
 		"detachments": det_map,
@@ -465,7 +489,17 @@ static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 
 	Capabilities.admit(state, "dark-pacts", ID)
 	for capability: String in DATASHEET_CAPABILITIES:
 		Capabilities.admit(state, capability, DatasheetAbilities.ID)
-	for detachment_id: String in det_map.values():
+	var admitted_det_caps: Array[String] = []
+	for owner_key: int in [1, 2]:
+		var fallback_det: Variant = det_map.get(owner_key, det_map.get(str(owner_key), null))
+		for detachment_id: String in DetachmentStateScript.owner_detachments(state, owner_key, fallback_det):
+			if detachment_id not in admitted_det_caps:
+				admitted_det_caps.append(detachment_id)
+	for extra_val: Variant in det_map.values():
+		var extra_id := str(extra_val)
+		if not extra_id.is_empty() and extra_id not in admitted_det_caps:
+			admitted_det_caps.append(extra_id)
+	for detachment_id: String in admitted_det_caps:
 		if SUPPORTED_DETACHMENT_CAPABILITIES.has(detachment_id):
 			Capabilities.admit(state, detachment_id, ID)
 	for capability: String in DATASHEET_CAPABILITIES:
@@ -482,6 +516,16 @@ static func enabled(state: Dictionary) -> bool:
 
 static func detachment_for(state: Dictionary, owner: int) -> String:
 	return str(state.get("chaos_space_marines", {}).get("detachments", {}).get(owner, DETACHMENT_ID))
+
+static func detachments_for(state: Dictionary, owner: int) -> Array[String]:
+	if not enabled(state):
+		return []
+	return DetachmentStateScript.owner_detachments(state, owner, detachment_for(state, owner))
+
+static func has_detachment(state: Dictionary, owner: int, detachment_id: String) -> bool:
+	if not enabled(state):
+		return false
+	return DetachmentStateScript.has_detachment(state, owner, detachment_id, detachment_for(state, owner))
 
 static func start_battle_round(state: Dictionary) -> void:
 	if not enabled(state): return
@@ -501,7 +545,7 @@ static func end_turn(state: Dictionary) -> void:
 	state.chaos_space_marines.dark_pacts.erase(active)
 
 static func select_focus_target(state: Dictionary, owner: int, target_squad: int) -> Dictionary:
-	if not enabled(state) or detachment_for(state, owner) != DETACHMENT_ID:
+	if not enabled(state) or not has_detachment(state, owner, DETACHMENT_ID):
 		return {"error": "Focus of Hatred requires Veterans of the Long War."}
 	state.chaos_space_marines.focus_targets[owner] = target_squad
 	return {"ok": true, "target_squad": target_squad}
@@ -531,7 +575,7 @@ static func hit_reroll(state: Dictionary, squad: int, model_id: int, target_squa
 	if not enabled(state) or not _squad_is_csm(state, squad):
 		return "none"
 	var owner := _squad_owner(state, squad)
-	if detachment_for(state, owner) == DETACHMENT_ID and int(state.chaos_space_marines.get("focus_targets", {}).get(owner, -1)) == target_squad:
+	if has_detachment(state, owner, DETACHMENT_ID) and int(state.chaos_space_marines.get("focus_targets", {}).get(owner, -1)) == target_squad:
 		return "all"
 	var result: String = DatasheetAbilities.hit_reroll(state, squad, model_id, target_squad, melee, weapon_keywords)
 	if result == "none":
@@ -680,10 +724,11 @@ static func apply_weapon_bonuses(state: Dictionary, squad: int, model_id: int, t
 	var owner := _squad_owner(state, squad)
 	var pact := str(state.chaos_space_marines.get("dark_pacts", {}).get(owner, {}).get(squad, ""))
 	var kws: Dictionary = profile.get("keywords", {})
-	if detachment_for(state, owner) == "renegade-raiders":
+	if has_detachment(state, owner, "renegade-raiders"):
 		if not melee:
 			kws["assault"] = true
-		if _squad_within_any_objective(state, target_squad):
+		if _squad_within_any_objective(state, target_squad) \
+				and not EffectDescriptorEngine.is_authoritative("renegade-raiders-ap"):
 			profile["ap"] = int(profile.get("ap", 0)) - 1
 	if pact == "lethal-hits":
 		kws["lethal-hits"] = true
@@ -703,7 +748,7 @@ static func apply_weapon_bonuses(state: Dictionary, squad: int, model_id: int, t
 			profile["attacks"] = int(profile.get("attacks", 1)) + 2
 		else:
 			profile["strength"] = int(profile.get("strength", 0)) + 1
-	if detachment_for(state, owner) == "cabal-of-chaos":
+	if has_detachment(state, owner, "cabal-of-chaos"):
 		if not melee and _squad_has_keyword(state, squad, "PSYKER") and not _squad_has_keyword(state, squad, "DAEMON"):
 			profile["strength"] = int(profile.get("strength", 0)) + 1
 		if melee and _squad_has_keyword(state, squad, "DAEMON PRINCE"):
@@ -741,7 +786,7 @@ static func _stratagem_error(state: Dictionary, player: int, squad: int, stratag
 		return "Unknown stratagem: " + stratagem_id
 	var spec: Dictionary = STRATAGEMS[stratagem_id]
 	var wanted_detachment := str(spec.get("detachment", ""))
-	if not wanted_detachment.is_empty() and wanted_detachment != detachment_for(state, player):
+	if not wanted_detachment.is_empty() and not has_detachment(state, player, wanted_detachment):
 		return "%s requires the %s detachment." % [str(spec.get("name", stratagem_id)), wanted_detachment]
 	if not state.get("squads", {}).has(squad) or int(state.squads[squad].get("owner", -1)) != player:
 		return "Choose a living friendly unit."

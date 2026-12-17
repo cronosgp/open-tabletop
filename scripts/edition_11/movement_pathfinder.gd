@@ -5,6 +5,7 @@ extends RefCounted
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
 const Terrain = preload("res://scripts/edition_11/terrain.gd")
 const AircraftRules = preload("res://scripts/edition_11/aircraft_rules.gd")
+const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
 const EPSILON := 0.001
 const NODE_CLEARANCE := 0.01
 const CIRCLE_SAMPLES := 24
@@ -38,10 +39,14 @@ var _fallback_route_edge_cache: Dictionary = {}
 var _allow_intermediate_surface_search := true
 var _visited_surface_ids: Array[String] = []
 
-func _init(state: Dictionary, model_id: int, maximum: float, move_type: String = "surge", allow_intermediate_surface_search: bool = true, visited_surface_ids: Array[String] = []) -> void:
+## `pivot_fee` is deducted up-front alongside the route distance (which
+## already includes vertical cost through Terrain.movement_distance), so
+## oval/hull INFANTRY, BEASTS and FLY models pay horizontal + vertical +
+## pivot within one shared movement budget.
+func _init(state: Dictionary, model_id: int, maximum: float, move_type: String = "surge", allow_intermediate_surface_search: bool = true, visited_surface_ids: Array[String] = [], pivot_fee: float = 0.0) -> void:
 	_state = state
 	_model_id = model_id
-	_maximum = maxf(0.0, maximum)
+	_maximum = maxf(0.0, maximum - maxf(0.0, pivot_fee))
 	_move_type = move_type
 	_allow_intermediate_surface_search = allow_intermediate_surface_search
 	_visited_surface_ids = visited_surface_ids.duplicate()
@@ -69,9 +74,9 @@ func distance_to(destination: Vector2, destination_elevation: float = -1.0) -> f
 	var destination_surface := Terrain.surface_at(_state, _state.units[_model_id], destination, target_elevation)
 	var cross_surface := absf(target_elevation - origin_elevation) > EPSILON
 	if not cross_surface and not origin_surface.is_empty() and not destination_surface.is_empty():
-		cross_surface = not Terrain.same_surface(origin_surface, destination_surface)
+		cross_surface = not Terrain.same_surface(origin_surface, destination_surface) and not Terrain.surfaces_linked(_state, _state.units[_model_id], origin_surface, destination_surface)
 	var same_upper_surface := not cross_surface and origin_elevation > EPSILON \
-		and not origin_surface.is_empty() and Terrain.same_surface(origin_surface, destination_surface)
+		and not origin_surface.is_empty() and not destination_surface.is_empty()
 	if cross_surface:
 		if destination_surface.is_empty(): return INF
 		var vertical_blockers := _model_blocking_circles(origin)
@@ -83,7 +88,7 @@ func distance_to(destination: Vector2, destination_elevation: float = -1.0) -> f
 		if not _allow_intermediate_surface_search: return cross_surface_distance
 		return _distance_via_intermediate_surfaces(destination, target_elevation, cross_surface_distance)
 	var blockers := _model_blocking_circles(origin)
-	var terrain_obstacles := Terrain.movement_obstacles(_state, _model_id)
+	var terrain_obstacles := Terrain.movement_obstacle_records(_state, _model_id)
 	if blockers.size() == 1 and absf(float(_state.units[_model_id].get("elevation", 0.0))) <= EPSILON and terrain_obstacles.is_empty():
 		var exact_single_circle_route := _single_circle_route_distance(destination, blockers[0])
 		if not is_inf(exact_single_circle_route):
@@ -165,7 +170,7 @@ func _single_circle_route_distance(destination: Vector2, blocker: Dictionary) ->
 
 ## Same-height visibility graph for circular model blockers and rectangular terrain.
 ## Elevated routes stay inside the mover's one supported surface for the whole arc.
-func _same_surface_visibility_route_distance(destination: Vector2, blockers: Array[Dictionary], terrain_obstacles: Array[Rect2]) -> float:
+func _same_surface_visibility_route_distance(destination: Vector2, blockers: Array[Dictionary], terrain_obstacles: Array[Dictionary]) -> float:
 	_visibility_graph_overflow = false
 	_visibility_graph_ellipse_pruned_nodes = 0
 	_visibility_graph_ellipse_pruned_straight_edges = 0
@@ -181,11 +186,13 @@ func _same_surface_visibility_route_distance(destination: Vector2, blockers: Arr
 	var terrain_expansion := maxf(0.0, float(model.get("radius", 0.0)) - EPSILON) + NODE_CLEARANCE
 	var route_terrain_obstacles := _route_relevant_terrain_obstacles(destination, terrain_obstacles, terrain_expansion)
 	var terrain_corner_nodes: Array[int] = []
-	for terrain_obstacle: Rect2 in route_terrain_obstacles:
-		if origin.distance_to(origin.clamp(terrain_obstacle.position, terrain_obstacle.end)) > _maximum + terrain_expansion: continue
-		var bounds := terrain_obstacle.grow(terrain_expansion)
-		var corners: Array[Vector2] = [bounds.position, Vector2(bounds.end.x, bounds.position.y), bounds.end, Vector2(bounds.position.x, bounds.end.y)]
-		for corner: Vector2 in corners:
+	for terrain_obstacle: Dictionary in route_terrain_obstacles:
+		var obstacle_bounds: Rect2 = terrain_obstacle.get("bounds", Rect2())
+		var broadphase_bounds := obstacle_bounds.grow(terrain_expansion + Terrain.EPSILON)
+		var origin_clamp := origin.clamp(broadphase_bounds.position, broadphase_bounds.end)
+		if origin.distance_to(origin_clamp) > _maximum + terrain_expansion: continue
+		var expanded_polygon := BaseGeometry.expand_convex_polygon(terrain_obstacle.polygon, terrain_expansion)
+		for corner: Vector2 in expanded_polygon:
 			var corner_index := _append_surface_route_node(nodes, corner, destination)
 			if corner_index >= 0: terrain_corner_nodes.append(corner_index)
 		if _visibility_graph_overflow: return INF
@@ -306,14 +313,19 @@ func _route_relevant_blockers(destination: Vector2, blockers: Array[Dictionary])
 ## A route that touches a rectangle costs at least the distance from its origin
 ## to that rectangle plus the distance from that rectangle to its destination.
 ## Keep malformed rectangles so uncertain geometry never weakens validation.
-func _route_relevant_terrain_obstacles(destination: Vector2, obstacles: Array[Rect2], expansion: float) -> Array[Rect2]:
-	var relevant: Array[Rect2] = []
+func _route_relevant_terrain_obstacles(destination: Vector2, obstacles: Array[Dictionary], expansion: float) -> Array[Dictionary]:
+	var relevant: Array[Dictionary] = []
 	var origin: Vector2 = _state.units[_model_id].position
-	for obstacle: Rect2 in obstacles:
-		if not obstacle.position.is_finite() or not obstacle.size.is_finite() or obstacle.size.x < 0.0 or obstacle.size.y < 0.0:
+	for obstacle: Dictionary in obstacles:
+		var bounds_variant: Variant = obstacle.get("bounds", null)
+		if not bounds_variant is Rect2:
 			relevant.append(obstacle)
 			continue
-		var expanded := obstacle.grow(expansion)
+		var bounds: Rect2 = bounds_variant
+		if not bounds.position.is_finite() or not bounds.size.is_finite() or bounds.size.x < 0.0 or bounds.size.y < 0.0:
+			relevant.append(obstacle)
+			continue
+		var expanded := bounds.grow(expansion)
 		var origin_distance := origin.distance_to(origin.clamp(expanded.position, expanded.end))
 		var destination_distance := destination.distance_to(destination.clamp(expanded.position, expanded.end))
 		var route_lower_bound := origin_distance + destination_distance
@@ -335,7 +347,7 @@ func _circle_arc_fits_current_surface(center: Vector2, radius: float, start_angl
 	if absf(elevation) <= EPSILON: return true
 	var surface := Terrain.surface_at(_state, model, model.position, elevation)
 	if surface.is_empty(): return false
-	var bounds: Rect2 = surface.get("bounds", Rect2())
+	var bounds: Rect2 = Terrain.surface_component_bounds(_state, model, surface)
 	var inset := maxf(0.0, float(model.get("radius", 0.0)))
 	var safe_bounds := Rect2(bounds.position + Vector2.ONE * inset, bounds.size - Vector2.ONE * inset * 2.0)
 	if safe_bounds.size.x < -EPSILON or safe_bounds.size.y < -EPSILON: return false
@@ -368,7 +380,7 @@ func _append_circle_route_node(nodes: Array[Vector2], point: Vector2) -> int:
 	if absf(elevation) > EPSILON:
 		var origin_surface := Terrain.surface_at(_state, model, model.position, elevation)
 		if origin_surface.is_empty(): return -1
-		if not Terrain.same_surface(point_surface, origin_surface): return -1
+		if not Terrain.same_surface(point_surface, origin_surface) and not Terrain.surfaces_linked(_state, model, origin_surface, point_surface): return -1
 	_set_origin(point)
 	if not Geometry.clear_path(_scratch, _model_id, point, 0.0, false, false, -1.0, _move_type): return -1
 	nodes.append(point)
@@ -397,43 +409,36 @@ func _surface_route_edge_within_allowance(first: Vector2, second: Vector2, cost:
 	if is_nan(forward_lower_bound) or is_inf(forward_lower_bound) or is_nan(reverse_lower_bound) or is_inf(reverse_lower_bound): return true
 	return minf(forward_lower_bound, reverse_lower_bound) <= _maximum + EPSILON
 
-func _circle_arc_clear(route_circles: Array[Dictionary], obstacle_index: int, center: Vector2, radius: float, start_angle: float, sweep: float, terrain_obstacles: Array[Rect2], model_radius: float) -> bool:
+func _circle_arc_clear(route_circles: Array[Dictionary], obstacle_index: int, center: Vector2, radius: float, start_angle: float, sweep: float, terrain_obstacles: Array[Dictionary], model_radius: float) -> bool:
 	for other_index in range(route_circles.size()):
 		if other_index == obstacle_index: continue
 		var other: Dictionary = route_circles[other_index]
 		var minimum_distance := _distance_to_circle_arc(Vector2(other.center), center, radius, start_angle, sweep)
 		if minimum_distance < float(other.radius) - EPSILON: return false
-	for terrain_obstacle: Rect2 in terrain_obstacles:
-		if not _circle_arc_clear_of_rect(center, radius, start_angle, sweep, terrain_obstacle, model_radius): return false
+	for terrain_obstacle: Dictionary in terrain_obstacles:
+		if not _circle_arc_clear_of_polygon(center, radius, start_angle, sweep, terrain_obstacle.get("polygon", PackedVector2Array()), model_radius): return false
 	return true
 
-static func _circle_arc_clear_of_rect(center: Vector2, radius: float, start_angle: float, sweep: float, obstacle: Rect2, model_radius: float) -> bool:
+static func _circle_arc_clear_of_polygon(center: Vector2, radius: float, start_angle: float, sweep: float, obstacle_polygon: PackedVector2Array, model_radius: float) -> bool:
+	if obstacle_polygon.size() < 3 or sweep <= EPSILON or radius <= EPSILON:
+		return true
 	var required_clearance := maxf(0.0, model_radius - EPSILON) + NODE_CLEARANCE
-	var blocked_bounds := obstacle.grow(required_clearance)
-	if _circle_arc_intersects_rect(center, radius, start_angle, sweep, blocked_bounds): return false
-	var candidate_angles: Array[float] = [start_angle, start_angle + sweep, 0.0, PI / 2.0, PI, PI * 1.5]
-	for angle: float in candidate_angles:
-		if fposmod(angle - start_angle, TAU) > sweep + EPSILON: continue
+	var blocked_polygon := BaseGeometry.expand_convex_polygon(obstacle_polygon, required_clearance)
+	if blocked_polygon.size() < 3:
+		return true
+	var step_count := maxi(2, int(ceilf(sweep / 0.035)))
+	var previous := center + Vector2.from_angle(start_angle) * radius
+	if BaseGeometry.point_in_convex_polygon(previous, blocked_polygon, 0.0):
+		return false
+	for step_index in range(1, step_count + 1):
+		var angle := start_angle + sweep * float(step_index) / float(step_count)
 		var point := center + Vector2.from_angle(angle) * radius
-		if blocked_bounds.has_point(point): return false
+		if BaseGeometry.point_in_convex_polygon(point, blocked_polygon, 0.0):
+			return false
+		if BaseGeometry.segment_hits_polygon(previous, point, blocked_polygon):
+			return false
+		previous = point
 	return true
-
-static func _circle_arc_intersects_rect(center: Vector2, radius: float, start_angle: float, sweep: float, obstacle: Rect2) -> bool:
-	for x in [obstacle.position.x, obstacle.end.x]:
-		var horizontal_offset := float(x) - center.x
-		if absf(horizontal_offset) > radius + EPSILON: continue
-		var vertical_intersection := sqrt(maxf(0.0, radius * radius - horizontal_offset * horizontal_offset))
-		for y in [center.y + vertical_intersection, center.y - vertical_intersection]:
-			if float(y) < obstacle.position.y - EPSILON or float(y) > obstacle.end.y + EPSILON: continue
-			if fposmod((Vector2(float(x), float(y)) - center).angle() - start_angle, TAU) <= sweep + EPSILON: return true
-	for y in [obstacle.position.y, obstacle.end.y]:
-		var vertical_offset := float(y) - center.y
-		if absf(vertical_offset) > radius + EPSILON: continue
-		var horizontal_intersection := sqrt(maxf(0.0, radius * radius - vertical_offset * vertical_offset))
-		for x in [center.x + horizontal_intersection, center.x - horizontal_intersection]:
-			if float(x) < obstacle.position.x - EPSILON or float(x) > obstacle.end.x + EPSILON: continue
-			if fposmod((Vector2(float(x), float(y)) - center).angle() - start_angle, TAU) <= sweep + EPSILON: return true
-	return false
 
 static func _distance_to_circle_arc(point: Vector2, center: Vector2, radius: float, start_angle: float, sweep: float) -> float:
 	var offset := point - center
@@ -939,6 +944,53 @@ func _build_waypoint_nodes() -> void:
 	_add_model_nodes(origin)
 	_base_route_nodes = _nodes.duplicate()
 
+static func _closest_point_in_convex_polygon(point: Vector2, polygon: PackedVector2Array) -> Vector2:
+	if polygon.size() < 3:
+		return point
+	if BaseGeometry.point_in_convex_polygon(point, polygon, 0.0):
+		return point
+	var best := point
+	var best_distance := INF
+	for edge_index in range(polygon.size()):
+		var a := polygon[edge_index]
+		var b := polygon[(edge_index + 1) % polygon.size()]
+		var closest := Geometry2D.get_closest_point_to_segment(point, a, b)
+		var distance := point.distance_to(closest)
+		if distance < best_distance:
+			best_distance = distance
+			best = closest
+	return best
+
+const POLYGON_ACCESS_EDGE_SUBDIVISIONS := 12
+
+func _polygon_portal_candidates(surface: Dictionary, feature: Dictionary, radius: float, projection_points: Array[Vector2]) -> Array[Vector2]:
+	var output: Array[Vector2] = []
+	if not surface.has("polygon") or not feature.has("polygon"):
+		return output
+	var fit_polygon := BaseGeometry.expand_convex_polygon(surface.get("polygon", PackedVector2Array()), -radius)
+	if fit_polygon.size() < 3:
+		return output
+	var access_polygon := BaseGeometry.expand_convex_polygon(feature.get("polygon", PackedVector2Array()), radius + 0.5 + Terrain.EPSILON)
+	var portals := Geometry2D.intersect_polygons(fit_polygon, access_polygon)
+	for portal: PackedVector2Array in portals:
+		if portal.size() < 3:
+			continue
+		for vertex: Vector2 in portal:
+			_append_unique_candidate_point(output, vertex)
+		for edge_index in range(portal.size()):
+			var edge_start := portal[edge_index]
+			var edge_end := portal[(edge_index + 1) % portal.size()]
+			for subdivision in range(1, POLYGON_ACCESS_EDGE_SUBDIVISIONS):
+				_append_unique_candidate_point(output, edge_start.lerp(edge_end, float(subdivision) / float(POLYGON_ACCESS_EDGE_SUBDIVISIONS)))
+		var centroid := Vector2.ZERO
+		for vertex: Vector2 in portal:
+			centroid += vertex
+		centroid /= float(portal.size())
+		_append_unique_candidate_point(output, centroid)
+		for projection_point: Vector2 in projection_points:
+			_append_unique_candidate_point(output, _closest_point_in_convex_polygon(projection_point, portal))
+	return output
+
 ## Add source-surface waypoints at legal ruin-wall access zones. A cross-floor
 ## route can then reach the access zone on its current floor before making a
 ## validated final segment to the destination surface.
@@ -971,6 +1023,21 @@ func _add_vertical_access_nodes(origin: Vector2, edge_subdivisions: int = 0, tar
 			if feature_index < 0 or feature_index >= area.get("features", []).size(): continue
 			var feature: Dictionary = area.features[feature_index]
 			if float(feature.get("height", 0.0)) <= 0.0: continue
+			if feature.has("polygon") and surface.has("polygon"):
+				var projection_points: Array[Vector2] = [origin]
+				if target_bounds.size.x > 0.0 or target_bounds.size.y > 0.0:
+					projection_points.append(target_bounds.get_center())
+					projection_points.append(target_bounds.position)
+					projection_points.append(target_bounds.end)
+				for point: Vector2 in _polygon_portal_candidates(surface, feature, radius, projection_points):
+					if origin.distance_to(point) > _maximum + EPSILON: continue
+					if target_elevation >= 0.0 and not preserve_partial_endpoints:
+						var lower_bound := Terrain.movement_distance(origin, origin_elevation,
+							point, target_elevation, ignores_vertical) \
+							+ _region_distance(point, target_bounds, 0.0)
+						if lower_bound > _maximum + EPSILON: continue
+					_add_node(point)
+				continue
 			var access_bounds: Rect2 = feature.get("bounds", Rect2()).grow(radius + 0.5 + Terrain.EPSILON)
 			var zone := fit_bounds.intersection(access_bounds)
 			if zone.size.x < -EPSILON or zone.size.y < -EPSILON: continue
@@ -1052,31 +1119,42 @@ func _distance_via_intermediate_surfaces(destination: Vector2, target_elevation:
 	if not visited.has(current_surface_id): visited.append(current_surface_id)
 	var ignores_vertical := Terrain.ignores_vertical_movement(_state, _model_id)
 	var best := best_route
-	for surface: Dictionary in Terrain.surfaces(_state):
-		var next_elevation := float(surface.get("elevation", 0.0))
-		if absf(next_elevation - origin_elevation) <= EPSILON or absf(next_elevation - target_elevation) <= EPSILON: continue
-		if visited.has(_surface_identity(surface)) or not Terrain.can_end_on_surface(model, surface): continue
-		var vertical_lower_bound := 0.0 if ignores_vertical else absf(next_elevation - origin_elevation) + absf(target_elevation - next_elevation)
-		if vertical_lower_bound > _maximum + EPSILON: continue
-		var access_points := _vertical_surface_access_points(surface, destination, target_elevation)
-		if access_points.is_empty(): continue
-		var first_leg_pathfinder: Variant = get_script().new(_state, _model_id, _maximum, _move_type, false, visited)
-		for access_point: Vector2 in access_points:
-			var optimistic_route := Terrain.movement_distance(origin, origin_elevation, access_point, next_elevation, ignores_vertical) \
-				+ Terrain.movement_distance(access_point, next_elevation, destination, target_elevation, ignores_vertical)
-			if optimistic_route > _maximum + EPSILON or optimistic_route >= best - EPSILON: continue
-			var first_leg: float = float(first_leg_pathfinder.distance_to(access_point, next_elevation))
-			if is_inf(first_leg) or first_leg >= best - EPSILON: continue
-			var remaining: float = _maximum - first_leg
-			if Terrain.movement_distance(access_point, next_elevation, destination, target_elevation, ignores_vertical) > remaining + EPSILON: continue
-			var next_state := _state_at_surface(access_point, next_elevation)
-			var next_visited := visited.duplicate()
-			next_visited.append(_surface_identity(surface))
-			var next_pathfinder: Variant = get_script().new(next_state, _model_id, remaining, _move_type, true, next_visited)
-			var remaining_route := float(next_pathfinder.distance_to(destination, target_elevation))
-			if not is_inf(remaining_route): best = minf(best, first_leg + remaining_route)
+	var destination_surface := Terrain.surface_at(_state, model, destination, target_elevation)
+	# Landing surfaces include floors at the target elevation (ground -> 3" ->
+	# walk across the platform) as well as intermediate floors (3" <-> 6" via a
+	# shared access or lower deck -> ground). This composed search runs only
+	# when the direct cross-surface waypoint graph did not find a route, so the
+	# existing blocker-aware cross-surface graph trajectories remain intact.
+	if is_inf(best_route):
+		for surface: Dictionary in Terrain.surfaces(_state):
+			var next_elevation := float(surface.get("elevation", 0.0))
+			if absf(next_elevation - origin_elevation) <= EPSILON: continue
+			if visited.has(_surface_identity(surface)) or not Terrain.can_end_on_surface(model, surface): continue
+			if absf(next_elevation - target_elevation) <= EPSILON and not destination_surface.is_empty() \
+				and not Terrain.same_surface(surface, destination_surface) and not Terrain.surfaces_linked(_state, model, surface, destination_surface):
+				# Only consider same-elevation landing surfaces connected to the destination floor.
+				continue
+			var vertical_lower_bound := 0.0 if ignores_vertical else absf(next_elevation - origin_elevation) + absf(target_elevation - next_elevation)
+			if vertical_lower_bound > _maximum + EPSILON: continue
+			var access_points := _vertical_surface_access_points(surface, destination, target_elevation)
+			if access_points.is_empty(): continue
+			var first_leg_pathfinder: Variant = get_script().new(_state, _model_id, _maximum, _move_type, false, visited)
+			for access_point: Vector2 in access_points:
+				var optimistic_route := Terrain.movement_distance(origin, origin_elevation, access_point, next_elevation, ignores_vertical) \
+					+ Terrain.movement_distance(access_point, next_elevation, destination, target_elevation, ignores_vertical)
+				if optimistic_route > _maximum + EPSILON or optimistic_route >= best - EPSILON: continue
+				var first_leg: float = float(first_leg_pathfinder.distance_to(access_point, next_elevation))
+				if is_inf(first_leg) or first_leg >= best - EPSILON: continue
+				var remaining: float = _maximum - first_leg
+				if Terrain.movement_distance(access_point, next_elevation, destination, target_elevation, ignores_vertical) > remaining + EPSILON: continue
+				var next_state := _state_at_surface(access_point, next_elevation)
+				var next_visited := visited.duplicate()
+				next_visited.append(_surface_identity(surface))
+				var next_pathfinder: Variant = get_script().new(next_state, _model_id, remaining, _move_type, true, next_visited)
+				var remaining_route := float(next_pathfinder.distance_to(destination, target_elevation))
+				if not is_inf(remaining_route): best = minf(best, first_leg + remaining_route)
 	var ground_id := _surface_identity({"id": "ground", "area_index": -1})
-	if origin_elevation > EPSILON and target_elevation > EPSILON and not visited.has(ground_id):
+	if origin_elevation > EPSILON and not visited.has(ground_id):
 		var ground_access_points := _vertical_surface_access_points(current_surface, destination, target_elevation, Rect2(destination, Vector2.ZERO), -1.0, false)
 		var ground_first_leg_pathfinder: Variant = get_script().new(_state, _model_id, _maximum, _move_type, false, visited)
 		for access_point: Vector2 in ground_access_points:
@@ -1115,6 +1193,25 @@ func _vertical_surface_access_points(surface: Dictionary, destination: Vector2, 
 		if feature_index < 0 or feature_index >= area.get("features", []).size(): continue
 		var feature: Dictionary = area.features[feature_index]
 		if float(feature.get("height", 0.0)) <= 0.0: continue
+		if feature.has("polygon") and surface.has("polygon"):
+			var projection_points: Array[Vector2] = [origin, destination]
+			if goal_radius >= 0.0:
+				projection_points.append(_clamp_point_to_rect(goal_region.get_center(), goal_region))
+			for point: Vector2 in _polygon_portal_candidates(surface, feature, radius, projection_points):
+				if point.distance_to(origin) > _maximum + EPSILON: continue
+				var remaining_lower_bound := point.distance_to(destination) if goal_radius < 0.0 else _region_distance(point, goal_region, goal_radius)
+				var transition_lower_bound := Terrain.movement_distance(origin, origin_elevation, point, float(surface.elevation), ignores_vertical)
+				if transition_lower_bound > _maximum + EPSILON: continue
+				if require_goal_budget and remaining_lower_bound + transition_lower_bound \
+					+ (0.0 if ignores_vertical else absf(target_elevation - float(surface.elevation))) > _maximum + EPSILON: continue
+				if _surface_identity_at(terrain_surfaces, model, point, float(surface.elevation)) != _surface_identity(surface): continue
+				var duplicate := false
+				for existing: Vector2 in points:
+					if existing.distance_to(point) <= EPSILON:
+						duplicate = true
+						break
+				if not duplicate: points.append(point)
+			continue
 		var access_bounds: Rect2 = feature.get("bounds", Rect2()).grow(radius + 0.5 + Terrain.EPSILON)
 		var zone := fit_bounds.intersection(access_bounds)
 		if zone.size.x < -EPSILON or zone.size.y < -EPSILON: continue
@@ -1192,6 +1289,7 @@ func _region_requires_surface_transition(region: Rect2, target_radius: float, ta
 	for surface: Dictionary in Terrain.surfaces(_state):
 		if absf(float(surface.get("elevation", 0.0)) - target_elevation) > EPSILON: continue
 		if not Terrain.can_end_on_surface(model, surface) or _surface_identity(surface) == origin_surface_id: continue
+		if Terrain.surfaces_linked(_state, model, origin_surface, surface): continue
 		var bounds: Rect2 = surface.get("bounds", Rect2())
 		var fit_bounds := Rect2(bounds.position + Vector2.ONE * base_radius, bounds.size - Vector2.ONE * base_radius * 2.0)
 		if fit_bounds.size.x < -EPSILON or fit_bounds.size.y < -EPSILON: continue
@@ -1286,13 +1384,12 @@ static func _append_unique_candidate_point(points: Array[Vector2], candidate: Ve
 func _add_terrain_nodes(origin: Vector2) -> void:
 	var model: Dictionary = _state.units[_model_id]
 	var expansion := maxf(0.0, float(model.get("radius", 0.0)) - EPSILON) + NODE_CLEARANCE
-	for obstacle: Rect2 in Terrain.movement_obstacles(_state, _model_id):
-		if origin.distance_to(origin.clamp(obstacle.position, obstacle.end)) > _maximum + expansion: continue
-		var bounds := obstacle.grow(expansion)
-		_add_node(bounds.position)
-		_add_node(Vector2(bounds.end.x, bounds.position.y))
-		_add_node(bounds.end)
-		_add_node(Vector2(bounds.position.x, bounds.end.y))
+	for obstacle: Dictionary in Terrain.movement_obstacle_records(_state, _model_id):
+		var bounds: Rect2 = obstacle.get("bounds", Rect2())
+		if origin.distance_to(origin.clamp(bounds.position, bounds.end)) > _maximum + expansion: continue
+		var expanded_polygon := BaseGeometry.expand_convex_polygon(obstacle.get("polygon", PackedVector2Array()), expansion)
+		for corner: Vector2 in expanded_polygon:
+			_add_node(corner)
 
 func _add_model_nodes(origin: Vector2) -> void:
 	var obstacles := _model_blocking_circles(origin)

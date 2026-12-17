@@ -8,6 +8,7 @@ const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
 const DatasheetAbilities = preload("res://scripts/edition_11/drukhari_unit_abilities.gd")
 const Objectives = preload("res://scripts/edition_11/objectives.gd")
 const Traits = preload("res://scripts/edition_11/weapon_traits.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 
 const ID := "drukhari-power-from-pain-skysplinter-2026-10-v1"
 const FACTION := "Drukhari"
@@ -819,7 +820,7 @@ static func _squad_owner(state: Dictionary, squad: int) -> int:
 # ---------------------------------------------------------------------------
 
 static func set_wager_winner(state: Dictionary, owner: int, winner: String) -> Dictionary:
-	if not enabled(state) or detachment_for(state, owner) != "reapers-wager":
+	if not enabled(state) or not has_detachment(state, owner, "reapers-wager"):
 		return {"error": "Callous Competition requires Reaper's Wager."}
 	if winner not in ["drukhari", "harlequins"]:
 		return {"error": "Wager winner must be drukhari or harlequins."}
@@ -832,10 +833,10 @@ static func wager_winner(state: Dictionary, owner: int) -> String:
 	return str(state.get("drukhari_rules", {}).get("wager", {}).get(owner, "drukhari"))
 
 static func wager_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "reapers-wager"
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "reapers-wager")
 
 static func select_combat_drug(state: Dictionary, owner: int, drug: String) -> Dictionary:
-	if not enabled(state) or detachment_for(state, owner) != "spectacle-of-spite":
+	if not enabled(state) or not has_detachment(state, owner, "spectacle-of-spite"):
 		return {"error": "Combat Drugs require the Spectacle of Spite detachment."}
 	if drug not in ["adrenalight", "hypex", "serpentin", "painbringer", "grave-lotus", "splintermind"]:
 		return {"error": "Unknown Combat Drug: %s" % drug}
@@ -848,11 +849,11 @@ static func combat_drug_active(state: Dictionary, owner: int, drug: String) -> b
 	return str(state.get("drukhari_rules", {}).get("combat_drugs", {}).get(owner, "")) == drug
 
 static func stitchflesh_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "covenite-coterie" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "covenite-coterie") \
 		and _squad_has_keyword(state, squad, "HAEMONCULUS COVENS")
 
 static func select_contract(state: Dictionary, owner: int, contract: String, target_squad: int) -> Dictionary:
-	if not enabled(state) or detachment_for(state, owner) != "kabalite-cartel":
+	if not enabled(state) or not has_detachment(state, owner, "kabalite-cartel"):
 		return {"error": "Murderous Agenda requires the Kabalite Cartel detachment."}
 	if contract not in ["trophy-hunters", "sow-fear-and-terror", "show-of-strength"]:
 		return {"error": "Unknown Contract: %s" % contract}
@@ -866,15 +867,15 @@ static func contract_active(state: Dictionary, owner: int) -> String:
 	return str(record.get("contract", "")) if record is Dictionary else ""
 
 static func exacting_cruelty_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "exhibition-of-slaughter" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "exhibition-of-slaughter") \
 		and _squad_has_keyword(state, squad, "WYCH CULT")
 
 static func contracted_harvest_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "kabalite-agonysts" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "kabalite-agonysts") \
 		and (_squad_has_keyword(state, squad, "BLADES FOR HIRE") or _squad_has_keyword(state, squad, "KABAL"))
 
 static func darkest_artifice_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "tools-of-torment" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "tools-of-torment") \
 		and (_squad_has_keyword(state, squad, "CRONOS") or _squad_has_keyword(state, squad, "TALOS"))
 
 static func _ensure_subdict(parent: Dictionary, key: String) -> Dictionary:
@@ -920,15 +921,21 @@ static func enable(state: Dictionary, detachments_by_owner: Dictionary = {}) -> 
 		if detachments_by_owner.has(player) or is_drukhari_player(state, player):
 			if player not in owners:
 				owners.append(player)
-			var chosen := str(detachments_by_owner.get(player, dr.detachments.get(player, DETACHMENT_ID)))
+			var raw_req: Variant = detachments_by_owner.get(player, detachments_by_owner.get(str(player), dr.detachments.get(player, DETACHMENT_ID)))
+			var req_ids: Array[String] = DetachmentStateScript.normalize_ids(raw_req)
+			var chosen: String = req_ids[0] if not req_ids.is_empty() else str(raw_req)
 			if chosen.is_empty() or not DETACHMENTS.has(chosen):
 				chosen = DETACHMENT_ID
+			if req_ids.size() > 1:
+				DetachmentStateScript.register_owner_detachments(state, player, req_ids)
 			dr.detachments[player] = chosen
 			if not dr.pain_tokens.has(player):
 				dr.pain_tokens[player] = 0
-			if SUPPORTED_DETACHMENT_CAPABILITIES.has(chosen):
-				Capabilities.admit(state, chosen, str(DETACHMENTS[chosen].get("source_id", ID)))
-			if chosen == "realspace-raiders":
+			var all_dets := DetachmentStateScript.owner_detachments(state, player, chosen)
+			for det_id: String in all_dets:
+				if SUPPORTED_DETACHMENT_CAPABILITIES.has(det_id) and DETACHMENTS.has(det_id):
+					Capabilities.admit(state, det_id, str(DETACHMENTS[det_id].get("source_id", ID)))
+			if "realspace-raiders" in all_dets:
 				if not bool(dr.alliance_of_agony_awarded.get(player, false)):
 					dr.alliance_of_agony_awarded[player] = true
 					var bonus_pain := _alliance_of_agony_bonus(state, player)
@@ -959,7 +966,7 @@ static func _alliance_of_agony_bonus(state: Dictionary, player: int) -> int:
 	return tokens
 
 static func realspace_raiders_active(state: Dictionary, player: int) -> bool:
-	return player_enabled(state, player) and detachment_for(state, player) == "realspace-raiders"
+	return player_enabled(state, player) and has_detachment(state, player, "realspace-raiders")
 
 static func enabled(state: Dictionary) -> bool:
 	var dr: Variant = state.get("drukhari_rules")
@@ -975,8 +982,20 @@ static func detachment_for(state: Dictionary, player: int) -> String:
 		return ""
 	return str(state.drukhari_rules.get("detachments", {}).get(player, DETACHMENT_ID))
 
+static func detachments_for(state: Dictionary, player: int) -> Array[String]:
+	var primary := detachment_for(state, player)
+	if primary.is_empty():
+		return []
+	return DetachmentStateScript.owner_detachments(state, player, primary)
+
+static func has_detachment(state: Dictionary, player: int, detachment_id: String) -> bool:
+	var primary := detachment_for(state, player)
+	if primary.is_empty():
+		return false
+	return DetachmentStateScript.has_detachment(state, player, detachment_id, primary)
+
 static func skysplinter_active(state: Dictionary, player: int) -> bool:
-	return player_enabled(state, player) and detachment_for(state, player) == DETACHMENT_ID
+	return player_enabled(state, player) and has_detachment(state, player, DETACHMENT_ID)
 
 static func pain_tokens(state: Dictionary, player: int) -> int:
 	if not enabled(state):
@@ -1690,16 +1709,19 @@ static func consume_stratagem_cp_discount(state: Dictionary, player: int, squad:
 		dr.devious_mastermind_used_round[player] = int(state.get("round", 0))
 
 static func can_use_stratagem(state: Dictionary, player: int, squad: int, stratagem_id: String, target_squad: int = -1) -> String:
-	if not skysplinter_active(state, player):
-		return "Stratagem requires the Skysplinter Assault detachment."
+	if not player_enabled(state, player):
+		return "Drukhari rules are not enabled for this player."
 	if not STRATAGEMS.has(stratagem_id):
-		return "Unknown Skysplinter Assault stratagem."
+		return "Unknown Drukhari stratagem."
+	var spec: Dictionary = STRATAGEMS[stratagem_id]
+	var wanted_detachment := str(spec.get("detachment", ""))
+	if not wanted_detachment.is_empty() and not has_detachment(state, player, wanted_detachment):
+		return "Stratagem requires the %s detachment." % wanted_detachment.capitalize()
 	if not state.get("squads", {}).has(squad) or int(state.squads[squad].get("owner", -1)) != player:
 		return "Select a valid friendly unit."
 	if bool(state.squads[squad].get("battle_shocked", false)):
 		return "A Battle-shocked unit cannot be targeted by friendly stratagems."
 	var phase := str(state.get("phase", ""))
-	var spec: Dictionary = STRATAGEMS[stratagem_id]
 	if phase != str(spec.phase):
 		return "%s can only be used in the %s phase." % [str(spec.name), str(spec.phase).capitalize()]
 	var active := int(state.get("active", -1))
@@ -1761,6 +1783,15 @@ static func activate_stratagem(state: Dictionary, player: int, squad: int, strat
 		consume_stratagem_cp_discount(state, player, squad)
 	var pkey := _phase_key(state)
 	dr.stratagem_uses.append({"player": player, "squad": squad, "stratagem": stratagem_id, "phase_key": pkey, "turn": int(state.get("turn", 0))})
+	# Persistent per-squad bucket consumed by StratagemEffects for cards mapped
+	# to shared combat/movement primitives (phase_key keeps stale phases inert).
+	if not dr.get("active_stratagems") is Dictionary:
+		dr["active_stratagems"] = {}
+	var active_stratagems: Dictionary = dr.active_stratagems
+	if not active_stratagems.get(squad) is Dictionary:
+		active_stratagems[squad] = {}
+	active_stratagems[squad][stratagem_id] = {"turn": int(state.get("turn", 0)), "phase": str(state.get("phase", "")), "phase_key": pkey}
+	dr.active_stratagems = active_stratagems
 
 	var result := {"error": "", "cost_paid": cp_cost, "mortal_wounds": 0, "rolls": []}
 	if stratagem_id == "skyborne-annihilation":
@@ -1799,3 +1830,33 @@ static func activate_stratagem(state: Dictionary, player: int, squad: int, strat
 			result["rolls"] = rolls
 			result["mortal_wounds"] = mws
 	return result
+
+## Generic consuming layer (StratagemEffects) for detachment stratagems whose
+## verified Wahapedia 11e card text maps to supported primitives.
+const STRATAGEM_EFFECTS := {
+	"insensible-to-pain": {"damage_reduction": 1},
+	"fighting-shadows": {"hit_modifier_against": -1},
+	"murderers-circus": {"hit_modifier_against": -1},
+	"dark-harvest": {"keywords": ["lethal-hits"], "melee_only": true},
+	"acrobatic-display": {"invuln": 5},
+	"acrobatic-display-exhibition-of-slaughter": {"invuln": 5},
+	"deadly-debut": {"keywords": ["lethal-hits"], "melee_only": true},
+	"connoisseurs-of-pain": {"worsen_ap": 1},
+	"taken-alive": {"hit_modifier": 1},
+	"making-a-point": {"ap_improve": 1, "ranged_only": true},
+	"tailored-toxins": {"crit_threshold": 5},
+	"planned-strikes": {"keywords": ["lethal-hits"], "melee_only": true},
+	"killers-from-the-dark-spires": {"keywords": ["ignores-cover"], "ranged_only": true},
+	"salting-the-wound": {"keywords": ["devastating-wounds"]},
+}
+
+const STRATAGEM_FLAGS := {
+	"shorten-the-odds": {"shoot_after_advance": true, "charge_after_advance": true, "duration": "turn"},
+	"feigned-weakness": {"shoot_after_fallback": true, "charge_after_fallback": true, "duration": "turn"},
+}
+
+const STRATAGEM_IMMEDIATES := {
+	"raid-and-fade": {"move_allowance": "6", "move_no_charge": true},
+	"enfolding-nightmare": {"move_allowance": "D6"},
+	"dance-macabre": {"move_allowance": "D6"},
+}

@@ -97,7 +97,14 @@ const CHAPTER_TARGETS := {
 }
 
 static func targets(source: String) -> Array:
-	var result: Array = TARGETS.get(source, []).duplicate()
-	for target: Variant in CHAPTER_TARGETS.get(source, []):
-		if target not in result: result.append(target)
+	var result: Array = []
+	var base_value: Variant = TARGETS.get(source, [])
+	if base_value is Array:
+		var base: Array = base_value
+		result = base.duplicate()
+	var chapter_value: Variant = CHAPTER_TARGETS.get(source, [])
+	if chapter_value is Array:
+		var chapter: Array = chapter_value
+		for target: Variant in chapter:
+			if target not in result: result.append(target)
 	return result

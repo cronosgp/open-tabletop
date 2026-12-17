@@ -62,6 +62,10 @@ func run() -> void:
 	var game = load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
 	game.objective_secured_choice.button_pressed = true
+	# Historical Objective Secured profile cannot combine with current
+	# unit abilities (admission rejects the combination).
+	game.unit_abilities_choice.button_pressed = false
+	game.combat_doctrines_choice.button_pressed = false
 	game._start_prepared_match()
 	game.state.phase = "command"
 	for id: int in C.living(game.state, 1): game.state.units[id].position = Vector2(-9, 4)
@@ -70,7 +74,11 @@ func run() -> void:
 	check(game.state.mission.objectives[1].secured == 1 and game.journal.entries.size() > 1, "The real UI phase command publishes the effect into the match journal")
 	var identity: String = game.state.pack_hash
 	game._save_match()
+	var saved_slot: int = game.active_save_slot
 	game._start_objectives()
+	# Starting a new match rotates to the first empty slot; return to the
+	# slot holding the saved match before resuming it.
+	game._set_active_save_slot(saved_slot)
 	game._load_match()
 	check(game.objective_secured and game.objective_secured_choice.button_pressed and game.state.pack_hash == identity and game.state.mission.objectives[1].secured == 1, "Save/resume restores the option, setup identity and secured objective")
 	var saved_army_available := false
@@ -96,15 +104,18 @@ func run() -> void:
 	game.objective_secured_choice.button_pressed = false
 	game._start_prepared_match()
 	game._save_match()
-	var old_save := Save.read()
+	var legacy_slot: int = game.active_save_slot
+	var old_save := Save.read(game.match_save_path)
 	old_save.config.erase("objective_secured")
-	check(Save.write(old_save.state, old_save.config, old_save.rng_state, old_save.attack_draft, Save.PATH, old_save.session, old_save.journal).is_empty(), "Legacy save fixture omits the new option")
+	check(Save.write(old_save.state, old_save.config, old_save.rng_state, old_save.attack_draft, game.match_save_path, old_save.session, old_save.journal).is_empty(), "Legacy save fixture omits the new option")
 	game.objective_secured_choice.button_pressed = true
 	game._start_prepared_match()
+	# New-match slot rotation: return to the slot holding the legacy save.
+	game._set_active_save_slot(legacy_slot)
 	game._load_match()
 	check(not game.objective_secured and not game.state.has("objective_secured"), "Saves from before this option restore with the ability disabled")
 	old_save.config.objective_secured = true
-	Save.write(old_save.state, old_save.config, old_save.rng_state, old_save.attack_draft, Save.PATH, old_save.session, old_save.journal)
+	Save.write(old_save.state, old_save.config, old_save.rng_state, old_save.attack_draft, game.match_save_path, old_save.session, old_save.journal)
 	before = var_to_str(game.state)
 	game._load_match()
 	check(var_to_str(game.state) == before and "Objective Secured" in game.status.text, "A save with a conflicting capability flag cannot replace the current match")

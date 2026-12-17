@@ -325,7 +325,7 @@ static func ironstorm_enabled(s: Dictionary, player: int) -> bool:
 	return Families.ironstorm_enabled(_facade(), s, player)
 
 static func firestorm_enabled(s: Dictionary, player: int) -> bool:
-	return enabled(s) and "tacticus-firestorm-force" in s.detachment_stratagems.get("modes", []) and Doctrines.enabled(s) and Doctrines.detachment_for(s, player) == "tacticus-firestorm-force" and player in s.get("combat_doctrines", {}).get("owners", []) and Marines.marine_army(s, player) and Registry.enabled(s, FOR_THE_EMPEROR)
+	return enabled(s) and "tacticus-firestorm-force" in s.detachment_stratagems.get("modes", []) and Doctrines.enabled(s) and Doctrines.has_detachment(s, player, "tacticus-firestorm-force") and player in s.get("combat_doctrines", {}).get("owners", []) and Marines.marine_army(s, player) and Registry.enabled(s, FOR_THE_EMPEROR)
 
 static func phobos_shock_detachment_enabled(s: Dictionary, player: int) -> bool:
 	return Families.phobos_shock_detachment_enabled(_facade(), s, player)
@@ -544,7 +544,7 @@ static func darkflight_ravenwing_fly_unit(s: Dictionary, player: int, squad: int
 	return Families.darkflight_ravenwing_fly_unit(_facade(), s, player, squad)
 
 static func gladius_enabled(s: Dictionary, player: int) -> bool:
-	return enabled(s) and Doctrines.enabled(s) and "checked" in s.detachment_stratagems.get("modes", []) and Doctrines.detachment_for(s, player) == "gladius" and player in s.get("combat_doctrines", {}).get("owners", []) and Marines.marine_army(s, player)
+	return enabled(s) and Doctrines.enabled(s) and "checked" in s.detachment_stratagems.get("modes", []) and Doctrines.has_detachment(s, player, "gladius") and player in s.get("combat_doctrines", {}).get("owners", []) and Marines.marine_army(s, player)
 
 static func adamantine_targets(s: Dictionary, squad: int) -> Array[int]:
 	return Reactions.adamantine_targets(_facade(), s, squad)
@@ -586,20 +586,20 @@ static func stormlance_unit(s: Dictionary, squad: int, mounted_only: bool = fals
 	return found
 
 static func spearpoint_enabled(s: Dictionary, player: int) -> bool:
-	return enabled(s) and "spearpoint" in s.detachment_stratagems.get("modes", []) and Doctrines.detachment_for(s, player) == "spearpoint-task-force" and player in s.get("combat_doctrines", {}).get("owners", [])
+	return enabled(s) and "spearpoint" in s.detachment_stratagems.get("modes", []) and Doctrines.has_detachment(s, player, "spearpoint-task-force") and player in s.get("combat_doctrines", {}).get("owners", [])
 
 static func assault_brethren_enabled(s: Dictionary, player: int) -> bool:
-	return enabled(s) and "assault-brethren" in s.detachment_stratagems.get("modes", []) and Doctrines.detachment_for(s, player) == "assault-brethren" and player in s.get("combat_doctrines", {}).get("owners", [])
+	return enabled(s) and "assault-brethren" in s.detachment_stratagems.get("modes", []) and Doctrines.has_detachment(s, player, "assault-brethren") and player in s.get("combat_doctrines", {}).get("owners", [])
 
 static func tactical_brethren_enabled(s: Dictionary, player: int) -> bool:
-	return enabled(s) and "tactical-brethren" in s.detachment_stratagems.get("modes", []) and Doctrines.detachment_for(s, player) == "tactical-brethren" and player in s.get("combat_doctrines", {}).get("owners", [])
+	return enabled(s) and "tactical-brethren" in s.detachment_stratagems.get("modes", []) and Doctrines.has_detachment(s, player, "tactical-brethren") and player in s.get("combat_doctrines", {}).get("owners", [])
 
 static func devastator_brethren_enabled(s: Dictionary, player: int) -> bool:
-	return enabled(s) and "devastator-brethren" in s.detachment_stratagems.get("modes", []) and Doctrines.detachment_for(s, player) == "devastator-brethren" and player in s.get("combat_doctrines", {}).get("owners", [])
+	return enabled(s) and "devastator-brethren" in s.detachment_stratagems.get("modes", []) and Doctrines.has_detachment(s, player, "devastator-brethren") and player in s.get("combat_doctrines", {}).get("owners", [])
 
 static func blade_ultramar_enabled(s: Dictionary, player: int) -> bool:
 	var chapters: Dictionary = s.get("marine_chapters", {})
-	return enabled(s) and "blade-of-ultramar" in s.detachment_stratagems.get("modes", []) and Doctrines.enabled(s) and Doctrines.detachment_for(s, player) == "blade-of-ultramar" and player in s.get("combat_doctrines", {}).get("owners", []) and str(chapters.get(player, chapters.get(str(player), ""))) == "ULTRAMARINES"
+	return enabled(s) and "blade-of-ultramar" in s.detachment_stratagems.get("modes", []) and Doctrines.enabled(s) and Doctrines.has_detachment(s, player, "blade-of-ultramar") and player in s.get("combat_doctrines", {}).get("owners", []) and str(chapters.get(player, chapters.get(str(player), ""))) == "ULTRAMARINES"
 
 static func worthy_stratagem(s: Dictionary, player: int) -> String:
 	if inner_circle_enabled(s, player): return INNER_CIRCLE_DUTY_UNTO_DEATH
@@ -668,7 +668,7 @@ static func deathwing_or_ravenwing_unit(s: Dictionary, squad: int) -> bool:
 	return Families.deathwing_or_ravenwing_unit(_facade(), s, squad)
 
 static func wrath_of_the_rock_enabled(s: Dictionary, player: int) -> bool:
-	return enabled(s) and Doctrines.enabled(s) and player in s.get("combat_doctrines", {}).get("owners", []) and Marines.marine_army(s, player) and "wrath-of-the-rock" in s.detachment_stratagems.get("modes", []) and Doctrines.detachment_for(s, player) == "wrath-of-the-rock"
+	return enabled(s) and Doctrines.enabled(s) and player in s.get("combat_doctrines", {}).get("owners", []) and Marines.marine_army(s, player) and "wrath-of-the-rock" in s.detachment_stratagems.get("modes", []) and Doctrines.has_detachment(s, player, "wrath-of-the-rock")
 
 static func inner_circle_enabled(s: Dictionary, player: int) -> bool:
 	return Families.inner_circle_enabled(_facade(), s, player)
@@ -1122,7 +1122,7 @@ static func suppression_hit_modifier(s: Dictionary, squad: int) -> int:
 	if record.is_empty(): return 0
 	var source := str(record.get("source", ""))
 	var source_owner := int(record.get("owner", -1))
-	var tactical_brethren_suppression := source == DOMINATION_FIRE and Doctrines.detachment_for(s, source_owner) == "tactical-brethren"
+	var tactical_brethren_suppression := source == DOMINATION_FIRE and Doctrines.has_detachment(s, source_owner, "tactical-brethren")
 	var wulfen_hammer_blow := source == "wulfen-hammer-blow"
 	if not tactical_brethren_suppression and not wulfen_hammer_blow: return 0
 	if int(s.turn) < int(record.get("turn", -2)) + 2: return -1
@@ -1296,24 +1296,23 @@ static func gravis_unit(s: Dictionary, squad: int) -> bool:
 
 static func gravis_annihilating_rule(s: Dictionary, player: int) -> String:
 	if not enabled(s): return ""
-	var detachment := Doctrines.detachment_for(s, player)
-	if detachment == "gravis-linebreaker-force" and "gravis-linebreaker-force" in s.detachment_stratagems.get("modes", []) and Registry.enabled(s, GRAVIS_LINEBREAKER_ANNIHILATING_FORCE): return GRAVIS_LINEBREAKER_ANNIHILATING_FORCE
-	if detachment == "gravis-siege-force" and "gravis-siege-force" in s.detachment_stratagems.get("modes", []) and Registry.enabled(s, GRAVIS_SIEGE_ANNIHILATING_FORCE): return GRAVIS_SIEGE_ANNIHILATING_FORCE
+	if Doctrines.has_detachment(s, player, "gravis-linebreaker-force") and "gravis-linebreaker-force" in s.detachment_stratagems.get("modes", []) and Registry.enabled(s, GRAVIS_LINEBREAKER_ANNIHILATING_FORCE): return GRAVIS_LINEBREAKER_ANNIHILATING_FORCE
+	if Doctrines.has_detachment(s, player, "gravis-siege-force") and "gravis-siege-force" in s.detachment_stratagems.get("modes", []) and Registry.enabled(s, GRAVIS_SIEGE_ANNIHILATING_FORCE): return GRAVIS_SIEGE_ANNIHILATING_FORCE
 	return ""
 
 static func terminator_merciless_rule(s: Dictionary, player: int) -> String:
 	if not enabled(s) or "terminator-storm-force" not in s.detachment_stratagems.get("modes", []): return ""
-	if Doctrines.detachment_for(s, player) == "terminator-storm-force" and Registry.enabled(s, TERMINATOR_MERCILESS_VETERANS): return TERMINATOR_MERCILESS_VETERANS
+	if Doctrines.has_detachment(s, player, "terminator-storm-force") and Registry.enabled(s, TERMINATOR_MERCILESS_VETERANS): return TERMINATOR_MERCILESS_VETERANS
 	return ""
 
 static func terminator_fortitude_rule(s: Dictionary, player: int) -> String:
 	if not enabled(s) or "terminator-storm-force" not in s.detachment_stratagems.get("modes", []): return ""
-	if Doctrines.detachment_for(s, player) == "terminator-storm-force" and Registry.enabled(s, TERMINATOR_TACTICAL_DREADNOUGHT_FORTITUDE): return TERMINATOR_TACTICAL_DREADNOUGHT_FORTITUDE
+	if Doctrines.has_detachment(s, player, "terminator-storm-force") and Registry.enabled(s, TERMINATOR_TACTICAL_DREADNOUGHT_FORTITUDE): return TERMINATOR_TACTICAL_DREADNOUGHT_FORTITUDE
 	return ""
 
 static func terminator_gunship_extraction_rule(s: Dictionary, player: int) -> String:
 	if not enabled(s) or "terminator-storm-force" not in s.detachment_stratagems.get("modes", []): return ""
-	if Doctrines.detachment_for(s, player) == "terminator-storm-force" and Registry.enabled(s, TERMINATOR_GUNSHIP_EXTRACTION): return TERMINATOR_GUNSHIP_EXTRACTION
+	if Doctrines.has_detachment(s, player, "terminator-storm-force") and Registry.enabled(s, TERMINATOR_GUNSHIP_EXTRACTION): return TERMINATOR_GUNSHIP_EXTRACTION
 	return ""
 
 static func terminator_merciless_active(s: Dictionary, squad: int) -> bool:
@@ -1332,10 +1331,10 @@ static func phobos_strike_active(s: Dictionary, squad: int) -> bool:
 	return Families.phobos_strike_active(_facade(), s, squad)
 
 static func gravis_siege_enabled(s: Dictionary, player: int) -> bool:
-	return enabled(s) and "gravis-siege-force" in s.detachment_stratagems.get("modes", []) and Doctrines.detachment_for(s, player) == "gravis-siege-force" and Registry.enabled(s, GRAVIS_SIEGE_STAND_UNYIELDING)
+	return enabled(s) and "gravis-siege-force" in s.detachment_stratagems.get("modes", []) and Doctrines.has_detachment(s, player, "gravis-siege-force") and Registry.enabled(s, GRAVIS_SIEGE_STAND_UNYIELDING)
 
 static func gravis_suppression_enabled(s: Dictionary, player: int) -> bool:
-	return enabled(s) and "gravis-siege-force" in s.detachment_stratagems.get("modes", []) and Doctrines.detachment_for(s, player) == "gravis-siege-force" and Registry.enabled(s, GRAVIS_SIEGE_SUPPRESSION_VOLLEYS)
+	return enabled(s) and "gravis-siege-force" in s.detachment_stratagems.get("modes", []) and Doctrines.has_detachment(s, player, "gravis-siege-force") and Registry.enabled(s, GRAVIS_SIEGE_SUPPRESSION_VOLLEYS)
 
 static func stand_unyielding_objectives(s: Dictionary, squad: int) -> Array[int]:
 	var result: Array[int] = []

@@ -67,6 +67,10 @@ func run() -> void:
 	check(var_to_str(game.state) == match_before_menu, "Opening the menu does not change match state")
 	game._dismiss_home(1)
 	await process_frame
+	# Public phase transitions no longer raise the cover screen; stage a
+	# deployment transition, which still requires handoff acknowledgment.
+	var phase_before_handoff: String = str(game.state.phase)
+	game.state.phase = "deployment"
 	game.state.active = 2
 	game._refresh()
 	check(game.local_player_handoff.visible and game.local_player_handoff.receiving_player == 2, "Player 2 must acknowledge the handoff")
@@ -86,6 +90,8 @@ func run() -> void:
 	check(var_to_bytes(game.state) == pending_handoff, "Opening and closing the menu preserves the pending match state")
 	game.local_player_handoff.ready_button.pressed.emit()
 	await process_frame
+	game.state.phase = phase_before_handoff
+	game._refresh()
 	check(game.match_tabs.tabs_visible == false and game.gameplay_scroll.get_parent() == game.command_panel_body, "Active match removes the persistent Play/workshop tab navigation")
 	game._toggle_command_panel()
 	check(not game.command_panel.visible, "Command panel can collapse to free board space")

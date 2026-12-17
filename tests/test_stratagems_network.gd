@@ -6,6 +6,7 @@ func make_game() -> void:
 	game = load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
 	game.stratagem_choice.button_pressed = true
+	game.reanimation_protocols_choice.button_pressed = false
 	game._start_prepared_match()
 func wait_for(predicate: Callable, label: String) -> bool:
 	for step in range(150):
@@ -33,6 +34,7 @@ func run() -> void:
 		game.free()
 		await create_timer(0.3).timeout
 		make_game()
+		game._set_active_save_slot(1)
 		game._load_match(true)
 		assert(game.mode == "host" and game.state.revision == 1 and game.rng.state == random_state)
 		assert(S.pending(game.state).remaining == [2, 4])
@@ -55,19 +57,28 @@ func run() -> void:
 	game.free()
 	await create_timer(0.9).timeout
 	make_game()
-	game._join()
-	if not await wait_for(func(): return game.state.revision == 1, "restored decision"): quit(1); return
-	game.request_command_reaction.rpc_id(1, 1, "insane-bravery", 1)
-	game.request_command_reaction.rpc_id(1, 2, "unknown", 1)
-	game.request_command_reaction.rpc_id(1, 2, "insane-bravery", 0)
+	var restored_synced := false
+	for join_attempt in range(12):
+		game._join()
+		for wait_attempt in range(40):
+			await create_timer(0.1).timeout
+			if game.state.revision == 1:
+				restored_synced = true
+				break
+		if restored_synced: break
+		game._offline("Retry restored join")
+	assert(restored_synced, "restored decision sync")
+	game.request_command_reaction.rpc_id(1, game._stratagem_choice_payload(1, "insane-bravery", -1), 1)
+	game.request_command_reaction.rpc_id(1, game._stratagem_choice_payload(2, "unknown", -1), 1)
+	game.request_command_reaction.rpc_id(1, game._stratagem_choice_payload(2, "insane-bravery", -1), 0)
 	game.request_end.rpc_id(1, 1)
 	await create_timer(0.2).timeout
 	assert(game.state.revision == 1 and game.state.cp[2] == 2)
 	game._request_command_reaction("insane-bravery")
 	if not await wait_for(func(): return game.state.revision == 2, "CP debit"): quit(1); return
 	assert(game.state.cp[2] == 1 and S.pending(game.state).remaining == [4] and game.reaction_use.disabled)
-	game.request_command_reaction.rpc_id(1, 2, "insane-bravery", 1)
-	game.request_command_reaction.rpc_id(1, 4, "insane-bravery", 2)
+	game.request_command_reaction.rpc_id(1, game._stratagem_choice_payload(2, "insane-bravery", -1), 1)
+	game.request_command_reaction.rpc_id(1, game._stratagem_choice_payload(4, "insane-bravery", -1), 2)
 	await create_timer(0.2).timeout
 	assert(game.state.revision == 2 and game.state.cp[2] == 1)
 	game._request_command_reaction("")

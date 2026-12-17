@@ -99,9 +99,19 @@ func show_previews(previews: Array) -> void:
 	if usable.size() > 1:
 		parts.append("+%d %s" % [usable.size() - 1, UiText.t("UI_PREVIEW_MORE_POOLS", "more pools")])
 	odds_label.text = " · ".join(parts)
+	var odds_breakdown: Variant = first.get("modifier_breakdown", {})
+	var plunging_info: Variant = (odds_breakdown as Dictionary).get("plunging_fire", {}) if odds_breakdown is Dictionary else {}
+	odds_label.tooltip_text = ""
+	if plunging_info is Dictionary and not (plunging_info as Dictionary).is_empty():
+		if bool((plunging_info as Dictionary).get("applies", false)):
+			parts.append(UiText.t("UI_PREVIEW_PLUNGING_FIRE", "Plunging Fire (+1 BS)"))
+		odds_label.tooltip_text = str((plunging_info as Dictionary).get("reason", ""))
+		odds_label.text = " · ".join(parts)
 	odds_label.visible = true
 	visible = true
 	show_breakdown(first.get("modifier_breakdown", {}))
+	if not odds_label.tooltip_text.is_empty():
+		tooltip_text = odds_label.tooltip_text
 
 
 ## Post-roll receipt: attribution chips only (odds line hidden).
@@ -119,15 +129,39 @@ func show_breakdown(breakdown: Dictionary) -> void:
 	var save_info: Variant = breakdown.get("save", {})
 	if save_info is Dictionary and bool(save_info.get("cover", false)):
 		_add_chip(UiText.t("UI_PREVIEW_COVER", "Cover"), "info", UiText.t("UI_PREVIEW_COVER_TIP", "Target benefits from cover in this preview."))
+	var plunging: Variant = breakdown.get("plunging_fire", {})
+	if plunging is Dictionary and not (plunging as Dictionary).is_empty():
+		var plunging_reason := str((plunging as Dictionary).get("reason", ""))
+		if bool((plunging as Dictionary).get("applies", false)):
+			var plunging_tip := plunging_reason if not plunging_reason.is_empty() else UiText.t("UI_PREVIEW_PLUNGING_TIP", "Elevated attacker gains +1 BS against a target unit containing a ground-level model.")
+			_add_chip(UiText.t("UI_PREVIEW_PLUNGING_FIRE", "Plunging Fire (+1 BS)"), "ok", plunging_tip)
+		elif not plunging_reason.is_empty():
+			_add_chip(UiText.t("UI_PREVIEW_PLUNGING_NOT_APPLIED", "Plunging Fire: %s") % plunging_reason, "muted", plunging_reason)
 	var rerolls: Variant = breakdown.get("rerolls", {})
 	if rerolls is Dictionary:
 		if str(rerolls.get("hit_reroll", "none")) not in ["", "none"]:
 			_add_chip("%s: %s" % [UiText.t("UI_PREVIEW_HIT", "Hit"), str(rerolls["hit_reroll"])], "gold", UiText.t("UI_PREVIEW_REROLL_TIP", "Hit reroll granted before rolling."))
 		if str(rerolls.get("wound_reroll", "none")) not in ["", "none"]:
 			_add_chip("%s: %s" % [UiText.t("UI_PREVIEW_WOUND", "Wound"), str(rerolls["wound_reroll"])], "gold", UiText.t("UI_PREVIEW_REROLL_TIP", "Hit reroll granted before rolling."))
+	var pipe_sources: Dictionary = {}
+	for pipe_key: String in ["hit", "wound", "ap", "strength", "damage"]:
+		var pipe_value: Variant = breakdown.get(pipe_key, null)
+		if not pipe_value is Dictionary:
+			continue
+		var pipe_entries: Variant = (pipe_value as Dictionary).get("entries", [])
+		if not pipe_entries is Array:
+			continue
+		for entry_value: Variant in pipe_entries:
+			if entry_value is Dictionary:
+				var entry_source := str((entry_value as Dictionary).get("source_id", ""))
+				if not entry_source.is_empty():
+					pipe_sources[entry_source] = true
 	for outcome: Variant in breakdown.get("declarative_effects", []):
 		if outcome is Dictionary:
-			_add_chip(str(outcome.get("label", outcome.get("source_id", ""))), "gold", str(outcome.get("source_id", "")))
+			var outcome_source := str((outcome as Dictionary).get("source_id", ""))
+			if not outcome_source.is_empty() and pipe_sources.has(outcome_source):
+				continue
+			_add_chip(str((outcome as Dictionary).get("label", outcome_source)), "gold", outcome_source)
 	visible = true
 
 
@@ -162,8 +196,10 @@ func _add_chip(text: String, tone: String, tip: String) -> void:
 
 func hide_preview() -> void:
 	visible = false
+	tooltip_text = ""
 	if odds_label != null:
 		odds_label.visible = false
+		odds_label.tooltip_text = ""
 	for child: Node in chips_row.get_children():
 		child.queue_free()
 	_last_breakdown = {}

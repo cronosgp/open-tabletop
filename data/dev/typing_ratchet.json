@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "tracked_warnings": [
+    "untyped_declaration",
+    "unsafe_property_access",
+    "unsafe_method_access",
+    "unsafe_cast",
+    "redundant_await",
+    "unused_variable"
+  ],
+  "strict_zero_warning_paths": [
+    "scripts/edition_11/modifier_pipeline.gd",
+    "scripts/edition_11/rule_trigger_registry.gd",
+    "scripts/edition_11/effect_descriptor_engine.gd",
+    "scripts/network/command_envelope.gd",
+    "scripts/network/rpc_protocol.gd",
+    "scripts/network/session_transport.gd",
+    "scripts/network/noray_client.gd",
+    "scripts/network/packet_handshake.gd",
+    "scripts/network/lan_discovery.gd",
+    "scripts/ui/async_board_visual_loader.gd",
+    "scripts/ui/ui_text.gd",
+    "scripts/visual_resolver.gd",
+    "scripts/edition_11/ancient_rules.gd",
+    "scripts/edition_11/core_reaction_state.gd",
+    "scripts/edition_11/detachment_catalog.gd",
+    "scripts/edition_11/leader_catalog.gd",
+    "scripts/edition_11/marine_leader_links.gd",
+    "scripts/edition_11/classic_formations.gd",
+    "scripts/edition_11/detachment_state.gd",
+    "scripts/ui/classic_battles_dialog.gd"
+  ],
+  "legacy_warning_ceiling": 22451
+}

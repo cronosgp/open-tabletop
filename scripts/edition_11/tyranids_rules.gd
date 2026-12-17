@@ -4,6 +4,8 @@ extends RefCounted
 
 const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
 const DatasheetAbilities = preload("res://scripts/edition_11/tyranids_unit_abilities.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 
 const ID := "tyranids-11e-invasion-fleet-v1"
 const DETACHMENT_ID := "invasion-fleet"
@@ -250,7 +252,7 @@ static func _charged(state: Dictionary, squad: int) -> bool:
 # --- Unending Swarm: Insurmountable Odds -------------------------------
 
 static func endless_multitude_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "unending-swarm" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "unending-swarm") \
 		and _squad_has_keyword(state, squad, "ENDLESS MULTITUDE")
 
 static func insurmountable_odds_applies(state: Dictionary, squad: int) -> bool:
@@ -264,11 +266,11 @@ static func naturalised_camouflage_applies(state: Dictionary, squad: int) -> boo
 # --- Assimilation Swarm: Feed the Swarm --------------------------------
 
 static func harvester_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "assimilation-swarm" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "assimilation-swarm") \
 		and _squad_has_keyword(state, squad, "HARVESTER")
 
 static func feed_the_swarm_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "assimilation-swarm" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "assimilation-swarm") \
 		and _squad_is_tyranids(state, squad)
 
 static func regenerate(state: Dictionary, harvester_squad: int, target_squad: int, mode: String = "wounds") -> Dictionary:
@@ -299,11 +301,11 @@ static func regenerate(state: Dictionary, harvester_squad: int, target_squad: in
 # --- Vanguard Onslaught: Questing Tendrils -----------------------------
 
 static func vanguard_invader_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "vanguard-onslaught" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "vanguard-onslaught") \
 		and _squad_has_keyword(state, squad, "VANGUARD INVADER")
 
 static func questing_tendrils_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "vanguard-onslaught" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "vanguard-onslaught") \
 		and _squad_is_tyranids(state, squad)
 
 static func set_stalker_target(state: Dictionary, squad: int, enemy_squad: int) -> Dictionary:
@@ -319,7 +321,7 @@ static func stalker_applies(state: Dictionary, squad: int, enemy_squad: int) -> 
 # --- Synaptic Nexus: Synaptic Imperatives ------------------------------
 
 static func select_synaptic_imperative(state: Dictionary, owner: int, imperative: String) -> Dictionary:
-	if not enabled(state) or detachment_for(state, owner) != "synaptic-nexus":
+	if not enabled(state) or not has_detachment(state, owner, "synaptic-nexus"):
 		return {"error": "Synaptic Imperatives require the Synaptic Nexus detachment."}
 	if imperative not in SYNAPTIC_IMPERATIVES:
 		return {"error": "Unknown Synaptic Imperative: %s" % imperative}
@@ -348,7 +350,7 @@ static func synaptic_imperative_applies(state: Dictionary, squad: int, imperativ
 # --- Warrior Bioform Onslaught: Leader-beasts --------------------------
 
 static func leader_beasts_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "warrior-bioform-onslaught" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "warrior-bioform-onslaught") \
 		and (_squad_has_keyword(state, squad, "TYRANID WARRIORS") \
 			or _squad_has_keyword(state, squad, "TYRANID WARRIORS WITH RANGED BIO-WEAPONS") \
 			or _squad_has_keyword(state, squad, "TYRANID WARRIORS WITH MELEE BIO-WEAPONS"))
@@ -357,20 +359,20 @@ static func tyranid_warriors_battleline(state: Dictionary, squad: int) -> bool:
 	return leader_beasts_applies(state, squad)
 
 static func warrior_prime_applies(state: Dictionary, squad: int) -> bool:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "warrior-bioform-onslaught":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "warrior-bioform-onslaught"):
 		return false
 	return _squad_has_keyword(state, squad, "TYRANID PRIME") or _squad_has_keyword(state, squad, "WINGED TYRANID PRIME")
 
 # --- Subterranean Assault: Surprise Assault ----------------------------
 
 static func burrower_applies(state: Dictionary, squad: int) -> bool:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "subterranean-assault":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "subterranean-assault"):
 		return false
 	return _squad_has_keyword(state, squad, "BURROWER") or _squad_has_slug(state, squad, "mawloc") \
 		or _squad_has_slug(state, squad, "trygon")
 
 static func place_tunnel_marker(state: Dictionary, owner: int, position: Vector2) -> Dictionary:
-	if not enabled(state) or detachment_for(state, owner) != "subterranean-assault":
+	if not enabled(state) or not has_detachment(state, owner, "subterranean-assault"):
 		return {"error": "Tunnel Markers require the Subterranean Assault detachment."}
 	if not state.tyranids.tunnel_markers.has(owner):
 		state.tyranids.tunnel_markers[owner] = []
@@ -380,7 +382,7 @@ static func place_tunnel_marker(state: Dictionary, owner: int, position: Vector2
 	return {"ok": true, "markers": markers.size()}
 
 static func tunnel_marker_ingress_applies(state: Dictionary, squad: int, position: Vector2) -> bool:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "subterranean-assault":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "subterranean-assault"):
 		return false
 	var markers: Array = state.get("tyranids", {}).get("tunnel_markers", {}).get(_squad_owner(state, squad), [])
 	for marker_var: Variant in markers:
@@ -392,12 +394,12 @@ static func tunnel_marker_ingress_applies(state: Dictionary, squad: int, positio
 # --- Ambush Predators: Mindhunger --------------------------------------
 
 static func mindhunger_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "ambush-predators" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "ambush-predators") \
 		and (_squad_has_keyword(state, squad, "LICTOR") or _squad_has_keyword(state, squad, "NEUROLICTOR") \
 			or _squad_has_slug(state, squad, "deathleaper"))
 
 static func ambush_predator_applies(state: Dictionary, squad: int) -> bool:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "ambush-predators":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "ambush-predators"):
 		return false
 	return _squad_has_slug(state, squad, "deathleaper") or _squad_has_slug(state, squad, "lictor") \
 		or _squad_has_slug(state, squad, "neuroloctor") or _squad_has_slug(state, squad, "von-ryans-leapers")
@@ -405,7 +407,7 @@ static func ambush_predator_applies(state: Dictionary, squad: int) -> bool:
 # --- Talons of the Norn Queen: Higher Imperatives ----------------------
 
 static func norn_applies(state: Dictionary, squad: int) -> bool:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "talons-of-the-norn-queen":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "talons-of-the-norn-queen"):
 		return false
 	return _squad_has_keyword(state, squad, "NORN EMISSARY") or _squad_has_keyword(state, squad, "NORN ASSIMILATOR") \
 		or _squad_has_slug(state, squad, "norn-emissary") or _squad_has_slug(state, squad, "norn-assimilator")
@@ -425,7 +427,22 @@ static func is_faction_player(state: Dictionary, owner: int) -> bool:
 	return false
 
 static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 2: DETACHMENT_ID}) -> void:
-	var det_map: Dictionary = detachments if detachments is Dictionary else {1: str(detachments), 2: str(detachments)}
+	var raw_map: Dictionary = {}
+	if detachments is Dictionary:
+		raw_map = detachments
+	elif detachments is Array:
+		var arr_ids: Array[String] = DetachmentStateScript.normalize_ids(detachments)
+		var first_id: String = arr_ids[0] if not arr_ids.is_empty() else DETACHMENT_ID
+		raw_map = {1: arr_ids if arr_ids.size() > 1 else first_id, 2: arr_ids if arr_ids.size() > 1 else first_id}
+	else:
+		raw_map = {1: str(detachments), 2: str(detachments)}
+	var det_map: Dictionary = {}
+	for raw_k: Variant in raw_map:
+		var ids: Array[String] = DetachmentStateScript.normalize_ids(raw_map[raw_k])
+		var primary_id: String = ids[0] if not ids.is_empty() else DETACHMENT_ID
+		det_map[raw_k] = primary_id
+		if ids.size() > 1:
+			DetachmentStateScript.register_owner_detachments(state, int(raw_k), ids)
 	state["tyranids"] = {
 		"enabled": true,
 		"detachments": det_map,
@@ -442,7 +459,17 @@ static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 
 	Capabilities.admit(state, "synapse", ID)
 	for capability: String in DATASHEET_CAPABILITIES:
 		Capabilities.admit(state, capability, DatasheetAbilities.ID)
-	for detachment_id: String in det_map.values():
+	var admitted_det_caps: Array[String] = []
+	for owner_key: int in [1, 2]:
+		var fallback_det: Variant = det_map.get(owner_key, det_map.get(str(owner_key), null))
+		for detachment_id: String in DetachmentStateScript.owner_detachments(state, owner_key, fallback_det):
+			if detachment_id not in admitted_det_caps:
+				admitted_det_caps.append(detachment_id)
+	for extra_val: Variant in det_map.values():
+		var extra_id := str(extra_val)
+		if not extra_id.is_empty() and extra_id not in admitted_det_caps:
+			admitted_det_caps.append(extra_id)
+	for detachment_id: String in admitted_det_caps:
 		if SUPPORTED_DETACHMENT_CAPABILITIES.has(detachment_id):
 			Capabilities.admit(state, detachment_id, ID)
 	for sq_var: Variant in state.get("squads", {}):
@@ -457,6 +484,16 @@ static func enabled(state: Dictionary) -> bool:
 
 static func detachment_for(state: Dictionary, owner: int) -> String:
 	return str(state.get("tyranids", {}).get("detachments", {}).get(owner, DETACHMENT_ID))
+
+static func detachments_for(state: Dictionary, owner: int) -> Array[String]:
+	if not enabled(state):
+		return []
+	return DetachmentStateScript.owner_detachments(state, owner, detachment_for(state, owner))
+
+static func has_detachment(state: Dictionary, owner: int, detachment_id: String) -> bool:
+	if not enabled(state):
+		return false
+	return DetachmentStateScript.has_detachment(state, owner, detachment_id, detachment_for(state, owner))
 
 static func select_hyper_adaptation(state: Dictionary, owner: int, adaptation: String) -> Dictionary:
 	if not enabled(state) or adaptation not in ["swarming-instincts", "hyper-aggression", "hive-predators"]:
@@ -569,7 +606,8 @@ static func hit_bonus(state: Dictionary, squad: int, model_id: int, target_squad
 	if not enabled(state):
 		return 0
 	var bonus := 0
-	if detachment_for(state, _squad_owner(state, squad)) == "crusher-stampede":
+	if has_detachment(state, _squad_owner(state, squad), "crusher-stampede") \
+			and not EffectDescriptorEngine.is_authoritative("crusher-hit"):
 		var u: Dictionary = state.get("units", {}).get(model_id, {})
 		if _unit_is_tyranid_monster(u):
 			var status := _squad_strength_ratio(state, squad)
@@ -592,9 +630,11 @@ static func hit_reroll(state: Dictionary, squad: int, model_id: int, target_squa
 	var result: String = DatasheetAbilities.hit_reroll(state, squad, model_id, target_squad, melee, weapon_keywords)
 	if result != "none":
 		return result
-	if detachment_for(state, _squad_owner(state, squad)) == "subterranean-assault" and _squad_is_tyranids(state, squad):
+	if has_detachment(state, _squad_owner(state, squad), "subterranean-assault") and _squad_is_tyranids(state, squad) \
+			and not EffectDescriptorEngine.is_authoritative("subterranean-hit-reroll"):
 		return "ones"
-	if mindhunger_applies(state, squad) and _target_has_any_keyword(state, target_squad, ["CHARACTER"]):
+	if mindhunger_applies(state, squad) and _target_has_any_keyword(state, target_squad, ["CHARACTER"]) \
+			and not EffectDescriptorEngine.is_authoritative("ambush-hit-reroll"):
 		return "ones"
 	return "none"
 
@@ -613,7 +653,8 @@ static func attacker_wound_modifier(state: Dictionary, squad: int, model_id: int
 		return 0
 	var u: Dictionary = state.get("units", {}).get(model_id, {})
 	var bonus := 0
-	if detachment_for(state, _squad_owner(state, squad)) == "crusher-stampede" and _unit_is_tyranid_monster(u):
+	if has_detachment(state, _squad_owner(state, squad), "crusher-stampede") and _unit_is_tyranid_monster(u) \
+			and not EffectDescriptorEngine.is_authoritative("crusher-wound"):
 		var status := _squad_strength_ratio(state, squad)
 		if bool(status.below_half):
 			bonus += 1
@@ -636,11 +677,14 @@ static func oc_bonus(state: Dictionary, model_id: int) -> int:
 	if str(u.get("enhancement_id", "")) == "ominous-presence":
 		bonus += 3
 	var sq := int(u.get("squad", -1))
-	if detachment_for(state, _squad_owner(state, sq)) == "crusher-stampede" and _unit_is_tyranid_monster(u):
-		var status := _squad_strength_ratio(state, sq)
-		var shocked := bool(state.get("squads", {}).get(sq, {}).get("battle_shocked", false))
-		if not bool(status.below_starting) and not shocked:
-			bonus += 2
+	if has_detachment(state, _squad_owner(state, sq), "crusher-stampede") and _unit_is_tyranid_monster(u):
+		if EffectDescriptorEngine.is_authoritative("crusher-oc"):
+			bonus += EffectDescriptorEngine.passive_total_for_state("oc_bonus", state, sq, model_id)
+		else:
+			var status := _squad_strength_ratio(state, sq)
+			var shocked := bool(state.get("squads", {}).get(sq, {}).get("battle_shocked", false))
+			if not bool(status.below_starting) and not shocked:
+				bonus += 2
 	return bonus
 
 static func apply_weapon_bonuses(state: Dictionary, squad: int, model_id: int, target_squad: int, melee: bool, profile: Dictionary) -> void:
@@ -664,7 +708,7 @@ static func apply_weapon_bonuses(state: Dictionary, squad: int, model_id: int, t
 	if _squad_has_enhancement(state, squad, "piercing-talons"):
 		kws["crit-wound-ap"] = maxi(int(kws.get("crit-wound-ap", 0)), 1)
 	var owner := _squad_owner(state, squad)
-	if detachment_for(state, owner) == DETACHMENT_ID:
+	if has_detachment(state, owner, DETACHMENT_ID):
 		var adapt := str(state.tyranids.hyper_adaptations.get(owner, ""))
 		if adapt == "swarming-instincts" and _target_has_any_keyword(state, target_squad, ["INFANTRY", "SWARM"]):
 			kws["sustained-hits"] = maxi(int(kws.get("sustained-hits", 0)), 1)
@@ -790,7 +834,7 @@ static func _stratagem_error(state: Dictionary, player: int, squad: int, stratag
 		return "Unknown stratagem: " + stratagem_id
 	var spec: Dictionary = STRATAGEMS[stratagem_id]
 	var wanted_detachment := str(spec.get("detachment", ""))
-	if not wanted_detachment.is_empty() and wanted_detachment != detachment_for(state, player):
+	if not wanted_detachment.is_empty() and not has_detachment(state, player, wanted_detachment):
 		return "%s requires the %s detachment." % [str(spec.get("name", stratagem_id)), wanted_detachment]
 	if not state.get("squads", {}).has(squad) or int(state.squads[squad].get("owner", -1)) != player:
 		return "Choose a living friendly unit."

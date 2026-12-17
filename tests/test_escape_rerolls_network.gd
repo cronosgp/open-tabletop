@@ -51,6 +51,7 @@ func run() -> void:
 			for line in output: print(line)
 			quit(code)
 			return
+		game._set_active_save_slot(1)
 		game._load_match(true)
 		assert(game.mode == "host" and game.escape_rerolls and game.state.revision == 1)
 		assert(S.pending(game.state).kind == "after_escape_roll" and S.pending(game.state).rolls == prediction.rolls.slice(0, 2))
@@ -76,25 +77,34 @@ func run() -> void:
 	game.free()
 	await create_timer(1.1).timeout
 	make_game()
-	game._join()
-	if not await wait_for(func(): return game.state.revision == 1, "restored escape"): quit(1); return
+	var restored_synced := false
+	for join_attempt in range(12):
+		game._join()
+		for wait_attempt in range(40):
+			await create_timer(0.1).timeout
+			if game.state.revision == 1:
+				restored_synced = true
+				break
+		if restored_synced: break
+		game._offline("Retry restored join")
+	assert(restored_synced, "restored escape sync")
 	assert(S.pending(game.state).rolls == original and game.state.cp[2] == 4 and game.reaction_die.visible)
-	game.request_command_reaction.rpc_id(1, 1, "command-re-roll", 1, 0)
-	game.request_command_reaction.rpc_id(1, 2, "command-re-roll", 0, 0)
-	game.request_command_reaction.rpc_id(1, 2, "command-re-roll", 1, 2)
-	game.request_escape_wound.rpc_id(1, 200, 1)
+	game.request_command_reaction.rpc_id(1, game._stratagem_choice_payload(1, "command-re-roll", 0), 1)
+	game.request_command_reaction.rpc_id(1, game._stratagem_choice_payload(2, "command-re-roll", 0), 0)
+	game.request_command_reaction.rpc_id(1, game._stratagem_choice_payload(2, "command-re-roll", 2), 1)
+	game.request_escape_wound.rpc_id(1, game._escape_wound_choice_payload(200), 1)
 	await create_timer(0.2).timeout
 	assert(game.state.revision == 1 and game.state.cp[2] == 4)
 	game.reaction_die.select(0)
 	game._request_use_reaction()
 	if not await wait_for(func(): return game.state.revision == 2, "reroll accepted"): quit(1); return
 	assert(game.state.cp[2] == 3 and game.state.pending_move.hazard_remaining == 0)
-	game.request_command_reaction.rpc_id(1, 2, "command-re-roll", 1, 0)
-	game.request_command_reaction.rpc_id(1, 2, "command-re-roll", 2, 0)
+	game.request_command_reaction.rpc_id(1, game._stratagem_choice_payload(2, "command-re-roll", 0), 1)
+	game.request_command_reaction.rpc_id(1, game._stratagem_choice_payload(2, "command-re-roll", 0), 2)
 	game.request_finish_movement.rpc_id(1, 2, true)
 	if not await wait_for(func(): return game.state.revision == 3, "placement reset"): quit(1); return
 	assert(game.state.cp[2] == 3 and game.state.stratagems.uses.size() == 1 and game.state.pending_move.hazard_rolls == [prediction.rolls[2], original[1]])
-	game.request_command_reaction.rpc_id(1, 2, "command-re-roll", 3, 0)
+	game.request_command_reaction.rpc_id(1, game._stratagem_choice_payload(2, "command-re-roll", 0), 3)
 	await create_timer(0.2).timeout
 	assert(game.state.revision == 3 and game.state.cp[2] == 3)
 	print("ESCAPE REROLLS CLIENT: PASS")

@@ -86,10 +86,21 @@ func _run() -> void:
 	var start_usec := Time.get_ticks_usec()
 	_start_realistic_match(game)
 	var match_start_ms := float(Time.get_ticks_usec() - start_usec) * 0.001
+	var visual_ready_frames := 0
+	var visual_ready_ms := match_start_ms
+	var visual_loader: Variant = game.get("async_board_visual_loader")
+	if visual_loader != null and is_instance_valid(visual_loader):
+		while bool(visual_loader.progress().get("active", false)) and visual_ready_frames < 900:
+			await process_frame
+			visual_ready_frames += 1
+		visual_ready_ms = float(Time.get_ticks_usec() - start_usec) * 0.001
 	for _i in 20:
 		await process_frame
 	var start_summary: Dictionary = game.perf_metrics.summary()
 	start_summary["match_start_sync_ms"] = match_start_ms
+	start_summary["match_start_first_frame_ms"] = match_start_ms
+	start_summary["time_to_all_visuals_attached_ms"] = visual_ready_ms
+	start_summary["visuals_ready_frames"] = visual_ready_frames
 	start_summary["unit_count"] = game.state.get("units", {}).size()
 	report["scenarios"]["match_start"] = start_summary
 

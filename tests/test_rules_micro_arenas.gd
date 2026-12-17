@@ -15,6 +15,7 @@ const Demise = preload("res://scripts/edition_11/deadly_demise.gd")
 const Abilities = preload("res://scripts/edition_11/unit_abilities.gd")
 const PreparedTraining = preload("res://scripts/edition_11/prepared_training.gd")
 const F = preload("res://tests/all_units_fixture.gd")
+const FIA = preload("res://scripts/edition_11/faction_interactive_actions.gd")
 const MD = preload("res://tests/fixtures/mixed_defenders.gd")
 
 var failures := 0
@@ -53,6 +54,7 @@ func run() -> void:
 	_arena_reserves_declaration()
 	_arena_mixed_defenders_devastating()
 	_arena_chaos_enumeration()
+	_arena_stratagem_effect_consumption()
 	print("Rules micro-arenas: %d failures" % failures)
 	quit(0 if failures == 0 else 1)
 
@@ -320,6 +322,63 @@ func _arena_mixed_defenders_devastating() -> void:
 		after += int(state.units[mid2].wounds)
 		check(int(state.units[mid2].wounds) >= 0 and int(state.units[mid2].wounds) <= int(state.units[mid2].max_wounds), "arena F defender wounds stay in bounds")
 	check(after < before, "arena F devastating wounds bypass saves and damage defenders (%d -> %d)" % [before, after])
+
+
+## Arena H: live faction stratagem activation -> generic StratagemEffects
+## consumption for previously bucket-only cards (stratagem category), plus
+## immediate heal consumption. Keeps the high-priority zero-hit coverage
+## categories exercised by a focused, deterministic micro-scenario.
+func _arena_stratagem_effect_consumption() -> void:
+	var state: Dictionary = {
+		"phase": "shooting", "active": 2, "turn": 2, "round": 2, "revision": 0,
+		"test_winner": 0, "cp": {1: 5, 2: 5}, "board_size": Vector2(60, 44),
+		"detachments": {2: "plague-legion"},
+		"chaos_daemons": {"enabled": true, "detachments": {2: "plague-legion"}, "active_stratagems": {}, "used_once": {}},
+		"squads": {10: {"id": 10, "owner": 2, "faction": "Chaos Daemons", "name": "Plaguebearers"}},
+		"units": {
+			100: {"squad": 10, "owner": 2, "wounds": 1, "max_wounds": 3, "position": Vector2.ZERO, "on_battlefield": true, "definition_id": "40kdc:11e:chaos-daemons:plaguebearers", "keywords": ["DAEMON", "NURGLE", "INFANTRY"]},
+		},
+	}
+	var effects := load("res://scripts/edition_11/stratagem_effects.gd")
+	var offered := false
+	for row: Dictionary in FIA.available_actions(state, 2):
+		if str(row.get("action_id", "")) == "fever-visions":
+			offered = true
+			break
+	check(offered, "arena H Fever Visions offered to the active Chaos Daemons player")
+	var result := MatchCommands.execute(state, 2, {"kind": MatchCommands.FACTION_INTERACTIVE_ACTION, "action_id": "fever-visions", "squad": 10, "revision": 0}, func(): return 6)
+	check(str(result.get("error", "")).is_empty(), "arena H Fever Visions executes: %s" % str(result.get("error", "")))
+	check(int(effects.call("hit_modifier", state, 10, false)) == 1, "arena H Fever Visions +1 Hit is consumed live from the stratagem bucket")
+	check(int(effects.call("hit_modifier", state, 10, true)) == 1, "arena H Fever Visions applies in melee too (shooting/fight card)")
+	# Immediate heal consumption: Daemonic Infestation heals 3 wounds.
+	state.phase = "command"
+	state.active = 2
+	state.turn = 2
+	state.detachments = {2: "warptide"}
+	state.chaos_daemons.detachments = {2: "warptide"}
+	state.chaos_daemons.active_stratagems = {}
+	state.faction_action_uses = {}
+	state.capability_activations = {}
+	state.units[100].wounds = 1
+	state.units[100].max_wounds = 5
+	var heal_result := MatchCommands.execute(state, 2, {"kind": MatchCommands.FACTION_INTERACTIVE_ACTION, "action_id": "daemonic-infestation", "squad": 10, "revision": int(state.get("revision", 0))}, func(): return 6)
+	check(str(heal_result.get("error", "")).is_empty(), "arena H Daemonic Infestation executes: %s" % str(heal_result.get("error", "")))
+	check(int(state.units[100].wounds) == 4, "arena H Daemonic Infestation heals 3 wounds immediately (wounds=%d)" % int(state.get("units", {}).get(100, {}).get("wounds", -1)))
+	# Immediate movement consumption: Drukhari Raid and Fade with explicit direction.
+	var dru_state: Dictionary = {
+		"phase": "shooting", "active": 2, "turn": 2, "round": 2, "revision": 0,
+		"test_winner": 0, "cp": {1: 5, 2: 5}, "board_size": Vector2(60, 44),
+		"detachments": {2: "realspace-raiders"},
+		"drukhari_rules": {"implementation": "drukhari-power-from-pain-skysplinter-2026-10-v1", "owners": [2], "detachments": {2: "realspace-raiders"}, "pain_tokens": {2: 0}, "active_stratagems": {}},
+		"squads": {20: {"id": 20, "owner": 2, "faction": "Drukhari", "name": "Kabalite Warriors"}},
+		"units": {
+			200: {"squad": 20, "owner": 2, "wounds": 1, "max_wounds": 1, "position": Vector2.ZERO, "on_battlefield": true, "definition_id": "40kdc:11e:drukhari:kabalite-warriors", "keywords": ["DRUKHARI", "KABAL", "INFANTRY"]},
+		},
+	}
+	var raid_result := MatchCommands.execute(dru_state, 2, {"kind": MatchCommands.FACTION_INTERACTIVE_ACTION, "action_id": "raid-and-fade", "squad": 20, "params": {"direction": Vector2(0, 1)}, "revision": 0}, func(): return 6)
+	check(str(raid_result.get("error", "")).is_empty(), "arena H Raid and Fade executes: %s" % str(raid_result.get("error", "")))
+	check(Vector2(dru_state.units[200].position).y > 5.0, "arena H Raid and Fade translates the unit in the explicit direction (pos=%s)" % str(dru_state.units[200].position))
+	check(int(dru_state.squads[20].get("cannot_charge_until_turn", -1)) == 2, "arena H Raid and Fade records the no-charge restriction")
 
 
 ## Arena G: ChaosAi legal_actions enumerates pending-decision breadth.

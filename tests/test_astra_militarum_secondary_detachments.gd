@@ -2,6 +2,7 @@ extends SceneTree
 ## Focused checks for the nine remaining Astra Militarum secondary detachments.
 const Rules = preload("res://scripts/edition_11/astra_militarum_rules.gd")
 const DetachmentCatalog = preload("res://scripts/edition_11/detachment_catalog.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 
 var failures := 0
 
@@ -79,7 +80,10 @@ func run() -> void:
 	_add(state, 2, 2, 2, "intercessor-squad", Vector2(10, 0), ["ADEPTUS ASTARTES", "INFANTRY"])
 	state.squads[1]["set_up_this_turn"] = true
 	check(Rules.fire_zone_purge_applies(state, 1), "Fire Zone Purge applies to a Tempestus unit set up this turn")
-	check(Rules.hit_bonus(state, 1, 1, 2, false) >= 1, "Fire Zone Purge adds 1 to ranged Hit rolls")
+	check(Rules.hit_bonus(state, 1, 1, 2, false) == 0, "Fire Zone Purge legacy Hit branch is guarded after promotion")
+	var purge_ctx := {}
+	var purge_fired := EffectDescriptorEngine.apply_to_combat(state, 1, 2, 1, false, purge_ctx, {"keywords": {}})
+	check(int(purge_ctx.get("hit_modifier", 0)) == 1 and purge_fired.any(func(row: Dictionary) -> bool: return str(row.get("id", "")) == "bridgehead-hit"), "Fire Zone Purge authoritative descriptor adds 1 to ranged Hit rolls once")
 	check(Rules.tempestus_battleline_applies(state, 1), "Tempestus Scions gain BATTLELINE")
 	check(Rules.oc_bonus(state, 1) >= 1, "Fire Zone Purge adds 1 OC")
 
@@ -102,6 +106,7 @@ func run() -> void:
 	_add(state, 1, 1, 1, "leman-russ-battle-tank", Vector2.ZERO, ["ASTRA MILITARUM", "SQUADRON", "VEHICLE"], "", 12)
 	check(Rules.iron_tread_applies(state, 1), "Iron Tread applies to Squadron units")
 	check(is_equal_approx(Rules.iron_tread_advance_distance(), 6.0), "Iron Tread advances 6\"")
+	check(Rules.advance_override(state, 1) == 6, "Iron Tread authoritative descriptor fixes Advance at +6\" without a roll")
 
 	# Recon Element: Masters of Camouflage.
 	state = _state("recon-element")

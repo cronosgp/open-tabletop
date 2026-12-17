@@ -320,7 +320,9 @@ static func build() -> Theme:
 		theme.set_color(&"selection_color", in_name, UiTokens.GOLD)
 		theme.set_color(&"caret_color", in_name, UiTokens.GOLD_BRIGHT)
 	theme.set_stylebox(&"panel", &"ItemList", input_norm)
-	theme.set_stylebox(&"focus", &"ItemList", input_focus)
+	var item_list_focus := make_box(Color.TRANSPARENT, UiTokens.GOLD, UiTokens.RADIUS_SM, 1, 10.0, 6.0)
+	item_list_focus.draw_center = false
+	theme.set_stylebox(&"focus", &"ItemList", item_list_focus)
 	theme.set_stylebox(&"selected", &"ItemList", make_box(UiTokens.SURFACE_ACTIVE, UiTokens.GOLD, UiTokens.RADIUS_SM, 1, 8.0, 4.0))
 	theme.set_stylebox(&"selected_focus", &"ItemList", make_box(UiTokens.SURFACE_ACTIVE, UiTokens.GOLD_BRIGHT, UiTokens.RADIUS_SM, 1, 8.0, 4.0))
 	theme.set_stylebox(&"hovered", &"ItemList", make_box(UiTokens.SURFACE_RAISED, subtle, UiTokens.RADIUS_SM, 1, 8.0, 4.0))

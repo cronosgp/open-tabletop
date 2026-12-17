@@ -4,6 +4,7 @@ extends RefCounted
 
 const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
 const DatasheetAbilities = preload("res://scripts/edition_11/aeldari_unit_abilities.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 
 const ID := "aeldari-11e-warhost-v1"
 const DETACHMENT_ID := "warhost"
@@ -297,11 +298,11 @@ static func _battle_shocked(state: Dictionary, squad: int) -> bool:
 # ---------------------------------------------------------------------------
 
 static func skilled_crews_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "armoured-warhost" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "armoured-warhost") \
 		and _squad_has_keyword(state, squad, "VEHICLE")
 
 static func shepherds_of_the_dead_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "spirit-conclave" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "spirit-conclave") \
 		and (_squad_has_keyword(state, squad, "WRAITH") or _squad_has_keyword(state, squad, "WRAITH CONSTRUCT"))
 
 static func regenerate_wraith(state: Dictionary, squad: int, amount: int = 1) -> int:
@@ -315,48 +316,58 @@ static func regenerate_wraith(state: Dictionary, squad: int, amount: int = 1) ->
 	return 0
 
 static func defend_at_all_costs_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "guardian-battlehost" \
-		and _squad_has_keyword(state, squad, "GUARDIANS")
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "guardian-battlehost"):
+		return false
+	var allowed_keywords := ["DIRE AVENGERS", "DIRE AVENGER", "GUARDIANS", "SUPPORT WEAPON", "WAR WALKERS", "WAR WALKER"]
+	var allowed_slugs := ["dire-avengers", "guardian-defenders", "storm-guardians", "war-walkers", "support-weapon"]
+	for unit: Dictionary in _squad_units(state, squad, true):
+		for keyword: String in _upper_keywords(unit.get("keywords", [])):
+			if keyword in allowed_keywords:
+				return true
+		var slug := str(unit.get("definition_id", "")).get_slice(":", 3)
+		if slug in allowed_slugs:
+			return true
+	return false
 
 static func acrobatic_onslaught_applies(state: Dictionary, squad: int) -> bool:
 	if not enabled(state):
 		return false
-	var did := detachment_for(state, _squad_owner(state, squad))
-	if did == "ghosts-of-the-webway":
+	var owner := _squad_owner(state, squad)
+	if has_detachment(state, owner, "ghosts-of-the-webway"):
 		return _squad_is_aeldari(state, squad)
-	if did == "fateful-performance":
+	if has_detachment(state, owner, "fateful-performance"):
 		return _squad_has_keyword(state, squad, "HARLEQUINS")
 	return false
 
 static func strength_from_death_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "devoted-of-ynnead" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "devoted-of-ynnead") \
 		and _squad_has_keyword(state, squad, "YNNARI")
 
 static func strands_of_fate_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "seer-council" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "seer-council") \
 		and _squad_has_keyword(state, squad, "PSYKER")
 
 static func path_of_the_warrior_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "aspect-host" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "aspect-host") \
 		and _squad_has_keyword(state, squad, "ASPECT WARRIORS")
 
 static func boons_of_the_brood_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "serpents-brood" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "serpents-brood") \
 		and (_squad_has_keyword(state, squad, "SERPENT") or _squad_has_keyword(state, squad, "WRAITH CONSTRUCT"))
 
 static func veterans_of_the_void_applies(state: Dictionary, squad: int) -> bool:
 	if not enabled(state):
 		return false
-	var did := detachment_for(state, _squad_owner(state, squad))
-	return did in ["eldritch-raiders", "corsair-coterie"] \
+	var owner := _squad_owner(state, squad)
+	return (has_detachment(state, owner, "eldritch-raiders") or has_detachment(state, owner, "corsair-coterie")) \
 		and (_squad_has_keyword(state, squad, "CORSAIR") or _squad_has_keyword(state, squad, "ANHRATHE"))
 
 static func far_reaching_doom_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "path-of-the-outcast" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "path-of-the-outcast") \
 		and _squad_has_keyword(state, squad, "RANGERS")
 
 static func dance_of_distortion_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "twilight-flickers" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "twilight-flickers") \
 		and _squad_has_keyword(state, squad, "HARLEQUINS")
 
 static func _squad_has_any_keyword(state: Dictionary, squad: int, wanted: Array[String]) -> bool:
@@ -382,13 +393,28 @@ static func _refresh_tokens(state: Dictionary) -> void:
 	for owner: int in [1, 2]:
 		if not is_faction_player(state, owner): continue
 		var base := 2
-		if detachment_for(state, owner) == DETACHMENT_ID: base += 1
+		if has_detachment(state, owner, DETACHMENT_ID): base += 1
 		if _player_has_enhancement(state, owner, "timeless-strategist"): base += 1
 		state.aeldari.tokens[owner] = base
 	state.aeldari.manoeuvres.clear()
 
 static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 2: DETACHMENT_ID}) -> void:
-	var det_map: Dictionary = detachments if detachments is Dictionary else {1: str(detachments), 2: str(detachments)}
+	var raw_map: Dictionary = {}
+	if detachments is Dictionary:
+		raw_map = detachments
+	elif detachments is Array:
+		var arr_ids: Array[String] = DetachmentStateScript.normalize_ids(detachments)
+		var first_id: String = arr_ids[0] if not arr_ids.is_empty() else DETACHMENT_ID
+		raw_map = {1: arr_ids if arr_ids.size() > 1 else first_id, 2: arr_ids if arr_ids.size() > 1 else first_id}
+	else:
+		raw_map = {1: str(detachments), 2: str(detachments)}
+	var det_map: Dictionary = {}
+	for raw_k: Variant in raw_map:
+		var ids: Array[String] = DetachmentStateScript.normalize_ids(raw_map[raw_k])
+		var primary_id: String = ids[0] if not ids.is_empty() else DETACHMENT_ID
+		det_map[raw_k] = primary_id
+		if ids.size() > 1:
+			DetachmentStateScript.register_owner_detachments(state, int(raw_k), ids)
 	state["aeldari"] = {
 		"enabled": true,
 		"detachments": det_map,
@@ -402,7 +428,17 @@ static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 
 	Capabilities.admit(state, "battle-focus", ID)
 	for capability: String in DATASHEET_CAPABILITIES:
 		Capabilities.admit(state, capability, DatasheetAbilities.ID)
-	for detachment_id: String in det_map.values():
+	var admitted_det_caps: Array[String] = []
+	for owner_key: int in [1, 2]:
+		var fallback_det: Variant = det_map.get(owner_key, det_map.get(str(owner_key), null))
+		for detachment_id: String in DetachmentStateScript.owner_detachments(state, owner_key, fallback_det):
+			if detachment_id not in admitted_det_caps:
+				admitted_det_caps.append(detachment_id)
+	for extra_val: Variant in det_map.values():
+		var extra_id := str(extra_val)
+		if not extra_id.is_empty() and extra_id not in admitted_det_caps:
+			admitted_det_caps.append(extra_id)
+	for detachment_id: String in admitted_det_caps:
 		if SUPPORTED_DETACHMENT_CAPABILITIES.has(detachment_id):
 			Capabilities.admit(state, detachment_id, ID)
 	for sq_var: Variant in state.get("squads", {}):
@@ -417,6 +453,16 @@ static func enabled(state: Dictionary) -> bool:
 
 static func detachment_for(state: Dictionary, owner: int) -> String:
 	return str(state.get("aeldari", {}).get("detachments", {}).get(owner, DETACHMENT_ID))
+
+static func detachments_for(state: Dictionary, owner: int) -> Array[String]:
+	if not enabled(state):
+		return []
+	return DetachmentStateScript.owner_detachments(state, owner, detachment_for(state, owner))
+
+static func has_detachment(state: Dictionary, owner: int, detachment_id: String) -> bool:
+	if not enabled(state):
+		return false
+	return DetachmentStateScript.has_detachment(state, owner, detachment_id, detachment_for(state, owner))
 
 static func start_round(state: Dictionary) -> void:
 	start_battle_round(state)
@@ -468,7 +514,7 @@ static func _unit_is_windrider_host_mounted(u: Dictionary) -> bool:
 	return ("MOUNTED" in kws and ("ASURYANI" in kws or "AELDARI" in kws)) or "VYPER" in kws or "vypers" in slug or "vyper" in slug
 
 static func reserves_round_bonus(state: Dictionary, squad: int) -> int:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "windrider-host":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "windrider-host"):
 		return 0
 	for u: Dictionary in _squad_units(state, squad, false):
 		if _unit_is_windrider_host_mounted(u):
@@ -481,7 +527,7 @@ static func is_battleline_override(state: Dictionary, unit: Dictionary) -> bool:
 	var owner := int(unit.get("owner", -1))
 	if owner < 0 and state.get("squads", {}).has(int(unit.get("squad", -1))):
 		owner = _squad_owner(state, int(unit.get("squad", -1)))
-	if detachment_for(state, owner) != "windrider-host":
+	if not has_detachment(state, owner, "windrider-host"):
 		return false
 	var slug := str(unit.get("definition_id", "")).get_slice(":", 3)
 	return "windrider" in slug or "WINDRIDERS" in _upper_keywords(unit.get("keywords", []))
@@ -624,7 +670,7 @@ static func _stratagem_error(state: Dictionary, player: int, squad: int, stratag
 		return "Unknown stratagem: " + stratagem_id
 	var spec: Dictionary = STRATAGEMS[stratagem_id]
 	var wanted_detachment := str(spec.get("detachment", ""))
-	if not wanted_detachment.is_empty() and wanted_detachment != detachment_for(state, player):
+	if not wanted_detachment.is_empty() and not has_detachment(state, player, wanted_detachment):
 		return "%s requires the %s detachment." % [str(spec.get("name", stratagem_id)), wanted_detachment]
 	if not state.get("squads", {}).has(squad) or int(state.squads[squad].get("owner", -1)) != player:
 		return "Choose a living friendly unit."

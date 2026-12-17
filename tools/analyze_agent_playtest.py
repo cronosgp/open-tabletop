@@ -50,6 +50,15 @@ def main() -> int:
     if cmd_clicks:
         texts = Counter(str(r.get("text", ""))[:44] for r in cmd_clicks)
         print(f"- Command/start_turn clicks: {len(cmd_clicks)}; top texts: {texts.most_common(8)}")
+    marquee_counts = Counter(str(r.get("via", "?")) for r in rows if r.get("event") == "MARQUEE_SELECT")
+    if marquee_counts:
+        print(f"- MARQUEE_SELECT by via: {dict(marquee_counts)}; total {events.get('MARQUEE_SELECT', 0)}")
+    batch_moves = [r for r in rows if r.get("event") == "BATCH_MOVE"]
+    if batch_moves:
+        print(f"- BATCH_MOVE count: {len(batch_moves)}; squads: {dict(Counter(r.get('squad', '?') for r in batch_moves))}")
+    yield_rows = [r for r in rows if r.get("event") == "YIELD_TOGGLE"]
+    for yr in yield_rows:
+        print(f"- YIELD_TOGGLE: before={yr.get('before')!r} after={yr.get('after')!r} auto_pass_toast={yr.get('auto_pass_toast')}")
     for kind in ("FIXTURE_SEED", "FIXTURE_COMPLETE"):
         for r in rows:
             if r.get("event") == kind:
@@ -67,7 +76,7 @@ def main() -> int:
         prev_t = t
     print()
 
-    for kind in ("STUCK", "PROBE", "HANDOFF", "BOARD_SKIP", "CAMERA_AID", "CAMERA_OUT_OF_BOUNDS", "SHOOT_NO_EFFECT", "SHOOT_UNDECLARED", "SHOOT_NO_TARGET", "AI_TURN", "TITLE_WAIT", "TIMEOUT", "ABORT"):
+    for kind in ("STUCK", "PROBE", "HANDOFF", "BOARD_SKIP", "CAMERA_AID", "CAMERA_OUT_OF_BOUNDS", "SHOOT_NO_EFFECT", "SHOOT_UNDECLARED", "SHOOT_NO_TARGET", "AI_TURN", "TITLE_WAIT", "TIMEOUT", "ABORT", "MARQUEE_SELECT", "BATCH_MOVE", "YIELD_TOGGLE", "BLOCKED_INERT", "CONTACT_NO_EFFECT", "CONTACT_NO_TARGET"):
         hits = [r for r in rows if r.get("event") == kind]
         if hits:
             print(f"## {kind} ({len(hits)})")

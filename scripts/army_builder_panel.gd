@@ -10,6 +10,7 @@ const Roster = preload("res://scripts/army_roster.gd")
 const DetachmentCatalog = preload("res://scripts/edition_11/detachment_catalog.gd")
 const Profiles = preload("res://scripts/army_profiles.gd")
 const Catalog = preload("res://scripts/implemented_army_catalog.gd")
+const ClassicFormations = preload("res://scripts/edition_11/classic_formations.gd")
 const Training = preload("res://scripts/edition_11/training_roster.gd")
 const CurrentMarines = preload("res://scripts/edition_11/current_reference_marine_profiles.gd")
 const CurrentNecrons = preload("res://scripts/edition_11/current_reference_necron_profiles.gd")
@@ -26,6 +27,7 @@ const UiTheme = preload("res://scripts/ui/theme/ui_theme.gd")
 signal library_changed
 signal import_requested
 signal new_match_requested
+signal formation_templates_requested(faction: String)
 var workspace_columns: HBoxContainer
 var catalog_region: VBoxContainer
 var roster_region: VBoxContainer
@@ -75,6 +77,7 @@ var save_error := ""
 var addition_summary: Label
 var addition_panel: VBoxContainer
 var import_button: Button
+var formation_template_button: Button
 var catalog_boundary: Label
 var storage_path := "user://profiles/army-lists.json"
 var cache_directory := "user://army-catalogs"
@@ -297,6 +300,9 @@ func _ready() -> void:
 	var library_actions := row()
 	var new_army_btn := button("New army", func(): _request_editor_action(_new_empty), library_actions)
 	WorkspaceTheme.apply_primary(new_army_btn)
+	formation_template_button = button("From Formation…", Callable(self, "_emit_formation_templates_requested"), library_actions)
+	formation_template_button.name = "FromFormationButton"
+	formation_template_button.tooltip_text = "Clone a built-in starter or classic formation as an editable draft."
 	button("Edit selected", _edit_saved_list, library_actions)
 	button("Duplicate", _duplicate_saved_list, library_actions)
 	button("Delete…", _ask_delete, library_actions)
@@ -1735,9 +1741,39 @@ func _create_profile() -> void:
 	ArmyBuilderEquipmentControls.create_profile(self)
 func _load_list() -> void:
 	ArmyBuilderEquipmentControls.load_list(self)
+func _emit_formation_templates_requested() -> void:
+	formation_templates_requested.emit(str(draft.get("faction", "")))
+
 func _load_list_by_id(id: String) -> void:
 	ArmyBuilderEquipmentControls.load_list_by_id(self, id)
 	_refresh_detachment_choices()
+
+## Clones a built-in classic formation into an editable draft (unsaved edits
+## are guarded by _request_editor_action like every other editor switch).
+func load_formation_template(formation_id: String) -> void:
+	_request_editor_action(_apply_formation_template.bind(formation_id))
+
+func _apply_formation_template(formation_id: String) -> void:
+	if source != null and source.busy:
+		library_notice.text = "Wait for the catalog before loading a formation template."
+		library_notice.visible = true
+		return
+	var list: Dictionary = ClassicFormations.to_roster_list(formation_id, true)
+	if not str(list.get("error", "")).is_empty():
+		library_notice.text = str(list.get("error", ""))
+		library_notice.visible = true
+		return
+	draft = list
+	selected_saved_id = ""
+	dirty = true
+	selected_entry_index = -1
+	editor.visible = true
+	overview.visible = false
+	if editor_tabs != null: editor_tabs.current_tab = 0
+	_set_left_pane_mode(0 if draft.entries.is_empty() else 1)
+	_render_draft()
+	_refresh_detachment_choices()
+	notice.text = "Formation cloned as an editable draft. Customize it, then save it to your profile."
 func _save() -> bool:
 	return ArmyBuilderEquipmentControls.save(self)
 func _save_copy() -> void:

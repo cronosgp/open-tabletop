@@ -35,6 +35,32 @@ func start_client(address: String, port: int) -> String:
 	api.multiplayer_peer = peer
 	return ""
 
+## Direct/relay client bounded to the UDP local port registered with Noray.
+func start_client_bound(address: String, port: int, local_port: int = 0) -> String:
+	if api == null: return "Multiplayer transport is not bound."
+	var peer := ENetMultiplayerPeer.new()
+	var error := peer.create_client(address, port, 0, 0, 0, local_port)
+	if error != OK: return "Cannot join: " + error_string(error)
+	api.multiplayer_peer = peer
+	return ""
+
+## Punch a UDP handshake packet through the active ENet endpoint without
+## restarting the bound host server or client connection.
+func send_punch_packet(address: String, port: int, payload: PackedByteArray) -> Error:
+	if api == null:
+		return ERR_UNCONFIGURED
+	var peer: MultiplayerPeer = api.multiplayer_peer
+	if not peer is ENetMultiplayerPeer:
+		return ERR_UNCONFIGURED
+	var enet_peer: ENetMultiplayerPeer = peer
+	if enet_peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+		return ERR_CONNECTION_ERROR
+	var connection: ENetConnection = enet_peer.host
+	if connection == null:
+		return ERR_UNCONFIGURED
+	connection.socket_send(address, port, payload)
+	return OK
+
 func reset() -> void:
 	if api != null: api.multiplayer_peer = OfflineMultiplayerPeer.new()
 
@@ -46,6 +72,9 @@ func current_peer() -> MultiplayerPeer:
 
 func has_peer(peer_id: int) -> bool:
 	return api != null and peer_id in api.get_peers()
+
+func has_any_peer() -> bool:
+	return api != null and not api.get_peers().is_empty()
 
 func connected() -> bool:
 	return api != null and api.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
@@ -60,7 +89,7 @@ func _unbind() -> void:
 
 func _on_peer_connected(peer_id: int) -> void:
 	var peer := current_peer()
-	if peer is ENetMultiplayerPeer:
+	if peer is ENetMultiplayerPeer and api != null and (api.is_server() or peer_id == 1):
 		var packet_peer := (peer as ENetMultiplayerPeer).get_peer(peer_id)
 		if packet_peer != null:
 			# Prevent spurious ENet drops on low-RTT localhost/LAN during heavy 40-model snapshot/UI frames.

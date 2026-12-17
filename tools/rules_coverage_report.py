@@ -19,6 +19,52 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_REGISTRY = ROOT / "data" / "edition_11" / "capability_registry.json"
+DEFAULT_DECLARATIVE = ROOT / "data" / "edition_11" / "declarative_effects.json"
+
+
+def declarative_coverage(path: Path = DEFAULT_DECLARATIVE) -> dict:
+    """Summarize declarative descriptor migration status and catalog health."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    effects = data.get("effects", [])
+    errors: list[str] = []
+    if data.get("schema_version") != 2:
+        errors.append("declarative_effects.json must use schema_version 2")
+    ids: set[str] = set()
+    by_status: Counter = Counter()
+    by_trigger: Counter = Counter()
+    authoritative_sources: list[str] = []
+    pilot_sources: list[str] = []
+    for effect in effects:
+        descriptor_id = effect.get("id", "")
+        if not descriptor_id or descriptor_id in ids:
+            errors.append(f"duplicate or missing descriptor id: {descriptor_id!r}")
+        ids.add(descriptor_id)
+        if not effect.get("source_id"):
+            errors.append(f"{descriptor_id}: missing source_id")
+        status = effect.get("status", "pilot")
+        if status not in ("pilot", "authoritative"):
+            errors.append(f"{descriptor_id}: invalid status {status!r}")
+        note = effect.get("note", "")
+        if status == "authoritative" and (note.startswith("Approx") or note.startswith("Subset")):
+            errors.append(f"{descriptor_id}: approximation/subset note cannot be authoritative")
+        by_status[status] += 1
+        by_trigger[effect.get("trigger", "")] += 1
+        if status == "authoritative":
+            authoritative_sources.append(str(effect.get("source_id", descriptor_id)))
+        else:
+            pilot_sources.append(str(effect.get("source_id", descriptor_id)))
+    total = len(effects)
+    return {
+        "schema_version": data.get("schema_version"),
+        "total": total,
+        "authoritative_count": by_status["authoritative"],
+        "pilot_count": by_status["pilot"],
+        "authoritative_percent": round((by_status["authoritative"] / total) * 100.0, 2) if total else 0.0,
+        "by_trigger": dict(sorted(by_trigger.items())),
+        "authoritative_source_ids": sorted(set(authoritative_sources)),
+        "pilot_source_ids_count": len(set(pilot_sources)),
+        "errors": errors,
+    }
 
 
 def merge_summaries(summaries: list[dict]) -> dict:
@@ -210,6 +256,7 @@ def build_coverage(summary: dict, registry: dict) -> dict:
         "modifier_sources_count": len(modifier_sources),
         "per_faction": faction_rows,
         "zero_hit_gaps_by_category": dict(sorted(zero_hit_by_category.items())),
+        "declarative_coverage": declarative_coverage(),
     }
 
 
@@ -269,6 +316,18 @@ def render_markdown(coverage: dict) -> str:
             row["interactive_actions"], row["modifier_sources"]))
     if not coverage.get("per_faction"):
         lines.append("| none | 0 | 0 | 0 | 0 | 0 | 0 | 0 |")
+    declarative = coverage.get("declarative_coverage", {})
+    if declarative:
+        lines += ["", "## Declarative effect descriptors (schema v%d)" % int(declarative.get("schema_version") or 0), "",
+                  "- Descriptors: **%d** total (%d authoritative / %d pilot, %.2f%% authoritative)" % (
+                      declarative.get("total", 0), declarative.get("authoritative_count", 0),
+                      declarative.get("pilot_count", 0), declarative.get("authoritative_percent", 0.0)),
+                  "- Authoritative source IDs: %s" % (", ".join("`%s`" % s for s in declarative.get("authoritative_source_ids", [])) or "none"),
+                  "- Schema/status validation errors: %d" % len(declarative.get("errors", []))]
+        if declarative.get("by_trigger"):
+            lines += ["- By trigger: " + ", ".join("`%s`=%d" % (k, v) for k, v in declarative["by_trigger"].items())]
+        for error in declarative.get("errors", []):
+            lines.append("- ERROR: %s" % error)
     lines += ["", "## Zero-hit gaps by category", ""]
     by_category = coverage.get("zero_hit_gaps_by_category", {})
     lines += ["- `%s`: %d" % (k, v) for k, v in by_category.items()] or ["- none"]
@@ -320,11 +379,13 @@ def main(argv: list[str] | None = None) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "coverage.json").write_text(json.dumps(coverage, indent=2), encoding="utf-8")
     (out_dir / "coverage.md").write_text(render_markdown(coverage), encoding="utf-8")
-    print("factions %d/%d, detachments %d/%s, capabilities hit %d/%d supported, zero-hit gaps %d"
+    declarative = coverage.get("declarative_coverage", {})
+    print("factions %d/%d, detachments %d/%s, capabilities hit %d/%d supported, zero-hit gaps %d, declarative %d/%d authoritative"
           % (coverage["factions_exercised"], coverage["factions_total"],
              coverage["detachments_exercised"], coverage["detachments_total"],
              coverage["capabilities_hit_count"], coverage["capabilities_supported"],
-             coverage["capabilities_zero_hit_count"]))
+             coverage["capabilities_zero_hit_count"],
+             declarative.get("authoritative_count", 0), declarative.get("total", 0)))
     print("wrote %s and %s" % (out_dir / "coverage.json", out_dir / "coverage.md"))
     return 0
 

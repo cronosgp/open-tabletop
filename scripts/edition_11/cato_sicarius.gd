@@ -15,20 +15,29 @@ static func open_after_enemy_move(state: Dictionary, moved_squad: int) -> void:
 	if state.phase != "movement" or not state.squads.has(moved_squad) or state.squads[moved_squad].owner != state.active: return
 	var owner := 3 - int(state.active)
 	if state.unit_abilities.used.get(_used_key(owner, int(state.turn)), false): return
-	var previous: Dictionary = state.unit_abilities.get("window", {}).duplicate(true)
+	var cato_candidates: Array[Dictionary] = []
 	for cato_squad: int in state.squads:
-		if int(state.squads[cato_squad].owner) != owner or Queue.engaged(state, cato_squad): continue
-		var cato_models := Geometry.alive(state, cato_squad)
+		if int(state.squads[cato_squad].owner) != owner: continue
 		var source := -1
-		for cato: int in cato_models:
-			if str(state.units[cato].get("definition_id", "")).get_slice(":", 3) == "cato-sicarius" and state.units[cato].get("on_battlefield", true): source = cato
-		if source < 0: continue
+		for model: int in state.units:
+			var unit: Dictionary = state.units[model]
+			if int(unit.get("squad", -1)) != cato_squad or int(unit.get("wounds", 0)) <= 0 or not unit.get("on_battlefield", true): continue
+			if str(unit.get("definition_id", "")).get_slice(":", 3) == "cato-sicarius": source = model
+		if source >= 0: cato_candidates.append({"squad": cato_squad, "source": source})
+	if cato_candidates.is_empty(): return
+	var moved_models := Geometry.alive(state, moved_squad)
+	if moved_models.is_empty(): return
+	var previous: Dictionary = state.unit_abilities.get("window", {}).duplicate(true)
+	for row: Dictionary in cato_candidates:
+		var cato_squad := int(row.squad)
+		if Queue.engaged(state, cato_squad): continue
+		var cato_models := Geometry.alive(state, cato_squad)
 		var distance := INF
 		for cato: int in cato_models:
-			for target_model: int in Geometry.alive(state, moved_squad):
+			for target_model: int in moved_models:
 				distance = minf(distance, Geometry.edge(state.units[cato], state.units[target_model]))
 		if distance <= 8.001:
-			state.unit_abilities.window = {"kind": WINDOW, "owners": [owner], "squad": cato_squad, "source": source, "trigger": moved_squad, "resume_window": previous}
+			state.unit_abilities.window = {"kind": WINDOW, "owners": [owner], "squad": cato_squad, "source": int(row.source), "trigger": moved_squad, "resume_window": previous}
 			return
 
 static func choices(state: Dictionary, player: int) -> Array:

@@ -2,6 +2,7 @@ extends SceneTree
 
 const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
 const DetachmentCatalog = preload("res://scripts/edition_11/detachment_catalog.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 
 const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
 const DrukhariRules = preload("res://scripts/edition_11/drukhari_rules.gd")
@@ -147,11 +148,14 @@ func run() -> void:
 	GSCRules.enable(gsc, {1: "biosanctic-broodsurge"})
 	check(GSCRules.charge_modifier(gsc, 1) == 1 and GSCRules.melee_attack_bonus(gsc, 1, {}) == 1, "Biosanctic Broodsurge grants +1 Charge and +1 charged melee Attack")
 
-	var gk := {"board_width": 60.0, "dz_depth": 12.0, "squads": {1: {"owner": 1}}, "units": {
+	var gk := {"board_width": 60.0, "dz_depth": 12.0, "squads": {1: {"owner": 1}, 2: {"owner": 2}}, "units": {
 		1: {"owner": 1, "squad": 1, "wounds": 2, "position": Vector2(5, 10), "definition_id": "40kdc:11e:grey-knights:purifier-squad", "keywords": ["GREY KNIGHTS"]},
-	}, "capabilities": {}}
+		2: {"owner": 2, "squad": 2, "wounds": 2, "position": Vector2(15, 10), "keywords": ["ADEPTUS ASTARTES", "INFANTRY"]},
+	}, "terrain": {"areas": []}, "capabilities": {}}
 	GKRules.enable(gk, {1: "warpbane-task-force"})
-	check(GKRules.hit_reroll(gk, 1, 1, 2, false) == "all", "Warpbane Purifiers in Hallowed Ground get full Hit rerolls")
+	var gk_ctx := {}
+	var gk_fired := EffectDescriptorEngine.apply_to_combat(gk, 1, 2, 1, false, gk_ctx, {"keywords": {}})
+	check(GKRules.hit_reroll(gk, 1, 1, 2, false) == "none" and str(gk_ctx.get("hit_reroll", "none")) == "all" and gk_fired.any(func(row: Dictionary) -> bool: return str(row.get("id", "")) == "warpbane-hit-reroll-full"), "Warpbane Purifiers in Hallowed Ground get authoritative full Hit rerolls once")
 
 	var ac := {"squads": {1: {"owner": 1}, 2: {"owner": 2}}, "units": {
 		1: {"owner": 1, "squad": 1, "wounds": 5, "position": Vector2.ZERO, "keywords": ["ADEPTUS CUSTODES", "CHARACTER"]},
@@ -167,7 +171,9 @@ func run() -> void:
 		2: {"owner": 2, "squad": 2, "wounds": 3, "position": Vector2(4, 0), "keywords": ["LEGIONES DAEMONICA", "DAEMON"]},
 	}, "capabilities": {}}
 	AgentsRules.enable(ia, {1: "ordo-malleus-daemon-hunters"})
-	check(AgentsRules.hit_reroll(ia, 1, 1, 2, false) == "ones" and AgentsRules.wound_reroll(ia, 1, 1, 2, false) == "ones", "Destroy the Daemonic re-rolls Hit/Wound 1s vs Daemon")
+	var agents_ctx := {}
+	var agents_fired := EffectDescriptorEngine.apply_to_combat(ia, 1, 2, 1, false, agents_ctx, {"keywords": {}})
+	check(AgentsRules.hit_reroll(ia, 1, 1, 2, false) == "none" and AgentsRules.wound_reroll(ia, 1, 1, 2, false) == "none" and str(agents_ctx.get("hit_reroll", "none")) == "ones" and str(agents_ctx.get("wound_reroll", "none")) == "ones" and agents_fired.any(func(row: Dictionary) -> bool: return str(row.get("id", "")) == "destroy-daemonic-hit-reroll") and agents_fired.any(func(row: Dictionary) -> bool: return str(row.get("id", "")) == "destroy-daemonic-wound-reroll"), "Destroy the Daemonic authoritative descriptors re-roll Hit/Wound 1s vs Daemon once")
 
 	var cd := {"squads": {1: {"owner": 1}, 2: {"owner": 2}}, "units": {
 		1: {"owner": 1, "squad": 1, "wounds": 2, "position": Vector2(10, 10), "base_radius_inches": 0.5, "definition_id": "40kdc:11e:chaos-daemons:bloodletters", "keywords": ["LEGIONES DAEMONICA", "KHORNE"]},
@@ -192,8 +198,12 @@ func run() -> void:
 	}, "mission": {"objectives": [{"id": "nml1", "position": Vector2(30, 15), "controller": 2}]}, "capabilities": {}}
 	ts.squads[2] = {"owner": 1}
 	TSonsRules.enable(ts, {1: "hexwarp-thrallband"})
-	check(TSonsRules.attacker_wound_modifier(ts, 1, 1, 9, false) == 1, "Hexwarp Thrallband +1 Wound in Flow of Magic (own DZ)")
-	check(TSonsRules.wound_reroll(ts, 2, 2, 9, false) == "ones", "Hexwarp Thrallband wound reroll 1s outside Flow of Magic")
+	var ts_flow_ctx := {}
+	var ts_flow_fired := EffectDescriptorEngine.apply_to_combat(ts, 1, 9, 1, false, ts_flow_ctx, {"keywords": {"psychic": true}})
+	check(TSonsRules.attacker_wound_modifier(ts, 1, 1, 9, false) == 0 and int(ts_flow_ctx.get("wound_modifier", 0)) == 1 and ts_flow_fired.any(func(row: Dictionary) -> bool: return str(row.get("id", "")) == "flow-wound-bonus"), "Hexwarp Thrallband authoritative Psychic Attack gets +1 Wound in Flow of Magic once")
+	var ts_outside_ctx := {}
+	var ts_outside_fired := EffectDescriptorEngine.apply_to_combat(ts, 2, 9, 2, false, ts_outside_ctx, {"keywords": {"psychic": true}})
+	check(TSonsRules.wound_reroll(ts, 2, 2, 9, false) == "none" and str(ts_outside_ctx.get("wound_reroll", "none")) == "ones" and ts_outside_fired.any(func(row: Dictionary) -> bool: return str(row.get("id", "")) == "flow-wound-reroll"), "Hexwarp Thrallband authoritative Psychic Attack re-rolls Wound 1s outside Flow of Magic once")
 
 	var dg := {"squads": {1: {"owner": 1}}, "units": {
 		1: {"owner": 1, "squad": 1, "wounds": 2, "definition_id": "40kdc:11e:death-guard:plague-marines", "keywords": ["DEATH GUARD", "PLAGUE MARINES"]},
@@ -234,7 +244,9 @@ func run() -> void:
 		2: {"owner": 1, "squad": 2, "wounds": 4, "max_wounds": 10, "keywords": ["TYRANIDS", "MONSTER"]},
 	}, "capabilities": {}}
 	TyranidsRules.enable(tyr, {1: "crusher-stampede"})
-	check(TyranidsRules.oc_bonus(tyr, 1) == 2 and TyranidsRules.hit_bonus(tyr, 2, 2, 9, false) == 1 and TyranidsRules.attacker_wound_modifier(tyr, 2, 2, 9, false) == 1, "Crusher Stampede Enraged Behemoths grants +2 OC full / +1 Hit & +1 Wound below half")
+	var tyr_ctx := {}
+	var tyr_fired := EffectDescriptorEngine.apply_to_combat(tyr, 2, 9, 2, false, tyr_ctx, {"keywords": {}})
+	check(TyranidsRules.oc_bonus(tyr, 1) == 2 and TyranidsRules.hit_bonus(tyr, 2, 2, 9, false) == 0 and TyranidsRules.attacker_wound_modifier(tyr, 2, 2, 9, false) == 0 and int(tyr_ctx.get("hit_modifier", 0)) == 1 and int(tyr_ctx.get("wound_modifier", 0)) == 1 and tyr_fired.any(func(row: Dictionary) -> bool: return str(row.get("id", "")) == "crusher-hit") and tyr_fired.any(func(row: Dictionary) -> bool: return str(row.get("id", "")) == "crusher-wound"), "Crusher Stampede Enraged Behemoths grants +2 OC full and authoritative +1 Hit & +1 Wound below half once")
 
 	var csm := {"squads": {1: {"owner": 1}, 2: {"owner": 2}}, "units": {
 		1: {"owner": 1, "squad": 1, "wounds": 2, "position": Vector2.ZERO, "keywords": ["HERETIC ASTARTES"]},
@@ -243,7 +255,10 @@ func run() -> void:
 	CSMRules.enable(csm, {1: "renegade-raiders"})
 	var csm_prof := {"ap": 0, "keywords": {}}
 	CSMRules.apply_weapon_bonuses(csm, 1, 1, 2, false, csm_prof)
-	check(bool(csm_prof.keywords.get("assault", false)) and int(csm_prof.ap) == -1, "Renegade Raiders grants Assault and +1 AP on objectives")
+	check(bool(csm_prof.keywords.get("assault", false)) and int(csm_prof.ap) == 0, "Renegade Raiders legacy AP branch is guarded while Assault remains")
+	var csm_ctx := {}
+	var csm_fired := EffectDescriptorEngine.apply_to_combat(csm, 1, 2, 1, false, csm_ctx, csm_prof)
+	check(int(csm_prof.ap) == -1 and csm_fired.any(func(row: Dictionary) -> bool: return str(row.get("id", "")) == "renegade-raiders-ap"), "Renegade Raiders authoritative descriptor grants +1 AP on objectives once")
 
 	var eld := {"squads": {1: {"owner": 1}}, "units": {
 		1: {"owner": 1, "squad": 1, "wounds": 2, "definition_id": "40kdc:11e:aeldari:windriders", "keywords": ["ASURYANI", "AELDARI", "MOUNTED"]},

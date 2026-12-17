@@ -7,6 +7,7 @@ signal close_requested
 signal maps_changed
 
 const TableCameraMotion = preload("res://scripts/ui/table_camera_motion.gd")
+const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
 const BoardPrimitives = preload("res://scripts/ui/board_primitives.gd")
 const TerrainRenderer = preload("res://scripts/ui/terrain_renderer.gd")
 const EditorPanel = preload("res://scripts/ui/battlefield_editor_panel.gd")
@@ -27,7 +28,7 @@ var map_data: Dictionary = {}
 var validation: Dictionary = {}
 var selected_uid := ""
 var placing_catalog_id := ""
-var placing_rotation := 0
+var placing_rotation := 0.0
 var snap_step := 0.5
 var show_geometry_overlay := false
 var show_decorations := true
@@ -63,7 +64,7 @@ func _ready() -> void:
 	add_child(panel)
 	panel.build(self)
 	if map_data.is_empty():
-		map_data = BattlefieldMap.from_builtin_preset("ca-2026-27-take-and-hold-mirror-a-v1", "Custom Take and Hold A")
+		map_data = BattlefieldMap.from_builtin_preset("ca-2026-27-take-and-hold-mirror-a-v2", "Custom Take and Hold A")
 	_sync_uid_counter()
 	_refresh_saved_maps()
 	_revalidate_and_render("Ready. Place, drag, or inspect terrain pieces.")
@@ -184,9 +185,9 @@ func handle_input(event: InputEvent) -> void:
 		elif event.ctrl_pressed and event.keycode == KEY_Y:
 			redo()
 		elif event.keycode == KEY_Q:
-			rotate_active(-90)
+			rotate_active(-90.0 if event.shift_pressed else -15.0)
 		elif event.keycode == KEY_E or event.keycode == KEY_R:
-			rotate_active(90)
+			rotate_active(90.0 if event.shift_pressed else 15.0)
 		elif event.keycode == KEY_DELETE or event.keycode == KEY_BACKSPACE:
 			delete_selected()
 
@@ -213,7 +214,10 @@ func _pick_object_at(point: Vector2) -> String:
 	# Search in reverse draw order so top-most/newest overlaps win.
 	for i in range(areas.size() - 1, -1, -1):
 		var area: Dictionary = areas[i]
-		if area.bounds.has_point(point):
+		if area.has("polygon"):
+			if BaseGeometry.point_in_convex_polygon(point, area.polygon, 0.0):
+				return str(area.get("uid", ""))
+		elif area.bounds.has_point(point):
 			return str(area.get("uid", ""))
 	return ""
 
@@ -265,7 +269,7 @@ func cancel_placement() -> void:
 	_clear_ghost()
 	_sync_panel("Placement cancelled.")
 
-func place_object_at(catalog_id: String, pos: Vector2, rot: int = 0) -> String:
+func place_object_at(catalog_id: String, pos: Vector2, rot: float = 0.0) -> String:
 	if not Catalog.has_entry(catalog_id): return ""
 	if map_data.get("objects", []).size() >= BattlefieldMap.MAX_OBJECTS:
 		_sync_panel("Object limit (%d) reached." % BattlefieldMap.MAX_OBJECTS)
@@ -292,7 +296,7 @@ func place_object_at(catalog_id: String, pos: Vector2, rot: int = 0) -> String:
 				"uid": _next_uid(),
 				"catalog_id": catalog_id,
 				"position": [partner.position.x, partner.position.y],
-				"rotation_deg": int(partner.rotation_deg),
+				"rotation_deg": float(partner.rotation_deg),
 				"label": "%s (Mirror)" % str(spec.get("name", catalog_id)),
 				"visual_style": "imperial_stone",
 			})
@@ -333,20 +337,20 @@ func update_selected_position(pos: Vector2) -> void:
 	map_data.objects[idx].position = [snappedf(pos.x, 0.05), snappedf(pos.y, 0.05)]
 	_revalidate_and_render()
 
-func rotate_active(delta_deg: int) -> void:
+func rotate_active(delta_deg: float) -> void:
 	if not placing_catalog_id.is_empty():
 		placing_rotation = Catalog.normalize_rotation(placing_rotation + delta_deg)
 		_render_ghost()
-		_sync_panel("Placement rotation: %d°." % placing_rotation)
+		_sync_panel("Placement rotation: %s°." % str(placing_rotation))
 		return
 	var idx := _find_object_index(selected_uid)
 	if idx < 0: return
 	_push_undo(map_data)
-	var next_rot := Catalog.normalize_rotation(int(map_data.objects[idx].rotation_deg) + delta_deg)
+	var next_rot := Catalog.normalize_rotation(float(map_data.objects[idx].rotation_deg) + delta_deg)
 	map_data.objects[idx].rotation_deg = next_rot
-	_revalidate_and_render("Rotated to %d°." % next_rot)
+	_revalidate_and_render("Rotated to %s°." % str(next_rot))
 
-func set_selected_rotation(rot_deg: int) -> void:
+func set_selected_rotation(rot_deg: float) -> void:
 	var idx := _find_object_index(selected_uid)
 	if idx < 0: return
 	_push_undo(map_data)
@@ -369,11 +373,37 @@ func update_selected_visual_style(style: String) -> void:
 	map_data.objects[idx].visual_style = style
 	_revalidate_and_render("Updated cosmetic style (rules hash unchanged).")
 
+## Configurable multi-storey platform height (3"/6"/9" in the inspector).
+## The override is part of the canonical rules geometry, so BattlefieldMap
+## recompiles it into the rules_hash and the validator rechecks clearance.
+func update_selected_surface_elevation(surface_index: int, elevation: float) -> void:
+	var idx := _find_object_index(selected_uid)
+	if idx < 0 or surface_index < 0 or not is_finite(elevation) or elevation < 1.0 or elevation > 12.0: return
+	var spec := Catalog.entry(str(map_data.objects[idx].get("catalog_id", "")))
+	var surf_defs: Array = spec.get("gameplay", {}).get("surfaces", [])
+	if surface_index >= surf_defs.size(): return
+	var existing: Variant = map_data.objects[idx].get("surface_elevations", [])
+	var heights: Array = []
+	for s_idx in range(surf_defs.size()):
+		var default_value := float(surf_defs[s_idx].get("elevation", 3.0))
+		if existing is Array and s_idx < (existing as Array).size() and ((existing as Array)[s_idx] is int or (existing as Array)[s_idx] is float):
+			default_value = float((existing as Array)[s_idx])
+		heights.append(default_value)
+	if absf(float(heights[surface_index]) - elevation) <= 0.001: return
+	_push_undo(map_data)
+	heights[surface_index] = snappedf(elevation, 0.001)
+	map_data.objects[idx]["surface_elevations"] = heights
+	_revalidate_and_render("Updated platform height to %.1f\" (rules geometry)." % elevation)
+
 func duplicate_selected() -> void:
 	var obj := _selected_object()
 	if obj.is_empty(): return
 	var pos := Vector2(float(obj.position[0]), float(obj.position[1])) + Vector2(2.0, 2.0)
-	place_object_at(str(obj.catalog_id), pos, int(obj.rotation_deg))
+	var new_uid := place_object_at(str(obj.catalog_id), pos, float(obj.rotation_deg))
+	var new_idx := _find_object_index(new_uid)
+	if new_idx >= 0 and obj.get("surface_elevations", null) is Array:
+		map_data.objects[new_idx]["surface_elevations"] = (obj.surface_elevations as Array).duplicate()
+		_revalidate_and_render()
 
 func delete_selected() -> void:
 	var idx := _find_object_index(selected_uid)
@@ -559,16 +589,20 @@ func _render_board_and_terrain() -> void:
 	var dep_id := str(map_data.get("deployment_map_id", "hammer-and-anvil"))
 	var dep_spec := BattlefieldMap.deployment_spec(dep_id)
 	var zones := {1: dep_spec.attacker_zone, 2: dep_spec.defender_zone}
-	var objectives: Array = []
+	var compiled: Dictionary = validation.get("compiled", {})
+	var areas: Array = compiled.get("areas", [])
+	var objective_points: Array = []
 	if ChapterApproved.DEPLOYMENT_MAPS.has(dep_id):
 		var ca_spec: Dictionary = ChapterApproved.DEPLOYMENT_MAPS[dep_id]
 		for item: Dictionary in ca_spec.get("fixed_objectives", []):
-			objectives.append({"bounds": Rect2(item.point - Vector2(3, 2), Vector2(6, 4)), "controller": 0})
-		for pt: Vector2 in ca_spec.get("central_single", []):
-			objectives.append({"bounds": Rect2(pt - Vector2(3, 2), Vector2(6, 4)), "controller": 0})
-
-	var compiled: Dictionary = validation.get("compiled", {})
-	var areas: Array = compiled.get("areas", [])
+			objective_points.append({"name": str(item.get("name", "Objective")), "point": item.point, "role": str(item.get("role", ""))})
+		var central_points: Array = ca_spec.get("central_single", [])
+		for index in range(central_points.size()):
+			objective_points.append({"name": "Central %d" % (0 if central_points.size() == 1 else index * 12), "point": central_points[index], "role": "central"})
+	var objectives: Array = []
+	if not objective_points.is_empty():
+		var binding := ChapterApproved.resolve_terrain_objectives(objective_points, areas)
+		objectives = binding.get("objectives", [])
 	var surfaces: Array = []
 	for a_idx in range(areas.size()):
 		var area: Dictionary = areas[a_idx]
@@ -588,6 +622,8 @@ func _render_board_and_terrain() -> void:
 		"deployment_zones": zones,
 		"show_deployment_zones": true,
 		"label_deployment_zones": true,
+		"territory_line": dep_spec.get("territory_line", {}),
+		"board_size": _board_size(),
 		"visual_props": compiled.get("visual_props", []),
 		"show_decorations": show_decorations,
 		"show_geometry_overlay": show_geometry_overlay,
@@ -629,9 +665,9 @@ func _render_ghost() -> void:
 	if sym != "none" and _hover_world.length() > 0.15:
 		var partner := BattlefieldMap.symmetry_partner(_hover_world, placing_rotation, sym)
 		if not partner.is_empty():
-			_render_ghost_instance(placing_catalog_id, partner.position, int(partner.rotation_deg), Color("e68d5c"))
+			_render_ghost_instance(placing_catalog_id, partner.position, float(partner.rotation_deg), Color("e68d5c"))
 
-func _render_ghost_instance(catalog_id: String, pos: Vector2, rot: int, tint: Color) -> void:
+func _render_ghost_instance(catalog_id: String, pos: Vector2, rot: float, tint: Color) -> void:
 	var compiled := Catalog.compile_placement({"uid": "ghost", "catalog_id": catalog_id, "position": [pos.x, pos.y], "rotation_deg": rot})
 	if not str(compiled.get("error", "")).is_empty(): return
 	var area: Dictionary = compiled.area
@@ -640,24 +676,36 @@ func _render_ghost_instance(catalog_id: String, pos: Vector2, rot: int, tint: Co
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(tint.r, tint.g, tint.b, 0.42)
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.roughness = 0.8
-	var pad := MeshInstance3D.new()
-	var pad_box := BoxMesh.new()
-	pad_box.size = Vector3(b.size.x, 0.06, b.size.y)
-	pad.mesh = pad_box
-	pad.position = Vector3(c.x, 0.05, c.y)
-	pad.material_override = mat
-	pad.layers = EDITOR_LAYER
-	ghost_root.add_child(pad)
+	if area.has("polygon"):
+		var pad := TerrainRenderer.add_polygon_prism(ghost_root, area.polygon, 0.0, 0.06, tint)
+		if pad != null:
+			pad.material_override = mat
+			pad.layers = EDITOR_LAYER
+	else:
+		var pad := MeshInstance3D.new()
+		var pad_box := BoxMesh.new()
+		pad_box.size = Vector3(b.size.x, 0.06, b.size.y)
+		pad.mesh = pad_box
+		pad.position = Vector3(c.x, 0.05, c.y)
+		pad.material_override = mat
+		pad.layers = EDITOR_LAYER
+		ghost_root.add_child(pad)
 	for f: Dictionary in area.get("features", []):
-		var fb: Rect2 = f.bounds
+		var fb: Rect2 = f.get("bounds", Rect2())
 		var fc := fb.get_center()
 		var h := float(f.get("height", 1.0))
 		var wall := MeshInstance3D.new()
+		var wall_size := fb.size
+		var local_size_variant: Variant = f.get("local_size", null)
+		if local_size_variant is Vector2 and (local_size_variant as Vector2).x > 0.0 and (local_size_variant as Vector2).y > 0.0:
+			wall_size = local_size_variant
 		var wbox := BoxMesh.new()
-		wbox.size = Vector3(fb.size.x, h, fb.size.y)
+		wbox.size = Vector3(wall_size.x, h, wall_size.y)
 		wall.mesh = wbox
 		wall.position = Vector3(fc.x, h * 0.5, fc.y)
+		wall.rotation.y = -deg_to_rad(float(f.get("rotation_deg", 0.0)))
 		wall.material_override = mat
 		wall.layers = EDITOR_LAYER
 		ghost_root.add_child(wall)

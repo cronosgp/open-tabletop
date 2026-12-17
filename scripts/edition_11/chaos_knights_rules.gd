@@ -3,6 +3,7 @@ extends RefCounted
 ## Traitoris Lance detachment (000000806), enhancements, stratagems, and datasheet ability hooks.
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
 const Terrain = preload("res://scripts/edition_11/terrain.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
 const Secondary = preload("res://scripts/edition_11/chaos_knights_secondary_detachments.gd")
 const DatasheetAbilities = preload("res://scripts/edition_11/chaos_knights_unit_abilities.gd")
@@ -186,7 +187,8 @@ static func wound_bonus(state: Dictionary, squad: int, target_squad: int) -> int
 	if not is_chaos_knights_squad(state, squad) or not state.get("squads", {}).has(target_squad): return 0
 	var owner := int(state.squads[squad].get("owner", -1))
 	var bonus := 0
-	if has_dread(state, owner, "doom") and bool(state.squads[target_squad].get("battle_shocked", false)):
+	if has_dread(state, owner, "doom") and bool(state.squads[target_squad].get("battle_shocked", false)) \
+			and not EffectDescriptorEngine.is_authoritative("harbingers-wound"):
 		bonus += 1
 	for unit: Dictionary in state.get("units", {}).values():
 		if int(unit.get("squad", -1)) == squad and int(unit.get("wounds", 0)) > 0 and _slug(unit) == "war-dog-stalker":

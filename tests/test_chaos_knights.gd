@@ -14,6 +14,7 @@ const Attacks = preload("res://scripts/edition_11/attack_sequence.gd")
 const Groups = preload("res://scripts/edition_11/defender_groups.gd")
 const Stratagems = preload("res://scripts/edition_11/stratagems.gd")
 const Roster = preload("res://scripts/army_roster.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 
 var failures := 0
 
@@ -105,7 +106,10 @@ func _test_dread_and_traitoris_lance() -> void:
 	check(CKRules.select_dread_ability(state, 0, "despair", 1).get("error", "").is_empty(), "Paragons/Dread stacks Despair")
 	check(CKRules.enemy_leadership_penalty(state, 2) == 2, "Despair + Dominion extends 12 inch range and stacks -2 Leadership")
 	check(CKRules.select_dread_ability(state, 0, "doom", 1).get("error", "").is_empty(), "Selects Doom Dread")
-	check(CKRules.wound_bonus(state, 1, 2) == 1, "Doom grants +1 Wound against Battle-shocked target")
+	check(CKRules.wound_bonus(state, 1, 2) == 0, "Doom legacy Wound branch is guarded after declarative promotion")
+	var doom_ctx := {}
+	var doom_fired := EffectDescriptorEngine.apply_to_combat(state, 1, 2, 10, false, doom_ctx, {"keywords": {}})
+	check(int(doom_ctx.get("wound_modifier", 0)) == 1 and doom_fired.any(func(row: Dictionary) -> bool: return str(row.get("id", "")) == "harbingers-wound"), "Harbingers of Dread Doom authoritative descriptor grants +1 Wound against Battle-shocked target once")
 	check(Groups.profile(state, 10, false).invulnerable_target == 4 and Groups.profile(state, 10, true).invulnerable_target == 5, "Veil of Medrengard grants 4++ ranged and 5++ melee")
 
 func _test_attack_rules_and_abilities() -> void:

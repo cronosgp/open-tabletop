@@ -35,6 +35,13 @@ var _move_window_id := ""
 var _move_window_rev := -1
 var _move_placed_models: Dictionary = {}
 var _move_total_placements := 0
+## Consecutive movement fallbacks for the same pending move: cancel:true
+## retains pending_move by design, so repeated fallbacks mean every legal
+## placement/finish is failing (e.g. desperate escapes that cannot end
+## unengaged along the offered lines) — the deterministic breaker then
+## sweeps fanned escape translations directly instead of looping forever.
+var _move_cancel_streak := 0
+var _move_cancel_key := ""
 ## Deployment-setup options already successfully applied in the current
 ## setup window (action:model:target): loadout toggles otherwise flip
 ## forever (each toggle "succeeds") while setup-done stays unattempted.
@@ -306,12 +313,26 @@ func step(state: Dictionary, ai_player: int, roller: Callable = Callable()) -> D
 				var placed_mid := int(command.get("model", -1))
 				_move_placed_models[placed_mid] = int(_move_placed_models.get(placed_mid, 0)) + 1
 				_move_total_placements += 1
+			_move_cancel_streak = 0
 			return {"acted": true, "error": "", "command": command, "tag": last_tag, "attempts": attempts, "message": str(out.get("message", ""))}
 		illegal_attempts += 1
 		last_error = err
 	# Movement-window fallback: if finish-movement (cancel:false) errors,
 	# cancel the pending move cleanly so the window cannot cycle forever.
 	if not state.get("pending_move", {}).is_empty():
+		var pm_now: Dictionary = state.get("pending_move", {})
+		var streak_key := "%d:%d:%d" % [int(state.get("round", 1)), int(state.get("turn", 1)), int(pm_now.get("squad", -1))]
+		if streak_key == _move_cancel_key:
+			_move_cancel_streak += 1
+		else:
+			_move_cancel_key = streak_key
+			_move_cancel_streak = 1
+		if _move_cancel_streak >= 5:
+			var breaker := _break_movement_loop(state, ai_player, roller)
+			if not breaker.is_empty():
+				_move_cancel_streak = 0
+				breaker["attempts"] = attempts
+				return breaker
 		legal_attempts += 1
 		attempts += 1
 		var cancel_cmd := {"kind": MatchCommandService.FINISH_MOVEMENT, "cancel": true, "revision": int(state.get("revision", 0))}
@@ -456,6 +477,70 @@ func _movement_window_exhausted(state: Dictionary, sq: int, mid: int) -> bool:
 	return _move_total_placements >= maxi(3, living)
 
 
+## Deterministic movement-loop breaker: sweeps fanned translations of the
+## whole squad (away from the nearest enemy first) at 95%/60%/35% of each
+## model's remaining allowance, resetting placements via cancel between
+## attempts, until one translation places every model and finishes legally.
+## Returns an acted step result or {} when no translation works.
+func _break_movement_loop(state: Dictionary, ai_player: int, roller: Callable) -> Dictionary:
+	var pm: Dictionary = state.get("pending_move", {})
+	if pm.is_empty():
+		return {}
+	var sq := int(pm.get("squad", -1))
+	var models := _living_squad_models(state, sq)
+	if sq < 0 or models.is_empty():
+		return {}
+	var centroid := Vector2.ZERO
+	for mid: int in models:
+		centroid += Vector2(state.units[mid].position)
+	centroid /= float(models.size())
+	var foe_pos := centroid
+	var foe_best := INF
+	var foe_owner := 1 if ai_player == 2 else 2
+	for foe_sq: int in _living_owner_squads(state, foe_owner):
+		for foe_mid: int in _living_squad_models(state, foe_sq):
+			var fp := Vector2(state.units[foe_mid].position)
+			if centroid.distance_to(fp) < foe_best:
+				foe_best = centroid.distance_to(fp)
+				foe_pos = fp
+	var base_away := centroid - foe_pos
+	if base_away.length() < 0.001:
+		base_away = Vector2.RIGHT
+	base_away = base_away.normalized()
+	var half := Vector2(state.get("board_size", Vector2(43, 43))) * 0.5
+	for ang: float in [0.0, 45.0, -45.0, 90.0, -90.0, 135.0, -135.0, 180.0]:
+		var dir := base_away.rotated(deg_to_rad(ang))
+		for factor: float in [0.95, 0.6, 0.35]:
+			var reset_cmd := {"kind": MatchCommandService.FINISH_MOVEMENT, "cancel": true, "revision": int(state.get("revision", 0))}
+			var reset_out: Dictionary = MatchCommandService.execute(state, ai_player, reset_cmd, roller)
+			if not str(reset_out.get("error", "")).is_empty():
+				continue
+			var placed_all := true
+			for mid in models:
+				var pos := Vector2(state.units[mid].position)
+				var dest := pos + dir * Combat.movement_remaining(state, mid) * factor
+				dest = Vector2(clampf(dest.x, -half.x + 1.0, half.x - 1.0), clampf(dest.y, -half.y + 1.0, half.y - 1.0))
+				if dest.distance_to(pos) < 0.05:
+					placed_all = false
+					break
+				var place_cmd := {"kind": MatchCommandService.PLACE_MODEL, "model": mid, "destination": dest, "revision": int(state.get("revision", 0))}
+				var place_out: Dictionary = MatchCommandService.execute(state, ai_player, place_cmd, roller)
+				if not str(place_out.get("error", "")).is_empty():
+					last_error = str(place_out.get("error", ""))
+					placed_all = false
+					break
+			if not placed_all:
+				continue
+			var fin_cmd := {"kind": MatchCommandService.FINISH_MOVEMENT, "cancel": false, "revision": int(state.get("revision", 0))}
+			var fin_out: Dictionary = MatchCommandService.execute(state, ai_player, fin_cmd, roller)
+			if str(fin_out.get("error", "")).is_empty():
+				last_command = fin_cmd.duplicate(true)
+				last_tag = "movement-loop-breaker"
+				return {"acted": true, "error": "", "command": fin_cmd, "tag": last_tag, "message": str(fin_out.get("message", ""))}
+			last_error = str(fin_out.get("error", ""))
+	return {}
+
+
 func _movement_actions(state: Dictionary, ai_player: int, rev: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var pm: Dictionary = state.get("pending_move", {})
@@ -472,12 +557,45 @@ func _movement_actions(state: Dictionary, ai_player: int, rev: int) -> Array[Dic
 				var step_len := minf(delta.length() - 0.1, Combat.movement_remaining(state, mid) * 0.65)
 				if step_len > 0.25:
 					var dest := pos + delta.normalized() * step_len
-					out.append({"command": {"kind": MatchCommandService.PLACE_MODEL, "model": mid, "destination": dest, "revision": rev}, "weight": 1, "tag": "place-model"})
-					any_place_offered = true
+					var dests: Array[Vector2] = [dest]
+					# Desperate escapes must END unengaged: placing toward
+					# the goal keeps the unit in combat and every finish
+					# then fails ("move must end unengaged") while cancel
+					# retains the pending move — an infinite loop. Escape
+					# placements run away from the nearest enemy; offer
+					# fanned angles at full and short distances so a legal
+					# unengaged endpoint exists even when the direct line
+					# is blocked by terrain or the board edge.
+					if str(pm.get("move_type", "")) == "desperate_escape":
+						var foe_pos := pos
+						var foe_best := INF
+						var foe_owner := 1 if ai_player == 2 else 2
+						for foe_sq: int in _living_owner_squads(state, foe_owner):
+							for foe_mid: int in _living_squad_models(state, foe_sq):
+								var fp := Vector2(state.units[foe_mid].position)
+								if pos.distance_to(fp) < foe_best:
+									foe_best = pos.distance_to(fp)
+									foe_pos = fp
+						var away := pos - foe_pos
+						dests = []
+						if away.length() > 0.001:
+							var half := Vector2(state.get("board_size", Vector2(43, 43))) * 0.5
+							var remaining := Combat.movement_remaining(state, mid)
+							for ang: float in [0.0, 45.0, -45.0, 90.0, -90.0]:
+								for dist_factor: float in [0.95, 0.45]:
+									var cand := pos + away.normalized().rotated(deg_to_rad(ang)) * remaining * dist_factor
+									cand = Vector2(clampf(cand.x, -half.x + 1.0, half.x - 1.0), clampf(cand.y, -half.y + 1.0, half.y - 1.0))
+									if cand.distance_to(pos) > 0.25 and not dests.has(cand):
+										dests.append(cand)
+						if dests.is_empty():
+							dests = [dest]
+					for cand_dest: Vector2 in dests:
+						out.append({"command": {"kind": MatchCommandService.PLACE_MODEL, "model": mid, "destination": cand_dest, "revision": rev}, "weight": 2 if dests.size() > 1 else 1, "tag": "place-model"})
+						any_place_offered = true
 					# Reserves/Deep-Strike ingress must set up within 6" of a
 					# battlefield edge; offer an edge-snapped variant too.
 					var edge := _edge_point(state, dest)
-					if edge.distance_to(dest) > 0.01:
+					if edge.distance_to(dest) > 0.01 and str(pm.get("move_type", "")) != "desperate_escape":
 						out.append({"command": {"kind": MatchCommandService.PLACE_MODEL, "model": mid, "destination": edge, "revision": rev}, "weight": 2, "tag": "place-model-ingress"})
 		out.append({"command": {"kind": MatchCommandService.FINISH_MOVEMENT, "cancel": false, "revision": rev}, "weight": 3, "tag": "finish-movement"})
 		if not any_place_offered:

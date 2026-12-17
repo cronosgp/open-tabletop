@@ -11,10 +11,32 @@ func make_game(host: bool) -> void:
 	game.awakened_dynasty_choice.button_pressed = true
 	game.stratagem_choice.button_pressed = true
 	game.attack_reroll_choice.button_pressed = true
+	# Keep the frozen hit checkpoint direct: Gladius doctrines would open
+	# an Armour of Contempt defensive window before the dice are rolled.
+	game.combat_doctrines_choice.button_pressed = false
 	game.defender_choice.button_pressed = false
-	F.populate(game, 1 if host else 2)
+	var fixture_owner: int = 1 if host else 2
+	F.populate(game, fixture_owner)
+	var fixture_list: Dictionary = game.saved_army_pickers[fixture_owner].get_selected_metadata()
+	var saved_fixture: Dictionary = game.army_builder.store.save_list(fixture_list)
+	game._refresh_army_choices()
+	var fixture_picker: OptionButton = game.saved_army_pickers[fixture_owner]
+	for fixture_index in range(fixture_picker.item_count):
+		var fixture_candidate: Variant = fixture_picker.get_item_metadata(fixture_index)
+		if fixture_candidate is Dictionary and str(fixture_candidate.get("id", "")) == str(saved_fixture.get("id", fixture_list.get("id", ""))):
+			fixture_picker.select(fixture_index)
+			break
 	game.saved_training_consent.button_pressed = true
 	game._start_saved_match(false)
+func select_fixture_list(owner: int) -> void:
+	var picker: OptionButton = game.saved_army_pickers[owner]
+	for index in range(picker.item_count):
+		var candidate: Variant = picker.get_item_metadata(index)
+		if candidate is Dictionary and str(candidate.get("id", "")) == "awakened-fixture-%d" % owner:
+			picker.select(index)
+			if game.network_army_picker != null and index < game.network_army_picker.item_count:
+				game.network_army_picker.select(index)
+			return
 func wait_for(predicate: Callable, label: String) -> bool:
 	for attempt in range(180):
 		if predicate.call(): return true
@@ -27,6 +49,8 @@ func run() -> void:
 	if host:
 		if "--restored-host" not in OS.get_cmdline_user_args():
 			game._host()
+			select_fixture_list(1)
+			game._submit_saved_army()
 			if not await wait_for(func(): return A.needs_setup(game.state), "attachment declaration"): quit(1); return
 			var identity: String = game.state.pack_hash
 			if not await wait_for(func(): return game.state.revision == 1, "guest assignment"): quit(1); return
@@ -63,6 +87,9 @@ func run() -> void:
 		quit()
 		return
 	game._join()
+	if not await wait_for(func(): return game.status.text == "State synchronized with host.", "initial snapshot"): quit(1); return
+	select_fixture_list(2)
+	game._submit_saved_army()
 	if not await wait_for(func(): return A.needs_setup(game.state), "Overlord selection"): quit(1); return
 	game.request_awakened_attachment.rpc_id(1, 1, 0)
 	game.request_awakened_attachment.rpc_id(1, 4, -1)
@@ -81,14 +108,23 @@ func run() -> void:
 	game.free()
 	await create_timer(1.1).timeout
 	make_game(false)
-	game._join()
-	if not await wait_for(func(): return game.state.revision == 2, "restored checkpoint"): quit(1); return
+	var restored_synced := false
+	for join_attempt in range(12):
+		game._join()
+		for wait_attempt in range(40):
+			await create_timer(0.1).timeout
+			if game.state.revision == 2:
+				restored_synced = true
+				break
+		if restored_synced: break
+		game._offline("Retry restored join")
+	assert(restored_synced, "restored checkpoint sync")
 	assert(game.state.pending_attack.current.checkpoint.hit_modifier == 1 and A.hit_bonus(game.state, 4) == 1)
 	game.request_awakened_attachment.rpc_id(1, -1, 2)
-	game.request_command_reaction.rpc_id(1, 4, "command-re-roll", 1, 0)
+	game.request_command_reaction.rpc_id(1, game._stratagem_choice_payload(4, "command-re-roll", 0), 1)
 	await create_timer(0.15).timeout
 	assert(game.state.revision == 2 and game.state.cp[2] == 3)
-	game.request_command_reaction.rpc_id(1, 4, "command-re-roll", 2, 0)
+	game.request_command_reaction.rpc_id(1, game._stratagem_choice_payload(4, "command-re-roll", 0), 2)
 	if not await wait_for(func(): return game.state.revision == 3, "completed attack"): quit(1); return
 	assert(game.state.cp[2] == 2 and game.state.last_attack.pools[0].hit_modifier == 1)
 	print("11E AWAKENED CLIENT: PASS")

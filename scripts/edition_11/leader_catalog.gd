@@ -223,6 +223,10 @@ const ATTACHMENTS := {
 }
 
 static func army_has_calgar(state: Dictionary, player: int) -> bool:
-	for model: int in state.get("units", {}):
-		if state.units[model].get("owner", -1) == player and str(state.units[model].get("definition_id", "")).get_slice(":", 3) == "marneus-calgar": return true
+	var units: Dictionary = state.get("units", {})
+	for model: int in units:
+		var unit_value: Variant = units[model]
+		if not unit_value is Dictionary: continue
+		var unit: Dictionary = unit_value
+		if int(unit.get("owner", -1)) == player and str(unit.get("definition_id", "")).get_slice(":", 3) == "marneus-calgar": return true
 	return false

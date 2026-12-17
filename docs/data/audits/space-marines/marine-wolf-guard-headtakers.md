@@ -19,7 +19,7 @@ The MFM resolves the duplicated six-model prices and identifies the exact role m
 
 ## Integrated local scope
 
-The profile preserves separate model roles. Wolf Guard Headtakers have M7, T5, Sv3+, W3, Ld6+, OC1 and a 40 mm base. Hunting Wolves have M10, T4, Sv6+, W1, Ld8+, OC0 and a source-listed 60 × 35.5 mm oval base. Runtime geometry represents the wolf oval with a labelled 30 mm circular proxy; it is not an exact base shape.
+The profile preserves separate model roles. Wolf Guard Headtakers have M7, T5, Sv3+, W3, Ld6+, OC1 and a 40 mm base. Hunting Wolves have M10, T4, Sv6+, W1, Ld8+, OC0 and a source-listed 60 × 35.5 mm oval base. Runtime geometry applies the exact oval via the `wolf-guard-headtakers:hunting-wolf` role override in `base_footprint_overrides.json` (`wahapedia_11e_exact`, 1" pivot) at spawn; Headtakers keep the circular 40 mm base.
 
 The default Headtaker carries a Heavy Bolt Pistol and paired Master-crafted Power Weapons. Any Headtaker can replace the paired weapons with a Master-crafted Power Weapon and Storm Shield, granting that model a 4+ invulnerable save. Hunting Wolves use Teeth and Claws.
 
@@ -48,6 +48,8 @@ The focused three-sheet run passed **5/5 processes** on 30 October at `.tools/ve
 The 30 October role-aware price audit reconciles each duplicate export cost row against the official MFM role mapping and checks selectable prices only for the two compatible, priced constructions. It passes as part of the **161/161** strict fixed-data comparison. The 30 October targeted batch passed **9/9 processes** at `.tools/verification/20261030T035752327644Z/results.json` (SHA-256 `467535c10b9f27f1fcfa99407abdf9a4f2470923e41ebb1820ba5a7c967f9768`; offline; no cleanup diagnostics). This closes the duplicate-row comparison issue; unpriced legal role mixes and exact oval geometry still keep the local scope partial.
 
 Latest linked-sheet regression passed **15/15 processes** at `.tools/verification/20261030T102146906553Z/results.json` (SHA-256 `daa3134c46d55086618e0a01ec438cbd5e431470fef33759c66a01e2cbdd5cde`; `network: false`, legacy starter staged, no cleanup diagnostics). It rechecks the two admitted MFM-priced mixes; other role mixes without explicit MFM prices and exact oval-base geometry remain open.
+
+**Addendum — 13 December 2026 (pre-playtest Track 2):** the exact-oval limitation above is closed. `PreparedTraining` already applied `BaseGeometry.resolve_profile_base("wolf-guard-headtakers", loadout, "hunting-wolf")` at spawn (generic profile base first, role base overwriting); `tests/test_wolf_guard_headtakers.gd` now asserts the resolved and spawned oval (60 × 35.5 mm, `wahapedia_11e_exact`, 1" pivot), the circular 40 mm Headtaker base, post-split base retention, three-copy tier totals (115+115+125 and 230+230+240), and fail-closed reasons for Headtakers-only and unpriced 7/9/11-model mixes. No pricing change was needed: every Wahapedia-compatible MFM-priced composition (3+3, 6+6) is admitted. The scope remains partial only for the unpriced role mixes. Crusader Squad likewise gained a multi-model public Righteous Zeal confirm regression (coherent closest-reachable pass, short-stop exact-error rejection, wall-detour placement); its bounded route/coherency search remains partial.
 
 ## Saved Army Builder equipment — 14 November 2026
 

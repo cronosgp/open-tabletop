@@ -114,8 +114,8 @@ static func _vanguard_wound_reroll(state: Dictionary, squad: int, melee: bool) -
 	if str(state.get("phase", "")) != ("fight" if melee else "shooting"): return "none"
 	var doctrines: Dictionary = state.get("combat_doctrines", {})
 	var owner := int(state.get("squads", {}).get(squad, {}).get("owner", -1))
-	var det := Doctrines.detachment_for(state, owner) if owner in [1, 2] and Doctrines.enabled(state) else str(doctrines.get("detachment", ""))
-	if det != "phobos-shock-force": return "none"
+	var phobos_shock := owner in [1, 2] and Doctrines.enabled(state) and Doctrines.has_detachment(state, owner, "phobos-shock-force") if owner in [1, 2] else str(doctrines.get("detachment", "")) == "phobos-shock-force"
+	if not phobos_shock: return "none"
 	var ambush_marks: Dictionary = doctrines.get("vanguard_ambushers", {})
 	return "ones" if int(ambush_marks.get(squad, -1)) == int(state.get("turn", -2)) else "none"
 
@@ -134,6 +134,17 @@ static func _combine_wound_rerolls(current: String, additional: String) -> Strin
 static func _int_like(value: Variant) -> bool:
 	return (value is int or value is float) and is_finite(float(value)) and float(value) == floorf(float(value))
 
+static func _has_declarative_trigger(context: Dictionary, trigger_name: String) -> bool:
+	var outcomes: Variant = context.get("declarative_effects", [])
+	if not outcomes is Array:
+		return false
+	for outcome_value: Variant in outcomes:
+		if outcome_value is Dictionary:
+			var outcome_dict: Dictionary = outcome_value
+			if str(outcome_dict.get("trigger", "")) == trigger_name:
+				return true
+	return false
+
 static func _declarative_sum(context: Dictionary, trigger_name: String) -> int:
 	var total := 0
 	for outcome: Variant in context.get("declarative_effects", []):
@@ -143,17 +154,65 @@ static func _declarative_sum(context: Dictionary, trigger_name: String) -> int:
 
 static func _fill_pipe(pipe: Dictionary, context: Dictionary, trigger_name: String, final_delta: int, engine_label: String) -> Dictionary:
 	var declarative_total := 0
-	for outcome: Variant in context.get("declarative_effects", []):
-		if outcome is Dictionary and str(outcome.get("trigger", "")) == trigger_name:
-			ModifierPipeline.add_entry(pipe, str(outcome.get("source_id", "")), str(outcome.get("label", "")), ModifierPipeline.LAYER_ADD, outcome.get("value", 0))
-			if outcome.get("value", null) is int:
-				declarative_total += int(outcome["value"])
+	for outcome_value: Variant in context.get("declarative_effects", []):
+		if not outcome_value is Dictionary:
+			continue
+		var outcome: Dictionary = outcome_value
+		if str(outcome.get("trigger", "")) != trigger_name:
+			continue
+		var emitted := false
+		var entries_value: Variant = outcome.get("entries", [])
+		if entries_value is Array:
+			for entry_value: Variant in entries_value:
+				if not entry_value is Dictionary:
+					continue
+				var entry: Dictionary = entry_value
+				var layer := int(entry.get("layer", ModifierPipeline.LAYER_ADD))
+				var value: Variant = entry.get("value", outcome.get("value", 0))
+				ModifierPipeline.add_entry(
+					pipe,
+					str(entry.get("source_id", outcome.get("source_id", ""))),
+					str(entry.get("label", outcome.get("label", ""))),
+					layer,
+					value,
+					str(entry.get("note", ""))
+				)
+				emitted = true
+				if layer == ModifierPipeline.LAYER_ADD and value is int:
+					declarative_total += int(value)
+		if not emitted:
+			var fallback_layer := ModifierPipeline.LAYER_ADD
+			var fallback_value: Variant = outcome.get("value", 0)
+			ModifierPipeline.add_entry(pipe, str(outcome.get("source_id", "")), str(outcome.get("label", "")), fallback_layer, fallback_value)
+			if fallback_value is int:
+				declarative_total += int(fallback_value)
 	var residual := final_delta - declarative_total
 	if residual != 0:
 		ModifierPipeline.add_entry(pipe, "engine", engine_label, ModifierPipeline.LAYER_ADD, residual)
 	elif declarative_total == 0 and final_delta != 0:
 		ModifierPipeline.add_entry(pipe, "engine", engine_label, ModifierPipeline.LAYER_ADD, final_delta)
 	return ModifierPipeline.evaluate(pipe)
+
+## Resolves a weapon skill characteristic through the ModifierPipeline so a
+## stratagem Set (11e §04 Set stage) applies before Add/Sub skill modifiers.
+## With no Set active this is numerically identical to the legacy additive
+## path (clamped 2..6); torrent/unskilled (non-positive) skills pass through.
+## Returns {"value": skill, "pipe": evaluate-result or {}} — the pipe is only
+## populated when a Set actually fired, keeping breakdowns parity-identical
+## otherwise.
+static func _resolve_skill_with_set(state: Dictionary, squad: int, melee: bool, base_skill: Variant, skill_modifier: int, ignore_skill_modifiers: bool) -> Dictionary:
+	if not base_skill is int or int(base_skill) <= 0:
+		return {"value": base_skill, "pipe": {}}
+	var set_skill := StratagemEffects.set_weapon_skill(state, squad, melee) if melee else StratagemEffects.set_ballistic_skill(state, squad, melee)
+	if set_skill <= 0:
+		return {"value": WeaponCharacteristics.apply_skill_modifier(base_skill, skill_modifier, ignore_skill_modifiers), "pipe": {}}
+	var pipe := ModifierPipeline.skill_pipe(int(base_skill))
+	if not ignore_skill_modifiers:
+		ModifierPipeline.add_entry(pipe, "stratagem-effects:set-skill", "Set %s (stratagem)" % ("WS" if melee else "BS"), ModifierPipeline.LAYER_SET, set_skill)
+		if skill_modifier != 0:
+			ModifierPipeline.add_entry(pipe, "engine", "Engine skill modifiers", ModifierPipeline.LAYER_ADD, -skill_modifier)
+	var result := ModifierPipeline.evaluate(pipe)
+	return {"value": result.final, "pipe": result}
 
 ## Builds the structured modifier breakdown consumed by golden masters and the
 ## combat preview UI. Numeric finals always mirror the context/profile the
@@ -172,16 +231,16 @@ static func _modifier_breakdown(context: Dictionary, profile: Dictionary, defens
 	var base_str := int(base_weapon.get("strength", profile.get("strength", 1))) if _int_like(base_weapon.get("strength", profile.get("strength", 1))) else 1
 	var final_str := int(profile.get("strength", base_str)) if _int_like(profile.get("strength", base_str)) else base_str
 	var str_pipe := ModifierPipeline.strength_pipe(base_str)
-	if final_str - base_str != 0:
-		ModifierPipeline.add_entry(str_pipe, "engine", "Engine Strength modifiers", ModifierPipeline.LAYER_ADD, final_str - base_str)
+	if final_str - base_str != 0 or _has_declarative_trigger(context, "strength_modifier"):
+		_fill_pipe(str_pipe, context, "strength_modifier", final_str - base_str, "Engine Strength modifiers")
 	var strength_result := ModifierPipeline.evaluate(str_pipe)
 	var damage_result: Dictionary
 	if _int_like(base_weapon.get("damage", 1)) and _int_like(profile.get("damage", 1)):
 		var base_dmg := int(base_weapon.get("damage", 1))
 		var final_dmg := int(profile.get("damage", base_dmg))
 		var dmg_pipe := ModifierPipeline.damage_pipe(base_dmg)
-		if final_dmg - base_dmg != 0:
-			ModifierPipeline.add_entry(dmg_pipe, "engine", "Engine Damage modifiers", ModifierPipeline.LAYER_ADD, final_dmg - base_dmg)
+		if final_dmg - base_dmg != 0 or _has_declarative_trigger(context, "damage_modifier"):
+			_fill_pipe(dmg_pipe, context, "damage_modifier", final_dmg - base_dmg, "Engine Damage modifiers")
 		damage_result = ModifierPipeline.evaluate(dmg_pipe)
 	else:
 		damage_result = {"stat": "damage", "base": 1, "raw_delta": 0, "clamped_delta": 0, "final": profile.get("damage", 1), "clamped": false, "ignored": false, "entries": []}
@@ -197,7 +256,7 @@ static func _modifier_breakdown(context: Dictionary, profile: Dictionary, defens
 			if _keyword_active(profile_keywords[key]):
 				keywords.append(str(key))
 	_record_modifier_sources([hit_pipe, wound_pipe, ap_pipe, strength_result, damage_result])
-	return {
+	var breakdown := {
 		"hit": _pipe_result(hit_pipe, "hit_roll"),
 		"wound": _pipe_result(wound_pipe, "wound_roll"),
 		"ap": ModifierPipeline.evaluate(ap_pipe),
@@ -208,6 +267,22 @@ static func _modifier_breakdown(context: Dictionary, profile: Dictionary, defens
 		"rerolls": {"hit_reroll": str(context.get("hit_reroll", "none")), "wound_reroll": str(context.get("wound_reroll", "none"))},
 		"declarative_effects": context.get("declarative_effects", []).duplicate(true) if context.get("declarative_effects", null) is Array else [],
 	}
+	# Skill Set attribution is opt-in evidence only: the key appears solely
+	# when a stratagem Set fired, so default breakdowns keep exact parity.
+	var skill_pipe_value: Variant = context.get("skill_pipe", null)
+	if skill_pipe_value is Dictionary:
+		var skill_pipe: Dictionary = skill_pipe_value
+		if not skill_pipe.is_empty():
+			breakdown["skill"] = skill_pipe.duplicate(true)
+			_record_modifier_sources([skill_pipe])
+	# Structured Plunging Fire adjudication (applies plus why not when it does
+	# not) drives the dedicated preview/receipt chip and tooltip explanation.
+	var plunging_value: Variant = context.get("plunging_fire_details", null)
+	if plunging_value is Dictionary:
+		var plunging_details: Dictionary = plunging_value
+		if not plunging_details.is_empty():
+			breakdown["plunging_fire"] = plunging_details.duplicate(true)
+	return breakdown
 
 static func _keyword_active(val: Variant) -> bool:
 	if val == null:
@@ -475,7 +550,7 @@ static func _weapon_targets_one_unit(state: Dictionary, entries: Array, model: i
 		if row.get("target", -1) != target: return false
 	return true
 
-static func legal_targets(state: Dictionary, model: int, melee: bool, weapon_id: String = "", profile_id: String = "", indirect_shooting: bool = false, point_blank_preview: bool = false) -> Array[int]:
+static func legal_targets(state: Dictionary, model: int, melee: bool, weapon_id: String = "", profile_id: String = "", indirect_shooting: bool = false, point_blank_preview: bool = false, only_target: int = -1) -> Array[int]:
 	var result: Array[int] = []
 	if not state.units.has(model) or state.units[model].wounds <= 0 or not state.units[model].get("on_battlefield", true): return result
 	var unit: Dictionary = state.units[model]
@@ -493,7 +568,11 @@ static func legal_targets(state: Dictionary, model: int, melee: bool, weapon_id:
 	var heavy_model := Traits.heavy_model(unit)
 	if siege_shield_profile and (melee or UnitAbilities.identity(unit) != "vindicator" or not UnitAbilities.has(state, int(unit.squad), "siege-shield") or not _is_owners_shooting_phase(state, int(unit.squad)) or not engaged_shooter): return result
 	if not melee and engaged_shooter and (state.squads[unit.squad].advanced or (not heavy_model and not weapon.keywords.get("close-quarters", false))): return result
-	for target: int in state.squads:
+	var squads_map: Dictionary = state.squads
+	var target_list: Array = [only_target] if only_target >= 0 else squads_map.keys()
+	for target_value: Variant in target_list:
+		var target := int(target_value)
+		if not squads_map.has(target): continue
 		if state.squads[target].owner == unit.owner or Geometry.alive(state, target).is_empty(): continue
 		if not melee and EmperorsChildrenRules.thrill_seekers_target_blocked(state, unit.squad, target, state.phase): continue
 		if GenestealerCultsRules.coordinated_trap_target_blocked(state, unit.squad, target): continue
@@ -604,13 +683,19 @@ static func single_target(state: Dictionary, squad: int, target: int, melee: boo
 				if not extra: ordinary = true
 				entries.append({"model": model, "target": target, "weapon": option.weapon, "profile": option.profile, "amount": UnitAbilities.melee_attack_count(state, model, option.stats)})
 			continue
-		if target in legal_targets(state, model, melee, "", "", false, point_blank_preview):
+		if target in legal_targets(state, model, melee, "", "", false, point_blank_preview, target):
 			var attacks: Variant = Equipment.select(state, model, melee).stats.attacks
 			entries.append({"model": model, "target": target, "amount": UnitAbilities.melee_attack_count(state, model, Equipment.select(state, model, true).stats) if melee else 1})
 	return entries
 
 static func defender(state: Dictionary, target: int, melee: bool = false) -> Dictionary:
 	return Groups.defender(state, target, melee)
+
+static func _cached_defender(state: Dictionary, target: int, melee: bool, cache: Dictionary) -> Dictionary:
+	var key := "%d:%s" % [target, melee]
+	if not cache.has(key):
+		cache[key] = defender(state, target, melee)
+	return cache[key]
 
 static func prepare(state: Dictionary, squad: int, melee: bool, entries: Array, lethal: bool, hail_target: int = -1, indirect_shooting: bool = false) -> Dictionary:
 	var optics := UnitAbilities.Detection.selection(state)
@@ -628,7 +713,7 @@ static func prepare(state: Dictionary, squad: int, melee: bool, entries: Array, 
 	for model: int in Geometry.alive(state, squad):
 		if TargetAuguryWeb.active(state, model): return _prepare_equipped(state, squad, melee, entries, lethal, hail_target, indirect_shooting)
 	if UnitAbilities.enabled(state) or DrukhariRules.enabled(state) or EmperorsChildrenRules.enabled(state) or GenestealerCultsRules.enabled(state) or GreyKnightsRules.enabled(state) or AdeptusCustodesRules.enabled(state) or FactionRegistry.any_rules_module_enabled(state): return _prepare_equipped(state, squad, melee, entries, lethal, hail_target, indirect_shooting)
-	if Doctrines.detachment_for(state, int(state.squads[squad].get("owner", -1))) == "ironstorm-spearhead": return _prepare_equipped(state, squad, melee, entries, lethal, hail_target, indirect_shooting)
+	if Doctrines.has_detachment(state, int(state.squads[squad].get("owner", -1)), "ironstorm-spearhead"): return _prepare_equipped(state, squad, melee, entries, lethal, hail_target, indirect_shooting)
 	var ability_error := Hail.choice_error(state, squad, hail_target, melee)
 	if not ability_error.is_empty(): return {"error": ability_error}
 	if hail_target != -1:
@@ -674,6 +759,7 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 	var ordinary_weapons: Dictionary = {}
 	var hazardous_slots: Dictionary = {}
 	var indirect_assignments := 0
+	var defender_cache: Dictionary = {}
 	for row: Variant in entries:
 		if not row is Dictionary or row.size() not in [3, 5]: return {"error": "Invalid equipped attack assignment."}
 		for key in ["model", "target", "amount"]:
@@ -694,8 +780,9 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 			if not elevation_error.is_empty(): return {"error": elevation_error}
 			sight = Terrain.targeting(state, model, row.target)
 		var raw_context := {"weapon_count": 1, "distance_inches": 0.0, "heavy_eligible": false, "target_model_count": Geometry.alive(state, row.target).size(), "target_engaged": Queue.engaged(state, row.target), "single_target_for_cleave": _weapon_targets_one_unit(state, entries, model, choice.weapon, row.target, melee)}
-		raw_context.target_keywords = Traits.target_keywords(state, row.target)
-		var raw_error := Attacks._validate(weapon, defender(state, row.target, melee), raw_context)
+		var target_keywords: Array[String] = Traits.target_keywords(state, row.target)
+		raw_context.target_keywords = target_keywords
+		var raw_error := Attacks._validate(weapon, _cached_defender(state, row.target, melee, defender_cache), raw_context)
 		if not raw_error.is_empty(): return {"error": raw_error}
 		var random_melee: bool = melee and Attacks.RandomStat.random(weapon.attacks)
 		if not melee and not Traits.heavy_model(state.units[model]):
@@ -716,8 +803,8 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 		totals[slot] = int(totals.get(slot, 0)) + row.amount
 		if random_melee and (row.amount != 1 or totals[slot] != 1): return {"error": "A random-A melee weapon currently assigns one whole weapon to one target; split declarations are unavailable."}
 		if not melee and totals[slot] != 1: return {"error": "Each ranged weapon instance has one target."}
-		if row.target not in legal_targets(state, model, melee, choice.weapon, choice.profile, indirect_shooting): return {"error": "Selected profile cannot target this unit (range, visibility, engagement or Advance)."}
-		var context := {"weapon_count": 1, "use_lethal_hits": lethal, "benefit_of_cover": false, "hit_modifier": Awakened.hit_bonus(state, squad) + AncientFury.hit_bonus(state, squad), "attack_sources": [], "target_keywords": raw_context.target_keywords.duplicate(), "target_model_count": raw_context.target_model_count, "target_engaged": raw_context.target_engaged}
+		if row.target not in legal_targets(state, model, melee, choice.weapon, choice.profile, indirect_shooting, false, row.target): return {"error": "Selected profile cannot target this unit (range, visibility, engagement or Advance)."}
+		var context := {"weapon_count": 1, "use_lethal_hits": lethal, "benefit_of_cover": false, "hit_modifier": Awakened.hit_bonus(state, squad) + AncientFury.hit_bonus(state, squad), "attack_sources": [], "target_keywords": target_keywords.duplicate(), "target_model_count": raw_context.target_model_count, "target_engaged": raw_context.target_engaged, "target_visible": bool(sight.get("visible", false)) if not melee else true}
 		context.martial_paragon = MarineEnhancements.martial_paragon_active(state, squad)
 		var armoured_wrath := DetachmentStratagems.armoured_wrath_context(state, squad)
 		if not armoured_wrath.is_empty():
@@ -782,7 +869,7 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 			context.hit_reroll = _combine_rerolls(str(context.get("hit_reroll", "none")), ik_hit_reroll)
 		if SpearheadAtArms.armiger_has_bonded_enhancement(state, squad, "mentors-pride") and not context.get("snap_shooting", false) and not context.get("indirect_fire", false):
 			context.hit_reroll = _combine_rerolls(str(context.get("hit_reroll", "none")), "ones")
-		var cc_hit_reroll := CanoptekCourt.hit_reroll_mode(state, squad)
+		var cc_hit_reroll := "" if EffectDescriptorEngine.is_authoritative("canoptek-hit-reroll") or EffectDescriptorEngine.is_authoritative("canoptek-hit-reroll-full") else CanoptekCourt.hit_reroll_mode(state, squad)
 		if not cc_hit_reroll.is_empty() and not context.get("snap_shooting", false) and not context.get("indirect_fire", false):
 			context.hit_reroll = _combine_rerolls(str(context.get("hit_reroll", "none")), cc_hit_reroll)
 		var lov_hit_reroll := VotannRules.hit_reroll(state, squad, model, row.target, melee)
@@ -948,8 +1035,9 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 				profile.keywords["sustained-hits"] = maxi(int(profile.keywords.get("sustained-hits", 0)), 1)
 		if walking_fortress:
 			profile.keywords.erase("heavy")
-			context.hit_modifier += 1
-		var target_defense := defender(state, row.target, melee)
+			if not EffectDescriptorEngine.is_authoritative("gravis-hit"):
+				context.hit_modifier += 1
+		var target_defense := _cached_defender(state, row.target, melee, defender_cache)
 		if not target_defense.error.is_empty(): return target_defense
 		var defensive_modifier := UnitAbilities.defensive_wound_modifier(state, row.target, int(profile.strength), int(target_defense.toughness), melee)
 		defensive_modifier += VotannRules.defender_wound_modifier(state, row.target, int(profile.strength), int(target_defense.toughness)) + EmperorsChildrenRules.defender_wound_modifier(state, row.target, int(profile.strength), int(target_defense.toughness), melee) + GenestealerCultsRules.defender_wound_modifier(state, row.target, int(profile.strength), int(target_defense.toughness), melee) + AdeptusCustodesRules.defender_wound_modifier(state, row.target, int(profile.strength), int(target_defense.toughness), melee) + FactionRegistry.hook_defender_wound_modifier(state, row.target, int(profile.strength), int(target_defense.toughness), melee)
@@ -1137,7 +1225,8 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 				context.free_wound_reroll = true
 				context.free_wound_reroll_source = "Venator Omni-auspex"
 				context.venator_successful_twos_choice = true
-		if Doctrines.enduring_vengeance(state, squad) and not context.get("snap_shooting", false):
+		if Doctrines.enduring_vengeance(state, squad) and not context.get("snap_shooting", false) \
+				and not EffectDescriptorEngine.is_authoritative("ironclad-hit-reroll"):
 			context.hit_reroll = _combine_rerolls(str(context.get("hit_reroll", "none")), "ones")
 		if MarineEnhancements.venerable_hit_reroll(state, squad) and not context.get("snap_shooting", false) and not context.get("indirect_fire", false):
 			context.hit_reroll = _combine_rerolls(str(context.get("hit_reroll", "none")), "ones")
@@ -1234,15 +1323,26 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 		var ignore_skill_modifiers := DetachmentStratagems.might_ignore_active(state, squad) or DetachmentStratagems.unbowed_conviction_active(state, squad) or DetachmentStratagems.spoor_of_the_unholy_active(state, squad) or UnitAbilities.Techmarine.characteristic_modifier_ignore_active(state, model) or UnitAbilities.has(state, squad, "deathwing") or vindicator_siege_shield or weapon_sentinels or AdeptusCustodesRules.ignores_bs_modifiers(state, squad, melee) or FactionRegistry.hook_ignores_bs_modifiers(state, squad, melee)
 		var skill_modifier := WeaponCharacteristics.modifier(state, squad, model, skill_characteristic)
 		if UnitAbilities.slayer_oath_active(state, squad, row.target) or VotannRules.ignores_bs_modifiers(state, squad, melee): skill_modifier = maxi(0, skill_modifier)
-		var plunging_fire := not melee and Terrain.plunging_fire_applies(state, model, row.target, sight)
+		var plunging_details: Dictionary = {}
+		var plunging_fire := false
+		if not melee:
+			plunging_details = Terrain.plunging_fire_details(state, model, row.target, sight)
+			plunging_fire = bool(plunging_details.get("applies", false))
+			context["plunging_fire_details"] = plunging_details
 		if plunging_fire:
 			skill_modifier += 1
 			context.plunging_fire = true
-		profile.skill = WeaponCharacteristics.apply_skill_modifier(profile.skill, skill_modifier, ignore_skill_modifiers)
+		var skill_resolution := _resolve_skill_with_set(state, squad, melee, profile.skill, skill_modifier, ignore_skill_modifiers)
+		profile.skill = skill_resolution.value
+		var skill_pipe_value: Variant = skill_resolution.get("pipe", {})
+		if skill_pipe_value is Dictionary:
+			var skill_pipe: Dictionary = skill_pipe_value
+			if not skill_pipe.is_empty(): context["skill_pipe"] = skill_pipe
 		profile.attacks = 1
-		if bool(state.get("declarative_effects_enabled", false)):
-			context["declarative_effects"] = EffectDescriptorEngine.apply_to_combat(state, squad, row.target, model, melee, context, profile)
-		context["modifier_breakdown"] = _modifier_breakdown(context, profile, defender(state, row.target, melee), weapon)
+		# Authoritative descriptors always run; pilot descriptors remain behind
+		# state["declarative_effects_enabled"] inside the engine.
+		context["declarative_effects"] = EffectDescriptorEngine.apply_to_combat(state, squad, row.target, model, melee, context, profile)
+		context["modifier_breakdown"] = _modifier_breakdown(context, profile, _cached_defender(state, row.target, melee, defender_cache), weapon)
 		var signature := {"skill": profile.skill, "strength": profile.strength, "ap": profile.ap, "damage": profile.damage, "keywords": profile.keywords}
 		var key := "%d:%s:%s:%d" % [row.target, var_to_str(signature), str(context.benefit_of_cover), context.hit_modifier]
 		if plunging_fire: key += ":plunging-fire"
@@ -1269,8 +1369,25 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 		for slot: String in selected:
 			var required: int = UnitAbilities.melee_attack_count(state, int(slot.get_slice(":", 0)), selected[slot].stats)
 			if int(totals[slot]) != required: return {"error": "Allocate every attack from each selected melee weapon."}
+		# Weapon-selection completeness applies only to models actually
+		# making attacks in this declaration, against the targets they
+		# declared. Models that cannot reach any declared target make no
+		# attacks and must not block the unit's fight (match-0036: models
+		# engaged with a different enemy squad made the whole Fight
+		# declaration impossible against the selected target).
+		var model_targets: Dictionary = {}
+		for entry_row: Variant in entries:
+			if entry_row is Dictionary:
+				var entry_dict: Dictionary = entry_row
+				if entry_dict.has("model") and entry_dict.has("target"):
+					var entry_model := int(entry_dict.get("model", -1))
+					if not model_targets.has(entry_model): model_targets[entry_model] = []
+					var entry_target := int(entry_dict.get("target", -1))
+					var target_list_for_model: Array = model_targets[entry_model]
+					if entry_target not in target_list_for_model: target_list_for_model.append(entry_target)
 		for model: int in Geometry.alive(state, squad):
-			var required := _melee_selection_error(state, model, selected, ordinary_weapons)
+			if not model_targets.has(model): continue
+			var required := _melee_selection_error(state, model, selected, ordinary_weapons, model_targets[model])
 			if not required.is_empty(): return {"error": required}
 	var prepared: Array[Dictionary] = []
 	for target: int in order:
@@ -1278,7 +1395,7 @@ static func _prepare_equipped(state: Dictionary, squad: int, melee: bool, entrie
 			if batch.target != target: continue
 			batch.weapon.attacks = batch.count
 			batch.weapon.name = ", ".join(batch.labels)
-			var error := Attacks._validate(batch.weapon, defender(state, target, melee), batch.context)
+			var error := Attacks._validate(batch.weapon, _cached_defender(state, target, melee, defender_cache), batch.context)
 			if not error.is_empty(): return {"error": error}
 			prepared.append(batch)
 	var hazardous := 0
@@ -1309,7 +1426,7 @@ static func _visible_to_friendly(state: Dictionary, squad: int, target: int) -> 
 		if Terrain.targeting(state, observer, target).visible: return true
 	return false
 
-static func _melee_selection_error(state: Dictionary, model: int, selected: Dictionary, ordinary: Dictionary) -> String:
+static func _melee_selection_error(state: Dictionary, model: int, selected: Dictionary, ordinary: Dictionary, declared_targets: Array = []) -> String:
 	var ordinary_available := false
 	for instance: Dictionary in Equipment.inventory(state, model, true):
 		var kind: Variant = null
@@ -1318,7 +1435,12 @@ static func _melee_selection_error(state: Dictionary, model: int, selected: Dict
 			var extra := Traits.extra(instance.profiles[profile])
 			if kind != null and kind != extra: return "Profiles of one weapon must agree on Extra Attacks; unresolved equipment is blocked."
 			kind = extra
-			if not legal_targets(state, model, true, instance.id, profile).is_empty(): available = true
+			var legal: Array = legal_targets(state, model, true, instance.id, profile)
+			if declared_targets.is_empty():
+				if not legal.is_empty(): available = true
+			else:
+				for declared: Variant in declared_targets:
+					if int(declared) in legal: available = true
 		if not available: continue
 		if kind == true:
 			if not selected.has("%d:%s" % [model, instance.id]):
@@ -1370,13 +1492,18 @@ static func _prepare_legacy(state: Dictionary, squad: int, melee: bool, entries:
 		var skill_characteristic := "WS" if melee else "BS"
 		var ignore_skill_modifiers := DetachmentStratagems.might_ignore_active(state, squad) or DetachmentStratagems.unbowed_conviction_active(state, squad) or DetachmentStratagems.spoor_of_the_unholy_active(state, squad) or UnitAbilities.Techmarine.characteristic_modifier_ignore_active(state, model) or UnitAbilities.has(state, squad, "deathwing")
 		var skill_modifier := WeaponCharacteristics.modifier(state, squad, model, skill_characteristic)
-		var plunging_fire := not melee and Terrain.plunging_fire_applies(state, model, target, sight)
+		var plunging_details: Dictionary = {}
+		var plunging_fire := false
+		if not melee:
+			plunging_details = Terrain.plunging_fire_details(state, model, target, sight)
+			plunging_fire = bool(plunging_details.get("applies", false))
 		if plunging_fire: skill_modifier += 1
 		if UnitAbilities.slayer_oath_active(state, squad, target): skill_modifier = maxi(0, skill_modifier)
-		var effective_skill: Variant = WeaponCharacteristics.apply_skill_modifier(weapon.get("skill"), skill_modifier, ignore_skill_modifiers)
+		var skill_resolution := _resolve_skill_with_set(state, squad, melee, weapon.get("skill"), skill_modifier, ignore_skill_modifiers)
+		var effective_skill: Variant = skill_resolution.value
 		var judgement_applies := UnitAbilities.Techmarine.judgement_applies(state, model, target)
 		var key := "%d:%s:%s:%s:%s:%s" % [target, str(cover), str(rapid_fire_active), str(effective_skill), str(plunging_fire), str(judgement_applies)]
-		if not batches.has(key): batches[key] = {"target": target, "cover": cover, "rapid_fire_active": rapid_fire_active, "skill": effective_skill, "plunging_fire": plunging_fire, "judgement_applies": judgement_applies, "count": 0}
+		if not batches.has(key): batches[key] = {"target": target, "cover": cover, "rapid_fire_active": rapid_fire_active, "skill": effective_skill, "skill_pipe": skill_resolution.get("pipe", {}), "plunging_fire": plunging_fire, "plunging_details": plunging_details, "judgement_applies": judgement_applies, "target_visible": bool(sight.get("visible", false)) if not melee else true, "count": 0}
 		batches[key].count += entry.amount
 	if melee:
 		for model: int in Geometry.alive(state, squad):
@@ -1388,19 +1515,21 @@ static func _prepare_legacy(state: Dictionary, squad: int, melee: bool, entries:
 			var batch: Dictionary = batches[key]
 			if batch.target != target: continue
 			var profile := weapon.duplicate(true)
-			var context := {"weapon_count": batch.count, "use_lethal_hits": lethal, "hit_modifier": Awakened.hit_bonus(state, squad) + AncientFury.hit_bonus(state, squad) + DetachmentStratagems.suppression_hit_modifier(state, squad)}
+			var context := {"weapon_count": batch.count, "use_lethal_hits": lethal, "hit_modifier": Awakened.hit_bonus(state, squad) + AncientFury.hit_bonus(state, squad) + DetachmentStratagems.suppression_hit_modifier(state, squad), "target_visible": bool(batch.get("target_visible", false))}
 			context.hit_modifier += UnitAbilities.slayer_oath_hit_bonus(state, squad, melee)
 			context.martial_paragon = MarineEnhancements.martial_paragon_active(state, squad)
 			var walking_fortress := not melee and Doctrines.walking_fortress(state, squad)
 			if walking_fortress:
 				profile.keywords.erase("heavy")
-				context.hit_modifier += 1
+				if not EffectDescriptorEngine.is_authoritative("gravis-hit"):
+					context.hit_modifier += 1
 			context.merge(Oath.context(state, squad, target), true)
 			if UnitAbilities.slayer_oath_active(state, squad, target):
 				var oathbound_bonus := UnitAbilities.slayer_oath_hit_bonus(state, squad, melee)
 				context.hit_modifier = maxi(context.hit_modifier - oathbound_bonus, 0) + oathbound_bonus
 				context.wound_modifier = UnitAbilities.slayer_oath_wound_bonus(state, squad, target, melee)
-			if Doctrines.enduring_vengeance(state, squad) and not CoreReactions.overwatch_shooter(state, squad): context.hit_reroll = "ones"
+			if Doctrines.enduring_vengeance(state, squad) and not CoreReactions.overwatch_shooter(state, squad) \
+					and not EffectDescriptorEngine.is_authoritative("ironclad-hit-reroll"): context.hit_reroll = "ones"
 			if MarineEnhancements.venerable_hit_reroll(state, squad) and not CoreReactions.overwatch_shooter(state, squad): context.hit_reroll = _combine_rerolls(str(context.get("hit_reroll", "none")), "ones")
 			if UnitAbilities.wisdom_of_the_ancients_active(state, squad) and not CoreReactions.overwatch_shooter(state, squad): context.hit_reroll = _combine_rerolls(str(context.get("hit_reroll", "none")), "ones")
 			var reroll_mode := UnitAbilities.implacable_mode(state, squad, target) if UnitAbilities.enabled(state) else Implacable.mode(state, squad, target)
@@ -1427,12 +1556,19 @@ static func _prepare_legacy(state: Dictionary, squad: int, melee: bool, entries:
 				context.benefit_of_cover = batch.cover
 				context.heavy_eligible = not state.squads[squad].set_up_this_turn and state.squads[squad].moved_distance <= 3.0
 				context.plunging_fire = bool(batch.get("plunging_fire", false))
+				var plunging_details_value: Variant = batch.get("plunging_details", null)
+				if plunging_details_value is Dictionary:
+					var plunging_details: Dictionary = plunging_details_value
+					context["plunging_fire_details"] = plunging_details.duplicate(true)
 			profile.skill = batch.skill
+			var batch_skill_pipe: Variant = batch.get("skill_pipe", null)
+			if batch_skill_pipe is Dictionary:
+				var skill_pipe: Dictionary = batch_skill_pipe
+				if not skill_pipe.is_empty(): context["skill_pipe"] = skill_pipe
 			if UnitAbilities.has(state, squad, "deathwing"): context.hit_modifier = 0
-			if bool(state.get("declarative_effects_enabled", false)):
-				var legacy_models := Geometry.alive(state, squad)
-				var legacy_model := int(legacy_models[0]) if not legacy_models.is_empty() else -1
-				context["declarative_effects"] = EffectDescriptorEngine.apply_to_combat(state, squad, target, legacy_model, melee, context, profile)
+			var legacy_models := Geometry.alive(state, squad)
+			var legacy_model := int(legacy_models[0]) if not legacy_models.is_empty() else -1
+			context["declarative_effects"] = EffectDescriptorEngine.apply_to_combat(state, squad, target, legacy_model, melee, context, profile)
 			context["modifier_breakdown"] = _modifier_breakdown(context, profile, defender(state, target, melee), weapon)
 			var error := Attacks._validate(profile, defender(state, target, melee), context)
 			if not error.is_empty(): return {"error": error}

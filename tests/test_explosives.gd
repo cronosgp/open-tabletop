@@ -2,6 +2,7 @@ extends SceneTree
 const F = preload("res://tests/all_units_fixture.gd")
 const C = F.C
 const R = C.CoreReactions
+const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
 const MatchCommands = preload("res://scripts/edition_11/match_command_service.gd")
 const PendingDecisions = preload("res://scripts/edition_11/pending_decision_registry.gd")
 var failures := 0
@@ -14,7 +15,7 @@ func squad(s: Dictionary, identity: String) -> int:
 		if C.UnitAbilities.identity(s.units[model]) == identity: return s.units[model].squad
 	return -1
 func fixture() -> Dictionary:
-	var s := F.P.initial_state({"checked_rosters": true, "official_mission": true, "unit_abilities": true, "combat_doctrines": true, "reanimation_protocols": true, "awakened_dynasty": true, "core_stratagems": true}, F.selections())
+	var s := F.P.initial_state({"checked_rosters": true, "official_mission": true, "terrain_layout": "ca-2026-27-take-and-hold-mirror-a-v1", "unit_abilities": true, "combat_doctrines": true, "reanimation_protocols": true, "awakened_dynasty": true, "core_stratagems": true}, F.selections())
 	s.awakened_dynasty.pending = []
 	s.unit_abilities.setup_players = [1, 2]
 	s.unit_abilities.battle_players = [1, 2]
@@ -56,7 +57,7 @@ func run() -> void:
 	var s := fixture()
 	var source := squad(s, "intercessor-squad")
 	var target := squad(s, "necron-warriors")
-	check(C.Capabilities.enabled(s, "explosives") and not throw_choice(s).is_empty(), "Current Marine keyword enables Explosives")
+	check(Capabilities.enabled(s, "explosives") and not throw_choice(s).is_empty(), "Current Marine keyword enables Explosives")
 	for flag in ["shot", "advanced", "battle_shocked"]:
 		var blocked := fixture()
 		blocked.squads[source][flag] = true

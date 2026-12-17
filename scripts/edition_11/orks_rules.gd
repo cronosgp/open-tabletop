@@ -15,11 +15,13 @@ extends RefCounted
 ## Stratagem. See docs/data/orks-coverage.md for the recorded resolution.
 
 const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
 const Objectives = preload("res://scripts/edition_11/objectives.gd")
 const OrksWaaagh = preload("res://scripts/edition_11/orks_waaagh.gd")
 const WarHorde = preload("res://scripts/edition_11/war_horde.gd")
 const GreenTide = preload("res://scripts/edition_11/green_tide.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 
 const ID := "orks-detachments-2026-12-v1"
 const FACTION := "Orks"
@@ -554,15 +556,19 @@ static func enable(state: Dictionary, detachments_by_owner: Dictionary = {}) -> 
 			if player not in owners:
 				owners.append(player)
 			var requested: Variant = detachments_by_owner.get(player, detachments_by_owner.get(str(player), or_state.detachments.get(player, DETACHMENT_ID)))
-			var chosen := str(requested)
+			var req_ids: Array[String] = DetachmentStateScript.normalize_ids(requested)
+			var chosen: String = req_ids[0] if not req_ids.is_empty() else str(requested)
 			if chosen.is_empty() or not DETACHMENTS.has(chosen):
 				chosen = DETACHMENT_ID
+			if req_ids.size() > 1:
+				DetachmentStateScript.register_owner_detachments(state, player, req_ids)
 			or_state.detachments[player] = chosen
 			if not state.has("detachments") or not state.detachments is Dictionary:
 				state.detachments = {}
 			state.detachments[player] = chosen
-			if chosen in SUPPORTED_DETACHMENT_CAPABILITIES:
-				Capabilities.admit(state, chosen, str(DETACHMENTS[chosen].get("source_id", ID)))
+			for det_id: String in DetachmentStateScript.owner_detachments(state, player, chosen):
+				if det_id in SUPPORTED_DETACHMENT_CAPABILITIES and DETACHMENTS.has(det_id):
+					Capabilities.admit(state, det_id, str(DETACHMENTS[det_id].get("source_id", ID)))
 	owners.sort()
 	or_state["owners"] = owners
 	return state
@@ -580,6 +586,18 @@ static func detachment_for(state: Dictionary, player: int) -> String:
 	if not enabled(state):
 		return ""
 	return str(state.orks_rules.get("detachments", {}).get(player, DETACHMENT_ID))
+
+static func detachments_for(state: Dictionary, player: int) -> Array[String]:
+	var primary := detachment_for(state, player)
+	if primary.is_empty():
+		return []
+	return DetachmentStateScript.owner_detachments(state, player, primary)
+
+static func has_detachment(state: Dictionary, player: int, detachment_id: String) -> bool:
+	var primary := detachment_for(state, player)
+	if primary.is_empty():
+		return false
+	return DetachmentStateScript.has_detachment(state, player, detachment_id, primary)
 
 static func active_detachment(state: Dictionary) -> String:
 	var raw: Variant = state.get("active", 1)
@@ -665,16 +683,16 @@ static func unit_has_battleline(state: Dictionary, squad: int) -> bool:
 	var owner := _squad_owner(state, squad)
 	if not player_enabled(state, owner):
 		return false
-	var det := detachment_for(state, owner)
 	for model: int in _living_squad_models(state, squad):
-		if grants_battleline(det, _model_slug(state.units[model])):
-			return true
+		for det_id: String in detachments_for(state, owner):
+			if grants_battleline(det_id, _model_slug(state.units[model])):
+				return true
 		if _model_has_keyword(state.units[model], "BATTLELINE"):
 			return true
 	return false
 
 static func aircraft_reserves_exempt(state: Dictionary, player: int, squad: int) -> bool:
-	if not player_enabled(state, player) or detachment_for(state, player) != "flyboyz":
+	if not player_enabled(state, player) or not has_detachment(state, player, "flyboyz"):
 		return false
 	return is_aircraft_squad(state, squad)
 
@@ -686,7 +704,7 @@ static func can_use_try_dat_button(state: Dictionary, squad: int) -> bool:
 	if not state.get("squads", {}).has(squad):
 		return false
 	var owner := _squad_owner(state, squad)
-	if not player_enabled(state, owner) or detachment_for(state, owner) != "dread-mob":
+	if not player_enabled(state, owner) or not has_detachment(state, owner, "dread-mob"):
 		return false
 	if not _squad_has_keyword(state, squad, "ORKS") or not _squad_has_keyword(state, squad, "WALKER"):
 		return false
@@ -746,7 +764,7 @@ static func can_use_unpredictable_genius(state: Dictionary, squad: int) -> bool:
 	if not state.get("squads", {}).has(squad):
 		return false
 	var owner := _squad_owner(state, squad)
-	if not player_enabled(state, owner) or detachment_for(state, owner) != "madcap-meks":
+	if not player_enabled(state, owner) or not has_detachment(state, owner, "madcap-meks"):
 		return false
 	if not _squad_has_any_slug(state, squad, ["big-mek", "big-mek-in-mega-armour", "big-mek-with-shokk-attack-gun", "big-mek-dakkarig", "mek-gunz", "morkanaut", "wazbom-blastajet"]):
 		return false
@@ -794,7 +812,7 @@ static func can_use_ard_as_nails(state: Dictionary, squad: int) -> bool:
 	if not state.get("squads", {}).has(squad):
 		return false
 	var owner := _squad_owner(state, squad)
-	if not player_enabled(state, owner) or detachment_for(state, owner) != "brute-bosses":
+	if not player_enabled(state, owner) or not has_detachment(state, owner, "brute-bosses"):
 		return false
 	return _squad_has_slug(state, squad, "warboss") or _squad_has_slug(state, squad, "warboss-in-mega-armour") or _squad_has_slug(state, squad, "beastboss")
 
@@ -843,7 +861,7 @@ static func can_use_stratagem(state: Dictionary, player: int, squad: int, strata
 	if not STRATAGEMS.has(stratagem_id):
 		return "Unknown Ork stratagem."
 	var spec: Dictionary = STRATAGEMS[stratagem_id]
-	if str(spec.detachment) != detachment_for(state, player):
+	if not has_detachment(state, player, str(spec.detachment)):
 		return "%s requires the %s detachment." % [str(spec.name), str(spec.detachment).capitalize()]
 	if not state.get("squads", {}).has(squad) or int(state.squads[squad].get("owner", -1)) != player:
 		return "Select a valid friendly unit."
@@ -1003,7 +1021,7 @@ static func fights_first(state: Dictionary, squad: int) -> bool:
 	return not rec.is_empty() and int(rec.get("turn", -1)) == int(state.get("turn", -2))
 
 static func activate_visions_of_violence(state: Dictionary, player: int, squad: int) -> Dictionary:
-	if not player_enabled(state, player) or detachment_for(state, player) != "wurrband":
+	if not player_enabled(state, player) or not has_detachment(state, player, "wurrband"):
 		return {"error": "Visions of Violence requires the Wurrband detachment."}
 	if not _squad_has_keyword(state, squad, "PSYKER"):
 		return {"error": "Visions of Violence requires an ORKS PSYKER unit."}
@@ -1016,7 +1034,7 @@ static func powers_of_da_waaagh_strength_bonus(state: Dictionary, squad: int) ->
 	if not state.get("squads", {}).has(squad):
 		return 0
 	var owner := _squad_owner(state, squad)
-	if not player_enabled(state, owner) or detachment_for(state, owner) != "wurrband":
+	if not player_enabled(state, owner) or not has_detachment(state, owner, "wurrband"):
 		return 0
 	if not _squad_has_keyword(state, squad, "ORKS") or not _squad_has_keyword(state, squad, "PSYKER"):
 		return 0
@@ -1027,7 +1045,7 @@ static func meks_warphead_rerolls_psychic(state: Dictionary, squad: int) -> bool
 	return _squad_has_enhancement(state, squad, "warphead")
 
 static func activate_dreadherder(state: Dictionary, player: int, big_mek_squad: int, walker_squad: int) -> Dictionary:
-	if not player_enabled(state, player) or detachment_for(state, player) != "dread-mob":
+	if not player_enabled(state, player) or not has_detachment(state, player, "dread-mob"):
 		return {"error": "Dreadherder requires the Dread Mob detachment."}
 	if not _squad_has_enhancement(state, big_mek_squad, "dreadherder"):
 		return {"error": "Dreadherder requires a BIG MEK unit carrying the Dreadherder Enhancement."}
@@ -1050,13 +1068,12 @@ static func move_bonus(state: Dictionary, squad: int) -> float:
 	var owner := _squad_owner(state, squad)
 	if not player_enabled(state, owner):
 		return 0.0
-	var det := detachment_for(state, owner)
 	var bonus := 0.0
 	if _squad_has_enhancement(state, squad, "follow-me-ladz"):
 		bonus += 2.0
-	if det == "dread-mob" and _squad_has_enhancement(state, squad, "cybork-boosta"):
+	if has_detachment(state, owner, "dread-mob") and _squad_has_enhancement(state, squad, "cybork-boosta"):
 		bonus += 2.0
-	if det == "brute-bosses" and _squad_has_keyword(state, squad, "TRANSPORT"):
+	if has_detachment(state, owner, "brute-bosses") and _squad_has_keyword(state, squad, "TRANSPORT"):
 		for model: int in _living_squad_models(state, squad):
 			for passenger: int in state.get("units", {}):
 				var unit: Dictionary = state.units[passenger]
@@ -1076,7 +1093,7 @@ static func blitz_brigade_advance_override(state: Dictionary, squad: int) -> int
 	if not enabled(state) or not state.get("squads", {}).has(squad):
 		return 0
 	var owner := _squad_owner(state, squad)
-	if not player_enabled(state, owner) or detachment_for(state, owner) != "blitz-brigade":
+	if not player_enabled(state, owner) or not has_detachment(state, owner, "blitz-brigade"):
 		return 0
 	return 6 if _squad_has_keyword(state, squad, "WAGON") else 0
 
@@ -1086,10 +1103,9 @@ static func can_reroll_charge(state: Dictionary, squad: int) -> bool:
 	var owner := _squad_owner(state, squad)
 	if not player_enabled(state, owner):
 		return false
-	var det := detachment_for(state, owner)
-	if det == "kult-of-speed" and _squad_has_enhancement(state, squad, "competitive-streak") and _squad_has_slug(state, squad, "deffkilla-wartrike"):
+	if has_detachment(state, owner, "kult-of-speed") and _squad_has_enhancement(state, squad, "competitive-streak") and _squad_has_slug(state, squad, "deffkilla-wartrike"):
 		return true
-	if det == "blitz-brigade" and _squad_has_keyword(state, squad, "WAGON"):
+	if has_detachment(state, owner, "blitz-brigade") and _squad_has_keyword(state, squad, "WAGON"):
 		return true
 	return false
 
@@ -1100,7 +1116,7 @@ static func charge_after_advance(state: Dictionary, squad: int) -> bool:
 	if not enabled(state) or not state.get("squads", {}).has(squad):
 		return false
 	var owner := _squad_owner(state, squad)
-	if not player_enabled(state, owner) or detachment_for(state, owner) != "kult-of-speed":
+	if not player_enabled(state, owner) or not has_detachment(state, owner, "kult-of-speed"):
 		return false
 	if not is_speed_freeks(state, squad):
 		return false
@@ -1112,12 +1128,11 @@ static func charge_after_fallback(state: Dictionary, squad: int) -> bool:
 	var owner := _squad_owner(state, squad)
 	if not player_enabled(state, owner):
 		return false
-	var det := detachment_for(state, owner)
 	if _squad_has_enhancement(state, squad, "kunnin-but-brutal") or _squad_has_enhancement(state, squad, "glory-hog"):
 		return true
-	if det == "kult-of-speed" and is_speed_freeks(state, squad):
+	if has_detachment(state, owner, "kult-of-speed") and is_speed_freeks(state, squad):
 		return true
-	if det == "taktikal-brigade" and (_squad_has_slug(state, squad, "boyz") or _squad_has_slug(state, squad, "kommandos") or _squad_has_slug(state, squad, "stormboyz")):
+	if has_detachment(state, owner, "taktikal-brigade") and (_squad_has_slug(state, squad, "boyz") or _squad_has_slug(state, squad, "kommandos") or _squad_has_slug(state, squad, "stormboyz")):
 		return true
 	return false
 
@@ -1129,7 +1144,7 @@ static func shoot_after_fallback(state: Dictionary, squad: int) -> bool:
 		return false
 	if _squad_has_enhancement(state, squad, "kunnin-but-brutal"):
 		return true
-	if detachment_for(state, owner) == "kult-of-speed" and is_speed_freeks(state, squad):
+	if has_detachment(state, owner, "kult-of-speed") and is_speed_freeks(state, squad):
 		return true
 	return false
 
@@ -1142,9 +1157,9 @@ static func allows_action_override(state: Dictionary, squad: int) -> bool:
 	var moved := bool(state.squads[squad].get("advanced", false)) or bool(state.squads[squad].get("fell_back", false))
 	if not moved:
 		return false
-	if detachment_for(state, owner) == "runt-swarm" and _squad_has_slug(state, squad, "gretchin"):
+	if has_detachment(state, owner, "runt-swarm") and _squad_has_slug(state, squad, "gretchin"):
 		return true
-	if detachment_for(state, owner) == "taktikal-brigade" and _buff_active(state, squad, "mind-mostly-on-the-mission"):
+	if has_detachment(state, owner, "taktikal-brigade") and _buff_active(state, squad, "mind-mostly-on-the-mission"):
 		return true
 	return false
 
@@ -1152,7 +1167,7 @@ static func allows_first_turn_ingress(state: Dictionary, squad: int) -> bool:
 	if not enabled(state) or not state.get("squads", {}).has(squad):
 		return false
 	var owner := _squad_owner(state, squad)
-	if not player_enabled(state, owner) or detachment_for(state, owner) != "flyboyz":
+	if not player_enabled(state, owner) or not has_detachment(state, owner, "flyboyz"):
 		return false
 	if int(state.get("battle_round", state.get("turn", 1))) != 1:
 		return false
@@ -1178,7 +1193,7 @@ static func ignores_cover(state: Dictionary, squad: int, _target_squad: int, mel
 	if melee or not enabled(state) or not state.get("squads", {}).has(squad):
 		return false
 	var owner := _squad_owner(state, squad)
-	if not player_enabled(state, owner) or detachment_for(state, owner) != "blitz-brigade":
+	if not player_enabled(state, owner) or not has_detachment(state, owner, "blitz-brigade"):
 		return false
 	if not _squad_has_enhancement(state, squad, "targetin-gizmos") or not _squad_has_keyword(state, squad, "WAGON"):
 		return false
@@ -1199,7 +1214,7 @@ static func invulnerable_save_override(state: Dictionary, unit: Dictionary, _mel
 		return 0
 	var squad := int(unit.get("squad", -1))
 	var owner := int(unit.get("owner", -1))
-	if not player_enabled(state, owner) or detachment_for(state, owner) != "brute-bosses":
+	if not player_enabled(state, owner) or not has_detachment(state, owner, "brute-bosses"):
 		return 0
 	if not _model_has_keyword(unit, "TRANSPORT"):
 		return 0
@@ -1230,7 +1245,7 @@ static func hit_bonus(state: Dictionary, squad: int, _model: int, target_squad: 
 	if not player_enabled(state, owner):
 		return 0
 	var bonus := 0
-	if not melee and detachment_for(state, owner) == "flyboyz" and (is_aircraft_squad(state, squad) or _squad_has_slug(state, squad, "deffkoptas")) and OrksWaaagh.is_riled_up(state, squad):
+	if not melee and has_detachment(state, owner, "flyboyz") and (is_aircraft_squad(state, squad) or _squad_has_slug(state, squad, "deffkoptas")) and OrksWaaagh.is_riled_up(state, squad):
 		bonus += 1
 	if not melee and unpredictable_genius_effect(state, target_squad) == "seekerz":
 		bonus += 1
@@ -1242,11 +1257,10 @@ static func hit_reroll(state: Dictionary, squad: int, model: int, target_squad: 
 	var owner := _squad_owner(state, squad)
 	if not player_enabled(state, owner):
 		return "none"
-	var det := detachment_for(state, owner)
 	if melee and state.get("units", {}).has(model) and _model_enhancement(state.units[model]) == "proper-killy":
 		return "ones"
-	if det == "wreckas" and not melee and _squad_has_any_slug(state, squad, ["breaka-boyz", "flash-gitz", "tankbustas"]):
-		if _near_any_objective(state, squad) or _near_any_objective(state, target_squad):
+	if has_detachment(state, owner, "wreckas") and not melee and _squad_has_any_slug(state, squad, ["breaka-boyz", "flash-gitz", "tankbustas"]):
+		if not EffectDescriptorEngine.is_authoritative("wreckas-hit-reroll") and (_near_any_objective(state, squad) or _near_any_objective(state, target_squad)):
 			return "ones"
 	if _buff_active(state, squad, "armed-to-da-teef"):
 		return "all" if OrksWaaagh.is_riled_up(state, squad) else "ones"
@@ -1298,40 +1312,39 @@ static func apply_weapon_bonuses(state: Dictionary, squad: int, model: int, targ
 	var owner := int(unit.get("owner", -1))
 	if not player_enabled(state, owner):
 		return
-	var det := detachment_for(state, owner)
 	var kw: Dictionary = profile.get("keywords", {})
 	var target_monster_vehicle := _squad_has_keyword(state, target, "MONSTER") or _squad_has_keyword(state, target, "VEHICLE")
 	var riled := OrksWaaagh.is_riled_up(state, squad)
 
 	# War Horde and Green Tide weapon bonuses are applied by attack_plan via their own modules.
-	if det == "da-big-hunt":
+	if has_detachment(state, owner, "da-big-hunt"):
 		if is_beast_snagga(state, squad) and target_monster_vehicle:
 			profile["ap"] = int(profile.get("ap", 0)) - 1
-	elif det == "kult-of-speed":
+	if has_detachment(state, owner, "kult-of-speed"):
 		if not melee and is_speed_freeks(state, squad) and (bool(state.squads[squad].get("advanced", false)) or bool(state.squads[squad].get("fell_back", false))):
 			kw["assault"] = true
 		if _buff_active(state, squad, "dakkastorm"):
 			kw["sustained-hits"] = maxi(int(kw.get("sustained-hits", 0)), 1)
-	elif det == "dread-mob":
+	if has_detachment(state, owner, "dread-mob"):
 		var button := try_dat_button_bonuses(state, squad)
 		if not button.is_empty():
 			if int(button.get("attacks", 0)) > 0 and not (profile.get("attacks") is String):
 				profile["attacks"] = int(profile.get("attacks", 0)) + int(button.get("attacks", 0))
 			profile["strength"] = int(profile.get("strength", 0)) + int(button.get("strength", 0))
 			profile["ap"] = int(profile.get("ap", 0)) - int(button.get("ap", 0))
-	elif det == "bully-boyz":
+	if has_detachment(state, owner, "bully-boyz"):
 		if melee and (_squad_has_slug(state, squad, "meganobz") or _squad_has_slug(state, squad, "nobz")):
 			kw["sustained-hits"] = maxi(int(kw.get("sustained-hits", 0)), 1)
-	elif det == "taktikal-brigade":
+	if has_detachment(state, owner, "taktikal-brigade"):
 		if melee and (_squad_has_slug(state, squad, "kommandos") or _squad_has_slug(state, squad, "stormboyz")) and _squad_has_enhancement(state, squad, "throat-slittas"):
 			if not target_monster_vehicle:
 				kw["lethal-hits"] = true
-	elif det == "blitz-brigade":
+	if has_detachment(state, owner, "blitz-brigade"):
 		if not melee and _squad_has_enhancement(state, squad, "targetin-gizmos") and _squad_has_keyword(state, squad, "WAGON") and _wagon_has_embarked_big_mek(state, squad):
 			kw["ignores-cover"] = true
 			if riled:
 				kw["sustained-hits"] = maxi(int(kw.get("sustained-hits", 0)), 1)
-	elif det == "shoota-boyz":
+	if has_detachment(state, owner, "shoota-boyz"):
 		if not melee and _squad_has_keyword(state, squad, "ORKS") and _squad_has_keyword(state, squad, "INFANTRY"):
 			kw["assault"] = true
 			if riled:
@@ -1347,13 +1360,13 @@ static func apply_weapon_bonuses(state: Dictionary, squad: int, model: int, targ
 			kw["sustained-hits"] = maxi(int(kw.get("sustained-hits", 0)), 1)
 		if _buff_active(state, squad, "glowin-dakka") and _distance_to_squad(state, squad, target) <= 9.0 + Geometry.EPSILON:
 			profile["ap"] = int(profile.get("ap", 0)) - 1
-	elif det == "madcap-meks":
+	if has_detachment(state, owner, "madcap-meks"):
 		if unpredictable_genius_effect(state, target) == "lifted":
 			kw["ignores-cover"] = true
-	elif det == "brute-bosses":
+	if has_detachment(state, owner, "brute-bosses"):
 		if melee and state.get("units", {}).has(model) and _model_enhancement(unit) == "brutal-but-kunnin":
 			profile["damage"] = int(profile.get("damage", 0)) + 1
-	elif det == "wurrband":
+	if has_detachment(state, owner, "wurrband"):
 		if _squad_has_keyword(state, squad, "PSYKER") and (kw.get("psychic", false) or str(profile.get("name", "")).to_lower().contains("psychic")):
 			profile["strength"] = int(profile.get("strength", 0)) + powers_of_da_waaagh_strength_bonus(state, squad)
 	# Weapon-granting Enhancements add their own profiles; they are not merged into another weapon.

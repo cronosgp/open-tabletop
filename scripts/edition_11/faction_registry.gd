@@ -8,6 +8,7 @@ extends RefCounted
 ## carries identity, detachment defaults, enhancement ownership and equipment-adapter metadata.
 
 const StormlanceEnhancements = preload("res://scripts/edition_11/stormlance_enhancements.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 const RuleTriggerRegistry = preload("res://scripts/edition_11/rule_trigger_registry.gd")
 const CurrentMarines = preload("res://scripts/edition_11/current_reference_marine_profiles.gd")
 const CurrentNecrons = preload("res://scripts/edition_11/current_reference_necron_profiles.gd")
@@ -721,11 +722,15 @@ static func profile(faction: String, source: String) -> Dictionary:
 		return loader.profile(source)
 	return {}
 
+static var _digest_cache: Dictionary = {}
+
 static func digest(faction: String) -> String:
+	if _digest_cache.has(faction):
+		return str(_digest_cache[faction])
 	var loader: Variant = profile_loader_for(faction)
-	if loader != null:
-		return str(loader.digest())
-	return ""
+	var value := str(loader.digest()) if loader != null else ""
+	_digest_cache[faction] = value
+	return value
 
 static func saved_equipment_lock_key(faction: String) -> String:
 	return str(module_for(faction).get("saved_equipment_lock_key", ""))
@@ -766,11 +771,18 @@ static func enhancement_check(faction: String, enhancement_id: String, identity:
 	return {"known": true, "eligible": eligible, "cost": cost}
 
 static func extra_catalog_enhancements(units: Array[Dictionary]) -> Array[Dictionary]:
+	var units_by_faction: Dictionary = {}
+	for u: Dictionary in units:
+		var f := str(u.get("faction", ""))
+		if not units_by_faction.has(f):
+			units_by_faction[f] = []
+		(units_by_faction[f] as Array).append(u)
 	var out: Array[Dictionary] = []
 	for faction: String in MODULES:
 		var module := module_for(faction)
 		if not bool(module.get("publish_catalog_enhancements", false)):
 			continue
+		var faction_units: Array = units_by_faction.get(faction, [])
 		var records: Dictionary = module.get("enhancement_records", {})
 		var default_det := str(module.get("detachment_id", ""))
 		var rules_mod: Variant = module.get("rules_module", null)
@@ -778,9 +790,7 @@ static func extra_catalog_enhancements(units: Array[Dictionary]) -> Array[Dictio
 		for enh_id: Variant in records:
 			var rec: Dictionary = records[enh_id]
 			var datasheets: Array[String] = []
-			for u: Dictionary in units:
-				if str(u.get("faction", "")) != faction:
-					continue
+			for u: Dictionary in faction_units:
 				var slug := str(u.get("source_id", ""))
 				var kws: Array = u.get("keywords", [])
 				var ok := false
@@ -883,17 +893,7 @@ static func enable_faction_rules(state: Dictionary, options: Dictionary) -> void
 				ids.append(default_det)
 			detachments[owner] = ids[0]
 			if ids.size() > 1:
-				if not state.get("detachments_all", null) is Dictionary:
-					state.detachments_all = {}
-				var all_by_owner: Dictionary = state.detachments_all
-				all_by_owner[owner] = ids.duplicate()
-				state.detachments_all = all_by_owner
-				# Enable every selected detachment so capability admission
-				# accumulates; module-internal single-detachment state ends
-				# on the primary (first) selection via the call below.
-				for extra_id: String in ids:
-					var extra: Dictionary = {owner: extra_id}
-					script_mod.call("enable", state, extra)
+				DetachmentStateScript.register_owner_detachments(state, owner, ids)
 		if not detachments.is_empty():
 			script_mod.call("enable", state, detachments)
 	for mod: Script in unit_abilities_modules():
@@ -1032,6 +1032,13 @@ static func hook_advance_bonus(state: Dictionary, squad: int) -> int:
 		if _has_hook(mod, "advance_bonus"):
 			total += int(mod.call("advance_bonus", state, squad))
 	return total
+
+static func hook_advance_override(state: Dictionary, squad: int) -> int:
+	var fixed := 0
+	for mod: Script in _active_rules_modules(state):
+		if _has_hook(mod, "advance_override"):
+			fixed = maxi(fixed, int(mod.call("advance_override", state, squad)))
+	return fixed
 
 static func hook_charge_modifier(state: Dictionary, squad: int) -> int:
 	var total := 0

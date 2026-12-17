@@ -1,6 +1,7 @@
 extends SceneTree
 
 const BattlefieldLibrary = preload("res://scripts/battlefield_library.gd")
+const BattlefieldMap = preload("res://scripts/edition_11/battlefield_map.gd")
 
 var failures := 0
 
@@ -31,6 +32,11 @@ func run() -> void:
 	var test_dir := "user://editor_ui_test_%d" % OS.get_process_id()
 	editor.library_directory = test_dir
 	editor.create_blank_map()
+	var official_preset_count := 0
+	for preset_index in range(editor.panel.preset_picker.item_count):
+		if BattlefieldMap.is_official_board_id(str(editor.panel.preset_picker.get_item_metadata(preset_index))):
+			official_preset_count += 1
+	check(official_preset_count == 52, "Editor preset picker exposes all 52 Wave 3 official boards (got %d)" % official_preset_count)
 	editor.set_map_name("Editor Smoke Arena")
 	await process_frame
 
@@ -67,6 +73,15 @@ func run() -> void:
 	editor.panel.decorations_toggle.button_pressed = false
 	await process_frame
 	check(editor.show_geometry_overlay and not editor.show_decorations, "Overlay and Decorations toggles update editor state")
+
+	# 5b. Configurable multi-storey platform height in the Inspector updates canonical rules hash.
+	editor.update_selected_surface_elevation(0, 6.0)
+	var height_hash := str(editor.validation.rules_hash)
+	check(height_hash != hash_before and (editor.map_data.objects[0].get("surface_elevations", []) as Array) == [6.0],
+		"Platform height change updates surface_elevations and rules_hash")
+	check(editor.panel.surface_height_rows != null and editor.panel.surface_height_rows.visible, "Inspector exposes surface height controls for elevated objects")
+	editor.undo()
+	check(str(editor.validation.rules_hash) == hash_rotated, "Undo restores the original platform height and rules_hash")
 
 	# 6. Responsive layout check across 1280x720 @ 100%, 1280x720 @ 120%, and 1920x1080.
 	for spec: Array in [

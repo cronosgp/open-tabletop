@@ -4,6 +4,8 @@ extends RefCounted
 
 const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
 const DatasheetAbilities = preload("res://scripts/edition_11/adepta_sororitas_unit_abilities.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 
 const ID := "adepta-sororitas-11e-hallowed-martyrs-v1"
 const DETACHMENT_ID := "hallowed-martyrs"
@@ -202,7 +204,22 @@ static func is_faction_player(state: Dictionary, owner: int) -> bool:
 	return false
 
 static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 2: DETACHMENT_ID}) -> void:
-	var det_map: Dictionary = detachments if detachments is Dictionary else {1: str(detachments), 2: str(detachments)}
+	var raw_map: Dictionary = {}
+	if detachments is Dictionary:
+		raw_map = detachments
+	elif detachments is Array:
+		var arr_ids: Array[String] = DetachmentStateScript.normalize_ids(detachments)
+		var first_id: String = arr_ids[0] if not arr_ids.is_empty() else DETACHMENT_ID
+		raw_map = {1: arr_ids if arr_ids.size() > 1 else first_id, 2: arr_ids if arr_ids.size() > 1 else first_id}
+	else:
+		raw_map = {1: str(detachments), 2: str(detachments)}
+	var det_map: Dictionary = {}
+	for raw_k: Variant in raw_map:
+		var ids: Array[String] = DetachmentStateScript.normalize_ids(raw_map[raw_k])
+		var primary_id: String = ids[0] if not ids.is_empty() else DETACHMENT_ID
+		det_map[raw_k] = primary_id
+		if ids.size() > 1:
+			DetachmentStateScript.register_owner_detachments(state, int(raw_k), ids)
 	state["adepta_sororitas"] = {
 		"enabled": true,
 		"detachments": det_map,
@@ -219,7 +236,17 @@ static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 
 	Capabilities.admit(state, "hallowed-martyrs", ID)
 	for capability: String in DATASHEET_CAPABILITIES:
 		Capabilities.admit(state, capability, DatasheetAbilities.ID)
-	for detachment_id: String in det_map.values():
+	var admitted_det_caps: Array[String] = []
+	for owner_key: int in [1, 2]:
+		var fallback_det: Variant = det_map.get(owner_key, det_map.get(str(owner_key), null))
+		for detachment_id: String in DetachmentStateScript.owner_detachments(state, owner_key, fallback_det):
+			if detachment_id not in admitted_det_caps:
+				admitted_det_caps.append(detachment_id)
+	for extra_val: Variant in det_map.values():
+		var extra_id := str(extra_val)
+		if not extra_id.is_empty() and extra_id not in admitted_det_caps:
+			admitted_det_caps.append(extra_id)
+	for detachment_id: String in admitted_det_caps:
 		if SUPPORTED_DETACHMENT_CAPABILITIES.has(detachment_id):
 			Capabilities.admit(state, detachment_id, ID)
 	for sq_var: Variant in state.get("squads", {}):
@@ -234,6 +261,16 @@ static func enabled(state: Dictionary) -> bool:
 
 static func detachment_for(state: Dictionary, owner: int) -> String:
 	return str(state.get("adepta_sororitas", {}).get("detachments", {}).get(owner, DETACHMENT_ID))
+
+static func detachments_for(state: Dictionary, owner: int) -> Array[String]:
+	if not enabled(state):
+		return []
+	return DetachmentStateScript.owner_detachments(state, owner, detachment_for(state, owner))
+
+static func has_detachment(state: Dictionary, owner: int, detachment_id: String) -> bool:
+	if not enabled(state):
+		return false
+	return DetachmentStateScript.has_detachment(state, owner, detachment_id, detachment_for(state, owner))
 
 static func gain_miracle_die(state: Dictionary, owner: int, value: int) -> void:
 	if not enabled(state) or value < 1 or value > 6:
@@ -280,7 +317,8 @@ static func hit_bonus(state: Dictionary, squad: int, model_id: int, target_squad
 	if not enabled(state) or not _squad_is_sororitas(state, squad):
 		return 0
 	var bonus := 0
-	if detachment_for(state, _squad_owner(state, squad)) == DETACHMENT_ID and _squad_below_starting_strength(state, squad):
+	if has_detachment(state, _squad_owner(state, squad), DETACHMENT_ID) and _squad_below_starting_strength(state, squad) \
+			and not EffectDescriptorEngine.is_authoritative("martyrs-hit"):
 		bonus += 1
 	if holy_quest_applies(state, squad):
 		bonus += 1
@@ -292,7 +330,8 @@ static func attacker_wound_modifier(state: Dictionary, squad: int, model_id: int
 	if not enabled(state) or not _squad_is_sororitas(state, squad):
 		return 0
 	var modifier := 0
-	if detachment_for(state, _squad_owner(state, squad)) == DETACHMENT_ID and _squad_below_half_strength(state, squad):
+	if has_detachment(state, _squad_owner(state, squad), DETACHMENT_ID) and _squad_below_half_strength(state, squad) \
+			and not EffectDescriptorEngine.is_authoritative("martyrs-wound"):
 		modifier += 1
 	return modifier + DatasheetAbilities.attacker_wound_modifier(state, squad, model_id, target_squad, melee)
 
@@ -315,7 +354,7 @@ static func apply_weapon_bonuses(state: Dictionary, squad: int, model_id: int, t
 		return
 	if _squad_is_sororitas(state, squad) and not melee:
 		var owner := _squad_owner(state, squad)
-		if detachment_for(state, owner) == "bringers-of-flame":
+		if has_detachment(state, owner, "bringers-of-flame"):
 			var kws: Dictionary = profile.get("keywords", {})
 			kws["assault"] = true
 			var model: Dictionary = state.get("units", {}).get(model_id, {})
@@ -415,7 +454,7 @@ static func _squad_has_enhancement(state: Dictionary, squad: int, enhancement_id
 # --- Penitent Host: Desperate for Redemption ----------------------------
 
 static func select_vow(state: Dictionary, owner: int, vow: String) -> Dictionary:
-	if not enabled(state) or detachment_for(state, owner) != "penitent-host":
+	if not enabled(state) or not has_detachment(state, owner, "penitent-host"):
 		return {"error": "Vows of Atonement require the Penitent Host detachment."}
 	if vow not in VOWS_OF_ATONEMENT:
 		return {"error": "Unknown Vow of Atonement: %s" % vow}
@@ -443,14 +482,14 @@ static func absolution_in_battle_applies(state: Dictionary, squad: int) -> bool:
 # --- Army of Faith: Sacred Rites ----------------------------------------
 
 static func acts_of_faith_per_phase(state: Dictionary, squad: int) -> int:
-	if enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "army-of-faith":
+	if enabled(state) and has_detachment(state, _squad_owner(state, squad), "army-of-faith"):
 		return 2
 	return DatasheetAbilities.acts_of_faith_per_phase(state, squad)
 
 # --- Champions of Faith: Righteous Purpose ------------------------------
 
 static func select_righteous_units(state: Dictionary, owner: int, squads: Array) -> Dictionary:
-	if not enabled(state) or detachment_for(state, owner) != "champions-of-faith":
+	if not enabled(state) or not has_detachment(state, owner, "champions-of-faith"):
 		return {"error": "Righteous Purpose requires the Champions of Faith detachment."}
 	if squads.size() > 3:
 		return {"error": "Righteous Purpose can select at most 3 units."}
@@ -475,7 +514,7 @@ static func righteous_skill_bonus_applies(state: Dictionary, squad: int) -> bool
 # --- Chorus of Condemnation: Angelic Judgement ---------------------------
 
 static func condemn_target(state: Dictionary, squad: int, enemy_squad: int) -> Dictionary:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "chorus-of-condemnation":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "chorus-of-condemnation"):
 		return {"error": "Angelic Judgement requires the Chorus of Condemnation detachment."}
 	if not (_squad_has_keyword(state, squad, "INFANTRY") and _squad_has_keyword(state, squad, "FLY")):
 		return {"error": "Angelic Judgement requires an Infantry Fly unit."}
@@ -491,15 +530,15 @@ static func is_condemned(state: Dictionary, enemy_squad: int) -> bool:
 # --- Sacred Champions: Holy Quest ---------------------------------------
 
 static func holy_quest_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "sacred-champions" and _squad_has_keyword(state, squad, "CELESTIAN")
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "sacred-champions") and _squad_has_keyword(state, squad, "CELESTIAN")
 
 # --- Sanctified Orators: Hymns of Battle --------------------------------
 
 static func hymns_of_battle_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "sanctified-orators" and _squad_has_keyword(state, squad, "CHARACTER")
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "sanctified-orators") and _squad_has_keyword(state, squad, "CHARACTER")
 
 static func enhancements_do_not_count(state: Dictionary, owner: int) -> bool:
-	return enabled(state) and detachment_for(state, owner) == "sanctified-orators"
+	return enabled(state) and has_detachment(state, owner, "sanctified-orators")
 
 # --- Enhancement helpers -------------------------------------------------
 
@@ -611,7 +650,7 @@ static func _stratagem_error(state: Dictionary, player: int, squad: int, stratag
 		return "Unknown stratagem: " + stratagem_id
 	var spec: Dictionary = STRATAGEMS[stratagem_id]
 	var wanted_detachment := str(spec.get("detachment", ""))
-	if not wanted_detachment.is_empty() and wanted_detachment != detachment_for(state, player):
+	if not wanted_detachment.is_empty() and not has_detachment(state, player, wanted_detachment):
 		return "%s requires the %s detachment." % [str(spec.get("name", stratagem_id)), wanted_detachment]
 	if not state.get("squads", {}).has(squad) or int(state.squads[squad].get("owner", -1)) != player:
 		return "Choose a living friendly unit."

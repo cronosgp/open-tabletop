@@ -3,12 +3,52 @@ extends RefCounted
 const DetachmentCatalog = preload("res://scripts/edition_11/detachment_catalog.gd")
 const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
 
+static func _select_picker_by_metadata(picker: OptionButton, value: String) -> bool:
+	if picker == null or value.is_empty():
+		return false
+	for index in range(picker.item_count):
+		if str(picker.get_item_metadata(index)).strip_edges().to_upper() == value.strip_edges().to_upper():
+			picker.select(index)
+			return true
+	return false
+
+static func sync_marine_detachment_picker(host, owner: int, army: Dictionary) -> void:
+	if str(army.get("faction", "")) != "Space Marines":
+		return
+	var det_picker: OptionButton = host.marine_detachment_choice if owner == 1 else host.marine_detachment_choice_p2
+	_select_picker_by_metadata(det_picker, str(army.get("preset_detachment_id", "")))
+	var chapter_picker: OptionButton = host.marine_chapter_choice_p1 if owner == 1 else host.marine_chapter_choice_p2
+	var chapter_slug := str(army.get("preset_chapter_id", ""))
+	if chapter_picker != null and army.has("preset_formation_id"):
+		# Built-in presets always re-apply their canonical chapter context
+		# (including clearing a stale one for generic rosters). User lists
+		# keep their manual chapter choice untouched.
+		if chapter_slug.is_empty():
+			chapter_picker.select(0)
+		else:
+			_select_picker_by_metadata(chapter_picker, chapter_slug.replace("-", " "))
+
+## Re-applies a picked built-in formation's canonical detachment (and Marine
+## Chapter) to the lobby pickers. Called after a picker selection is set
+## programmatically (classic battles/formations) and from the refresh path.
+static func sync_preset_detachment(host, owner: int) -> void:
+	var army: Dictionary = host._picked_army(owner)
+	if army.is_empty():
+		return
+	if str(army.get("faction", "")) == "Space Marines":
+		sync_marine_detachment_picker(host, owner, army)
+		return
+	refresh_faction_detachment_pickers(host)
+
 static func refresh_faction_detachment_pickers(host) -> void:
 	for owner: int in [1, 2]:
 		var picker: Variant = host.faction_detachment_pickers.get(owner, null)
 		if picker == null: continue
 		var army: Dictionary = host._picked_army(owner)
 		var faction := str(army.get("faction", ""))
+		if faction == "Space Marines":
+			sync_marine_detachment_picker(host, owner, army)
+		var preset_detachment_id := str(army.get("preset_detachment_id", ""))
 		var supported: Array = DetachmentCatalog.supported_for_faction(faction) if faction != "Space Marines" and not faction.is_empty() else []
 		if supported.size() <= 1:
 			picker.visible = false
@@ -22,19 +62,37 @@ static func refresh_faction_detachment_pickers(host) -> void:
 			picker.add_item("%s (%d DP)" % [str(item.get("name", det_id)), int(item.get("dp", 1))])
 			var idx: int = picker.item_count - 1
 			picker.set_item_metadata(idx, det_id)
-			if det_id == prior_id: selected_index = idx
+			if not preset_detachment_id.is_empty() and det_id == preset_detachment_id: selected_index = idx
+			elif det_id == prior_id: selected_index = idx
 		picker.select(selected_index)
 		picker.visible = true
 
 static func selected_faction_detachment_options(host) -> Dictionary:
 	var out := {}
+	var multi := {}
 	for owner: int in [1, 2]:
+		var army: Dictionary = host._picked_army(owner)
+		var faction := str(army.get("faction", ""))
 		var picker: Variant = host.faction_detachment_pickers.get(owner, null)
-		if picker == null or not picker.visible or picker.selected < 0: continue
-		var faction := str(host._picked_army(owner).get("faction", ""))
-		var opt_key := FactionRegistry.detachment_option_key(faction)
-		if not opt_key.is_empty():
-			out[opt_key] = str(picker.get_item_metadata(picker.selected))
+		var primary := ""
+		if picker != null and picker.visible and picker.selected >= 0:
+			primary = str(picker.get_item_metadata(picker.selected))
+			var opt_key := FactionRegistry.detachment_option_key(faction)
+			if not opt_key.is_empty():
+				out[opt_key] = primary
+		var raw_dets: Variant = army.get("detachments", army.get("preset_detachment_ids", []))
+		if raw_dets is Array:
+			var ids: Array[String] = []
+			if not primary.is_empty():
+				ids.append(primary)
+			for item: Variant in raw_dets:
+				var d := str(item).strip_edges()
+				if not d.is_empty() and d != "none" and d not in ids:
+					ids.append(d)
+			if ids.size() > 1:
+				multi[owner] = ids
+	if not multi.is_empty():
+		out["detachments"] = multi
 	return out
 
 static func review_saved_armies(host) -> void:
@@ -75,6 +133,26 @@ static func review_saved_armies(host) -> void:
 			lines.append("P%d roster • blocked: %s" % [owner, report.error])
 		else:
 			lines.append("P%d roster • %d units • %d/%d pts" % [owner, report.get("unit_count", report.selection.get("copies", 0)), report.total, report.selection.points_limit])
+			var picked: Dictionary = host._picked_army(owner)
+			var sel: Variant = report.get("selection", {}) if report is Dictionary else {}
+			var sel_dict: Dictionary = sel if sel is Dictionary else {}
+			var raw_dets: Variant = picked.get("detachments", sel_dict.get("detachments", []))
+			if raw_dets is Array and (raw_dets as Array).size() > 1:
+				var faction := str(picked.get("faction", sel_dict.get("faction", "")))
+				var category := str(picked.get("category", sel_dict.get("category", "incursion")))
+				var records: Array = []
+				var det_names: Array[String] = []
+				for det_id_var: Variant in (raw_dets as Array):
+					var det_id := str(det_id_var).strip_edges()
+					if det_id.is_empty(): continue
+					var rec := DetachmentCatalog.detachment_for(faction, det_id)
+					if not rec.is_empty():
+						records.append(rec)
+						det_names.append(str(rec.get("name", det_id)))
+					else:
+						det_names.append(det_id)
+				if det_names.size() > 1:
+					lines.append("P%d detachments • %s • %d/%d DP • active simultaneously" % [owner, " + ".join(det_names), DetachmentCatalog.total_dp(records), DetachmentCatalog.dp_allowance(category)])
 	for owner in [1, 2]:
 		var report: Variant = host._saved_army_report(owner)
 		if report.error.is_empty():

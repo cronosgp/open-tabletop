@@ -293,6 +293,8 @@ func run() -> void:
 		},
 	}
 	check(not _find(FIA.available_actions(ts_setup_state, 2), "twisted-mirage").is_empty(), "Twisted Mirage offered in Movement phase")
+	var mirage_desc := _find(FIA.available_actions(ts_setup_state, 2), "twisted-mirage")
+	check(str(mirage_desc.get("placement_mode", "")) == "point" and is_equal_approx(float(mirage_desc.get("placement_exclusion", -1)), 6.0) and is_equal_approx(float(mirage_desc.get("placement_range", -1)), 0.0), "Twisted Mirage descriptor annotates point placement with 6\" exclusion")
 	var mirage_result := MCS.execute(ts_setup_state, 2, {"kind": MCS.FACTION_INTERACTIVE_ACTION, "action_id": "twisted-mirage", "squad": 70, "params": {"position": Vector2(-15, -10)}, "revision": 0}, func(): return 6)
 	check(str(mirage_result.get("error", "")).is_empty(), "Twisted Mirage executes: %s" % str(mirage_result.get("error", "")))
 	var mirage_center := Vector2.ZERO
@@ -324,6 +326,8 @@ func run() -> void:
 		},
 	}
 	check(not _find(FIA.available_actions(we_setup_state, 2), "summoned-by-slaughter").is_empty(), "Summoned by Slaughter offered")
+	var summoned_desc := _find(FIA.available_actions(we_setup_state, 2), "summoned-by-slaughter")
+	check(str(summoned_desc.get("placement_mode", "")) == "point" and is_equal_approx(float(summoned_desc.get("placement_range", -1)), 9.0) and is_equal_approx(float(summoned_desc.get("placement_exclusion", -1)), 6.0), "Summoned by Slaughter descriptor annotates anchored point placement (range 9, exclusion 6)")
 	var summoned_result := MCS.execute(we_setup_state, 2, {"kind": MCS.FACTION_INTERACTIVE_ACTION, "action_id": "summoned-by-slaughter", "squad": 92, "target_squad": 90, "revision": 0}, func(): return 6)
 	check(str(summoned_result.get("error", "")).is_empty(), "Summoned by Slaughter executes: %s" % str(summoned_result.get("error", "")))
 	for summoned_model: int in [910, 911]:
@@ -346,6 +350,8 @@ func run() -> void:
 		},
 	}
 	check(not _find(FIA.available_actions(fade_state, 2), "fire-and-fade").is_empty(), "Fire and Fade offered in own Shooting phase")
+	var fade_desc := _find(FIA.available_actions(fade_state, 2), "fire-and-fade")
+	check(str(fade_desc.get("placement_mode", "")) == "direction", "Fire and Fade descriptor annotates direction placement")
 	var fade_result := MCS.execute(fade_state, 2, {"kind": MCS.FACTION_INTERACTIVE_ACTION, "action_id": "fire-and-fade", "squad": 50, "revision": 0}, func(): return 6)
 	check(str(fade_result.get("error", "")).is_empty(), "Fire and Fade executes: %s" % str(fade_result.get("error", "")))
 	check(Vector2(fade_state.units[500].position).distance_to(Vector2(0, 0)) >= 6.5 and Vector2(fade_state.units[500].position).x < 0.0, "Fire and Fade moves the unit away from the enemy (rolled D6+1 = 7): %s" % str(fade_state.units[500].position))
@@ -382,6 +388,8 @@ func run() -> void:
 		},
 	}
 	check(not _find(FIA.available_actions(disembark_state, 2), "aggressive-disembarkation").is_empty(), "Aggressive Disembarkation offered in own Movement phase")
+	var disembark_desc := _find(FIA.available_actions(disembark_state, 2), "aggressive-disembarkation")
+	check(str(disembark_desc.get("placement_mode", "")) == "point" and is_equal_approx(float(disembark_desc.get("placement_range", -1)), 6.0), "Aggressive Disembarkation descriptor annotates point placement within 6\"")
 	var disembark_result := MCS.execute(disembark_state, 2, {"kind": MCS.FACTION_INTERACTIVE_ACTION, "action_id": "aggressive-disembarkation", "squad": 80, "target_squad": 81, "revision": 0}, func(): return 6)
 	check(str(disembark_result.get("error", "")).is_empty(), "Aggressive Disembarkation executes: %s" % str(disembark_result.get("error", "")))
 	for disembark_model: int in [810, 811]:
@@ -402,5 +410,65 @@ func run() -> void:
 	check(absf(float(overrun_effects.call("consolidate_allowance_bonus", overrun_state, 10, false)) - 3.0) < 0.001, "Overrun in Synapse Range grants the 6-inch Normal move instead (additional 3 over base)")
 	overrun_state.units[100].keywords = ["INFANTRY"]
 	check(absf(float(overrun_effects.call("consolidate_allowance_bonus", overrun_state, 10, false))) < 0.001, "Overrun Normal-move clause requires Synapse Range")
+	# Explicit human direction: Fire and Fade with params.direction north
+	# (0,1) — perpendicular to the auto away-from-enemy (west) fallback.
+	var fade_dir_state: Dictionary = {
+		"phase": "shooting", "active": 2, "turn": 2, "round": 2, "revision": 0,
+		"test_winner": 0, "cp": {1: 5, 2: 5}, "board_size": Vector2(60, 44),
+		"detachments": {2: "warhost"},
+		"aeldari": {"enabled": true, "detachments": {2: "warhost"}, "active_stratagems": {}, "used_once": {}},
+		"squads": {50: {"id": 50, "owner": 2, "faction": "Aeldari", "name": "Dire Avengers"}, 51: {"id": 51, "owner": 1, "faction": "Space Marines", "name": "Intercessors"}},
+		"units": {
+			500: {"squad": 50, "owner": 2, "wounds": 1, "max_wounds": 1, "position": Vector2(0, 0), "on_battlefield": true, "definition_id": "40kdc:11e:aeldari:dire-avengers", "keywords": ["ASURYANI", "INFANTRY"]},
+			501: {"squad": 50, "owner": 2, "wounds": 1, "max_wounds": 1, "position": Vector2(2, 0), "on_battlefield": true, "definition_id": "40kdc:11e:aeldari:dire-avengers", "keywords": ["ASURYANI", "INFANTRY"]},
+			510: {"squad": 51, "owner": 1, "wounds": 2, "max_wounds": 2, "position": Vector2(6, 0), "on_battlefield": true, "definition_id": "40kdc:11e:adeptus-astartes:intercessor-squad", "keywords": ["ADEPTUS ASTARTES", "INFANTRY"]},
+		},
+	}
+	var fade_dir_result := MCS.execute(fade_dir_state, 2, {"kind": MCS.FACTION_INTERACTIVE_ACTION, "action_id": "fire-and-fade", "squad": 50, "params": {"direction": Vector2(0, 1)}, "revision": 0}, func(): return 6)
+	check(str(fade_dir_result.get("error", "")).is_empty(), "Fire and Fade with explicit direction executes: %s" % str(fade_dir_result.get("error", "")))
+	check(Vector2(fade_dir_state.units[500].position).y > 5.0 and absf(Vector2(fade_dir_state.units[500].position).x) < 1.5, "Explicit direction moves the unit north instead of the auto away fallback: %s" % str(fade_dir_state.units[500].position))
+	# Explicit disembark position: Berzerkers placed around the human point
+	# (0,5) north of the Rhino instead of the deterministic scan spot.
+	var disembark_point_state: Dictionary = {
+		"phase": "movement", "active": 2, "turn": 2, "round": 2, "revision": 0,
+		"test_winner": 0, "cp": {1: 5, 2: 5}, "board_size": Vector2(60, 44),
+		"detachments": {2: "goretrack-onslaught"},
+		"world_eaters": {"enabled": true, "detachments": {2: "goretrack-onslaught"}, "active_stratagems": {}, "used_once": {}},
+		"squads": {80: {"id": 80, "owner": 2, "faction": "World Eaters", "name": "Rhino"}, 81: {"id": 81, "owner": 2, "faction": "World Eaters", "name": "Khorne Berzerkers", "embarked_in": 800}, 83: {"id": 83, "owner": 1, "faction": "Space Marines", "name": "Intercessors"}},
+		"units": {
+			800: {"squad": 80, "owner": 2, "wounds": 10, "max_wounds": 10, "position": Vector2(0, 0), "on_battlefield": true, "definition_id": "40kdc:11e:world-eaters:rhino", "keywords": ["RHINO", "VEHICLE", "TRANSPORT"]},
+			810: {"squad": 81, "owner": 2, "wounds": 1, "max_wounds": 1, "position": Vector2(0, 0), "on_battlefield": false, "definition_id": "40kdc:11e:world-eaters:khorne-berzerkers", "keywords": ["KHORNE BERZERKERS", "INFANTRY"]},
+			811: {"squad": 81, "owner": 2, "wounds": 1, "max_wounds": 1, "position": Vector2(0, 0), "on_battlefield": false, "definition_id": "40kdc:11e:world-eaters:khorne-berzerkers", "keywords": ["KHORNE BERZERKERS", "INFANTRY"]},
+			830: {"squad": 83, "owner": 1, "wounds": 2, "max_wounds": 2, "position": Vector2(15, 0), "on_battlefield": true, "definition_id": "40kdc:11e:adeptus-astartes:intercessor-squad", "keywords": ["ADEPTUS ASTARTES", "INFANTRY"]},
+		},
+	}
+	var disembark_point_result := MCS.execute(disembark_point_state, 2, {"kind": MCS.FACTION_INTERACTIVE_ACTION, "action_id": "aggressive-disembarkation", "squad": 80, "target_squad": 81, "params": {"position": Vector2(0, 5)}, "revision": 0}, func(): return 6)
+	check(str(disembark_point_result.get("error", "")).is_empty(), "Aggressive Disembarkation with explicit position executes: %s" % str(disembark_point_result.get("error", "")))
+	var disembark_center := Vector2.ZERO
+	for point_model: int in [810, 811]:
+		disembark_center += Vector2(disembark_point_state.units[point_model].position)
+	disembark_center /= 2.0
+	check(disembark_center.distance_to(Vector2(0, 5)) < 2.5 and disembark_center.y > 3.0, "Explicit disembark point honored over the scan spot (center %s)" % str(disembark_center))
+	# Set BS primitive: Auto-divinatory Targeting sets BS to 3+ through the
+	# ModifierPipeline Set stage (11e §04 order: Set before Add/Sub).
+	var set_skill_state: Dictionary = {
+		"phase": "shooting", "active": 1, "turn": 2, "round": 2, "revision": 0,
+		"test_winner": 0, "cp": {1: 5, 2: 5},
+		"adeptus_mechanicus": {"enabled": true, "active_stratagems": {60: {"auto-divinatory-targeting": {"turn": 2, "phase_key": "2:shooting"}}}},
+		"squads": {60: {"id": 60, "owner": 1, "faction": "Adeptus Mechanicus", "name": "Skitarii"}},
+		"units": {},
+	}
+	var stratagem_effects_script: Variant = load("res://scripts/edition_11/stratagem_effects.gd")
+	check(int(stratagem_effects_script.call("set_ballistic_skill", set_skill_state, 60, false)) == 3, "Auto-divinatory Targeting reader sets Ballistic Skill to 3+ for ranged attacks")
+	check(int(stratagem_effects_script.call("set_ballistic_skill", set_skill_state, 60, true)) == 0, "Set BS does not leak into melee (ranged_only)")
+	var attack_plan_script: Variant = load("res://scripts/edition_11/attack_plan.gd")
+	var set_then_add: Dictionary = attack_plan_script.call("_resolve_skill_with_set", set_skill_state, 60, false, 4, 1, false)
+	check(int(set_then_add.get("value", -1)) == 2 and int((set_then_add.get("pipe", {}) as Dictionary).get("final", -1)) == 2, "Set-then-Add resolves BS4 -> set 3+ -> +1 modifier = 2+: %s" % str(set_then_add))
+	var set_pipe_entries: Array = (set_then_add.get("pipe", {}) as Dictionary).get("entries", [])
+	check(set_pipe_entries.size() == 2 and int((set_pipe_entries[0] as Dictionary).get("layer", -1)) == 10 and int((set_pipe_entries[1] as Dictionary).get("layer", -1)) == 40, "Skill pipe records the Set entry (layer 10) before the Add entry (layer 40)")
+	var set_ignored: Dictionary = attack_plan_script.call("_resolve_skill_with_set", set_skill_state, 60, false, 4, 1, true)
+	check(int(set_ignored.get("value", -1)) == 4, "Ignored skill modifiers also suppress the stratagem Set (base BS4 preserved)")
+	var set_no_effect: Dictionary = attack_plan_script.call("_resolve_skill_with_set", set_skill_state, 60, true, 4, 1, false)
+	check(int(set_no_effect.get("value", -1)) == 3 and (set_no_effect.get("pipe", {}) as Dictionary).is_empty(), "Without a Set the legacy additive path is unchanged (BS4 +1 = 3+) with no pipe evidence")
 	print("Faction interactive actions: %d failures" % failures)
 	quit(0 if failures == 0 else 1)

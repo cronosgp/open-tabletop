@@ -37,3 +37,17 @@ Comparison recorded via `tools/run_perf_benchmark.py --label after --compare .to
 | `camera_wasd_qe` | `0.82 ms` | `0.48 ms` | `220` | `185` | `pan_distance=10.73`, `orbit_radians=2.748` |
 
 Unthrottled (`--disable-vsync`) selection-click `refresh_total` in `.tools/perf-after-novsync.json` measured `4.59 ms` avg (`6.89 ms` p95, `7.47 ms` max) vs `585.38 ms` baseline `match_start` `refresh_total` avg, with `--disable-vsync` frame p95 at `7.73 ms` (`ui_button_hover`), `1.20 ms` (`board_hover_movement`), `8.70 ms` (`rapid_selection_clicks`), and `1.12 ms` (`camera_wasd_qe`). Initial ForceOrg local OBJ/PNG load on `match_start` (`spawn_pieces`) remains synchronous (~`4.3–5.8 s` on local machine).
+
+## Hardening W1 streamed-visuals benchmark rerun (15 December 2026)
+
+`python tools/run_perf_benchmark.py --godot <Godot 4.7.2 console> --label hardening-after-w1 --compare .tools/perf-baseline.json --check-budgets` ran windowed on the AMD Radeon RX 6750 XT (`forward_plus`, `.tools/perf-hardening-after-w1.json`, 20-unit tactical match). All configured p95 process and camera-delta budgets passed (no `BUDGET FAILURES`), and the baseline comparison improved frame p95 across all five scenarios:
+
+| Scenario | Baseline frame p95 | Hardening frame p95 | Hardening `_process` p95 | Draws | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `match_start` | `239.11 ms` | `49.20 ms` | `0.17 ms` | `347` | `match_start_first_frame_ms=2383.04 ms`, `time_to_all_visuals_attached_ms=7667.34 ms`, `visuals_ready_frames=249`, `spawn_pieces=205.29 ms`; async loader active |
+| `ui_button_hover` | `33.67 ms` | `13.69 ms` | `0.12 ms` | `356` | input latency p95 `0.32 ms` |
+| `board_hover_movement` | `33.80 ms` | `15.21 ms` | `1.75 ms` | `361` | input latency p95 `1.81 ms` |
+| `rapid_selection_clicks` | `58.69 ms` | `38.48 ms` | `1.86 ms` | `367` | click input latency p95 `34.19 ms` |
+| `camera_wasd_qe` | `33.01 ms` | `13.75 ms` | `0.42 ms` | `341` | `pan_distance=11.35`, `orbit_radians=1.442` |
+
+The first-frame setup work still takes ~`2.38 s` in this benchmark profile while visuals stream in over `249` frames with the loading badge; manual qualitative smoothness review in a live ForceOrg match remains open.

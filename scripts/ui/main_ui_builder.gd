@@ -1,6 +1,8 @@
 extends RefCounted
 ## One-shot UI construction extracted from main.gd.
 ## The host is the main scene node; every control and handler stays owned by it.
+const ClassicBattlesDialog = preload("res://scripts/ui/classic_battles_dialog.gd")
+const UiText = preload("res://scripts/ui/ui_text.gd")
 
 static func build(host) -> void:
 	var layer := CanvasLayer.new()
@@ -83,7 +85,12 @@ static func build(host) -> void:
 		var tab_ctrl: Control = host.match_tabs.get_tab_control(tab)
 		if (tab_ctrl != null and tab_ctrl == host.models_scroll) or (tab == 2 and tab_ctrl != null and tab_ctrl == host.workshop_scroll):
 			if host.workshop_scroll != null:
-				var w_idx: int = host.match_tabs.get_tab_idx_from_control(host.workshop_scroll)
+				# workshop_scroll is reparented into the tactical overlay while
+				# the Army Workshop screen is open; only query its tab index
+				# while it is still a direct TabContainer child.
+				var w_idx := -1
+				if host.workshop_scroll.get_parent() == host.match_tabs:
+					w_idx = host.match_tabs.get_tab_idx_from_control(host.workshop_scroll)
 				if w_idx >= 0:
 					host.match_tabs.set_tab_hidden(w_idx, false)
 					if host.match_tabs.current_tab != w_idx:
@@ -294,6 +301,7 @@ static func build(host) -> void:
 		owner_row.add_child(owner_label)
 		var picker := OptionButton.new()
 		picker.fit_to_longest_item = false
+		picker.clip_text = true
 		picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		picker.custom_minimum_size.x = 220
 		owner_row.add_child(picker)
@@ -301,6 +309,7 @@ static func build(host) -> void:
 		picker.item_selected.connect(func(_index: int): host._review_saved_armies())
 		var det_picker := OptionButton.new()
 		det_picker.fit_to_longest_item = false
+		det_picker.clip_text = true
 		det_picker.visible = false
 		det_picker.custom_minimum_size.x = 165
 		det_picker.tooltip_text = "Select the implemented detachment for this saved list's faction."
@@ -319,6 +328,11 @@ static func build(host) -> void:
 	host.saved_army_review = local_summary
 	if host.m11_session != null:
 		host.m11_session.build_solo_ai_toggle(host, local_match)
+	var browse_classic_button: Button = host._button(local_match, UiText.t("UI_CLASSIC_BROWSE", "Browse Classic Battles & Starters…"), Callable(host, "_open_classic_battles_dialog").bind(0, ""), "guide")
+	browse_classic_button.name = "BrowseClassicBattlesButton"
+	browse_classic_button.tooltip_text = UiText.t("UI_CLASSIC_BROWSE_TOOLTIP", "Launch a curated starter skirmish or classic incursion battle, or assign any faction formation to a player.")
+	browse_classic_button.custom_minimum_size.y = 38
+	host.classic_battles_browse_button = browse_classic_button
 	var local_launch_buttons := HBoxContainer.new()
 	local_launch_buttons.add_theme_constant_override("separation", 8)
 	local_match.add_child(local_launch_buttons)
@@ -377,6 +391,34 @@ static func build(host) -> void:
 	lan_panel.clock_preset_changed.connect(func(minutes: float):
 		if host.m11_session != null: host.m11_session.set_clock_preset(host, minutes)
 	)
+	lan_panel.online_host_requested.connect(host._host_online)
+	lan_panel.online_join_requested.connect(host._join_online)
+	lan_panel.online_spectate_requested.connect(host._spectate_online)
+	lan_panel.online_cancel_requested.connect(host._cancel_online)
+	if host.network_extensions != null:
+		host.network_extensions.online_status_changed.connect(func(state: String, detail: String):
+			if host.lan_panel != null:
+				host.lan_panel.apply_online_status(state, detail)
+				if state == "retrying_relay" or state == "punching" or state == "punching_relay":
+					host.status.text = detail
+		)
+		host.network_extensions.online_room_ready.connect(func(oid: String):
+			if host.lan_panel != null:
+				host.lan_panel.apply_online_room(oid)
+				host.lan_panel.set_online_connecting(false)
+				host.lan_panel.apply_online_status("room_ready", "Room code ready: %s" % oid)
+			host.status.text = "Online room %s registered. Share the room code." % oid
+		)
+		host.network_extensions.online_transport_mode_changed.connect(func(transport_mode: String):
+			if host.lan_panel != null:
+				host.lan_panel.set_online_transport_mode(transport_mode)
+		)
+		host.network_extensions.online_failed.connect(func(reason: String):
+			host.status.text = reason
+			if host.lan_panel != null:
+				host.lan_panel.set_online_connecting(false)
+				host.lan_panel.apply_online_status("failed", reason)
+		)
 	var recovery: Variant = host.MainScreenFlow.make_setup_foldout(host, lobby_right, "Resume a match", "Save or continue a match on this computer.")
 	host._button(recovery, "Save match now", host._save_match, "save")
 	host._button(recovery, "Resume last match locally", host._load_match, "load")
@@ -593,18 +635,28 @@ static func build(host) -> void:
 	host._select_official_primary_missions({1: "battlefield-dominance", 2: "battlefield-dominance"})
 	host._select_official_secondary_pair(host.Combat.Mission.DEFAULT_SECONDARY_PAIR)
 	host.official_layout_heading = Label.new()
-	host.official_layout_heading.text = "11e Event Companion terrain · Take and Hold mirror"
-	host.official_layout_heading.tooltip_text = "Terrain-only presets from the 11th-edition Event Companion. Mission, objectives, deployment and scoring remain unchanged. Runtime terrain uses project-authored wall and first-floor proxies; exact terrain meshes are not imported."
+	host.official_layout_heading.text = "11e Event Companion official terrain · 16-piece Armageddon polygons"
+	host.official_layout_heading.tooltip_text = "All 52 Event Companion 11e Battlefields: Armageddon layouts (15 mirror pairs, 30 asymmetric cross-pairs, 6 single-map defaults and 1 43x43 Skirmish board) with arbitrary-angle convex polygons, per-feature Dense/Light categories and Terrain Objectives bound to their enclosing areas. Legacy v1 proxy layouts stay selectable for old saves."
 	host.official_layout_heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	advanced.add_child(host.official_layout_heading)
 	host.official_layout_choice = OptionButton.new()
 	host.official_layout_choice.item_selected.connect(func(_index: int):
+		host.official_layout_manual_override = true
 		host.official_terrain_layout = host._selected_official_terrain_layout()
 		host._refresh_official_layout_preview()
+		host._refresh_force_disposition_help()
 		host._review_saved_armies()
 	)
 	advanced.add_child(host.official_layout_choice)
 	host._refresh_official_terrain_choices()
+	host.official_recommended_layout_row = HBoxContainer.new()
+	host.official_recommended_layout_row.add_theme_constant_override("separation", 8)
+	host.official_recommended_layout_row.visible = false
+	advanced.add_child(host.official_recommended_layout_row)
+	host.official_use_layout_a_button = host._button(host.official_recommended_layout_row, UiText.t("UI_CLASSIC_USE_LAYOUT_A", "Use Layout A"), Callable(host, "_use_recommended_layout_a"))
+	host.official_use_layout_a_button.tooltip_text = "Select the recommended Event Companion Layout A board for the selected Force Disposition matchup."
+	host.official_random_layout_button = host._button(host.official_recommended_layout_row, UiText.t("UI_CLASSIC_RANDOM_LAYOUT", "Random A/B/C"), Callable(host, "_random_recommended_layout"))
+	host.official_random_layout_button.tooltip_text = "Pick one of the three recommended Event Companion Layout A/B/C boards at random."
 	var open_editor_btn: Button = host._button(advanced, "Open Battlefield Editor…", host._open_battlefield_editor, "tools")
 	open_editor_btn.tooltip_text = "Author, validate, save, and export custom 11e battlefields (.otmap)."
 	host.official_layout_preview = TextureRect.new()
@@ -1640,6 +1692,11 @@ static func build(host) -> void:
 	var FactionActionsPanel := preload("res://scripts/ui/faction_actions_panel.gd")
 	host.faction_actions_panel = FactionActionsPanel.new()
 	host.faction_actions_panel.action_requested.connect(func(descriptor: Dictionary): host.MainCommandActions.apply_faction_interactive_action(host, descriptor))
+	host.faction_actions_panel.placement_requested.connect(func(descriptor: Dictionary): host.BoardViewController.begin_pending_placement(host, descriptor))
+	host.faction_actions_panel.placement_auto_requested.connect(func(descriptor: Dictionary):
+		host.BoardViewController.clear_pending_placement(host)
+		host.MainCommandActions.apply_faction_interactive_action(host, descriptor))
+	host.faction_actions_panel.placement_cancel_requested.connect(func(): host.BoardViewController.clear_pending_placement(host))
 	column.add_child(host.faction_actions_panel)
 	column.move_child(host.status, 0)
 	# Keep the current decision separate from reference material and preferences.
@@ -1801,6 +1858,15 @@ static func build(host) -> void:
 	host.main_menu.history_requested.connect(host._open_history_screen)
 	host.main_menu.save_requested.connect(host._save_from_match_menu)
 	host.main_menu.battlefield_editor_requested.connect(host._open_battlefield_editor)
+	host.main_menu.classic_battles_requested.connect(Callable(host, "_open_classic_battles_dialog").bind(0, ""))
+	var classic_dialog: ClassicBattlesDialog = ClassicBattlesDialog.new()
+	host.classic_battles_dialog = classic_dialog
+	menu_layer.add_child(classic_dialog)
+	classic_dialog.launch_battle_requested.connect(Callable(host, "_launch_classic_battle"))
+	classic_dialog.load_battle_setup_requested.connect(Callable(host, "_apply_classic_battle_to_setup"))
+	classic_dialog.assign_formation_requested.connect(Callable(host, "_assign_classic_formation"))
+	classic_dialog.clone_formation_requested.connect(Callable(host, "_clone_classic_formation_to_builder"))
+	host.army_builder.formation_templates_requested.connect(Callable(host, "_open_classic_formations_for_faction"))
 	host._build_tactical_overlay()
 	if host.m11_session != null:
 		host.m11_session.build_chat_panel(host)

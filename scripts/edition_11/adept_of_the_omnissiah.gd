@@ -51,7 +51,7 @@ static func eligible_targets(state: Dictionary, attacker_squad: int, targets: Ar
 static func _context_enabled(state: Dictionary, owner: int) -> bool:
 	if not AbilityCatalog.enabled(state) or not Doctrines.enabled(state): return false
 	if not Enhancement.detachment_active(state, Enhancement.MEDUSA_WRATH, owner): return false
-	if Doctrines.detachment_for(state, owner) != Enhancement.MEDUSA_WRATH: return false
+	if not Doctrines.has_detachment(state, owner, Enhancement.MEDUSA_WRATH): return false
 	if owner not in state.get("combat_doctrines", {}).get("owners", []): return false
 	var chapters: Dictionary = state.get("marine_chapters", {})
 	return str(chapters.get(owner, chapters.get(str(owner), ""))) == "IRON HANDS"

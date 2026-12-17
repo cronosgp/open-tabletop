@@ -279,6 +279,36 @@
       ]
     },
     {
+      "id": "catwalk-bridge-6x2",
+      "name": "Catwalk Bridge (6x2\")",
+      "palette_group": "ruins",
+      "category": "light",
+      "description": "6x2\" elevated walkway connector. Its 3\" deck links touching ruin floors or other bridges; adjust floor height to 3\", 6\", or 9\" in the editor.",
+      "footprint": [6.0, 2.0],
+      "gameplay": {
+        "category": "light",
+        "bounds": [-3.0, -1.0, 6.0, 2.0],
+        "features": [],
+        "surfaces": [
+          {
+            "id_suffix": "deck",
+            "name_suffix": "catwalk deck",
+            "bounds": [-3.35, -1.0, 6.7, 2.0],
+            "elevation": 3.0,
+            "elevation_options": [3.0, 6.0, 9.0],
+            "access_features": [],
+            "requires_keywords": ["infantry", "beasts", "swarm", "fly"]
+          }
+        ]
+      },
+      "visual_props": [
+        {"affects_rules": false, "kind": "catwalk_rail", "bounds": [-3.35, -1.0, 6.7, 0.08], "y_base": 3.0, "height": 0.18, "color_role": "metal_trim"},
+        {"affects_rules": false, "kind": "catwalk_rail", "bounds": [-3.35, 0.92, 6.7, 0.08], "y_base": 3.0, "height": 0.18, "color_role": "metal_trim"},
+        {"affects_rules": false, "kind": "catwalk_support", "bounds": [-2.9, -0.14, 0.28, 0.28], "y_base": 0.0, "height": 3.0, "color_role": "rusted_steel"},
+        {"affects_rules": false, "kind": "catwalk_support", "bounds": [2.62, -0.14, 0.28, 0.28], "y_base": 0.0, "height": 3.0, "color_role": "rusted_steel"}
+      ]
+    },
+    {
       "id": "objective-terrain-6x4",
       "name": "Objective Sector (6x4\")",
       "palette_group": "objectives",
@@ -295,6 +325,223 @@
       },
       "visual_props": [
         {"affects_rules": false, "kind": "beacon_plinth", "bounds": [-0.35, -0.35, 0.7, 0.7], "y_base": 0.0, "height": 0.22, "color_role": "brass_accent"}
+      ]
+    },
+    {
+      "id": "armageddon-home-7x11_5",
+      "name": "Armageddon Home Ruin (7x11.5\")",
+      "palette_group": "armageddon",
+      "category": "dense",
+      "description": "Official 7x11.5\" Battlefields: Armageddon mat: CD Dense L-ruin (4\" walls, 3\" first floor) plus opposing Light low corner wall (1.2\").",
+      "footprint": [7.0, 11.5],
+      "gameplay": {
+        "category": "dense",
+        "bounds": [-3.5, -5.75, 7.0, 11.5],
+        "features": [
+          {"bounds": [-3.5, -5.75, 5.5, 0.4], "height": 4.0, "blocks_end": true, "category": "dense"},
+          {"bounds": [-3.5, -5.75, 0.4, 4.2], "height": 4.0, "blocks_end": true, "category": "dense"},
+          {"bounds": [2.8, 5.35, 0.7, 0.4], "height": 1.2, "blocks_end": true, "category": "light"},
+          {"bounds": [3.1, 4.65, 0.4, 0.7], "height": 1.2, "blocks_end": true, "category": "light"}
+        ],
+        "surfaces": [
+          {
+            "id_suffix": "first-floor",
+            "name_suffix": "first floor",
+            "bounds": [-3.15, -5.4, 5.0, 3.8],
+            "elevation": 3.0,
+            "elevation_options": [3.0, 6.0, 9.0],
+            "access_features": [0, 1],
+            "requires_keywords": ["infantry", "beasts", "swarm", "fly"]
+          }
+        ]
+      },
+      "visual_props": [
+        {"affects_rules": false, "kind": "buttress", "bounds": [-3.52, -5.77, 0.5, 0.5], "y_base": 0.0, "height": 4.2, "color_role": "stone_trim"},
+        {"affects_rules": false, "kind": "gantry_rail", "bounds": [-3.15, -5.4, 5.0, 0.12], "y_base": 3.0, "height": 0.16, "color_role": "metal_trim"}
+      ]
+    },
+    {
+      "id": "armageddon-expansion-7x11_5",
+      "name": "Armageddon Expansion Ruin (7x11.5\")",
+      "palette_group": "armageddon",
+      "category": "dense",
+      "description": "Official 7x11.5\" Battlefields: Armageddon mat: EF and GH twin Dense L-ruins (4\" walls, 3\" floors) with an interior playable lane for the Expansion Objective.",
+      "footprint": [7.0, 11.5],
+      "gameplay": {
+        "category": "dense",
+        "bounds": [-3.5, -5.75, 7.0, 11.5],
+        "features": [
+          {"bounds": [-3.5, -5.75, 4.2, 0.4], "height": 4.0, "blocks_end": true, "category": "dense"},
+          {"bounds": [-3.5, -5.75, 0.4, 3.4], "height": 4.0, "blocks_end": true, "category": "dense"},
+          {"bounds": [-0.7, 5.35, 4.2, 0.4], "height": 4.0, "blocks_end": true, "category": "dense"},
+          {"bounds": [3.1, 2.15, 0.4, 3.6], "height": 4.0, "blocks_end": true, "category": "dense"}
+        ],
+        "surfaces": [
+          {
+            "id_suffix": "first-floor",
+            "name_suffix": "first floor",
+            "bounds": [-3.15, -5.4, 3.5, 2.9],
+            "elevation": 3.0,
+            "elevation_options": [3.0, 6.0, 9.0],
+            "access_features": [0, 1],
+            "requires_keywords": ["infantry", "beasts", "swarm", "fly"]
+          },
+          {
+            "id_suffix": "upper-deck",
+            "name_suffix": "upper deck",
+            "bounds": [-0.35, 1.9, 3.4, 3.1],
+            "elevation": 3.0,
+            "elevation_options": [3.0, 6.0, 9.0],
+            "access_features": [2, 3],
+            "requires_keywords": ["infantry", "beasts", "swarm", "fly"]
+          }
+        ]
+      },
+      "visual_props": [
+        {"affects_rules": false, "kind": "buttress", "bounds": [-3.52, -5.77, 0.5, 0.5], "y_base": 0.0, "height": 4.2, "color_role": "stone_trim"},
+        {"affects_rules": false, "kind": "buttress", "bounds": [3.08, 2.13, 0.45, 0.45], "y_base": 0.0, "height": 4.2, "color_role": "stone_trim"}
+      ]
+    },
+    {
+      "id": "armageddon-polygon-8x11_5",
+      "name": "Armageddon Chamfered Polygonal Ruin (8x11.5\")",
+      "palette_group": "armageddon",
+      "category": "dense",
+      "description": "Official 8x11.5\" chamfered convex-polygon mat: AB Dense ruin (6\" walls, 3\" and 6\" floors) plus Light low corner wall (1.2\").",
+      "footprint": [8.0, 11.5],
+      "gameplay": {
+        "category": "dense",
+        "bounds": [-4.0, -5.75, 8.0, 11.5],
+        "polygon": [[-4.0, -5.75], [4.0, -5.75], [4.0, 2.25], [0.5, 5.75], [-4.0, 5.75]],
+        "features": [
+          {"bounds": [-4.0, -5.75, 5.5, 0.4], "height": 6.0, "blocks_end": true, "category": "dense"},
+          {"bounds": [-4.0, -5.75, 0.4, 5.8], "height": 6.0, "blocks_end": true, "category": "dense"},
+          {"bounds": [2.4, -5.4, 1.4, 0.35], "height": 1.2, "blocks_end": true, "category": "light"},
+          {"bounds": [3.45, -5.4, 0.35, 1.4], "height": 1.2, "blocks_end": true, "category": "light"}
+        ],
+        "surfaces": [
+          {
+            "id_suffix": "first-floor",
+            "name_suffix": "first floor",
+            "bounds": [-3.6, -5.35, 4.8, 4.4],
+            "elevation": 3.0,
+            "elevation_options": [3.0, 6.0, 9.0],
+            "access_features": [0, 1],
+            "requires_keywords": ["infantry", "beasts", "swarm", "fly"]
+          },
+          {
+            "id_suffix": "second-floor",
+            "name_suffix": "second floor",
+            "bounds": [-3.6, -5.35, 2.6, 2.2],
+            "elevation": 6.0,
+            "elevation_options": [3.0, 6.0, 9.0],
+            "access_features": [0, 1],
+            "requires_keywords": ["infantry", "beasts", "swarm", "fly"]
+          }
+        ]
+      },
+      "visual_props": [
+        {"affects_rules": false, "kind": "pillar", "bounds": [-4.02, -5.77, 0.55, 0.55], "y_base": 0.0, "height": 6.25, "color_role": "stone_trim"},
+        {"affects_rules": false, "kind": "gantry_rail", "bounds": [-3.6, -5.35, 4.8, 0.1], "y_base": 6.0, "height": 0.16, "color_role": "metal_trim"}
+      ]
+    },
+    {
+      "id": "armageddon-generator-6x4",
+      "name": "Armageddon Generator (6x4\")",
+      "palette_group": "armageddon",
+      "category": "dense",
+      "description": "Official 6x4\" mat: Dense industrial reactor/generator obstacle (4\" tall) centered with a >=1\" perimeter strip.",
+      "footprint": [6.0, 4.0],
+      "gameplay": {
+        "category": "dense",
+        "bounds": [-3.0, -2.0, 6.0, 4.0],
+        "features": [
+          {"bounds": [-1.0, -1.0, 2.0, 2.0], "height": 4.0, "blocks_end": true, "category": "dense"}
+        ],
+        "surfaces": []
+      },
+      "visual_props": [
+        {"affects_rules": false, "kind": "reactor_stack", "bounds": [-0.45, -0.45, 0.9, 0.9], "y_base": 4.0, "height": 0.55, "color_role": "brass_accent"}
+      ]
+    },
+    {
+      "id": "armageddon-light-corner-6x4",
+      "name": "Armageddon Light Corner (6x4\")",
+      "palette_group": "armageddon",
+      "category": "light",
+      "description": "Official 6x4\" mat: Light L-shaped low ruin corner walls (1.5\" tall).",
+      "footprint": [6.0, 4.0],
+      "gameplay": {
+        "category": "light",
+        "bounds": [-3.0, -2.0, 6.0, 4.0],
+        "features": [
+          {"bounds": [-3.0, -2.0, 3.0, 0.35], "height": 1.5, "blocks_end": true, "category": "light"},
+          {"bounds": [-3.0, -2.0, 0.35, 2.0], "height": 1.5, "blocks_end": true, "category": "light"}
+        ],
+        "surfaces": []
+      },
+      "visual_props": [
+        {"affects_rules": false, "kind": "rubble", "bounds": [0.4, -0.6, 1.1, 0.8], "y_base": 0.0, "height": 0.18, "color_role": "rubble"}
+      ]
+    },
+    {
+      "id": "armageddon-pipe-barricade-10x2_5",
+      "name": "Armageddon Pipe Barricade (10x2.5\")",
+      "palette_group": "armageddon",
+      "category": "dense",
+      "description": "Official 10x2.5\" mat: central Dense pipe bastion (3.5\" tall) flanked by Light low barricade extensions (1.2\").",
+      "footprint": [10.0, 2.5],
+      "gameplay": {
+        "category": "dense",
+        "bounds": [-5.0, -1.25, 10.0, 2.5],
+        "features": [
+          {"bounds": [-2.0, -0.6, 4.0, 1.2], "height": 3.5, "blocks_end": true, "category": "dense"},
+          {"bounds": [-5.0, -0.3, 2.8, 0.6], "height": 1.2, "blocks_end": true, "category": "light"},
+          {"bounds": [2.2, -0.3, 2.8, 0.6], "height": 1.2, "blocks_end": true, "category": "light"}
+        ],
+        "surfaces": []
+      },
+      "visual_props": [
+        {"affects_rules": false, "kind": "pipe_manifold", "bounds": [-1.6, -0.35, 0.6, 0.7], "y_base": 3.5, "height": 0.35, "color_role": "brass_accent"}
+      ]
+    },
+    {
+      "id": "armageddon-dense-pipe-6x2",
+      "name": "Armageddon Dense Pipe (6x2\")",
+      "palette_group": "armageddon",
+      "category": "dense",
+      "description": "Official 6x2\" mat: Dense pipe barrier (2.5\" tall).",
+      "footprint": [6.0, 2.0],
+      "gameplay": {
+        "category": "dense",
+        "bounds": [-3.0, -1.0, 6.0, 2.0],
+        "features": [
+          {"bounds": [-2.8, -0.4, 5.6, 0.8], "height": 2.5, "blocks_end": true, "category": "dense"}
+        ],
+        "surfaces": []
+      },
+      "visual_props": [
+        {"affects_rules": false, "kind": "pipe_joint", "bounds": [-0.35, -0.45, 0.7, 0.9], "y_base": 2.5, "height": 0.28, "color_role": "metal_trim"}
+      ]
+    },
+    {
+      "id": "armageddon-light-barricade-6x2",
+      "name": "Armageddon Light Barricade (6x2\")",
+      "palette_group": "armageddon",
+      "category": "light",
+      "description": "Official 6x2\" mat: Light low barricade wall (1.2\" tall).",
+      "footprint": [6.0, 2.0],
+      "gameplay": {
+        "category": "light",
+        "bounds": [-3.0, -1.0, 6.0, 2.0],
+        "features": [
+          {"bounds": [-3.0, -0.25, 6.0, 0.5], "height": 1.2, "blocks_end": true, "category": "light"}
+        ],
+        "surfaces": []
+      },
+      "visual_props": [
+        {"affects_rules": false, "kind": "post", "bounds": [-2.95, -0.3, 0.28, 0.6], "y_base": 0.0, "height": 1.35, "color_role": "metal_trim"},
+        {"affects_rules": false, "kind": "post", "bounds": [2.67, -0.3, 0.28, 0.6], "y_base": 0.0, "height": 1.35, "color_role": "metal_trim"}
       ]
     }
   ]

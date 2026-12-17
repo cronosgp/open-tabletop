@@ -72,10 +72,17 @@ static func clear_path(state: Dictionary, model_id: int, destination: Vector2, m
 	if not BaseGeometry.fits_inside_rect(model, board_rect, EPSILON, destination, destination_facing): return false
 	if not Terrain.path_error(state, model_id, destination, target_elevation, destination_facing).is_empty(): return false
 	if not through_enemies and not through_models:
+		var model_pos: Vector2 = model.position
+		var model_extent := BaseGeometry.spatial_extent(model)
+		var sweep_min := Vector2(minf(model_pos.x, destination.x), minf(model_pos.y, destination.y)) - Vector2(model_extent, model_extent)
+		var sweep_max := Vector2(maxf(model_pos.x, destination.x), maxf(model_pos.y, destination.y)) + Vector2(model_extent, model_extent)
 		for id: int in state.units:
 			if id == model_id: continue
 			var other: Dictionary = state.units[id]
 			if other.wounds <= 0 or not other.get("on_battlefield", true): continue
+			var other_pos: Vector2 = other.position
+			var other_extent := BaseGeometry.spatial_extent(other)
+			if other_pos.x + other_extent < sweep_min.x or other_pos.x - other_extent > sweep_max.x or other_pos.y + other_extent < sweep_min.y or other_pos.y - other_extent > sweep_max.y: continue
 			if AircraftRules.is_aircraft(state, int(other.get("squad", -1))): continue
 			var is_enemy: bool = other.owner != model.owner
 			if not is_enemy and not monster_vehicle_move_blocks_large_model(model, other, move_type, state, model_id): continue

@@ -14,6 +14,7 @@ extends RefCounted
 const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
 const Objectives = preload("res://scripts/edition_11/objectives.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 
 const ID := "necrons-detachments-2026-12-v1"
 const FACTION := "Necrons"
@@ -516,15 +517,19 @@ static func enable(state: Dictionary, detachments_by_owner: Dictionary = {}) -> 
 			if player not in owners:
 				owners.append(player)
 			var requested: Variant = detachments_by_owner.get(player, detachments_by_owner.get(str(player), nr_state.detachments.get(player, DETACHMENT_ID)))
-			var chosen := str(requested)
+			var req_ids: Array[String] = DetachmentStateScript.normalize_ids(requested)
+			var chosen: String = req_ids[0] if not req_ids.is_empty() else str(requested)
 			if chosen.is_empty() or not DETACHMENTS.has(chosen):
 				chosen = DETACHMENT_ID
+			if req_ids.size() > 1:
+				DetachmentStateScript.register_owner_detachments(state, player, req_ids)
 			nr_state.detachments[player] = chosen
 			if not state.has("detachments") or not state.detachments is Dictionary:
 				state.detachments = {}
 			state.detachments[player] = chosen
-			if chosen in SUPPORTED_DETACHMENT_CAPABILITIES:
-				Capabilities.admit(state, chosen, str(DETACHMENTS[chosen].get("source_id", ID)))
+			for det_id: String in DetachmentStateScript.owner_detachments(state, player, chosen):
+				if det_id in SUPPORTED_DETACHMENT_CAPABILITIES and DETACHMENTS.has(det_id):
+					Capabilities.admit(state, det_id, str(DETACHMENTS[det_id].get("source_id", ID)))
 	owners.sort()
 	nr_state["owners"] = owners
 	return state
@@ -542,6 +547,18 @@ static func detachment_for(state: Dictionary, player: int) -> String:
 	if not enabled(state):
 		return ""
 	return str(state.necron_rules.get("detachments", {}).get(player, DETACHMENT_ID))
+
+static func detachments_for(state: Dictionary, player: int) -> Array[String]:
+	var primary := detachment_for(state, player)
+	if primary.is_empty():
+		return []
+	return DetachmentStateScript.owner_detachments(state, player, primary)
+
+static func has_detachment(state: Dictionary, player: int, detachment_id: String) -> bool:
+	var primary := detachment_for(state, player)
+	if primary.is_empty():
+		return false
+	return DetachmentStateScript.has_detachment(state, player, detachment_id, primary)
 
 static func active_detachment(state: Dictionary) -> String:
 	var raw: Variant = state.get("active", 1)
@@ -671,7 +688,7 @@ static func _target_squads(state: Dictionary, squad: int) -> Array[int]:
 # ---------------------------------------------------------------------------
 
 static func select_worthy_foe(state: Dictionary, player: int, target_squad: int) -> Dictionary:
-	if not player_enabled(state, player) or detachment_for(state, player) != "obeisance-phalanx":
+	if not player_enabled(state, player) or not has_detachment(state, player, "obeisance-phalanx"):
 		return {"error": "Worthy Foes requires the Obeisance Phalanx detachment."}
 	if not state.get("squads", {}).has(target_squad) or _squad_owner(state, target_squad) == player:
 		return {"error": "Worthy Foes selects one enemy unit."}
@@ -696,7 +713,7 @@ static func worthy_foe(state: Dictionary, player: int) -> int:
 # ---------------------------------------------------------------------------
 
 static func hyperphasing_limit(state: Dictionary, player: int) -> int:
-	if not player_enabled(state, player) or detachment_for(state, player) != "hypercrypt-legion":
+	if not player_enabled(state, player) or not has_detachment(state, player, "hypercrypt-legion"):
 		return 0
 	var size := str(state.get("battle_size", "strike-force")).replace("_", "-")
 	var limit := 1
@@ -712,7 +729,7 @@ static func hyperphasing_limit(state: Dictionary, player: int) -> int:
 	return limit
 
 static func record_hyperphasing_units(state: Dictionary, player: int, squads: Array) -> Dictionary:
-	if not player_enabled(state, player) or detachment_for(state, player) != "hypercrypt-legion":
+	if not player_enabled(state, player) or not has_detachment(state, player, "hypercrypt-legion"):
 		return {"error": "Hyperphasing requires the Hypercrypt Legion detachment."}
 	var limit := hyperphasing_limit(state, player)
 	if squads.size() > limit:
@@ -766,7 +783,7 @@ static func can_select_technosorcerous(state: Dictionary, squad: int) -> bool:
 	if not state.get("squads", {}).has(squad):
 		return false
 	var owner := _squad_owner(state, squad)
-	if not player_enabled(state, owner) or detachment_for(state, owner) != "cryptek-conclave":
+	if not player_enabled(state, owner) or not has_detachment(state, owner, "cryptek-conclave"):
 		return false
 	return is_cryptek(state, squad) and str(state.get("phase", "")) == "shooting"
 
@@ -841,7 +858,7 @@ static func cold_fervour_strength_bonus(state: Dictionary, squad: int) -> int:
 	if not state.get("squads", {}).has(squad):
 		return 0
 	var owner := _squad_owner(state, squad)
-	if not player_enabled(state, owner) or detachment_for(state, owner) != "cursed-legion":
+	if not player_enabled(state, owner) or not has_detachment(state, owner, "cursed-legion"):
 		return 0
 	if is_destroyer_cult(state, squad):
 		return 2
@@ -869,7 +886,7 @@ static func is_unravelling(state: Dictionary, target_squad: int) -> bool:
 		var monster := int(squad)
 		if _squad_owner(state, monster) == target_owner:
 			continue
-		if not player_enabled(state, _squad_owner(state, monster)) or detachment_for(state, _squad_owner(state, monster)) != "pantheon-of-woe":
+		if not player_enabled(state, _squad_owner(state, monster)) or not has_detachment(state, _squad_owner(state, monster), "pantheon-of-woe"):
 			continue
 		if not is_monster(state, monster) or _living_squad_models(state, monster, true).is_empty():
 			continue
@@ -879,7 +896,7 @@ static func is_unravelling(state: Dictionary, target_squad: int) -> bool:
 	return false
 
 static func activate_distortion_fields(state: Dictionary, player: int, monster_squad: int) -> Dictionary:
-	if not player_enabled(state, player) or detachment_for(state, player) != "pantheon-of-woe":
+	if not player_enabled(state, player) or not has_detachment(state, player, "pantheon-of-woe"):
 		return {"error": "Cosmic Distortion requires the Pantheon of Woe detachment."}
 	if not is_monster(state, monster_squad) or _squad_owner(state, monster_squad) != player:
 		return {"error": "Cosmic Distortion requires a friendly Necrons Monster unit."}
@@ -931,7 +948,7 @@ static func can_use_stratagem(state: Dictionary, player: int, squad: int, strata
 	if not STRATAGEMS.has(stratagem_id):
 		return "Unknown Necron stratagem."
 	var spec: Dictionary = STRATAGEMS[stratagem_id]
-	if str(spec.detachment) != detachment_for(state, player):
+	if not has_detachment(state, player, str(spec.detachment)):
 		return "%s requires the %s detachment." % [str(spec.name), str(spec.detachment).capitalize()]
 	if not state.get("squads", {}).has(squad) or int(state.squads[squad].get("owner", -1)) != player:
 		return "Select a valid friendly unit."
@@ -1025,13 +1042,17 @@ static func damage_reduction(state: Dictionary, model: int, _damage_kind: String
 # FactionRegistry lifecycle and combat hooks
 # ---------------------------------------------------------------------------
 
+const STRATAGEM_IMMEDIATES := {
+	"cosmic-precision": {"setup_anywhere": true, "setup_exclusion": 6, "setup_no_charge": true},
+}
+
 static func move_bonus(state: Dictionary, squad: int) -> float:
 	if not enabled(state) or not state.get("squads", {}).has(squad):
 		return 0.0
 	var owner := _squad_owner(state, squad)
 	if not player_enabled(state, owner):
 		return 0.0
-	if detachment_for(state, owner) == "phaerons-armoury" and is_titanic_fly(state, squad):
+	if has_detachment(state, owner, "phaerons-armoury") and is_titanic_fly(state, squad):
 		return 6.0
 	return 0.0
 
@@ -1039,7 +1060,7 @@ static func can_reroll_charge(state: Dictionary, squad: int) -> bool:
 	if not enabled(state) or not state.get("squads", {}).has(squad):
 		return false
 	var owner := _squad_owner(state, squad)
-	if not player_enabled(state, owner) or detachment_for(state, owner) != "annihilation-legion":
+	if not player_enabled(state, owner) or not has_detachment(state, owner, "annihilation-legion"):
 		return false
 	return is_destroyer_cult(state, squad) or is_flayed_ones(state, squad)
 
@@ -1061,7 +1082,7 @@ static func allows_action_override(state: Dictionary, squad: int) -> bool:
 	if not enabled(state) or not state.get("squads", {}).has(squad):
 		return false
 	var owner := _squad_owner(state, squad)
-	if not player_enabled(state, owner) or detachment_for(state, owner) != "hand-of-the-dynasty":
+	if not player_enabled(state, owner) or not has_detachment(state, owner, "hand-of-the-dynasty"):
 		return false
 	if not bool(state.squads[squad].get("advanced", false)):
 		return false
@@ -1071,7 +1092,7 @@ static func unit_has_deep_strike(state: Dictionary, squad: int) -> bool:
 	if not enabled(state) or not state.get("squads", {}).has(squad):
 		return false
 	var owner := _squad_owner(state, squad)
-	if not player_enabled(state, owner) or detachment_for(state, owner) != "skyshroud-spearhead":
+	if not player_enabled(state, owner) or not has_detachment(state, owner, "skyshroud-spearhead"):
 		return false
 	return _squad_has_keyword(state, squad, "TOMB BLADES")
 
@@ -1092,9 +1113,12 @@ static func invulnerable_save_override(state: Dictionary, unit: Dictionary, _mel
 	var squad := int(unit.get("squad", -1))
 	if _buff_active(state, squad, "quantum-deflection"):
 		return 4
-	if _buff_active(state, squad, "microscar-swarm"):
-		return 5
-	return 0
+	if _buff_active(state, squad, "microscar-swarm") or _buff_active(state, squad, "microscarab-swarm"):
+		if _squad_has_keyword(state, squad, "IMMORTALS"):
+			return 4
+		if _squad_has_keyword(state, squad, "NECRON WARRIORS"):
+			return 5
+	return 5 if _buff_active(state, squad, "microscar-swarm") else 0
 
 static func oc_bonus(state: Dictionary, model: int) -> int:
 	if not enabled(state) or not state.get("units", {}).has(model):
@@ -1115,11 +1139,10 @@ static func hit_bonus(state: Dictionary, squad: int, _model: int, target_squad: 
 	var owner := _squad_owner(state, squad)
 	if not player_enabled(state, owner):
 		return 0
-	var det := detachment_for(state, owner)
 	var bonus := 0
-	if det == "starshatter-arsenal" and not melee and not is_monster(state, squad) and _near_any_objective(state, target_squad):
+	if has_detachment(state, owner, "starshatter-arsenal") and not melee and not is_monster(state, squad) and _near_any_objective(state, target_squad):
 		bonus += 1
-	if det == "skyshroud-spearhead" and not melee and unit_has_deep_strike(state, squad) and _ingressed_this_turn(state, squad):
+	if has_detachment(state, owner, "skyshroud-spearhead") and not melee and unit_has_deep_strike(state, squad) and _ingressed_this_turn(state, squad):
 		bonus += 1
 	if _buff_active(state, squad, "the-spoor-of-frailty") and _below_starting_strength(state, target_squad):
 		bonus += 1
@@ -1184,7 +1207,7 @@ static func attacker_wound_modifier(state: Dictionary, squad: int, _model: int, 
 	var owner := _squad_owner(state, squad)
 	if not player_enabled(state, owner):
 		return 0
-	if detachment_for(state, owner) == "obeisance-phalanx":
+	if has_detachment(state, owner, "obeisance-phalanx"):
 		if worthy_foe(state, owner) == target_squad and (is_noble(state, squad) or is_lychguard_or_triarch(state, squad)):
 			return 1
 	if not melee and _buff_active(state, squad, "merciless-reclamation") and _near_any_objective(state, target_squad):
@@ -1238,15 +1261,14 @@ static func apply_weapon_bonuses(state: Dictionary, squad: int, model: int, targ
 	var owner := int(unit.get("owner", -1))
 	if not player_enabled(state, owner):
 		return
-	var det := detachment_for(state, owner)
 	var kw: Dictionary = profile.get("keywords", {})
 	if not melee:
-		if det == "starshatter-arsenal" and (_squad_has_keyword(state, squad, "VEHICLE") or _squad_has_keyword(state, squad, "MOUNTED")) and not _squad_has_keyword(state, squad, "TITANIC"):
+		if has_detachment(state, owner, "starshatter-arsenal") and (_squad_has_keyword(state, squad, "VEHICLE") or _squad_has_keyword(state, squad, "MOUNTED")) and not _squad_has_keyword(state, squad, "TITANIC"):
 			kw["assault"] = true
-		if det == "cryptek-conclave" and is_cryptek(state, squad):
+		if has_detachment(state, owner, "cryptek-conclave") and is_cryptek(state, squad):
 			kw["assault"] = true
 			_apply_technosorcerous(profile, technosorcerous_abilities(state, squad))
-		if det == "hand-of-the-dynasty" and (_squad_has_keyword(state, squad, "IMMORTALS") or _squad_has_keyword(state, squad, "NECRON WARRIORS")):
+		if has_detachment(state, owner, "hand-of-the-dynasty") and (_squad_has_keyword(state, squad, "IMMORTALS") or _squad_has_keyword(state, squad, "NECRON WARRIORS")):
 			kw["assault"] = true
 		# Shared ranged Stratagem effects.
 		if _buff_active(state, squad, "methodical-murder"):
@@ -1255,7 +1277,7 @@ static func apply_weapon_bonuses(state: Dictionary, squad: int, model: int, targ
 			kw["lethal-hits"] = true
 	if melee and _buff_active(state, squad, "suffer-no-rival"):
 		kw["precision"] = true
-	if det == "cursed-legion":
+	if has_detachment(state, owner, "cursed-legion"):
 		var bonus := cold_fervour_strength_bonus(state, squad)
 		if bonus > 0:
 			profile["strength"] = int(profile.get("strength", 0)) + bonus

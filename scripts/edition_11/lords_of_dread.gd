@@ -3,6 +3,8 @@ extends RefCounted
 ## Transcribed from verified local Wahapedia 11e CSVs (20261021T130623Z).
 
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 
 const DETACHMENT_ID := "lords-of-dread"
 const SOURCE_DETACHMENT_ID := "000001076"
@@ -39,10 +41,24 @@ const STRATAGEMS := {
 }
 
 static func is_lords_of_dread(state: Dictionary, player: int) -> bool:
-	var det := str(state.get("detachments", {}).get(player, ""))
-	if det.is_empty():
-		det = str(state.get("combat_doctrines", {}).get("detachments", {}).get(player, ""))
-	return det == DETACHMENT_ID
+	var doc_raw: Variant = state.get("combat_doctrines", null)
+	var doc_det: Variant = null
+	if doc_raw is Dictionary:
+		var doc_dict: Dictionary = doc_raw
+		var doc_dets: Variant = doc_dict.get("detachments", null)
+		if doc_dets is Dictionary:
+			var doc_dets_dict: Dictionary = doc_dets
+			doc_det = doc_dets_dict.get(player, null)
+	if DetachmentStateScript.has_detachment(state, player, DETACHMENT_ID, doc_det):
+		return true
+	var lod_raw: Variant = state.get("lords_of_dread", null)
+	if lod_raw is Dictionary:
+		var lod_dict: Dictionary = lod_raw
+		var owners_val: Variant = lod_dict.get("owners", null)
+		if owners_val is Array:
+			var owners_arr: Array = owners_val
+			return player in owners_arr
+	return false
 
 static func enable(state: Dictionary, owner_detachments: Dictionary) -> void:
 	if not state.has("detachments") or not state.detachments is Dictionary:
@@ -50,9 +66,14 @@ static func enable(state: Dictionary, owner_detachments: Dictionary) -> void:
 	var owners: Array[int] = []
 	for raw_owner: Variant in owner_detachments:
 		var owner := int(raw_owner)
-		if str(owner_detachments[raw_owner]) == DETACHMENT_ID:
-			state.detachments[owner] = DETACHMENT_ID
-			owners.append(owner)
+		var owner_ids: Array[String] = DetachmentStateScript.normalize_ids(owner_detachments[raw_owner])
+		if DETACHMENT_ID in owner_ids or DetachmentStateScript.has_detachment(state, owner, DETACHMENT_ID):
+			if owner_ids.size() > 1:
+				DetachmentStateScript.register_owner_detachments(state, owner, owner_ids)
+			if str(state.detachments.get(owner, "")).is_empty() or DetachmentStateScript.owner_detachments(state, owner).size() <= 1:
+				state.detachments[owner] = DETACHMENT_ID
+			if owner not in owners:
+				owners.append(owner)
 	state.lords_of_dread = {"owners": owners, "free_claim_round": {}, "sticky_objectives": {}}
 
 static func enhancement_allowed_for_unit(enhancement_id: String, _identity: String, keywords: Array) -> bool:
@@ -71,9 +92,13 @@ static func oc_bonus(state: Dictionary, unit: Dictionary) -> int:
 	var owner := int(unit.get("owner", -1))
 	if not is_lords_of_dread(state, owner) or bool(unit.get("allied_unit", false)):
 		return 0
-	if _has_keyword(unit, "CHAOS KNIGHTS") and _has_keyword(unit, "CHARACTER"):
-		return 2
-	return 0
+	if not (_has_keyword(unit, "CHAOS KNIGHTS") and _has_keyword(unit, "CHARACTER")):
+		return 0
+	if EffectDescriptorEngine.is_authoritative("tyrannical-oc"):
+		var squad := int(unit.get("squad", -1))
+		if squad >= 0:
+			return EffectDescriptorEngine.passive_total_for_state("oc_bonus", state, squad, -1)
+	return 2
 
 static func save_override(unit: Dictionary) -> int:
 	return 2 if str(unit.get("enhancement", unit.get("enhancement_id", ""))) == "putrid-carapace" else 0

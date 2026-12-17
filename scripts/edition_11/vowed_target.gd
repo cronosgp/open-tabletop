@@ -5,6 +5,7 @@ const Marines = preload("res://scripts/edition_11/oath_of_moment.gd")
 const UnitAbilities = preload("res://scripts/edition_11/unit_abilities.gd")
 const PendingDecision = preload("res://scripts/edition_11/pending_decision.gd")
 const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 const ID := "inner-circle-vowed-target-e11-v1"
 const DETACHMENT := "inner-circle-task-force"
 const SOURCE := "https://wahapedia.ru/wh40k11ed/factions/space-marines/"
@@ -13,7 +14,7 @@ const SOURCE := "https://wahapedia.ru/wh40k11ed/factions/space-marines/"
 static func enable(state: Dictionary) -> void:
 	var owners: Array[int] = []
 	for player in [1, 2]:
-		if not Marines.marine_army(state, player) or _detachment_for(state, player) != DETACHMENT:
+		if not Marines.marine_army(state, player) or not _has_detachment(state, player):
 			continue
 		var chapters: Dictionary = state.get("marine_chapters", {})
 		if str(chapters.get(player, chapters.get(str(player), ""))) != "DARK ANGELS":
@@ -31,7 +32,7 @@ static func enabled(state: Dictionary, player: int = -1) -> bool:
 		return false
 	if player >= 0:
 		var chapters: Dictionary = state.get("marine_chapters", {})
-		return _detachment_for(state, player) == DETACHMENT and str(chapters.get(player, chapters.get(str(player), ""))) == "DARK ANGELS"
+		return _has_detachment(state, player) and str(chapters.get(player, chapters.get(str(player), ""))) == "DARK ANGELS"
 	return not owners.is_empty()
 
 
@@ -148,3 +149,6 @@ static func _detachment_for(state: Dictionary, player: int) -> String:
 	var doctrines: Dictionary = state.get("combat_doctrines", {})
 	var assignments: Dictionary = doctrines.get("detachments", {})
 	return str(assignments.get(player, assignments.get(str(player), doctrines.get("detachment", "none"))))
+
+static func _has_detachment(state: Dictionary, player: int) -> bool:
+	return DetachmentStateScript.has_detachment(state, player, DETACHMENT, _detachment_for(state, player))

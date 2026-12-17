@@ -4,6 +4,7 @@ extends RefCounted
 ## and exposes a phase-scoped buff that the combat layers can query.
 
 const ID := "space-marine-chapter-stratagems-11e-v1"
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 
 const STRATAGEMS := {
 	"angelic-inheritors-focused-fury": {"id": "000009836002", "name": "FOCUSED FURY", "detachment": "angelic-inheritors", "cp": 1, "turn": "either", "phase": "fight", "effects": {"lethal": 1, "lance": 1}},
@@ -67,6 +68,9 @@ static func _detachment_for(state: Dictionary, player: int) -> String:
 	var assignments: Dictionary = state.get("combat_doctrines", {}).get("detachments", {})
 	return str(assignments.get(player, assignments.get(str(player), "")))
 
+static func _detachments_for(state: Dictionary, player: int) -> Array[String]:
+	return DetachmentStateScript.owner_detachments(state, player, _detachment_for(state, player))
+
 static func _phase_key(host, state: Dictionary) -> String:
 	return host.phase_key(state)
 
@@ -83,12 +87,12 @@ static func choices(host, state: Dictionary, player: int) -> Array:
 	var result: Array = []
 	if not host.enabled(state) or not state.has("stratagems") or not host.A.enabled(state):
 		return result
-	var detachment := _detachment_for(state, player)
-	if detachment.is_empty():
+	var detachments := _detachments_for(state, player)
+	if detachments.is_empty():
 		return result
 	for rule: String in STRATAGEMS:
 		var meta: Dictionary = STRATAGEMS[rule]
-		if str(meta.get("detachment", "")) != detachment:
+		if str(meta.get("detachment", "")) not in detachments:
 			continue
 		if not _phase_matches(state, str(meta.get("phase", "any"))):
 			continue
@@ -118,7 +122,7 @@ static func error(host, state: Dictionary, player: int, squad: int, rule: String
 	if not host.enabled(state) or not state.has("stratagems") or not host.A.enabled(state):
 		return "Detachment stratagems are disabled."
 	var meta: Dictionary = STRATAGEMS[rule]
-	if str(meta.get("detachment", "")) != _detachment_for(state, player):
+	if str(meta.get("detachment", "")) not in _detachments_for(state, player):
 		return "%s requires its chapter detachment." % str(meta.get("name", rule))
 	if not state.get("squads", {}).has(squad) or int(state.squads[squad].get("owner", -1)) != player:
 		return "%s requires a friendly unit." % str(meta.get("name", rule))

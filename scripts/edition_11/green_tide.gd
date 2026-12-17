@@ -3,6 +3,7 @@ extends RefCounted
 ## Transcribed from verified local Wahapedia 11e CSVs (20261021T130623Z).
 
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 
 const DETACHMENT_ID := "green-tide"
 const SOURCE_DETACHMENT_ID := "000000856"
@@ -32,12 +33,24 @@ const STRATAGEMS := {
 }
 
 static func is_green_tide(state: Dictionary, player: int) -> bool:
-	var det := str(state.get("detachments", {}).get(player, ""))
-	if det.is_empty():
-		det = str(state.get("combat_doctrines", {}).get("detachments", {}).get(player, ""))
-	if det == DETACHMENT_ID:
+	var doc_raw: Variant = state.get("combat_doctrines", null)
+	var doc_det: Variant = null
+	if doc_raw is Dictionary:
+		var doc_dict: Dictionary = doc_raw
+		var doc_dets: Variant = doc_dict.get("detachments", null)
+		if doc_dets is Dictionary:
+			var doc_dets_dict: Dictionary = doc_dets
+			doc_det = doc_dets_dict.get(player, null)
+	if DetachmentStateScript.has_detachment(state, player, DETACHMENT_ID, doc_det):
 		return true
-	return player in state.get("green_tide", {}).get("owners", [])
+	var gt_raw: Variant = state.get("green_tide", null)
+	if gt_raw is Dictionary:
+		var gt_dict: Dictionary = gt_raw
+		var owners_val: Variant = gt_dict.get("owners", null)
+		if owners_val is Array:
+			var owners_arr: Array = owners_val
+			return player in owners_arr
+	return false
 
 static func enable(state: Dictionary, owner_detachments: Dictionary) -> void:
 	if not state.has("detachments") or not state.detachments is Dictionary:
@@ -45,9 +58,14 @@ static func enable(state: Dictionary, owner_detachments: Dictionary) -> void:
 	var owners: Array[int] = []
 	for raw_owner: Variant in owner_detachments:
 		var owner := int(raw_owner)
-		if str(owner_detachments[raw_owner]) == DETACHMENT_ID:
-			state.detachments[owner] = DETACHMENT_ID
-			owners.append(owner)
+		var owner_ids: Array[String] = DetachmentStateScript.normalize_ids(owner_detachments[raw_owner])
+		if DETACHMENT_ID in owner_ids or DetachmentStateScript.has_detachment(state, owner, DETACHMENT_ID):
+			if owner_ids.size() > 1:
+				DetachmentStateScript.register_owner_detachments(state, owner, owner_ids)
+			if str(state.detachments.get(owner, "")).is_empty() or DetachmentStateScript.owner_detachments(state, owner).size() <= 1:
+				state.detachments[owner] = DETACHMENT_ID
+			if owner not in owners:
+				owners.append(owner)
 	state.green_tide = {
 		"owners": owners,
 		"ere_we_go": {},

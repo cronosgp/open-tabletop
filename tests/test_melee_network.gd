@@ -43,6 +43,8 @@ func run() -> void:
 			push_error("Host charge failed unexpectedly")
 			quit(1)
 			return
+		# Let the client process the charge snapshot before advancing.
+		await create_timer(1.0).timeout
 		game._apply_end(1, game.state.revision)
 		game._apply_end(1, game.state.revision)
 		for attempt in range(60):
@@ -59,12 +61,27 @@ func run() -> void:
 		await create_timer(0.6).timeout
 		var passed: bool = game.state.revision == 7 and game.state.active == 1 and game.state.squads[2].fought and game.state.fight_step == "consolidate" and game.Combat.living(game.state, 2).size() == 7
 		print("MELEE NETWORK HOST: ", "PASS" if passed else "FAIL", " revision=", game.state.revision)
+		# Grace period so the client finishes its checks before disconnect.
+		await create_timer(3.0).timeout
 		quit(0 if passed else 1)
 		return
-	game._join()
-	for attempt in range(100):
-		await create_timer(0.1).timeout
-		if game.state.revision == 4: break
+	var joined := false
+	for join_attempt in range(12):
+		game._join()
+		for wait_attempt in range(50):
+			await create_timer(0.1).timeout
+			if game.mode == "client" and game.status.text == "State synchronized with host.":
+				joined = true
+				break
+		if joined: break
+		game._offline("Retry join")
+	if not joined:
+		push_error("Client failed to join melee host")
+		quit(1)
+		return
+	for attempt in range(200):
+		await create_timer(0.05).timeout
+		if game.state.revision >= 4: break
 	if game.state.revision != 4 or game.Combat.actor(game.state) != 2 or not game.state.squads[1].charged or game.end_button.disabled:
 		push_error("Defender has no actionable pile-in window")
 		quit(1)
@@ -89,6 +106,10 @@ func run() -> void:
 	game.request_end.rpc_id(1, revision)
 	await create_timer(0.25).timeout
 	game._refresh()
+	for wait_attempt in range(30):
+		if not game.pieces[200].visible: break
+		await create_timer(0.1).timeout
+		game._refresh()
 	var passed: bool = game.state.revision == 7 and game.state.squads[2].fought and game.state.fight_step == "consolidate" and not game.pieces[200].visible and game.end_button.disabled
 	print("MELEE NETWORK CLIENT: ", "PASS" if passed else "FAIL", " revision=", game.state.revision)
 	await create_timer(0.8).timeout

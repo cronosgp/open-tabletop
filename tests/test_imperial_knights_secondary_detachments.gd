@@ -4,6 +4,7 @@ const Rules = preload("res://scripts/edition_11/imperial_knights_secondary_detac
 const ImperialKnightsRules = preload("res://scripts/edition_11/imperial_knights_rules.gd")
 const DetachmentCatalog = preload("res://scripts/edition_11/detachment_catalog.gd")
 const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 
 var failures := 0
 
@@ -156,7 +157,10 @@ func run() -> void:
 	dom.terrain = {"areas": [{"bounds": Rect2(0, 0, 20, 20), "category": "dense"}]}
 	_add(dom, 1, 1, 1, "knight-castellan", Vector2.ZERO, ["IMPERIAL KNIGHTS", "CHARACTER", "TITANIC", "DOMINUS"], "blessed-plate")
 	_add(dom, 2, 2, 2, "intercessor-squad", Vector2(5, 5), ["INFANTRY"])
-	check(Rules.hit_bonus(dom, 1, 1, 2, false) == 1, "Rain of Devastation grants +1 Hit against a unit in a terrain area")
+	check(Rules.hit_bonus(dom, 1, 1, 2, false) == 0, "Rain of Devastation legacy Hit branch is guarded after declarative promotion")
+	var dominus_ctx := {}
+	var dominus_fired := EffectDescriptorEngine.apply_to_combat(dom, 1, 2, 1, false, dominus_ctx, {"keywords": {}})
+	check(int(dominus_ctx.get("hit_modifier", 0)) == 1 and dominus_fired.any(func(row: Dictionary) -> bool: return str(row.get("id", "")) == "dominus-hit"), "Rain of Devastation authoritative descriptor grants +1 Hit against a unit in a terrain area once")
 	check(Rules.toughness_bonus(dom, 1) == 1, "Blessed Plate adds 1 Toughness")
 	dom.units[2].position = Vector2(30, 30)
 	check(Rules.hit_bonus(dom, 1, 1, 2, false) == 0, "Rain of Devastation requires the target to be in a terrain area")
@@ -180,7 +184,9 @@ func run() -> void:
 	# 12. FactionRegistry dispatch.
 	check(FactionRegistry.hook_hit_bonus(dom, 1, 1, 2, false) == 0, "FactionRegistry.hit_bonus respects the terrain requirement after moving the target")
 	dom.units[2].position = Vector2(5, 5)
-	check(FactionRegistry.hook_hit_bonus(dom, 1, 1, 2, false) == 1, "FactionRegistry.hit_bonus dispatches Rain of Devastation")
+	var dom_ctx := {}
+	var dom_fired := EffectDescriptorEngine.apply_to_combat(dom, 1, 2, 1, false, dom_ctx, {"keywords": {}})
+	check(FactionRegistry.hook_hit_bonus(dom, 1, 1, 2, false) == 0 and int(dom_ctx.get("hit_modifier", 0)) == 1 and dom_fired.any(func(row: Dictionary) -> bool: return str(row.get("id", "")) == "dominus-hit"), "FactionRegistry legacy Rain of Devastation is guarded and authoritative descriptor supplies the Hit bonus once")
 	check(FactionRegistry.hook_toughness_bonus(dom, 1) == 1, "FactionRegistry.toughness_bonus dispatches Blessed Plate")
 	check(FactionRegistry.hook_feels_no_pain_for_unit(free, free.units[1]).size() == 1, "FactionRegistry.feels_no_pain_for_unit dispatches Knights of Legend")
 	check(FactionRegistry.hook_ignores_cover(throne, 1, 2, false), "FactionRegistry.ignores_cover dispatches Driven from Their Lairs")

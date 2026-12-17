@@ -1,0 +1,3132 @@
+{
+ "schema_version": 1,
+ "catalog_id": "classic-formations-11e-v1",
+ "provenance": {
+  "source": "Consolidated local Wahapedia 11th-edition runtime catalog (data/edition_11/*.json); unit slugs, model sizes and points resolve live through ArmyCapabilities at runtime.",
+  "scope": "11e Local Catalog · Legality Checked. 45 built-in formations (8 starter skirmishes at 500 pts, 27 classic incursion formations at 1000 pts, 10 Strike Force formations at 2000 pts with 4 DP multi-detachment and allied contracts) and 18 curated battles (5 Skirmish, 8 Classic Incursion, 5 Strike Force). Built-in formations are validated with ArmyLegality in Matched Play mode; this is not official tournament certification.",
+  "category_note": "Starter formations use the custom category capped at 500 pts so a single canonical detachment (including 3 DP detachments such as Gladius) stays within the local DetachmentCatalog DP budget at training size; classic formations use incursion/1000; Strike Force formations use strike_force/2000 with up to 4 DP across all selected detachments and catalog-admitted allied contracts.",
+  "strike_force_note": "Live Strike Force gameplay activates each formation's primary detachment rule per player. Secondary detachment passives that are not yet stacked at runtime are surfaced in the detail card rather than overclaimed."
+ },
+ "formations": [
+  {
+   "id": "starter:space-marines",
+   "tier": "starter",
+   "faction": "Space Marines",
+   "name": "Ultramarines Strike Patrol",
+   "detachment_id": "gladius",
+   "chapter_id": "",
+   "points_limit": 500,
+   "category": "custom",
+   "warlord_slug": "captain",
+   "briefing": "A compact combined-arms patrol for a first game: a Captain leads battleline infantry while a Ballistus Dreadnought provides anti-tank fire.",
+   "focus": "Combined arms, Leader attachment, Combat Doctrines, Vehicle anti-tank",
+   "entries": [
+    {
+     "slug": "captain",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "intercessor-squad",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "assault-intercessor-squad",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "ballistus-dreadnought",
+     "models": 1,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "captain",
+     "target_slug": "intercessor-squad",
+     "target_models": 5
+    }
+   ]
+  },
+  {
+   "id": "starter:necrons",
+   "tier": "starter",
+   "faction": "Necrons",
+   "name": "Awakened Tomb Patrol",
+   "detachment_id": "awakened-dynasty",
+   "chapter_id": "",
+   "points_limit": 500,
+   "category": "custom",
+   "warlord_slug": "overlord",
+   "briefing": "A slow, durable tomb patrol that teaches Reanimation Protocols and a melee counter-punch.",
+   "focus": "Reanimation Protocols, Command Protocols (+1 Hit when led), melee counter-punch",
+   "entries": [
+    {
+     "slug": "overlord",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "necron-warriors",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "skorpekh-destroyers",
+     "models": 3,
+     "copies": 1
+    },
+    {
+     "slug": "canoptek-doomstalker",
+     "models": 1,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "overlord",
+     "target_slug": "necron-warriors",
+     "target_models": 10
+    }
+   ]
+  },
+  {
+   "id": "starter:orks",
+   "tier": "starter",
+   "faction": "Orks",
+   "name": "Waaagh! Raiding Mob",
+   "detachment_id": "war-horde",
+   "chapter_id": "",
+   "points_limit": 500,
+   "category": "custom",
+   "warlord_slug": "warboss",
+   "briefing": "Two Boyz mobs and a Deff Dread built around one well-timed Waaagh!.",
+   "focus": "Timing Waaagh!, aggressive Advance & Charge, melee volume + walker",
+   "entries": [
+    {
+     "slug": "warboss",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "boyz",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "boyz",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "deff-dread",
+     "models": 1,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "warboss",
+     "target_slug": "boyz",
+     "target_models": 10
+    }
+   ]
+  },
+  {
+   "id": "starter:tyranids",
+   "tier": "starter",
+   "faction": "Tyranids",
+   "name": "Vanguard Swarm",
+   "detachment_id": "invasion-fleet",
+   "chapter_id": "",
+   "points_limit": 500,
+   "category": "custom",
+   "warlord_slug": "winged-tyranid-prime",
+   "briefing": "A Synapse-led swarm: Termagants hold objectives while Leapers ambush and the Psychophage pressures the mid-board.",
+   "focus": "Synapse aura, swarm objective control, infiltrating ambushers, Monster pressure",
+   "entries": [
+    {
+     "slug": "winged-tyranid-prime",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "termagants",
+     "models": 20,
+     "copies": 1
+    },
+    {
+     "slug": "von-ryans-leapers",
+     "models": 3,
+     "copies": 1
+    },
+    {
+     "slug": "barbgaunts",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "psychophage",
+     "models": 1,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": []
+  },
+  {
+   "id": "starter:astra-militarum",
+   "tier": "starter",
+   "faction": "Astra Militarum",
+   "name": "Cadian Platoon Patrol",
+   "detachment_id": "combined-arms",
+   "chapter_id": "",
+   "points_limit": 500,
+   "category": "custom",
+   "warlord_slug": "cadian-command-squad",
+   "briefing": "Voice of Command orders keep two Cadian squads in line behind a Scout Sentinel screen and one Leman Russ.",
+   "focus": "Voice of Command Orders, infantry screening, main battle tank firepower",
+   "entries": [
+    {
+     "slug": "cadian-command-squad",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "cadian-shock-troops",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "cadian-shock-troops",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "scout-sentinels",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "leman-russ-battle-tank",
+     "models": 1,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "cadian-command-squad",
+     "target_slug": "cadian-shock-troops",
+     "target_models": 10
+    }
+   ]
+  },
+  {
+   "id": "starter:chaos-space-marines",
+   "tier": "starter",
+   "faction": "Chaos Space Marines",
+   "name": "Black Legion Raiding Band",
+   "detachment_id": "veterans-of-the-long-war",
+   "chapter_id": "",
+   "points_limit": 500,
+   "category": "custom",
+   "warlord_slug": "chaos-lord",
+   "briefing": "Elite power-armour raiders staking everything on Dark Pacts tests.",
+   "focus": "Dark Pacts risk/reward (Lethal vs Sustained Hits), elite power-armour combat",
+   "entries": [
+    {
+     "slug": "chaos-lord",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "legionaries",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "chaos-space-marines-helbrute",
+     "models": 1,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "chaos-lord",
+     "target_slug": "legionaries",
+     "target_models": 10
+    }
+   ]
+  },
+  {
+   "id": "starter:aeldari",
+   "tier": "starter",
+   "faction": "Aeldari",
+   "name": "Craftworld Strike Host",
+   "detachment_id": "warhost",
+   "chapter_id": "",
+   "points_limit": 500,
+   "category": "custom",
+   "warlord_slug": "farseer",
+   "briefing": "Fast, fragile specialists: Guardians anchor the home objective while Banshees, Windriders and a War Walker strike elsewhere.",
+   "focus": "Battle Focus agility, specialist glass-cannon roles, high-speed flanking",
+   "entries": [
+    {
+     "slug": "farseer",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "guardian-defenders",
+     "models": 11,
+     "copies": 1
+    },
+    {
+     "slug": "howling-banshees",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "windriders",
+     "models": 3,
+     "copies": 1
+    },
+    {
+     "slug": "war-walkers",
+     "models": 1,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "farseer",
+     "target_slug": "guardian-defenders",
+     "target_models": 11
+    }
+   ]
+  },
+  {
+   "id": "starter:tau-empire",
+   "tier": "starter",
+   "faction": "T'au Empire",
+   "name": "Hunter Cadre Patrol",
+   "detachment_id": "montka",
+   "chapter_id": "",
+   "points_limit": 500,
+   "category": "custom",
+   "warlord_slug": "commander-in-coldstar-battlesuit",
+   "briefing": "Markerlight-guided firepower: a Coldstar-led Crisis team strikes where the Fireblade's Strike Team has painted the target.",
+   "focus": "For the Greater Good (Observer/Spotted Markerlights), mobile Battlesuit firepower",
+   "entries": [
+    {
+     "slug": "commander-in-coldstar-battlesuit",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "cadre-fireblade",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "strike-team",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "pathfinder-team",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "crisis-fireknife-battlesuits",
+     "models": 3,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "commander-in-coldstar-battlesuit",
+     "target_slug": "crisis-fireknife-battlesuits",
+     "target_models": 3
+    },
+    {
+     "leader_slug": "cadre-fireblade",
+     "target_slug": "strike-team",
+     "target_models": 10
+    }
+   ]
+  },
+  {
+   "id": "classic:ultramarines",
+   "tier": "classic",
+   "faction": "Space Marines",
+   "name": "Ultramarines 2nd Company Strike Force",
+   "detachment_id": "blade-of-ultramar",
+   "chapter_id": "ultramarines",
+   "points_limit": 1000,
+   "category": "incursion",
+   "warlord_slug": "marneus-calgar",
+   "briefing": "Marneus Calgar anchors a balanced 2nd Company strike force of battleline, Terminators and armour.",
+   "focus": "Chapter Master leadership, combined arms, Mastered Doctrines",
+   "entries": [
+    {
+     "slug": "marneus-calgar",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "intercessor-squad",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "intercessor-squad",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "hellblaster-squad",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "bladeguard-veteran-squad",
+     "models": 3,
+     "copies": 1
+    },
+    {
+     "slug": "terminator-squad",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "redemptor-dreadnought",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "impulsor",
+     "models": 1,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "marneus-calgar",
+     "target_slug": "bladeguard-veteran-squad",
+     "target_models": 3
+    }
+   ]
+  },
+  {
+   "id": "classic:blood-angels",
+   "tier": "classic",
+   "faction": "Space Marines",
+   "name": "Sons of Sanguinius Spearhead",
+   "detachment_id": "gladius",
+   "chapter_id": "blood-angels",
+   "points_limit": 1000,
+   "category": "incursion",
+   "warlord_slug": "commander-dante",
+   "briefing": "Commander Dante leads a hard-hitting assault spearhead of Death Company and Sanguinary Guard.",
+   "focus": "Jump-pack shock assault, Death Company violence, Baal Predator fire support",
+   "entries": [
+    {
+     "slug": "commander-dante",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "lemartes",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "assault-intercessor-squad",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "assault-intercessor-squad",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "sanguinary-guard",
+     "models": 3,
+     "copies": 1
+    },
+    {
+     "slug": "death-company-marines-with-jump-packs",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "death-company-dreadnought",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "baal-predator",
+     "models": 1,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "commander-dante",
+     "target_slug": "sanguinary-guard",
+     "target_models": 3
+    }
+   ]
+  },
+  {
+   "id": "classic:dark-angels",
+   "tier": "classic",
+   "faction": "Space Marines",
+   "name": "Deathwing & Ravenwing Hunt",
+   "detachment_id": "wrath-of-the-rock",
+   "chapter_id": "dark-angels",
+   "points_limit": 1000,
+   "category": "incursion",
+   "warlord_slug": "azrael",
+   "briefing": "The Deathwing holds the centre while Ravenwing Black Knights hunt on the flank under Azrael.",
+   "focus": "Deathwing/Ravenwing cohesion, Inner Circle Companions, heavy Terminator firepower",
+   "entries": [
+    {
+     "slug": "azrael",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "intercessor-squad",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "hellblaster-squad",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "inner-circle-companions",
+     "models": 3,
+     "copies": 1
+    },
+    {
+     "slug": "deathwing-knights",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "ravenwing-black-knights",
+     "models": 3,
+     "copies": 1
+    },
+    {
+     "slug": "redemptor-dreadnought",
+     "models": 1,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "azrael",
+     "target_slug": "hellblaster-squad",
+     "target_models": 5
+    }
+   ]
+  },
+  {
+   "id": "classic:space-wolves",
+   "tier": "classic",
+   "faction": "Space Marines",
+   "name": "Great Company Wolfpack",
+   "detachment_id": "gladius",
+   "chapter_id": "space-wolves",
+   "points_limit": 1000,
+   "category": "incursion",
+   "warlord_slug": "ragnar-blackmane",
+   "briefing": "Ragnar Blackmane and Bjorn lead a savage Great Company of Blood Claws, Grey Hunters and Thunderwolves.",
+   "focus": "Melee aggression, pack tactics, Bjorn the Fell-handed anchor",
+   "entries": [
+    {
+     "slug": "ragnar-blackmane",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "bjorn-the-fell-handed",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "blood-claws",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "grey-hunters",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "thunderwolf-cavalry",
+     "models": 3,
+     "copies": 1
+    },
+    {
+     "slug": "wolf-guard-terminators",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "wulfen",
+     "models": 5,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": []
+  },
+  {
+   "id": "classic:black-templars",
+   "tier": "classic",
+   "faction": "Space Marines",
+   "name": "Eternal Crusade Force",
+   "detachment_id": "vow-sworn-crusaders",
+   "chapter_id": "black-templars",
+   "points_limit": 1000,
+   "category": "incursion",
+   "warlord_slug": "high-marshal-helbrecht",
+   "briefing": "Helbrecht's Eternal Crusade: Crusader Squads advance behind Sword Brethren while a Gladiator Lancer provides long-range fire.",
+   "focus": "Templar Vows, Crusader Squad massed infantry, Black Templars Chapter lock",
+   "entries": [
+    {
+     "slug": "high-marshal-helbrecht",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "emperor-s-champion",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "crusader-squad",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "crusader-squad",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "sword-brethren-squad",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "black-templars-impulsor",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "black-templars-gladiator-lancer",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "scout-squad",
+     "models": 5,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": []
+  },
+  {
+   "id": "classic:necrons",
+   "tier": "classic",
+   "faction": "Necrons",
+   "name": "Sautekh Dynasty Phalanx",
+   "detachment_id": "awakened-dynasty",
+   "chapter_id": "",
+   "points_limit": 1000,
+   "category": "incursion",
+   "warlord_slug": "imotekh-the-stormlord",
+   "briefing": "Imotekh and an Overlord stiffen a broad Necron phalanx of Warriors, Immortals and Lychguard backed by heavy guns.",
+   "focus": "Reanimation Protocols, Command Protocols leadership, Doomsday Ark firepower",
+   "entries": [
+    {
+     "slug": "imotekh-the-stormlord",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "overlord",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "necron-warriors",
+     "models": 20,
+     "copies": 1
+    },
+    {
+     "slug": "immortals",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "lychguard",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "skorpekh-destroyers",
+     "models": 3,
+     "copies": 1
+    },
+    {
+     "slug": "triarch-stalker",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "doomsday-ark",
+     "models": 1,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "imotekh-the-stormlord",
+     "target_slug": "necron-warriors",
+     "target_models": 20
+    },
+    {
+     "leader_slug": "overlord",
+     "target_slug": "immortals",
+     "target_models": 10
+    }
+   ]
+  },
+  {
+   "id": "classic:orks",
+   "tier": "classic",
+   "faction": "Orks",
+   "name": "Goff Waaagh! Horde",
+   "detachment_id": "war-horde",
+   "chapter_id": "",
+   "points_limit": 1000,
+   "category": "incursion",
+   "warlord_slug": "warboss",
+   "briefing": "A full Goff horde: Boyz and Nobz flood forward in a Trukk while Meganobz, a Deff Dread and Deffkoptas crash in.",
+   "focus": "Waaagh! timing, transport assault, Meganobz elite melee",
+   "entries": [
+    {
+     "slug": "warboss",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "weirdboy",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "boyz",
+     "models": 20,
+     "copies": 1
+    },
+    {
+     "slug": "boyz",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "nobz",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "meganobz",
+     "models": 3,
+     "copies": 1
+    },
+    {
+     "slug": "trukk",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "deff-dread",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "deffkoptas",
+     "models": 3,
+     "copies": 1
+    },
+    {
+     "slug": "stormboyz",
+     "models": 5,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "warboss",
+     "target_slug": "boyz",
+     "target_models": 20
+    },
+    {
+     "leader_slug": "weirdboy",
+     "target_slug": "boyz",
+     "target_models": 10
+    }
+   ]
+  },
+  {
+   "id": "classic:tyranids",
+   "tier": "classic",
+   "faction": "Tyranids",
+   "name": "Hive Fleet Leviathan Tendril",
+   "detachment_id": "invasion-fleet",
+   "chapter_id": "",
+   "points_limit": 1000,
+   "category": "incursion",
+   "warlord_slug": "hive-tyrant",
+   "briefing": "A Hive Tyrant coordinates Termagants and Hormagaunts while Genestealers, Zoanthropes and bio-titans advance.",
+   "focus": "Synapse control, endless swarm pressure, Tyrannofex anchor",
+   "entries": [
+    {
+     "slug": "hive-tyrant",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "broodlord",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "termagants",
+     "models": 20,
+     "copies": 1
+    },
+    {
+     "slug": "hormagaunts",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "genestealers",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "tyranid-warriors-with-melee-bio-weapons",
+     "models": 3,
+     "copies": 1
+    },
+    {
+     "slug": "zoanthropes",
+     "models": 3,
+     "copies": 1
+    },
+    {
+     "slug": "carnifexes",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "tyrannofex",
+     "models": 1,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "broodlord",
+     "target_slug": "genestealers",
+     "target_models": 5
+    }
+   ]
+  },
+  {
+   "id": "classic:astra-militarum",
+   "tier": "classic",
+   "faction": "Astra Militarum",
+   "name": "Cadian Armoured Battle Group",
+   "detachment_id": "combined-arms",
+   "chapter_id": "",
+   "points_limit": 1000,
+   "category": "incursion",
+   "warlord_slug": "ursula-creed",
+   "briefing": "Ursula Creed directs a Cadian combined-arms battle group: Kasrkin and infantry screens ahead of three artillery and battle tanks.",
+   "focus": "Voice of Command Orders, mechanised firepower, indirect artillery",
+   "entries": [
+    {
+     "slug": "ursula-creed",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "cadian-command-squad",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "cadian-shock-troops",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "cadian-shock-troops",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "kasrkin",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "chimera",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "scout-sentinels",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "leman-russ-battle-tank",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "leman-russ-demolisher",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "basilisk",
+     "models": 1,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "ursula-creed",
+     "target_slug": "cadian-shock-troops",
+     "target_models": 10
+    }
+   ]
+  },
+  {
+   "id": "classic:chaos-space-marines",
+   "tier": "classic",
+   "faction": "Chaos Space Marines",
+   "name": "Black Legion Despoilers",
+   "detachment_id": "veterans-of-the-long-war",
+   "chapter_id": "",
+   "points_limit": 1000,
+   "category": "incursion",
+   "warlord_slug": "abaddon-the-despoiler",
+   "briefing": "Abaddon the Despoiler leads the Black Legion: Chosen and Legionaries assault from a Rhino while Havocs cover the advance.",
+   "focus": "Dark Pacts aggression, Chosen elite assault, Abaddon the Despoiler Warlord",
+   "entries": [
+    {
+     "slug": "abaddon-the-despoiler",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "chaos-lord",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "legionaries",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "legionaries",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "cultist-mob",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "chosen",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "havocs",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "chaos-space-marines-chaos-rhino",
+     "models": 1,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "abaddon-the-despoiler",
+     "target_slug": "chosen",
+     "target_models": 5
+    },
+    {
+     "leader_slug": "chaos-lord",
+     "target_slug": "legionaries",
+     "target_models": 5
+    }
+   ]
+  },
+  {
+   "id": "classic:aeldari",
+   "tier": "classic",
+   "faction": "Aeldari",
+   "name": "Craftworld Ulthwé Warhost",
+   "detachment_id": "warhost",
+   "chapter_id": "",
+   "points_limit": 1000,
+   "category": "incursion",
+   "warlord_slug": "eldrad-ulthran",
+   "briefing": "Eldrad Ulthran guides a full Aspect Host: Fire Dragons and Dire Avengers strike from a Wave Serpent beside a Fire Prism.",
+   "focus": "Aspect Warrior specialisation, Battle Focus mobility, Fate dice",
+   "entries": [
+    {
+     "slug": "eldrad-ulthran",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "autarch",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "guardian-defenders",
+     "models": 11,
+     "copies": 1
+    },
+    {
+     "slug": "dire-avengers",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "howling-banshees",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "fire-dragons",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "rangers",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "wraithlord",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "wave-serpent",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "fire-prism",
+     "models": 1,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "eldrad-ulthran",
+     "target_slug": "guardian-defenders",
+     "target_models": 11
+    },
+    {
+     "leader_slug": "autarch",
+     "target_slug": "dire-avengers",
+     "target_models": 5
+    }
+   ]
+  },
+  {
+   "id": "classic:tau-empire",
+   "tier": "classic",
+   "faction": "T'au Empire",
+   "name": "Vior'la Mont'ka Cadre",
+   "detachment_id": "montka",
+   "chapter_id": "",
+   "points_limit": 1000,
+   "category": "incursion",
+   "warlord_slug": "commander-in-coldstar-battlesuit",
+   "briefing": "An aggressive Mont'ka cadre: Breachers in a Devilfish while Coldstar-led Crisis suits and a Riptide hunt Spotted targets.",
+   "focus": "Markerlight Observer/Spotted play, battlesuit mobility, Devilfish assault",
+   "entries": [
+    {
+     "slug": "commander-in-coldstar-battlesuit",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "cadre-fireblade",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "breacher-team",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "strike-team",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "devilfish",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "pathfinder-team",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "stealth-battlesuits",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "crisis-fireknife-battlesuits",
+     "models": 3,
+     "copies": 1
+    },
+    {
+     "slug": "broadside-battlesuits",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "riptide-battlesuit",
+     "models": 1,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "commander-in-coldstar-battlesuit",
+     "target_slug": "crisis-fireknife-battlesuits",
+     "target_models": 3
+    },
+    {
+     "leader_slug": "cadre-fireblade",
+     "target_slug": "breacher-team",
+     "target_models": 10
+    }
+   ]
+  },
+  {
+   "id": "classic:death-guard",
+   "tier": "classic",
+   "faction": "Death Guard",
+   "name": "Vectorium Plague Company",
+   "detachment_id": "virulent-vectorium",
+   "chapter_id": "",
+   "points_limit": 1000,
+   "category": "incursion",
+   "warlord_slug": "typhus",
+   "briefing": "Typhus spreads the contagion: Plague Marines and Poxwalkers advance behind Deathshroud Terminators and plague vehicles.",
+   "focus": "Contagion range pressure, Deathshroud Terminator assault, vehicle fire support",
+   "entries": [
+    {
+     "slug": "typhus",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "lord-of-contagion",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "plague-marines",
+     "models": 7,
+     "copies": 1
+    },
+    {
+     "slug": "poxwalkers",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "deathshroud-terminators",
+     "models": 3,
+     "copies": 1
+    },
+    {
+     "slug": "foetid-bloat-drone",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "myphitic-blight-hauler",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "plagueburst-crawler",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "death-guard-chaos-rhino",
+     "models": 1,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "typhus",
+     "target_slug": "poxwalkers",
+     "target_models": 10
+    },
+    {
+     "leader_slug": "lord-of-contagion",
+     "target_slug": "deathshroud-terminators",
+     "target_models": 3
+    }
+   ]
+  },
+  {
+   "id": "classic:thousand-sons",
+   "tier": "classic",
+   "faction": "Thousand Sons",
+   "name": "Cult of Magic Thrallband",
+   "detachment_id": "grand-coven",
+   "chapter_id": "",
+   "points_limit": 1000,
+   "category": "incursion",
+   "warlord_slug": "ahriman",
+   "briefing": "Ahriman and an Infernal Master marshal Rubric Marines and Scarab Occult Terminators around a Mutalith Vortex Beast.",
+   "focus": "Cabal of Sorcerers rituals, Rubric durability, Scarab Occult Terminators",
+   "entries": [
+    {
+     "slug": "ahriman",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "infernal-master",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "rubric-marines",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "rubric-marines",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "tzaangors",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "scarab-occult-terminators",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "mutalith-vortex-beast",
+     "models": 1,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "ahriman",
+     "target_slug": "rubric-marines",
+     "target_models": 10
+    },
+    {
+     "leader_slug": "infernal-master",
+     "target_slug": "rubric-marines",
+     "target_models": 5
+    }
+   ]
+  },
+  {
+   "id": "classic:world-eaters",
+   "tier": "classic",
+   "faction": "World Eaters",
+   "name": "Butcherhorde Berzerkers",
+   "detachment_id": "berzerker-warband",
+   "chapter_id": "",
+   "points_limit": 1000,
+   "category": "incursion",
+   "warlord_slug": "kh-rn-the-betrayer",
+   "briefing": "Khârn and Lord Invocatus unleash Berzerkers, Jakhals and Eightbound in a Rhino-borne charge.",
+   "focus": "Blessings of Khorne, Eightbound melee shock, overwhelming charge volume",
+   "entries": [
+    {
+     "slug": "kh-rn-the-betrayer",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "lord-invocatus",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "khorne-berzerkers",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "khorne-berzerkers",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "jakhals",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "eightbound",
+     "models": 3,
+     "copies": 1
+    },
+    {
+     "slug": "exalted-eightbound",
+     "models": 3,
+     "copies": 1
+    },
+    {
+     "slug": "world-eaters-chaos-rhino",
+     "models": 1,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "kh-rn-the-betrayer",
+     "target_slug": "khorne-berzerkers",
+     "target_models": 10
+    },
+    {
+     "leader_slug": "lord-invocatus",
+     "target_slug": "eightbound",
+     "target_models": 3
+    }
+   ]
+  },
+  {
+   "id": "classic:emperors-children",
+   "tier": "classic",
+   "faction": "Emperor's Children",
+   "name": "Thrill-Seekers Host",
+   "detachment_id": "mercurial-host",
+   "chapter_id": "",
+   "points_limit": 1000,
+   "category": "incursion",
+   "warlord_slug": "lucius-the-eternal",
+   "briefing": "Lucius the Eternal leads Tormentors, Infractors and Noise Marines in a fast, flamboyant assault host.",
+   "focus": "Pact of Excess, Noise Marine firepower, Flawless Blades precision melee",
+   "entries": [
+    {
+     "slug": "lucius-the-eternal",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "lord-exultant",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "tormentors",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "infractors",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "noise-marines",
+     "models": 6,
+     "copies": 1
+    },
+    {
+     "slug": "flawless-blades",
+     "models": 3,
+     "copies": 1
+    },
+    {
+     "slug": "chaos-rhino",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "maulerfiend",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "daemonettes",
+     "models": 10,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "lucius-the-eternal",
+     "target_slug": "flawless-blades",
+     "target_models": 3
+    },
+    {
+     "leader_slug": "lord-exultant",
+     "target_slug": "infractors",
+     "target_models": 5
+    }
+   ]
+  },
+  {
+   "id": "classic:chaos-daemons",
+   "tier": "classic",
+   "faction": "Chaos Daemons",
+   "name": "Legion of the Warp",
+   "detachment_id": "daemonic-incursion",
+   "chapter_id": "",
+   "points_limit": 1000,
+   "category": "incursion",
+   "warlord_slug": "bloodthirster",
+   "briefing": "A four-god legion: Bloodthirster and Bloodmaster lead Bloodletters beside Plaguebearers, Pink Horrors and hounds.",
+   "focus": "Shadow of Chaos, Daemonic Pact god cohesion, Bloodthirster centrepiece",
+   "entries": [
+    {
+     "slug": "bloodthirster",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "bloodmaster",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "bloodletters",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "plaguebearers",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "pink-horrors",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "bloodcrushers",
+     "models": 3,
+     "copies": 1
+    },
+    {
+     "slug": "flamers",
+     "models": 3,
+     "copies": 1
+    },
+    {
+     "slug": "flesh-hounds",
+     "models": 5,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "bloodmaster",
+     "target_slug": "bloodletters",
+     "target_models": 10
+    }
+   ]
+  },
+  {
+   "id": "classic:adepta-sororitas",
+   "tier": "classic",
+   "faction": "Adepta Sororitas",
+   "name": "Order of Our Martyred Lady",
+   "detachment_id": "hallowed-martyrs",
+   "chapter_id": "",
+   "points_limit": 1000,
+   "category": "incursion",
+   "warlord_slug": "morvenn-vahl",
+   "briefing": "Morvenn Vahl leads Battle Sisters and Paragon Warsuits, with Seraphim and Retributors striking from the flanks.",
+   "focus": "Acts of Faith (Miracle dice), Paragon Warsuits assault, Castigator firepower",
+   "entries": [
+    {
+     "slug": "morvenn-vahl",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "canoness",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "battle-sisters-squad",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "battle-sisters-squad",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "paragon-warsuits",
+     "models": 3,
+     "copies": 1
+    },
+    {
+     "slug": "seraphim-squad",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "retributor-squad",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "castigator",
+     "models": 1,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "morvenn-vahl",
+     "target_slug": "paragon-warsuits",
+     "target_models": 3
+    },
+    {
+     "leader_slug": "canoness",
+     "target_slug": "battle-sisters-squad",
+     "target_models": 10
+    }
+   ]
+  },
+  {
+   "id": "classic:adeptus-mechanicus",
+   "tier": "classic",
+   "faction": "Adeptus Mechanicus",
+   "name": "Mars Skitarii Maniple",
+   "detachment_id": "skitarii-hunter-cohort",
+   "chapter_id": "",
+   "points_limit": 1000,
+   "category": "incursion",
+   "warlord_slug": "belisarius-cawl",
+   "briefing": "Belisarius Cawl directs a Skitarii maniple: Rangers and Vanguard advance behind Kataphron Breachers and heavy armour.",
+   "focus": "Doctrina Imperatives auras, Skitarii screening, Dunecrawler/Disintegrator firepower",
+   "entries": [
+    {
+     "slug": "belisarius-cawl",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "skitarii-marshal",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "skitarii-rangers",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "skitarii-vanguard",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "kataphron-breachers",
+     "models": 3,
+     "copies": 1
+    },
+    {
+     "slug": "sicarian-ruststalkers",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "onager-dunecrawler",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "skorpius-disintegrator",
+     "models": 1,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "skitarii-marshal",
+     "target_slug": "skitarii-rangers",
+     "target_models": 10
+    }
+   ]
+  },
+  {
+   "id": "classic:adeptus-custodes",
+   "tier": "classic",
+   "faction": "Adeptus Custodes",
+   "name": "Shield Host of the Golden Throne",
+   "detachment_id": "lions-of-the-emperor",
+   "chapter_id": "",
+   "points_limit": 1000,
+   "category": "incursion",
+   "warlord_slug": "blade-champion",
+   "briefing": "A Blade Champion leads Custodian Guard and Wardens, Allarus Custodians deep-striking beside a Pallas Grav-Attack.",
+   "focus": "Martial Ka'tah anvils, Allarus deep strike, elite Custodian durability",
+   "entries": [
+    {
+     "slug": "blade-champion",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "custodian-guard-sodality",
+     "models": 3,
+     "copies": 1
+    },
+    {
+     "slug": "custodian-wardens",
+     "models": 2,
+     "copies": 1
+    },
+    {
+     "slug": "allarus-custodians",
+     "models": 2,
+     "copies": 1
+    },
+    {
+     "slug": "prosecutor-squad",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "pallas-grav-attack",
+     "models": 1,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "blade-champion",
+     "target_slug": "custodian-guard-sodality",
+     "target_models": 3
+    }
+   ]
+  },
+  {
+   "id": "classic:grey-knights",
+   "tier": "classic",
+   "faction": "Grey Knights",
+   "name": "Brotherhood Strike Force",
+   "detachment_id": "brotherhood-strike",
+   "chapter_id": "",
+   "points_limit": 1000,
+   "category": "incursion",
+   "warlord_slug": "grand-master-in-nemesis-dreadknight",
+   "briefing": "Castellan Crowe and a Grand Master lead Strike, Purifier and Terminator squads with dreadknight support.",
+   "focus": "Gate of Infinity mobility, Terminator durability, Purifier assault",
+   "entries": [
+    {
+     "slug": "castellan-crowe",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "grand-master-in-nemesis-dreadknight",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "strike-squad",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "brotherhood-terminator-squad",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "purifier-squad",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "nemesis-dreadknight",
+     "models": 1,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "castellan-crowe",
+     "target_slug": "purifier-squad",
+     "target_models": 5
+    }
+   ]
+  },
+  {
+   "id": "classic:imperial-knights",
+   "tier": "classic",
+   "faction": "Imperial Knights",
+   "name": "Questoris Noble Lance",
+   "detachment_id": "valourstrike-lance",
+   "chapter_id": "",
+   "points_limit": 1000,
+   "category": "incursion",
+   "warlord_slug": "knight-paladin",
+   "briefing": "A towering Questoris lance: one Knight Paladin escorted by Armiger Warglaives and Helverins.",
+   "focus": "Bondsman orders, Titanic centrepiece, Armiger screening gunline",
+   "entries": [
+    {
+     "slug": "knight-paladin",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "armiger-warglaive",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "armiger-warglaive",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "armiger-helverin",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "armiger-helverin",
+     "models": 1,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": []
+  },
+  {
+   "id": "classic:chaos-knights",
+   "tier": "classic",
+   "faction": "Chaos Knights",
+   "name": "Iconoclast Dread Lance",
+   "detachment_id": "traitoris-lance",
+   "chapter_id": "",
+   "points_limit": 1000,
+   "category": "incursion",
+   "warlord_slug": "knight-desecrator",
+   "briefing": "A Knight Desecrator leads a screaming pack of War Dog Karnivores and Brigands.",
+   "focus": "Harbingers of Dread, War Dog pack tactics, Desecrator centrepiece",
+   "entries": [
+    {
+     "slug": "knight-desecrator",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "war-dog-karnivore",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "war-dog-karnivore",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "war-dog-brigand",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "war-dog-brigand",
+     "models": 1,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": []
+  },
+  {
+   "id": "classic:drukhari",
+   "tier": "classic",
+   "faction": "Drukhari",
+   "name": "Kabal of the Black Heart Raid",
+   "detachment_id": "skysplinter-assault",
+   "chapter_id": "",
+   "points_limit": 1000,
+   "category": "incursion",
+   "warlord_slug": "archon",
+   "briefing": "The Archon and Lelith Hesperax lead a skysplinter raid: Raiders and a Venom, Scourges overhead and a Ravager in support.",
+   "focus": "Power from Pain, transport-borne assault, Incubi precision strikes",
+   "entries": [
+    {
+     "slug": "archon",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "lelith-hesperax",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "kabalite-warriors",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "wyches",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "incubi",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "raider",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "raider",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "venom",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "scourges-with-heavy-weapons",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "ravager",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "mandrakes",
+     "models": 5,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "archon",
+     "target_slug": "kabalite-warriors",
+     "target_models": 10
+    },
+    {
+     "leader_slug": "lelith-hesperax",
+     "target_slug": "wyches",
+     "target_models": 10
+    }
+   ]
+  },
+  {
+   "id": "classic:leagues-of-votann",
+   "tier": "classic",
+   "faction": "Leagues of Votann",
+   "name": "Greater Thurian Oathband",
+   "detachment_id": "needgaard-oathband",
+   "chapter_id": "",
+   "points_limit": 1000,
+   "category": "incursion",
+   "warlord_slug": "uthar-the-destined",
+   "briefing": "Ûthar the Destined leads Hearthkyn and Hearthguard in a Sagitaur screen ahead of a Hekaton Land Fortress.",
+   "focus": "Judgement tokens, Hearthguard Exo-armour anvil, Hekaton firepower",
+   "entries": [
+    {
+     "slug": "uthar-the-destined",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "einhyr-champion",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "hearthkyn-warriors",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "hearthkyn-warriors",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "einhyr-hearthguard",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "hernkyn-pioneers",
+     "models": 3,
+     "copies": 1
+    },
+    {
+     "slug": "brokhyr-thunderkyn",
+     "models": 3,
+     "copies": 1
+    },
+    {
+     "slug": "sagitaur",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "hekaton-land-fortress",
+     "models": 1,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "uthar-the-destined",
+     "target_slug": "hearthkyn-warriors",
+     "target_models": 10
+    },
+    {
+     "leader_slug": "einhyr-champion",
+     "target_slug": "einhyr-hearthguard",
+     "target_models": 5
+    }
+   ]
+  },
+  {
+   "id": "classic:genestealer-cults",
+   "tier": "classic",
+   "faction": "Genestealer Cults",
+   "name": "Cult of the Four-Armed Emperor",
+   "detachment_id": "host-of-ascension",
+   "chapter_id": "",
+   "points_limit": 1000,
+   "category": "incursion",
+   "warlord_slug": "patriarch",
+   "briefing": "A Patriarch and Primus rise with the cult: Neophyte floods, Acolyte flamers, Aberrants and mining vehicles.",
+   "focus": "Cult Ambush, crossfire/token play, Aberrant hammer units",
+   "entries": [
+    {
+     "slug": "patriarch",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "primus",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "neophyte-hybrids",
+     "models": 20,
+     "copies": 1
+    },
+    {
+     "slug": "acolyte-hybrids-with-hand-flamers",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "acolyte-hybrids-with-hand-flamers",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "purestrain-genestealers",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "aberrants",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "atalan-jackals",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "achilles-ridgerunners",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "goliath-rockgrinder",
+     "models": 1,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "patriarch",
+     "target_slug": "purestrain-genestealers",
+     "target_models": 5
+    },
+    {
+     "leader_slug": "primus",
+     "target_slug": "neophyte-hybrids",
+     "target_models": 20
+    }
+   ]
+  },
+  {
+   "id": "classic:imperial-agents",
+   "tier": "classic",
+   "faction": "Imperial Agents",
+   "name": "Ordo Inquisitorial Task Force",
+   "detachment_id": "imperialis-fleet",
+   "chapter_id": "",
+   "points_limit": 1000,
+   "category": "incursion",
+   "warlord_slug": "inquisitor-draxus",
+   "briefing": "Inquisitor Draxus commands a requisitioned task force: Breachers, Deathwatch, Grey Knights Terminators and a Vindicare Assassin.",
+   "focus": "Assigned Agents requisitions, mixed-order task-force play, assassination",
+   "entries": [
+    {
+     "slug": "inquisitor-draxus",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "rogue-trader-entourage",
+     "models": 4,
+     "copies": 1
+    },
+    {
+     "slug": "vindicare-assassin",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "imperial-navy-breachers",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "imperial-navy-breachers",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "deathwatch-kill-team",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "inquisitorial-agents",
+     "models": 6,
+     "copies": 1
+    },
+    {
+     "slug": "grey-knights-terminator-squad",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "sisters-of-battle-squad",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "imperial-rhino",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "voidsmen-at-arms",
+     "models": 6,
+     "copies": 1
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "inquisitor-draxus",
+     "target_slug": "deathwatch-kill-team",
+     "target_models": 5
+    },
+    {
+     "leader_slug": "rogue-trader-entourage",
+     "target_slug": "voidsmen-at-arms",
+     "target_models": 6
+    }
+   ]
+  },
+  {
+   "id": "sf:ultramarines-freeblade",
+   "tier": "strike_force",
+   "category": "strike_force",
+   "points_limit": 2000,
+   "faction": "Space Marines",
+   "name": "Blade of Ultramar & Freeblade Strike Force",
+   "detachment_id": "blade-of-ultramar",
+   "detachment_ids": [
+    "blade-of-ultramar",
+    "ironstorm-spearhead"
+   ],
+   "chapter_id": "ultramarines",
+   "warlord_slug": "roboute-guilliman",
+   "briefing": "Ultramarines 2,000-pt Strike Force pairing Blade of Ultramar with an Ironstorm Spearhead and one Imperial Knights Freeblade (4 DP total).",
+   "focus": "Multi-detachment 4 DP, Primarch + Chapter command, vehicles and Freeblade support",
+   "entries": [
+    {
+     "slug": "roboute-guilliman",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "marneus-calgar",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "captain",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "intercessor-squad",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "assault-intercessor-squad",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "heavy-intercessor-squad",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "hellblaster-squad",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "victrix-honour-guard",
+     "models": 3,
+     "copies": 1
+    },
+    {
+     "slug": "gladiator-lancer",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "gladiator-valiant",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "knight-castellan",
+     "models": 1,
+     "copies": 1,
+     "faction": "Imperial Knights"
+    }
+   ],
+   "allow_allies": true,
+   "ally_contracts": [
+    {
+     "id": "freeblades",
+     "label": "Freeblade",
+     "faction": "Imperial Knights"
+    }
+   ],
+   "leader_attachments": [
+    {
+     "leader_slug": "captain",
+     "target_slug": "intercessor-squad",
+     "target_models": 5
+    }
+   ]
+  },
+  {
+   "id": "sf:dark-angels-tri-wing",
+   "tier": "strike_force",
+   "category": "strike_force",
+   "points_limit": 2000,
+   "faction": "Space Marines",
+   "name": "Dark Angels Tri-Wing Strike Force",
+   "detachment_id": "wrath-of-the-rock",
+   "detachment_ids": [
+    "wrath-of-the-rock",
+    "inner-circle-task-force",
+    "darkflight-pursuit"
+   ],
+   "chapter_id": "dark-angels",
+   "warlord_slug": "azrael",
+   "briefing": "Dark Angels 2,000-pt Tri-Wing Strike Force uniting Deathwing, Inner Circle and Ravenwing detachments across 4 DP.",
+   "focus": "Three-detachment 4 DP, Deathwing and Ravenwing synergy, named Characters",
+   "entries": [
+    {
+     "slug": "azrael",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "sammael",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "deathwing-knights",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "deathwing-terminator-squad",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "inner-circle-companions",
+     "models": 6,
+     "copies": 1
+    },
+    {
+     "slug": "ravenwing-black-knights",
+     "models": 6,
+     "copies": 1
+    },
+    {
+     "slug": "ravenwing-dark-talon",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "nephilim-jetfighter",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "storm-speeder-hammerstrike",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "intercessor-squad",
+     "models": 10,
+     "copies": 1
+    }
+   ]
+  },
+  {
+   "id": "sf:astra-militarum-agents",
+   "tier": "strike_force",
+   "category": "strike_force",
+   "points_limit": 2000,
+   "faction": "Astra Militarum",
+   "name": "Combined Regiment & Assigned Agents Strike Force",
+   "detachment_id": "combined-arms",
+   "detachment_ids": [
+    "combined-arms"
+   ],
+   "chapter_id": "",
+   "warlord_slug": "lord-solar-leontus",
+   "briefing": "Astra Militarum 2,000-pt Strike Force with a Combined Arms spearhead and an Imperial Agents Assigned Agents pool within the 2/2/1 Strike Force slot limits.",
+   "focus": "Armoured fist, Baneblade line breaker, Assigned Agents 2/2/1 limits",
+   "entries": [
+    {
+     "slug": "lord-solar-leontus",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "baneblade",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "rogal-dorn-battle-tank",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "leman-russ-battle-tank",
+     "models": 1,
+     "copies": 2
+    },
+    {
+     "slug": "cadian-shock-troops",
+     "models": 20,
+     "copies": 1
+    },
+    {
+     "slug": "kasrkin",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "basilisk",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "imperial-navy-breachers",
+     "models": 10,
+     "copies": 1,
+     "faction": "Imperial Agents"
+    },
+    {
+     "slug": "sanctifiers",
+     "models": 9,
+     "copies": 1,
+     "faction": "Imperial Agents"
+    },
+    {
+     "slug": "imperial-agents-watch-master",
+     "models": 1,
+     "copies": 1,
+     "faction": "Imperial Agents"
+    },
+    {
+     "slug": "inquisitor-coteaz",
+     "models": 1,
+     "copies": 1,
+     "faction": "Imperial Agents"
+    },
+    {
+     "slug": "sisters-of-battle-squad",
+     "models": 10,
+     "copies": 1,
+     "faction": "Imperial Agents"
+    }
+   ],
+   "allow_allies": true,
+   "ally_contracts": [
+    {
+     "id": "assigned-agents",
+     "label": "Assigned Agents",
+     "faction": "Imperial Agents"
+    }
+   ]
+  },
+  {
+   "id": "sf:black-legion-daemonic-pact",
+   "tier": "strike_force",
+   "category": "strike_force",
+   "points_limit": 2000,
+   "faction": "Chaos Space Marines",
+   "name": "Black Legion Daemonic Pact Strike Force",
+   "detachment_id": "veterans-of-the-long-war",
+   "detachment_ids": [
+    "veterans-of-the-long-war"
+   ],
+   "chapter_id": "",
+   "warlord_slug": "abaddon-the-despoiler",
+   "briefing": "Chaos Space Marines 2,000-pt Strike Force led by Abaddon with Khorne Daemon allies under a 500-pt Daemonic Pact.",
+   "focus": "Veterans of the Long War, combined arms vehicles, Daemonic Pact 500-pt cap and Battleline balance",
+   "entries": [
+    {
+     "slug": "abaddon-the-despoiler",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "chaos-lord",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "chaos-terminator-squad",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "legionaries",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "cultist-mob",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "possessed",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "obliterators",
+     "models": 2,
+     "copies": 1
+    },
+    {
+     "slug": "chaos-space-marines-forgefiend",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "chaos-space-marines-chaos-vindicator",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "chaos-space-marines-maulerfiend",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "bloodletters",
+     "models": 10,
+     "copies": 2,
+     "faction": "Chaos Daemons"
+    },
+    {
+     "slug": "bloodcrushers",
+     "models": 3,
+     "copies": 1,
+     "faction": "Chaos Daemons"
+    },
+    {
+     "slug": "skull-cannon",
+     "models": 1,
+     "copies": 1,
+     "faction": "Chaos Daemons"
+    }
+   ],
+   "allow_allies": true,
+   "ally_contracts": [
+    {
+     "id": "daemonic-pact",
+     "label": "Daemonic Pact",
+     "faction": "Chaos Daemons"
+    }
+   ]
+  },
+  {
+   "id": "sf:death-guard-dreadblade",
+   "tier": "strike_force",
+   "category": "strike_force",
+   "points_limit": 2000,
+   "faction": "Death Guard",
+   "name": "Plague Company & Dreadblade Strike Force",
+   "detachment_id": "virulent-vectorium",
+   "detachment_ids": [
+    "virulent-vectorium"
+   ],
+   "chapter_id": "",
+   "warlord_slug": "mortarion",
+   "briefing": "Death Guard 2,000-pt Strike Force with Mortarion and a Virulent Vectorium host reinforced by a Chaos Knights Dreadblade.",
+   "focus": "Plague Company resilience, Primarch pressure, Dreadblade Titanic ally",
+   "entries": [
+    {
+     "slug": "mortarion",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "typhus",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "deathshroud-terminators",
+     "models": 6,
+     "copies": 1
+    },
+    {
+     "slug": "blightlord-terminators",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "plague-marines",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "poxwalkers",
+     "models": 20,
+     "copies": 1
+    },
+    {
+     "slug": "plagueburst-crawler",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "myphitic-blight-hauler",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "death-guard-helbrute",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "knight-despoiler",
+     "models": 1,
+     "copies": 1,
+     "faction": "Chaos Knights"
+    }
+   ],
+   "allow_allies": true,
+   "ally_contracts": [
+    {
+     "id": "dreadblades",
+     "label": "Dreadblade",
+     "faction": "Chaos Knights"
+    }
+   ]
+  },
+  {
+   "id": "sf:gsc-brood-brothers",
+   "tier": "strike_force",
+   "category": "strike_force",
+   "points_limit": 2000,
+   "faction": "Genestealer Cults",
+   "name": "Brood Brothers Auxilia Strike Force",
+   "detachment_id": "brood-brother-auxilia",
+   "detachment_ids": [
+    "brood-brother-auxilia"
+   ],
+   "chapter_id": "",
+   "warlord_slug": "patriarch",
+   "briefing": "Genestealer Cults 2,000-pt Strike Force built around Brood Brother Auxilia with Astra Militarum allies inside the 500-pt cap.",
+   "focus": "Cult ambush core, Brood Brothers Auxilia 500-pt cap, Astra Militarum armour",
+   "entries": [
+    {
+     "slug": "patriarch",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "benefictus",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "magus",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "nexos",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "purestrain-genestealers",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "aberrants",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "hybrid-metamorphs",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "neophyte-hybrids",
+     "models": 20,
+     "copies": 2
+    },
+    {
+     "slug": "acolyte-hybrids-with-hand-flamers",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "atalan-jackals",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "goliath-rockgrinder",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "cadian-shock-troops",
+     "models": 10,
+     "copies": 1,
+     "faction": "Astra Militarum"
+    },
+    {
+     "slug": "rogal-dorn-battle-tank",
+     "models": 1,
+     "copies": 1,
+     "faction": "Astra Militarum"
+    },
+    {
+     "slug": "leman-russ-battle-tank",
+     "models": 1,
+     "copies": 1,
+     "faction": "Astra Militarum"
+    }
+   ],
+   "allow_allies": true,
+   "ally_contracts": [
+    {
+     "id": "brood-brothers-auxilia",
+     "label": "Brood Brothers Auxilia",
+     "faction": "Astra Militarum"
+    }
+   ]
+  },
+  {
+   "id": "sf:necrons-szarekhan-phalanx",
+   "tier": "strike_force",
+   "category": "strike_force",
+   "points_limit": 2000,
+   "faction": "Necrons",
+   "name": "Szarekhan Phalanx Strike Force",
+   "detachment_id": "awakened-dynasty",
+   "detachment_ids": [
+    "awakened-dynasty",
+    "hand-of-the-dynasty"
+   ],
+   "chapter_id": "",
+   "warlord_slug": "the-silent-king",
+   "briefing": "Necrons 2,000-pt Strike Force led by the Silent King with Monolith and Doomsday Ark firepower across Awakened Dynasty and Hand of the Dynasty (4 DP).",
+   "focus": "Multi-detachment 4 DP, Silent King command, Monolith and Destroyer heavy support",
+   "entries": [
+    {
+     "slug": "the-silent-king",
+     "models": 3,
+     "copies": 1
+    },
+    {
+     "slug": "overlord",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "monolith",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "doomsday-ark",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "canoptek-doomstalker",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "skorpekh-destroyers",
+     "models": 6,
+     "copies": 1
+    },
+    {
+     "slug": "lokhust-heavy-destroyers",
+     "models": 3,
+     "copies": 1
+    },
+    {
+     "slug": "necron-warriors",
+     "models": 10,
+     "copies": 2
+    },
+    {
+     "slug": "immortals",
+     "models": 5,
+     "copies": 2
+    },
+    {
+     "slug": "canoptek-spyders",
+     "models": 1,
+     "copies": 1
+    }
+   ]
+  },
+  {
+   "id": "sf:orks-great-waaagh",
+   "tier": "strike_force",
+   "category": "strike_force",
+   "points_limit": 2000,
+   "faction": "Orks",
+   "name": "Great Waaagh! Strike Force",
+   "detachment_id": "war-horde",
+   "detachment_ids": [
+    "war-horde",
+    "green-tide"
+   ],
+   "chapter_id": "",
+   "warlord_slug": "ghazghkull-thraka",
+   "briefing": "Orks 2,000-pt Strike Force combining a War Horde and Green Tide for a massed Waaagh! spearhead with Battlewagons and rigs (4 DP).",
+   "focus": "Multi-detachment 4 DP, Prophet of the Waaagh!, Battlewagon and rig support",
+   "entries": [
+    {
+     "slug": "ghazghkull-thraka",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "warboss",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "battlewagon",
+     "models": 1,
+     "copies": 2
+    },
+    {
+     "slug": "boyz",
+     "models": 20,
+     "copies": 2
+    },
+    {
+     "slug": "nobz",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "meganobz",
+     "models": 6,
+     "copies": 1
+    },
+    {
+     "slug": "kill-rig",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "hunta-rig",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "flash-gitz",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "weirdboy",
+     "models": 1,
+     "copies": 1
+    }
+   ]
+  },
+  {
+   "id": "sf:tyranids-leviathan-swarm",
+   "tier": "strike_force",
+   "category": "strike_force",
+   "points_limit": 2000,
+   "faction": "Tyranids",
+   "name": "Leviathan Swarm Strike Force",
+   "detachment_id": "invasion-fleet",
+   "detachment_ids": [
+    "invasion-fleet",
+    "talons-of-the-norn-queen"
+   ],
+   "chapter_id": "",
+   "warlord_slug": "the-swarmlord",
+   "briefing": "Tyranids 2,000-pt Strike Force led by the Swarmlord with Norn Emissaries, Tyrannofexes and a Termagant/Hormagaunt swarm (4 DP).",
+   "focus": "Multi-detachment 4 DP, Synapse monsters, Norn Emissaries and Tyrannofex battery",
+   "entries": [
+    {
+     "slug": "the-swarmlord",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "hive-tyrant",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "norn-emissary",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "norn-assimilator",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "tyrannofex",
+     "models": 1,
+     "copies": 2
+    },
+    {
+     "slug": "zoanthropes",
+     "models": 6,
+     "copies": 1
+    },
+    {
+     "slug": "tyrant-guard",
+     "models": 6,
+     "copies": 1
+    },
+    {
+     "slug": "termagants",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "hormagaunts",
+     "models": 20,
+     "copies": 1
+    },
+    {
+     "slug": "genestealers",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "broodlord",
+     "models": 1,
+     "copies": 1
+    }
+   ]
+  },
+  {
+   "id": "sf:aeldari-ulthwe-warhost",
+   "tier": "strike_force",
+   "category": "strike_force",
+   "points_limit": 2000,
+   "faction": "Aeldari",
+   "name": "Ulthwé Warhost Strike Force",
+   "detachment_id": "warhost",
+   "detachment_ids": [
+    "warhost",
+    "spirit-conclave"
+   ],
+   "chapter_id": "",
+   "warlord_slug": "avatar-of-khaine",
+   "briefing": "Aeldari 2,000-pt Ulthwé-inspired Strike Force with Avatar of Khaine, Eldrad Ulthran, Wraith constructs and Aspect warriors (4 DP).",
+   "focus": "Multi-detachment 4 DP, Avatar + Farseer command, Wraith constructs and Aspect Host firepower",
+   "entries": [
+    {
+     "slug": "avatar-of-khaine",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "eldrad-ulthran",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "wraithknight",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "wraithguard",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "wraithblades",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "wraithlord",
+     "models": 1,
+     "copies": 1
+    },
+    {
+     "slug": "dire-avengers",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "howling-banshees",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "fire-dragons",
+     "models": 5,
+     "copies": 1
+    },
+    {
+     "slug": "dark-reapers",
+     "models": 10,
+     "copies": 1
+    },
+    {
+     "slug": "shining-spears",
+     "models": 3,
+     "copies": 1
+    },
+    {
+     "slug": "farseer",
+     "models": 1,
+     "copies": 1
+    }
+   ]
+  }
+ ],
+ "battles": [
+  {
+   "id": "battle:skirmish-pariah-nexus",
+   "tier": "skirmish",
+   "title": "Pariah Nexus Skirmish",
+   "player1_formation_id": "starter:space-marines",
+   "player2_formation_id": "starter:necrons",
+   "briefing": "Combined-arms fundamentals: Combat Doctrines against Reanimation Protocols in a first-game patrol clash.",
+   "terrain_layout": "skirmish-incursion-dense-v2"
+  },
+  {
+   "id": "battle:skirmish-hive-ambush",
+   "tier": "skirmish",
+   "title": "Hive World Ambush",
+   "player1_formation_id": "starter:space-marines",
+   "player2_formation_id": "starter:tyranids",
+   "briefing": "Firepower and Overwatch against Synapse swarms, infiltrators and a Monster charge.",
+   "terrain_layout": "skirmish-incursion-dense-v2"
+  },
+  {
+   "id": "battle:skirmish-green-tide",
+   "tier": "skirmish",
+   "title": "Green Tide Raid",
+   "player1_formation_id": "starter:astra-militarum",
+   "player2_formation_id": "starter:orks",
+   "briefing": "Voice of Command orders and a Leman Russ gunline against a timed Waaagh! melee rush.",
+   "terrain_layout": "skirmish-incursion-dense-v2"
+  },
+  {
+   "id": "battle:skirmish-black-crusade",
+   "tier": "skirmish",
+   "title": "Black Crusade Vanguard",
+   "player1_formation_id": "starter:space-marines",
+   "player2_formation_id": "starter:chaos-space-marines",
+   "briefing": "An elite power-armour duel: Combat Doctrines against risky Dark Pacts.",
+   "terrain_layout": "skirmish-incursion-dense-v2"
+  },
+  {
+   "id": "battle:skirmish-damocles-clash",
+   "tier": "skirmish",
+   "title": "Damocles Frontier Clash",
+   "player1_formation_id": "starter:tau-empire",
+   "player2_formation_id": "starter:aeldari",
+   "briefing": "High-mobility xenos tactics: Markerlights and battlesuits against Battle Focus striking aspects.",
+   "terrain_layout": "skirmish-incursion-dense-v2"
+  },
+  {
+   "id": "battle:classic-indomitus",
+   "tier": "classic",
+   "title": "Indomitus Crusade",
+   "player1_formation_id": "classic:ultramarines",
+   "player2_formation_id": "classic:necrons",
+   "briefing": "The flagship rivalry: Ultramarines combined arms against the Sautekh Dynasty Phalanx.",
+   "terrain_layout": "ca-2026-27-take-and-hold-mirror-a-v2",
+   "deployment_map_id": "tipping-point",
+   "primary_mission": "battlefield-dominance",
+   "secondary_pair": "engage-assassination"
+  },
+  {
+   "id": "battle:classic-macragge",
+   "tier": "classic",
+   "title": "Battle for Macragge",
+   "player1_formation_id": "classic:ultramarines",
+   "player2_formation_id": "classic:tyranids",
+   "briefing": "Polar Fortress defence: Ultramarines veterans against Hive Fleet Leviathan.",
+   "terrain_layout": "ca-2026-27-hammer-and-anvil-official-v2",
+   "deployment_map_id": "hammer-and-anvil",
+   "primary_mission": "battlefield-dominance",
+   "secondary_pair": "engage-assassination"
+  },
+  {
+   "id": "battle:classic-armageddon",
+   "tier": "classic",
+   "title": "Third War for Armageddon",
+   "player1_formation_id": "classic:black-templars",
+   "player2_formation_id": "classic:orks",
+   "briefing": "A brutal melee clash: the Black Templars Crusade against the Goff Waaagh! Horde.",
+   "terrain_layout": "ca-2026-27-take-and-hold-mirror-b-v2",
+   "deployment_map_id": "dawn-of-war",
+   "primary_mission": "battlefield-dominance",
+   "secondary_pair": "engage-assassination"
+  },
+  {
+   "id": "battle:classic-cadia",
+   "tier": "classic",
+   "title": "Fall of Cadia",
+   "player1_formation_id": "classic:astra-militarum",
+   "player2_formation_id": "classic:chaos-space-marines",
+   "briefing": "Cadian armour and artillery hold the line against Abaddon's Black Legion.",
+   "terrain_layout": "ca-2026-27-dawn-of-war-official-v2",
+   "deployment_map_id": "dawn-of-war",
+   "primary_mission": "battlefield-dominance",
+   "secondary_pair": "engage-assassination"
+  },
+  {
+   "id": "battle:classic-plague-wars",
+   "tier": "classic",
+   "title": "Plague Wars of Ultramar",
+   "player1_formation_id": "classic:ultramarines",
+   "player2_formation_id": "classic:death-guard",
+   "briefing": "Ultramarines firepower against implacable Death Guard contagion and Terminators.",
+   "terrain_layout": "ca-2026-27-crucible-of-battle-official-v2",
+   "deployment_map_id": "crucible-of-battle",
+   "primary_mission": "battlefield-dominance",
+   "secondary_pair": "engage-assassination"
+  },
+  {
+   "id": "battle:classic-fenris",
+   "tier": "classic",
+   "title": "Siege of Fenris",
+   "player1_formation_id": "classic:space-wolves",
+   "player2_formation_id": "classic:thousand-sons",
+   "briefing": "An ancient legion vendetta: Space Wolves assault against Thousand Sons sorcery.",
+   "terrain_layout": "ca-2026-27-take-and-hold-mirror-c-v2",
+   "deployment_map_id": "search-and-destroy",
+   "primary_mission": "battlefield-dominance",
+   "secondary_pair": "engage-assassination"
+  },
+  {
+   "id": "battle:classic-baal",
+   "tier": "classic",
+   "title": "Devastation of Baal",
+   "player1_formation_id": "classic:blood-angels",
+   "player2_formation_id": "classic:tyranids",
+   "briefing": "Jump-pack shock assault against Tyranid bio-titans and the endless swarm.",
+   "terrain_layout": "ca-2026-27-sweeping-engagement-official-v2",
+   "deployment_map_id": "sweeping-engagement",
+   "primary_mission": "battlefield-dominance",
+   "secondary_pair": "engage-assassination"
+  },
+  {
+   "id": "battle:classic-webway",
+   "tier": "classic",
+   "title": "War in the Webway",
+   "player1_formation_id": "classic:aeldari",
+   "player2_formation_id": "classic:drukhari",
+   "briefing": "High-speed Eldar civil war: Craftworld Aspect Host against the Commorragh Skysplinter Raid.",
+   "terrain_layout": "ca-2026-27-tipping-point-official-v2",
+   "deployment_map_id": "tipping-point",
+   "primary_mission": "battlefield-dominance",
+   "secondary_pair": "engage-assassination"
+  },
+  {
+   "id": "battle:sf-crusade-indomitus",
+   "tier": "strike_force",
+   "title": "Crusade Indomitus — 2,000-pt Strike Force",
+   "player1_formation_id": "sf:ultramarines-freeblade",
+   "player2_formation_id": "sf:necrons-szarekhan-phalanx",
+   "briefing": "Ultramarines Blade of Ultramar and an Imperial Knights Freeblade against the Silent King's Szarekhan Phalanx in a 2,000-pt Strike Force battle.",
+   "terrain_layout": "ca-2026-27-take-and-hold-mirror-a-v2",
+   "deployment_map_id": "tipping-point",
+   "primary_mission": "battlefield-dominance",
+   "secondary_pair": "engage-assassination"
+  },
+  {
+   "id": "battle:sf-fall-of-cadia",
+   "tier": "strike_force",
+   "title": "The Fall of Cadia — 2,000-pt Strike Force",
+   "player1_formation_id": "sf:astra-militarum-agents",
+   "player2_formation_id": "sf:black-legion-daemonic-pact",
+   "briefing": "Combined Arms armour and Assigned Agents hold Cadia against Abaddon's Black Legion and a Khorne Daemonic Pact.",
+   "terrain_layout": "ca-2026-27-purge-the-foe-mirror-a-v2",
+   "deployment_map_id": "search-and-destroy",
+   "primary_mission": "battlefield-dominance",
+   "secondary_pair": "engage-assassination"
+  },
+  {
+   "id": "battle:sf-plague-wars-strike",
+   "tier": "strike_force",
+   "title": "Plague Wars Strike Force — 2,000-pt Strike Force",
+   "player1_formation_id": "sf:dark-angels-tri-wing",
+   "player2_formation_id": "sf:death-guard-dreadblade",
+   "briefing": "The Dark Angels Tri-Wing descends on a Death Guard Virulent Vectorium reinforced by a Chaos Knights Dreadblade.",
+   "terrain_layout": "ca-2026-27-priority-assets-vs-take-and-hold-c-v2",
+   "deployment_map_id": "dawn-of-war",
+   "primary_mission": "battlefield-dominance",
+   "secondary_pair": "engage-assassination"
+  },
+  {
+   "id": "battle:sf-octarius-war",
+   "tier": "strike_force",
+   "title": "Octarius War Strike Force — 2,000-pt Strike Force",
+   "player1_formation_id": "sf:orks-great-waaagh",
+   "player2_formation_id": "sf:tyranids-leviathan-swarm",
+   "briefing": "Ghazghkull's Great Waaagh! clashes with the Swarmlord's Leviathan swarm over the Octarius sector.",
+   "terrain_layout": "ca-2026-27-purge-the-foe-mirror-b-v2",
+   "deployment_map_id": "tipping-point",
+   "primary_mission": "battlefield-dominance",
+   "secondary_pair": "engage-assassination"
+  },
+  {
+   "id": "battle:sf-webway-insurrection",
+   "tier": "strike_force",
+   "title": "Webway Insurrection Strike Force — 2,000-pt Strike Force",
+   "player1_formation_id": "sf:aeldari-ulthwe-warhost",
+   "player2_formation_id": "sf:gsc-brood-brothers",
+   "briefing": "An Ulthwé-inspired Aeldari warhost hunts a Genestealer Cults uprising armed with Brood Brothers Astra Militarum armour.",
+   "terrain_layout": "ca-2026-27-priority-assets-vs-reconnaissance-c-v2",
+   "deployment_map_id": "sweeping-engagement",
+   "primary_mission": "battlefield-dominance",
+   "secondary_pair": "engage-assassination"
+  }
+ ]
+}

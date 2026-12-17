@@ -125,6 +125,10 @@ static func safe(value: Variant, depth: int = 0) -> bool:
 			for item: float in value:
 				if not is_finite(item): return false
 			return true
+		TYPE_PACKED_VECTOR2_ARRAY:
+			for item: Vector2 in value:
+				if not item.is_finite(): return false
+			return true
 		TYPE_ARRAY:
 			for item in value:
 				if not safe(item, depth + 1): return false

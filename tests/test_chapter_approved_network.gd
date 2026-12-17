@@ -1,6 +1,8 @@
 extends SceneTree
 const F = preload("res://tests/all_units_fixture.gd")
 const C = F.C
+const MatchCommands = preload("res://scripts/edition_11/match_command_service.gd")
+const PendingDecisions = preload("res://scripts/edition_11/pending_decision_registry.gd")
 var game
 func _initialize() -> void: call_deferred("run")
 func make_game() -> void:
@@ -8,9 +10,29 @@ func make_game() -> void:
 	root.add_child(game)
 	game.auto_models.button_pressed = false
 	game.official_mission_choice.button_pressed = true
-	F.populate(game, 1 if "--host-test" in OS.get_cmdline_user_args() else 2)
+	var fixture_owner: int = 1 if "--host-test" in OS.get_cmdline_user_args() else 2
+	F.populate(game, fixture_owner)
+	# Persist through the army store so picker refreshes keep the fixture list.
+	var fixture_list: Dictionary = game.saved_army_pickers[fixture_owner].get_selected_metadata()
+	var saved_fixture: Dictionary = game.army_builder.store.save_list(fixture_list)
+	game._refresh_army_choices()
+	var fixture_picker: OptionButton = game.saved_army_pickers[fixture_owner]
+	for fixture_index in range(fixture_picker.item_count):
+		var fixture_candidate: Variant = fixture_picker.get_item_metadata(fixture_index)
+		if fixture_candidate is Dictionary and str(fixture_candidate.get("id", "")) == str(saved_fixture.get("id", fixture_list.get("id", ""))):
+			fixture_picker.select(fixture_index)
+			break
 	game.saved_training_consent.button_pressed = true
 	game._start_saved_match(false)
+func select_fixture_list(owner: int) -> void:
+	var picker: OptionButton = game.saved_army_pickers[owner]
+	for index in range(picker.item_count):
+		var candidate: Variant = picker.get_item_metadata(index)
+		if candidate is Dictionary and str(candidate.get("id", "")) == "all-units-fixture-%d" % owner:
+			picker.select(index)
+			if game.network_army_picker != null and index < game.network_army_picker.item_count:
+				game.network_army_picker.select(index)
+			return
 func wait_for(predicate: Callable, label: String) -> bool:
 	for attempt in range(500):
 		if predicate.call(): return true
@@ -27,17 +49,39 @@ func act(player: int, action: String, model: int = -2, target: int = -2) -> void
 	assert(C.unit_action(game.state, player, selected, Vector2.ZERO, game.state.revision, game._d6).is_empty(), action)
 	game._broadcast()
 func guest_action(action: String, model: int = -2, target: int = -2) -> bool:
-	var revision: int = game.state.revision
-	var selected := pick(game.state, 2, action, model, target)
-	assert(not selected.is_empty(), action)
-	game.request_unit_action.rpc_id(1, selected, Vector2.ZERO, revision)
-	return await wait_for(func(): return game.state.revision > revision, action)
+	# Host broadcasts may advance the decision between pick and receipt;
+	# re-pick from the freshest synced state until the host accepts.
+	for attempt in range(40):
+		var revision: int = game.state.revision
+		var selected := pick(game.state, 2, action, model, target)
+		if selected.is_empty():
+			await create_timer(0.1).timeout
+			continue
+		var payload: Dictionary = selected
+		var decision: Dictionary = PendingDecisions.current(game.state, ["mission-preparation", "unit-actions"])
+		if not decision.is_empty():
+			for option: Dictionary in decision.get("legal_options", []):
+				if str(option.get("action", "")) != str(selected.get("action", "")): continue
+				if model != -2 and int(option.get("model", -1)) != model: continue
+				if target != -2 and int(option.get("target", -1)) != target: continue
+				var envelope_choice: Dictionary = selected.duplicate(true)
+				if option.has("details") and option.details is Dictionary:
+					envelope_choice["details"] = (option.details as Dictionary).duplicate(true)
+				payload = {"_decision_type": MatchCommands.UNIT_CHOICE_ENVELOPE, "decision_id": str(decision.get("decision_id", "")), "option_id": str(option.get("id", "")), "choice": envelope_choice}
+				break
+		game.request_unit_action.rpc_id(1, payload, Vector2.ZERO, revision)
+		for retry in range(10):
+			await create_timer(0.1).timeout
+			if game.state.revision > revision: return true
+	return await wait_for(func(): return false, action)
 func run() -> void:
 	var host: bool = "--host-test" in OS.get_cmdline_user_args()
 	make_game()
 	if host:
 		if "--restored-host" not in OS.get_cmdline_user_args():
 			game._host()
+			select_fixture_list(1)
+			game._submit_saved_army()
 			if not await wait_for(func(): return game.guest_id != 0 and game.state.phase == "deployment", "authenticated lists"): quit(1); return
 			var probe := RandomNumberGenerator.new()
 			for seed_value in range(10000):
@@ -93,6 +137,9 @@ func run() -> void:
 		quit()
 		return
 	game._join()
+	if not await wait_for(func(): return game.status.text == "State synchronized with host.", "initial snapshot"): quit(1); return
+	select_fixture_list(2)
+	game._submit_saved_army()
 	if not await wait_for(func(): return game.state.get("mission", {}).get("stage", "") == "roles-choice", "role choice"): quit(1); return
 	var selected := pick(game.state, 2, "mission-side", -2, 2)
 	var revision: int = game.state.revision

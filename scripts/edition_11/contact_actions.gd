@@ -6,6 +6,7 @@ const Reachability = preload("res://scripts/edition_11/contact_reachability.gd")
 const Objectives = preload("res://scripts/edition_11/objectives.gd")
 const Terrain = preload("res://scripts/edition_11/terrain.gd")
 const AircraftRules = preload("res://scripts/edition_11/aircraft_rules.gd")
+const MovementPathfinder = preload("res://scripts/edition_11/movement_pathfinder.gd")
 const EPSILON := 0.001
 const VALIDATED := "contact_validation_complete"
 
@@ -66,9 +67,13 @@ static func validate_segment_result(state: Dictionary, model: int, destination: 
 	var pivot_fee := BaseGeometry.pivot_cost(state.units[model], current_facing, target_facing) if (facing_changed and not bool(move.get("pivoted", {}).get(model, false))) else 0.0
 	var total_cost := path_distance + pivot_fee
 	if total_cost > allowance + EPSILON: return _segment_validation_result("exceeds_contact_allowance", "Contact placement needs %.2f inches; %.2f remain." % [total_cost, allowance], "Choose a closer contact position within the remaining allowance.")
-	var terrain_error := Terrain.path_error(state, model, destination, target_elevation, target_facing)
-	if not terrain_error.is_empty(): return _segment_validation_result("terrain_blocked", terrain_error, "Choose a route around the terrain feature.")
-	if not Geometry.clear_path(state, model, destination, allowance - pivot_fee, false, false, target_elevation, "", target_facing): return _segment_validation_result("path_blocked", "Contact movement crosses an enemy base or leaves the battlefield.", "Choose a clear route that stays on the battlefield.")
+	var route := resolved_segment_route(state, model, destination, target_elevation, target_facing, allowance, pivot_fee)
+	if not bool(route.get("ok", false)):
+		var terrain_error := str(route.get("terrain_error", ""))
+		if not terrain_error.is_empty(): return _segment_validation_result("terrain_blocked", terrain_error, "Choose a route around the terrain feature.")
+		return _segment_validation_result("path_blocked", "Contact movement crosses an enemy base or leaves the battlefield.", "Choose a clear route that stays on the battlefield.")
+	var resolved_cost := float(route.get("distance", path_distance)) + pivot_fee
+	if resolved_cost > allowance + EPSILON: return _segment_validation_result("exceeds_contact_allowance", "Contact placement needs %.2f inches; %.2f remain." % [resolved_cost, allowance], "Choose a closer contact position within the remaining allowance.")
 	var dest_model: Dictionary = state.units[model].duplicate(false)
 	dest_model.position = destination
 	dest_model.facing = target_facing
@@ -78,6 +83,27 @@ static func validate_segment_result(state: Dictionary, model: int, destination: 
 		if BaseGeometry.overlaps(dest_model, state.units[other], EPSILON):
 			return _segment_validation_result("destination_overlap", "Bases cannot overlap at the destination.", "Choose a free destination that leaves space between bases.")
 	return _segment_validation_result("valid")
+
+## Contact segment cost: direct straight segment when clear, otherwise a
+## validated multi-waypoint route (wall access, stair/floor transitions, or
+## obstacle detours) with Pivot Value deducted in the same budget.
+static func resolved_segment_route(state: Dictionary, model: int, destination: Vector2, target_elevation: float, destination_facing: float, allowance: float, pivot_fee: float) -> Dictionary:
+	var unit: Dictionary = state.units[model]
+	var origin_elevation := float(unit.get("elevation", 0.0))
+	var ignores_vertical := Terrain.ignores_vertical_movement(state, model)
+	var straight_distance := Terrain.movement_distance(unit.position, origin_elevation, destination, target_elevation, ignores_vertical)
+	var route_allowance := maxf(0.0, allowance - maxf(0.0, pivot_fee))
+	if Geometry.clear_path(state, model, destination, route_allowance, false, false, target_elevation, "", destination_facing):
+		return {"ok": true, "distance": straight_distance, "terrain_error": "", "used_pathfinder": false}
+	var vertical_move: bool = absf(target_elevation - origin_elevation) > 0.001 or origin_elevation > 0.001 or target_elevation > 0.001
+	var route_distance: float = INF
+	if vertical_move:
+		var pathfinder = MovementPathfinder.new(state, model, allowance, "contact", true, [], pivot_fee)
+		route_distance = float(pathfinder.distance_to(destination, target_elevation))
+	var terrain_error := Terrain.path_error(state, model, destination, target_elevation, destination_facing)
+	if is_inf(route_distance) or not is_finite(route_distance) or route_distance + pivot_fee > allowance + EPSILON:
+		return {"ok": false, "distance": INF, "terrain_error": terrain_error, "used_pathfinder": true}
+	return {"ok": true, "distance": route_distance, "terrain_error": terrain_error, "used_pathfinder": true}
 
 static func validate_segment(state: Dictionary, model: int, destination: Vector2, destination_elevation: float = -1.0, destination_facing: float = NAN) -> String:
 	return str(validate_segment_result(state, model, destination, destination_elevation, destination_facing).get("reason", "Contact validation failed."))

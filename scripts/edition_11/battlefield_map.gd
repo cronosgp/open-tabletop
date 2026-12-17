@@ -1,4 +1,4 @@
-extends RefCounted
+﻿extends RefCounted
 ## Versioned custom battlefield definition, compilation, and canonical rules hashing.
 ## Sits below terrain.gd in scripts/edition_11/ to keep the preload graph acyclic.
 
@@ -7,11 +7,16 @@ const DeploymentGeometry = preload("res://scripts/edition_11/deployment_geometry
 
 const FORMAT_ID := "opentabletop-battlefield-map-v1"
 const SCHEMA_VERSION := 1
+const OFFICIAL_BOARDS_PATH := "res://data/battlefields/official_11e_boards.json"
+const OFFICIAL_BOARDS_FORMAT := "opentabletop-official-boards-v1"
 const MAX_FILE_BYTES := 512 * 1024
 const MAX_OBJECTS := 64
 const CUSTOM_LAYOUT_PREFIX := "custom:"
 const VALID_SYMMETRY_MODES := ["none", "rotational_180", "mirror_x", "mirror_z"]
 const VALID_VISUAL_STYLES := ["imperial_stone", "forged_iron", "ashen_ruin", "desert_sandstone"]
+static var _official_cache: Dictionary = {}
+static var _official_loaded := false
+static var _disposition_matrix: Dictionary = {}
 
 const DEPLOYMENT_SPECS := {
 	"hammer-and-anvil": {
@@ -20,6 +25,7 @@ const DEPLOYMENT_SPECS := {
 		"board_size": Vector2(60.0, 44.0),
 		"attacker_zone": Rect2(-30.0, -22.0, 18.0, 44.0),
 		"defender_zone": Rect2(12.0, -22.0, 18.0, 44.0),
+		"territory_line": {"a": Vector2(0.0, -22.0), "b": Vector2(0.0, 22.0), "attacker_side": -1.0},
 		"objective_points": [
 			Vector2(-16.0, -12.0),
 			Vector2(16.0, 12.0),
@@ -36,11 +42,12 @@ const DEPLOYMENT_SPECS := {
 		"board_size": Vector2(60.0, 44.0),
 		"attacker_zone": Rect2(-30.0, -22.0, 60.0, 12.0),
 		"defender_zone": Rect2(-30.0, 10.0, 60.0, 12.0),
+		"territory_line": {"a": Vector2(-30.0, 0.0), "b": Vector2(30.0, 0.0), "attacker_side": 1.0},
 		"objective_points": [
-			Vector2(0.0, -16.0),
-			Vector2(0.0, 16.0),
-			Vector2(-20.0, 0.0),
-			Vector2(20.0, 0.0),
+			Vector2(0.0, -12.0),
+			Vector2(0.0, 12.0),
+			Vector2(-20.0, 3.0),
+			Vector2(20.0, -3.0),
 			Vector2(0.0, 0.0),
 			Vector2(-6.0, 0.0),
 			Vector2(6.0, 0.0),
@@ -60,6 +67,7 @@ const DEPLOYMENT_SPECS := {
 			"points": [Vector2(0.0, 0.0), Vector2(30.0, 0.0), Vector2(30.0, 22.0), Vector2(0.0, 22.0)],
 			"exclude_circle": {"center": Vector2.ZERO, "radius": 9.0},
 		},
+		"territory_line": {"a": Vector2(-30.0, 22.0), "b": Vector2(30.0, -22.0), "attacker_side": 1.0},
 		"objective_points": [
 			Vector2(-16.0, -12.0),
 			Vector2(16.0, 12.0),
@@ -82,11 +90,12 @@ const DEPLOYMENT_SPECS := {
 			"kind": "polygon",
 			"points": [Vector2(30.0, 22.0), Vector2(0.0, 22.0), Vector2(30.0, -22.0)],
 		},
+		"territory_line": {"a": Vector2(-15.0, 22.0), "b": Vector2(15.0, -22.0), "attacker_side": 1.0},
 		"objective_points": [
-			Vector2(-18.0, -10.0),
-			Vector2(18.0, 10.0),
-			Vector2(-10.0, 14.0),
-			Vector2(10.0, -14.0),
+			Vector2(-18.0, -12.0),
+			Vector2(18.0, 12.0),
+			Vector2(-15.0, 12.0),
+			Vector2(15.0, -12.0),
 			Vector2(0.0, 0.0),
 			Vector2(-5.0, 5.0),
 			Vector2(5.0, -5.0),
@@ -104,11 +113,12 @@ const DEPLOYMENT_SPECS := {
 			"kind": "polygon",
 			"points": [Vector2(30.0, 22.0), Vector2(-30.0, 22.0), Vector2(-30.0, 14.0), Vector2(0.0, 14.0), Vector2(0.0, 8.0), Vector2(30.0, 8.0)],
 		},
+		"territory_line": {"a": Vector2(-30.0, 3.0), "b": Vector2(30.0, -3.0), "attacker_side": 1.0},
 		"objective_points": [
-			Vector2(-16.0, -15.0),
-			Vector2(16.0, 15.0),
-			Vector2(-20.0, 6.0),
-			Vector2(20.0, -6.0),
+			Vector2(-16.0, -12.0),
+			Vector2(16.0, 12.0),
+			Vector2(-20.0, 8.0),
+			Vector2(20.0, -8.0),
 			Vector2(0.0, 0.0),
 			Vector2(-6.0, 0.0),
 			Vector2(6.0, 0.0),
@@ -126,11 +136,12 @@ const DEPLOYMENT_SPECS := {
 			"kind": "polygon",
 			"points": [Vector2(30.0, 22.0), Vector2(10.0, 22.0), Vector2(10.0, 0.0), Vector2(18.0, 0.0), Vector2(18.0, -22.0), Vector2(30.0, -22.0)],
 		},
+		"territory_line": {"a": Vector2(-4.0, 22.0), "b": Vector2(4.0, -22.0), "attacker_side": 1.0},
 		"objective_points": [
-			Vector2(-20.0, -12.0),
-			Vector2(20.0, 12.0),
-			Vector2(-6.0, 14.0),
-			Vector2(6.0, -14.0),
+			Vector2(-16.0, -11.0),
+			Vector2(16.0, 11.0),
+			Vector2(-6.0, 16.0),
+			Vector2(6.0, -16.0),
 			Vector2(0.0, 0.0),
 			Vector2(0.0, -6.0),
 			Vector2(0.0, 6.0),
@@ -145,6 +156,118 @@ const DEPLOYMENT_SPECS := {
 		"objective_points": [],
 	},
 }
+
+static func _ensure_official_boards() -> void:
+	if _official_loaded:
+		return
+	_official_loaded = true
+	var file := FileAccess.open(OFFICIAL_BOARDS_PATH, FileAccess.READ)
+	if file == null:
+		return
+	var parsed_value: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	if not parsed_value is Dictionary:
+		return
+	var parsed: Dictionary = parsed_value
+	if str(parsed.get("format", "")) != OFFICIAL_BOARDS_FORMAT:
+		return
+	var boards_value: Variant = parsed.get("boards", [])
+	if not boards_value is Array:
+		return
+	var boards: Array = boards_value
+	var matrix_value: Variant = parsed.get("force_disposition_matrix", {})
+	if matrix_value is Dictionary:
+		var matrix_dict: Dictionary = matrix_value
+		_disposition_matrix = matrix_dict.duplicate(true)
+	for raw: Variant in boards:
+		if not raw is Dictionary:
+			continue
+		var raw_dict: Dictionary = raw
+		var board: Dictionary = raw_dict.duplicate(true)
+		var board_id := str(board.get("id", "")).strip_edges()
+		if board_id.is_empty() or _official_cache.has(board_id):
+			continue
+		_official_cache[board_id] = board
+
+static func _normalize_disposition_id(raw_value: String) -> String:
+	var cleaned := raw_value.strip_edges().to_lower().replace("_", "-").replace(" ", "-")
+	match cleaned:
+		"takeandhold", "take-and-hold": return "take-and-hold"
+		"purgethefoe", "purge-the-foe": return "purge-the-foe"
+		"reconnaissance": return "reconnaissance"
+		"disruption": return "disruption"
+		"priorityassets", "priority-assets": return "priority-assets"
+		_: return cleaned
+
+static func canonical_disposition_pair_key(fd1: String, fd2: String) -> String:
+	var first := _normalize_disposition_id(fd1)
+	var second := _normalize_disposition_id(fd2)
+	if first > second:
+		var temporary := first
+		first = second
+		second = temporary
+	return "%s|%s" % [first, second]
+
+static func recommended_layouts_for_dispositions(fd1: String, fd2: String) -> Array[Dictionary]:
+	_ensure_official_boards()
+	var layouts: Array[Dictionary] = []
+	var pair_key := canonical_disposition_pair_key(fd1, fd2)
+	var row_value: Variant = _disposition_matrix.get(pair_key, null)
+	if not row_value is Dictionary:
+		return layouts
+	var row: Dictionary = row_value
+	for slot: String in ["A", "B", "C"]:
+		var entry_value: Variant = row.get(slot, null)
+		if not entry_value is Dictionary:
+			continue
+		var entry_source: Dictionary = entry_value
+		var entry: Dictionary = entry_source.duplicate(true)
+		entry["slot"] = slot
+		layouts.append(entry)
+	return layouts
+
+static func default_layout_for_dispositions(fd1: String, fd2: String, slot: String = "A") -> String:
+	var wanted_slot := slot.strip_edges().to_upper()
+	for entry: Dictionary in recommended_layouts_for_dispositions(fd1, fd2):
+		if str(entry.get("slot", "")) == wanted_slot:
+			return str(entry.get("board_id", ""))
+	return ""
+
+static func official_board_ids() -> Array[String]:
+	_ensure_official_boards()
+	var ids: Array[String] = []
+	for key: Variant in _official_cache.keys():
+		ids.append(str(key))
+	return ids
+
+static func is_official_board_id(board_id: String) -> bool:
+	_ensure_official_boards()
+	return _official_cache.has(board_id)
+
+static func official_board(board_id: String) -> Dictionary:
+	_ensure_official_boards()
+	if not _official_cache.has(board_id):
+		return {}
+	var cached_board: Dictionary = _official_cache.get(board_id, {})
+	return cached_board.duplicate(true)
+
+static func official_board_map(board_id: String) -> Dictionary:
+	var board := official_board(board_id)
+	if board.is_empty():
+		return {}
+	var map := {
+		"format": FORMAT_ID,
+		"schema_version": SCHEMA_VERSION,
+		"id": board_id,
+		"name": str(board.get("name", board_id)),
+		"author": str(board.get("author", "Event Companion 11e")),
+		"description": str(board.get("description", "")),
+		"board_size": board.get("board_size", [60.0, 44.0]),
+		"deployment_map_id": str(board.get("deployment_map_id", "hammer-and-anvil")),
+		"symmetry_mode": str(board.get("symmetry_mode", "rotational_180")),
+		"objects": board.get("objects", []),
+	}
+	return map
 
 static func slugify(raw_name: String) -> String:
 	var lowered := raw_name.strip_edges().to_lower()
@@ -202,6 +325,15 @@ static func new_blank(map_name: String = "Custom Battlefield", deployment_map_id
 	}
 
 static func from_builtin_preset(preset_id: String, new_name: String = "") -> Dictionary:
+	if is_official_board_id(preset_id):
+		var source_map := official_board_map(preset_id)
+		var copy_name := new_name.strip_edges()
+		if copy_name.is_empty():
+			copy_name = str(source_map.get("name", preset_id)) + " (Copy)"
+		var copy := source_map.duplicate(true)
+		copy["name"] = copy_name
+		copy["id"] = slugify(copy_name)
+		return copy
 	var dep := "dawn-of-war" if preset_id == "ca-2026-27-dawn-of-war-a-v1" else "search-and-destroy" if preset_id == "ca-2026-27-search-and-destroy-a-v1" else "crucible-of-battle" if preset_id == "ca-2026-27-crucible-of-battle-a-v1" else "sweeping-engagement" if preset_id == "ca-2026-27-sweeping-engagement-a-v1" else "tipping-point" if preset_id == "ca-2026-27-tipping-point-a-v1" else "sandbox-incursion" if preset_id in ["terrain-11e-v1", "terrain-11e-multi-storey-practice-v1"] else "hammer-and-anvil"
 	var display_name := new_name.strip_edges()
 	var objects: Array[Dictionary] = []
@@ -305,27 +437,25 @@ static func from_builtin_preset(preset_id: String, new_name: String = "") -> Dic
 	map["objects"] = objects
 	return map
 
-static func _obj(uid: String, catalog_id: String, pos: Array, rot: int, label: String, style: String = "imperial_stone") -> Dictionary:
+static func _obj(uid: String, catalog_id: String, pos: Array, rot: float, label: String, style: String = "imperial_stone") -> Dictionary:
 	return {
 		"uid": uid,
 		"catalog_id": catalog_id,
 		"position": [float(pos[0]), float(pos[1])],
-		"rotation_deg": rot,
+		"rotation_deg": Catalog.normalize_rotation(rot),
 		"label": label,
 		"visual_style": style,
 	}
 
-static func symmetry_partner(position: Vector2, rotation_deg: int, symmetry_mode: String) -> Dictionary:
+static func symmetry_partner(position: Vector2, rotation_deg: float, symmetry_mode: String) -> Dictionary:
 	var rot := Catalog.normalize_rotation(rotation_deg)
 	match symmetry_mode:
 		"rotational_180":
-			return {"position": -position, "rotation_deg": (rot + 180) % 360}
+			return {"position": -position, "rotation_deg": Catalog.normalize_rotation(rot + 180.0)}
 		"mirror_x":
-			var flipped_rot := 270 if rot == 90 else (90 if rot == 270 else rot)
-			return {"position": Vector2(-position.x, position.y), "rotation_deg": flipped_rot}
+			return {"position": Vector2(-position.x, position.y), "rotation_deg": Catalog.normalize_rotation(-rot)}
 		"mirror_z":
-			var flipped_rot := 180 if rot == 0 else (0 if rot == 180 else rot)
-			return {"position": Vector2(position.x, -position.y), "rotation_deg": flipped_rot}
+			return {"position": Vector2(position.x, -position.y), "rotation_deg": Catalog.normalize_rotation(180.0 - rot)}
 		_:
 			return {}
 
@@ -361,30 +491,46 @@ static func normalize_map(raw: Variant) -> Dictionary:
 	for item: Variant in raw_objects:
 		if not item is Dictionary:
 			return {"error": "Each battlefield object entry must be an object."}
-		var pos_val: Variant = item.get("position", null)
+		var item_dict: Dictionary = item
+		var pos_val: Variant = item_dict.get("position", null)
 		if not pos_val is Array or pos_val.size() != 2 or typeof(pos_val[0]) not in [TYPE_INT, TYPE_FLOAT] or typeof(pos_val[1]) not in [TYPE_INT, TYPE_FLOAT]:
 			return {"error": "Each object position must be a [x, z] pair."}
 		var px := float(pos_val[0])
 		var pz := float(pos_val[1])
 		if not is_finite(px) or not is_finite(pz):
 			return {"error": "Object coordinates must be finite."}
-		var rot_val: Variant = item.get("rotation_deg", 0)
-		if typeof(rot_val) not in [TYPE_INT, TYPE_FLOAT]:
-			return {"error": "Object rotation must be 0, 90, 180, or 270."}
-		var rot := int(rot_val)
-		if float(rot_val) != float(rot) or not Catalog.is_valid_rotation(rot):
-			return {"error": "Object rotation must be 0, 90, 180, or 270."}
-		var style := str(item.get("visual_style", "imperial_stone")).strip_edges()
+		var rot_val: Variant = item_dict.get("rotation_deg", 0)
+		if typeof(rot_val) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(float(rot_val)):
+			return {"error": "Object rotation must be a finite angle in degrees."}
+		var rot := Catalog.normalize_rotation(float(rot_val))
+		var style := str(item_dict.get("visual_style", "imperial_stone")).strip_edges()
 		if style not in VALID_VISUAL_STYLES:
 			style = "imperial_stone"
-		objects.append({
-			"uid": str(item.get("uid", "")).strip_edges(),
-			"catalog_id": str(item.get("catalog_id", "")).strip_edges(),
+		var surface_elevations: Array[float] = []
+		var raw_elevations: Variant = item_dict.get("surface_elevations", null)
+		if raw_elevations != null:
+			if not raw_elevations is Array:
+				return {"error": "Each object surface_elevations entry must be a list of heights."}
+			for raw_elev: Variant in raw_elevations:
+				if typeof(raw_elev) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(float(raw_elev)) or float(raw_elev) < 1.0 or float(raw_elev) > 12.0:
+					return {"error": "Object surface elevations must be finite heights between 1 and 12 inches."}
+				surface_elevations.append(snappedf(float(raw_elev), 0.001))
+		var normalized_object := {
+			"uid": str(item_dict.get("uid", "")).strip_edges(),
+			"catalog_id": str(item_dict.get("catalog_id", "")).strip_edges(),
 			"position": [snappedf(px, 0.01), snappedf(pz, 0.01)],
 			"rotation_deg": rot,
-			"label": str(item.get("label", "")).strip_edges().left(64),
+			"label": str(item_dict.get("label", "")).strip_edges().left(64),
 			"visual_style": style,
-		})
+		}
+		var raw_group: Variant = item_dict.get("area_group_id", null)
+		if raw_group != null:
+			var group_id := str(raw_group).strip_edges().left(64)
+			if not group_id.is_empty():
+				normalized_object["area_group_id"] = group_id
+		if not surface_elevations.is_empty():
+			normalized_object["surface_elevations"] = surface_elevations
+		objects.append(normalized_object)
 	var display_name := str(raw.get("name", "Custom Battlefield")).strip_edges().left(64)
 	if display_name.is_empty():
 		display_name = "Custom Battlefield"
@@ -421,7 +567,10 @@ static func compile_terrain(raw: Variant) -> Dictionary:
 		var compiled := Catalog.compile_placement(obj)
 		if not str(compiled.get("error", "")).is_empty():
 			return {"error": str(compiled.error)}
-		areas.append(compiled.area)
+		var compiled_area: Dictionary = compiled.area
+		if obj.has("area_group_id"):
+			compiled_area["area_group_id"] = str(obj.get("area_group_id", "")).strip_edges()
+		areas.append(compiled_area)
 		for prop: Dictionary in compiled.visual_props:
 			visual_props.append(prop)
 	var layout_id := layout_id_for_slug(str(map_data.id))
@@ -452,26 +601,48 @@ static func rules_hash(map_data: Dictionary, compiled_areas: Array = []) -> Stri
 		var feat_list: Array = []
 		for f: Dictionary in area.get("features", []):
 			var fb: Rect2 = f.bounds
-			feat_list.append({
+			var feat_entry := {
 				"bounds": [snappedf(fb.position.x, 0.001), snappedf(fb.position.y, 0.001), snappedf(fb.size.x, 0.001), snappedf(fb.size.y, 0.001)],
 				"height": snappedf(float(f.get("height", 0.0)), 0.001),
 				"blocks_end": bool(f.get("blocks_end", true)),
-			})
+				"category": str(f.get("category", area.get("category", ""))),
+			}
+			if f.has("polygon"):
+				var f_points: Array = []
+				for fp: Vector2 in f.polygon:
+					f_points.append([snappedf(fp.x, 0.001), snappedf(fp.y, 0.001)])
+				feat_entry["polygon"] = f_points
+			feat_list.append(feat_entry)
 		var surf_list: Array = []
 		for s: Dictionary in area.get("surfaces", []):
 			var sb: Rect2 = s.bounds
-			surf_list.append({
+			var surf_entry := {
 				"bounds": [snappedf(sb.position.x, 0.001), snappedf(sb.position.y, 0.001), snappedf(sb.size.x, 0.001), snappedf(sb.size.y, 0.001)],
 				"elevation": snappedf(float(s.get("elevation", 0.0)), 0.001),
 				"access_features": s.get("access_features", []),
 				"requires_keywords": s.get("requires_keywords", []),
-			})
-		canonical_areas.append({
+			}
+			if s.has("polygon"):
+				var s_points: Array = []
+				for sp: Vector2 in s.polygon:
+					s_points.append([snappedf(sp.x, 0.001), snappedf(sp.y, 0.001)])
+				surf_entry["polygon"] = s_points
+			surf_list.append(surf_entry)
+		var area_entry := {
 			"category": str(area.get("category", "")),
 			"bounds": [snappedf(bounds.position.x, 0.001), snappedf(bounds.position.y, 0.001), snappedf(bounds.size.x, 0.001), snappedf(bounds.size.y, 0.001)],
 			"features": feat_list,
 			"surfaces": surf_list,
-		})
+		}
+		if area.has("polygon"):
+			var a_points: Array = []
+			for ap: Vector2 in area.polygon:
+				a_points.append([snappedf(ap.x, 0.001), snappedf(ap.y, 0.001)])
+			area_entry["polygon"] = a_points
+		var group_id := str(area.get("area_group_id", "")).strip_edges()
+		if not group_id.is_empty():
+			area_entry["area_group_id"] = group_id
+		canonical_areas.append(area_entry)
 	var canonical := {
 		"schema_version": SCHEMA_VERSION,
 		"board_size": [snappedf(float(map_data.board_size[0]), 0.001), snappedf(float(map_data.board_size[1]), 0.001)],
@@ -479,3 +650,4 @@ static func rules_hash(map_data: Dictionary, compiled_areas: Array = []) -> Stri
 		"areas": canonical_areas,
 	}
 	return JSON.stringify(canonical).sha256_text()
+

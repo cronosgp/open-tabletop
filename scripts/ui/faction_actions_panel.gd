@@ -7,12 +7,17 @@ extends VBoxContainer
 ## MatchCommandService.FACTION_INTERACTIVE_ACTION in the host flow.
 
 signal action_requested(descriptor: Dictionary)
+signal placement_requested(descriptor: Dictionary)
+signal placement_auto_requested(descriptor: Dictionary)
+signal placement_cancel_requested
 
 const FactionInteractiveActions = preload("res://scripts/edition_11/faction_interactive_actions.gd")
 const UiText = preload("res://scripts/ui/ui_text.gd")
 
 var _header: Button
 var _body: VBoxContainer
+var _prompt: VBoxContainer
+var _pending_descriptor: Dictionary = {}
 var _buttons: Array[Button] = []
 var _descriptors: Array[Dictionary] = []
 var _open := true
@@ -37,6 +42,11 @@ func _ready() -> void:
 	_body.add_theme_constant_override("separation", 3)
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_child(_body)
+	_prompt = VBoxContainer.new()
+	_prompt.add_theme_constant_override("separation", 3)
+	_prompt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_prompt.visible = false
+	add_child(_prompt)
 
 
 ## Rebuild the action list for `player`. When `selected_squad` >= 0 only
@@ -96,7 +106,11 @@ func _add_action_button(descriptor: Dictionary) -> void:
 	button.tooltip_text = str(descriptor.get("summary", ""))
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.pressed.connect(func(): action_requested.emit(descriptor.duplicate(true)))
+	var captured := descriptor.duplicate(true)
+	if not str(descriptor.get("placement_mode", "")).is_empty():
+		button.pressed.connect(func(): placement_requested.emit(captured.duplicate(true)))
+	else:
+		button.pressed.connect(func(): action_requested.emit(captured.duplicate(true)))
 	_body.add_child(button)
 	_buttons.append(button)
 
@@ -105,6 +119,43 @@ func _clear_buttons() -> void:
 	for child: Node in _body.get_children():
 		child.queue_free()
 	_buttons.clear()
+
+
+## Inline prompt for human board placement of an immediate stratagem.
+## Lives outside `_body` so refresh rebuilds never free it mid-placement.
+func show_placement_prompt(descriptor: Dictionary) -> void:
+	_pending_descriptor = descriptor.duplicate(true)
+	_clear_prompt()
+	var hint := Label.new()
+	hint.text = UiText.t("UI_FACTION_PLACE_HINT", "Right-click board to place · Esc to cancel")
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.max_lines_visible = -1
+	_prompt.add_child(hint)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	var auto_button := Button.new()
+	auto_button.text = UiText.t("UI_FACTION_AUTO_PLACE", "Auto-place")
+	auto_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	auto_button.pressed.connect(func(): placement_auto_requested.emit(_pending_descriptor.duplicate(true)))
+	row.add_child(auto_button)
+	var cancel_button := Button.new()
+	cancel_button.text = UiText.t("UI_FACTION_CANCEL_PLACE", "Cancel")
+	cancel_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cancel_button.pressed.connect(func(): placement_cancel_requested.emit())
+	row.add_child(cancel_button)
+	_prompt.add_child(row)
+	_prompt.visible = true
+
+
+func clear_placement_prompt() -> void:
+	_pending_descriptor = {}
+	_clear_prompt()
+	_prompt.visible = false
+
+
+func _clear_prompt() -> void:
+	for child: Node in _prompt.get_children():
+		child.queue_free()
 
 
 func action_count() -> int:

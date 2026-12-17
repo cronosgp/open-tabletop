@@ -3,8 +3,10 @@ extends RefCounted
 ## Grand Coven (000001061: Kindred Sorcery 000010192), Enhancements, and Stratagems.
 
 const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 const RandomStat = preload("res://scripts/edition_11/random_characteristic.gd")
 const DatasheetAbilities = preload("res://scripts/edition_11/thousand_sons_unit_abilities.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 
 const ID := "thousand-sons-11e-grand-coven-v1"
 const DETACHMENT_ID := "grand-coven"
@@ -214,7 +216,22 @@ static func is_faction_player(state: Dictionary, owner: int) -> bool:
 	return false
 
 static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 2: DETACHMENT_ID}) -> void:
-	var det_map: Dictionary = detachments if detachments is Dictionary else {1: str(detachments), 2: str(detachments)}
+	var raw_map: Dictionary = {}
+	if detachments is Dictionary:
+		raw_map = detachments
+	elif detachments is Array:
+		var arr_ids: Array[String] = DetachmentStateScript.normalize_ids(detachments)
+		var first_id: String = arr_ids[0] if not arr_ids.is_empty() else DETACHMENT_ID
+		raw_map = {1: arr_ids if arr_ids.size() > 1 else first_id, 2: arr_ids if arr_ids.size() > 1 else first_id}
+	else:
+		raw_map = {1: str(detachments), 2: str(detachments)}
+	var det_map: Dictionary = {}
+	for raw_k: Variant in raw_map:
+		var ids: Array[String] = DetachmentStateScript.normalize_ids(raw_map[raw_k])
+		var primary_id: String = ids[0] if not ids.is_empty() else DETACHMENT_ID
+		det_map[raw_k] = primary_id
+		if ids.size() > 1:
+			DetachmentStateScript.register_owner_detachments(state, int(raw_k), ids)
 	state["thousand_sons"] = {
 		"enabled": true,
 		"detachments": det_map,
@@ -233,7 +250,17 @@ static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 
 	Capabilities.admit(state, "grand-coven", ID)
 	for capability: String in DATASHEET_CAPABILITIES:
 		Capabilities.admit(state, capability, DatasheetAbilities.ID)
-	for detachment_id: String in det_map.values():
+	var admitted_det_caps: Array[String] = []
+	for owner_key: int in [1, 2]:
+		var fallback_det: Variant = det_map.get(owner_key, det_map.get(str(owner_key), null))
+		for detachment_id: String in DetachmentStateScript.owner_detachments(state, owner_key, fallback_det):
+			if detachment_id not in admitted_det_caps:
+				admitted_det_caps.append(detachment_id)
+	for extra_val: Variant in det_map.values():
+		var extra_id := str(extra_val)
+		if not extra_id.is_empty() and extra_id not in admitted_det_caps:
+			admitted_det_caps.append(extra_id)
+	for detachment_id: String in admitted_det_caps:
 		if SUPPORTED_DETACHMENT_CAPABILITIES.has(detachment_id):
 			Capabilities.admit(state, detachment_id, ID)
 	for sq_var: Variant in state.get("squads", {}):
@@ -248,6 +275,16 @@ static func enabled(state: Dictionary) -> bool:
 
 static func detachment_for(state: Dictionary, owner: int) -> String:
 	return str(state.get("thousand_sons", {}).get("detachments", {}).get(owner, DETACHMENT_ID))
+
+static func detachments_for(state: Dictionary, owner: int) -> Array[String]:
+	if not enabled(state):
+		return []
+	return DetachmentStateScript.owner_detachments(state, owner, detachment_for(state, owner))
+
+static func has_detachment(state: Dictionary, owner: int, detachment_id: String) -> bool:
+	if not enabled(state):
+		return false
+	return DetachmentStateScript.has_detachment(state, owner, detachment_id, detachment_for(state, owner))
 
 static func start_command(state: Dictionary) -> void:
 	if not enabled(state):
@@ -270,7 +307,7 @@ static func end_turn(state: Dictionary) -> void:
 	DatasheetAbilities.end_turn(state)
 
 static func select_kindred_sorcery(state: Dictionary, owner: int, doctrine: String) -> Dictionary:
-	if not enabled(state) or detachment_for(state, owner) != DETACHMENT_ID:
+	if not enabled(state) or not has_detachment(state, owner, DETACHMENT_ID):
 		return {"error": "Grand Coven detachment is not active."}
 	if doctrine not in KINDRED_DOCTRINES:
 		return {"error": "Unsupported Kindred Sorcery doctrine: %s" % doctrine}
@@ -362,7 +399,8 @@ static func hit_reroll(state: Dictionary, squad: int, _model_id: int, target_squ
 static func wound_reroll(state: Dictionary, squad: int, model_id: int, _target_squad: int, _melee: bool) -> String:
 	if not enabled(state) or not _squad_is_tsons(state, squad):
 		return "none"
-	if detachment_for(state, _squad_owner(state, squad)) == "hexwarp-thrallband":
+	if has_detachment(state, _squad_owner(state, squad), "hexwarp-thrallband") \
+			and not EffectDescriptorEngine.is_authoritative("flow-wound-reroll"):
 		if _model_has_psychic(state, squad, model_id) and not in_flow_of_magic(state, squad):
 			return "ones"
 	return DatasheetAbilities.wound_reroll(state, squad, model_id, _target_squad, _melee)
@@ -370,7 +408,8 @@ static func wound_reroll(state: Dictionary, squad: int, model_id: int, _target_s
 static func attacker_wound_modifier(state: Dictionary, squad: int, model_id: int, _target_squad: int, _melee: bool) -> int:
 	if not enabled(state) or not _squad_is_tsons(state, squad):
 		return 0
-	if detachment_for(state, _squad_owner(state, squad)) == "hexwarp-thrallband":
+	if has_detachment(state, _squad_owner(state, squad), "hexwarp-thrallband") \
+			and not EffectDescriptorEngine.is_authoritative("flow-wound-bonus"):
 		if _model_has_psychic(state, squad, model_id) and in_flow_of_magic(state, squad):
 			return 1
 	return 0
@@ -554,20 +593,20 @@ static func _near_psyker(state: Dictionary, owner: int, unit: Dictionary, maximu
 # --- Changehost of Deceit: Infernal Pacts --------------------------------
 
 static func scintillating_legions_allowed(state: Dictionary, owner: int) -> bool:
-	return enabled(state) and detachment_for(state, owner) == "changehost-of-deceit"
+	return enabled(state) and has_detachment(state, owner, "changehost-of-deceit")
 
 static func scintillating_legions_limit(category: String) -> int:
 	return int({"incursion": 500, "strike_force": 1000, "onslaught": 1500}.get(category, 500))
 
 static func daemonic_illusions_applies(state: Dictionary, unit: Dictionary) -> bool:
-	if not enabled(state) or detachment_for(state, int(unit.get("owner", -1))) != "changehost-of-deceit":
+	if not enabled(state) or not has_detachment(state, int(unit.get("owner", -1)), "changehost-of-deceit"):
 		return false
 	if not _unit_has_keyword(unit, "SCINTILLATING LEGIONS"):
 		return false
 	return _near_psyker(state, int(unit.get("owner", -1)), unit, 6.0)
 
 static func mortal_sorcery_applies(state: Dictionary, unit: Dictionary) -> bool:
-	if not enabled(state) or detachment_for(state, int(unit.get("owner", -1))) != "changehost-of-deceit":
+	if not enabled(state) or not has_detachment(state, int(unit.get("owner", -1)), "changehost-of-deceit"):
 		return false
 	if not _unit_has_keyword(unit, "SCINTILLATING LEGIONS") or not _unit_has_keyword(unit, "PSYKER"):
 		return false
@@ -580,7 +619,7 @@ static func warpmeld_sacrifice_active(state: Dictionary, squad: int) -> bool:
 	return record is Dictionary and int(record.get("turn", -1)) == int(state.get("turn", -2)) and str(record.get("phase", "")) == str(state.get("phase", ""))
 
 static func activate_warpmeld_sacrifice(state: Dictionary, squad: int, mode: String) -> Dictionary:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "warpmeld-pact":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "warpmeld-pact"):
 		return {"error": "Warpmeld Sacrifice requires the Warpmeld Pact detachment."}
 	if not (_squad_has_keyword(state, squad, "TZEENTCH MUTANT") or _squad_has_keyword(state, squad, "MUTANT")):
 		return {"error": "Warpmeld Sacrifice requires a Tzeentch Mutant unit."}
@@ -602,7 +641,7 @@ static func all_is_dust_applies(state: Dictionary, unit: Dictionary, damage: int
 		return false
 	if not _unit_has_keyword(unit, "RUBRICAE"):
 		return false
-	return detachment_for(state, int(unit.get("owner", -1))) == "rubricae-phalanx"
+	return has_detachment(state, int(unit.get("owner", -1)), "rubricae-phalanx")
 
 # --- Warpforged Cabal: Warpfire Infusion ---------------------------------
 
@@ -612,17 +651,17 @@ static func warpfire_infusion_applies(state: Dictionary, model_id: int) -> bool:
 	var unit: Dictionary = state.units[model_id]
 	if not _unit_has_keyword(unit, "VEHICLE"):
 		return false
-	return detachment_for(state, int(unit.get("owner", -1))) == "warpforged-cabal"
+	return has_detachment(state, int(unit.get("owner", -1)), "warpforged-cabal")
 
 static func warpfire_deadly_demise_threshold(state: Dictionary, unit: Dictionary) -> int:
-	if not enabled(state) or detachment_for(state, int(unit.get("owner", -1))) != "warpforged-cabal":
+	if not enabled(state) or not has_detachment(state, int(unit.get("owner", -1)), "warpforged-cabal"):
 		return 6
 	return 5 if _near_psyker(state, int(unit.get("owner", -1)), unit, 6.0) else 6
 
 # --- Ritual of Regeneration: Sorcerous Invigoration ----------------------
 
 static func sorcerous_invigoration_heal(state: Dictionary, squad: int, roller: Callable) -> int:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "ritual-of-regeneration":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "ritual-of-regeneration"):
 		return 0
 	if not _squad_has_keyword(state, squad, "PSYKER") or _squad_has_keyword(state, squad, "MONSTER"):
 		return 0
@@ -635,10 +674,10 @@ static func sorcerous_invigoration_heal(state: Dictionary, squad: int, roller: C
 # --- Sekhetar Cohort: Ensorcelled Animus ---------------------------------
 
 static func sekhetar_attacks_psychic(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and _squad_has_keyword(state, squad, "SEKHETAR ROBOTS") and detachment_for(state, _squad_owner(state, squad)) == "sekhetar-cohort"
+	return enabled(state) and _squad_has_keyword(state, squad, "SEKHETAR ROBOTS") and has_detachment(state, _squad_owner(state, squad), "sekhetar-cohort")
 
 static func infusion_ws_bonus(state: Dictionary, squad: int) -> int:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "sekhetar-cohort":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "sekhetar-cohort"):
 		return 0
 	for unit_key: Variant in state.get("units", {}):
 		var psyker: Dictionary = state.units[unit_key]
@@ -656,10 +695,10 @@ static func infusion_ws_bonus(state: Dictionary, squad: int) -> int:
 # --- Servants of Change: All-Seeing Mutant Hordes ------------------------
 
 static func tzaangors_battleline(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "servants-of-change" and _squad_has_keyword(state, squad, "TZAANGORS")
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "servants-of-change") and _squad_has_keyword(state, squad, "TZAANGORS")
 
 static func mutant_detection_bonus(state: Dictionary, squad: int) -> float:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "servants-of-change":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "servants-of-change"):
 		return 0.0
 	return 6.0 if _squad_has_keyword(state, squad, "MUTANT") else 0.0
 
@@ -727,7 +766,7 @@ static func _stratagem_error(state: Dictionary, player: int, squad: int, stratag
 		return "Unknown stratagem: " + stratagem_id
 	var spec: Dictionary = STRATAGEMS[stratagem_id]
 	var wanted_detachment := str(spec.get("detachment", ""))
-	if not wanted_detachment.is_empty() and wanted_detachment != detachment_for(state, player):
+	if not wanted_detachment.is_empty() and not has_detachment(state, player, wanted_detachment):
 		return "%s requires the %s detachment." % [str(spec.get("name", stratagem_id)), wanted_detachment]
 	if not state.get("squads", {}).has(squad) or int(state.squads[squad].get("owner", -1)) != player:
 		return "Choose a living friendly unit."
@@ -778,7 +817,7 @@ static func activate_stratagem(state: Dictionary, player: int, squad: int, strat
 
 static func interactive_actions(state: Dictionary, player: int) -> Array:
 	var out: Array = []
-	if not enabled(state) or detachment_for(state, player) != "warpmeld-pact":
+	if not enabled(state) or not has_detachment(state, player, "warpmeld-pact"):
 		return out
 	var squad_ids: Array = state.get("squads", {}).keys()
 	squad_ids.sort()

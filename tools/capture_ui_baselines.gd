@@ -56,9 +56,22 @@ func run() -> void:
 		push_error("capture_ui_baselines: cannot create out dir: " + error_string(derr))
 		quit(2)
 		return
+	# The OS window must match the requested size exactly; root.size alone
+	# leaves the framebuffer at the project default (1280x800).
+	DisplayServer.window_set_min_size(Vector2i(0, 0))
+	for _min_frame: int in range(2):
+		await process_frame
+	DisplayServer.window_set_size(Vector2i(width, height))
 	root.size = Vector2i(width, height)
 	root.content_scale_factor = scale
-	print("capture: starting %s" % str(screens))
+	for _resize_frame: int in range(4):
+		await process_frame
+	if DisplayServer.window_get_size() != Vector2i(width, height):
+		DisplayServer.window_set_size(Vector2i(width, height))
+		root.size = Vector2i(width, height)
+		for _resize_frame2: int in range(4):
+			await process_frame
+	print("capture: starting %s (window %s)" % [str(screens), str(DisplayServer.window_get_size())])
 	var packed: PackedScene = load(MAIN_SCENE)
 	var captured: Dictionary = {}
 	var skipped: Array = []
@@ -69,6 +82,12 @@ func run() -> void:
 		var instance = packed.instantiate()
 		root.add_child(instance)
 		for _frame: int in range(8):
+			await process_frame
+		# Scene startup may re-apply saved display settings; restore the
+		# requested capture size before navigating.
+		DisplayServer.window_set_size(Vector2i(width, height))
+		root.size = Vector2i(width, height)
+		for _frame8: int in range(2):
 			await process_frame
 		var methods: Array = SCREEN_METHODS.get(screen, [])
 		var navigated := methods.is_empty()
@@ -140,6 +159,13 @@ func run() -> void:
 				for _frame6: int in range(6):
 					await process_frame
 			var image := root.get_texture().get_image()
+			if image != null and (image.get_width() != width or image.get_height() != height):
+				push_warning("capture %s size mismatch: got %dx%d want %dx%d" % [screen, image.get_width(), image.get_height(), width, height])
+				skipped.append({"screen": screen, "reason": "size mismatch %dx%d != %dx%d" % [image.get_width(), image.get_height(), width, height]})
+				instance.queue_free()
+				for _frame7: int in range(4):
+					await process_frame
+				continue
 			var file_name := "%s_%dx%d_scale%.0f.png" % [screen, width, height, scale * 100.0]
 			var path := out_dir.path_join(file_name)
 			if image != null and not image.is_empty() and image.save_png(path) == OK:
@@ -157,6 +183,8 @@ func run() -> void:
 	var manifest := {
 		"width": width,
 		"height": height,
+		"actual_width": DisplayServer.window_get_size().x,
+		"actual_height": DisplayServer.window_get_size().y,
 		"scale": scale,
 		"captured": captured,
 		"skipped": skipped,

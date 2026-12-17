@@ -73,7 +73,7 @@ func run() -> void:
 	check(str(dow.mission.get("deployment_map_id", "")) == "dawn-of-war", "Mission records deployment_map_id='dawn-of-war'")
 	check(str(dow.mission.get("deployment", "")) == "Dawn of War", "Mission records deployment name='Dawn of War'")
 	check(str(dow.match_manifest.get("deployment_map_id", "")) == "dawn-of-war", "MatchManifest freezes deployment_map_id='dawn-of-war'")
-	check(str(dow.terrain.get("id", "")) == "ca-2026-27-dawn-of-war-a-v1", "Dawn of War pairs with ca-2026-27-dawn-of-war-a-v1 terrain")
+	check(str(dow.terrain.get("id", "")) == "ca-2026-27-dawn-of-war-official-v2", "Dawn of War pairs with ca-2026-27-dawn-of-war-official-v2 terrain")
 
 	# 3. Walk mission preparation & verify Dawn of War deployment zones (12" long edge)
 	check(_act(dow, 1, "mission-terrain").is_empty(), "Dawn of War terrain roll accepted")

@@ -367,9 +367,12 @@ static func start_command(state: Dictionary) -> void:
 static func phase_error(state: Dictionary) -> String:
 	if not enabled(state) or not necron_army(state, state.active) or state.reanimation.done_turn.get(state.active, -1) == state.turn: return ""
 	if state.reanimation.command_turn != state.turn: return "Missing Command-entry snapshot for Reanimation Protocols."
+	# Profiles outside the admitted Reanimation table are skipped for this
+	# activation (and surfaced by capability admission); they must not wedge
+	# the Command phase for the rest of a mixed Necron army.
 	for squad: int in state.squads:
 		if state.squads[squad].owner != state.active or Geometry.alive(state, squad).is_empty() or not on_battlefield(state, squad): continue
-		if not supported_unit(state, squad, true): return "Reanimation is not implemented for every Necron profile currently on the battlefield."
+		if not supported_unit(state, squad, true): continue
 	return ""
 
 static func morale_done(state: Dictionary) -> bool:

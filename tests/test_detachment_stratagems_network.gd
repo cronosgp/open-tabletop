@@ -11,10 +11,36 @@ func make_game() -> void:
 	ack.name = "VerificationAck"
 	game.add_child(ack)
 	game.auto_models.button_pressed = false
-	game.checked_rosters_choice.button_pressed = true
+	# Checked-roster creation is retired for new matches (historical block);
+	# this suite exercises the current-catalog LAN stratagem flow.
+	game.checked_rosters_choice.button_pressed = false
 	F.populate(game,1 if "--host-test" in OS.get_cmdline_user_args() else 2)
 	game.saved_training_consent.button_pressed = true
 	game._start_saved_match(false)
+func select_fixture_list(owner: int) -> void:
+	var picker: OptionButton = game.saved_army_pickers[owner]
+	for index in range(picker.item_count):
+		var candidate: Variant = picker.get_item_metadata(index)
+		if candidate is Dictionary and str(candidate.get("id", "")) == "all-units-fixture-%d" % owner:
+			picker.select(index)
+			if game.network_army_picker != null and index < game.network_army_picker.item_count:
+				game.network_army_picker.select(index)
+			return
+func guest_unit_action(selected: Dictionary, revision: int) -> void:
+	var payload: Dictionary = selected
+	var decision: Dictionary = C.UnitActions.pending_decision(game.state)
+	if not decision.is_empty():
+		for option: Dictionary in decision.get("legal_options", []):
+			if str(option.get("action", "")) != str(selected.get("action", "")): continue
+			if int(option.get("model", -1)) != int(selected.get("model", -1)): continue
+			if int(option.get("target", -1)) != int(selected.get("target", -1)): continue
+			if str(option.get("value", "")) != str(selected.get("value", "")): continue
+			var envelope_choice: Dictionary = selected.duplicate(true)
+			if option.has("details") and option.details is Dictionary and not envelope_choice.has("details"):
+				envelope_choice["details"] = (option.details as Dictionary).duplicate(true)
+			payload = {"_decision_type": "unit-choice-v1", "decision_id": str(decision.get("decision_id", "")), "option_id": str(option.get("id", "")), "choice": envelope_choice}
+			break
+	game.request_unit_action.rpc_id(1, payload, Vector2.ZERO, revision)
 func wait_for(predicate: Callable, label: String) -> bool:
 	for attempt in range(500):
 		if predicate.call(): return true
@@ -31,7 +57,9 @@ func run() -> void:
 	if host:
 		if "--restored-host" not in OS.get_cmdline_user_args():
 			game._host()
-			if not await wait_for(func(): return game.guest_id != 0 and game.state.phase == "deployment","admitted lists"): quit(1); return
+			select_fixture_list(1)
+			game._submit_saved_army()
+			if not await wait_for(func(): return game.guest_id != 0 and str(game.state.get("phase", "")) == "deployment","admitted lists"): quit(1); return
 			var s: Dictionary = game.state
 			C.UnitActions.attach(s,600,4)
 			s.awakened_dynasty.pending = []
@@ -81,17 +109,20 @@ func run() -> void:
 		quit()
 		return
 	game._join()
-	if not await wait_for(func(): return game.state.phase == "fight" and game.state.revision == 1,"fight setup"): quit(1); return
+	if not await wait_for(func(): return game.status.text == "State synchronized with host.", "initial snapshot"): quit(1); return
+	select_fixture_list(2)
+	game._submit_saved_army()
+	if not await wait_for(func(): return str(game.state.get("phase", "")) == "fight" and game.state.revision == 1,"fight setup"): quit(1); return
 	assert(D.enabled(game.state) and C.Doctrines.active_for(game.state,1) == "assault")
 	var selected := pick(2,4,D.HUNGRY)
 	assert(not selected.is_empty())
 	var invalid := selected.duplicate(true)
 	invalid.target = 1
-	game.request_unit_action.rpc_id(1,invalid,Vector2.ZERO,1)
-	game.request_unit_action.rpc_id(1,selected,Vector2.ZERO,0)
+	guest_unit_action(invalid,1)
+	guest_unit_action(selected,0)
 	await create_timer(0.2).timeout
 	assert(game.state.revision == 1 and game.state.cp == {1:2,2:3})
-	game.request_unit_action.rpc_id(1,selected,Vector2.ZERO,1)
+	guest_unit_action(selected,1)
 	if not await wait_for(func(): return game.state.revision == 2,"Hungry Void accepted"): quit(1); return
 	assert(game.state.cp == {1:2,2:2} and game.state.detachment_stratagems.hungry[4].led)
 	var preview: Dictionary = game.state.duplicate(true)
@@ -99,10 +130,19 @@ func run() -> void:
 	game.free()
 	await create_timer(1.1).timeout
 	make_game()
-	game._join()
-	if not await wait_for(func(): return game.state.phase == "fight" and game.state.revision == 2,"restored effects"): quit(1); return
+	var restored_synced := false
+	for join_attempt in range(12):
+		game._join()
+		for wait_attempt in range(40):
+			await create_timer(0.1).timeout
+			if str(game.state.get("phase", "")) == "fight" and game.state.revision == 2:
+				restored_synced = true
+				break
+		if restored_synced: break
+		game._offline("Retry restored join")
+	assert(restored_synced, "restored effects sync")
 	assert(game.state == preview and C.Doctrines.active_for(game.state,1) == "assault")
-	game.request_unit_action.rpc_id(1,selected,Vector2.ZERO,2)
+	guest_unit_action(selected,2)
 	await create_timer(0.2).timeout
 	assert(game.state == preview)
 	game.get_node("VerificationAck").finish.rpc_id(1)

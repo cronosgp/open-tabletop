@@ -262,8 +262,8 @@ windowed OpenGL captures for the HUD panel.
   segments, and the same duplicate check removed polluted
   `STRATAGEM_EFFECTS`/`STRATAGEM_FLAGS` entries for
   *Synaptic Goading*, *Opportunistic Raiders*, *Kaleidoscopic Tempest*,
-  *Auto-divinatory Targeting* (now ignores-cover ranged only; its BS 3+
-  clause has no primitive), *Summoned by Slaughter*, and the false
+  *Auto-divinatory Targeting* (now consumes both ignores-cover ranged and the
+  Set BS 3+ clause through the modifier pipeline), *Summoned by Slaughter*, and the false
   shoot-after-fallback on *Relentless Terror*; *Touched by Tzeentch*
   gained its missing advance flags. FIA suite now asserts all three
   immediate classes end-to-end (return-unit reserves + once-per-battle
@@ -344,12 +344,19 @@ windowed OpenGL captures for the HUD panel.
 
 - Separate-machine two-PC LAN validation and human 5-round playtests remain
   explicit external gates; nothing here claims them as passed.
-- Stratagems in non-default detachments of the ten activator modules record
+- Stratagems in non-default detachments of the activator modules record
   real CP-costed activations in their module buckets; combat effects apply
-  where a consuming hook exists (listed above). The remaining bounded
-  clauses have no primitive (Flow of Magic set-up areas, set Ballistic
-  Skill to 3+). Auto-placement/auto-movement for immediates chooses
-  deterministically (safest legal spot / nearest-enemy direction,
-  step-down on illegality); a human placement choice is only honoured when
-  a payload position/direction is supplied, and terrain footprints are not
-  treated as placement blockers (matching other auto-placements).
+  where a consuming hook exists (listed above). The 15 December 2026
+  remaining-points pass added the `Set` skill primitive (`set_ballistic_skill`
+  / `set_weapon_skill` through `ModifierPipeline`) and extended generic
+  `StratagemEffects` consumption to Chaos Daemons, Drukhari and Imperial
+  Agents cards whose verified local card text maps to supported primitives,
+  plus Necron/Votann immediate hooks and non-Skysplinter Drukhari stratagem
+  validation. Clauses still lacking a supported primitive remain bounded
+  (for example Flow of Magic set-up areas, exact dice-table lookups and
+  bespoke fight-on-death/triggered effects). Auto-placement/auto-movement for
+  immediates chooses deterministically (safest legal spot / nearest-enemy
+  direction, step-down on illegality); a human placement choice is honoured
+  when a payload position/direction is supplied, and immediate movement/setup
+  placements now reject blocking walls and impassable ground-level terrain
+  footprints for non-passing models.

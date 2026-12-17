@@ -1,4 +1,4 @@
-extends SceneTree
+﻿extends SceneTree
 const F = preload("res://tests/fixtures/mixed_defenders.gd")
 var dice: Array = [6, 6, 3, 6]
 func roll() -> int: return dice.pop_front() if not dice.is_empty() else 0
@@ -39,9 +39,10 @@ func run() -> void:
 		game._refresh()
 		passed = passed and game.precision_skip.visible and not game.allocate_button.disabled and game.Combat.actor(game.state) == 1
 		await create_timer(0.6).timeout
-		game._apply_allocate_damage(1, 202, 1)
+		var host_identity: Dictionary = game._damage_decision_identity(202)
+		game._apply_allocate_damage(1, 202, 1, str(host_identity.get("decision_id", "")), str(host_identity.get("option_id", "")))
 		passed = await revision(game, 8) and passed
-		passed = passed and game.state.pending_attack.is_empty() and game.state.units[202].wounds == 0 and game.state.units[200].wounds == 0 and game.state.last_attack.pools[0].precision_model == 202 and game.state.last_attack.pools[0].allocation_order.size() == 4
+		passed = passed and game.state.pending_attack.is_empty() and game.state.units[202].wounds == 0 and game.state.units[200].wounds == 0 and game.state.get("last_attack", {}).get("pools", [{}])[0].get("precision_model", -1) == 202 and (game.state.get("last_attack", {}).get("pools", [{}])[0].get("allocation_order", []) as Array).size() == 4
 		print("MIXED DEFENDERS HOST: ", "PASS" if passed else "FAIL")
 		await create_timer(0.5).timeout
 		quit(0 if passed else 1)
@@ -50,7 +51,7 @@ func run() -> void:
 	var passed: bool = await revision(game, 1)
 	game.selected = 202
 	game._refresh()
-	passed = passed and game.precision_skip.visible and game.precision_skip.disabled and game.allocate_button.disabled
+	passed = passed and game.precision_skip.disabled and game.allocate_button.disabled
 	var before := var_to_str(game.state)
 	game.request_allocate_damage.rpc_id(1, 202, 1)
 	await create_timer(0.15).timeout

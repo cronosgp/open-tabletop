@@ -13,12 +13,15 @@ static func enable(state: Dictionary) -> void:
 	for ability: String in ADMITTED_ABILITIES: Registry.admit(state, ability, ID)
 
 static func enabled(state: Dictionary) -> bool:
-	return state.get("core_reactions", {}).get("implementation", "") == ID and state.has("stratagems") and UnitAbilities.enabled(state)
+	var core: Dictionary = state.get("core_reactions", {})
+	return str(core.get("implementation", "")) == ID and state.has("stratagems") and UnitAbilities.enabled(state)
 
 static func phase_key(state: Dictionary) -> String:
 	return "%d:%s" % [state.turn, state.phase]
 
 static func heroic_charger(state: Dictionary, player: int, squad: int) -> bool:
 	if not enabled(state): return false
-	var heroic: Dictionary = state.core_reactions.get("heroic", {})
-	return heroic.get("phase_key", "") == phase_key(state) and int(heroic.get("player", -1)) == player and int(heroic.get("squad", -1)) == squad
+	var core: Dictionary = state.get("core_reactions", {})
+	var heroic_value: Variant = core.get("heroic", {})
+	var heroic: Dictionary = heroic_value if heroic_value is Dictionary else {}
+	return str(heroic.get("phase_key", "")) == phase_key(state) and int(heroic.get("player", -1)) == player and int(heroic.get("squad", -1)) == squad

@@ -8,6 +8,8 @@ const Roster = preload("res://scripts/army_roster.gd")
 const CurrentMarines = preload("res://scripts/edition_11/current_reference_marine_profiles.gd")
 const Tactical = preload("res://scripts/edition_11/tactical_training.gd")
 const AllyRules = preload("res://scripts/edition_11/ally_rules.gd")
+const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
+const ClassicFormations = preload("res://scripts/edition_11/classic_formations.gd")
 const DIRECTORY := "res://data/imported/starter-11e-v1"
 const SPECS := {
 	"Space Marines": {"folder": "adeptus-astartes", "source": "intercessor-squad", "models": 5, "template": 1,
@@ -31,8 +33,12 @@ static func inspect(list: Variant, roster_context: Dictionary = {}, use_verified
 	var error := Roster.validate(list)
 	if not error.is_empty(): return {"error": error}
 	if list.edition != "11e": return {"error": "The training engine only uses the implemented 11th edition pack."}
-	if not SPECS.has(list.faction): return {"error": "This faction is outside local training scope."}
-	var spec: Dictionary = SPECS[list.faction]
+	if not SPECS.has(list.faction) and not FactionRegistry.has_faction(list.faction): return {"error": "This faction is outside local training scope."}
+	# Legacy diagram-SPECS branch below only applies to Space Marines/Necrons
+	# schema_version-1 starter exercises. Every other admitted faction has an
+	# empty alias set here, so any entry reads as mixed and routes directly to
+	# the schema_version-2 current-catalog admission path.
+	var spec: Dictionary = SPECS.get(list.faction, {"aliases": []})
 	var current_digest := Capabilities.current_reference_digest(list.faction) if use_verified_current else ""
 	var verified_current: bool = not current_digest.is_empty() and not list.entries.is_empty()
 	var mixed := false
@@ -48,12 +54,17 @@ static func inspect(list: Variant, roster_context: Dictionary = {}, use_verified
 			var entry_faction := AllyRules.faction_for_definition(str(entry.get("unit_id", "")), str(entry.get("faction", list.faction)))
 			if entry_faction != list.faction and not allow_allies: return {"error": "Mixed factions are unsupported unless allow_allies is enabled."}
 			var selected := {"definition_id": Capabilities.canonical_id(entry_faction, str(entry.unit_id)), "models": int(entry.models), "copies": int(entry.copies)}
-			if SavedEquipment.supports(str(entry.unit_id)):
+			# Normalize alias IDs to the canonical definition so loadout
+			# generation (keyed by definition) matches the canonical entry.
+			var canonical_entry: Dictionary = entry.duplicate(true)
+			canonical_entry.unit_id = str(selected.definition_id)
+			entry = canonical_entry
+			if SavedEquipment.supports(str(selected.definition_id)):
 				var saved_loadouts: Array = []
 				for copy_index in range(int(entry.copies)):
-					saved_loadouts.append(Roster.model_equipment_loadouts(entry, copy_index) if SavedEquipment.is_model_scoped(str(entry.unit_id)) else Roster.model_equipment(entry, copy_index, 0))
+					saved_loadouts.append(Roster.model_equipment_loadouts(entry, copy_index) if SavedEquipment.is_model_scoped(str(selected.definition_id)) else Roster.model_equipment(entry, copy_index, 0))
 				selected.saved_model_loadouts = saved_loadouts
-			if SavedEquipment.supports_unit(str(entry.unit_id)):
+			if SavedEquipment.supports_unit(str(selected.definition_id)):
 				var unit_loadouts: Array[Dictionary] = []
 				var has_saved_unit := false
 				for copy_index in range(int(entry.copies)):
@@ -177,8 +188,26 @@ static func inspect(list: Variant, roster_context: Dictionary = {}, use_verified
 			entries.append(selected)
 		var selection := {"schema_version": 2, "faction": list.faction, "entries": entries, "category": list.category, "points_limit": int(list.points_limit)}
 		if allow_allies: selection.allow_allies = true
+		var detachments_value: Variant = list.get("detachments", null)
+		if detachments_value is Array:
+			var detachments_list: Array = detachments_value
+			if not detachments_list.is_empty():
+				selection.detachments = detachments_list.duplicate()
+				selection.detachment_id = str(detachments_list[0])
+		if str(list.get("detachment_id", "")) != "" and not selection.has("detachment_id"):
+			selection.detachment_id = str(list.detachment_id)
 		var report := Capabilities.admit(selection, Capabilities.MATCH_UNIT_CAP, roster_context)
-		if report.error.is_empty(): report.saved_reference_points = Roster.summary(list).points
+		if report.error.is_empty():
+			report.saved_reference_points = Roster.summary(list).points
+			if report.get("selection", null) is Dictionary:
+				if selection.has("detachments"):
+					var report_selection: Dictionary = report.selection
+					var selection_detachments: Array = selection.detachments
+					report_selection.detachments = selection_detachments.duplicate()
+					report_selection.detachment_id = str(selection.get("detachment_id", ""))
+				elif selection.has("detachment_id"):
+					var report_selection_single: Dictionary = report.selection
+					report_selection_single.detachment_id = str(selection.detachment_id)
 		return report
 	var resolved := definition(list.faction)
 	if not resolved.error.is_empty(): return resolved
@@ -288,9 +317,13 @@ static func _canonical_entry_for_copy(list: Dictionary, item: Dictionary, copy_i
 		"definition_id": Capabilities.canonical_id(item_faction, str(item.get("unit_id", ""))),
 		"models": int(item.get("models", 0)), "copies": 1
 	}
-	if SavedEquipment.supports(str(item.unit_id)):
-		selected.saved_model_loadouts = [Roster.model_equipment_loadouts(item, copy_index) if SavedEquipment.is_model_scoped(str(item.unit_id)) else Roster.model_equipment(item, copy_index, 0)]
-	if SavedEquipment.supports_unit(str(item.unit_id)) and Roster.has_unit_equipment(item, copy_index): selected.saved_unit_loadouts = [Roster.unit_equipment(item, copy_index)]
+	# Normalize alias IDs to the canonical definition for loadout lookups.
+	var canonical_item: Dictionary = item.duplicate(true)
+	canonical_item.unit_id = str(selected.definition_id)
+	item = canonical_item
+	if SavedEquipment.supports(str(selected.definition_id)):
+		selected.saved_model_loadouts = [Roster.model_equipment_loadouts(item, copy_index) if SavedEquipment.is_model_scoped(str(selected.definition_id)) else Roster.model_equipment(item, copy_index, 0)]
+	if SavedEquipment.supports_unit(str(selected.definition_id)) and Roster.has_unit_equipment(item, copy_index): selected.saved_unit_loadouts = [Roster.unit_equipment(item, copy_index)]
 	if str(item.get("enhancement_id", "")) != "": selected.enhancement_id = str(item.enhancement_id)
 	if item.has("composition_choice_id"): selected.composition_choice_id = str(item.composition_choice_id)
 	if str(item.get("unit_id", "")).ends_with(":intercessor-squad"):
@@ -412,10 +445,15 @@ static func reprice(list: Dictionary) -> Dictionary:
 	if not report.error.is_empty(): return report
 	var updated := list.duplicate(true)
 	updated.pricing_source = "starter-training-v1"
-	updated.catalog_digest = definition(updated.faction).pack_hash if report.selection.schema_version == 2 else report.pack_hash
+	if report.selection.schema_version == 2 and SPECS.has(updated.faction):
+		updated.catalog_digest = definition(updated.faction).pack_hash
+	elif report.selection.schema_version == 2:
+		updated.catalog_digest = Capabilities.current_reference_digest(updated.faction)
+	else:
+		updated.catalog_digest = report.pack_hash
 	for entry: Dictionary in updated.entries:
 		if report.selection.schema_version == 2:
-			var spec: Dictionary = SPECS[updated.faction]
+			var spec: Dictionary = SPECS.get(updated.faction, {"aliases": []})
 			var identity: String = definition(updated.faction).unit.id if entry.unit_id in spec.aliases else Capabilities.canonical_id(updated.faction, entry.unit_id)
 			var resolved: Dictionary = report.definitions[identity]
 			if resolved.spec.get("current_reference", false):
@@ -448,6 +486,19 @@ static func presets(checked: bool = false) -> Array[Dictionary]:
 	for assault: bool in [false, true]:
 		var tactical := Tactical.army(assault)
 		if tactical.error.is_empty() and admit_current_catalog(tactical.list).error.is_empty(): lists.append(tactical.list)
+	return lists
+
+## Built-in classic formations from the consolidated local catalog, starters
+## first. Kept separate from presets() so legacy preset identity/count stays
+## unchanged; the New Match army picker appends these after the three
+## original presets.
+static func classic_presets(tier: String = "") -> Array[Dictionary]:
+	var lists: Array[Dictionary] = []
+	for formation: Dictionary in ClassicFormations.all_formations(tier):
+		var list: Dictionary = ClassicFormations.to_roster_list(str(formation.get("id", "")))
+		var entries: Array = list.get("entries", []) if list.get("entries", []) is Array else []
+		if str(list.get("error", "")).is_empty() and not entries.is_empty():
+			lists.append(list)
 	return lists
 
 static func awakened_reference() -> Dictionary:

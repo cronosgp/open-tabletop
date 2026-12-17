@@ -29,6 +29,7 @@ const SMStratagems = preload("res://scripts/edition_11/detachment_stratagems.gd"
 const StratagemEffects = preload("res://scripts/edition_11/stratagem_effects.gd")
 const Morale = preload("res://scripts/edition_11/morale.gd")
 const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
+const Terrain = preload("res://scripts/edition_11/terrain.gd")
 
 ## Space Marine detachment stratagem rule ids surfaced through the unified
 ## dispatcher. DetachmentStratagems.error() remains the authoritative
@@ -108,8 +109,37 @@ static func _space_marine_actions(state: Dictionary, player: int, friendly: Arra
 				"module_path": "res://scripts/edition_11/detachment_stratagems.gd",
 				"stratagem_id": rule_id,
 			})
+			out[out.size() - 1] = _annotate_placement(out[out.size() - 1])
 			break
 	return out
+
+
+## Annotates stratagem descriptors whose immediate honors an explicit human
+## placement (payload.position / payload.direction). Bots ignore these
+## fields and submit params-free, preserving deterministic auto-placement.
+## Fields are always emitted uniformly so UI/AI consumers never guess.
+static func _annotate_placement(descriptor: Dictionary) -> Dictionary:
+	descriptor["placement_mode"] = ""
+	descriptor["placement_hint"] = ""
+	descriptor["placement_range"] = 0.0
+	descriptor["placement_exclusion"] = 0.0
+	if str(descriptor.get("source_kind", "")) != SOURCE_STRATAGEM:
+		return descriptor
+	var immediate := StratagemEffects.immediate_for_capability(str(descriptor.get("capability_id", "")))
+	if immediate.is_empty():
+		return descriptor
+	if immediate.has("setup_anywhere") or immediate.has("setup_anchor_range"):
+		descriptor["placement_mode"] = "point"
+		descriptor["placement_range"] = float(immediate.get("setup_anchor_range", 0.0))
+		descriptor["placement_exclusion"] = float(immediate.get("setup_exclusion", 6.0))
+	elif immediate.has("disembark_range"):
+		descriptor["placement_mode"] = "point"
+		descriptor["placement_range"] = float(immediate.get("disembark_range", 0.0))
+	elif immediate.has("move_allowance"):
+		descriptor["placement_mode"] = "direction"
+	if not str(descriptor["placement_mode"]).is_empty():
+		descriptor["placement_hint"] = "Right-click destination or click Auto-place"
+	return descriptor
 
 
 static func _candidate_modules(state: Dictionary, player: int) -> Array[Script]:
@@ -126,6 +156,15 @@ static func _candidate_modules(state: Dictionary, player: int) -> Array[Script]:
 			var mod: Variant = entry.get(key, null)
 			if mod is Script and (mod as Script) not in result:
 				result.append(mod)
+		# Some faction registries expose only a rules_handler path (for example
+		# Drukhari, whose rules module is intentionally not auto-hooked through
+		# FactionRegistry to avoid double weapon bonuses). Load it explicitly
+		# so its STRATAGEMS table and disclosures still reach this dispatcher.
+		var handler_path := str(entry.get("rules_handler", ""))
+		if not handler_path.is_empty():
+			var loaded: Variant = load("res://" + handler_path if not handler_path.begins_with("res://") else handler_path)
+			if loaded is Script and (loaded as Script) not in result:
+				result.append(loaded)
 	return result
 
 
@@ -260,6 +299,7 @@ static func _stratagem_actions(state: Dictionary, player: int, mod: Script, fact
 			"module_path": mod.resource_path,
 			"stratagem_id": stratagem_id,
 		})
+		out[out.size() - 1] = _annotate_placement(out[out.size() - 1])
 	return out
 
 
@@ -685,9 +725,17 @@ static func _payload_direction(payload: Dictionary) -> Vector2:
 
 static func _move_positions_legal(state: Dictionary, models: Array[int], new_positions: Array[Vector2], board_rect: Rect2) -> bool:
 	for idx in range(models.size()):
-		var placed: Dictionary = (state.units[models[idx]] as Dictionary).duplicate(true)
+		var model_id := models[idx]
+		var unit: Dictionary = state.units[model_id]
+		var placed: Dictionary = unit.duplicate(true)
 		placed.position = new_positions[idx]
 		if not BaseGeometry.fits_inside_rect(placed, board_rect, 0.0):
+			return false
+		# Respect terrain walls and impenetrable ground-level blockers: the
+		# straight path from the unit's current position to the translated
+		# point is validated through the same rules path check used by moves.
+		var elevation := float(unit.get("elevation", 0.0))
+		if state.has("terrain") and not Terrain.path_error(state, model_id, new_positions[idx], elevation, float(unit.get("facing", 0.0))).is_empty():
 			return false
 		for other_var: Variant in state.get("units", {}).keys():
 			var other_id := int(other_var)
@@ -927,6 +975,42 @@ static func _setup_scan_centers(half: Vector2, anchor_model: Dictionary, anchor_
 	return out
 
 
+## Public preview score for hover tinting: returns the minimum enemy
+## base-edge distance when the reserves formation centered at `center`
+## would be a legal setup placement, else -1.0. Read-only; mirrors the
+## scorer `_apply_setup_placement` uses for explicit points.
+static func setup_placement_score(state: Dictionary, player: int, squad: int, capability_id: String, center: Vector2) -> float:
+	var immediate := StratagemEffects.immediate_for_capability(capability_id)
+	if immediate.is_empty() or not (immediate.has("setup_anywhere") or immediate.has("setup_anchor_range")):
+		return -1.0
+	var target_squad := _resolve_reserves_squad(state, player, squad, immediate)
+	if target_squad < 0:
+		return -1.0
+	var models := _living_reserves_models(state, target_squad)
+	if models.is_empty():
+		return -1.0
+	var exclusion := float(immediate.get("setup_exclusion", 6.0))
+	if immediate.has("setup_exclusion_monster") and _squad_has_keyword_any(state, target_squad, "MONSTER"):
+		exclusion = float(immediate.get("setup_exclusion_monster", exclusion))
+	var anchor_model := _setup_anchor_model(state, player, {}, immediate) if immediate.has("setup_anchor_range") else {}
+	var anchor_range := float(immediate.get("setup_anchor_range", 0.0))
+	var offsets := _formation_offsets(state, models)
+	var enemy_models: Array[int] = []
+	for enemy_var: Variant in state.get("units", {}).keys():
+		var enemy_id := int(enemy_var)
+		var enemy_unit: Dictionary = state.units[enemy_id]
+		if int(enemy_unit.get("owner", -1)) != player and int(enemy_unit.get("wounds", 0)) > 0 and bool(enemy_unit.get("on_battlefield", true)):
+			enemy_models.append(enemy_id)
+	enemy_models.sort()
+	var board_size := Vector2(state.get("board_size", Vector2(60, 44)))
+	var half := board_size * 0.5
+	var board_rect := Rect2(-half, board_size)
+	var score := _setup_center_score(state, models, offsets, center, exclusion, anchor_model, anchor_range, enemy_models, board_rect, true)
+	if score < 0.0:
+		score = _setup_center_score(state, models, offsets, center, exclusion, anchor_model, anchor_range, enemy_models, board_rect, false)
+	return score
+
+
 ## Returns the minimum enemy base-edge distance when the formation at
 ## `center` is legal, else -1.0. Exclusion is strict (more than `exclusion`).
 static func _setup_center_score(state: Dictionary, models: Array[int], offsets: Array[Vector2], center: Vector2, exclusion: float, anchor_model: Dictionary, anchor_range: float, enemy_models: Array[int], board_rect: Rect2, strict_mutual: bool) -> float:
@@ -937,6 +1021,8 @@ static func _setup_center_score(state: Dictionary, models: Array[int], offsets: 
 		var placed: Dictionary = (state.units[models[idx]] as Dictionary).duplicate(true)
 		placed.position = center + offsets[idx]
 		if not BaseGeometry.fits_inside_rect(placed, board_rect, 0.0):
+			return -1.0
+		if not _setup_terrain_legal(state, placed):
 			return -1.0
 		if anchor_range > 0.0 and not anchor_model.is_empty() and not BaseGeometry.wholly_within_distance(placed, anchor_model, anchor_range, 0.001):
 			return -1.0
@@ -965,6 +1051,29 @@ static func _setup_center_score(state: Dictionary, models: Array[int], offsets: 
 					return -1.0
 	return min_enemy_edge
 
+
+## Setup / disembark placement terrain legality: the whole base must not
+## finish inside a blocking wall/barricade, and an elevated placement must
+## resolve to a supported surface the model may occupy.
+static func _setup_terrain_legal(state: Dictionary, placed: Dictionary) -> bool:
+	var elevation := float(placed.get("elevation", 0.0))
+	var position: Vector2 = placed.get("position", Vector2.ZERO)
+	if not position.is_finite():
+		return false
+	if not state.has("terrain"):
+		return true
+	if absf(elevation) > Terrain.EPSILON:
+		if Terrain.surface_at(state, placed, position, elevation).is_empty():
+			return false
+	for area: Dictionary in Terrain.areas(state):
+		for feature: Dictionary in area.get("features", []):
+			if not bool(feature.get("blocks_end", true)):
+				continue
+			if elevation > float(feature.get("height", 0.0)) + 0.001:
+				continue
+			if BaseGeometry.overlaps_rect(placed, feature.get("bounds", Rect2()), 0.001):
+				return false
+	return true
 
 static func _squad_models_all(state: Dictionary, squad: int) -> Array[int]:
 	var out: Array[int] = []

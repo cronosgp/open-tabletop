@@ -3,7 +3,9 @@ extends RefCounted
 ## Combined Arms (000000760: Born Soldiers 000008379), Enhancements, Stratagems.
 
 const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 const DatasheetAbilities = preload("res://scripts/edition_11/astra_militarum_unit_abilities.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 
 const ID := "astra-militarum-11e-combined-arms-v1"
 const DETACHMENT_ID := "combined-arms"
@@ -280,19 +282,19 @@ static func _battle_shocked(state: Dictionary, squad: int) -> bool:
 # --- Bridgehead Strike: Fire Zone Purge --------------------------------
 
 static func fire_zone_purge_applies(state: Dictionary, squad: int) -> bool:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "bridgehead-strike":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "bridgehead-strike"):
 		return false
 	return _squad_has_keyword(state, squad, "MILITARUM TEMPESTUS") \
 		and bool(state.get("squads", {}).get(squad, {}).get("set_up_this_turn", false))
 
 static func tempestus_battleline_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "bridgehead-strike" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "bridgehead-strike") \
 		and _squad_has_keyword(state, squad, "MILITARUM TEMPESTUS")
 
 # --- Siege Regiment: Artillery Support ---------------------------------
 
 static func select_artillery_support(state: Dictionary, owner: int, support: String) -> Dictionary:
-	if not enabled(state) or detachment_for(state, owner) != "siege-regiment":
+	if not enabled(state) or not has_detachment(state, owner, "siege-regiment"):
 		return {"error": "Artillery Support requires the Siege Regiment detachment."}
 	if support not in ARTILLERY_SUPPORTS:
 		return {"error": "Unknown Artillery Support: %s" % support}
@@ -311,42 +313,49 @@ static func scattered_applies(state: Dictionary, squad: int) -> bool:
 # --- Hammer of the Emperor: Iron Tread ---------------------------------
 
 static func iron_tread_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "hammer-of-the-emperor" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "hammer-of-the-emperor") \
 		and _squad_has_keyword(state, squad, "SQUADRON")
 
 static func iron_tread_advance_distance() -> float:
 	return 6.0
 
+static func advance_override(state: Dictionary, squad: int) -> int:
+	if not enabled(state):
+		return 0
+	if EffectDescriptorEngine.is_authoritative("hammer-move"):
+		return EffectDescriptorEngine.passive_total_for_state("move_bonus", state, squad, -1, {"advanced_this_turn": true})
+	return 6 if iron_tread_applies(state, squad) else 0
+
 # --- Recon Element: Masters of Camouflage ------------------------------
 
 static func masters_of_camouflage_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "recon-element" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "recon-element") \
 		and _squad_is_guard(state, squad) and not _squad_has_keyword(state, squad, "TITANIC")
 
 # --- Grizzled Company: Ruthless Discipline -----------------------------
 
 static func ruthless_discipline_applies(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "grizzled-company" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "grizzled-company") \
 		and active_order(state, squad) != ""
 
 static func ruthless_discipline_orders_bonus(state: Dictionary, owner: int) -> int:
-	return 1 if enabled(state) and detachment_for(state, owner) == "grizzled-company" else 0
+	return 1 if enabled(state) and has_detachment(state, owner, "grizzled-company") else 0
 
 # --- Steel Hammer: Ceaseless Cannonade ---------------------------------
 
 static func ceaseless_cannonade_applies(state: Dictionary, squad: int) -> bool:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "steel-hammer":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "steel-hammer"):
 		return false
 	return _squad_has_keyword(state, squad, "TITANIC") or _squad_has_keyword(state, squad, "SQUADRON")
 
 static func titanic_character_eligible(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "steel-hammer" \
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "steel-hammer") \
 		and _squad_has_keyword(state, squad, "TITANIC")
 
 # --- Armoured Infantry: Squadron Command -------------------------------
 
 static func armoured_skirmisher_applies(state: Dictionary, squad: int) -> bool:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "armoured-infantry":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "armoured-infantry"):
 		return false
 	if not _squad_has_keyword(state, squad, "SQUADRON") or _squad_has_keyword(state, squad, "ARTILLERY"):
 		return false
@@ -361,7 +370,7 @@ static func on_my_signal_applies(state: Dictionary, squad: int) -> bool:
 # --- Abhuman Auxiliaries: Absolutist Principles ------------------------
 
 static func abhuman_applies(state: Dictionary, squad: int) -> bool:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "abhuman-auxiliaries":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "abhuman-auxiliaries"):
 		return false
 	return _squad_has_keyword(state, squad, "BULLGRYN SQUAD") or _squad_has_keyword(state, squad, "OGRYN SQUAD") \
 		or _squad_has_keyword(state, squad, "RATLINGS")
@@ -372,7 +381,7 @@ static func commissar_can_order_abhuman(state: Dictionary, squad: int) -> bool:
 # --- Designation Force: Designated Targets -----------------------------
 
 static func signal_flares_applies(state: Dictionary, squad: int) -> bool:
-	if not enabled(state) or detachment_for(state, _squad_owner(state, squad)) != "designation-force":
+	if not enabled(state) or not has_detachment(state, _squad_owner(state, squad), "designation-force"):
 		return false
 	return _squad_has_slug(state, squad, "scout-sentinels") or _squad_has_keyword(state, squad, "SCOUT SENTINELS") \
 		or (_squad_has_keyword(state, squad, "INFANTRY") and _squad_has_keyword(state, squad, "SMOKE"))
@@ -447,7 +456,22 @@ static func is_faction_player(state: Dictionary, owner: int) -> bool:
 	return false
 
 static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 2: DETACHMENT_ID}) -> void:
-	var det_map: Dictionary = detachments if detachments is Dictionary else {1: str(detachments), 2: str(detachments)}
+	var raw_map: Dictionary = {}
+	if detachments is Dictionary:
+		raw_map = detachments
+	elif detachments is Array:
+		var arr_ids: Array[String] = DetachmentStateScript.normalize_ids(detachments)
+		var first_id: String = arr_ids[0] if not arr_ids.is_empty() else DETACHMENT_ID
+		raw_map = {1: arr_ids if arr_ids.size() > 1 else first_id, 2: arr_ids if arr_ids.size() > 1 else first_id}
+	else:
+		raw_map = {1: str(detachments), 2: str(detachments)}
+	var det_map: Dictionary = {}
+	for raw_k: Variant in raw_map:
+		var ids: Array[String] = DetachmentStateScript.normalize_ids(raw_map[raw_k])
+		var primary_id: String = ids[0] if not ids.is_empty() else DETACHMENT_ID
+		det_map[raw_k] = primary_id
+		if ids.size() > 1:
+			DetachmentStateScript.register_owner_detachments(state, int(raw_k), ids)
 	state["astra_militarum"] = {
 		"enabled": true,
 		"detachments": det_map,
@@ -460,7 +484,17 @@ static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 
 	Capabilities.admit(state, "voice-of-command", ID)
 	for capability: String in DATASHEET_CAPABILITIES:
 		Capabilities.admit(state, capability, DatasheetAbilities.ID)
-	for detachment_id: String in det_map.values():
+	var admitted_det_caps: Array[String] = []
+	for owner_key: int in [1, 2]:
+		var fallback_det: Variant = det_map.get(owner_key, det_map.get(str(owner_key), null))
+		for detachment_id: String in DetachmentStateScript.owner_detachments(state, owner_key, fallback_det):
+			if detachment_id not in admitted_det_caps:
+				admitted_det_caps.append(detachment_id)
+	for extra_val: Variant in det_map.values():
+		var extra_id := str(extra_val)
+		if not extra_id.is_empty() and extra_id not in admitted_det_caps:
+			admitted_det_caps.append(extra_id)
+	for detachment_id: String in admitted_det_caps:
 		if SUPPORTED_DETACHMENT_CAPABILITIES.has(detachment_id):
 			Capabilities.admit(state, detachment_id, ID)
 	for sq_var: Variant in state.get("squads", {}):
@@ -475,6 +509,16 @@ static func enabled(state: Dictionary) -> bool:
 
 static func detachment_for(state: Dictionary, owner: int) -> String:
 	return str(state.get("astra_militarum", {}).get("detachments", {}).get(owner, DETACHMENT_ID))
+
+static func detachments_for(state: Dictionary, owner: int) -> Array[String]:
+	if not enabled(state):
+		return []
+	return DetachmentStateScript.owner_detachments(state, owner, detachment_for(state, owner))
+
+static func has_detachment(state: Dictionary, owner: int, detachment_id: String) -> bool:
+	if not enabled(state):
+		return false
+	return DetachmentStateScript.has_detachment(state, owner, detachment_id, detachment_for(state, owner))
 
 static func start_command(state: Dictionary) -> void:
 	if not enabled(state): return
@@ -519,14 +563,14 @@ static func hit_bonus(state: Dictionary, squad: int, _model_id: int, _target_squ
 	var ord := active_order(state, squad)
 	if not melee and ord == "take-aim": return 1
 	if melee and ord == "fix-bayonets": return 1
-	if not melee and fire_zone_purge_applies(state, squad): return 1
+	if not melee and fire_zone_purge_applies(state, squad) and not EffectDescriptorEngine.is_authoritative("bridgehead-hit"): return 1
 	return 0
 
 static func attacker_wound_modifier(state: Dictionary, squad: int, model_id: int, target_squad: int, melee: bool) -> int:
 	if not enabled(state) or not _squad_is_guard(state, squad):
 		return 0
 	var modifier := DatasheetAbilities.attacker_wound_modifier(state, squad, model_id, target_squad, melee)
-	if melee or detachment_for(state, _squad_owner(state, squad)) != "mechanised-assault":
+	if melee or not has_detachment(state, _squad_owner(state, squad), "mechanised-assault"):
 		return modifier
 	var u: Dictionary = state.get("units", {}).get(model_id, {})
 	if bool(u.get("disembarked_this_turn", false)) or bool(state.get("squads", {}).get(squad, {}).get("disembarked_this_turn", false)):
@@ -546,7 +590,7 @@ static func apply_weapon_bonuses(state: Dictionary, squad: int, model_id: int, t
 	var kws: Dictionary = profile.get("keywords", {})
 	if not melee and active_order(state, squad) == "first-rank-fire-second-rank-fire" and kws.has("rapid-fire"):
 		profile["attacks"] = int(profile.get("attacks", 1)) + 1
-	if detachment_for(state, owner) == DETACHMENT_ID:
+	if has_detachment(state, owner, DETACHMENT_ID):
 		var is_reg := _squad_has_any_keyword(state, squad, ["REGIMENT"])
 		var is_sqd := _squad_has_any_keyword(state, squad, ["SQUADRON"])
 		if is_reg and _squad_has_any_keyword(state, target_squad, ["INFANTRY", "SWARM"]):
@@ -680,7 +724,7 @@ static func _stratagem_error(state: Dictionary, player: int, squad: int, stratag
 		return "Unknown stratagem: " + stratagem_id
 	var spec: Dictionary = STRATAGEMS[stratagem_id]
 	var wanted_detachment := str(spec.get("detachment", ""))
-	if not wanted_detachment.is_empty() and wanted_detachment != detachment_for(state, player):
+	if not wanted_detachment.is_empty() and not has_detachment(state, player, wanted_detachment):
 		return "%s requires the %s detachment." % [str(spec.get("name", stratagem_id)), wanted_detachment]
 	if not state.get("squads", {}).has(squad) or int(state.squads[squad].get("owner", -1)) != player:
 		return "Choose a living friendly unit."

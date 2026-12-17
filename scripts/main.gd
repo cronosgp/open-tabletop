@@ -1,6 +1,7 @@
 extends Node3D
 const SavedEquipment = preload("res://scripts/edition_11/saved_equipment_profiles.gd")
 const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
+const DeploymentGeometry = preload("res://scripts/edition_11/deployment_geometry.gd")
 const BoardPrimitives = preload("res://scripts/ui/board_primitives.gd")
 const ControlBindings = preload("res://scripts/ui/control_bindings.gd")
 const LocalVisualVariants = preload("res://scripts/ui/local_visual_variants.gd")
@@ -244,6 +245,10 @@ var official_layout_heading: Label
 var official_layout_choice: OptionButton
 var official_layout_preview: TextureRect
 var official_layout_preview_status: Label
+var official_layout_manual_override := false
+var official_recommended_layout_row: HBoxContainer
+var official_use_layout_a_button: Button
+var official_random_layout_button: Button
 var official_mission_ui: Dictionary = {}
 var unit_abilities := false
 var unit_abilities_choice: CheckBox
@@ -326,6 +331,8 @@ var deployment_help: Label
 var board_root: Node3D
 var rendered_board_size := Vector2.ZERO
 var model_imports: VBoxContainer
+var async_board_visual_loader: Node = null
+var async_visual_loading_enabled := true
 var first_run_model_prompt: Control
 var first_run_model_file_dialog: FileDialog
 var first_run_model_setup_finished := false
@@ -428,6 +435,8 @@ var mission_overview_scroll: ScrollContainer
 var mission_overview_view: VBoxContainer
 var saved_results_browser
 var saved_matches_browser
+var classic_battles_dialog
+var classic_battles_browse_button: Button
 var local_player_handoff: Control
 var local_handoff_last_owner := 0
 var history_scroll: ScrollContainer
@@ -842,6 +851,19 @@ func _local_equipment_visual_variants(model_id: int, appearance_index: int = -2)
 func _sync_local_model_visual(model_id: int, appearance_index: int = -2) -> void:
 	MainScreenFlow.sync_local_model_visual(self, model_id, appearance_index)
 
+func _async_board_visual_loader() -> Node:
+	if async_board_visual_loader != null and is_instance_valid(async_board_visual_loader):
+		return async_board_visual_loader
+	var loader: Node = preload("res://scripts/ui/async_board_visual_loader.gd").new()
+	loader.name = "AsyncBoardVisualLoader"
+	loader.set("host", self)
+	add_child(loader)
+	async_board_visual_loader = loader
+	return loader
+
+func _update_lan_visual_readiness() -> void:
+	MainControlBuilder._update_lan_visual_readiness(self)
+
 func _local_visual_loadout_signature(unit: Dictionary) -> String:
 	return LocalVisualVariants.visual_loadout_signature(unit)
 
@@ -1074,7 +1096,7 @@ func _source_presentation_toggle(source_key: String) -> CheckButton:
 	return get(source_key) as CheckButton
 
 func _display_resolution_choices() -> Array[Vector2i]:
-	return [Vector2i(1024, 768), Vector2i(1280, 800), Vector2i(1600, 900), Vector2i(1920, 1080)]
+	return [Vector2i(1024, 768), Vector2i(1280, 720), Vector2i(1280, 800), Vector2i(1600, 900), Vector2i(1920, 1080)]
 
 func _ui_scale_percentages() -> Array[int]:
 	return [100, 110, 120]
@@ -1397,14 +1419,7 @@ func _selected_official_custom_battlefield() -> Dictionary:
 	return MainScreenFlow.selected_official_custom_battlefield(self)
 
 func _close_model_showcase() -> void:
-	if model_showcase == null: return
-	model_showcase.queue_free()
-	model_showcase = null
-	if model_imports != null: model_imports.clear_cached_visuals()
-	if camera != null: camera.make_current()
-	if tactical_overlay != null: tactical_overlay.visible = true
-	if main_menu != null: main_menu.visible = true
-	if showcase_button != null and showcase_button.is_visible_in_tree(): showcase_button.grab_focus()
+	MainScreenFlow.close_model_showcase(self)
 
 func _menu_start_guided() -> void:
 	main_menu.show_status("")
@@ -1438,13 +1453,7 @@ func _selected_marine_detachments() -> Dictionary:
 	return MainScreenFlow.selected_marine_detachments(self)
 
 func _populate_marine_chapter_choice(picker: OptionButton) -> void:
-	picker.add_item("Infer from roster / detachment")
-	picker.set_item_metadata(0, "")
-	var chapter_keywords: Array = CurrentMarineProfiles.CHAPTER_KEYWORD_NAMES.keys()
-	chapter_keywords.sort()
-	for keyword: Variant in chapter_keywords:
-		picker.add_item(CurrentMarineProfiles.chapter_name(str(keyword)))
-		picker.set_item_metadata(picker.item_count - 1, str(keyword))
+	MainScreenFlow.populate_marine_chapter_choice(self, picker)
 
 func _selected_marine_chapter_for(picker: OptionButton) -> String:
 	return MainScreenFlow.selected_marine_chapter_for(self, picker)
@@ -1453,34 +1462,16 @@ func _selected_marine_chapters() -> Dictionary:
 	return MainScreenFlow.selected_marine_chapters(self)
 
 func _marine_chapter_assignments_equal(left: Dictionary, right: Dictionary) -> bool:
-	for owner in [1, 2]:
-		var left_value := str(left.get(owner, left.get(str(owner), ""))).strip_edges().to_upper()
-		var right_value := str(right.get(owner, right.get(str(owner), ""))).strip_edges().to_upper()
-		if left_value != right_value: return false
-	return true
+	return MainScreenFlow.marine_chapter_assignments_equal(left, right)
 
 func _select_marine_chapter(picker: OptionButton, chapter: String) -> void:
-	if picker == null: return
-	var normalized := chapter.strip_edges().to_upper()
-	for index in picker.item_count:
-		if str(picker.get_item_metadata(index)).to_upper() == normalized:
-			picker.select(index)
-			return
-	picker.select(0)
+	MainScreenFlow.select_marine_chapter(picker, chapter)
 
 func _marine_detachment_assignments_equal(left: Dictionary, right: Dictionary) -> bool:
-	for owner in [1, 2]:
-		var left_value := str(left.get(owner, left.get(str(owner), "none")))
-		var right_value := str(right.get(owner, right.get(str(owner), "none")))
-		if left_value != right_value: return false
-	return true
+	return MainScreenFlow.marine_detachment_assignments_equal(left, right)
 
 func _select_marine_detachment(picker: OptionButton, detachment: String) -> void:
-	if picker == null: return
-	for index in picker.item_count:
-		if str(picker.get_item_metadata(index)) == detachment:
-			picker.select(index)
-			return
+	MainScreenFlow.select_marine_detachment(picker, detachment)
 
 func _selected_official_terrain_layout() -> String:
 	return MainScreenFlow.selected_official_terrain_layout(self)
@@ -1515,18 +1506,17 @@ func _sealed_force_disposition_reveal_available() -> bool:
 func _populate_official_force_disposition_choice(picker: OptionButton, player: int) -> void:
 	MainScreenFlow.populate_official_force_disposition_choice(self, picker, player)
 
+func _use_recommended_layout_a() -> void:
+	MainScreenFlow.use_recommended_layout_a(self)
+
+func _random_recommended_layout() -> void:
+	MainScreenFlow.random_recommended_layout(self)
+
 func _select_official_force_dispositions(force_dispositions: Dictionary) -> void:
 	MainScreenFlow.select_official_force_dispositions(self, force_dispositions)
 
 func _select_official_primary_overrides(primary_overrides: Dictionary) -> void:
-	for player in [1, 2]:
-		var raw_override: Variant = primary_overrides.get(player, primary_overrides.get(str(player), true))
-		var use_matchup_default := not bool(raw_override)
-		official_primary_matchup_defaults[player] = use_matchup_default
-		var choice: CheckBox = official_primary_matchup_default_p1 if player == 1 else official_primary_matchup_default_p2
-		if choice != null: choice.set_pressed_no_signal(use_matchup_default)
-	_refresh_primary_mission_help(1)
-	_refresh_primary_mission_help(2)
+	MainScreenFlow.select_official_primary_overrides(self, primary_overrides)
 
 func _apply_official_primary_matchup_defaults() -> void:
 	MainCommandActions.apply_official_primary_matchup_defaults(self)
@@ -1544,32 +1534,13 @@ func _refresh_secondary_mission_help() -> void:
 	BoardRefreshPresenter.refresh_secondary_mission_help(self)
 
 func _select_official_secondary_pair(pair_id: String) -> void:
-	if official_secondary_choice == null: return
-	var selected_index := 0
-	for index in official_secondary_choice.item_count:
-		if str(official_secondary_choice.get_item_metadata(index)) == pair_id:
-			selected_index = index
-			break
-	official_secondary_choice.select(selected_index)
-	_refresh_secondary_mission_help()
+	MainScreenFlow.select_official_secondary_pair(self, pair_id)
 
 func _select_official_primary_mission(primary_id: String, player: int = 1) -> void:
-	var picker: OptionButton = official_primary_choice if player == 1 else official_primary_choice_p2
-	if picker == null: return
-	var selected_index := 0
-	for index in picker.item_count:
-		if str(picker.get_item_metadata(index)) == primary_id:
-			selected_index = index
-			break
-	picker.select(selected_index)
-	_refresh_primary_mission_help(player)
-	official_primary_missions[player] = _selected_official_primary_mission(player)
+	MainScreenFlow.select_official_primary_mission(self, primary_id, player)
 
 func _select_official_primary_missions(primary_ids: Dictionary) -> void:
-	var fallback := str(primary_ids.get(1, primary_ids.get("1", "battlefield-dominance")))
-	_select_official_primary_mission(fallback, 1)
-	_select_official_primary_mission(str(primary_ids.get(2, primary_ids.get("2", fallback))), 2)
-	official_primary_missions = _selected_official_primary_missions()
+	MainScreenFlow.select_official_primary_missions(self, primary_ids)
 
 func _select_official_terrain_layout(layout_id: String) -> void:
 	MainScreenFlow.select_official_terrain_layout(self, layout_id)
@@ -1599,30 +1570,13 @@ func _start_guided_first_session() -> void:
 	MainScreenFlow.start_guided_first_session(self)
 
 func _load_tactical_visual_catalog() -> String:
-	if model_imports == null or model_imports.source_path == null: return "Model preparation is unavailable."
-	var path: String = model_imports.source_path.text.strip_edges()
-	if path.is_empty():
-		for candidate: String in ["user://ForceOrg.json", "res://ForceOrg.json", OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS).path_join("My Games/Tabletop Simulator/Saves/ForceOrg.json")]:
-			if FileAccess.file_exists(candidate):
-				path = candidate
-				break
-	if path.is_empty() or not FileAccess.file_exists(path): return "No local ForceOrg catalog is available."
-	return await model_imports.load_catalog_file_async(path)
+	return await MainScreenFlow.load_tactical_visual_catalog(self)
 
 func _apply_tactical_visual_palettes() -> void:
 	MainCommandActions.apply_tactical_visual_palettes(self)
 
 func _mark_tactical_training_started() -> void:
-	if not saved_army_mode or not state.has("saved_army_setup") or state.saved_army_setup.get("armies", {}).size() != 2: return
-	guided_first_session = true
-	match_tabs.current_tab = 1
-	_refresh()
-	status.text = "Tactical training ready: Fire and Manoeuvre vs Close Assault. Declare the Captain and Chaplain as Warlords and attach each to its Intercessor unit. You control both sides; abilities and stratagems are optional."
-	local_visual_preflight_succeeded = false
-	local_visual_preflight_tactical = false
-	if main_menu != null:
-		_set_tactical_launch_button("Start tactical training", false, "Free play with contextual tips, current unit abilities and Core/Gladius stratagems. Selected ForceOrg visuals, including matched Intercessor Sergeant loadouts, prepare locally before play. You control both players locally. Review list points below; full army legality and competitive balance are not certified.")
-		main_menu.show_status("")
+	MainScreenFlow.mark_tactical_training_started(self)
 
 func _save_selected_army(owner: int) -> void:
 	MainScreenFlow.save_selected_army(self, owner)
@@ -1681,22 +1635,31 @@ func _begin_local_visual_preparation(selections: Dictionary, tactical_training: 
 	MainMatchFlow.begin_local_visual_preparation(self, selections, tactical_training, quick_match)
 
 func _cancel_local_visual_preparation() -> void:
-	local_visual_preflight_pending = false
-	if model_imports != null and model_imports.automatic_running: model_imports.cancel_automatic()
-	_refresh_local_match_preparation_progress(false)
-	local_visuals_ready_for_launch = true
-	local_visual_preflight_digest = _selected_army_visual_digest()
-	local_visual_preflight_succeeded = false
-	_set_visual_preflight_button("Start with available models", false, "Continue now with built-in miniatures wherever a local model is not ready.")
-	if main_menu != null and local_visual_preflight_tactical:
-		main_menu.show_status("Model preparation cancelled. Start with available models or retry from Models / Import.")
-	if local_match_status != null: local_match_status.text = "Model preparation cancelled. Start with available models or retry from Models / Import."
+	MainScreenFlow.cancel_local_visual_preparation(self)
 
 func _start_quick_match() -> void:
 	MainScreenFlow.start_quick_match(self)
 
 func _start_saved_match(local_match: bool = true, tactical_training: bool = false, quick_match: bool = false) -> void:
 	MainScreenFlow.start_saved_match(self, local_match, tactical_training, quick_match)
+
+func _open_classic_battles_dialog(initial_tab: int = 0, faction_filter: String = "") -> void:
+	MainScreenFlow.open_classic_battles_dialog(self, initial_tab, faction_filter)
+
+func _open_classic_formations_for_faction(faction: String) -> void:
+	MainScreenFlow.open_classic_battles_dialog(self, 1, faction, "army_builder")
+
+func _launch_classic_battle(battle_id: String, swapped: bool, solo_ai: bool) -> void:
+	MainScreenFlow.launch_classic_battle(self, battle_id, swapped, solo_ai)
+
+func _apply_classic_battle_to_setup(battle_id: String, swapped: bool, solo_ai: bool) -> Dictionary:
+	return MainScreenFlow.apply_classic_battle_to_setup(self, battle_id, swapped, solo_ai)
+
+func _assign_classic_formation(owner: int, formation_id: String) -> void:
+	MainScreenFlow.assign_classic_formation(self, owner, formation_id)
+
+func _clone_classic_formation_to_builder(formation_id: String) -> void:
+	MainScreenFlow.clone_classic_formation_to_builder(self, formation_id)
 
 func _connected_to_server() -> void:
 	status.text = "Connected. Verifying session seat…"
@@ -1830,8 +1793,8 @@ func _table_seat() -> int:
 func _player_outward(player: int) -> Vector2:
 	var zones: Dictionary = state.get("deployment", {}).get("zones", {})
 	var zone: Variant = zones.get(player, zones.get(str(player), null))
-	if zone is Rect2 and (zone as Rect2).size.length_squared() > 0.01:
-		return (zone as Rect2).get_center()
+	if zone != null and not DeploymentGeometry.is_empty_zone(zone):
+		return DeploymentGeometry.zone_center(zone)
 	var half := Rules.half_board(state)
 	return Vector2(-half.x * 0.5, 0.0) if player != 2 else Vector2(half.x * 0.5, 0.0)
 
@@ -2421,8 +2384,30 @@ func _host() -> void:
 func _join() -> void:
 	MainMatchFlow.join(self)
 
+func _host_online() -> void:
+	MainMatchFlow.start_online_host(self)
+
+func _join_online() -> void:
+	MainMatchFlow.start_online_join(self, "player")
+
+func _spectate_online() -> void:
+	MainMatchFlow.start_online_join(self, "spectator")
+
+func _cancel_online() -> void:
+	MainMatchFlow.cancel_online(self)
+
+func _start_online_host_transport(local_port: int) -> String:
+	return MainMatchFlow.start_host_session(self, local_port)
+
+func _start_online_client_transport(target_address: String, target_port: int, local_port: int, mode: String) -> String:
+	return MainMatchFlow.start_online_client_transport(self, target_address, target_port, local_port, mode)
+
 func _offline(message: String) -> void:
 	MatchRecovery.dismiss(OS.get_process_id())
+	if network_extensions != null and bool(network_extensions.get("online_active")):
+		network_extensions.cancel_online()
+	if lan_panel != null and lan_panel.has_method("set_online_connecting"):
+		lan_panel.set_online_connecting(false)
 	session_transport.reset()
 	if m11_session != null: m11_session.reset(self)
 	mode = "local"
@@ -2654,6 +2639,8 @@ func _load_match(as_host: bool = false, validate_only: bool = false, saved_overr
 
 func _exit_tree() -> void:
 	MatchRecovery.dismiss(OS.get_process_id())
+	if async_board_visual_loader != null and is_instance_valid(async_board_visual_loader):
+		async_board_visual_loader.cancel_all()
 	if m11_session != null: m11_session.cleanup()
 
 @rpc("authority", "call_remote", "reliable")

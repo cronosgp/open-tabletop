@@ -18,6 +18,7 @@ const MarineProfiles = preload("res://scripts/edition_11/current_reference_marin
 const ChapterRules = preload("res://scripts/edition_11/chapter_rules.gd")
 const ChapterDetachments = preload("res://scripts/edition_11/marine_chapter_detachments.gd")
 const ChapterStratagems = preload("res://scripts/edition_11/marine_chapter_stratagems.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 const Objectives = preload("res://scripts/edition_11/objectives.gd")
 const PendingDecision = preload("res://scripts/edition_11/pending_decision.gd")
 const TemplarVows = preload("res://scripts/edition_11/templar_vows.gd")
@@ -42,15 +43,23 @@ static func enable(state: Dictionary, detachment: Variant = "gladius") -> void:
 	var legacy_detachment := str(detachment) if not detachment is Dictionary else ""
 	var owners: Array[int] = []
 	var detachments: Dictionary = {}
+	var multi_by_owner: Dictionary = {}
+	var selected_values: Array[String] = []
 	for owner in [1, 2]:
 		if not Marines.marine_army(state, owner): continue
 		owners.append(owner)
-		var selected := str(requested.get(owner, requested.get(str(owner), legacy_detachment)))
-		if selected.is_empty(): selected = "none"
-		detachments[owner] = selected
-	var selected_values: Array[String] = []
-	for selected: Variant in detachments.values():
-		if str(selected) not in selected_values: selected_values.append(str(selected))
+		var raw_selected: Variant = requested.get(owner, requested.get(str(owner), legacy_detachment))
+		var owner_list: Array[String] = DetachmentStateScript.normalize_ids(raw_selected)
+		if owner_list.is_empty():
+			detachments[owner] = "none"
+			if "none" not in selected_values: selected_values.append("none")
+		else:
+			detachments[owner] = owner_list[0]
+			multi_by_owner[owner] = owner_list
+			if owner_list.size() > 1:
+				DetachmentStateScript.register_owner_detachments(state, owner, owner_list)
+			for item_det: String in owner_list:
+				if item_det not in selected_values: selected_values.append(item_det)
 	var common_detachment := str(selected_values[0]) if selected_values.size() == 1 else ""
 	state.combat_doctrines = {"implementation": ID, "owners": owners, "detachment": common_detachment, "detachments": detachments, "gladius": "gladius" in selected_values, "stormlance": "stormlance" in selected_values, "ironclad_champions": "ironclad-champions" in selected_values, "gauntlet_task_force": "gauntlet-task-force" in selected_values, "ironstorm_spearhead": "ironstorm-spearhead" in selected_values, "extra_used": {}, "active": {}, "used": {}, "selected_turn": {}, "cp_pending_turn": -1, "templar_vows": {}, "templar_vow_passed": {}, "vanguard_ambushers": {}}
 	state.marine_enhancements = {"standard_used": {}, "standard_active": {}, "master_machine_war_targets": {}, "master_machine_war_used": {}}
@@ -150,7 +159,10 @@ static func apply_detachment_roster_keywords(state: Dictionary) -> void:
 		var identity := AbilityCatalog.identity(unit)
 		var profile := MarineProfiles.profile(identity)
 		if profile.is_empty(): continue
-		var grants := MarineProfiles.detachment_keyword_grants(identity, detachment_for(state, owner), profile.get("keywords", []))
+		var grants: Array = []
+		for owner_det: String in detachments_for(state, owner):
+			for grant_kw: Variant in MarineProfiles.detachment_keyword_grants(identity, owner_det, profile.get("keywords", [])):
+				if grant_kw not in grants: grants.append(grant_kw)
 		if grants.is_empty(): continue
 		var keywords: Array = unit.get("keywords", []).duplicate()
 		for keyword: String in grants:
@@ -165,11 +177,19 @@ static func detachment_for(state: Dictionary, player: int) -> String:
 	if not values.is_empty() and values.all(func(value: Variant) -> bool: return str(value) == str(values[0])) and not str(doctrine_state.get("detachment", "")).is_empty(): return str(doctrine_state.detachment)
 	return str(assignments.get(player, assignments.get(str(player), doctrine_state.get("detachment", "none"))))
 
+static func detachments_for(state: Dictionary, player: int) -> Array[String]:
+	var primary := detachment_for(state, player)
+	return DetachmentStateScript.owner_detachments(state, player, primary)
+
+static func has_detachment(state: Dictionary, player: int, detachment_id: String) -> bool:
+	var primary := detachment_for(state, player)
+	return DetachmentStateScript.has_detachment(state, player, detachment_id, primary)
+
 static func enabled(state: Dictionary) -> bool:
 	return state.get("combat_doctrines", {}).get("implementation", "") == ID
 
 static func blade_mastered_doctrines_active(state: Dictionary, player: int) -> bool:
-	return detachment_for(state, player) == "blade-of-ultramar" and LeaderCatalog.army_has_calgar(state, player)
+	return has_detachment(state, player, "blade-of-ultramar") and LeaderCatalog.army_has_calgar(state, player)
 
 static func chapter_restriction_error(state: Dictionary, detachment: String, player: int = -1) -> String:
 	var allowed_chapter := ChapterRules.required_chapter_for_detachment(detachment)
@@ -200,9 +220,14 @@ static func available(state: Dictionary, player: int) -> Array[String]:
 	if not enabled(state) or player not in state.combat_doctrines.owners or not Marines.marine_army(state, player): return result
 	for doctrine: String in ORDER:
 		var used: Array = state.combat_doctrines.used.get(player, [])
-		var selected_detachment := detachment_for(state, player)
-		var fixed_extra: bool = doctrine in DETACHMENT_EXTRA_DOCTRINES.get(selected_detachment, [])
-		var shared_extra_available: bool = (fixed_extra or selected_detachment == "gladius") and not state.combat_doctrines.extra_used.get(player, false)
+		var fixed_extra := false
+		var has_gladius := false
+		for selected_detachment: String in detachments_for(state, player):
+			if doctrine in DETACHMENT_EXTRA_DOCTRINES.get(selected_detachment, []):
+				fixed_extra = true
+			if selected_detachment == "gladius":
+				has_gladius = true
+		var shared_extra_available: bool = (fixed_extra or has_gladius) and not state.combat_doctrines.extra_used.get(player, false)
 		var mastered_doctrines_available: bool = blade_mastered_doctrines_active(state, player)
 		var doctrine_uses := used.count(doctrine)
 		if doctrine_uses == 0 or (doctrine_uses == 1 and (shared_extra_available or mastered_doctrines_available)): result.append(doctrine)
@@ -240,7 +265,7 @@ static func select_doctrine(state: Dictionary, player: int, doctrine: String) ->
 ## Unit abilities can activate the doctrine locally without changing the army-wide active doctrine.
 static func record_selection(state: Dictionary, player: int, doctrine: String) -> void:
 	if not state.combat_doctrines.used.has(player): state.combat_doctrines.used[player] = []
-	if doctrine in state.combat_doctrines.used[player] and detachment_for(state, player) != "blade-of-ultramar": state.combat_doctrines.extra_used[player] = true
+	if doctrine in state.combat_doctrines.used[player] and not has_detachment(state, player, "blade-of-ultramar"): state.combat_doctrines.extra_used[player] = true
 	state.combat_doctrines.used[player].append(doctrine)
 
 static func active_for(state: Dictionary, squad: int) -> String:
@@ -288,7 +313,7 @@ static func weapon(state: Dictionary, squad: int, profile: Dictionary, melee: bo
 static func darkflight_ravenwing_fly_unit(state: Dictionary, squad: int) -> bool:
 	if not enabled(state) or not state.squads.has(squad): return false
 	var owner := int(state.squads[squad].get("owner", -1))
-	if owner not in state.combat_doctrines.owners or detachment_for(state, owner) != "darkflight-pursuit": return false
+	if owner not in state.combat_doctrines.owners or not has_detachment(state, owner, "darkflight-pursuit"): return false
 	if not Marines.marine_army(state, owner): return false
 	var chapters: Dictionary = state.get("marine_chapters", {})
 	if str(chapters.get(owner, chapters.get(str(owner), ""))) != "DARK ANGELS": return false
@@ -327,7 +352,7 @@ static func advance_bonus(state: Dictionary, squad: int) -> int:
 	if ork_adv > 0: return ork_adv
 	if not enabled(state) or not state.squads.has(squad): return 0
 	var owner: int = int(state.squads[squad].get("owner", -1))
-	if detachment_for(state, owner) != "spearpoint-task-force": return 0
+	if not has_detachment(state, owner, "spearpoint-task-force"): return 0
 	if owner not in state.combat_doctrines.owners or not Marines.marine_army(state, owner): return 0
 	var found_model := false
 	for id: int in state.units:
@@ -352,7 +377,7 @@ static func charge_bonus(state: Dictionary, squad: int) -> int:
 static func death_blow(state: Dictionary, squad: int) -> bool:
 	if not enabled(state) or not state.squads.has(squad): return false
 	var owner: int = int(state.squads[squad].get("owner", -1))
-	if detachment_for(state, owner) != "terminator-storm-force": return false
+	if not has_detachment(state, owner, "terminator-storm-force"): return false
 	if owner not in state.combat_doctrines.owners or not Marines.marine_army(state, owner): return false
 	var found_terminator := false
 	for id: int in state.units:
@@ -367,7 +392,7 @@ static func death_blow(state: Dictionary, squad: int) -> bool:
 static func codex_fire_patterns(state: Dictionary, squad: int) -> bool:
 	if not enabled(state) or not state.squads.has(squad): return false
 	var owner: int = int(state.squads[squad].get("owner", -1))
-	if detachment_for(state, owner) != "tacticus-firestorm-force": return false
+	if not has_detachment(state, owner, "tacticus-firestorm-force"): return false
 	if owner not in state.combat_doctrines.owners or not Marines.marine_army(state, owner): return false
 	var found_tacticus := false
 	for id: int in state.units:
@@ -382,7 +407,7 @@ static func codex_fire_patterns(state: Dictionary, squad: int) -> bool:
 static func wrath_of_the_chapter(state: Dictionary, squad: int) -> bool:
 	if not enabled(state) or not state.squads.has(squad): return false
 	var owner: int = int(state.squads[squad].get("owner", -1))
-	if detachment_for(state, owner) != "tacticus-attack-force": return false
+	if not has_detachment(state, owner, "tacticus-attack-force"): return false
 	if owner not in state.combat_doctrines.owners or not Marines.marine_army(state, owner): return false
 	var found_tacticus := false
 	for id: int in state.units:
@@ -397,7 +422,7 @@ static func wrath_of_the_chapter(state: Dictionary, squad: int) -> bool:
 static func walking_fortress(state: Dictionary, squad: int) -> bool:
 	if not enabled(state) or not state.squads.has(squad): return false
 	var owner: int = int(state.squads[squad].get("owner", -1))
-	if detachment_for(state, owner) != "gravis-linebreaker-force": return false
+	if not has_detachment(state, owner, "gravis-linebreaker-force"): return false
 	if owner not in state.combat_doctrines.owners or not Marines.marine_army(state, owner): return false
 	if not state.squads[squad].get("normal_moved_this_turn", false): return false
 	var found_gravis := false
@@ -413,7 +438,7 @@ static func walking_fortress(state: Dictionary, squad: int) -> bool:
 static func indomitable_defence(state: Dictionary, squad: int) -> bool:
 	if not enabled(state) or not state.squads.has(squad): return false
 	var owner: int = int(state.squads[squad].get("owner", -1))
-	if detachment_for(state, owner) != "gravis-siege-force": return false
+	if not has_detachment(state, owner, "gravis-siege-force"): return false
 	if owner not in state.combat_doctrines.owners or not Marines.marine_army(state, owner): return false
 	var has_gravis := false
 	var in_objective_range := false
@@ -430,7 +455,7 @@ static func indomitable_defence(state: Dictionary, squad: int) -> bool:
 static func dutiful_tenacity(state: Dictionary, squad: int) -> bool:
 	if not enabled(state) or not state.squads.has(squad): return false
 	var owner: int = int(state.squads[squad].get("owner", -1))
-	if detachment_for(state, owner) != "wrath-of-the-rock": return false
+	if not has_detachment(state, owner, "wrath-of-the-rock"): return false
 	if owner not in state.combat_doctrines.owners or not Marines.marine_army(state, owner): return false
 	var found_type := false
 	for id: int in state.units:
@@ -498,7 +523,7 @@ static func end_movement_vanguard_ambushers(state: Dictionary, is_hidden_fn: Cal
 	if not enabled(state) or not Capabilities.supported("vanguard-ambushers") or not is_hidden_fn.is_valid():
 		return
 	var active_player := int(state.get("active", -1))
-	if active_player not in [1, 2] or detachment_for(state, active_player) != "phobos-shock-force":
+	if active_player not in [1, 2] or not has_detachment(state, active_player, "phobos-shock-force"):
 		return
 	if not state.combat_doctrines.get("vanguard_ambushers", null) is Dictionary:
 		state.combat_doctrines.vanguard_ambushers = {}

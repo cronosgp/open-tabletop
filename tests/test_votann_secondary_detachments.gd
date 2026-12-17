@@ -5,6 +5,7 @@ const VotannRules = preload("res://scripts/edition_11/votann_rules.gd")
 const DetachmentCatalog = preload("res://scripts/edition_11/detachment_catalog.gd")
 const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
 const ArmyLegality = preload("res://scripts/edition_11/army_legality.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 
 var failures := 0
 
@@ -168,14 +169,18 @@ func run() -> void:
 	var far := _state("farseekers")
 	_add(far, 1, 1, 1, "hernkyn-pioneers", Vector2.ZERO, ["LEAGUES OF VOTANN", "HERNKYN", "MOUNTED"])
 	_add(far, 2, 2, 2, "hearthkyn-warriors", Vector2(10, 0), ["LEAGUES OF VOTANN", "INFANTRY"])
-	check(Rules.hit_bonus(far, 1, 1, 2, false) == 1, "Eye of the Hunt grants HERNKYN +1 Hit within 12 inches")
+	var far_ctx := {}
+	var far_fired := EffectDescriptorEngine.apply_to_combat(far, 1, 2, 1, false, far_ctx, {"keywords": {}})
+	check(Rules.hit_bonus(far, 1, 1, 2, false) == 0 and int(far_ctx.get("hit_modifier", 0)) == 1 and far_fired.any(func(row: Dictionary) -> bool: return str(row.get("id", "")) == "farseekers-hit"), "Eye of the Hunt authoritative descriptor grants HERNKYN +1 Hit within 12 inches once")
 	check(Rules.hit_bonus(_state("hearthfyre-arsenal"), 1, 1, 2, false) == 0, "Eye of the Hunt is detachment-scoped")
 
 	# 10. Hearthguard Covenant Avatars of the Ancestors.
 	var hc := _state("hearthguard-covenant")
 	_add(hc, 1, 1, 1, "einhyr-hearthguard", Vector2.ZERO, ["LEAGUES OF VOTANN", "EINHYR HEARTHGUARD", "INFANTRY"])
 	_add(hc, 2, 2, 2, "hearthkyn-warriors", Vector2(5, 0), ["LEAGUES OF VOTANN", "INFANTRY"])
-	check(Rules.wound_reroll(hc, 1, 1, 2, false) == "ones", "Avatars of the Ancestors re-rolls ranged Wound 1s within 9 inches")
+	var hc_ctx := {}
+	var hc_fired := EffectDescriptorEngine.apply_to_combat(hc, 1, 2, 1, false, hc_ctx, {"keywords": {}})
+	check(Rules.wound_reroll(hc, 1, 1, 2, false) == "none" and str(hc_ctx.get("wound_reroll", "none")) == "ones" and hc_fired.any(func(row: Dictionary) -> bool: return str(row.get("id", "")) == "hearthguard-wound-reroll"), "Avatars of the Ancestors authoritative descriptor re-rolls ranged Wound 1s within 9 inches once")
 
 	# 11. Stratagem CP deduction (Frontier Momentum).
 	pers.phase = "movement"
@@ -187,10 +192,10 @@ func run() -> void:
 	check(not str(repeat.get("error", "")).is_empty(), "A Stratagem cannot be re-used on the same turn")
 
 	# 12. FactionRegistry dispatch.
-	check(FactionRegistry.hook_hit_bonus(far, 1, 1, 2, false) == 1, "FactionRegistry.hit_bonus dispatches Eye of the Hunt")
+	check(FactionRegistry.hook_hit_bonus(far, 1, 1, 2, false) == 0, "FactionRegistry.hit_bonus legacy Eye of the Hunt branch is guarded after promotion")
 	check(FactionRegistry.hook_move_penalty(pers, 2) == -2.0, "FactionRegistry.move_penalty dispatches the pinned penalty")
 	check(FactionRegistry.hook_charge_modifier(pers, 2) == -2, "FactionRegistry.charge_modifier dispatches the pinned penalty")
-	check(FactionRegistry.hook_wound_reroll(hc, 1, 1, 2, false) == "ones", "FactionRegistry.wound_reroll dispatches Avatars of the Ancestors")
+	check(FactionRegistry.hook_wound_reroll(hc, 1, 1, 2, false) == "none", "FactionRegistry.wound_reroll legacy Avatars branch is guarded after promotion")
 	check(FactionRegistry.hook_move_bonus(_state("mercenary-oathband"), 1) == 0.0, "FactionRegistry.move_bonus stays inert without Augmented Assault")
 
 	if failures == 0:

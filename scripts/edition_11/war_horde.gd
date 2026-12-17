@@ -2,6 +2,7 @@ extends RefCounted
 ## Orks War Horde detachment (000000852, Orks App v1.2):
 ## Get Stuck In, 4 Enhancements, and 6 Stratagems.
 const OrksWaaagh = preload("res://scripts/edition_11/orks_waaagh.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 
 const DETACHMENT_ID := "war-horde"
 const SOURCE_DETACHMENT_ID := "000000852"
@@ -78,7 +79,7 @@ static func orks_is_never_beaten_active(state: Dictionary, squad: int) -> bool:
 	return int(buff.get("turn", -1)) == int(state.get("turn", -2))
 
 static func apply_melee_weapon_bonuses(state: Dictionary, squad: int, model_id: int, profile: Dictionary) -> void:
-	if get_stuck_in_active(state, squad, true):
+	if get_stuck_in_active(state, squad, true) and not EffectDescriptorEngine.is_authoritative("war-horde-sustained"):
 		profile.keywords["sustained-hits"] = maxi(int(profile.keywords.get("sustained-hits", 0)), 1)
 	if mow_em_down_active(state, squad):
 		profile.keywords["cleave"] = int(profile.keywords.get("cleave", 0)) + 1

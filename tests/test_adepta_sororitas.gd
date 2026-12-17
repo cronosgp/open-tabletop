@@ -9,6 +9,7 @@ const DetachmentCatalog = preload("res://scripts/edition_11/detachment_catalog.g
 const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
 const LeaderCatalog = preload("res://scripts/edition_11/leader_catalog.gd")
 const PreparedTraining = preload("res://scripts/edition_11/prepared_training.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 
 var failures := 0
 
@@ -95,8 +96,14 @@ func run() -> void:
 		check(Rules.consume_miracle_die(state, 1, c_sq, 0) == 0, "Once per phase per unit Act of Faith gate enforced")
 		state.units[canoness_id].max_wounds = 4
 		state.units[canoness_id].wounds = 1
-		check(FactionRegistry.hook_hit_bonus(state, c_sq, canoness_id, p2_sq, false) == 1, "Hallowed Martyrs grants +1 Hit below Starting Strength")
-		check(FactionRegistry.hook_attacker_wound_modifier(state, c_sq, canoness_id, p2_sq, false) == 1, "Hallowed Martyrs grants +1 Wound below Half-strength")
+		check(FactionRegistry.hook_hit_bonus(state, c_sq, canoness_id, p2_sq, false) == 0, "Hallowed Martyrs legacy +1 Hit branch is guarded after declarative promotion")
+		check(FactionRegistry.hook_attacker_wound_modifier(state, c_sq, canoness_id, p2_sq, false) == 0, "Hallowed Martyrs legacy +1 Wound branch is guarded after declarative promotion")
+		var martyrs_ctx := {}
+		var martyrs_profile := {"keywords": {}}
+		var martyrs_fired := EffectDescriptorEngine.apply_to_combat(state, c_sq, p2_sq, canoness_id, false, martyrs_ctx, martyrs_profile)
+		check(int(martyrs_ctx.get("hit_modifier", 0)) == 1, "Hallowed Martyrs authoritative descriptor grants +1 Hit below Starting Strength once")
+		check(int(martyrs_ctx.get("wound_modifier", 0)) == 1, "Hallowed Martyrs authoritative descriptor grants +1 Wound below Half-strength once")
+		check(martyrs_fired.any(func(row: Dictionary) -> bool: return str(row.get("id", "")) == "martyrs-hit") and martyrs_fired.any(func(row: Dictionary) -> bool: return str(row.get("id", "")) == "martyrs-wound"), "Hallowed Martyrs descriptors are attributed in the combat breakdown")
 		check(FactionRegistry.hook_damage_reduction(state, canoness_id, "normal") == 100, "Mantle of Ophelia reduces allocated Damage to 1")
 
 	print("Adepta Sororitas checks completed: %d failures" % failures)

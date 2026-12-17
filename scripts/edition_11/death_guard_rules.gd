@@ -5,6 +5,7 @@ extends RefCounted
 const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
 const Objectives = preload("res://scripts/edition_11/objectives.gd")
 const DatasheetAbilities = preload("res://scripts/edition_11/death_guard_unit_abilities.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 
 const ID := "death-guard-11e-virulent-vectorium-v1"
 const DETACHMENT_ID := "virulent-vectorium"
@@ -205,7 +206,22 @@ static func is_faction_player(state: Dictionary, owner: int) -> bool:
 	return false
 
 static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 2: DETACHMENT_ID}) -> void:
-	var det_map: Dictionary = detachments if detachments is Dictionary else {1: str(detachments), 2: str(detachments)}
+	var raw_map: Dictionary = {}
+	if detachments is Dictionary:
+		raw_map = detachments
+	elif detachments is Array:
+		var arr_ids: Array[String] = DetachmentStateScript.normalize_ids(detachments)
+		var first_id: String = arr_ids[0] if not arr_ids.is_empty() else DETACHMENT_ID
+		raw_map = {1: arr_ids if arr_ids.size() > 1 else first_id, 2: arr_ids if arr_ids.size() > 1 else first_id}
+	else:
+		raw_map = {1: str(detachments), 2: str(detachments)}
+	var det_map: Dictionary = {}
+	for raw_k: Variant in raw_map:
+		var ids: Array[String] = DetachmentStateScript.normalize_ids(raw_map[raw_k])
+		var primary_id: String = ids[0] if not ids.is_empty() else DETACHMENT_ID
+		det_map[raw_k] = primary_id
+		if ids.size() > 1:
+			DetachmentStateScript.register_owner_detachments(state, int(raw_k), ids)
 	state["death_guard"] = {
 		"enabled": true,
 		"detachments": det_map,
@@ -223,7 +239,17 @@ static func enable(state: Dictionary, detachments: Variant = {1: DETACHMENT_ID, 
 	Capabilities.admit(state, "virulent-vectorium", ID)
 	for capability: String in DATASHEET_CAPABILITIES:
 		Capabilities.admit(state, capability, DatasheetAbilities.ID)
-	for detachment_id: String in det_map.values():
+	var admitted_det_caps: Array[String] = []
+	for owner_key: int in [1, 2]:
+		var fallback_det: Variant = det_map.get(owner_key, det_map.get(str(owner_key), null))
+		for detachment_id: String in DetachmentStateScript.owner_detachments(state, owner_key, fallback_det):
+			if detachment_id not in admitted_det_caps:
+				admitted_det_caps.append(detachment_id)
+	for extra_val: Variant in det_map.values():
+		var extra_id := str(extra_val)
+		if not extra_id.is_empty() and extra_id not in admitted_det_caps:
+			admitted_det_caps.append(extra_id)
+	for detachment_id: String in admitted_det_caps:
 		if SUPPORTED_DETACHMENT_CAPABILITIES.has(detachment_id):
 			Capabilities.admit(state, detachment_id, ID)
 	for sq_var: Variant in state.get("squads", {}):
@@ -238,6 +264,16 @@ static func enabled(state: Dictionary) -> bool:
 
 static func detachment_for(state: Dictionary, owner: int) -> String:
 	return str(state.get("death_guard", {}).get("detachments", {}).get(owner, DETACHMENT_ID))
+
+static func detachments_for(state: Dictionary, owner: int) -> Array[String]:
+	if not enabled(state):
+		return []
+	return DetachmentStateScript.owner_detachments(state, owner, detachment_for(state, owner))
+
+static func has_detachment(state: Dictionary, owner: int, detachment_id: String) -> bool:
+	if not enabled(state):
+		return false
+	return DetachmentStateScript.has_detachment(state, owner, detachment_id, detachment_for(state, owner))
 
 static func select_plague(state: Dictionary, owner: int, plague: String) -> Dictionary:
 	if not enabled(state) or plague not in PLAGUES:
@@ -255,9 +291,9 @@ static func contagion_range_inches(state: Dictionary, owner: int) -> float:
 
 static func contagion_range_for_source(state: Dictionary, owner: int, source: Dictionary) -> float:
 	var rng := contagion_range_inches(state, owner)
-	if detachment_for(state, owner) == "paragons-of-putrescence" and "CHARACTER" in _upper_keywords(source.get("keywords", [])):
+	if has_detachment(state, owner, "paragons-of-putrescence") and "CHARACTER" in _upper_keywords(source.get("keywords", [])):
 		rng += 3.0
-	if detachment_for(state, owner) == "tallyband-summoners" and _near_plague_legions(state, owner, source):
+	if has_detachment(state, owner, "tallyband-summoners") and _near_plague_legions(state, owner, source):
 		rng += 3.0
 	return minf(12.0, rng)
 
@@ -282,7 +318,7 @@ static func squad_is_afflicted(state: Dictionary, squad: int) -> bool:
 				var source_position: Vector2 = u.get("position", Vector2.ZERO)
 				if target_position.distance_to(source_position) <= rng + float(tgt.get("base_radius_inches", 0.5)) + float(u.get("base_radius_inches", 0.5)):
 					return true
-		if detachment_for(state, dg_owner) == DETACHMENT_ID:
+		if has_detachment(state, dg_owner, DETACHMENT_ID):
 			for obj: Dictionary in state.get("mission", {}).get("objectives", []):
 				if obj is Dictionary and obj.has("kind") and int(obj.get("controller", -1)) == dg_owner and Objectives.in_range(tgt, obj):
 					return true
@@ -304,7 +340,7 @@ static func end_command(state: Dictionary) -> void:
 		return
 	DatasheetAbilities.end_command(state)
 	var active := int(state.get("active", -1))
-	if detachment_for(state, active) != DETACHMENT_ID:
+	if not has_detachment(state, active, DETACHMENT_ID):
 		return
 	for obj: Dictionary in state.get("mission", {}).get("objectives", []):
 		if int(obj.get("controller", -1)) == active:
@@ -469,7 +505,7 @@ static func _squad_is_plague_marines(state: Dictionary, squad: int) -> bool:
 	return false
 
 static func select_verminous_haze_units(state: Dictionary, owner: int, squads: Array) -> Dictionary:
-	if not enabled(state) or detachment_for(state, owner) != "flyblown-host":
+	if not enabled(state) or not has_detachment(state, owner, "flyblown-host"):
 		return {"error": "Verminous Haze requires the Flyblown Host detachment."}
 	if squads.size() > 2:
 		return {"error": "Verminous Haze can select at most 2 Plague Marines units."}
@@ -486,7 +522,7 @@ static func select_verminous_haze_units(state: Dictionary, owner: int, squads: A
 static func has_infiltrators_override(state: Dictionary, squad: int) -> bool:
 	if not enabled(state):
 		return false
-	if detachment_for(state, _squad_owner(state, squad)) != "flyblown-host":
+	if not has_detachment(state, _squad_owner(state, squad), "flyblown-host"):
 		return false
 	return squad in state.death_guard.get("verminous_haze_squads", [])
 
@@ -577,7 +613,7 @@ static func _near_plague_legions(state: Dictionary, owner: int, source: Dictiona
 	return false
 
 static func _plague_legions_has_gift(state: Dictionary, owner: int, unit: Dictionary) -> bool:
-	if not enabled(state) or detachment_for(state, owner) != "tallyband-summoners":
+	if not enabled(state) or not has_detachment(state, owner, "tallyband-summoners"):
 		return false
 	if not _unit_has_keyword(unit, "PLAGUE LEGIONS"):
 		return false
@@ -604,7 +640,7 @@ static func _battle_size_cap(state: Dictionary, incursion: int, strike_force: in
 # --- Mortarion's Hammer: Miasmic Bombardment -----------------------------
 
 static func select_miasmic_targets(state: Dictionary, owner: int, squads: Array) -> Dictionary:
-	if not enabled(state) or detachment_for(state, owner) != "mortarions-hammer":
+	if not enabled(state) or not has_detachment(state, owner, "mortarions-hammer"):
 		return {"error": "Miasmic Bombardment requires Mortarion's Hammer."}
 	var cap := _battle_size_cap(state, 1, 2, 3)
 	if squads.size() > cap:
@@ -639,7 +675,7 @@ static func _miasmic_marked(state: Dictionary, squad: int) -> bool:
 # --- Champions of Contagion: Manifold Maladies ---------------------------
 
 static func select_manifold_plague(state: Dictionary, owner: int, plague: String) -> Dictionary:
-	if not enabled(state) or detachment_for(state, owner) != "champions-of-contagion":
+	if not enabled(state) or not has_detachment(state, owner, "champions-of-contagion"):
 		return {"error": "Manifold Maladies requires Champions of Contagion."}
 	if plague not in PLAGUES:
 		return {"error": "Unknown Plague: %s" % plague}
@@ -652,13 +688,13 @@ static func plague_legions_ally_limit(category: String) -> int:
 	return int({"incursion": 500, "strike_force": 1000, "onslaught": 1500}.get(category, 500))
 
 static func plague_legions_allowed(state: Dictionary, owner: int) -> bool:
-	return enabled(state) and detachment_for(state, owner) == "tallyband-summoners"
+	return enabled(state) and has_detachment(state, owner, "tallyband-summoners")
 
 static func reverberant_rancidity_applies(state: Dictionary, squad: int) -> bool:
 	if not enabled(state):
 		return false
 	var owner := _squad_owner(state, squad)
-	if detachment_for(state, owner) != "tallyband-summoners":
+	if not has_detachment(state, owner, "tallyband-summoners"):
 		return false
 	if not _squad_has_keyword(state, squad, "PLAGUE LEGIONS"):
 		return false
@@ -685,7 +721,7 @@ static func numberless_horde_rounds(category: String) -> Array[int]:
 	return [2, 3, 4]
 
 static func numberless_horde_due(state: Dictionary, owner: int) -> bool:
-	if not enabled(state) or detachment_for(state, owner) != "shamblerot-vectorium":
+	if not enabled(state) or not has_detachment(state, owner, "shamblerot-vectorium"):
 		return false
 	var round_num := int(state.get("battle_round", 1))
 	if round_num not in numberless_horde_rounds(str(state.get("category", "strike_force"))):
@@ -701,7 +737,7 @@ static func add_numberless_horde_unit(state: Dictionary, owner: int) -> Dictiona
 	return {"ok": true, "slug": "poxwalkers", "models": 10, "strategic_reserves": true}
 
 static func poxwalkers_battleline(state: Dictionary, squad: int) -> bool:
-	return enabled(state) and detachment_for(state, _squad_owner(state, squad)) == "shamblerot-vectorium" and _squad_has_slug(state, squad, "poxwalkers")
+	return enabled(state) and has_detachment(state, _squad_owner(state, squad), "shamblerot-vectorium") and _squad_has_slug(state, squad, "poxwalkers")
 
 # --- Death Lord's Chosen: Deadly Vectors --------------------------------
 
@@ -734,7 +770,7 @@ static func is_contagion_engine(unit: Dictionary) -> bool:
 static func warped_rusted_animus_assault(state: Dictionary, unit: Dictionary) -> bool:
 	if not enabled(state):
 		return false
-	return detachment_for(state, int(unit.get("owner", -1))) == "contagion-engines" and is_contagion_engine(unit)
+	return has_detachment(state, int(unit.get("owner", -1)), "contagion-engines") and is_contagion_engine(unit)
 
 # --- Enhancement helpers -------------------------------------------------
 
@@ -826,7 +862,7 @@ static func _stratagem_error(state: Dictionary, player: int, squad: int, stratag
 		return "Unknown stratagem: " + stratagem_id
 	var spec: Dictionary = STRATAGEMS[stratagem_id]
 	var wanted_detachment := str(spec.get("detachment", ""))
-	if not wanted_detachment.is_empty() and wanted_detachment != detachment_for(state, player):
+	if not wanted_detachment.is_empty() and not has_detachment(state, player, wanted_detachment):
 		return "%s requires the %s detachment." % [str(spec.get("name", stratagem_id)), wanted_detachment]
 	if not state.get("squads", {}).has(squad) or int(state.squads[squad].get("owner", -1)) != player:
 		return "Choose a living friendly unit."

@@ -5,6 +5,8 @@ const Combat = preload("res://scripts/edition_11/combat_scenario.gd")
 const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
 const Rules = preload("res://scripts/rules.gd")
 const Contact = preload("res://scripts/edition_11/contact_movement.gd")
+const Terrain = preload("res://scripts/edition_11/terrain.gd")
+const FactionInteractiveActions = preload("res://scripts/edition_11/faction_interactive_actions.gd")
 const GREEN := Color(0.2, 0.95, 0.65, 0.9)
 const BLUE := Color(0.25, 0.65, 1.0, 0.9)
 const ORANGE := Color(1.0, 0.6, 0.18, 0.9)
@@ -369,6 +371,39 @@ func rebuild(state: Dictionary, selected: int, combat: bool, player: int, select
 			caption = "Formation (%d models · %s): hover to preview, right-click to move.\nShift+Click toggles models · Shift+Q/E rotates formation.\n" % [selected_models.size(), sq_name] + caption
 	static_mesh.surface_end()
 
+func _highlight_landing_surfaces(mesh: ImmediateMesh, state: Dictionary, model: Dictionary, target_elevation: float) -> void:
+	if target_elevation <= Terrain.EPSILON: return
+	var eligible: Array[Dictionary] = []
+	for surface: Dictionary in Terrain.surfaces(state):
+		if absf(float(surface.get("elevation", 0.0)) - target_elevation) > Terrain.EPSILON: continue
+		if not Terrain.can_end_on_surface(model, surface): continue
+		eligible.append(surface)
+	if eligible.is_empty(): return
+	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, material)
+	for surface: Dictionary in eligible:
+		var bounds: Rect2 = surface.get("bounds", Rect2())
+		var elevation := float(surface.get("elevation", target_elevation))
+		var fill := GREEN
+		fill.a = 0.16
+		_polygon(mesh, PackedVector2Array([bounds.position, Vector2(bounds.end.x, bounds.position.y), bounds.end, Vector2(bounds.position.x, bounds.end.y)]), fill, elevation + 0.055)
+		var corners: Array[Vector2] = [bounds.position, Vector2(bounds.end.x, bounds.position.y), bounds.end, Vector2(bounds.position.x, bounds.end.y)]
+		for index in range(4):
+			_line(mesh, corners[index], corners[(index + 1) % 4], GREEN, 0.07, elevation + 0.07)
+	mesh.surface_end()
+
+func _vertical_breakdown(origin: Vector2, origin_elevation: float, destination: Vector2, target_elevation: float, ignores_vertical: bool, pivot_fee: float, horizontal_override: float = -1.0) -> String:
+	var horizontal := origin.distance_to(destination) if horizontal_override < 0.0 else horizontal_override
+	var vertical := absf(target_elevation - origin_elevation)
+	var pivot := " + %.0f\" pivot" % pivot_fee if pivot_fee > 0.001 else ""
+	if ignores_vertical and vertical > 0.001:
+		var total_ignored := horizontal + pivot_fee
+		return "%.2f\" horiz + vertical ignored (Take to the Skies / ability)%s = %.2f\"" % [horizontal, pivot, total_ignored]
+	if vertical > 0.001:
+		var total := horizontal + vertical + pivot_fee
+		return "%.2f\" horiz + %.2f\" climb%s = %.2f\"" % [horizontal, vertical, pivot, total]
+	var total_flat := horizontal + pivot_fee
+	return "%.2f\" horiz%s = %.2f\"" % [horizontal, pivot, total_flat]
+
 func preview(state: Dictionary, selected: int, combat: bool, player: int, destination: Variant, destination_elevation: float = -1.0, destination_facing: float = NAN) -> void:
 	_set_board(state)
 	hover_mesh.clear_surfaces()
@@ -386,6 +421,8 @@ func preview(state: Dictionary, selected: int, combat: bool, player: int, destin
 	if destination == null or not destination is Vector2 or not state.units.has(selected): return
 	var unit: Dictionary = state.units[selected]
 	if unit.get("wounds", 1) <= 0 or not unit.get("on_battlefield", true): return
+	if combat and destination_elevation >= 0.0 and (str(state.get("phase", "")) == "movement" or not state.get("pending_contact", {}).is_empty()):
+		_highlight_landing_surfaces(hover_mesh, state, unit, destination_elevation)
 	var current_facing := float(unit.get("facing", 0.0))
 	var target_facing := current_facing if is_nan(destination_facing) else wrapf(destination_facing, -PI, PI)
 	var facing_changed := absf(angle_difference(current_facing, target_facing)) > 0.001
@@ -430,9 +467,8 @@ func preview(state: Dictionary, selected: int, combat: bool, player: int, destin
 		var contact_target_elevation := contact_current_elevation if destination_elevation < 0.0 else destination_elevation
 		var contact_ignores_vertical := Combat.Terrain.ignores_vertical_movement(state, selected)
 		var contact_pivot := BaseGeometry.pivot_cost(unit, current_facing, target_facing) if (facing_changed and not bool(state.pending_contact.get("pivoted", {}).get(selected, false))) else 0.0
-		var contact_distance := Combat.Terrain.movement_distance(unit.position, contact_current_elevation, destination, contact_target_elevation, contact_ignores_vertical) + contact_pivot
-		var contact_pivot_note := " (incl. %.0f\" pivot)" % contact_pivot if contact_pivot > 0.0 else ""
-		hover_caption = "%.2f inches required%s: %s" % [contact_distance, contact_pivot_note, "valid contact segment; confirm the squad to check final conditions" if hover_valid else hover_error]
+		var contact_breakdown := _vertical_breakdown(unit.position, contact_current_elevation, destination, contact_target_elevation, contact_ignores_vertical, contact_pivot)
+		hover_caption = "%s: %s" % [contact_breakdown, "valid contact segment; confirm the squad to check final conditions" if hover_valid else hover_error]
 		var tint := ORANGE if hover_valid else RED
 		hover_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, material)
 		_line(hover_mesh, unit.position, destination, tint, 0.055, (contact_current_elevation + contact_target_elevation) * 0.5 + 0.07)
@@ -475,12 +511,20 @@ func preview(state: Dictionary, selected: int, combat: bool, player: int, destin
 	var tint := GREEN if hover_valid else RED
 	var movement_distance: float = unit.position.distance_to(destination)
 	var move_pivot := 0.0
+	var move_ignores_vertical := false
+	var horizontal_override := -1.0
 	if combat:
-		var movement_ignores_vertical := Combat.Terrain.ignores_vertical_movement(state, selected)
+		move_ignores_vertical = Combat.Terrain.ignores_vertical_movement(state, selected)
 		move_pivot = BaseGeometry.pivot_cost(unit, current_facing, target_facing) if (facing_changed and not bool(state.pending_move.get("pivoted", {}).get(selected, false))) else 0.0
-		movement_distance = Combat.Terrain.movement_distance(unit.position, movement_current_elevation, destination, movement_target_elevation, movement_ignores_vertical) + move_pivot
-	var move_pivot_note := " (incl. %.0f\" pivot)" % move_pivot if move_pivot > 0.0 else ""
-	hover_caption = "%.2f inches required%s: %s" % [movement_distance, move_pivot_note, "valid movement segment" if hover_valid else hover_error]
+		movement_distance = Combat.Terrain.movement_distance(unit.position, movement_current_elevation, destination, movement_target_elevation, move_ignores_vertical) + move_pivot
+		if bool(movement_validation.get("used_pathfinder", false)):
+			var vertical_cost := 0.0 if move_ignores_vertical else absf(movement_target_elevation - movement_current_elevation)
+			var routed_horizontal := float(movement_validation.get("route_distance", movement_distance)) - move_pivot - vertical_cost
+			if routed_horizontal > 0.0:
+				horizontal_override = routed_horizontal
+				movement_distance = float(movement_validation.get("route_distance", movement_distance))
+	var movement_breakdown := _vertical_breakdown(unit.position, movement_current_elevation, destination, movement_target_elevation, move_ignores_vertical, move_pivot, horizontal_override) if combat else "%.2f inches required" % movement_distance
+	hover_caption = "%s: %s" % [movement_breakdown, "valid movement segment" if hover_valid else hover_error]
 	if combat and hover_valid:
 		var projected := state.duplicate(false)
 		var projected_units: Dictionary = state.units.duplicate(false)
@@ -646,3 +690,64 @@ func preview_batch(state: Dictionary, placements: Array, combat: bool, player: i
 		hover_error_code = str(first_blocked.get("code", "movement_blocked"))
 		hover_recovery = str(first_blocked.get("recovery", "Choose another destination."))
 		hover_caption = "Formation blocked (0/%d valid): %s" % [valid_entries.size(), hover_error]
+
+
+## Hover preview while a human faction-action placement is pending.
+## Point mode draws the destination marker plus the reach/anchor ring when
+## the descriptor carries one; setup cards are tinted by the same scorer
+## the backend applies on submit. Direction mode draws the surge vector
+## from the acting squad's centroid. Legality is always re-decided by the
+## submitted command — an illegal point auto-places deterministically.
+func preview_faction_placement(state: Dictionary, descriptor: Dictionary, hit: Vector2, player: int) -> void:
+	_set_board(state)
+	hover_mesh.clear_surfaces()
+	hover_valid = false
+	hover_caption = ""
+	hover_error = ""
+	hover_error_code = ""
+	hover_recovery = ""
+	var mode := str(descriptor.get("placement_mode", ""))
+	if mode.is_empty() or not hit.is_finite():
+		return
+	var placement_range := float(descriptor.get("placement_range", 0.0))
+	var exclusion := float(descriptor.get("placement_exclusion", 0.0))
+	hover_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, material)
+	if mode == "direction":
+		var centroid := Vector2.ZERO
+		var counted := 0
+		for unit_id: Variant in state.get("units", {}):
+			var unit_dict: Dictionary = state.units[unit_id]
+			if int(unit_dict.get("squad", -1)) == int(descriptor.get("squad", -2)) and int(unit_dict.get("wounds", 0)) > 0:
+				centroid += unit_dict.get("position", Vector2.ZERO)
+				counted += 1
+		if counted > 0:
+			centroid /= float(counted)
+			_line(hover_mesh, centroid, hit, BLUE)
+		var fill := BLUE
+		fill.a = 0.24
+		_disk(hover_mesh, hit, 0.5, fill)
+		_ring(hover_mesh, hit, 0.5, BLUE)
+		hover_caption = "Move direction — right-click to move that way, or Auto-place."
+	else:
+		var tint := BLUE
+		var score := -1.0
+		if exclusion > 0.0:
+			score = FactionInteractiveActions.setup_placement_score(state, player, int(descriptor.get("squad", -1)), str(descriptor.get("capability_id", "")), hit)
+			if score >= 0.0:
+				tint = GREEN
+				hover_valid = true
+			else:
+				tint = RED
+		var fill := tint
+		fill.a = 0.24
+		_disk(hover_mesh, hit, 0.5, fill)
+		_ring(hover_mesh, hit, 0.5, tint)
+		if placement_range > 0.001:
+			_ring(hover_mesh, hit, placement_range, tint)
+		if hover_valid:
+			hover_caption = "Legal placement — right-click to place, or Auto-place."
+		elif exclusion > 0.0:
+			hover_caption = "Must stay >%.0f\" from enemy bases — right-click attempts the spot (illegal spots auto-place), or Auto-place." % exclusion
+		else:
+			hover_caption = "Right-click to place here, or Auto-place."
+	hover_mesh.surface_end()

@@ -33,6 +33,14 @@ func requested_host_address() -> String:
 			if not address.is_empty(): return address
 	return "127.0.0.1"
 
+func requested_port() -> int:
+	for argument in OS.get_cmdline_user_args():
+		if str(argument).begins_with("--port="):
+			var raw := str(argument).trim_prefix("--port=").strip_edges()
+			if raw.is_valid_int():
+				return clampi(int(raw), 1024, 65535)
+	return 24560
+
 func _initialize() -> void:
 	call_deferred("run")
 
@@ -82,6 +90,7 @@ func setup_game() -> void:
 	game.session_transport.connected_to_server.connect(func(): trace_transport("connected_to_server"))
 	game.session_transport.server_disconnected.connect(func(): trace_transport("server_disconnected"))
 	game.session_transport.connection_failed.connect(func(): trace_transport("connection_failed"))
+	game.lan_panel.set_port(requested_port())
 	game.address.text = requested_host_address()
 	game.auto_models.button_pressed = false
 	game.saved_training_consent.button_pressed = true
@@ -244,6 +253,7 @@ func advance_one_player_step(owner: int) -> bool:
 				game._offline("Testing recovery during the opponent's pending Fire Overwatch decision")
 				if not await wait_for(func(): return game.mode == "local", "pending Fire Overwatch guest disconnect"):
 					return false
+				game.lan_panel.set_port(requested_port())
 				game.address.text = requested_host_address()
 				game._join()
 				# Require the actual authenticated snapshot, not transient UI feedback.
@@ -382,10 +392,15 @@ func run() -> void:
 			return
 		game._submit_saved_army()
 	else:
-		game._join()
-		if not await wait_for(func(): return game.mode == "client" and game.status.text == "State synchronized with host.", "authenticated seat sync"):
-			finish(1)
-			return
+		for _join_try in range(4 if cross_machine_test else 1):
+			game._join()
+			if await wait_for(func(): return (game.mode == "client" and game.status.text == "State synchronized with host.") or (cross_machine_test and game.mode == "local" and game.status.text == "Connection failed."), "authenticated seat sync", 45.0 if cross_machine_test else 150.0):
+				if game.mode == "client" and game.status.text == "State synchronized with host.":
+					break
+			if not cross_machine_test or _join_try == 3:
+				finish(1)
+				return
+			await create_timer(2.0).timeout
 		if not select_reference_list(2):
 			push_error("Guest cannot select the current Space Marines reference list.")
 			finish(1)
@@ -445,6 +460,7 @@ func run() -> void:
 		if not await wait_for(func(): return game.mode == "local", "guest disconnect"):
 			finish(1)
 			return
+		game.lan_panel.set_port(requested_port())
 		game.address.text = requested_host_address()
 		game._join()
 		print("NETWORK GUEST RECOVERY: join requested")

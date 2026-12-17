@@ -388,7 +388,7 @@ static func error(host, s: Dictionary, player: int, squad: int, rule: String, mo
 		var window: Dictionary = s.get("unit_abilities", {}).get("window", {})
 		return host.terminator_fortitude_error(s, player, squad, int(window.get("attacker_squad", -1)), true)
 	elif rule == host.GRAVIS_LINEBREAKER_ARMOURED_IMPACT:
-		if not host.Registry.supported(rule) or host.Doctrines.detachment_for(s, player) != "gravis-linebreaker-force" or "gravis-linebreaker-force" not in s.detachment_stratagems.get("modes", []): return "Armoured Impact requires your Gravis Linebreaker Force detachment."
+		if not host.Registry.supported(rule) or not host.Doctrines.has_detachment(s, player, "gravis-linebreaker-force") or "gravis-linebreaker-force" not in s.detachment_stratagems.get("modes", []): return "Armoured Impact requires your Gravis Linebreaker Force detachment."
 		if not host.gravis_unit(s, squad) or s.phase != "charge" or int(s.active) != player or not bool(s.squads[squad].get("charged", false)): return "Armoured Impact requires your GRAVIS unit after it ends a charge move."
 		var window: Dictionary = s.get("unit_abilities", {}).get("window", {})
 		if window.get("kind", "") != "hammer-of-wrath" or window.get("owners", []) != [player] or int(window.get("squad", -1)) != squad: return "Armoured Impact requires the current post-charge choice."
@@ -423,7 +423,7 @@ static func error(host, s: Dictionary, player: int, squad: int, rule: String, mo
 		if not host.reserve_unit_has_deep_strike(s, squad): return "Relic Teleportarium requires every model in the unit to have Deep Strike."
 		if not host.MarineEnhancements.ingress_round_allowed(s, squad): return "This unit cannot make an ingress move in this battle round."
 	elif rule == host.GRAVIS_LINEBREAKER_PURGATION_PUSH:
-		if not host.Registry.supported(rule) or host.Doctrines.detachment_for(s, player) != "gravis-linebreaker-force" or "gravis-linebreaker-force" not in s.detachment_stratagems.get("modes", []): return "Purgation Push requires your Gravis Linebreaker Force detachment."
+		if not host.Registry.supported(rule) or not host.Doctrines.has_detachment(s, player, "gravis-linebreaker-force") or "gravis-linebreaker-force" not in s.detachment_stratagems.get("modes", []): return "Purgation Push requires your Gravis Linebreaker Force detachment."
 		if not host.gravis_unit(s, squad): return "Purgation Push requires a friendly GRAVIS unit."
 		if not host.TacticalFluidity.purgation_push_eligible(s, squad, player): return "Purgation Push requires your unengaged GRAVIS unit after it shoots in your Shooting phase."
 	elif rule == host.GRAVIS_SIEGE_STAND_UNYIELDING:

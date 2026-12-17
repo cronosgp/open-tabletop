@@ -8,8 +8,22 @@ const EXCLUDED_CHAPTERS := ["BLOOD ANGELS", "DARK ANGELS", "DEATHWATCH", "SPACE 
 
 static func marine_army(state: Dictionary, owner: int) -> bool:
 	var found := false
-	for model: Dictionary in state.units.values():
-		if model.owner != owner: continue
+	var squads_val: Variant = state.get("squads", null)
+	var squads: Dictionary = squads_val if squads_val is Dictionary else {}
+	var units_val: Variant = state.get("units", null)
+	if not units_val is Dictionary: return false
+	var units_dict: Dictionary = units_val
+	for raw_model: Variant in units_dict.values():
+		if not raw_model is Dictionary: continue
+		var model: Dictionary = raw_model
+		if int(model.get("owner", -1)) != owner: continue
+		var sq_id := int(model.get("squad", -1))
+		var sq_val: Variant = squads.get(sq_id, null)
+		var is_allied_sq := false
+		if sq_val is Dictionary:
+			var sq_dict: Dictionary = sq_val
+			is_allied_sq = bool(sq_dict.get("allied_unit", false))
+		if is_allied_sq or bool(model.get("allied_unit", false)): continue
 		if not str(model.get("definition_id", "")).begins_with("40kdc:11e:adeptus-astartes:"): return false
 		found = true
 	return found

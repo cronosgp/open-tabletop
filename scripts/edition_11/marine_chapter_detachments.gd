@@ -5,6 +5,7 @@ extends RefCounted
 ## full stratagem and enhancement rosters.
 
 const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 
 const ID := "space-marine-chapter-detachments-11e-v1"
 
@@ -48,8 +49,8 @@ static func admit_roster(state: Dictionary, detachment: String) -> void:
 static func applies(state: Dictionary, squad: int, detachment: String) -> bool:
 	var doctrines: Dictionary = state.get("combat_doctrines", {})
 	var owner := int(state.get("squads", {}).get(squad, {}).get("owner", -1))
-	var selected := str(doctrines.get("detachments", {}).get(owner, ""))
-	return selected == detachment
+	var selected := str(doctrines.get("detachments", {}).get(owner, doctrines.get("detachments", {}).get(str(owner), "")))
+	return DetachmentStateScript.has_detachment(state, owner, detachment, selected)
 
 static func _squad_has_keyword(state: Dictionary, squad: int, keyword: String) -> bool:
 	var wanted := keyword.strip_edges().to_upper()

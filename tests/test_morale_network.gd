@@ -55,10 +55,14 @@ func run() -> void:
 	game.selected = 204
 	game._refresh()
 	var passed: bool = game.Combat.actor(game.state) == 2 and game.coherency_button.visible and not game.coherency_button.disabled and game.end_button.disabled
-	game.request_coherency_removal.rpc_id(1, 100, 0) # Cannot remove opponent.
+	game.request_coherency_removal.rpc_id(1, game._coherency_choice_payload(100), 0) # Cannot remove opponent.
 	game._request_coherency_removal()
 	passed = await await_revision(game, 1) and passed
-	game.request_coherency_removal.rpc_id(1, 203, 0) # Stale duplicate.
+
+	game.request_coherency_removal.rpc_id(1, game._coherency_choice_payload(203), 0) # Stale duplicate.
+	for wait_attempt in range(20):
+		if not game.pieces[204].visible: break
+		await create_timer(0.1).timeout
 	passed = passed and not game.pieces[204].visible and game.state.units[203].wounds > 0
 	passed = await await_revision(game, 2) and passed
 	game.request_end.rpc_id(1, 2)

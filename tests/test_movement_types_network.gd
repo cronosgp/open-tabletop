@@ -83,16 +83,19 @@ func run() -> void:
 	game._request_begin_movement()
 	passed = await at_revision(game, 5) and passed
 	passed = passed and game.state.pending_move.hazard_remaining == 1 and game.escape_wound_button.visible and game.finish_move_button.disabled
-	game.request_escape_wound.rpc_id(1, 100, 5) # Cannot allocate to enemy.
+	game.request_escape_wound.rpc_id(1, game._escape_wound_choice_payload(100), 5) # Cannot allocate to enemy.
 	game._request_escape_wound()
 	passed = await at_revision(game, 6) and passed
+	for wait_attempt in range(20):
+		if not game.pieces[200].visible: break
+		await create_timer(0.1).timeout
 	passed = passed and not game.pieces[200].visible and game.state.pending_move.hazard_remaining == 0
 	game.selected = 201
 	game.request_move.rpc_id(1, 201, Vector2(5, -6.5), 6)
 	passed = await at_revision(game, 7) and passed
 	game._request_finish_movement(false)
 	passed = await at_revision(game, 8) and passed
-	game.request_escape_wound.rpc_id(1, 201, 5)
+	game.request_escape_wound.rpc_id(1, game._escape_wound_choice_payload(201), 5)
 	game.request_finish_movement.rpc_id(1, 7, false)
 	await create_timer(0.2).timeout
 	passed = passed and game.state.revision == 8 and game.state.squads[2].fell_back and game.state.last_morale[0].rolls.size() == 2 and not game.Combat.can_start_action(game.state, 2)

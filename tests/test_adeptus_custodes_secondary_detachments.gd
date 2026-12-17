@@ -2,6 +2,7 @@ extends SceneTree
 ## Focused checks for the eleven remaining Adeptus Custodes secondary detachments.
 const Rules = preload("res://scripts/edition_11/adeptus_custodes_rules.gd")
 const DetachmentCatalog = preload("res://scripts/edition_11/detachment_catalog.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 
 var failures := 0
 
@@ -90,9 +91,16 @@ func run() -> void:
 	_add(state, 2, 2, 2, "intercessor-squad", Vector2(10, 0), ["ADEPTUS ASTARTES", "INFANTRY"])
 	_enable(state, "might-of-the-moritoi")
 	check(Rules.moritoi_applies(state, 1), "Moritoi Ancients applies to Dreadnoughts")
-	check(Rules.oc_bonus(state, 1) == 2, "Moritoi Ancients adds 2 OC at starting strength")
+	check(Rules.oc_bonus(state, 1) == 2, "Moritoi Ancients adds 2 OC through the authoritative descriptor at starting strength")
 	state.squads[1]["starting_strength"] = 2
-	check(Rules.hit_reroll(state, 1, 1, 2, false) == "ones", "Moritoi Ancients re-rolls Hit 1s below starting strength")
+	check(Rules.hit_reroll(state, 1, 1, 2, false) == "none", "Moritoi Ancients legacy Hit re-roll branch is guarded after promotion")
+	var moritoi_ctx := {}
+	var moritoi_fired := EffectDescriptorEngine.apply_to_combat(state, 1, 2, 1, false, moritoi_ctx, {"keywords": {}})
+	check(str(moritoi_ctx.get("hit_reroll", "none")) == "ones" and moritoi_fired.any(func(row: Dictionary) -> bool: return str(row.get("id", "")) == "moritoi-hit-reroll"), "Moritoi Ancients authoritative descriptor re-rolls Hit 1s below starting strength once")
+	state.squads[1]["starting_strength"] = 4
+	var moritoi_wound_ctx := {}
+	EffectDescriptorEngine.apply_to_combat(state, 1, 2, 1, false, moritoi_wound_ctx, {"keywords": {}})
+	check(Rules.wound_reroll(state, 1, 1, 2, false) == "none" and str(moritoi_wound_ctx.get("wound_reroll", "none")) == "ones", "Moritoi Ancients authoritative descriptor re-rolls Wound 1s below half-strength once")
 
 	# Shadowkeepers: Wardens of the Dark Cells.
 	state = _state()
@@ -116,6 +124,11 @@ func run() -> void:
 	_add(state, 1, 1, 1, "custodian-guard-sodality", Vector2.ZERO, ["ADEPTUS CUSTODES", "INFANTRY", "TRUSTED SENTINEL"])
 	_enable(state, "honoured-companions")
 	check(Rules.companions_watch_applies(state, 1), "Companion's Watch applies to Trusted Sentinels")
+	state.mission["objectives"] = [{"kind": "marker", "position": Vector2.ZERO}]
+	check(Rules.wound_reroll(state, 1, 1, 2, false) == "none", "Companion's Watch legacy Wound re-roll branch is guarded after promotion")
+	var watch_ctx := {}
+	EffectDescriptorEngine.apply_to_combat(state, 1, 2, 1, false, watch_ctx, {"keywords": {}})
+	check(str(watch_ctx.get("wound_reroll", "none")) == "ones", "Companion's Watch authoritative descriptor re-rolls Wound 1s while within objective range once")
 
 	# Solar Watch: Talon Sortie.
 	state = _state()

@@ -78,10 +78,18 @@ static func position_error(state: Dictionary, model: int, position: Vector2, fac
 		if BaseGeometry.overlaps(placed_unit, state.units[id], EPSILON):
 			return "Deployment bases cannot overlap."
 	# Placement has no movement path or distance budget; check only its endpoint.
-	var projected := state.duplicate(true)
-	projected.units[model].position = position
-	projected.units[model].facing = target_facing
-	return Terrain.path_error(projected, model, position, -1.0, target_facing)
+	var original_position: Vector2 = unit.position
+	var had_facing := unit.has("facing")
+	var original_facing: float = float(unit.get("facing", 0.0))
+	unit.position = position
+	unit.facing = target_facing
+	var path_error := Terrain.path_error(state, model, position, -1.0, target_facing)
+	unit.position = original_position
+	if had_facing:
+		unit.facing = original_facing
+	else:
+		unit.erase("facing")
+	return path_error
 
 ## Candidate legal-ish relocation points for a model whose preview position
 ## fails deployment validation (e.g. a large oval base centered on the zone
@@ -104,6 +112,9 @@ static func nudge_points(state: Dictionary, player: int, model: int) -> Array[Ve
 	elif zone_value is Array and not (zone_value as Array).is_empty() and (zone_value as Array)[0] is Rect2:
 		zone = (zone_value as Array)[0]
 		has_zone = true
+	elif zone_value is Dictionary:
+		zone = DeploymentGeometry.zone_bounds(zone_value)
+		has_zone = true
 	if has_zone and zone.size.x > 0.0 and zone.size.y > 0.0:
 		var inset := float(unit.get("radius", 0.63)) + 0.1
 		if zone.size.x > inset * 2.0 and zone.size.y > inset * 2.0:
@@ -115,8 +126,29 @@ static func nudge_points(state: Dictionary, player: int, model: int) -> Array[Ve
 				points.append(Vector2(clamped.x, clampf(pos.y + dy, zone.position.y + inset, zone.position.y + zone.size.y - inset)))
 			for dx: float in [-4.0, 4.0]:
 				points.append(Vector2(clampf(pos.x + dx, zone.position.x + inset, zone.position.x + zone.size.x - inset), clamped.y))
+			var step := maxf(0.75, inset * 0.5 + 0.5)
+			var min_x := zone.position.x + inset
+			var max_x := zone.end.x - inset
+			var min_y := zone.position.y + inset
+			var max_y := zone.end.y - inset
+			var rows := int(floor((max_y - min_y) / step)) + 1
+			var cols := int(floor((max_x - min_x) / step)) + 1
+			if rows > 0 and cols > 0:
+				var span_x := float(cols - 1) * step
+				var span_y := float(rows - 1) * step
+				var origin_x := (min_x + max_x - span_x) * 0.5
+				var origin_y := (min_y + max_y - span_y) * 0.5
+				for row in range(rows):
+					for column in range(cols):
+						points.append(Vector2(origin_x + float(column) * step, origin_y + float(row) * step))
+				for row2 in range(rows):
+					for column2 in range(cols):
+						var ox := origin_x + float(column2) * step + (step * 0.5 if column2 < cols - 1 else -step * 0.5)
+						var oy := origin_y + float(row2) * step + (step * 0.5 if row2 < rows - 1 else -step * 0.5)
+						points.append(Vector2(ox, oy))
 	for step_idx: int in range(8):
-		points.append(pos + Vector2.from_angle(TAU * float(step_idx) / 8.0) * 3.0)
+		for dist: float in [1.0, 2.0, 3.0, 5.0, 8.0]:
+			points.append(pos + Vector2.from_angle(TAU * float(step_idx) / 8.0) * dist)
 	return points
 
 

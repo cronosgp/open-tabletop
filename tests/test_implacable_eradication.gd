@@ -24,12 +24,12 @@ func run() -> void:
 	# This rules exercise remains on isolated historical Necron profiles. It does
 	# not combine them with current Space Marine datasheets or certify the rule.
 	var selections := {1: necron.selection, 2: necron.selection}
-	var state := P.initial_state({"implacable_eradication": true}, selections)
+	var state := P.initial_state({"implacable_eradication": true, "legacy_necron_reference": true}, selections)
 	check(not state.has("error"), "Legacy Necron reference lists support the isolated training capability")
 	check(Ability.immortals(state, 2) and not Ability.immortals(state, 6), "Only canonical Immortals qualify")
 	check("implacable-eradication" in state.squads[2].enabled_abilities and "implacable-eradication" not in state.squads[2].disabled_abilities, "Ability metadata is enabled")
 	check(P.from_setup(state.saved_army_setup).pack_hash == state.pack_hash, "Saved army setup reproduces capability identity")
-	check(P.initial_state({}, selections).pack_hash != state.pack_hash, "Capability has its own match identity")
+	check(P.initial_state({"legacy_necron_reference": true}, selections).pack_hash != state.pack_hash, "Capability has its own match identity")
 	check(P.initial_state({"implacable_eradication": 1}).has("error"), "Options reject non-booleans")
 	check(Ability.mode(state, 2, 1) == "ones", "Outside objectives only ones are repeated")
 	state.units[100].position = Vector2(-9, 4)
@@ -62,7 +62,7 @@ func run() -> void:
 	check(twin.rerolled_wounds == [0, 1] and dice.offset == 8, "Twin-linked and ability form one reroll pool; failed replacements stay failed")
 	check(not A._validate(weapon, defender, {"wound_reroll": "anything"}).is_empty(), "Unknown reroll policies are rejected")
 	# Exercise the real declaration/allocation path, not just the dice helper.
-	var exchange := P.initial_state({"manual_allocation": false, "implacable_eradication": true}, selections)
+	var exchange := P.initial_state({"manual_allocation": false, "implacable_eradication": true, "legacy_necron_reference": true}, selections)
 	for id: int in exchange.units:
 		if id not in [200, 500]: exchange.units[id].wounds = 0
 	exchange.units[200].position = Vector2(0, -8)
@@ -79,18 +79,24 @@ func run() -> void:
 	exchange.units[500].position = Vector2(-9, 4)
 	exchange.units[200].position = Vector2(-7.5, 4)
 	plan = P.Combat.AttackPlan.prepare(exchange, 2, true, [{"model": 200, "target": 5, "amount": 2}], true)
-	check(plan.error.is_empty() and plan.batches[0].context.wound_reroll == "failed", "Melee declaration uses the same objective bonus")
+	check(plan.error.is_empty() and plan.batches[0].context.get("free_wound_reroll", false) and plan.batches[0].context.get("free_wound_reroll_source", "") == "Implacable Eradication", "Melee declaration uses the same objective bonus")
 	exchange.units[500].wounds = 0
-	check(plan.batches[0].context.wound_reroll == "failed", "Casualties do not change an already declared attack's eligibility")
+	check(plan.batches[0].context.get("free_wound_reroll", false) and plan.batches[0].context.get("free_wound_reroll_source", "") == "Implacable Eradication", "Casualties do not change an already declared attack's eligibility")
 	var game = load("res://scripts/main.gd").new()
 	root.add_child(game)
 	await process_frame
 	game.auto_models.button_pressed = false
 	game.implacable_eradication_choice.button_pressed = true
+	# Historical profile cannot combine with current unit abilities.
+	game.unit_abilities_choice.button_pressed = false
+	game.combat_doctrines_choice.button_pressed = false
 	game._start_prepared_match()
 	check(game.implacable_eradication and game.state.has("implacable_eradication"), "UI option reaches the prepared match")
 	game._save_match()
+	var saved_slot: int = game.active_save_slot
 	game._start_objectives()
+	# New-match slot rotation: return to the slot holding the saved match.
+	game._set_active_save_slot(saved_slot)
 	game._load_match()
 	check(game.implacable_eradication and game.implacable_eradication_choice.button_pressed, "Save/resume restores capability and checkbox")
 	game.queue_free()

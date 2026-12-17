@@ -13,4 +13,6 @@ The army picker preserves the original Space Marine mirror and adds both [tactic
 
 Necron profiles and interactions remain isolated in historical exercises and tests. They do not establish current-edition support. Another faction requires its own reconciled local catalog, implemented rules and admission evidence.
 
+The New Match army picker also lists the built-in [classic formations and curated battles](classic-formations-and-battles.md): 8 starter patrols, 27 Incursion formations covering all 23 factions (plus five Space Marine Chapter forces), and 13 one-click battles, all resolved from the consolidated local catalog and legality-checked locally. The three reference/tactical presets above keep their original identities and remain first in the picker; classic formations are appended after them and can be cloned into editable Army Builder drafts.
+
 See the [construction policy](../construction-catalog-policy.md), [support matrix](../project/support-matrix.md) and [saved-army guide](saved-army-matches.md).

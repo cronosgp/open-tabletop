@@ -1,5 +1,8 @@
 extends RefCounted
 const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
+const DeploymentGeometry = preload("res://scripts/edition_11/deployment_geometry.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
+const FactionRegistry = preload("res://scripts/edition_11/faction_registry.gd")
 const StratagemEffects = preload("res://scripts/edition_11/stratagem_effects.gd")
 const UnitPrevention = preload("res://scripts/edition_11/unit_prevention.gd")
 const RosterValidation = preload("res://scripts/edition_11/roster_validation.gd")
@@ -30,6 +33,7 @@ const Contact = preload("res://scripts/edition_11/contact_movement.gd")
 const Morale = preload("res://scripts/edition_11/morale.gd")
 const ContactActions = preload("res://scripts/edition_11/contact_actions.gd")
 const Terrain = preload("res://scripts/edition_11/terrain.gd")
+const MovementPathfinder = preload("res://scripts/edition_11/movement_pathfinder.gd")
 const ImplacableEradication = preload("res://scripts/edition_11/implacable_eradication.gd")
 const ObjectiveSecured = preload("res://scripts/edition_11/objective_secured.gd")
 const HailOfBolts = preload("res://scripts/edition_11/hail_of_bolts.gd")
@@ -330,7 +334,7 @@ static func _settle_vengeful_frame(state: Dictionary) -> void:
 		ResolutionFrames.complete(state, str(frame.frame_id))
 
 static func _settle_phase_start_frame(state: Dictionary) -> void:
-	var pending_choice: bool = Doctrines.needs_choice(state) or OathOfMoment.needs_choice(state) or VowedTarget.needs_choice(state) or not UnitActions.phase_decision(state).is_empty() or not state.get("fearsome_assault", {}).is_empty() or not state.get("feared-interrogator", {}).is_empty() or not state.get("death-mask-of-sanguinius", {}).is_empty() or not DetachmentStratagems.adamantine_pending(state).is_empty()
+	var pending_choice: bool = Doctrines.needs_choice(state) or OathOfMoment.needs_choice(state) or VowedTarget.needs_choice(state) or UnitActions.has_phase_decision(state) or not state.get("fearsome_assault", {}).is_empty() or not state.get("feared-interrogator", {}).is_empty() or not state.get("death-mask-of-sanguinius", {}).is_empty() or not DetachmentStratagems.adamantine_pending(state).is_empty()
 	var action_id := _phase_start_action_id(state)
 	var frame := ResolutionFrames.current(state)
 	if not frame.is_empty() and (str(frame.get("kind", "")) != "phase-start" or str(frame.get("action_id", "")) != action_id): return
@@ -516,7 +520,10 @@ static func movement_remaining(state: Dictionary, id: int) -> float:
 	var pinned_penalty := float(Geomancer.movement_penalty(state, int(unit.squad)))
 	var NecronObelisk = load("res://scripts/edition_11/necron_obelisk.gd")
 	var base_movement: float = float(NecronObelisk.movement_characteristic(state, int(unit.squad), float(unit.movement)))
-	return maxf(0.0, base_movement + bonus + characteristic_bonus - take_to_skies_penalty - stasis_penalty - pinned_penalty - spent)
+	# Authoritative move_bonus descriptors are evaluated through the faction
+	# rules dispatch above (AdMechRules.move_bonus) so they are applied once.
+	var declarative_move := 0.0
+	return maxf(0.0, base_movement + bonus + characteristic_bonus + declarative_move - take_to_skies_penalty - stasis_penalty - pinned_penalty - spent)
 
 static func transdimensional_endpoint_error(state: Dictionary, squad: int) -> String:
 	if not bool(state.get("pending_move", {}).get("transdimensional_displacement", false)) or int(state.pending_move.get("squad", -1)) != squad: return ""
@@ -835,6 +842,13 @@ static func begin_movement(state: Dictionary, player: int, model: int, move_type
 		draft.translocation_shroud_advance = true
 		draft.raw_bonus = 6
 		draft.bonus = 6 + UnitAbilities.advance_modifier(state, squad) + Doctrines.advance_bonus(state, squad)
+	if move_type == "advance":
+		var fixed_advance := FactionRegistry.hook_advance_override(state, squad)
+		if fixed_advance > 0:
+			if use_sudden_onslaught: return "This unit's fixed Advance replaces the Advance roll; Sudden Onslaught cannot be used."
+			draft.fixed_advance = true
+			draft.raw_bonus = fixed_advance
+			draft.bonus = fixed_advance + UnitAbilities.advance_modifier(state, squad) + Doctrines.advance_bonus(state, squad)
 	if move_type == "advance" and UnitAbilities.has(state, squad, "wind-walker"):
 		if use_sudden_onslaught: return "Wind Walker already changes this Advance roll to 6."
 		draft.wind_walker_to_six = true
@@ -846,7 +860,7 @@ static func begin_movement(state: Dictionary, player: int, model: int, move_type
 		state.unit_abilities.veil_of_time_pending.erase(squad)
 	var fortification_hazard_auto_pass := move_type == "desperate_escape" and Fortifications.fall_back_hazard_auto_pass(state, squad)
 	draft.fortification_hazard_auto_pass = fortification_hazard_auto_pass
-	if (move_type == "advance" or (move_type == "desperate_escape" and not fortification_hazard_auto_pass)) and not use_sudden_onslaught and not draft.get("translocation_shroud_advance", false):
+	if (move_type == "advance" or (move_type == "desperate_escape" and not fortification_hazard_auto_pass)) and not use_sudden_onslaught and not draft.get("translocation_shroud_advance", false) and not draft.get("fixed_advance", false):
 		if not roller.is_valid(): return "This move requires host dice."
 		var dice := Attacks.Dice.new(roller)
 		if move_type == "advance": draft.bonus = dice.d6()
@@ -869,7 +883,7 @@ static func begin_movement(state: Dictionary, player: int, model: int, move_type
 		var sudden_modifier := UnitAbilities.advance_modifier(state, squad) + Doctrines.advance_bonus(state, squad)
 		draft.bonus += sudden_modifier
 		state.last_command_roll = {"kind": "after_advance_roll", "squad": squad, "original_rolls": [], "rolls": [6], "rerolled": false, "source": DetachmentStratagems.SUDDEN_ONSLAUGHT}
-	elif move_type == "advance" and not draft.get("translocation_shroud_advance", false):
+	elif move_type == "advance" and not draft.get("translocation_shroud_advance", false) and not draft.get("fixed_advance", false):
 		var opened := Stratagems.open_roll(state, player, squad, "after_advance_roll", [draft.bonus], draft, Doctrines.wrath_of_the_chapter(state, squad))
 		if DetachmentStratagems.sudden_led_advance(state, squad):
 			if opened: state.stratagems.pending.sudden = true
@@ -922,6 +936,7 @@ static func begin_movement(state: Dictionary, player: int, model: int, move_type
 	var message := "%s selected %s." % [state.squads[squad].name, move_type.replace("_", " ")]
 	if move_type == "advance":
 		if draft.get("translocation_shroud_advance", false): message += " Advance +%d inches (Translocation Shroud)." % draft.bonus
+		elif draft.get("fixed_advance", false): message += " Advance fixed: %d inches." % draft.bonus
 		else: message += " Advance %s: %d inches." % ["roll: 6 (Sudden Onslaught, 1 CP)" if use_sudden_onslaught else "roll", draft.bonus]
 	if move_type == "desperate_escape" and fortification_hazard_auto_pass: message += " Its Desperate Escape Hazard rolls automatically pass because it is engaged only with FORTIFICATION units."
 	elif move_type == "desperate_escape": message += " Hazard rolls: %s; allocate %d mortal wounds before moving." % [str(draft.hazard_rolls), state.pending_move.hazard_remaining]
@@ -1038,10 +1053,48 @@ static func start_action(state: Dictionary, player: int, model: int, objective: 
 static func _movement_validation_result(code: String, reason: String = "", recovery: String = "", details: Array = [], primary_model: int = -1) -> Dictionary:
 	return {"valid": reason.is_empty(), "code": "valid" if reason.is_empty() else code, "reason": reason, "recovery": recovery, "details": details.duplicate(true), "primary_model": primary_model}
 
-static func validate_move_result(state: Dictionary, player: int, id: int, destination: Vector2, revision: int, destination_elevation: float = -1.0, destination_facing: float = NAN) -> Dictionary:
-	var continuation_action_id := _pending_movement_action_id(state)
-	var error := _command_error(state, player, revision, continuation_action_id)
-	if not error.is_empty(): return _movement_validation_result("command_blocked", error, "Resolve the current decision before moving.")
+## Resolves the movement cost for one staged segment. The straight-segment
+## validator stays the fast path; when terrain or a required elevation change
+## blocks it (for example starting >1/2" from a ruin wall before climbing),
+## MovementPathfinder.distance_to supplies a validated multi-waypoint route
+## including vertical distance, while Pivot Value is deducted through the same
+## movement budget (horizontal + vertical + pivot). `maximum` and `pivot_fee`
+## are passed explicitly so callers keep their already-paid pivot state.
+static func _resolve_move_route(state: Dictionary, id: int, destination: Vector2, target_elevation: float, destination_facing: float, maximum: float, pivot_fee: float) -> Dictionary:
+	var unit: Dictionary = state.units[id]
+	var current_elevation: float = float(unit.get("elevation", 0.0))
+	var ignores_vertical: bool = Terrain.ignores_vertical_movement(state, id)
+	var origin_position: Vector2 = unit.position
+	var horizontal: float = origin_position.distance_to(destination)
+	var vertical: float = 0.0 if ignores_vertical else absf(target_elevation - current_elevation)
+	var straight_distance: float = horizontal + vertical
+	var fixed_vertical: float = vertical
+	var route_allowance: float = maxf(0.0, maximum - maxf(0.0, pivot_fee))
+	var pending_move: Dictionary = state.get("pending_move", {})
+	var move_type: String = str(pending_move.get("move_type", "normal"))
+	var through_enemies: bool = move_type == "desperate_escape"
+	var through_models: bool = bool(pending_move.get("transdimensional_displacement", false))
+	if Contact.clear_path(state, id, destination, route_allowance, through_enemies, through_models, target_elevation, move_type, destination_facing):
+		return {"ok": true, "distance": straight_distance, "straight_distance": straight_distance, "horizontal": horizontal, "vertical": fixed_vertical, "ignores_vertical": ignores_vertical, "pivot_fee": pivot_fee, "used_pathfinder": false, "terrain_error": "", "reason": ""}
+	var route_distance: float = INF
+	# Multi-waypoint fallback is scoped to elevation changes (climbing onto or
+	# descending from supported floors, including floor-to-floor or ground
+	# detours); flat ground movement keeps its existing straight-segment
+	# validation and deterministic golden-master trajectories.
+	var vertical_move: bool = absf(target_elevation - current_elevation) > 0.001 or current_elevation > 0.001 or target_elevation > 0.001
+	if vertical_move and destination.is_finite() and target_elevation >= 0.0:
+		var pathfinder = MovementPathfinder.new(state, id, maximum, move_type, true, [], pivot_fee)
+		route_distance = float(pathfinder.distance_to(destination, target_elevation))
+	var terrain_error: String = Terrain.path_error(state, id, destination, target_elevation, destination_facing)
+	if not is_finite(route_distance) or is_inf(route_distance) or route_distance + pivot_fee > maximum + 0.001:
+		return {"ok": false, "distance": INF, "straight_distance": straight_distance, "horizontal": horizontal, "vertical": fixed_vertical, "ignores_vertical": ignores_vertical, "pivot_fee": pivot_fee, "used_pathfinder": true, "terrain_error": terrain_error, "reason": terrain_error if not terrain_error.is_empty() else "The base cannot cross terrain, a blocking model base, or the board edge."}
+	return {"ok": true, "distance": route_distance, "straight_distance": straight_distance, "horizontal": horizontal, "vertical": fixed_vertical, "ignores_vertical": ignores_vertical, "pivot_fee": pivot_fee, "used_pathfinder": true, "terrain_error": terrain_error, "reason": ""}
+
+static func validate_move_result(state: Dictionary, player: int, id: int, destination: Vector2, revision: int, destination_elevation: float = -1.0, destination_facing: float = NAN, include_route: bool = false, skip_command_check: bool = false) -> Dictionary:
+	if not skip_command_check:
+		var continuation_action_id := _pending_movement_action_id(state)
+		var error := _command_error(state, player, revision, continuation_action_id)
+		if not error.is_empty(): return _movement_validation_result("command_blocked", error, "Resolve the current decision before moving.")
 	if state.phase != "movement": return _movement_validation_result("wrong_phase", "Moves are allowed only in the Movement phase.", "Wait until the Movement phase.")
 	if not state.units.has(id) or state.units[id].wounds <= 0: return _movement_validation_result("model_unavailable", "Select a living miniature.", "Select a living model on the battlefield.")
 	var unit: Dictionary = state.units[id]
@@ -1067,28 +1120,42 @@ static func validate_move_result(state: Dictionary, player: int, id: int, destin
 	if total_cost > remaining + 0.001:
 		var pivot_note := " (incl. %.0f\" pivot)" % pivot_fee if pivot_fee > 0.0 else ""
 		return _movement_validation_result("exceeds_movement", "Exceeds movement: %.2f inches requested%s, %.2f remaining." % [total_cost, pivot_note, remaining], "Choose a destination within the remaining movement allowance.")
-	var move_type := str(state.pending_move.get("move_type", "normal"))
-	var through_enemies: bool = move_type == "desperate_escape"
-	var through_models: bool = bool(state.pending_move.get("transdimensional_displacement", false))
-	if not Contact.clear_path(state, id, destination, remaining - pivot_fee, through_enemies, through_models, target_elevation, move_type, target_facing):
-		var terrain_error := Terrain.path_error(state, id, destination, target_elevation, target_facing)
+	var route := _resolve_move_route(state, id, destination, target_elevation, target_facing, remaining, pivot_fee)
+	if not bool(route.get("ok", false)):
+		var terrain_error := str(route.get("terrain_error", ""))
 		if not terrain_error.is_empty(): return _movement_validation_result("terrain_blocked", terrain_error, "Choose a route around the terrain feature.")
 		return _movement_validation_result("path_blocked", "The base cannot cross terrain, a blocking model base, or the board edge.", "Choose a clear route that stays on the battlefield.")
+	var route_cost := float(route.get("distance", distance))
+	if route_cost + pivot_fee > remaining + 0.001:
+		var route_pivot_note := " (incl. %.0f\" pivot)" % pivot_fee if pivot_fee > 0.0 else ""
+		return _movement_validation_result("exceeds_movement", "Exceeds movement: %.2f inches requested%s, %.2f remaining." % [route_cost + pivot_fee, route_pivot_note, remaining], "Choose a destination within the remaining movement allowance.")
 	var dest_unit := unit.duplicate(false)
 	dest_unit.position = destination
 	dest_unit.facing = target_facing
 	for other: int in state.units:
 		if other == id or state.units[other].wounds <= 0 or not state.units[other].get("on_battlefield", true): continue
-		if absf(target_elevation - float(state.units[other].get("elevation", 0.0))) > 0.001: continue
-		if BaseGeometry.overlaps(dest_unit, state.units[other], 0.001):
+		var other_unit: Dictionary = state.units[other]
+		if absf(target_elevation - float(other_unit.get("elevation", 0.0))) > 0.001: continue
+		var other_pos: Vector2 = other_unit.get("position", Vector2.ZERO)
+		if absf(destination.x - other_pos.x) > 25.0 or absf(destination.y - other_pos.y) > 25.0: continue
+		if BaseGeometry.overlaps(dest_unit, other_unit, 0.001):
 			return _movement_validation_result("destination_overlap", "Bases cannot overlap at the destination.", "Choose a free destination that leaves space between bases.")
 	# Engagement is checked after the entire unit move, not along its path.
-	return _movement_validation_result("valid")
+	var valid := _movement_validation_result("valid")
+	valid["route_distance"] = route_cost + pivot_fee
+	valid["horizontal_cost"] = float(route.get("horizontal", unit.position.distance_to(destination)))
+	valid["vertical_cost"] = float(route.get("vertical", 0.0))
+	valid["pivot_fee"] = pivot_fee
+	valid["ignores_vertical"] = bool(route.get("ignores_vertical", false))
+	valid["used_pathfinder"] = bool(route.get("used_pathfinder", false))
+	if include_route:
+		valid["_route"] = route
+	return valid
 
 static func validate_move(state: Dictionary, player: int, id: int, destination: Vector2, revision: int, destination_elevation: float = -1.0, destination_facing: float = NAN) -> String:
 	return str(validate_move_result(state, player, id, destination, revision, destination_elevation, destination_facing).get("reason", "Movement validation failed."))
 
-static func _stage_validated_move(state: Dictionary, id: int, destination: Vector2, destination_elevation: float = -1.0, destination_facing: float = NAN) -> Dictionary:
+static func _stage_validated_move(state: Dictionary, id: int, destination: Vector2, destination_elevation: float = -1.0, destination_facing: float = NAN, route_override: Dictionary = {}) -> Dictionary:
 	var squad: int = state.units[id].squad
 	if state.pending_move.is_empty():
 		if _begin_movement_frame(state, squad, "movement-placement").is_empty():
@@ -1099,9 +1166,13 @@ static func _stage_validated_move(state: Dictionary, id: int, destination: Vecto
 	var current_facing := float(state.units[id].get("facing", 0.0))
 	var target_facing := current_facing if is_nan(destination_facing) else wrapf(destination_facing, -PI, PI)
 	var facing_changed := absf(angle_difference(current_facing, target_facing)) > 0.001
-	var distance := Terrain.movement_distance(state.units[id].position, current_elevation, destination, target_elevation, Terrain.ignores_vertical_movement(state, id))
 	var pivoted_map: Dictionary = state.pending_move.get("pivoted", {})
 	var pivot_fee := BaseGeometry.pivot_cost(state.units[id], current_facing, target_facing) if (facing_changed and not bool(pivoted_map.get(id, false))) else 0.0
+	var remaining_before := movement_remaining(state, id)
+	var route: Dictionary = route_override if not route_override.is_empty() else _resolve_move_route(state, id, destination, target_elevation, target_facing, remaining_before, pivot_fee)
+	var distance := float(route.get("distance", Terrain.movement_distance(state.units[id].position, current_elevation, destination, target_elevation, Terrain.ignores_vertical_movement(state, id))))
+	if not bool(route.get("ok", false)) or not is_finite(distance) or is_inf(distance):
+		distance = Terrain.movement_distance(state.units[id].position, current_elevation, destination, target_elevation, Terrain.ignores_vertical_movement(state, id))
 	var total_cost := distance + pivot_fee
 	var pending_paths: Dictionary = state.pending_move.get("paths", {}).duplicate(true)
 	var path: Array = pending_paths.get(id, [])
@@ -1208,9 +1279,9 @@ static func move_batch_result(state: Dictionary, player: int, placements: Array,
 		var dest := entry.destination as Vector2
 		var elev := float(entry.destination_elevation)
 		var facing := float(entry.facing)
-		var validation := validate_move_result(working, player, id, dest, revision, elev, facing)
+		var validation := validate_move_result(working, player, id, dest, revision, elev, facing, true, true)
 		if bool(validation.get("valid", false)):
-			var staged := _stage_validated_move(working, id, dest, elev, facing)
+			var staged := _stage_validated_move(working, id, dest, elev, facing, validation.get("_route", {}))
 			if staged.has("error_result"):
 				var err_res: Dictionary = staged.error_result
 				blocked.append({"model": id, "destination": dest, "destination_elevation": elev, "code": str(err_res.get("code", "movement_blocked")), "reason": str(err_res.get("reason", "Movement staging failed.")), "recovery": str(err_res.get("recovery", "Choose another destination."))})
@@ -1814,6 +1885,8 @@ static func stage_contact_move_result(state: Dictionary, player: int, model: int
 	var pivoted_map: Dictionary = state.pending_contact.get("pivoted", {})
 	var pivot_fee := BaseGeometry.pivot_cost(state.units[model], current_facing, target_facing) if (facing_changed and not bool(pivoted_map.get(model, false))) else 0.0
 	var segment_distance := Terrain.movement_distance(state.units[model].position, origin_elevation, destination, target_elevation, Terrain.ignores_vertical_movement(state, model))
+	var route := ContactActions.resolved_segment_route(state, model, destination, target_elevation, target_facing, ContactActions.remaining(state, model), pivot_fee)
+	if bool(route.get("ok", false)): segment_distance = float(route.get("distance", segment_distance))
 	state.pending_contact.spent[model] = float(state.pending_contact.spent.get(model, 0.0)) + segment_distance + pivot_fee
 	if facing_changed:
 		pivoted_map[model] = true
@@ -2209,10 +2282,10 @@ static func resolve_attack_plan(state: Dictionary, player: int, attacker: int, e
 			state.clear()
 			state.merge(waiting, true)
 			return {"error": "", "message": message, "pools": []}
-	return _continue_attack_declaration(state, declaration, roller)
+	return _continue_attack_declaration(state, declaration, roller, prepared if not point_blank_available else {})
 
-static func _continue_attack_declaration(state: Dictionary, declaration: Dictionary, roller: Callable) -> Dictionary:
-	var prepared := AttackPlan.prepare(state, int(declaration.squad), bool(declaration.melee), declaration.entries, bool(declaration.use_lethal), int(declaration.hail_target), bool(declaration.get("indirect_shooting", false)))
+static func _continue_attack_declaration(state: Dictionary, declaration: Dictionary, roller: Callable, prepared_override: Dictionary = {}) -> Dictionary:
+	var prepared: Dictionary = prepared_override if not prepared_override.is_empty() else AttackPlan.prepare(state, int(declaration.squad), bool(declaration.melee), declaration.entries, bool(declaration.use_lethal), int(declaration.hail_target), bool(declaration.get("indirect_shooting", false)))
 	if not prepared.error.is_empty(): return prepared
 	var waiting := state.duplicate(true)
 	var index := int(declaration.get("reaction_index", 0))
@@ -2567,7 +2640,9 @@ static func _continue_attack_declaration(state: Dictionary, declaration: Diction
 			_event(state, message)
 			return {"error": "", "message": message, "pools": []}
 		declaration.atavistic_instigation_checked = true
-	var final_prepared := AttackPlan.prepare(state, int(declaration.squad), bool(declaration.melee), declaration.entries, bool(declaration.use_lethal), int(declaration.hail_target), bool(declaration.get("indirect_shooting", false)))
+	var final_prepared: Dictionary = prepared
+	if final_prepared.is_empty():
+		final_prepared = AttackPlan.prepare(state, int(declaration.squad), bool(declaration.melee), declaration.entries, bool(declaration.use_lethal), int(declaration.hail_target), bool(declaration.get("indirect_shooting", false)))
 	if not final_prepared.error.is_empty(): return final_prepared
 	if not bool(declaration.melee) and DetachmentStratagems.medusa_power_snap_shooting(state, int(declaration.squad)):
 		var snap_batches: Array = final_prepared.get("batches", [])
@@ -3087,32 +3162,38 @@ static func allocate_hazard(state: Dictionary, player: int, model: int, revision
 	if revision != state.revision: return "State changed; synchronize before allocating."
 	var error := Hazard.choice_error(state, player, model)
 	if not error.is_empty(): return error
-	var attack_action_id := _attack_resolution_action_id(state)
-	var frame_error := _resume_attack_resolution_frame(state, "attack-hazard-allocation")
+	# Work on a duplicate and merge only on success: resuming the attack
+	# frame mutates state, so a later prevention/commit failure must not
+	# leave the match changed (failed commands are atomic).
+	var working := state.duplicate(true)
+	var attack_action_id := _attack_resolution_action_id(working)
+	var frame_error := _resume_attack_resolution_frame(working, "attack-hazard-allocation")
 	if not frame_error.is_empty(): return frame_error
-	var pending: Dictionary = state.pending_hazard
-	var prevention := Attacks.Prevention.resolve(1, state.units[model].wounds, UnitPrevention.rules(state, model), "mortal", roller)
+	var pending: Dictionary = working.pending_hazard
+	var prevention := Attacks.Prevention.resolve(1, working.units[model].wounds, UnitPrevention.rules(working, model), "mortal", roller)
 	if not prevention.error.is_empty(): return prevention.error
-	state.units[model].wounds -= prevention.lost
-	if state.units[model].wounds <= 0: DetachmentStratagems.record_destroyed(state, model)
-	for cenobyte: int in ChaplainGrimaldus.destroy_cenobytes(state, model): DetachmentStratagems.record_destroyed(state, cenobyte)
+	working.units[model].wounds -= prevention.lost
+	if working.units[model].wounds <= 0: DetachmentStratagems.record_destroyed(working, model)
+	for cenobyte: int in ChaplainGrimaldus.destroy_cenobytes(working, model): DetachmentStratagems.record_destroyed(working, cenobyte)
 	pending.remaining -= 1
 	pending.resolved.hazardous.allocations.append(model)
 	if not pending.resolved.hazardous.has("prevention"): pending.resolved.hazardous.prevention = []
 	pending.resolved.hazardous.prevention.append(prevention)
-	if pending.remaining == 0 or living(state, pending.squad).is_empty():
+	if pending.remaining == 0 or living(working, pending.squad).is_empty():
 		pending.resolved.hazardous.discarded = pending.remaining
-		state.pending_hazard = {}
-		var committed := _commit_finished_attack(state, pending.squad, pending.player, pending.entries, pending.melee, pending.prepared, pending.resolved, roller)
+		working.pending_hazard = {}
+		var committed := _commit_finished_attack(working, pending.squad, pending.player, pending.entries, pending.melee, pending.prepared, pending.resolved, roller)
 		if not committed.error.is_empty(): return committed.error
-		frame_error = _complete_attack_resolution_frame(state, attack_action_id)
+		frame_error = _complete_attack_resolution_frame(working, attack_action_id)
 		if not frame_error.is_empty(): return frame_error
-		var charge_frame_error := _settle_charge_frame_after_reaction(state)
+		var charge_frame_error := _settle_charge_frame_after_reaction(working)
 		if not charge_frame_error.is_empty(): return charge_frame_error
-	else: _event(state, "Hazardous mortal wound allocated to model %d." % model)
-	if not state.get("pending_hazard", {}).is_empty():
-		frame_error = _suspend_attack_resolution_frame(state, attack_action_id, "attack-hazard-allocation")
+	else: _event(working, "Hazardous mortal wound allocated to model %d." % model)
+	if not working.get("pending_hazard", {}).is_empty():
+		frame_error = _suspend_attack_resolution_frame(working, attack_action_id, "attack-hazard-allocation")
 		if not frame_error.is_empty(): return frame_error
+	state.clear()
+	state.merge(working, true)
 	return ""
 
 static func fight(state: Dictionary, player: int, attacker: int, target: int, revision: int, roller: Callable) -> Dictionary:
@@ -3166,13 +3247,13 @@ static func select_combat_doctrine(state: Dictionary, player: int, doctrine: Str
 		state.cp[1] += 1
 		state.cp[2] += 1
 		state.combat_doctrines.cp_pending_turn = -1
-		if OathOfMoment.needs_choice(state) or VowedTarget.needs_choice(state) or not UnitActions.phase_decision(state).is_empty():
+		if OathOfMoment.needs_choice(state) or VowedTarget.needs_choice(state) or UnitActions.has_phase_decision(state):
 			var suspend_error := ResolutionFrames.suspend(state, doctrine_frame_id, "phase-start-unit-abilities")
 			if not suspend_error.is_empty(): return suspend_error
 		else:
 			var complete_error := ResolutionFrames.complete(state, doctrine_frame_id)
 			if not complete_error.is_empty(): return complete_error
-	_event(state, "Player %d: %s (11e Combat Doctrines; Gladius extra use %s)." % [player, Doctrines.NAMES[doctrine], "spent" if state.combat_doctrines.extra_used.get(player, false) else "available"] if Doctrines.detachment_for(state, player) == "gladius" else "Player %d: %s (11e Combat Doctrines; %s detachment)." % [player, Doctrines.NAMES[doctrine], Doctrines.detachment_for(state, player).capitalize()])
+	_event(state, "Player %d: %s (11e Combat Doctrines; Gladius extra use %s)." % [player, Doctrines.NAMES[doctrine], "spent" if state.combat_doctrines.extra_used.get(player, false) else "available"] if Doctrines.has_detachment(state, player, "gladius") else "Player %d: %s (11e Combat Doctrines; %s detachment)." % [player, Doctrines.NAMES[doctrine], Doctrines.detachment_for(state, player).capitalize()])
 	return ""
 
 static func select_awakened_attachment(state: Dictionary, player: int, bodyguard: int, revision: int) -> String:
@@ -3218,7 +3299,7 @@ static func unit_action(state: Dictionary, player: int, selected: Dictionary, po
 	var reanimation_kind_before_choice := str(Reanimation.pending(working).get("kind", ""))
 	var was_reanimation := not reanimation_kind_before_choice.is_empty()
 	var phase_start_frame_id := ""
-	if not UnitActions.phase_decision(working).is_empty() or not working.get("fearsome_assault", {}).is_empty() or not working.get("feared-interrogator", {}).is_empty() or not working.get("death-mask-of-sanguinius", {}).is_empty() or not DetachmentStratagems.adamantine_pending(working).is_empty():
+	if UnitActions.has_phase_decision(working) or not working.get("fearsome_assault", {}).is_empty() or not working.get("feared-interrogator", {}).is_empty() or not working.get("death-mask-of-sanguinius", {}).is_empty() or not DetachmentStratagems.adamantine_pending(working).is_empty():
 		var action_id := _phase_start_action_id(working)
 		var current_frame := ResolutionFrames.current(working)
 		if current_frame.is_empty() or (str(current_frame.get("kind", "")) == "phase-start" and str(current_frame.get("action_id", "")) == action_id):

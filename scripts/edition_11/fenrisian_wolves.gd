@@ -16,17 +16,26 @@ static func open_after_enemy_move(state: Dictionary, moved_squad: int) -> void:
 	if state.get("phase", "") != "movement" or not state.get("squads", {}).has(moved_squad): return
 	if int(state.squads[moved_squad].get("owner", -1)) != int(state.get("active", -1)): return
 	var owner := 3 - int(state.active)
-	var eligible: Array[int] = []
-	for candidate: int in state.squads:
-		var squad: Dictionary = state.squads[candidate]
-		if int(squad.get("owner", -1)) != owner or Queue.engaged(state, candidate): continue
-		var candidate_models := Geometry.alive(state, candidate)
-		if candidate_models.is_empty() or UnitAbilities.identity(state.units[candidate_models[0]]) != "fenrisian-wolves": continue
+	var squads_map: Dictionary = state.get("squads", {})
+	var wolf_candidates: Array[int] = []
+	for model: int in state.units:
+		var unit: Dictionary = state.units[model]
+		if int(unit.get("owner", -1)) != owner or int(unit.get("wounds", 0)) <= 0 or not unit.get("on_battlefield", true): continue
+		if UnitAbilities.identity(unit) != "fenrisian-wolves": continue
+		var candidate := int(unit.get("squad", -1))
+		if candidate in wolf_candidates or not squads_map.has(candidate): continue
 		if not UnitAbilities.has(state, candidate, "predatory-instinct") or state.unit_abilities.used.has(_used_key(candidate, int(state.get("round", 0)))): continue
+		wolf_candidates.append(candidate)
+	if wolf_candidates.is_empty(): return
+	var moved_models := Geometry.alive(state, moved_squad)
+	if moved_models.is_empty(): return
+	var eligible: Array[int] = []
+	for candidate: int in wolf_candidates:
+		if Queue.engaged(state, candidate): continue
 		var distance := INF
 		for model: int in Geometry.alive(state, candidate):
 			if not state.units[model].get("on_battlefield", true): continue
-			for target: int in Geometry.alive(state, moved_squad):
+			for target: int in moved_models:
 				if not state.units[target].get("on_battlefield", true): continue
 				distance = minf(distance, Geometry.edge(state.units[model], state.units[target]))
 		if distance <= 8.001: eligible.append(candidate)

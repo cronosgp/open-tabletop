@@ -48,8 +48,10 @@ var inspector_box: VBoxContainer
 var obj_label_edit: LineEdit
 var obj_x_spin: SpinBox
 var obj_z_spin: SpinBox
+var obj_rot_spin: SpinBox
 var rot_buttons: Dictionary = {}
 var rules_summary_label: Label
+var surface_height_rows: VBoxContainer
 var visual_style_picker: OptionButton
 var duplicate_obj_button: Button
 var delete_obj_button: Button
@@ -248,7 +250,7 @@ func _build_left_dock(parent: Control) -> void:
 
 	group_picker = OptionButton.new()
 	group_picker.name = "CatalogGroupPicker"
-	for entry: Array in [["", "All Terrain"], ["ruins", "Ruins (Dense)"], ["barricades", "Barricades (Light)"], ["wreckage", "Wreckage & Rubble"], ["objectives", "Objectives"]]:
+	for entry: Array in [["", "All Terrain"], ["armageddon", "Armageddon (11e Official)"], ["ruins", "Ruins (Dense)"], ["barricades", "Barricades (Light)"], ["wreckage", "Wreckage & Rubble"], ["objectives", "Objectives"]]:
 		group_picker.add_item(str(entry[1]))
 		group_picker.set_item_metadata(group_picker.item_count - 1, str(entry[0]))
 	group_picker.item_selected.connect(func(_idx: int): _refresh_catalog_list())
@@ -269,7 +271,7 @@ func _build_left_dock(parent: Control) -> void:
 	placement_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	placement_status_label.add_theme_font_size_override("font_size", 12)
 	placement_status_label.add_theme_color_override("font_color", WorkspaceTheme.MUTED)
-	placement_status_label.text = UiText.t("UI_EDITOR_PLACE_HINT", "Select an object above, then click the board to place. Q/E rotates 90°.")
+	placement_status_label.text = UiText.t("UI_EDITOR_PLACE_HINT", "Select an object above, then click the board to place. Q/E rotates 15° (Shift+Q/E rotates 90°).")
 	objects_tab.add_child(placement_status_label)
 
 	cancel_place_button = _compact_button(objects_tab, UiText.t("UI_EDITOR_CANCEL_PLACE", "Cancel Placement"))
@@ -293,20 +295,45 @@ func _build_left_dock(parent: Control) -> void:
 
 	preset_picker = OptionButton.new()
 	preset_picker.name = "PresetClonePicker"
-	for entry: Array in [
-		["ca-2026-27-take-and-hold-mirror-a-v1", "CA Take & Hold A"],
-		["ca-2026-27-take-and-hold-mirror-b-v1", "CA Take & Hold B"],
-		["ca-2026-27-take-and-hold-mirror-c-v1", "CA Take & Hold C"],
-		["ca-2026-27-dawn-of-war-a-v1", "CA Dawn of War A"],
-		["ca-2026-27-search-and-destroy-a-v1", "CA Search & Destroy A"],
-		["ca-2026-27-crucible-of-battle-a-v1", "CA Crucible of Battle A"],
-		["ca-2026-27-sweeping-engagement-a-v1", "CA Sweeping Engagement A"],
-		["ca-2026-27-tipping-point-a-v1", "CA Tipping Point A"],
+	var editor_mirror: Array[Array] = []
+	var editor_cross: Array[Array] = []
+	var editor_single: Array[Array] = []
+	for board_id: String in BattlefieldMap.official_board_ids():
+		var board: Dictionary = BattlefieldMap.official_board(board_id)
+		var label := "Official: %s" % str(board.get("name", board_id))
+		if "-mirror-" in board_id:
+			editor_mirror.append([board_id, label])
+		elif "-vs-" in board_id:
+			editor_cross.append([board_id, label])
+		else:
+			editor_single.append([board_id, label])
+	var editor_legacy: Array[Array] = [
+		["ca-2026-27-take-and-hold-mirror-a-v1", "Legacy Proxy: CA Take & Hold A"],
+		["ca-2026-27-take-and-hold-mirror-b-v1", "Legacy Proxy: CA Take & Hold B"],
+		["ca-2026-27-take-and-hold-mirror-c-v1", "Legacy Proxy: CA Take & Hold C"],
+		["ca-2026-27-dawn-of-war-a-v1", "Legacy Proxy: CA Dawn of War A"],
+		["ca-2026-27-search-and-destroy-a-v1", "Legacy Proxy: CA Search & Destroy A"],
+		["ca-2026-27-crucible-of-battle-a-v1", "Legacy Proxy: CA Crucible of Battle A"],
+		["ca-2026-27-sweeping-engagement-a-v1", "Legacy Proxy: CA Sweeping Engagement A"],
+		["ca-2026-27-tipping-point-a-v1", "Legacy Proxy: CA Tipping Point A"],
 		["terrain-11e-v1", "Standard Practice"],
 		["terrain-11e-multi-storey-practice-v1", "Multi-Storey Practice"],
+	]
+	for group_pair: Array in [
+		["Mirror Layouts (15)", editor_mirror],
+		["Cross-Disposition Layouts (30)", editor_cross],
+		["Single-Map & Skirmish (7)", editor_single],
+		["Legacy Proxies & Practice", editor_legacy],
 	]:
-		preset_picker.add_item(str(entry[1]))
-		preset_picker.set_item_metadata(preset_picker.item_count - 1, str(entry[0]))
+		var group_title := str(group_pair[0])
+		var group_items: Array[Array] = group_pair[1]
+		if group_items.is_empty():
+			continue
+		if preset_picker.item_count > 0:
+			preset_picker.add_separator(group_title)
+		for entry: Array in group_items:
+			preset_picker.add_item(str(entry[1]))
+			preset_picker.set_item_metadata(preset_picker.item_count - 1, str(entry[0]))
 	maps_tab.add_child(preset_picker)
 
 	clone_preset_button = _compact_button(maps_tab, UiText.t("UI_EDITOR_CLONE_PRESET", "Clone Selected Preset"))
@@ -397,6 +424,7 @@ func _build_right_dock(parent: Control) -> void:
 	pos_row.add_theme_constant_override("separation", 6)
 	inspector_box.add_child(pos_row)
 	obj_x_spin = SpinBox.new()
+	obj_x_spin.focus_mode = Control.FOCUS_ALL
 	obj_x_spin.prefix = "X "
 	obj_x_spin.suffix = "\""
 	obj_x_spin.min_value = -60.0
@@ -410,6 +438,7 @@ func _build_right_dock(parent: Control) -> void:
 	pos_row.add_child(obj_x_spin)
 
 	obj_z_spin = SpinBox.new()
+	obj_z_spin.focus_mode = Control.FOCUS_ALL
 	obj_z_spin.prefix = "Z "
 	obj_z_spin.suffix = "\""
 	obj_z_spin.min_value = -60.0
@@ -428,14 +457,39 @@ func _build_right_dock(parent: Control) -> void:
 	for deg: int in [0, 90, 180, 270]:
 		var btn := _compact_button(rot_row, "%d°" % deg)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.pressed.connect(func(): editor.set_selected_rotation(deg))
+		btn.pressed.connect(func(): editor.set_selected_rotation(float(deg)))
 		rot_buttons[deg] = btn
+	var rot_spin_row := HBoxContainer.new()
+	rot_spin_row.add_theme_constant_override("separation", 6)
+	inspector_box.add_child(rot_spin_row)
+	var rot_label := Label.new()
+	rot_label.text = "Rotation"
+	rot_label.add_theme_font_size_override("font_size", 12)
+	rot_label.add_theme_color_override("font_color", WorkspaceTheme.MUTED)
+	rot_spin_row.add_child(rot_label)
+	obj_rot_spin = SpinBox.new()
+	obj_rot_spin.name = "SelectedObjectRotationSpin"
+	obj_rot_spin.focus_mode = Control.FOCUS_ALL
+	obj_rot_spin.min_value = 0.0
+	obj_rot_spin.max_value = 359.0
+	obj_rot_spin.step = 1.0
+	obj_rot_spin.suffix = "°"
+	obj_rot_spin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	obj_rot_spin.value_changed.connect(func(val: float):
+		if not _suppress_inspector_signals: editor.set_selected_rotation(val)
+	)
+	rot_spin_row.add_child(obj_rot_spin)
 
 	rules_summary_label = Label.new()
 	rules_summary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rules_summary_label.add_theme_font_size_override("font_size", 12)
 	rules_summary_label.add_theme_color_override("font_color", Color("89d5b2"))
 	inspector_box.add_child(rules_summary_label)
+
+	surface_height_rows = VBoxContainer.new()
+	surface_height_rows.name = "SurfaceHeightRows"
+	surface_height_rows.add_theme_constant_override("separation", 3)
+	inspector_box.add_child(surface_height_rows)
 
 	var style_lbl := Label.new()
 	style_lbl.text = UiText.t("UI_EDITOR_VISUAL_STYLE", "Visual style (cosmetic only — no rules effect):")
@@ -569,11 +623,11 @@ func sync_state(map_data: Dictionary, validation: Dictionary, selected_obj: Dict
 
 	if placement_status_label != null:
 		if placing_catalog_id.is_empty():
-			placement_status_label.text = UiText.t("UI_EDITOR_PLACE_HINT", "Select an object above, then click the board to place. Q/E rotates 90°.")
+			placement_status_label.text = UiText.t("UI_EDITOR_PLACE_HINT", "Select an object above, then click the board to place. Q/E rotates 15° (Shift+Q/E rotates 90°).")
 			cancel_place_button.visible = false
 		else:
 			var spec := Catalog.entry(placing_catalog_id)
-			placement_status_label.text = "Placing: %s (click board to place, Q/E rotates, Esc cancels)" % str(spec.get("name", placing_catalog_id))
+			placement_status_label.text = "Placing: %s (click board to place, Q/E rotates 15°, Shift+Q/E rotates 90°, Esc cancels)" % str(spec.get("name", placing_catalog_id))
 			cancel_place_button.visible = true
 
 	_sync_inspector(selected_obj)
@@ -593,13 +647,16 @@ func _sync_inspector(selected_obj: Dictionary) -> void:
 	var pos: Array = selected_obj.get("position", [0.0, 0.0])
 	obj_x_spin.value = float(pos[0])
 	obj_z_spin.value = float(pos[1])
-	var rot := int(selected_obj.get("rotation_deg", 0))
-	for deg: int in rot_buttons:
-		var btn: Button = rot_buttons[deg]
-		if deg == rot:
-			WorkspaceTheme.apply_primary(btn)
+	var rot_float := Catalog.normalize_rotation(float(selected_obj.get("rotation_deg", 0.0)))
+	var rot_deg := int(roundf(rot_float))
+	for button_deg: int in rot_buttons:
+		var button: Button = rot_buttons[button_deg]
+		if button_deg == rot_deg:
+			WorkspaceTheme.apply_primary(button)
 		else:
-			WorkspaceTheme.apply_action(btn)
+			WorkspaceTheme.apply_action(button)
+	if obj_rot_spin != null:
+		obj_rot_spin.value = clampf(rot_float, 0.0, 359.0)
 	var style := str(selected_obj.get("visual_style", "imperial_stone"))
 	for i in range(visual_style_picker.item_count):
 		if str(visual_style_picker.get_item_metadata(i)) == style:
@@ -609,11 +666,58 @@ func _sync_inspector(selected_obj: Dictionary) -> void:
 	var gp: Dictionary = spec.get("gameplay", {})
 	var fp: Array = spec.get("footprint", [0, 0])
 	var feat_count: int = gp.get("features", []).size()
-	var surf_count: int = gp.get("surfaces", []).size()
+	var surf_defs: Array = gp.get("surfaces", [])
+	var surf_count: int = surf_defs.size()
 	rules_summary_label.text = "RULES GEOMETRY (LOCKED): %s · %dx%d\" · %d wall(s) · %d upper floor(s)" % [
 		str(gp.get("category", "light")).capitalize(), int(fp[0]), int(fp[1]), feat_count, surf_count
 	]
+	_sync_surface_height_rows(selected_obj, surf_defs)
 	_suppress_inspector_signals = false
+
+func _sync_surface_height_rows(selected_obj: Dictionary, surf_defs: Array) -> void:
+	if surface_height_rows == null: return
+	for child: Node in surface_height_rows.get_children():
+		surface_height_rows.remove_child(child)
+		child.queue_free()
+	if surf_defs.is_empty():
+		surface_height_rows.visible = false
+		return
+	surface_height_rows.visible = true
+	var heading := Label.new()
+	heading.text = UiText.t("UI_EDITOR_FLOOR_HEIGHTS", "Platform heights (rules geometry):")
+	heading.add_theme_font_size_override("font_size", 12)
+	heading.add_theme_color_override("font_color", WorkspaceTheme.MUTED)
+	surface_height_rows.add_child(heading)
+	var overrides: Array = selected_obj.get("surface_elevations", []) if selected_obj.get("surface_elevations", []) is Array else []
+	for index in range(surf_defs.size()):
+		var surf: Dictionary = surf_defs[index]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 4)
+		var label := Label.new()
+		label.text = str(surf.get("name_suffix", "floor %d" % (index + 1))).capitalize()
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		label.add_theme_font_size_override("font_size", 12)
+		row.add_child(label)
+		var picker := OptionButton.new()
+		picker.focus_mode = Control.FOCUS_ALL
+		picker.name = "SurfaceHeightPicker%d" % index
+		var current := float(surf.get("elevation", 3.0))
+		if index < overrides.size() and (overrides[index] is int or overrides[index] is float):
+			current = float(overrides[index])
+		var options: Array = surf.get("elevation_options", [3.0, 6.0, 9.0])
+		if options.is_empty(): options = [3.0, 6.0, 9.0]
+		for option: Variant in options:
+			var height := float(option)
+			picker.add_item("%s in" % str(int(height) if absf(height - roundf(height)) <= 0.01 else "%.1f" % height))
+			picker.set_item_metadata(picker.item_count - 1, height)
+			if absf(height - current) <= 0.001: picker.select(picker.item_count - 1)
+		var captured_index := index
+		picker.item_selected.connect(func(selected_index: int):
+			if not _suppress_inspector_signals:
+				editor.update_selected_surface_elevation(captured_index, float(picker.get_item_metadata(selected_index)))
+		)
+		row.add_child(picker)
+		surface_height_rows.add_child(row)
 
 func _sync_validation(validation: Dictionary) -> void:
 	if validation_badge == null: return

@@ -1,11 +1,13 @@
-extends RefCounted
+﻿extends RefCounted
 ## Deterministic Heuristic Solo Practice AI Opponent (M11-C).
 ## Never mutates state directly; submits every action strictly through MatchCommandService.
 
 const Combat = preload("res://scripts/edition_11/combat_scenario.gd")
+const Deployment = preload("res://scripts/edition_11/deployment.gd")
 const FactionInteractiveActions = preload("res://scripts/edition_11/faction_interactive_actions.gd")
 const MatchCommandService = preload("res://scripts/edition_11/match_command_service.gd")
 const PendingDecisions = preload("res://scripts/edition_11/pending_decision_registry.gd")
+const UnitActionDispatch = preload("res://scripts/edition_11/unit_action_dispatch.gd")
 
 var _attempted: Dictionary = {}
 var illegal_commands := 0
@@ -24,6 +26,48 @@ var _deploy_nudge_tried: Dictionary = {}
 ## window placements): _choice_point deep-duplicates the state per
 ## candidate, so caching keeps multi-model placement windows affordable.
 var _point_cache: Dictionary = {}
+## Per-turn objective claims (objective index -> squad) so friendly squads
+## spread across objectives instead of clumping on the nearest one.
+var _objective_claims: Dictionary = {}
+var _claims_turn_key := ""
+## Charge whose contact placement was cancelled this turn: cancelling a
+## charge placement restores models but keeps pending_charge for a retry â€”
+## the bot must decline instead of re-beginning the same failed placement.
+var _cancelled_charge_key := ""
+## Off-thread planning capture state. `_planning` is only true during
+## plan_next_command(); accepted commands are recorded on a private state copy.
+var _planning := false
+var _planned_commands: Array[Dictionary] = []
+
+func snapshot_tracking() -> Dictionary:
+	return {
+		"_attempted": _attempted.duplicate(true),
+		"illegal_commands": illegal_commands,
+		"last_error": last_error,
+		"last_command": last_command.duplicate(true),
+		"_stall_key": _stall_key,
+		"_stall_count": _stall_count,
+		"_deploy_nudge_tried": _deploy_nudge_tried.duplicate(true),
+		"_point_cache": _point_cache.duplicate(true),
+		"_objective_claims": _objective_claims.duplicate(true),
+		"_claims_turn_key": _claims_turn_key,
+		"_cancelled_charge_key": _cancelled_charge_key,
+	}
+
+func restore_tracking(snapshot: Dictionary) -> void:
+	if snapshot.is_empty():
+		return
+	_attempted = snapshot.get("_attempted", {}).duplicate(true)
+	illegal_commands = int(snapshot.get("illegal_commands", 0))
+	last_error = str(snapshot.get("last_error", ""))
+	last_command = snapshot.get("last_command", {}).duplicate(true)
+	_stall_key = str(snapshot.get("_stall_key", ""))
+	_stall_count = int(snapshot.get("_stall_count", 0))
+	_deploy_nudge_tried = snapshot.get("_deploy_nudge_tried", {}).duplicate(true)
+	_point_cache = snapshot.get("_point_cache", {}).duplicate(true)
+	_objective_claims = snapshot.get("_objective_claims", {}).duplicate(true)
+	_claims_turn_key = str(snapshot.get("_claims_turn_key", ""))
+	_cancelled_charge_key = str(snapshot.get("_cancelled_charge_key", ""))
 
 func reset() -> void:
 	_attempted.clear()
@@ -34,6 +78,9 @@ func reset() -> void:
 	_stall_count = 0
 	_deploy_nudge_tried.clear()
 	_point_cache.clear()
+	_objective_claims.clear()
+	_claims_turn_key = ""
+	_cancelled_charge_key = ""
 
 func step(state: Dictionary, ai_player: int, roller: Callable = Callable()) -> Dictionary:
 	if int(state.get("test_winner", 0)) != 0 or int(state.get("round", 1)) > 5:
@@ -41,6 +88,57 @@ func step(state: Dictionary, ai_player: int, roller: Callable = Callable()) -> D
 	var actor := Combat.actor(state)
 	if actor != ai_player:
 		return {"acted": false, "reason": "not_actor", "error": ""}
+	_planning = false
+	_planned_commands.clear()
+	UnitActionDispatch.begin_choices_cache()
+	Combat.Terrain.begin_visibility_scope(_visibility_signature(state))
+	var res: Dictionary = _run_step_logic(state, ai_player, roller)
+	Combat.Terrain.end_visibility_scope()
+	UnitActionDispatch.end_choices_cache()
+	return res
+
+func _visibility_signature(state: Dictionary) -> String:
+	var parts := PackedStringArray()
+	parts.append("%d:%s:%d:%d" % [int(state.get("turn", 0)), str(state.get("phase", "")), int(state.get("active", -1)), int(state.get("round", 0))])
+	var mission_value: Variant = state.get("mission", {})
+	if mission_value is Dictionary:
+		var mission_dict: Dictionary = mission_value
+		parts.append(str(mission_dict.get("twist", "none")))
+	var terrain_value: Variant = state.get("terrain", {})
+	if terrain_value is Dictionary:
+		var terrain_dict: Dictionary = terrain_value
+		parts.append(str(terrain_dict.get("id", "")))
+		parts.append(str(terrain_dict.get("rules_hash", "")))
+	var units_value: Variant = state.get("units", {})
+	if units_value is Dictionary:
+		var units: Dictionary = units_value
+		var unit_keys: Array = units.keys()
+		unit_keys.sort()
+		for unit_key: Variant in unit_keys:
+			var unit: Dictionary = units[unit_key]
+			parts.append("%s:%d:%d:%s:%.2f:%.2f:%.2f:%d:%d" % [str(unit_key), int(unit.get("squad", -1)), int(unit.get("owner", -1)), str(unit.get("position", Vector2.ZERO)), float(unit.get("elevation", 0.0)), float(unit.get("sight_height", 1.3)), float(unit.get("radius", 0.0)), int(unit.get("wounds", 0)), 1 if bool(unit.get("on_battlefield", true)) else 0])
+			parts.append(str(unit.get("definition_id", "")))
+			parts.append(str(unit.get("keywords", [])))
+	var squads_value: Variant = state.get("squads", {})
+	if squads_value is Dictionary:
+		var squads: Dictionary = squads_value
+		var squad_keys: Array = squads.keys()
+		squad_keys.sort()
+		for squad_key: Variant in squad_keys:
+			var squad: Dictionary = squads[squad_key]
+			parts.append("%s:%d:%d:%d" % [str(squad_key), int(squad.get("owner", -1)), 1 if bool(squad.get("battle_shocked", false)) else 0, int(squad.get("last_ranged_turn", -1))])
+	var ua_value: Variant = state.get("unit_abilities", {})
+	if ua_value is Dictionary:
+		var ua_source: Dictionary = ua_value
+		var ua: Dictionary = ua_source.duplicate(false)
+		for volatile_ua: String in ["window", "transport_window", "placements", "reserves", "homers", "setup_players", "battle_players", "phase_key", "phase_start", "anchors", "end_done"]:
+			ua.erase(volatile_ua)
+		parts.append(var_to_str(ua))
+	for key: String in ["detachment_stratagems", "core_reactions", "adeptus_custodes", "grey_knights", "death_guard", "marine_chapters"]:
+		parts.append(var_to_str(state.get(key, {})))
+	return "|".join(parts).sha256_text()
+
+func _run_step_logic(state: Dictionary, ai_player: int, roller: Callable) -> Dictionary:
 	var rev := int(state.get("revision", 0))
 
 	# 0. No-progress guard: same turn/phase/revision three steps running
@@ -70,6 +168,9 @@ func step(state: Dictionary, ai_player: int, roller: Callable = Callable()) -> D
 		return faction_win
 
 	# 2. Phase progression handlers
+	return _dispatch_phase(state, ai_player, rev, roller)
+
+func _dispatch_phase(state: Dictionary, ai_player: int, rev: int, roller: Callable) -> Dictionary:
 	var phase := str(state.get("phase", ""))
 	if phase == "deployment":
 		return _step_deployment(state, ai_player, rev, roller)
@@ -81,8 +182,48 @@ func step(state: Dictionary, ai_player: int, roller: Callable = Callable()) -> D
 		return _step_charge(state, ai_player, rev, roller)
 	if phase == "fight":
 		return _step_fight(state, ai_player, rev, roller)
-
 	return _exec(state, ai_player, {"kind": MatchCommandService.ADVANCE_PHASE, "revision": rev}, roller)
+
+## Pure read-only planning entry point (safe for WorkerThreadPool). Evaluates
+## the same decision/phase logic as step() on a private copy of state_snapshot
+## with a deterministic local roller, returning the command sequence the main
+## thread should execute plus the controller tracking snapshot needed to roll
+## back if the plan becomes stale.
+func plan_next_command(state_snapshot: Dictionary, ai_player: int) -> Dictionary:
+	var tracking_before := snapshot_tracking()
+	if int(state_snapshot.get("test_winner", 0)) != 0 or int(state_snapshot.get("round", 1)) > 5:
+		return {"acted": false, "reason": "match_over", "error": "", "revision": int(state_snapshot.get("revision", 0)), "_tracking_before": tracking_before}
+	if Combat.actor(state_snapshot) != ai_player:
+		return {"acted": false, "reason": "not_actor", "error": "", "revision": int(state_snapshot.get("revision", 0)), "_tracking_before": tracking_before}
+	var work_state: Dictionary = state_snapshot.duplicate(true)
+	var plan_revision := int(state_snapshot.get("revision", 0))
+	_planning = true
+	_planned_commands.clear()
+	var stub_roller := func() -> int: return 3
+	UnitActionDispatch.begin_choices_cache()
+	Combat.Terrain.begin_visibility_scope(_visibility_signature(work_state))
+	var res: Dictionary = _run_step_logic(work_state, ai_player, stub_roller)
+	Combat.Terrain.end_visibility_scope()
+	UnitActionDispatch.end_choices_cache()
+	_planning = false
+	if _planned_commands.is_empty():
+		var reason := str(res.get("reason", ""))
+		var error := str(res.get("error", ""))
+		if reason.is_empty() and error.is_empty():
+			reason = "no_action"
+		return {"acted": false, "reason": reason, "error": error, "message": str(res.get("message", "")), "revision": plan_revision, "_tracking_before": tracking_before}
+	var commands: Array = _planned_commands.duplicate(true)
+	_planned_commands.clear()
+	var command0: Dictionary = commands[0]
+	var plan: Dictionary = command0.duplicate(true)
+	plan["acted"] = true
+	plan["commands"] = commands
+	plan["message"] = str(res.get("message", ""))
+	plan["error"] = ""
+	plan["revision"] = int(command0.get("revision", plan_revision))
+	plan["revision_at_plan"] = plan_revision
+	plan["_tracking_before"] = tracking_before
+	return plan
 
 func play_full_match(state: Dictionary, roller: Callable = Callable(), max_steps: int = 1500) -> Dictionary:
 	reset()
@@ -125,11 +266,18 @@ func _try_faction_action(state: Dictionary, ai_player: int, rev: int, roller: Ca
 	var options := FactionInteractiveActions.available_actions(state, ai_player)
 	if options.is_empty():
 		return {}
-	# Cheapest descriptor first (stable order from the dispatcher).
-	var best: Dictionary = options[0]
+	# Cheapest descriptor that keeps the 1 CP reactive reserve (Command
+	# Re-roll / Fire Overwatch class windows), unless the acting squad is
+	# about to shoot or fight an in-range target with the buff up.
+	var best: Dictionary = {}
 	for row: Dictionary in options:
-		if int(row.get("cp_cost", 0)) < int(best.get("cp_cost", 0)):
+		var cost := int(row.get("cp_cost", 0))
+		if not _cp_reserve_allows(cp, cost, _has_imminent_target(state, ai_player, int(row.get("squad", -1)))):
+			continue
+		if best.is_empty() or cost < int(best.get("cp_cost", 0)):
 			best = row
+	if best.is_empty():
+		return {}
 	_mark_tried(key)
 	var command := {"kind": MatchCommandService.FACTION_INTERACTIVE_ACTION, "action_id": str(best.get("action_id", "")), "squad": int(best.get("squad", -1)), "target_squad": int(best.get("target_squad", -1)), "option": str(best.get("option", "")), "capability_id": str(best.get("capability_id", "")), "faction_id": str(best.get("faction_id", "")), "revision": rev}
 	var res := _exec(state, ai_player, command, roller, false)
@@ -149,6 +297,9 @@ func _force_progression(state: Dictionary, ai_player: int, roller: Callable) -> 
 		var fin2 := _exec(state, ai_player, {"kind": MatchCommandService.FINISH_CONTACT, "cancel": false, "revision": rev}, roller, false)
 		if bool(fin2.get("acted", false)):
 			return fin2
+		var pc_now: Dictionary = state.get("pending_contact", {})
+		if str(pc_now.get("kind", "")) == "charge":
+			_cancelled_charge_key = "%d:%d:%d:%d" % [int(state.get("round", 1)), int(state.get("turn", 1)), int(pc_now.get("squad", -1)), int(float(pc_now.get("maximum", 0.0)))]
 		return _exec(state, ai_player, {"kind": MatchCommandService.FINISH_CONTACT, "cancel": true, "revision": int(state.get("revision", rev))}, roller, false)
 	if str(state.get("phase", "")) == "deployment":
 		return _step_deployment(state, ai_player, rev, roller)
@@ -164,6 +315,8 @@ func _exec(state: Dictionary, ai_player: int, command: Dictionary, roller: Calla
 		if count_failure_as_illegal:
 			illegal_commands += 1
 		return {"acted": false, "error": err, "command": command}
+	if _planning:
+		_planned_commands.append(command.duplicate(true))
 	return {"acted": true, "error": "", "command": command, "message": str(out.get("message", ""))}
 
 func _handle_pending_decisions(state: Dictionary, ai_player: int, rev: int, roller: Callable) -> Dictionary:
@@ -281,7 +434,7 @@ func _handle_pending_decisions(state: Dictionary, ai_player: int, rev: int, roll
 func _exec_reanimation_options(state: Dictionary, ai_player: int, options: Array, dec_id: String, chosen: Dictionary, turn_now: int, rev: int, roller: Callable) -> Dictionary:
 	# Fallbacks must make progress: same-model "unplaceable", then confirm,
 	# then pass-like options. Never fall back to another model's "place"
-	# option — re-placing an already-previewed model always succeeds as a
+	# option â€” re-placing an already-previewed model always succeeds as a
 	# preview move and loops forever without consuming the decision.
 	var ordered: Array = [chosen]
 	var same_model_unplaceable: Array = []
@@ -363,7 +516,7 @@ func _ordered_setup_fallbacks(state: Dictionary, ai_player: int, options: Array,
 ## tracking and the bot re-picks the same failing/no-progress option forever.
 func _opt_key(turn: int, source: String, opt: Dictionary) -> String:
 	# NOTE: projected option ids hash the option's list index, which shifts
-	# as options appear/disappear between resolutions — never key on id.
+	# as options appear/disappear between resolutions â€” never key on id.
 	# Stable identity fields plus the option details (e.g. stratagem die
 	# choices) distinguish genuinely different options.
 	return "opt:%d:%s:%s:%d:%d:%s:%s" % [turn, source, str(opt.get("action", "")), int(opt.get("target", -1)), int(opt.get("model", -1)), str(opt.get("value", "")), var_to_str(opt.get("details", {}))]
@@ -378,6 +531,16 @@ func _pick_option(source: String, options: Array, dec_id: String, turn: int = 0)
 			var opt0: Dictionary = opt_var0
 			if str(opt0.get("value", "")).is_empty():
 				return opt0
+	# Optional Righteous Zeal Surge placement can invoke bounded reachability
+	# certificates; the heuristic bot declines the optional Surge window to
+	# keep soak turns predictable and fast.
+	if source == "unit-actions":
+		for surge_opt_var: Variant in options:
+			if not surge_opt_var is Dictionary:
+				continue
+			var surge_opt: Dictionary = surge_opt_var
+			if str(surge_opt.get("action", "")) == "crusader-surge-pass":
+				return surge_opt
 	var fallback: Dictionary = options[0]
 	var setup_source := source in ["unit-actions", "mission-preparation"]
 	for opt_var: Variant in options:
@@ -484,54 +647,75 @@ func _step_deployment(state: Dictionary, ai_player: int, rev: int, roller: Calla
 	var sug := _exec(state, ai_player, {"kind": MatchCommandService.DEPLOYMENT_DEPLOY_SUGGESTED, "revision": rev}, roller, false)
 	if bool(sug.get("acted", false)):
 		return sug
-	# Suggested/preset can fail when a materialized formation overlaps or sits
-	# outside the zone; nudge one model to a validated nearby point instead.
 	var current_squad := Combat.Deployment.current(state)
 	if current_squad >= 0:
+		var coherent_placements := _coherent_deployment_placements(state, ai_player, current_squad)
+		if not coherent_placements.is_empty():
+			var batch := _exec(state, ai_player, {"kind": MatchCommandService.PLACE_MODELS_BATCH, "placements": coherent_placements, "allow_partial": false, "revision": int(state.get("revision", rev))}, roller, false)
+			if bool(batch.get("acted", false)):
+				return batch
+	# Suggested/preset can fail when a materialized formation overlaps or sits
+	# outside the zone; nudge one model to a validated nearby point instead.
+	if current_squad >= 0:
 		var squad_models := _living_squad_models(state, current_squad)
+		var invalid_models: Array[int] = []
+		var needs_placement := false
+		for mid: int in squad_models:
+			if not state.deployment.placed.has(mid):
+				needs_placement = true
+			if not Combat.Deployment.position_error(state, mid, Vector2(state.units[mid].position)).is_empty():
+				invalid_models.append(mid)
+				needs_placement = true
 		# Phase A (simulation-validated): nearest destinations first; a
 		# candidate is only placed when preset+confirm pass on a duplicate
 		# with that model moved, so a nudge can never trade a zone error
-		# for an overlap/coherency error and walk forever.
-		for invalid_only_pass: bool in [true, false]:
-			for mid: int in squad_models:
-				var mpos := Vector2(state.units[mid].position)
-				if invalid_only_pass and Combat.Deployment.position_error(state, mid, mpos).is_empty():
-					continue
-				var candidates: Array[Vector2] = Combat.Deployment.nudge_points(state, ai_player, mid)
-				candidates.append_array(_ring_nudge_points(mpos))
-				candidates.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_to(mpos) < b.distance_to(mpos))
-				for dest: Vector2 in candidates:
-					if dest.distance_to(mpos) < 0.05:
+		# for an overlap/coherency error and walk forever. Only worthwhile
+		# when the squad has at most one invalid model.
+		if needs_placement and invalid_models.size() <= 1:
+			for invalid_only_pass: bool in [true, false]:
+				for mid: int in squad_models:
+					var mpos := Vector2(state.units[mid].position)
+					if invalid_only_pass and Combat.Deployment.position_error(state, mid, mpos).is_empty():
 						continue
-					var dest_key := "sim:%d:%d:%.1f:%.1f" % [current_squad, mid, dest.x, dest.y]
-					if _deploy_nudge_tried.has(dest_key):
-						continue
-					_deploy_nudge_tried[dest_key] = true
-					if not Combat.Deployment.position_error(state, mid, dest).is_empty():
-						continue
-					var sim: Dictionary = state.duplicate(true)
-					sim.units[mid].position = dest
-					if not Combat.Deployment.preset(sim, ai_player, int(sim.get("revision", rev))).is_empty():
-						continue
-					if not Combat.Deployment.confirm_error(sim).is_empty():
-						continue
-					var placed := _exec(state, ai_player, {"kind": MatchCommandService.PLACE_MODEL, "model": mid, "destination": dest, "revision": int(state.get("revision", rev))}, roller, false)
-					if bool(placed.get("acted", false)):
-						return placed
-		# Phase B (fallback): first individually-legal destination, capped
-		# per squad so a hopeless formation stalls honestly via preset/
-		# confirm instead of walking placements until max_steps.
+					var candidates: Array[Vector2] = Combat.Deployment.nudge_points(state, ai_player, mid)
+					candidates.append_array(_ring_nudge_points(mpos))
+					candidates.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_to(mpos) < b.distance_to(mpos))
+					for dest: Vector2 in candidates:
+						if dest.distance_to(mpos) < 0.05:
+							continue
+						var dest_key := "sim:%d:%d:%.1f:%.1f" % [current_squad, mid, dest.x, dest.y]
+						if _deploy_nudge_tried.has(dest_key):
+							continue
+						_deploy_nudge_tried[dest_key] = true
+						if not Combat.Deployment.position_error(state, mid, dest).is_empty():
+							continue
+						var sim: Dictionary = state.duplicate(true)
+						sim.units[mid].position = dest
+						if not Combat.Deployment.preset(sim, ai_player, int(sim.get("revision", rev))).is_empty():
+							continue
+						if not Combat.Deployment.confirm_error(sim).is_empty():
+							continue
+						var placed := _exec(state, ai_player, {"kind": MatchCommandService.PLACE_MODEL, "model": mid, "destination": dest, "revision": int(state.get("revision", rev))}, roller, false)
+						if bool(placed.get("acted", false)):
+							return placed
+		# Phase B (fallback): first individually-legal destination for an
+		# unplaced/invalid model, respecting coherency near already-placed
+		# squadmates. Capped per squad so a hopeless formation stalls
+		# honestly via preset/confirm instead of walking placements forever.
 		var nudge_count := int(_deploy_nudge_tried.get("count:%d" % current_squad, 0))
-		if nudge_count < 16:
+		if needs_placement and nudge_count < 16:
 			for phase_pass: int in range(2):
 				for mid2: int in squad_models:
 					var mpos2 := Vector2(state.units[mid2].position)
-					var own_invalid2 := not Combat.Deployment.position_error(state, mid2, mpos2).is_empty()
-					if phase_pass == 0 and not own_invalid2:
+					var owns_problem: bool = not state.deployment.placed.has(mid2) or (not invalid_models.is_empty() and mid2 in invalid_models)
+					if not owns_problem:
 						continue
 					var candidates2: Array[Vector2] = Combat.Deployment.nudge_points(state, ai_player, mid2) \
 						if phase_pass == 0 else _ring_nudge_points(mpos2)
+					var placed_squadmates: Array[int] = []
+					for mate: int in squad_models:
+						if mate != mid2 and state.deployment.placed.has(mate):
+							placed_squadmates.append(mate)
 					for dest2: Vector2 in candidates2:
 						if dest2.distance_to(mpos2) < 0.05:
 							continue
@@ -540,16 +724,328 @@ func _step_deployment(state: Dictionary, ai_player: int, rev: int, roller: Calla
 							continue
 						_deploy_nudge_tried[dest_key2] = true
 						if Combat.Deployment.position_error(state, mid2, dest2).is_empty():
+							if not placed_squadmates.is_empty():
+								var placed_ok := false
+								var candidate_unit: Dictionary = state.units[mid2].duplicate(false)
+								candidate_unit.position = dest2
+								for mate_id: int in placed_squadmates:
+									if Combat.BaseGeometry.edge_distance(candidate_unit, state.units[mate_id]) <= 2.0 - 0.001:
+										placed_ok = true
+										break
+								if not placed_ok:
+									continue
 							var placed2 := _exec(state, ai_player, {"kind": MatchCommandService.PLACE_MODEL, "model": mid2, "destination": dest2, "revision": int(state.get("revision", rev))}, roller, false)
 							if bool(placed2.get("acted", false)):
 								_deploy_nudge_tried["count:%d" % current_squad] = nudge_count + 1
 								return placed2
 	var pre := _exec(state, ai_player, {"kind": MatchCommandService.DEPLOYMENT_PRESET, "revision": rev}, roller, false)
 	if bool(pre.get("acted", false)):
-		var conf := _exec(state, ai_player, {"kind": MatchCommandService.DEPLOYMENT_CONFIRM, "revision": int(state.get("revision", rev))}, roller, false)
+		var confirm_rev := int(state.get("revision", rev))
+		var conf := _exec(state, ai_player, {"kind": MatchCommandService.DEPLOYMENT_CONFIRM, "revision": confirm_rev}, roller, false)
 		if bool(conf.get("acted", false)):
 			return conf
-	return _exec(state, ai_player, {"kind": MatchCommandService.DEPLOYMENT_CONFIRM, "revision": rev}, roller)
+		return conf
+	return _exec(state, ai_player, {"kind": MatchCommandService.DEPLOYMENT_CONFIRM, "revision": int(state.get("revision", rev))}, roller)
+
+func _deployment_zone_rect(state: Dictionary, player: int) -> Rect2:
+	var deployment_value: Variant = state.get("deployment", {})
+	if not deployment_value is Dictionary:
+		return Rect2()
+	var deployment: Dictionary = deployment_value
+	var zones_value: Variant = deployment.get("zones", {})
+	if not zones_value is Dictionary:
+		return Rect2()
+	var zones: Dictionary = zones_value
+	var zone_value: Variant = zones.get(player, zones.get(str(player), null))
+	if zone_value == null:
+		return Rect2()
+	return Combat.DeploymentGeometry.zone_bounds(zone_value)
+
+func _deployment_grid_offsets(count: int, columns: int, spacing: float) -> Array[Vector2]:
+	var offsets: Array[Vector2] = []
+	var cols := maxi(1, columns)
+	var rows := ceili(float(count) / float(cols))
+	for index in range(count):
+		var column := index % cols
+		var row := floori(float(index) / float(cols))
+		offsets.append(Vector2((float(column) - float(cols - 1) / 2.0) * spacing, (float(row) - float(rows - 1) / 2.0) * spacing))
+	return offsets
+
+## Whole-squad fallback when preset/suggested deployment cannot resolve a
+## coherent formation around terrain or a merged Leader. Returns a validated
+## batch placement (or [] when no grid arrangement fits the zone).
+func _coherent_deployment_placements(state: Dictionary, ai_player: int, squad: int) -> Array[Dictionary]:
+	var ids: Array[int] = _living_squad_models(state, squad)
+	if ids.is_empty():
+		return []
+	var zone := _deployment_zone_rect(state, ai_player)
+	if zone.size.x <= 0.0 or zone.size.y <= 0.0:
+		return []
+	var max_radius := 0.63
+	var centroid := Vector2.ZERO
+	var radii: Array[float] = []
+	for id: int in ids:
+		var unit: Dictionary = state.units[id]
+		var radius := float(unit.get("radius", 0.63))
+		radii.append(radius)
+		max_radius = maxf(max_radius, radius)
+		centroid += Vector2(unit.position)
+	centroid /= float(ids.size())
+	var max_pair_radius := 1.26
+	for first_index in range(radii.size()):
+		for second_index in range(first_index + 1, radii.size()):
+			max_pair_radius = maxf(max_pair_radius, radii[first_index] + radii[second_index])
+	var spacing := maxf(1.5, max_pair_radius + 0.12)
+	var seen_columns: Dictionary = {}
+	var layouts: Array[Array] = []
+	var column_candidates: Array[int] = [ceili(sqrt(float(ids.size())))]
+	for candidate_columns: int in range(1, mini(ids.size(), 8) + 1):
+		column_candidates.append(candidate_columns)
+	for raw_columns: int in column_candidates:
+		var columns := clampi(raw_columns, 1, ids.size())
+		if seen_columns.has(columns):
+			continue
+		seen_columns[columns] = true
+		var layout: Array[Vector2] = _deployment_grid_offsets(ids.size(), columns, spacing)
+		layouts.append(layout)
+	var inset := max_radius + 0.2
+	var min_x := zone.position.x + inset
+	var max_x := zone.end.x - inset
+	var min_y := zone.position.y + inset
+	var max_y := zone.end.y - inset
+	if max_x < min_x or max_y < min_y:
+		return []
+	var zone_center := zone.get_center()
+	var step := maxf(1.0, spacing * 0.5)
+	var anchors: Array[Vector2] = []
+	var y_index := 0
+	while true:
+		var y := zone_center.y + float(y_index) * step
+		var y_offsets: Array[float] = [0.0]
+		if y_index > 0:
+			y_offsets.clear()
+			y_offsets.append(y)
+			y_offsets.append(zone_center.y - float(y_index) * step)
+		for y_value: float in y_offsets:
+			if y_value < min_y - 0.001 or y_value > max_y + 0.001:
+				continue
+			var x_index := 0
+			while true:
+				var x_positive := zone_center.x + float(x_index) * step
+				if x_positive > max_x + 0.001 and x_index > 0:
+					break
+				var x_offsets: Array[float] = [0.0]
+				if x_index > 0:
+					x_offsets.clear()
+					x_offsets.append(x_positive)
+					x_offsets.append(zone_center.x - float(x_index) * step)
+				for x_value: float in x_offsets:
+					if x_value < min_x - 0.001 or x_value > max_x + 0.001:
+						continue
+					anchors.append(Vector2(x_value, y_value))
+				x_index += 1
+		if zone_center.y - float(y_index + 1) * step < min_y - 0.001 and zone_center.y + float(y_index + 1) * step > max_y + 0.001:
+			break
+		y_index += 1
+	anchors.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_squared_to(zone_center) < b.distance_squared_to(zone_center))
+	anchors.push_front(zone_center)
+	anchors.push_front(Vector2(clampf(centroid.x, min_x, max_x), clampf(centroid.y, min_y, max_y)))
+	var previously_placed: Array[int] = []
+	for id: int in ids:
+		if state.deployment.placed.has(id):
+			previously_placed.append(id)
+			state.deployment.placed.erase(id)
+	for raw_anchor: Vector2 in anchors:
+		var anchor: Vector2 = raw_anchor
+		if anchor.x < min_x or anchor.x > max_x or anchor.y < min_y or anchor.y > max_y:
+			continue
+		for raw_layout: Variant in layouts:
+			var layout: Array = raw_layout if raw_layout is Array else []
+			if layout.size() != ids.size():
+				continue
+			var placements: Array[Dictionary] = []
+			var original_positions: Dictionary = {}
+			var temporary_placed: Array[int] = []
+			var valid := true
+			for index in range(ids.size()):
+				var id: int = ids[index]
+				var destination: Vector2 = anchor + Vector2(layout[index])
+				if not Deployment.position_error(state, id, destination).is_empty():
+					valid = false
+					break
+				original_positions[id] = Vector2(state.units[id].position)
+				state.units[id].position = destination
+				if not state.deployment.placed.has(id):
+					state.deployment.placed[id] = true
+					temporary_placed.append(id)
+				placements.append({"model": id, "destination": destination})
+			var confirmed := valid and Deployment.confirm_error(state).is_empty()
+			for restored_id: int in original_positions:
+				state.units[restored_id].position = original_positions[restored_id]
+			for removed_id: int in temporary_placed:
+				state.deployment.placed.erase(removed_id)
+			if confirmed:
+				for placed_id: int in previously_placed:
+					state.deployment.placed[placed_id] = true
+				return placements
+	for placed_id2: int in previously_placed:
+		state.deployment.placed[placed_id2] = true
+	return []
+
+## CP discipline: keep a 1 CP reserve for reactive windows unless an
+## offensive exception (imminent in-range target) applies.
+func _cp_reserve_allows(cp: int, cost: int, offensive_exception: bool) -> bool:
+	return cp - cost >= 1 or offensive_exception
+
+
+func _has_imminent_target(state: Dictionary, ai_player: int, squad_hint: int) -> bool:
+	var enemy := 2 if ai_player == 1 else 1
+	var enemies := _living_owner_squads(state, enemy)
+	if enemies.is_empty():
+		return false
+	var squads := _living_owner_squads(state, ai_player)
+	if squad_hint >= 0 and squads.has(squad_hint):
+		squads = [squad_hint]
+	for sq: int in squads:
+		for tgt: int in enemies:
+			if _edge_distance(state, sq, tgt) <= 24.0:
+				return true
+	return false
+
+
+## Minimum base-edge distance between two squads (INF when either is empty).
+func _edge_distance(state: Dictionary, sq_a: int, sq_b: int) -> float:
+	var best := INF
+	for ma: int in _living_squad_models(state, sq_a):
+		for mb: int in _living_squad_models(state, sq_b):
+			best = minf(best, Combat.BaseGeometry.edge_distance(state.units[ma], state.units[mb]))
+	return best
+
+
+func _squad_has_melee(state: Dictionary, squad: int) -> bool:
+	for mid: int in _living_squad_models(state, squad):
+		if not (state.units[mid].get("melee_weapons", []) as Array).is_empty():
+			return true
+	return false
+
+
+func _squad_benefits_from_melee(state: Dictionary, squad: int) -> bool:
+	if _squad_has_melee(state, squad):
+		return true
+	for obj_var: Variant in state.get("mission", {}).get("objectives", []):
+		if not obj_var is Dictionary:
+			continue
+		for mid: int in _living_squad_models(state, squad):
+			if Combat.Objectives.in_range(state.units[mid], obj_var):
+				return true
+	return false
+
+
+func _squad_has_assault(state: Dictionary, squad: int) -> bool:
+	for mid: int in _living_squad_models(state, squad):
+		for weapon_var: Variant in state.units[mid].get("ranged_weapons", []):
+			if not weapon_var is Dictionary:
+				continue
+			var weapon: Dictionary = weapon_var
+			var profiles: Dictionary = weapon.get("profiles", {})
+			for profile_var: Variant in profiles.values():
+				if profile_var is Dictionary and bool((profile_var as Dictionary).get("keywords", {}).get("assault", false)):
+					return true
+	return false
+
+
+func _target_remaining_wounds(state: Dictionary, squad: int) -> int:
+	var total := 0
+	for mid: int in _living_squad_models(state, squad):
+		total += int(state.units[mid].get("wounds", 0))
+	return total
+
+
+func _squad_controls_objective(state: Dictionary, squad: int) -> bool:
+	var mission: Dictionary = state.get("mission", {})
+	var objectives: Array = mission.get("objectives", [])
+	if objectives.is_empty():
+		return false
+	var models := _living_squad_models(state, squad)
+	if models.is_empty():
+		return false
+	for id: int in models:
+		var unit: Dictionary = state.units[id]
+		var owner := int(unit.get("owner", -1))
+		for obj_var: Variant in objectives:
+			if not obj_var is Dictionary:
+				continue
+			var obj: Dictionary = obj_var
+			if int(obj.get("controller", 0)) != owner:
+				continue
+			if not Combat.Objectives.in_range(unit, obj):
+				continue
+			if int(Combat.Morale.objective_control(state, id)) > 0:
+				return true
+	return false
+
+
+## Ranks living enemy squads for `sq` by AttackPlan.preview_breakdown:
+## score = expected_damage*3 + expected_kills*6, +5 when the preview wipes
+## the target's remaining wounds, +4 when the target controls an objective.
+## Preview-error candidates (range/LOS) are excluded. Deterministic:
+## sorted by (-score, squad id); zero RNG involved.
+func _rank_targets(state: Dictionary, sq: int, enemies: Array[int], melee: bool) -> Array[int]:
+	var ranked: Array = []
+	var shooters := _living_squad_models(state, sq)
+	if shooters.is_empty():
+		return []
+	var center := _squad_center(state, sq)
+	var candidates: Array[int] = []
+	for tgt: int in enemies:
+		if _squad_center(state, tgt).distance_to(center) <= 72.0:
+			candidates.append(tgt)
+	candidates.sort_custom(func(a: int, b: int) -> bool:
+		var da := center.distance_to(_squad_center(state, a))
+		var db := center.distance_to(_squad_center(state, b))
+		return a < b if is_equal_approx(da, db) else da < db)
+	if candidates.size() > 6:
+		candidates.resize(6)
+	var fast_rank := true
+	var range_limit := INF
+	if not melee:
+		var weapon_choice: Dictionary = Combat.AttackPlan.Equipment.select(state, shooters[0], false)
+		if weapon_choice.has("error"): return []
+		var weapon_stats: Dictionary = weapon_choice.get("stats", {})
+		range_limit = float(weapon_stats.get("range_inches", 9999.0))
+	var first_shooter: Dictionary = state.units[shooters[0]]
+	for tgt: int in candidates:
+		var expected_damage := 0.0
+		var remaining := _target_remaining_wounds(state, tgt)
+		var living := _living_squad_models(state, tgt).size()
+		if fast_rank:
+			if not melee and Combat.Contact.distance_to_target(state, first_shooter, tgt) > range_limit + 0.001:
+				continue
+			if Combat.AttackPlan.legal_targets(state, shooters[0], melee, "", "", false, false, tgt).is_empty():
+				continue
+			expected_damage = float(shooters.size()) * 2.5
+		else:
+			var preview: Dictionary = Combat.AttackPlan.preview_breakdown(state, sq, tgt, "", melee, not melee)
+			if not str(preview.get("error", "")).is_empty():
+				continue
+			expected_damage = float(preview.get("expected_damage", 0.0))
+		var avg_wounds := float(remaining) / float(maxi(1, living))
+		var expected_kills := minf(float(living), expected_damage / maxf(0.1, avg_wounds))
+		var score := expected_damage * 3.0 + expected_kills * 6.0
+		if remaining > 0 and expected_damage >= float(remaining):
+			score += 5.0
+		if _squad_controls_objective(state, tgt):
+			score += 4.0
+		ranked.append({"squad": tgt, "score": score})
+	ranked.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if is_equal_approx(float(a.score), float(b.score)):
+			return int(a.squad) < int(b.squad)
+		return float(a.score) > float(b.score))
+	var out: Array[int] = []
+	for row: Dictionary in ranked:
+		out.append(int(row.squad))
+	return out
+
 
 func _step_movement(state: Dictionary, ai_player: int, rev: int, roller: Callable) -> Dictionary:
 	var pm: Dictionary = state.get("pending_move", {})
@@ -559,22 +1055,32 @@ func _step_movement(state: Dictionary, ai_player: int, rev: int, roller: Callabl
 		if not _was_tried(step_key):
 			_mark_tried(step_key)
 			var sq_models := _living_squad_models(state, sq)
-			var dest_anchor := _movement_goal_for_squad(state, ai_player, sq)
-			for mid: int in sq_models:
-				var u: Dictionary = state.units[mid]
-				var pos := Vector2(u.position)
-				var delta_v := dest_anchor - pos
-				var dist := delta_v.length()
-				if dist > 0.5:
-					var step_len := minf(dist - 0.1, float(pm.get("allowance", 5.0)) * 0.65)
-					if step_len > 0.25:
-						var target_pt := pos + delta_v.normalized() * step_len
-						_exec(state, ai_player, {"kind": MatchCommandService.PLACE_MODEL, "model": mid, "destination": target_pt, "revision": int(state.get("revision", rev))}, roller, false)
+			var dest_anchor := _movement_goal_for_squad(state, ai_player, sq, false)
+			var centroid := _squad_center(state, sq)
+			var delta_v := dest_anchor - centroid
+			if delta_v.length() > 0.3 and not sq_models.is_empty():
+				# Full-allowance batch first; step down when terrain blocks
+				# the formation. Per-model destinations preserve offsets
+				# from the squad centroid so the formation stays coherent.
+				for fraction: float in [0.95, 0.75, 0.50]:
+					var placements: Array = []
+					for mid: int in sq_models:
+						var allowance := Combat.movement_remaining(state, mid)
+						var step_len := minf(delta_v.length(), allowance * fraction)
+						if step_len > 0.25:
+							placements.append({"model": mid, "destination": Vector2(state.units[mid].position) + delta_v.normalized() * step_len})
+					if placements.is_empty():
+						break
+					var batch := _exec(state, ai_player, {"kind": MatchCommandService.PLACE_MODELS_BATCH, "placements": placements, "allow_partial": true, "revision": int(state.get("revision", rev))}, roller, false)
+					if bool(batch.get("acted", false)):
+						break
 		var fin := _exec(state, ai_player, {"kind": MatchCommandService.FINISH_MOVEMENT, "cancel": false, "revision": int(state.get("revision", rev))}, roller, false)
 		if bool(fin.get("acted", false)):
 			return fin
 		return _exec(state, ai_player, {"kind": MatchCommandService.FINISH_MOVEMENT, "cancel": true, "revision": int(state.get("revision", rev))}, roller)
 
+	var enemy := 2 if ai_player == 1 else 1
+	var enemies := _living_owner_squads(state, enemy)
 	for sq: int in _living_owner_squads(state, ai_player):
 		var key := "move_sq:%d:%d:%d" % [int(state.get("round", 1)), int(state.get("turn", 1)), sq]
 		if _was_tried(key) or bool(state.squads[sq].get("moved", false)):
@@ -582,7 +1088,15 @@ func _step_movement(state: Dictionary, ai_player: int, rev: int, roller: Callabl
 		_mark_tried(key)
 		var mids := _living_squad_models(state, sq)
 		if not mids.is_empty():
-			var res := _exec(state, ai_player, {"kind": MatchCommandService.BEGIN_MOVEMENT, "model": mids[0], "move_type": "normal", "revision": rev}, roller, false)
+			var move_type := "normal"
+			var goal := _movement_goal_for_squad(state, ai_player, sq, true)
+			var nearest_edge := INF
+			for tgt: int in enemies:
+				nearest_edge = minf(nearest_edge, _edge_distance(state, sq, tgt))
+			var allowance := Combat.movement_remaining(state, mids[0])
+			if _squad_has_assault(state, sq) or (nearest_edge > 24.0 and _squad_center(state, sq).distance_to(goal) > allowance + 2.0):
+				move_type = "advance"
+			var res := _exec(state, ai_player, {"kind": MatchCommandService.BEGIN_MOVEMENT, "model": mids[0], "move_type": move_type, "revision": rev}, roller, false)
 			if bool(res.get("acted", false)):
 				return res
 	return _exec(state, ai_player, {"kind": MatchCommandService.ADVANCE_PHASE, "revision": rev}, roller)
@@ -596,32 +1110,182 @@ func _step_shooting(state: Dictionary, ai_player: int, rev: int, roller: Callabl
 			if _was_tried(key) or bool(state.squads[sq].get("shot", false)):
 				continue
 			_mark_tried(key)
-			var tgt := _nearest_target_squad(state, sq, enemies)
-			if tgt >= 0:
-				var shooters := _living_squad_models(state, sq)
+			var shooters := _living_squad_models(state, sq)
+			if shooters.is_empty():
+				continue
+			var ranked_targets := _rank_targets(state, sq, enemies, false)
+			for tgt: int in ranked_targets:
 				var targets := _living_squad_models(state, tgt)
-				if shooters.is_empty() or targets.is_empty():
+				if targets.is_empty():
 					continue
-				var res := _exec(state, ai_player, {"kind": MatchCommandService.SHOOT, "attacker": shooters[0], "target": targets[0], "use_lethal": false, "revision": rev}, roller, false)
+				var res := _exec(state, ai_player, {"kind": MatchCommandService.SHOOT, "attacker": shooters[0], "target": targets[0], "use_lethal": false, "revision": int(state.get("revision", rev))}, roller, false)
 				if bool(res.get("acted", false)):
 					return res
 	return _exec(state, ai_player, {"kind": MatchCommandService.ADVANCE_PHASE, "revision": rev}, roller)
 
+## Contact destinations for one model: just outside base-to-base contact
+## with the nearest enemy model in the target squads, fanning candidate
+## approach angles (0, Â±20Â°, Â±45Â°) so a legal spot survives blockers.
+## Steps are capped inside the model's remaining contact allowance.
+func _contact_candidates(state: Dictionary, mid: int, target_squads: Array[int], remaining: float) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	if remaining <= 0.05 or not state.get("units", {}).has(mid):
+		return out
+	var unit: Dictionary = state.units[mid]
+	var origin: Vector2 = unit.position
+	var best_foe := -1
+	var best_edge := INF
+	for tsq: int in target_squads:
+		for foe: int in _living_squad_models(state, tsq):
+			var edge := Combat.BaseGeometry.edge_distance(unit, state.units[foe])
+			if edge < best_edge:
+				best_edge = edge
+				best_foe = foe
+	if best_foe < 0:
+		return out
+	var foe_unit: Dictionary = state.units[best_foe]
+	var foe_pos: Vector2 = foe_unit.position
+	var radii := Combat.BaseGeometry.bounding_radius(unit) + Combat.BaseGeometry.bounding_radius(foe_unit)
+	var approach := foe_pos - origin
+	if approach.length() < 0.001:
+		approach = Vector2.RIGHT
+	approach = approach.normalized()
+	for angle_deg: float in [0.0, 25.0, -25.0, 50.0, -50.0, 75.0, -75.0, 100.0, -100.0, 135.0, -135.0, 180.0]:
+		var dir := approach.rotated(deg_to_rad(angle_deg))
+		var dest := foe_pos - dir * (radii + 0.05)
+		var step := dest - origin
+		if step.length() > remaining:
+			dest = origin + step.normalized() * remaining * 0.95
+		if dest.distance_to(origin) > 0.01 and not out.has(dest):
+			out.append(dest)
+	if out.is_empty():
+		out.append(origin)
+	return out
+
+
+## Stages ONE contact model per call (front-to-back by nearest-enemy edge
+## distance). Returns the acted result or {} when nothing can be staged.
+func _stage_contact_step(state: Dictionary, ai_player: int, pc: Dictionary, rev: int, roller: Callable) -> Dictionary:
+	var squad := int(pc.get("squad", -1))
+	if squad < 0:
+		return {}
+	var kind := str(pc.get("kind", ""))
+	var target_squads: Array[int] = []
+	for t_var: Variant in pc.get("targets", []):
+		target_squads.append(int(t_var))
+	if target_squads.is_empty():
+		var enemy := 2 if ai_player == 1 else 1
+		target_squads = _living_owner_squads(state, enemy)
+	var spent: Dictionary = pc.get("spent", {})
+	var order: Array[int] = []
+	for mid: int in _living_squad_models(state, squad):
+		# One placement per model per contact move: a model already staged
+		# (present in spent) is done, even if allowance remains â€” re-staging
+		# it toward the same contact point would loop forever.
+		if not spent.has(mid) and Combat.ContactActions.remaining(state, mid) > 0.05:
+			order.append(mid)
+	order.sort_custom(func(a: int, b: int) -> bool:
+		var da := _nearest_edge_to_squads(state, a, target_squads)
+		var db := _nearest_edge_to_squads(state, b, target_squads)
+		return a < b if is_equal_approx(da, db) else da < db)
+	var objective_index := int(pc.get("objective", -1))
+	for mid: int in order:
+		var step_key := "contact_stage:%d:%d:%s:%d:%d" % [int(state.get("round", 1)), int(state.get("turn", 1)), kind, squad, mid]
+		if _was_tried(step_key):
+			continue
+		var remaining := Combat.ContactActions.remaining(state, mid)
+		var candidates: Array[Vector2] = []
+		if kind == "consolidate_objective" and objective_index >= 0:
+			var objectives: Array = state.get("mission", {}).get("objectives", [])
+			if objective_index < objectives.size():
+				var goal := _objective_goal_point(state, objectives[objective_index], Vector2(state.units[mid].position))
+				var origin: Vector2 = state.units[mid].position
+				var to_goal := goal - origin
+				if to_goal.length() > 0.01:
+					candidates.append(origin + to_goal.normalized() * minf(remaining * 0.95, to_goal.length()))
+		else:
+			candidates = _contact_candidates(state, mid, target_squads, remaining)
+		for dest: Vector2 in candidates:
+			var res := _exec(state, ai_player, {"kind": MatchCommandService.STAGE_CONTACT, "model": mid, "destination": dest, "revision": int(state.get("revision", rev))}, roller, false)
+			if bool(res.get("acted", false)):
+				return res
+		_mark_tried(step_key)
+		if not spent.has(mid):
+			# Model cannot legally stage anywhere reachable; leave it and
+			# let the finish/cancel path resolve the move this step call
+			# would loop on. Marking tried keeps progression moving.
+			pass
+	return {}
+
+
+func _nearest_edge_to_squads(state: Dictionary, mid: int, squads: Array[int]) -> float:
+	var best := INF
+	if not state.get("units", {}).has(mid):
+		return best
+	for tsq: int in squads:
+		for foe: int in _living_squad_models(state, tsq):
+			best = minf(best, Combat.BaseGeometry.edge_distance(state.units[mid], state.units[foe]))
+	return best
+
+
+## Shared pending-contact resolution for charge/pile-in/consolidate:
+## stage models one per step, then finish (cancel as the decline path).
+func _resolve_pending_contact(state: Dictionary, ai_player: int, rev: int, roller: Callable) -> Dictionary:
+	var pc: Dictionary = state.get("pending_contact", {})
+	if pc.is_empty():
+		return {}
+	var staged := _stage_contact_step(state, ai_player, pc, rev, roller)
+	if bool(staged.get("acted", false)):
+		return staged
+	var fin := _exec(state, ai_player, {"kind": MatchCommandService.FINISH_CONTACT, "cancel": false, "revision": int(state.get("revision", rev))}, roller, false)
+	if bool(fin.get("acted", false)):
+		return fin
+	if str(pc.get("kind", "")) == "charge":
+		_cancelled_charge_key = "%d:%d:%d:%d" % [int(state.get("round", 1)), int(state.get("turn", 1)), int(pc.get("squad", -1)), int(float(pc.get("maximum", 0.0)))]
+	return _exec(state, ai_player, {"kind": MatchCommandService.FINISH_CONTACT, "cancel": true, "revision": int(state.get("revision", rev))}, roller)
+
+
 func _step_charge(state: Dictionary, ai_player: int, rev: int, roller: Callable) -> Dictionary:
 	var pc: Dictionary = state.get("pending_contact", {})
 	if not pc.is_empty():
-		var fin := _exec(state, ai_player, {"kind": MatchCommandService.FINISH_CONTACT, "cancel": false, "revision": rev}, roller, false)
-		if bool(fin.get("acted", false)):
-			return fin
-		return _exec(state, ai_player, {"kind": MatchCommandService.FINISH_CONTACT, "cancel": true, "revision": rev}, roller)
+		return _resolve_pending_contact(state, ai_player, rev, roller)
 	var pch: Dictionary = state.get("pending_charge", {})
 	if not pch.is_empty():
-		var targets: Array = pch.get("targets", [])
-		if not targets.is_empty():
-			var sel := _exec(state, ai_player, {"kind": MatchCommandService.CHARGE_TARGET, "target": int(targets[0]), "revision": rev}, roller, false)
-			if bool(sel.get("acted", false)):
-				return sel
-		return _exec(state, ai_player, {"kind": MatchCommandService.CHARGE_ROLL, "decline": true, "revision": rev}, roller)
+		var squad := int(pch.get("squad", -1))
+		var charge_key := "%d:%d:%d:%d" % [int(state.get("round", 1)), int(state.get("turn", 1)), squad, int(float(pch.get("maximum", 0.0)))]
+		if charge_key == _cancelled_charge_key:
+			_cancelled_charge_key = ""
+			return _exec(state, ai_player, {"kind": MatchCommandService.CHARGE_ROLL, "decline": true, "revision": rev}, roller)
+		var maximum := float(pch.get("maximum", 0.0))
+		var selected: Array = pch.get("targets", [])
+		var enemy := 2 if ai_player == 1 else 1
+		var desired := -1
+		var desired_edge := INF
+		for tgt: int in _living_owner_squads(state, enemy):
+			var edge := _edge_distance(state, squad, tgt)
+			if edge <= minf(12.0, maximum) and edge < desired_edge:
+				desired_edge = edge
+				desired = tgt
+		if desired < 0:
+			return _exec(state, ai_player, {"kind": MatchCommandService.CHARGE_ROLL, "decline": true, "revision": rev}, roller)
+		if selected.size() == 1 and int(selected[0]) == desired:
+			var models := _living_squad_models(state, squad)
+			if models.is_empty():
+				return _exec(state, ai_player, {"kind": MatchCommandService.CHARGE_ROLL, "decline": true, "revision": rev}, roller)
+			var begin := _exec(state, ai_player, {"kind": MatchCommandService.BEGIN_CONTACT, "model": models[0], "move_kind": "charge", "targets": selected, "revision": rev}, roller, false)
+			if bool(begin.get("acted", false)):
+				return begin
+			return _exec(state, ai_player, {"kind": MatchCommandService.CHARGE_ROLL, "decline": true, "revision": int(state.get("revision", rev))}, roller)
+		# Toggle semantics: CHARGE_TARGET adds when absent, removes when
+		# present â€” select exactly the desired target, never re-submit it.
+		var toggle_squad := desired if not selected.map(func(v: Variant) -> int: return int(v)).has(desired) else int(selected[0]) if int(selected[0]) != desired else int(selected[1])
+		var toggle_model := _nearest_enemy_model_for(state, squad, toggle_squad)
+		if toggle_model < 0:
+			return _exec(state, ai_player, {"kind": MatchCommandService.CHARGE_ROLL, "decline": true, "revision": rev}, roller)
+		var sel := _exec(state, ai_player, {"kind": MatchCommandService.CHARGE_TARGET, "target": toggle_model, "revision": rev}, roller, false)
+		if bool(sel.get("acted", false)):
+			return sel
+		return _exec(state, ai_player, {"kind": MatchCommandService.CHARGE_ROLL, "decline": true, "revision": int(state.get("revision", rev))}, roller)
 	var enemy := 2 if ai_player == 1 else 1
 	var enemies := _living_owner_squads(state, enemy)
 	for sq: int in _living_owner_squads(state, ai_player):
@@ -629,39 +1293,126 @@ func _step_charge(state: Dictionary, ai_player: int, rev: int, roller: Callable)
 		if _was_tried(key):
 			continue
 		_mark_tried(key)
+		if not _squad_benefits_from_melee(state, sq):
+			continue
 		var tgt := _nearest_target_squad(state, sq, enemies)
 		var heroic := Combat.CoreReactions.heroic_charger(state, ai_player, sq)
-		if tgt >= 0 and (heroic or _squad_center(state, sq).distance_to(_squad_center(state, tgt)) <= 9.0):
-			var ch := _exec(state, ai_player, {"kind": MatchCommandService.CHARGE_ROLL, "model": _living_squad_models(state, sq)[0], "decline": false, "revision": rev}, roller, false)
+		if tgt >= 0 and (heroic or _edge_distance(state, sq, tgt) <= 10.5):
+			var models := _living_squad_models(state, sq)
+			if models.is_empty():
+				continue
+			var ch := _exec(state, ai_player, {"kind": MatchCommandService.CHARGE_ROLL, "model": models[0], "decline": false, "revision": rev}, roller, false)
 			if bool(ch.get("acted", false)):
 				return ch
 	return _exec(state, ai_player, {"kind": MatchCommandService.ADVANCE_PHASE, "revision": rev}, roller)
 
+
+## Enemy model of `target_squad` nearest (edge) to any model of `squad`.
+func _nearest_enemy_model_for(state: Dictionary, squad: int, target_squad: int) -> int:
+	var best := -1
+	var best_edge := INF
+	for foe: int in _living_squad_models(state, target_squad):
+		var edge := _nearest_edge_to_squads(state, foe, [squad])
+		if edge < best_edge:
+			best_edge = edge
+			best = foe
+	return best
+
 func _step_fight(state: Dictionary, ai_player: int, rev: int, roller: Callable) -> Dictionary:
 	var pc: Dictionary = state.get("pending_contact", {})
 	if not pc.is_empty():
-		var fin := _exec(state, ai_player, {"kind": MatchCommandService.FINISH_CONTACT, "cancel": false, "revision": rev}, roller, false)
-		if bool(fin.get("acted", false)):
-			return fin
-		return _exec(state, ai_player, {"kind": MatchCommandService.FINISH_CONTACT, "cancel": true, "revision": rev}, roller)
+		return _resolve_pending_contact(state, ai_player, rev, roller)
 	var enemy := 2 if ai_player == 1 else 1
 	var enemies := _living_owner_squads(state, enemy)
-	for sq: int in _living_owner_squads(state, ai_player):
-		var key := "fight:%d:%d:%d" % [int(state.get("round", 1)), int(state.get("turn", 1)), sq]
-		if _was_tried(key):
+	# Pile-in/consolidation steps are contact-placement steps, not attack
+	# steps: FIGHT attempts there only fail on step grounds. Never burn a
+	# squad's once-per-turn fight attempt during them â€” the attacks step
+	# keys its own tried marks so a charged unit always gets to swing.
+	var fight_step := str(state.get("fight_step", "attacks"))
+	if fight_step not in ["attacks", "consolidation_reaction"]:
+		return _exec(state, ai_player, {"kind": MatchCommandService.ADVANCE_PHASE, "revision": rev}, roller, false)
+	# Only squads the FightQueue currently offers may fight; attempting a
+	# non-selected squad fails on activation grounds, and burning its
+	# once-per-turn mark then stalls the phase gate ("must fight").
+	var eligible: Array[int] = Combat.FightQueue.choices(state, ai_player)
+	var squads_to_try: Array[int] = eligible if not eligible.is_empty() else _living_owner_squads(state, ai_player)
+	for sq: int in squads_to_try:
+		var key := "fight:%d:%d:%d:%s:%d" % [int(state.get("round", 1)), int(state.get("turn", 1)), sq, fight_step, int(state.get("fight_selected", -1))]
+		var engaged_sq := sq in eligible and Combat.FightQueue.engaged(state, sq)
+		# Never skip a squad the engine currently offers and that is engaged:
+		# the phase gate blocks advance until it fights, even if an earlier
+		# attempt (e.g. before it became engaged) was marked tried
+		# (match-0036 stall: stale mark + later engagement = softlock).
+		if _was_tried(key) and not engaged_sq:
 			continue
-		_mark_tried(key)
 		var fighters := _living_squad_models(state, sq)
 		if fighters.is_empty():
 			continue
-		for tgt: int in enemies:
+		var pairs := _engaged_fight_pairs(state, sq, fighters, enemies)
+		var covered_targets: Dictionary = {}
+		for pair: Array in pairs:
+			covered_targets[int(pair[2])] = true
+			var f_res := _exec(state, ai_player, {"kind": MatchCommandService.FIGHT, "attacker": int(pair[0]), "target": int(pair[1]), "revision": int(state.get("revision", rev))}, roller, false)
+			if bool(f_res.get("acted", false)):
+				_mark_tried(key)
+				return f_res
+		var ranked := _rank_targets(state, sq, enemies, true)
+		if ranked.is_empty() and not engaged_sq:
+			_mark_tried(key)
+			continue
+		for tgt: int in ranked:
+			if covered_targets.has(tgt):
+				continue
 			var targets := _living_squad_models(state, tgt)
 			if targets.is_empty():
 				continue
-			var f_res := _exec(state, ai_player, {"kind": MatchCommandService.FIGHT, "attacker": fighters[0], "target": targets[0], "revision": rev}, roller, false)
-			if bool(f_res.get("acted", false)):
-				return f_res
+			# Nearest attacker/target model pair for this target squad.
+			var best_atk := fighters[0]
+			var best_tgt := targets[0]
+			var best_edge := INF
+			for atk: int in fighters:
+				for tmodel: int in targets:
+					var edge := Combat.BaseGeometry.edge_distance(state.units[atk], state.units[tmodel])
+					if edge < best_edge:
+						best_edge = edge
+						best_atk = atk
+						best_tgt = tmodel
+			var f_res2 := _exec(state, ai_player, {"kind": MatchCommandService.FIGHT, "attacker": best_atk, "target": best_tgt, "revision": int(state.get("revision", rev))}, roller, false)
+			if bool(f_res2.get("acted", false)):
+				_mark_tried(key)
+				return f_res2
+		# Every FIGHT failed (activation/selection not yet ours): leave the
+		# squad unmarked so the next step retries when its activation
+		# arrives instead of stalling the phase gate.
+	# No squad fought this step. If an unengaged eligible fighter remains,
+	# resolve its empty fight with an explicit squad selection (the engine
+	# requires selected_squad when more than one choice is offered).
+	for sq2: int in eligible:
+		if Combat.FightQueue.engaged(state, sq2):
+			continue
+		var models2 := _living_squad_models(state, sq2)
+		if models2.is_empty():
+			continue
+		return _exec(state, ai_player, {"kind": MatchCommandService.ADVANCE_PHASE, "model": models2[0], "revision": rev}, roller, false)
 	return _exec(state, ai_player, {"kind": MatchCommandService.ADVANCE_PHASE, "revision": rev}, roller)
+
+
+## Engaged attacker/target model pairs for one squad, nearest edge first.
+## Returns [attacker_model, target_model, target_squad] rows (capped).
+func _engaged_fight_pairs(state: Dictionary, sq: int, fighters: Array[int], enemies: Array[int]) -> Array:
+	var pairs: Array = []
+	for tgt: int in enemies:
+		for atk: int in fighters:
+			for tmodel: int in _living_squad_models(state, tgt):
+				if Combat.Contact.within_engagement(state.units[atk], state.units[tmodel]):
+					pairs.append([atk, tmodel, tgt, Combat.BaseGeometry.edge_distance(state.units[atk], state.units[tmodel])])
+	pairs.sort_custom(func(a: Array, b: Array) -> bool:
+		if is_equal_approx(float(a[3]), float(b[3])):
+			return int(a[0]) < int(b[0]) or (int(a[0]) == int(b[0]) and int(a[1]) < int(b[1]))
+		return float(a[3]) < float(b[3]))
+	if pairs.size() > 12:
+		pairs.resize(12)
+	return pairs
 
 func _living_owner_squads(state: Dictionary, owner: int) -> Array[int]:
 	var out: Array[int] = []
@@ -701,21 +1452,52 @@ func _nearest_target_squad(state: Dictionary, sq: int, candidates: Array[int]) -
 			best = c
 	return best
 
-func _movement_goal_for_squad(state: Dictionary, ai_player: int, sq: int) -> Vector2:
+func _objective_goal_point(state: Dictionary, obj: Dictionary, origin: Vector2) -> Vector2:
+	if str(obj.get("kind", "")) == "terrain" and obj.get("bounds", null) is Rect2:
+		var bounds: Rect2 = obj.bounds
+		return Vector2(clampf(origin.x, bounds.position.x, bounds.end.x), clampf(origin.y, bounds.position.y, bounds.end.y))
+	if obj.has("position"):
+		return Vector2(obj.position)
+	return origin
+
+
+## Movement goal: hold a controlled objective with enemies in range;
+## otherwise claim the nearest unheld objective not already claimed by a
+## friendly squad this turn (spread, don't clump). Terrain objectives use
+## their bounds, never ignored. register_claim marks the claim when the
+## squad's move actually begins.
+func _movement_goal_for_squad(state: Dictionary, ai_player: int, sq: int, register_claim: bool) -> Vector2:
 	var origin := _squad_center(state, sq)
-	var best := origin
-	var best_d := INF
-	for obj: Dictionary in state.get("mission", {}).get("objectives", []):
-		if int(obj.get("controller", 0)) != ai_player and obj.has("position"):
-			var p := Vector2(obj.position)
-			var d := origin.distance_to(p)
-			if d < best_d:
-				best_d = d
-				best = p
-	if best_d < INF:
-		return best
+	var turn_key := "%d:%d:%d" % [int(state.get("round", 1)), int(state.get("turn", 1)), ai_player]
+	if _claims_turn_key != turn_key:
+		_claims_turn_key = turn_key
+		_objective_claims.clear()
 	var enemy := 2 if ai_player == 1 else 1
-	var tgt := _nearest_target_squad(state, sq, _living_owner_squads(state, enemy))
+	var enemies := _living_owner_squads(state, enemy)
+	if _squad_controls_objective(state, sq):
+		var nearest_edge := INF
+		for tgt: int in enemies:
+			nearest_edge = minf(nearest_edge, _edge_distance(state, sq, tgt))
+		if nearest_edge <= 36.0:
+			return origin
+	var objectives: Array = state.get("mission", {}).get("objectives", [])
+	var best_index := -1
+	var best_key := Vector2(INF, INF)
+	for idx in range(objectives.size()):
+		var obj: Dictionary = objectives[idx]
+		if int(obj.get("controller", 0)) == ai_player:
+			continue
+		var point := _objective_goal_point(state, obj, origin)
+		var claimed_by_other := _objective_claims.has(idx) and int(_objective_claims[idx]) != sq
+		var key := Vector2(1.0 if claimed_by_other else 0.0, origin.distance_to(point))
+		if key.x < best_key.x or (key.x == best_key.x and key.y < best_key.y):
+			best_key = key
+			best_index = idx
+	if best_index >= 0:
+		if register_claim:
+			_objective_claims[best_index] = sq
+		return _objective_goal_point(state, objectives[best_index], origin)
+	var tgt := _nearest_target_squad(state, sq, enemies)
 	return _squad_center(state, tgt) if tgt >= 0 else origin
 
 ## True when a placement previewed on `sim` needs no follow-up confirm, the
@@ -1049,3 +1831,5 @@ func _was_tried(key: String) -> bool:
 
 func _mark_tried(key: String) -> void:
 	_attempted[key] = true
+
+

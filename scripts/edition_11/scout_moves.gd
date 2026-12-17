@@ -5,6 +5,7 @@ const G = preload("res://scripts/edition_11/contact_movement.gd")
 const A = preload("res://scripts/edition_11/unit_abilities.gd")
 const MarineEnhancements = preload("res://scripts/edition_11/stormlance_enhancements.gd")
 const Terrain = preload("res://scripts/edition_11/terrain.gd")
+const DeploymentGeometry = preload("res://scripts/edition_11/deployment_geometry.gd")
 const TransportRules = preload("res://scripts/edition_11/transport_rules.gd")
 const EPS := 0.001
 
@@ -136,8 +137,8 @@ static func position_error(s: Dictionary, model: int, point: Vector2) -> String:
 	var placed_u: Dictionary = projected.units[model]
 	if not BaseGeometry.fits_inside_rect(placed_u, Rect2(-half, s.board_size), EPS): return "The whole base must remain on the battlefield."
 	if w.setup:
-		var zone: Rect2 = s.deployment.zones[u.owner]
-		if not BaseGeometry.fits_inside_rect(placed_u, zone, EPS): return "Scout set-up must be wholly within your deployment zone."
+		var zone: Variant = s.deployment.zones[u.owner]
+		if not DeploymentGeometry.fits_inside_zone(placed_u, zone, EPS): return "Scout set-up must be wholly within your deployment zone."
 	else:
 		if Vector2(w.origins[model]).distance_to(point) > float(A.scout_distance(s, u.squad)) + EPS: return "This model cannot move more than its Scouts distance."
 	for other: int in s.units:
@@ -156,13 +157,13 @@ static func position_error(s: Dictionary, model: int, point: Vector2) -> String:
 
 static func _wholly_in_zone(s: Dictionary, squad: int) -> bool:
 	if not s.get("deployment", {}).get("zones", {}).has(s.squads[squad].owner): return false
-	var zone: Rect2 = s.deployment.zones[s.squads[squad].owner]
+	var zone: Variant = s.deployment.zones[s.squads[squad].owner]
 	var ids := G.alive(s, squad)
 	if ids.is_empty(): return false
 	for id: int in ids:
 		var u: Dictionary = s.units[id]
 		if not u.get("on_battlefield", true): return false
-		if not BaseGeometry.fits_inside_rect(u, zone, EPS): return false
+		if not DeploymentGeometry.fits_inside_zone(u, zone, EPS): return false
 	return true
 
 static func _next(s: Dictionary) -> void:
@@ -383,9 +384,9 @@ static func strategium_position_error(s: Dictionary, model: int, point: Vector2)
 	projected.units[model].position = point
 	var placed: Dictionary = projected.units[model]
 	if not BaseGeometry.fits_inside_rect(placed, Rect2(-s.board_size * 0.5, s.board_size), EPS): return "The whole base must remain on the battlefield."
-	var zone: Rect2 = s.deployment.zones[unit.owner]
+	var zone: Variant = s.deployment.zones[unit.owner]
 	var infiltrator := Terrain.Detection.infiltrators(s, int(unit.squad))
-	if not infiltrator and not BaseGeometry.fits_inside_rect(placed, zone, EPS): return "Redeployment must follow the normal deployment-zone restrictions."
+	if not infiltrator and not DeploymentGeometry.fits_inside_zone(placed, zone, EPS): return "Redeployment must follow the normal deployment-zone restrictions."
 	for other: int in s.units:
 		if other == model or s.units[other].wounds <= 0: continue
 		var other_model: Dictionary = s.units[other]
@@ -399,8 +400,8 @@ static func strategium_position_error(s: Dictionary, model: int, point: Vector2)
 		if other_model.owner != unit.owner and edge_dist <= 2.0 + EPS: return "Redeployed units must be set up unengaged."
 		if infiltrator and other_model.owner != unit.owner and edge_dist <= 8.0 + EPS: return "Infiltrators must remain more than 8 inches from every enemy unit."
 	if infiltrator:
-		var enemy_zone: Rect2 = s.deployment.zones[3 - int(unit.owner)]
-		if BaseGeometry.distance_to_rect(placed, enemy_zone) <= 8.0 + EPS: return "Infiltrators must remain more than 8 inches from the enemy deployment zone."
+		var enemy_zone: Variant = s.deployment.zones[3 - int(unit.owner)]
+		if DeploymentGeometry.distance_to_zone(placed, enemy_zone) <= 8.0 + EPS: return "Infiltrators must remain more than 8 inches from the enemy deployment zone."
 	return Terrain.path_error(projected, model, point)
 
 static func _living_models(s: Dictionary, squad: int) -> Array[int]:

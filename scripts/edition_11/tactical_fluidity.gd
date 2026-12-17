@@ -56,7 +56,7 @@ static func _eligible(state: Dictionary, squad: int, owner: int, mode: String) -
 
 static func suboden_squads(state: Dictionary, owner: int) -> Array[int]:
 	var result: Array[int] = []
-	if state.phase != "fight" or not Doctrines.enabled(state) or Doctrines.detachment_for(state, owner) != "spearpoint-task-force": return result
+	if state.phase != "fight" or not Doctrines.enabled(state) or not Doctrines.has_detachment(state, owner, "spearpoint-task-force"): return result
 	if owner not in state.combat_doctrines.get("owners", []): return result
 	for squad: int in state.squads:
 		if int(state.squads[squad].get("owner", -1)) != owner: continue

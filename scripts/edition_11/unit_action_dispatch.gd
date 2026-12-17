@@ -1,4 +1,4 @@
-# M1-B extraction: unit action resolution helpers and the action dispatch switchboard moved
+﻿# M1-B extraction: unit action resolution helpers and the action dispatch switchboard moved
 # out of unit_actions.gd. Calls stay static; no rendering or scene dependency is introduced.
 extends RefCounted
 const DetachmentStratagems = preload("res://scripts/edition_11/detachment_stratagems.gd")
@@ -23,6 +23,7 @@ const A = preload("res://scripts/edition_11/unit_abilities.gd")
 const MarineLeaderLinks = preload("res://scripts/edition_11/marine_leader_links.gd")
 const G = preload("res://scripts/edition_11/contact_movement.gd")
 const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
+const DeploymentGeometry = preload("res://scripts/edition_11/deployment_geometry.gd")
 const R = preload("res://scripts/edition_11/reanimation_protocols.gd")
 const D = preload("res://scripts/edition_11/deployment.gd")
 const T = preload("res://scripts/edition_11/terrain.gd")
@@ -178,7 +179,7 @@ static func wolf_guard_headtakers_split_choices(state: Dictionary, player: int) 
 		var headtakers := _headtaker_models(state, squad, "wolf-guard-headtaker")
 		var wolves := _headtaker_models(state, squad, "hunting-wolf")
 		if headtakers.is_empty() or headtakers.size() != wolves.size(): continue
-		result.append(choice("Let Loose the Wolves — split %s into %d Headtakers and %d Hunting Wolves" % [state.squads[squad].name, headtakers.size(), wolves.size()], "wolf-guard-headtakers-split", -1, squad, "split"))
+		result.append(choice("Let Loose the Wolves â€” split %s into %d Headtakers and %d Hunting Wolves" % [state.squads[squad].name, headtakers.size(), wolves.size()], "wolf-guard-headtakers-split", -1, squad, "split"))
 	return result
 
 static func _split_wolf_guard_headtakers(state: Dictionary, squad: int) -> String:
@@ -197,8 +198,8 @@ static func _split_wolf_guard_headtakers(state: Dictionary, squad: int) -> Strin
 	var second_squad := owner
 	while state.squads.has(second_squad): second_squad += 2
 	var second_group: Dictionary = current_group.duplicate(true)
-	var first_name := str(current_group.get("name", "Wolf Guard Headtakers")) + " — Headtakers"
-	var second_name := str(current_group.get("name", "Wolf Guard Headtakers")) + " — Hunting Wolves"
+	var first_name := str(current_group.get("name", "Wolf Guard Headtakers")) + " â€” Headtakers"
+	var second_name := str(current_group.get("name", "Wolf Guard Headtakers")) + " â€” Hunting Wolves"
 	var combined_cost := int(current_group.get("training_cost", 0))
 	current_group.name = first_name
 	second_group.name = second_name
@@ -274,9 +275,9 @@ static func grey_hunters_split_choices(state: Dictionary, player: int) -> Array[
 			if selected or draft.size() < 5:
 				var role := " Pack Leader" if state.units[member].get("sergeant", false) else ""
 				var verb := "Remove" if selected else "Select"
-				result.append(choice("Old Greymanes — Grey Hunters %d: %s model %d%s for Pack 2 (%d/5)" % [squad, verb, int(state.units[member].get("grey_hunters_model", -1)) + 1, role, draft.size()], "grey-hunters-split-toggle", member, squad, "remove" if selected else "select"))
-		if not draft.is_empty(): result.append(choice("Old Greymanes — Grey Hunters %d: cancel this split draft" % squad, "old-greymanes-cancel", -1, squad, "cancel"))
-		if draft.size() == 5: result.append(choice("Old Greymanes — confirm two equal Grey Hunters packs (%d)" % squad, "old-greymanes-confirm", -1, squad, "split"))
+				result.append(choice("Old Greymanes â€” Grey Hunters %d: %s model %d%s for Pack 2 (%d/5)" % [squad, verb, int(state.units[member].get("grey_hunters_model", -1)) + 1, role, draft.size()], "grey-hunters-split-toggle", member, squad, "remove" if selected else "select"))
+		if not draft.is_empty(): result.append(choice("Old Greymanes â€” Grey Hunters %d: cancel this split draft" % squad, "old-greymanes-cancel", -1, squad, "cancel"))
+		if draft.size() == 5: result.append(choice("Old Greymanes â€” confirm two equal Grey Hunters packs (%d)" % squad, "old-greymanes-confirm", -1, squad, "split"))
 	return result
 
 static func _split_grey_hunters(state: Dictionary, squad: int, selected_models: Array[int]) -> String:
@@ -300,8 +301,8 @@ static func _split_grey_hunters(state: Dictionary, squad: int, selected_models: 
 	var second_squad := owner
 	while state.squads.has(second_squad): second_squad += 2
 	var second_group: Dictionary = current_group.duplicate(true)
-	var first_name := str(current_group.get("name", "Grey Hunters")) + " — Pack 1"
-	var second_name := str(current_group.get("name", "Grey Hunters")) + " — Pack 2"
+	var first_name := str(current_group.get("name", "Grey Hunters")) + " â€” Pack 1"
+	var second_name := str(current_group.get("name", "Grey Hunters")) + " â€” Pack 2"
 	current_group.name = first_name
 	second_group.name = second_name
 	current_group.old_greymanes_split = true
@@ -524,7 +525,7 @@ static func necron_lokhust_lord_loadout_choices(state: Dictionary, player: int) 
 			if str(weapon.get("id", "")) == "lords-blade": current_weapon = "lords-blade"
 		for weapon_pkg in [
 			{"id": "staff-of-light", "label": "Staff of Light"},
-			{"id": "lords-blade", "label": "Lord’s Blade"}
+			{"id": "lords-blade", "label": "Lordâ€™s Blade"}
 		]:
 			if weapon_pkg.id != current_weapon:
 				result.append(choice("Lokhust Lord %d: select %s" % [model, weapon_pkg.label], "necron-lokhust-lord-weapon", model, int(unit.get("squad", -1)), str(weapon_pkg.id)))
@@ -702,7 +703,7 @@ static func space_wolves_walker_loadout_choices(state: Dictionary, player: int) 
 			if melee_package == "fenrisian-great-axe-blizzard-shield": primary_options = ["assault-cannon"]
 			for option: String in primary_options:
 				if option == primary: continue
-				result.append(choice("Venerable Dreadnought %d: Assault Cannon option — %s" % [model, {"assault-cannon": "Assault Cannon", "helfrost-cannon": "Helfrost Cannon", "multi-melta": "Multi-melta"}[option]], "space-wolves-walker-loadout", model, 0, option))
+				result.append(choice("Venerable Dreadnought %d: Assault Cannon option â€” %s" % [model, {"assault-cannon": "Assault Cannon", "helfrost-cannon": "Helfrost Cannon", "multi-melta": "Multi-melta"}[option]], "space-wolves-walker-loadout", model, 0, option))
 			for option: String in ["storm-bolter", "heavy-flamer"]:
 				if option == secondary: continue
 				result.append(choice("Venerable Dreadnought %d: replace Storm Bolter with %s" % [model, "Storm Bolter" if option == "storm-bolter" else "Heavy Flamer"], "space-wolves-walker-loadout", model, 1, option))
@@ -1133,9 +1134,9 @@ static func _strategic_reserve_capacity_error(state: Dictionary, player: int, sq
 static func _complete_lion_primarch_choice(state: Dictionary, player: int, model: int, squad: int) -> String:
 	var pending: Array = state.unit_abilities.get("lion_primarch_pending", {}).get(squad, [])
 	if pending.is_empty(): return "Select at least one Primarch of the First Legion ability before confirming."
-	if not A.sources(state, squad, "primarch-of-the-first-legion").has(model) or int(state.squads[squad].get("owner", -1)) != player: return "Primarch of the First Legion belongs to a living Lion El’jonson in your army."
+	if not A.sources(state, squad, "primarch-of-the-first-legion").has(model) or int(state.squads[squad].get("owner", -1)) != player: return "Primarch of the First Legion belongs to a living Lion Elâ€™jonson in your army."
 	if "mist-wreathed-shadow-realms" in pending:
-		if FightQueue.engaged(state, squad) or not state.units[model].get("on_battlefield", true): return "Mist-wreathed Shadow Realms requires Lion’s unit to be on the battlefield and unengaged."
+		if FightQueue.engaged(state, squad) or not state.units[model].get("on_battlefield", true): return "Mist-wreathed Shadow Realms requires Lionâ€™s unit to be on the battlefield and unengaged."
 		var reserve_error := _strategic_reserve_capacity_error(state, player, squad)
 		if not reserve_error.is_empty(): return reserve_error
 	if not state.unit_abilities.has("lion_primarch"): state.unit_abilities.lion_primarch = {}
@@ -1847,7 +1848,46 @@ static func saved_army_heavy_intercessor_loadout_locked(state: Dictionary, unit:
 		if definition_id == "40kdc:11e:adeptus-astartes:heavy-intercessor-squad" and entry.has("heavy_intercessor_bolter_loadouts"): return true
 	return false
 
+static var _choices_cache_enabled_threads: Dictionary = {}
+static var _choices_cache: Dictionary = {}
+
+static func begin_choices_cache() -> void:
+	var tid := OS.get_thread_caller_id()
+	_choices_cache_enabled_threads[tid] = true
+	_choices_cache[tid] = {}
+
+static func end_choices_cache() -> void:
+	var tid := OS.get_thread_caller_id()
+	_choices_cache_enabled_threads.erase(tid)
+	_choices_cache.erase(tid)
+
 static func choices(state: Dictionary, player: int) -> Array:
+	var tid := OS.get_thread_caller_id()
+	if not _choices_cache_enabled_threads.has(tid):
+		return _choices_uncached(state, player)
+	var window_kind := ""
+	var unit_abilities_value: Variant = state.get("unit_abilities", {})
+	if unit_abilities_value is Dictionary:
+		var unit_abilities_dict: Dictionary = unit_abilities_value
+		var window_value: Variant = unit_abilities_dict.get("window", {})
+		if window_value is Dictionary:
+			var window_dict: Dictionary = window_value
+			window_kind = str(window_dict.get("kind", ""))
+	var key := "%d|%s|%s|%d|%d|%d|%s" % [player, str(state.get("phase", "")), str(state.get("active", "")), int(state.get("revision", -1)), int(state.get("turn", 0)), int(state.get("round", 0)), window_kind]
+	var bucket_value: Variant = _choices_cache.get(tid, null)
+	if not bucket_value is Dictionary:
+		bucket_value = {}
+		_choices_cache[tid] = bucket_value
+	var bucket: Dictionary = bucket_value
+	var cached: Variant = bucket.get(key, null)
+	if cached is Array:
+		var cached_list: Array = cached
+		return cached_list.duplicate()
+	var computed: Array = _choices_uncached(state, player)
+	bucket[key] = computed.duplicate(true)
+	return computed
+
+static func _choices_uncached(state: Dictionary, player: int) -> Array:
 	var result: Array = []
 	if state.get("test_winner", 0) != 0: return result
 	if not CanoptekSpyders.pending(state).is_empty(): return CanoptekSpyders.return_choices(state, player)
@@ -2138,7 +2178,7 @@ static func choices(state: Dictionary, player: int) -> Array:
 			if not _vulkan_placement_complete(state, int(vulkan.squad)): continue
 			for index in range(state.get("mission", {}).get("objectives", []).size()):
 				var objective: Dictionary = state.mission.objectives[index]
-				result.append(choice("Vulkan He’stan: Seeker of the Unfound — select %s" % objective.name, "seeker-objective", model, index))
+				result.append(choice("Vulkan Heâ€™stan: Seeker of the Unfound â€” select %s" % objective.name, "seeker-objective", model, index))
 			if not result.is_empty(): return result
 	if state.phase == "movement" and state.active == player:
 		result.append_array(TransportRules.disembark_choices(state, player))
@@ -2182,7 +2222,7 @@ static func choices(state: Dictionary, player: int) -> Array:
 				if state.squads[enemy].owner == player or G.alive(state, enemy).is_empty(): continue
 				var sight := T.targeting(state, model, enemy)
 				if sight.visible and sight.distance <= 24.001:
-					result.append(choice("Vulkan He’stan: Forgefather — mark %s" % state.squads[enemy].name, "forgefather-target", model, enemy))
+					result.append(choice("Vulkan Heâ€™stan: Forgefather â€” mark %s" % state.squads[enemy].name, "forgefather-target", model, enemy))
 	var setup := setup_actor(state)
 	if setup > 0:
 		if player != setup: return result
@@ -2621,6 +2661,12 @@ static func choices(state: Dictionary, player: int) -> Array:
 					result.append(choice("Jump Intercessor %d: replace with Plasma Pistol" % model, "jump-pack-trooper-pistol", model, unit.squad, "plasma-pistol"))
 		var required_warlord := guilliman_model(state, player)
 		if required_warlord < 0: required_warlord = lion_model(state, player)
+		if required_warlord < 0:
+			for candidate_model: int in state.units:
+				var candidate_unit: Dictionary = state.units[candidate_model]
+				if int(candidate_unit.get("owner", -1)) == player and A.identity(candidate_unit) == "the-silent-king":
+					required_warlord = candidate_model
+					break
 		for model: int in state.units:
 			var unit: Dictionary = state.units[model]
 			if unit.owner != player: continue
@@ -2732,7 +2778,7 @@ static func choices(state: Dictionary, player: int) -> Array:
 			var unit_def_id: String = str(unit.get("definition_id", ""))
 			var legacy_warlord_list: bool = unit_def_id.begins_with("40kdc:11e:adeptus-astartes:") or unit_def_id.begins_with("40kdc:11e:necrons:")
 			var generic_character_warlord: bool = not legacy_warlord_list and "CHARACTER" in str(unit.get("keywords", [])).to_upper() and not A.cannot_be_warlord(state, model)
-			if (generic_character_warlord or source in ["lieutenant-in-phobos-armour", "librarian", "librarian-in-phobos-armour", "chief-librarian-tigurius", "kayvaan-shrike", "cato-sicarius", "aethon-shaan", "captain-in-phobos-armour", "captain-in-gravis-armour", "tor-garadon", "darnath-lysander", "iron-father-feirros", "caanok-var", "ancient-in-terminator-armour", "captain-in-terminator-armour", "chaplain-in-terminator-armour", "librarian-in-terminator-armour", "apothecary", "ancient", "bladeguard-ancient", "judiciar", "captain", "chaplain", "chaplain-on-bike", "captain-on-bike", "sammael", "suboden-khan", "chaplain-with-jump-pack", "lieutenant", "apothecary-biologis", "captain-with-jump-pack", "death-company-captain", "death-company-captain-with-jump-pack", "astorath", "lemartes", "adrax-agatone", "kaius-konorius", "vulkan-hestan", "asmodai", "lazarus", "azrael", "belial", "ezekiel", "overlord", "overlord-with-translocation-shroud", "royal-warden", "skorpekh-lord", "lokhust-lord", "imotekh-the-stormlord", "orikan-the-diviner", "plasmancer", "technomancer", "psychomancer", "chronomancer", "illuminor-szeras", "roboute-guilliman", "lion-eljonson", "emperor-s-champion", "castellan", "marshal", "marneus-calgar", "captain-titus", "techmarine", "arjac-rockfist", "logan-grimnar", "ragnar-blackmane", "ulrik-the-slayer", "njal-stormcaller"] or "transhuman-strategist" in A.RULES.get(source, [])) and source != "murderfang" and (source != "cato-sicarius" or not LeaderCatalog.army_has_calgar(state, player)) and (required_warlord == -1 or model == required_warlord): result.append(choice("Warlord: model %d" % model, "warlord", model))
+			if (generic_character_warlord or source in ["lieutenant-in-phobos-armour", "librarian", "librarian-in-phobos-armour", "chief-librarian-tigurius", "kayvaan-shrike", "cato-sicarius", "aethon-shaan", "captain-in-phobos-armour", "captain-in-gravis-armour", "tor-garadon", "darnath-lysander", "iron-father-feirros", "caanok-var", "ancient-in-terminator-armour", "captain-in-terminator-armour", "chaplain-in-terminator-armour", "librarian-in-terminator-armour", "apothecary", "ancient", "bladeguard-ancient", "judiciar", "captain", "chaplain", "chaplain-on-bike", "captain-on-bike", "sammael", "suboden-khan", "chaplain-with-jump-pack", "lieutenant", "apothecary-biologis", "captain-with-jump-pack", "death-company-captain", "death-company-captain-with-jump-pack", "astorath", "lemartes", "adrax-agatone", "kaius-konorius", "vulkan-hestan", "asmodai", "lazarus", "azrael", "belial", "ezekiel", "overlord", "overlord-with-translocation-shroud", "royal-warden", "skorpekh-lord", "lokhust-lord", "imotekh-the-stormlord", "orikan-the-diviner", "plasmancer", "technomancer", "psychomancer", "chronomancer", "illuminor-szeras", "roboute-guilliman", "lion-eljonson", "emperor-s-champion", "castellan", "marshal", "marneus-calgar", "captain-titus", "techmarine", "arjac-rockfist", "logan-grimnar", "ragnar-blackmane", "ulrik-the-slayer", "njal-stormcaller", "the-silent-king"] or "transhuman-strategist" in A.RULES.get(source, [])) and source != "murderfang" and (source != "cato-sicarius" or not LeaderCatalog.army_has_calgar(state, player)) and (required_warlord == -1 or model == required_warlord): result.append(choice("Warlord: model %d" % model, "warlord", model))
 			if (MarineLeaderLinks.TARGETS.has(source) or MarineLeaderLinks.CHAPTER_TARGETS.has(source) or source in ["overlord", "overlord-with-translocation-shroud", "royal-warden", "skorpekh-lord", "lokhust-lord", "imotekh-the-stormlord"] or LeaderCatalog.ATTACHMENTS.has(unit_def_id) or LeaderCatalog.ATTACHMENTS.has("40kdc:11e:necrons:" + source) or is_support_identity(state, unit) or source == CanoptekTombCrawlers.IDENTITY) and not unit.has("attachment_role"):
 					for target: int in state.squads:
 						if attachment_allowed(state, model, target): result.append(choice("Attach %s %d to %s" % [source, model, state.squads[target].name], "attach", model, target))
@@ -2783,7 +2829,7 @@ static func choices(state: Dictionary, player: int) -> Array:
 		if window.owners[0] != player: return result
 		if window.kind == NecronDoomScythe.WINDOW:
 			result.append(choice("Stand firm: successful unmodified 5+ ranged hits are Critical Hits this phase", NecronDoomScythe.ACTION, -1, int(window.target), NecronDoomScythe.STAND_FIRM))
-			result.append(choice("Duck for cover: subtract 1 from this unit’s Hit rolls until its next Shooting phase", NecronDoomScythe.ACTION, -1, int(window.target), NecronDoomScythe.DUCK_FOR_COVER))
+			result.append(choice("Duck for cover: subtract 1 from this unitâ€™s Hit rolls until its next Shooting phase", NecronDoomScythe.ACTION, -1, int(window.target), NecronDoomScythe.DUCK_FOR_COVER))
 			return result
 		if window.kind == DetachmentStratagems.HEADHUNTER_WINDOW:
 			result.append_array(DetachmentStratagems.choices(state, player))
@@ -2967,10 +3013,10 @@ static func choices(state: Dictionary, player: int) -> Array:
 						if ability in selected_primarch: continue
 						if ability == "mist-wreathed-shadow-realms" and (not state.units[model].get("on_battlefield", true) or FightQueue.engaged(state, squad)): continue
 						if ability == "mist-wreathed-shadow-realms" and not _strategic_reserve_capacity_error(state, player, squad).is_empty(): continue
-						result.append(choice("Lion El’jonson: select %s" % ability.replace("-", " ").capitalize(), "lion-primarch", model, squad, ability))
-					if not selected_primarch.is_empty(): result.append(choice("Lion El’jonson: confirm Primarch of the First Legion", "lion-primarch-done", model, squad))
+						result.append(choice("Lion Elâ€™jonson: select %s" % ability.replace("-", " ").capitalize(), "lion-primarch", model, squad, ability))
+					if not selected_primarch.is_empty(): result.append(choice("Lion Elâ€™jonson: confirm Primarch of the First Legion", "lion-primarch-done", model, squad))
 					if state.units[model].get("on_battlefield", true) and state.unit_abilities.used.get("lion-master-strategist:%d" % squad, -1) != state.turn:
-						for doctrine: String in Doctrines.available(state, player): result.append(choice("Lion El’jonson: Master Strategist — %s" % doctrine.capitalize(), "lion-master-strategist", model, squad, doctrine))
+						for doctrine: String in Doctrines.available(state, player): result.append(choice("Lion Elâ€™jonson: Master Strategist â€” %s" % doctrine.capitalize(), "lion-master-strategist", model, squad, doctrine))
 			for model: int in models(state, player, "engrammatic-logic"):
 				if state.unit_abilities.used.has("logic:%d" % model): continue
 				for target: int in _engrammatic_logic_targets(state, player, model):
@@ -3071,8 +3117,9 @@ static func choices(state: Dictionary, player: int) -> Array:
 	result.append_array(librarius_choices(state, player))
 	result.append_array(NjalStormcaller.psychic_choices(state, player))
 	result.append_array(Ezekiel.choices(state, player))
-	result.append_array(DetachmentStratagems.choices(state, player))
-	result.append_array(CoreReactions.choices(state, player))
+	if str(window.get("kind", "")) not in ["start", "end"]:
+		result.append_array(DetachmentStratagems.choices(state, player))
+		result.append_array(CoreReactions.choices(state, player))
 	for model: int in models(state, player, "strategic-acumen"):
 		var squad: int = state.units[model].squad
 		if state.phase == "command" and state.active == player and state.unit_abilities.used.get("acumen:%d" % squad, -1) != state.turn:
@@ -3207,11 +3254,11 @@ static func choices(state: Dictionary, player: int) -> Array:
 			for squad: int in state.squads:
 				if not state.unit_abilities.reserves.has(squad) or int(state.squads[squad].get("owner", -1)) != player: continue
 				if not A.has_living_unit_keyword(state, squad, "SPACE WOLVES") or A.high_king_fenris_selected(state, squad): continue
-				result.append(choice("Logan Grimnar: High King of Fenris — select %s in Strategic Reserves" % state.squads[squad].name, "high-king-fenris", model, squad))
+				result.append(choice("Logan Grimnar: High King of Fenris â€” select %s in Strategic Reserves" % state.squads[squad].name, "high-king-fenris", model, squad))
 		for monolith: int in models(state, player, "eternity-gate"):
 			for squad: int in state.squads:
 				if not _eternity_gate_target_eligible(state, player, monolith, squad): continue
-				result.append(choice("Monolith %d: Eternity Gate — select %s" % [monolith, state.squads[squad].name], "eternity-gate-ingress", monolith, squad))
+				result.append(choice("Monolith %d: Eternity Gate â€” select %s" % [monolith, state.squads[squad].name], "eternity-gate-ingress", monolith, squad))
 	if DetachmentStratagems.undying_actor(state) == player:
 		result.append(choice("Decline Undying Legions for this attack", "undying-pass"))
 	return result
@@ -3353,11 +3400,12 @@ static func attach(state: Dictionary, model: int, target: int) -> void:
 	var source: Dictionary = state.squads[origin]
 	var unit: Dictionary = state.units[model]
 	var attachment_role := _attachment_role_for_target(state, unit, target)
+	var origin_models: Array[int] = []
+	for member: int in state.units:
+		if int(state.units[member].get("squad", -1)) == origin: origin_models.append(member)
 	var attachment_models: Array[int] = [model]
-	if attachment_role == "support" or A.identity(unit) == "chaplain-grimaldus":
-		attachment_models.clear()
-		for member: int in state.units:
-			if int(state.units[member].get("squad", -1)) == origin: attachment_models.append(member)
+	if attachment_role == "support" or A.identity(unit) == "chaplain-grimaldus" or origin_models.size() > 1:
+		attachment_models = origin_models.duplicate()
 	for member: int in attachment_models:
 		var attached_unit: Dictionary = state.units[member]
 		var defense := Groups.profile(state, member)
@@ -3383,6 +3431,7 @@ static func attach(state: Dictionary, model: int, target: int) -> void:
 	body.starting_strength += source.starting_strength
 	body.training_cost = int(body.get("training_cost", 0)) + int(source.get("training_cost", 0))
 	for member: int in attachment_models: state.units[member].squad = target
+	for member: int in origin_models: state.units[member].squad = target
 	state.squads.erase(origin)
 	D.begin(state)
 
@@ -3545,9 +3594,8 @@ static func ingress_position_error(state: Dictionary, model: int, point: Vector2
 		var zones: Dictionary = zones_value
 		if not zones.has(enemy_owner): return "Cannot validate ingress without the opponent's deployment zone."
 		var enemy_zone_value: Variant = zones[enemy_owner]
-		if typeof(enemy_zone_value) != TYPE_RECT2: return "Cannot validate ingress without the opponent's deployment zone."
-		var enemy_zone: Rect2 = enemy_zone_value
-		if BaseGeometry.within_rect(placed, enemy_zone, 0.001):
+		if not enemy_zone_value is Rect2 and not enemy_zone_value is Dictionary: return "Cannot validate ingress without the opponent's deployment zone."
+		if DeploymentGeometry.fits_inside_zone(placed, enemy_zone_value, 0.001):
 			return "Ingress models cannot be set up within the opponent's deployment zone before battle round 3."
 	for other: int in state.units:
 		if other == model: continue
@@ -4025,7 +4073,7 @@ static func dispatch(state: Dictionary, player: int, selected: Dictionary, point
 			a.seeker_objectives[model] = target
 		"forgefather-target":
 			var source: Dictionary = state.units.get(model, {})
-			if source.is_empty() or source.owner != player or source.wounds <= 0 or not source.get("on_battlefield", true) or A.identity(source) != "vulkan-hestan" or state.phase != "shooting" or state.active != player: return {"error": "Forgefather requires Vulkan He’stan in your Shooting phase."}
+			if source.is_empty() or source.owner != player or source.wounds <= 0 or not source.get("on_battlefield", true) or A.identity(source) != "vulkan-hestan" or state.phase != "shooting" or state.active != player: return {"error": "Forgefather requires Vulkan Heâ€™stan in your Shooting phase."}
 			if a.used.has("forgefather:%d:%d" % [player, state.turn]): return {"error": "Forgefather has already selected a target this Shooting phase."}
 			if not state.squads.has(target) or state.squads[target].owner == player or G.alive(state, target).is_empty(): return {"error": "Forgefather must select a living enemy unit."}
 			var sight := T.targeting(state, model, target)
@@ -6085,9 +6133,9 @@ static func dispatch(state: Dictionary, player: int, selected: Dictionary, point
 			if warlord_offered and not a.get("warlords", {}).has(player): return {"error": "Select your Warlord before finishing preparation."}
 			var guilliman := guilliman_model(state, player)
 			var lion := lion_model(state, player)
-			if guilliman >= 0 and lion >= 0: return {"error": "Roboute Guilliman and Lion El’jonson both require the Warlord role; this roster cannot include both."}
+			if guilliman >= 0 and lion >= 0: return {"error": "Roboute Guilliman and Lion Elâ€™jonson both require the Warlord role; this roster cannot include both."}
 			if guilliman != -1 and a.get("warlords", {}).get(player, -1) != guilliman: return {"error": "Roboute Guilliman must be your Warlord."}
-			if lion != -1 and a.get("warlords", {}).get(player, -1) != lion: return {"error": "Lion El’jonson must be your Warlord."}
+			if lion != -1 and a.get("warlords", {}).get(player, -1) != lion: return {"error": "Lion Elâ€™jonson must be your Warlord."}
 			for unit: Dictionary in state.units.values():
 				if int(unit.get("owner", -1)) == player and A.identity(unit) == "trajann-valoris" and a.get("warlords", {}).get(player, -1) != int(state.units.find_key(unit)):
 					return {"error": "Trajann Valoris (SUPREME COMMANDER) must be your Warlord."}
@@ -6136,7 +6184,7 @@ static func dispatch(state: Dictionary, player: int, selected: Dictionary, point
 			if A.identity(state.units.get(model, {})) == "cato-sicarius" and LeaderCatalog.army_has_calgar(state, player): return {"error": "Captain of the Honour Guard replaces Cato's Leader role with Support while Marneus Calgar is in the army; choose another Warlord."}
 			var mandatory_warlord := guilliman_model(state, player)
 			var mandatory_lion := lion_model(state, player)
-			if mandatory_warlord >= 0 and mandatory_lion >= 0: return {"error": "Roboute Guilliman and Lion El’jonson both require the Warlord role; this roster cannot include both."}
+			if mandatory_warlord >= 0 and mandatory_lion >= 0: return {"error": "Roboute Guilliman and Lion Elâ€™jonson both require the Warlord role; this roster cannot include both."}
 			if mandatory_warlord < 0: mandatory_warlord = mandatory_lion
 			if mandatory_warlord >= 0 and model != mandatory_warlord: return {"error": "The Supreme Commander in your army must be selected as Warlord."}
 			if not a.has("warlords"): a.warlords = {}
@@ -6296,10 +6344,10 @@ static func dispatch(state: Dictionary, player: int, selected: Dictionary, point
 			Doctrines.record_selection(state, player, selected.value)
 		"lion-primarch":
 			var bearer: Dictionary = state.units.get(model, {})
-			if state.phase != "command" or state.active != player or pending(state).get("kind", "") != "start" or bearer.is_empty() or int(bearer.get("owner", -1)) != player or int(bearer.get("squad", -1)) != target or A.identity(bearer) != "lion-eljonson": return {"error": "Primarch of the First Legion is selected for Lion during the owner’s Command phase."}
+			if state.phase != "command" or state.active != player or pending(state).get("kind", "") != "start" or bearer.is_empty() or int(bearer.get("owner", -1)) != player or int(bearer.get("squad", -1)) != target or A.identity(bearer) != "lion-eljonson": return {"error": "Primarch of the First Legion is selected for Lion during the ownerâ€™s Command phase."}
 			if a.used.get("lion-primarch:%d" % target, -1) == state.turn: return {"error": "Lion has already selected Primarch of the First Legion abilities this Command phase."}
-			if selected.value not in ["mist-wreathed-shadow-realms", "martial-exemplar", "no-hiding-from-the-watchers"]: return {"error": "Choose one of Lion’s three source-listed Primarch abilities."}
-			if selected.value == "mist-wreathed-shadow-realms" and (not bearer.get("on_battlefield", true) or FightQueue.engaged(state, target)): return {"error": "Mist-wreathed Shadow Realms requires Lion’s unit to be on the battlefield and unengaged."}
+			if selected.value not in ["mist-wreathed-shadow-realms", "martial-exemplar", "no-hiding-from-the-watchers"]: return {"error": "Choose one of Lionâ€™s three source-listed Primarch abilities."}
+			if selected.value == "mist-wreathed-shadow-realms" and (not bearer.get("on_battlefield", true) or FightQueue.engaged(state, target)): return {"error": "Mist-wreathed Shadow Realms requires Lionâ€™s unit to be on the battlefield and unengaged."}
 			if selected.value == "mist-wreathed-shadow-realms":
 				var reserve_error := _strategic_reserve_capacity_error(state, player, target)
 				if not reserve_error.is_empty(): return {"error": reserve_error}
@@ -6313,13 +6361,13 @@ static func dispatch(state: Dictionary, player: int, selected: Dictionary, point
 					a.lion_primarch_pending[target].pop_back()
 					return {"error": completion_error}
 		"lion-primarch-done":
-			if state.phase != "command" or state.active != player or pending(state).get("kind", "") != "start": return {"error": "Finish the Primarch of the First Legion selection in Lion’s owner Command phase."}
+			if state.phase != "command" or state.active != player or pending(state).get("kind", "") != "start": return {"error": "Finish the Primarch of the First Legion selection in Lionâ€™s owner Command phase."}
 			var completion_error := _complete_lion_primarch_choice(state, player, model, target)
 			if not completion_error.is_empty(): return {"error": completion_error}
 		"lion-master-strategist":
 			var bearer: Dictionary = state.units.get(model, {})
-			if state.phase != "command" or state.active != player or pending(state).get("kind", "") != "start" or bearer.is_empty() or int(bearer.get("owner", -1)) != player or int(bearer.get("squad", -1)) != target or A.identity(bearer) != "lion-eljonson": return {"error": "Master Strategist is used for Lion during the owner’s Command phase."}
-			if a.used.get("lion-master-strategist:%d" % target, -1) == state.turn or selected.value not in Doctrines.available(state, player): return {"error": "Choose an available Combat Doctrine once during Lion’s Command phase."}
+			if state.phase != "command" or state.active != player or pending(state).get("kind", "") != "start" or bearer.is_empty() or int(bearer.get("owner", -1)) != player or int(bearer.get("squad", -1)) != target or A.identity(bearer) != "lion-eljonson": return {"error": "Master Strategist is used for Lion during the ownerâ€™s Command phase."}
+			if a.used.get("lion-master-strategist:%d" % target, -1) == state.turn or selected.value not in Doctrines.available(state, player): return {"error": "Choose an available Combat Doctrine once during Lionâ€™s Command phase."}
 			if not a.has("additional_doctrines"): a.additional_doctrines = {}
 			if not a.additional_doctrines.has(target): a.additional_doctrines[target] = []
 			if selected.value not in a.additional_doctrines[target]: a.additional_doctrines[target].append(selected.value)
@@ -6343,7 +6391,7 @@ static func dispatch(state: Dictionary, player: int, selected: Dictionary, point
 		"vehement-aggression":
 			var bearer: Dictionary = state.units.get(model, {})
 			if state.phase != "fight" or state.fight_actor != player or state.fight_step not in ["attacks", "consolidation_reaction"] or target not in FightQueue.choices(state, player) or not state.squads.has(target) or int(state.squads[target].get("owner", -1)) != player or bool(state.squads[target].get("fought", false)) or bearer.is_empty() or int(bearer.get("owner", -1)) != player or int(bearer.get("squad", -1)) != target or int(bearer.get("wounds", 0)) <= 0 or A.identity(bearer) != "castellan" or not A.has(state, target, "vehement-aggression"):
-				return {"error": "Vehement Aggression is chosen when a living Castellan’s unit is selected to fight."}
+				return {"error": "Vehement Aggression is chosen when a living Castellanâ€™s unit is selected to fight."}
 			var aggression_key := "vehement-aggression:%d" % target
 			var previous_test: Dictionary = a.used.get(aggression_key, {})
 			if int(previous_test.get("round", -1)) == int(state.round): return {"error": "Vehement Aggression has already been tested for this Fight activation."}
@@ -6521,6 +6569,7 @@ static func dispatch(state: Dictionary, player: int, selected: Dictionary, point
 			state.squads[window.squad].moved = true
 			state.squads[window.squad].move_type = "ingress"
 			state.squads[window.squad].set_up_this_turn = true
+			state.squads[window.squad].set_up_with_deep_strike = bool(window.get("deep_strike", false)) and not bool(window.get("eternity_gate", false)) and not bool(window.get("relic_teleportarium", false))
 			if bool(window.get("eternity_gate", false)):
 				var gate_source := int(window.get("eternity_gate_source", -1))
 				state.squads[window.squad].cannot_charge_until_turn = int(state.turn)
@@ -6559,3 +6608,4 @@ static func dispatch(state: Dictionary, player: int, selected: Dictionary, point
 				if drop_pod and hyperspace_offered:
 					state.unit_abilities.window.deferred_drop_pod = {"player": player, "model": TransportRules.drop_pod_model(state, arrived_squad)}
 	return {"error": ""}
+

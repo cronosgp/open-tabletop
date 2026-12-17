@@ -3,6 +3,7 @@ extends RefCounted
 ## Chess Clock HUD sync, RpcProtocol negotiation, and Social Chat / 3D Board Pings.
 
 const SoloAi = preload("res://scripts/ai/solo_ai_controller.gd")
+const MatchCommandService = preload("res://scripts/edition_11/match_command_service.gd")
 const LanInfo = preload("res://scripts/network/lan_connection_info.gd")
 const RpcProtocol = preload("res://scripts/network/rpc_protocol.gd")
 const WorkspaceTheme = preload("res://scripts/ui/workspace_theme.gd")
@@ -25,6 +26,17 @@ var solo_ai_enabled := false
 var solo_ai_player := 2
 var solo_ai_stalled := false
 var solo_ai_accum := 0.0
+var async_ai_planning_enabled := true
+var force_async_ai_for_tests := false
+var _ai_plan_task_id := -1
+var _ai_plan_token := 0
+var _ai_plan_active_token := 0
+var _ai_plan_revision := -1
+var _ai_plan_player := 2
+var _ai_plan_phase := ""
+var _ai_plan_turn := -1
+var _ai_plan_results: Dictionary = {}
+var _ai_plan_mutex := Mutex.new()
 
 var clock_preset_minutes := 0.0
 var _clock_sync_accum := 0.0
@@ -63,6 +75,7 @@ func bind(host) -> void:
 		ext.lan_discovery.hosts_changed.connect(_on_discovered_hosts_changed.bind(host))
 
 func cleanup() -> void:
+	_cancel_async_plan()
 	solo_ai_choice = null
 	chat_panel = null
 	chat_log = null
@@ -227,6 +240,7 @@ func send_ping(host, world_pos: Vector3, kind: String = "alert", caption: String
 		sync_ping_visuals(host)
 
 func on_local_match_started(host) -> void:
+	_cancel_async_plan()
 	solo_ai.reset()
 	solo_ai_stalled = false
 	solo_ai_accum = 0.0
@@ -240,6 +254,7 @@ func on_local_match_started(host) -> void:
 		_configure_and_start_clock(host)
 
 func disable_solo_ai(uncheck: bool = true) -> void:
+	_cancel_async_plan()
 	solo_ai_enabled = false
 	solo_ai_stalled = false
 	solo_ai_accum = 0.0
@@ -336,6 +351,7 @@ func join_as_spectator(host) -> void:
 	host._refresh()
 
 func reset(host) -> void:
+	_cancel_async_plan()
 	spectator_requested = false
 	ping_mode_active = false
 	solo_ai_stalled = false
@@ -443,24 +459,28 @@ func sync_ping_visuals(host) -> void:
 		marker.add_child(mi)
 		ping_root.add_child(marker)
 
-func _step_solo_ai(host, dt: float) -> void:
-	if not solo_ai_enabled or solo_ai_stalled or host.mode != "local" or not host.combat_enabled:
-		return
-	if host.replay_controller != null and host.replay_controller.active:
-		return
-	if int(host.state.get("test_winner", 0)) != 0 or int(host.state.get("round", 1)) > 5:
-		return
-	if str(host.state.get("phase", "")) == "army_selection":
-		return
-	if host._match_actor() != solo_ai_player:
-		solo_ai_accum = 0.0
-		return
-	var interval := 0.0 if host.reduced_motion_enabled else AI_STEP_INTERVAL
-	solo_ai_accum += dt
-	if solo_ai_accum < interval:
-		return
-	solo_ai_accum = 0.0
-	var res: Dictionary = solo_ai.step(host.state, solo_ai_player, Callable(host, "_d6"))
+func _async_ai_planning_active() -> bool:
+	if not async_ai_planning_enabled:
+		return false
+	return DisplayServer.get_name() != "headless" or force_async_ai_for_tests
+
+func _cancel_async_plan() -> void:
+	if _ai_plan_task_id >= 0:
+		WorkerThreadPool.wait_for_task_completion(_ai_plan_task_id)
+		_ai_plan_task_id = -1
+	_ai_plan_token += 1
+	_ai_plan_active_token = 0
+	_ai_plan_mutex.lock()
+	_ai_plan_results.clear()
+	_ai_plan_mutex.unlock()
+
+func _run_ai_plan_task(token: int, snapshot: Dictionary, player: int) -> void:
+	var plan: Dictionary = solo_ai.plan_next_command(snapshot, player)
+	_ai_plan_mutex.lock()
+	_ai_plan_results[token] = plan
+	_ai_plan_mutex.unlock()
+
+func _report_solo_ai_result(host, res: Dictionary) -> void:
 	if bool(res.get("acted", false)):
 		host._broadcast()
 		host._feedback(solo_ai_player, "AI (Player %d): %s" % [solo_ai_player, str(res.get("message", "Action completed."))])
@@ -469,6 +489,119 @@ func _step_solo_ai(host, dt: float) -> void:
 		if reason != "not_actor" and reason != "match_over":
 			solo_ai_stalled = true
 			host._feedback(solo_ai_player, "Solo AI paused: %s" % (reason if not reason.is_empty() else "no legal action"))
+
+func _submit_ai_plan(host) -> void:
+	_ai_plan_token += 1
+	_ai_plan_active_token = _ai_plan_token
+	_ai_plan_player = solo_ai_player
+	_ai_plan_revision = int(host.state.get("revision", -1))
+	_ai_plan_phase = str(host.state.get("phase", ""))
+	_ai_plan_turn = int(host.state.get("turn", 1))
+	var snapshot: Dictionary = host.state.duplicate(true)
+	var callable := Callable(self, "_run_ai_plan_task").bind(_ai_plan_active_token, snapshot, solo_ai_player)
+	var task_id := WorkerThreadPool.add_task(callable, true, "SoloAiPlan")
+	if task_id < 0:
+		_ai_plan_active_token = 0
+		var res: Dictionary = solo_ai.step(host.state, solo_ai_player, Callable(host, "_d6"))
+		_report_solo_ai_result(host, res)
+		return
+	_ai_plan_task_id = task_id
+
+func _step_solo_ai_async(host, dt: float) -> void:
+	if _ai_plan_task_id >= 0:
+		if not WorkerThreadPool.is_task_completed(_ai_plan_task_id):
+			return
+		WorkerThreadPool.wait_for_task_completion(_ai_plan_task_id)
+		_ai_plan_task_id = -1
+		var token := _ai_plan_active_token
+		_ai_plan_mutex.lock()
+		var plan_value: Variant = _ai_plan_results.get(token, null)
+		_ai_plan_results.erase(token)
+		_ai_plan_mutex.unlock()
+		var plan: Dictionary = plan_value if plan_value is Dictionary else {"acted": false, "error": "AI planning returned an invalid result."}
+		var revision_now := int(host.state.get("revision", -1))
+		var stale: bool = (
+			revision_now != _ai_plan_revision
+			or host._match_actor() != _ai_plan_player
+			or str(host.state.get("phase", "")) != _ai_plan_phase
+			or int(host.state.get("turn", 1)) != _ai_plan_turn
+		)
+		if stale:
+			var tracking: Variant = plan.get("_tracking_before", {})
+			solo_ai.restore_tracking(tracking if tracking is Dictionary else {})
+			solo_ai_accum = 0.0 if host.reduced_motion_enabled else AI_STEP_INTERVAL
+			return
+		if bool(plan.get("acted", false)):
+			var commands_value: Variant = plan.get("commands", [])
+			var commands: Array = commands_value if commands_value is Array else []
+			if commands.is_empty():
+				commands = [plan]
+			var last_message := ""
+			var failed := ""
+			for command_var: Variant in commands:
+				if not command_var is Dictionary or not (command_var as Dictionary).has("kind"):
+					failed = "AI planned an invalid command."
+					break
+				var out: Dictionary = MatchCommandService.execute(host.state, _ai_plan_player, command_var, Callable(host, "_d6"))
+				var err := str(out.get("error", ""))
+				if not err.is_empty():
+					failed = err
+					break
+				last_message = str(out.get("message", ""))
+			if not failed.is_empty():
+				var tracking_before: Variant = plan.get("_tracking_before", {})
+				solo_ai.restore_tracking(tracking_before if tracking_before is Dictionary else {})
+				solo_ai.last_error = failed
+				_report_solo_ai_result(host, {"acted": false, "error": failed})
+				return
+			var last_cmd: Variant = commands[commands.size() - 1]
+			if last_cmd is Dictionary:
+				solo_ai.last_command = (last_cmd as Dictionary).duplicate(true)
+			_report_solo_ai_result(host, {"acted": true, "message": last_message})
+		else:
+			_report_solo_ai_result(host, plan)
+		return
+	var interval := 0.0 if host.reduced_motion_enabled else AI_STEP_INTERVAL
+	solo_ai_accum += dt
+	if solo_ai_accum < interval:
+		return
+	solo_ai_accum = 0.0
+	_submit_ai_plan(host)
+
+func _step_solo_ai(host, dt: float) -> void:
+	if not solo_ai_enabled or solo_ai_stalled or host.mode != "local" or not host.combat_enabled:
+		if _ai_plan_task_id >= 0:
+			_cancel_async_plan()
+		return
+	if host.replay_controller != null and host.replay_controller.active:
+		if _ai_plan_task_id >= 0:
+			_cancel_async_plan()
+		return
+	if int(host.state.get("test_winner", 0)) != 0 or int(host.state.get("round", 1)) > 5:
+		if _ai_plan_task_id >= 0:
+			_cancel_async_plan()
+		return
+	if str(host.state.get("phase", "")) == "army_selection":
+		if _ai_plan_task_id >= 0:
+			_cancel_async_plan()
+		return
+	if host._match_actor() != solo_ai_player:
+		solo_ai_accum = 0.0
+		if _ai_plan_task_id >= 0:
+			_cancel_async_plan()
+		return
+	if _async_ai_planning_active():
+		_step_solo_ai_async(host, dt)
+		return
+	if _ai_plan_task_id >= 0:
+		_cancel_async_plan()
+	var interval := 0.0 if host.reduced_motion_enabled else AI_STEP_INTERVAL
+	solo_ai_accum += dt
+	if solo_ai_accum < interval:
+		return
+	solo_ai_accum = 0.0
+	var res: Dictionary = solo_ai.step(host.state, solo_ai_player, Callable(host, "_d6"))
+	_report_solo_ai_result(host, res)
 
 func _configure_and_start_clock(host) -> void:
 	if host.network_extensions == null:

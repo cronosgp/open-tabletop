@@ -13,9 +13,11 @@ extends RefCounted
 ## Stratagems, and the secondary-detachment hooks consumed by `FactionRegistry`.
 
 const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
 const Terrain = preload("res://scripts/edition_11/terrain.gd")
 const SpearheadAtArms = preload("res://scripts/edition_11/spearhead_at_arms.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 
 const ID := "imperial-knights-secondary-detachments-2026-12-v1"
 const FACTION := "Imperial Knights"
@@ -213,19 +215,24 @@ static func enable(state: Dictionary, detachments_by_owner: Dictionary = {}) -> 
 		if not detachments_by_owner.has(owner) and not detachments_by_owner.has(str(owner)) and not is_faction_player(state, owner):
 			continue
 		var requested: Variant = detachments_by_owner.get(owner, detachments_by_owner.get(str(owner), secondary.detachments.get(owner, "valourstrike-lance")))
-		var chosen := str(requested).strip_edges().to_lower()
+		var req_ids: Array[String] = DetachmentStateScript.normalize_ids(requested)
+		var chosen := (req_ids[0] if not req_ids.is_empty() else str(requested)).strip_edges().to_lower()
 		if chosen.is_empty() or not DETACHMENTS.has(chosen):
 			chosen = "valourstrike-lance"
+		if req_ids.size() > 1:
+			DetachmentStateScript.register_owner_detachments(state, owner, req_ids)
 		secondary.detachments[owner] = chosen
 		if owner not in secondary.owners:
 			secondary.owners.append(owner)
 		if not state.has("detachments") or not state.detachments is Dictionary:
 			state.detachments = {}
 		state.detachments[owner] = chosen
-		if chosen in SUPPORTED_DETACHMENT_CAPABILITIES:
-			Capabilities.admit(state, chosen, str(DETACHMENTS[chosen].get("source_id", ID)))
-		if chosen == "spearhead-at-arms":
-			SpearheadAtArms.enable(state, {owner: chosen})
+		var all_dets := DetachmentStateScript.owner_detachments(state, owner, chosen)
+		for det_id: String in all_dets:
+			if det_id in SUPPORTED_DETACHMENT_CAPABILITIES and DETACHMENTS.has(det_id):
+				Capabilities.admit(state, det_id, str(DETACHMENTS[det_id].get("source_id", ID)))
+		if "spearhead-at-arms" in all_dets:
+			SpearheadAtArms.enable(state, {owner: "spearhead-at-arms"})
 	secondary.owners.sort()
 	return state
 
@@ -240,6 +247,18 @@ static func detachment_for(state: Dictionary, player: int) -> String:
 	if not player_enabled(state, player):
 		return ""
 	return str(state.imperial_knights.secondary.get("detachments", {}).get(player, "valourstrike-lance"))
+
+static func detachments_for(state: Dictionary, player: int) -> Array[String]:
+	var primary := detachment_for(state, player)
+	if primary.is_empty():
+		return []
+	return DetachmentStateScript.owner_detachments(state, player, primary)
+
+static func has_detachment(state: Dictionary, player: int, detachment_id: String) -> bool:
+	var primary := detachment_for(state, player)
+	if primary.is_empty():
+		return false
+	return DetachmentStateScript.has_detachment(state, player, detachment_id, primary)
 
 static func active_detachment(state: Dictionary) -> String:
 	return detachment_for(state, int(state.get("active", 1)))
@@ -350,11 +369,11 @@ static func enhancement_allowed_for_unit(enhancement_id: String, definition_id: 
 # ---------------------------------------------------------------------------
 
 static func mechanicus_allies_allowed(state: Dictionary, player: int) -> bool:
-	return player_enabled(state, player) and detachment_for(state, player) == "questor-forgepact"
+	return player_enabled(state, player) and has_detachment(state, player, "questor-forgepact")
 
 static func assisted_targeting(state: Dictionary, admech_squad: int) -> bool:
 	var owner := _squad_owner(state, admech_squad)
-	if not player_enabled(state, owner) or detachment_for(state, owner) != "questor-forgepact":
+	if not player_enabled(state, owner) or not has_detachment(state, owner, "questor-forgepact"):
 		return false
 	if not _squad_has_keyword(state, admech_squad, "ADEPTUS MECHANICUS"):
 		return false
@@ -371,7 +390,7 @@ static func sacristan_pledge(state: Dictionary, tech_priest_model: int, target_m
 	var source: Dictionary = state.units[tech_priest_model]
 	var target: Dictionary = state.units[target_model]
 	var owner := int(source.get("owner", -1))
-	if not player_enabled(state, owner) or detachment_for(state, owner) != "questor-forgepact":
+	if not player_enabled(state, owner) or not has_detachment(state, owner, "questor-forgepact"):
 		return {"error": "Sacristan Pledge requires the Questor Forgepact detachment."}
 	if not _model_has_keyword(source, "TECH-PRIEST"):
 		return {"error": "Sacristan Pledge belongs to TECH-PRIEST models."}
@@ -396,7 +415,7 @@ static func _point_segment_distance(point: Vector2, a: Vector2, b: Vector2) -> f
 	return point.distance_to(a + ab * t)
 
 static func set_foundations(state: Dictionary, player: int, objective_indices: Array) -> Dictionary:
-	if not player_enabled(state, player) or detachment_for(state, player) != "gate-warden-lance":
+	if not player_enabled(state, player) or not has_detachment(state, player, "gate-warden-lance"):
 		return {"error": "Foundations require the Gate Warden Lance detachment."}
 	if objective_indices.size() != 2:
 		return {"error": "Select exactly two foundation objectives."}
@@ -432,7 +451,7 @@ static func against_the_horde_active(state: Dictionary, squad: int) -> bool:
 	if not state.get("squads", {}).has(squad):
 		return false
 	var owner := _squad_owner(state, squad)
-	if not player_enabled(state, owner) or detachment_for(state, owner) != "gate-warden-lance":
+	if not player_enabled(state, owner) or not has_detachment(state, owner, "gate-warden-lance"):
 		return false
 	for model: int in _living_squad_models(state, squad):
 		if is_on_defensive_line(state, model):
@@ -440,12 +459,12 @@ static func against_the_horde_active(state: Dictionary, squad: int) -> bool:
 	return false
 
 static func additional_oath_allowed(state: Dictionary, player: int) -> bool:
-	if not player_enabled(state, player) or detachment_for(state, player) != "questoris-companions":
+	if not player_enabled(state, player) or not has_detachment(state, player, "questoris-companions"):
 		return false
 	return bool(state.get("imperial_knights", {}).get("oaths", {}).get(player, {}).get("honoured", false))
 
 static func select_additional_oath(state: Dictionary, player: int, deed_id: String, quality_id: String) -> Dictionary:
-	if not player_enabled(state, player) or detachment_for(state, player) != "questoris-companions":
+	if not player_enabled(state, player) or not has_detachment(state, player, "questoris-companions"):
 		return {"error": "Heroes of Legend requires the Questoris Companions detachment."}
 	var used := _used_oath_parts(state, player)
 	if deed_id in used.get("deeds", []) or quality_id in used.get("qualities", []):
@@ -471,7 +490,7 @@ static func _used_oath_parts(state: Dictionary, player: int) -> Dictionary:
 	return {"deeds": deeds, "qualities": qualities}
 
 static func fulfil_additional_oath(state: Dictionary, player: int) -> Dictionary:
-	if not player_enabled(state, player) or detachment_for(state, player) != "questoris-companions":
+	if not player_enabled(state, player) or not has_detachment(state, player, "questoris-companions"):
 		return {"error": "Heroes of Legend requires the Questoris Companions detachment."}
 	var oaths: Array = state.get("imperial_knights", {}).get("secondary", {}).get("additional_oaths", {}).get(player, [])
 	for i in range(oaths.size()):
@@ -510,7 +529,7 @@ static func refresh_expended(state: Dictionary, player: int) -> void:
 			expended.erase(key)
 
 static func use_mysterious_guardian(state: Dictionary, player: int, squad: int) -> Dictionary:
-	if not player_enabled(state, player) or detachment_for(state, player) != "freeblade-company":
+	if not player_enabled(state, player) or not has_detachment(state, player, "freeblade-company"):
 		return {"error": "Mysterious Guardian requires the Freeblade Company detachment."}
 	if not _squad_has_enhancement(state, squad, "mysterious-guardian"):
 		return {"error": "This unit does not carry Mysterious Guardian."}
@@ -528,7 +547,8 @@ static func hit_bonus(state: Dictionary, squad: int, model: int, target_squad: i
 	if not player_enabled(state, owner):
 		return 0
 	var bonus := 0
-	if not melee and detachment_for(state, owner) == "dominus-foebreakers" and _squad_has_keyword(state, squad, "DOMINUS"):
+	if has_detachment(state, owner, "dominus-foebreakers") and _squad_has_keyword(state, squad, "DOMINUS") \
+			and not EffectDescriptorEngine.is_authoritative("dominus-hit"):
 		if target_in_terrain_area(state, target_squad):
 			bonus += 1
 	if melee and _squad_has_enhancement(state, squad, "bringer-of-justice"):
@@ -637,7 +657,7 @@ static func feels_no_pain_for_unit(state: Dictionary, unit: Dictionary) -> Array
 	if not player_enabled(state, owner):
 		return []
 	var result: Array = []
-	if detachment_for(state, owner) == "freeblade-company":
+	if has_detachment(state, owner, "freeblade-company"):
 		result.append({"target": 6, "against": "any"})
 	if _buff_active(state, squad, "courageous-stand"):
 		result.append({"target": 6, "against": "any"})
@@ -655,7 +675,7 @@ static func ignores_cover(state: Dictionary, squad: int, target_squad: int, mele
 		return true
 	if _squad_has_enhancement(state, squad, "augury-halo") and _on_line_squad(state, squad):
 		return true
-	if detachment_for(state, owner) == "throne-bonded-outriders" and _squad_has_keyword(state, squad, "ARMIGER"):
+	if has_detachment(state, owner, "throne-bonded-outriders") and _squad_has_keyword(state, squad, "ARMIGER"):
 		return not _active_bondsman(state, squad).is_empty()
 	return false
 
@@ -664,7 +684,7 @@ static func oc_bonus(state: Dictionary, model_id: int) -> int:
 		return 0
 	var unit: Dictionary = state.units[model_id]
 	var owner := int(unit.get("owner", -1))
-	if not player_enabled(state, owner) or detachment_for(state, owner) != "gate-warden-lance":
+	if not player_enabled(state, owner) or not has_detachment(state, owner, "gate-warden-lance"):
 		return 0
 	var squad := int(unit.get("squad", -1))
 	if not _squad_has_keyword(state, squad, "ARMIGER"):
@@ -685,10 +705,9 @@ static func oc_bonus(state: Dictionary, model_id: int) -> int:
 static func stratagem_cp_discount(state: Dictionary, player: int, squad: int, stratagem_id: String = "") -> int:
 	if not player_enabled(state, player):
 		return 0
-	var det := detachment_for(state, player)
-	if det == "gate-warden-lance" and stratagem_id == "crushing-impact" and _squad_has_enhancement(state, squad, "vengeful-tread"):
+	if has_detachment(state, player, "gate-warden-lance") and stratagem_id == "crushing-impact" and _squad_has_enhancement(state, squad, "vengeful-tread"):
 		return 1
-	if det == "throne-bonded-outriders" and stratagem_id in ["fire-overwatch", "heroic-intervention"] and _squad_has_keyword(state, squad, "ARMIGER"):
+	if has_detachment(state, player, "throne-bonded-outriders") and stratagem_id in ["fire-overwatch", "heroic-intervention"] and _squad_has_keyword(state, squad, "ARMIGER"):
 		return 1 if _squad_has_enhancement(state, squad, "ancestral-overbleed") else 0
 	return 0
 
@@ -731,7 +750,7 @@ static func start_command(state: Dictionary) -> void:
 		return
 	for owner_var: Variant in state.imperial_knights.secondary.get("owners", []):
 		var owner := int(owner_var)
-		if detachment_for(state, owner) != "freeblade-company":
+		if not has_detachment(state, owner, "freeblade-company"):
 			continue
 		for model: Dictionary in state.get("units", {}).values():
 			if int(model.get("owner", -1)) != owner or int(model.get("wounds", 0)) <= 0:
@@ -812,7 +831,7 @@ static func can_use_stratagem(state: Dictionary, player: int, squad: int, strata
 	if not STRATAGEMS.has(stratagem_id):
 		return "Unsupported Imperial Knights stratagem: " + stratagem_id
 	var rec: Dictionary = STRATAGEMS[stratagem_id]
-	if not player_enabled(state, player) or detachment_for(state, player) != str(rec.get("detachment", "")):
+	if not player_enabled(state, player) or not has_detachment(state, player, str(rec.get("detachment", ""))):
 		return "This stratagem belongs to another detachment."
 	if not _phase_matches(str(rec.get("phase", "any")), _phase_key(state)):
 		return "This stratagem is used in the %s phase." % str(rec.get("phase", "any"))

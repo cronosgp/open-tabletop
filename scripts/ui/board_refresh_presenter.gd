@@ -1,5 +1,7 @@
 extends RefCounted
 ## `_refresh_model_download_status` extracted from main.gd; the host owns controls and state.
+const ClassicFormations = preload("res://scripts/edition_11/classic_formations.gd")
+const TrainingRoster = preload("res://scripts/edition_11/training_roster.gd")
 
 static func refresh_model_download_status(host) -> void:
 	if host.local_model_status == null or host.auto_models == null: return
@@ -339,34 +341,40 @@ static func refresh_blockers_help(host) -> void:
 
 static func refresh_force_disposition_help(host) -> void:
 	if host.official_force_disposition_help == null: return
+	var recommended: Array[Dictionary] = host.MainScreenFlow.recommended_layouts_for_host(host)
+	host.MainScreenFlow.update_recommended_layout_labels(host, recommended)
+	host.MainScreenFlow.update_recommended_layout_actions(host, recommended)
+	var base_text := ""
 	if host._mission_force_disposition_reveal_pending():
-		host.official_force_disposition_help.text = "Player %d is locking a Force Disposition. The first choice stays hidden until both players have locked theirs." % host.Combat.Mission.actor(host.state)
-		return
-	if host._sealed_force_disposition_reveal_available():
-		host.official_force_disposition_help.text = "In local play, each player locks a Force Disposition after the match starts. The matchup and primary cards appear only after both choices are locked. Direct primary overrides use the visible setup controls instead."
-		return
-	if host.checked_rosters_choice == null or not host.checked_rosters_choice.button_pressed:
-		host.official_force_disposition_help.text = "Force Dispositions cover all 5 Chapter Approved stances (Take and Hold, Purge the Foe, Reconnaissance, Disruption, Priority Assets) across a 5x5 matchup matrix. Without a checked roster, use the direct primary selections below."
-		return
-	var p1_disposition: Variant = str(host.Combat.Mission.FORCE_DISPOSITIONS.get(host._selected_official_force_disposition(1), "Unknown"))
-	var p2_disposition: Variant = str(host.Combat.Mission.FORCE_DISPOSITIONS.get(host._selected_official_force_disposition(2), "Unknown"))
-	var p1_default: Variant = host.Combat.Mission.default_primary_mission(host._selected_official_force_disposition(1), host._selected_official_force_disposition(2))
-	var p2_default: Variant = host.Combat.Mission.default_primary_mission(host._selected_official_force_disposition(2), host._selected_official_force_disposition(1))
-	var p1_default_name: Variant = str(host.Combat.Mission.PRIMARY_MISSIONS.get(p1_default, {}).get("name", "Battlefield Dominance"))
-	var p2_default_name: Variant = str(host.Combat.Mission.PRIMARY_MISSIONS.get(p2_default, {}).get("name", "Battlefield Dominance"))
-	var p1_mode: Variant = "matchup default" if bool(host.official_primary_matchup_defaults.get(1, true)) else "direct override"
-	var p2_mode: Variant = "matchup default" if bool(host.official_primary_matchup_defaults.get(2, true)) else "direct override"
-	var p1_detachment: Dictionary = host.Combat.RosterValidation.detachment_for("Space Marines", host._selected_marine_detachment())
-	var p2_detachment: Dictionary = host.Combat.RosterValidation.detachment_for("Necrons")
-	var p1_detachment_name := str(p1_detachment.get("name", "unsupported detachment"))
-	var p2_detachment_name := str(p2_detachment.get("name", "unsupported detachment"))
-	var p1_available_names: Array[String] = []
-	var p2_available_names: Array[String] = []
-	for disposition_id: Variant in p1_detachment.get("force_dispositions", []):
-		p1_available_names.append(str(host.Combat.Mission.FORCE_DISPOSITIONS.get(str(disposition_id), disposition_id)))
-	for disposition_id: Variant in p2_detachment.get("force_dispositions", []):
-		p2_available_names.append(str(host.Combat.Mission.FORCE_DISPOSITIONS.get(str(disposition_id), disposition_id)))
-	host.official_force_disposition_help.text = "Available from selected detachments — P1 %s: %s; P2 %s: %s. Choices: P1 %s; P2 %s. Matchup defaults: P1 %s; P2 %s. Current primary modes: P1 %s; P2 %s. Turn each default checkbox off to override or back on to restore the matchup card." % [p1_detachment_name, ", ".join(PackedStringArray(p1_available_names)), p2_detachment_name, ", ".join(PackedStringArray(p2_available_names)), p1_disposition, p2_disposition, p1_default_name, p2_default_name, p1_mode, p2_mode]
+		base_text = "Player %d is locking a Force Disposition. The first choice stays hidden until both players have locked theirs." % host.Combat.Mission.actor(host.state)
+	elif host._sealed_force_disposition_reveal_available():
+		base_text = "In local play, each player locks a Force Disposition after the match starts. The matchup and primary cards appear only after both choices are locked. Direct primary overrides use the visible setup controls instead."
+	elif host.checked_rosters_choice == null or not host.checked_rosters_choice.button_pressed:
+		base_text = "Force Dispositions cover all 5 Chapter Approved stances (Take and Hold, Purge the Foe, Reconnaissance, Disruption, Priority Assets) across a 5x5 matchup matrix. Without a checked roster, use the direct primary selections below."
+	else:
+		var p1_disposition: Variant = str(host.Combat.Mission.FORCE_DISPOSITIONS.get(host._selected_official_force_disposition(1), "Unknown"))
+		var p2_disposition: Variant = str(host.Combat.Mission.FORCE_DISPOSITIONS.get(host._selected_official_force_disposition(2), "Unknown"))
+		var p1_default: Variant = host.Combat.Mission.default_primary_mission(host._selected_official_force_disposition(1), host._selected_official_force_disposition(2))
+		var p2_default: Variant = host.Combat.Mission.default_primary_mission(host._selected_official_force_disposition(2), host._selected_official_force_disposition(1))
+		var p1_default_name: Variant = str(host.Combat.Mission.PRIMARY_MISSIONS.get(p1_default, {}).get("name", "Battlefield Dominance"))
+		var p2_default_name: Variant = str(host.Combat.Mission.PRIMARY_MISSIONS.get(p2_default, {}).get("name", "Battlefield Dominance"))
+		var p1_mode: Variant = "matchup default" if bool(host.official_primary_matchup_defaults.get(1, true)) else "direct override"
+		var p2_mode: Variant = "matchup default" if bool(host.official_primary_matchup_defaults.get(2, true)) else "direct override"
+		var p1_detachment: Dictionary = host.Combat.RosterValidation.detachment_for("Space Marines", host._selected_marine_detachment())
+		var p2_detachment: Dictionary = host.Combat.RosterValidation.detachment_for("Necrons")
+		var p1_detachment_name := str(p1_detachment.get("name", "unsupported detachment"))
+		var p2_detachment_name := str(p2_detachment.get("name", "unsupported detachment"))
+		var p1_available_names: Array[String] = []
+		var p2_available_names: Array[String] = []
+		for disposition_id: Variant in p1_detachment.get("force_dispositions", []):
+			p1_available_names.append(str(host.Combat.Mission.FORCE_DISPOSITIONS.get(str(disposition_id), disposition_id)))
+		for disposition_id: Variant in p2_detachment.get("force_dispositions", []):
+			p2_available_names.append(str(host.Combat.Mission.FORCE_DISPOSITIONS.get(str(disposition_id), disposition_id)))
+		base_text = "Available from selected detachments — P1 %s: %s; P2 %s: %s. Choices: P1 %s; P2 %s. Matchup defaults: P1 %s; P2 %s. Current primary modes: P1 %s; P2 %s. Turn each default checkbox off to override or back on to restore the matchup card." % [p1_detachment_name, ", ".join(PackedStringArray(p1_available_names)), p2_detachment_name, ", ".join(PackedStringArray(p2_available_names)), p1_disposition, p2_disposition, p1_default_name, p2_default_name, p1_mode, p2_mode]
+	if not recommended.is_empty():
+		base_text += "\n" + host.MainScreenFlow.recommended_layouts_text(recommended)
+	host.official_force_disposition_help.text = base_text
+	host.MainScreenFlow.auto_select_recommended_layout(host, recommended)
 
 static func refresh_secondary_mission_help(host) -> void:
 	if host.official_secondary_help == null: return
@@ -486,8 +494,8 @@ static func refresh_official_layout_controls(host) -> void:
 		host.official_layout_heading.text = "Custom battlefield · validated local gameplay terrain"
 		host.official_layout_heading.tooltip_text = "Authoritative geometry compiled from the project-owned Map-Object Library; cosmetic props never alter rules."
 	else:
-		host.official_layout_heading.text = "11e Event Companion terrain · Take and Hold mirror" if mirrored_primary else "11e Event Companion terrain · bounded training proxy"
-		host.official_layout_heading.tooltip_text = "Terrain-only presets A/B/C. The supported primary cards are selected per player, while the Take and Hold mirror terrain proxies remain in use. Exact recommended layouts for every primary-mission pairing are not implemented."
+		host.official_layout_heading.text = "11e Event Companion official terrain · 16-piece Armageddon polygons" if host.Combat.Terrain.is_official_board_layout(selected_layout) else "11e Event Companion terrain · [Legacy Proxy] 6-area bounded training proxy"
+		host.official_layout_heading.tooltip_text = "All 52 Event Companion 11e Battlefields: Armageddon layouts (15 mirror pairs, 30 asymmetric cross-pairs, 6 single-map defaults and 1 43x43 Skirmish board) with arbitrary-angle convex polygons, per-feature Dense/Light categories and Terrain Objectives bound to their enclosing areas. Legacy v1 proxy layouts stay selectable for old saves."
 	host.official_layout_heading.visible = active
 	host.official_layout_choice.visible = active
 	host.official_layout_preview.visible = active
@@ -506,24 +514,34 @@ static func refresh_official_layout_preview(host) -> void:
 		var dep := str(custom.get("deployment_map_id", "hammer-and-anvil"))
 		host.official_layout_preview_status.text = "Custom battlefield '%s' (%s, %d object(s)). Authoritative terrain geometry is embedded in the match manifest and shared with LAN guests." % [map_name, dep, obj_count]
 		return
+	if host.Combat.Terrain.is_official_board_layout(layout_id):
+		var official: Dictionary = host.Combat.Terrain.layout(layout_id)
+		var official_areas: Array = official.get("areas", []) if official.get("areas", []) is Array else []
+		var dep_map_id: String = str(host.Combat.Terrain.deployment_map_for_layout(layout_id))
+		var dep_name := str(host.Combat.Mission.deployment_map_spec(dep_map_id).get("name", dep_map_id))
+		host.official_layout_preview_status.text = "Official 11e Event Companion 16-piece board (%d polygon Terrain Areas). %s deployment map auto-selected. Terrain Objectives bind directly to their enclosing areas." % [official_areas.size(), dep_name]
+		return
 	if not rel_image.is_empty():
 		var cache_path: Variant = ProjectSettings.globalize_path("res://" + rel_image)
 		if FileAccess.file_exists(cache_path):
 			var image := Image.new()
 			if image.load(cache_path) == OK:
 				host.official_layout_preview.texture = ImageTexture.create_from_image(image)
-				host.official_layout_preview_status.text = "Terrain preview only. Mission, objectives, deployment and scoring stay unchanged. Runtime terrain uses bounded wall and first-floor proxies."
+				host.official_layout_preview_status.text = "[Legacy Proxy] Terrain preview only. Mission, objectives, deployment and scoring stay unchanged. Runtime terrain uses bounded 6-area wall and first-floor proxies; choose an official v2 board for 16-piece Armageddon geometry."
 				return
-	var dep_map_id: String = str(host.Combat.Terrain.deployment_map_for_layout(layout_id))
-	if dep_map_id != "hammer-and-anvil":
-		var dep_name := str(host.Combat.Mission.deployment_map_spec(dep_map_id).get("name", dep_map_id))
-		host.official_layout_preview_status.text = "%s deployment map: project-authored bounded 6-area Event Companion proxy terrain and 5 objectives across a 60 x 44 board." % dep_name
+	var dep_map_id2: String = str(host.Combat.Terrain.deployment_map_for_layout(layout_id))
+	if dep_map_id2 != "hammer-and-anvil":
+		var dep_name2 := str(host.Combat.Mission.deployment_map_spec(dep_map_id2).get("name", dep_map_id2))
+		host.official_layout_preview_status.text = "[Legacy Proxy] %s deployment map: bounded 6-area Event Companion proxy terrain and 5 objectives across a 60 x 44 board." % dep_name2
 		return
-	host.official_layout_preview_status.text = "The 11th-edition source diagram is not cached on this computer. The preset remains playable with bounded wall and first-floor proxies."
+	host.official_layout_preview_status.text = "[Legacy Proxy] The 11th-edition source diagram is not cached on this computer. The preset remains playable with bounded wall and first-floor proxies."
 
 static func refresh_army_choices(host) -> void:
 	if host.saved_army_pickers.is_empty(): return
-	var presets: Variant = host.TrainingRoster.presets(host.checked_rosters_choice.button_pressed)
+	var checked_rosters: bool = host.checked_rosters_choice.button_pressed
+	var presets: Variant = host.TrainingRoster.presets(checked_rosters)
+	if not checked_rosters:
+		presets.append_array(TrainingRoster.classic_presets())
 	for owner: int in host.saved_army_pickers:
 		var picker: OptionButton = host.saved_army_pickers[owner]
 		var previous := ""
@@ -532,8 +550,20 @@ static func refresh_army_choices(host) -> void:
 		picker.add_item("Player %d: choose a saved list" % owner)
 		picker.set_item_metadata(0, {})
 		for list: Dictionary in presets:
-			var report: Variant = host.Combat.RosterValidation.inspect(list) if str(list.get("id", "")).begins_with("preset:checked-mfm16") else host.TrainingRoster.inspect(list)
-			picker.add_item("P%d • %s • %d/%d pts" % [owner, list.name, report.total, list.points_limit])
+			if not str(list.get("preset_formation_id", "")).is_empty():
+				var classic_total := int(ClassicFormations.formation_total(str(list.get("preset_formation_id", ""))))
+				var preset_tier := str(list.get("preset_tier", ""))
+				var tier_label := "Starter" if preset_tier == "starter" else ("Strike Force" if preset_tier == "strike_force" else "Classic")
+				var tier_points_label := "%d pts" % classic_total
+				if preset_tier == "strike_force":
+					var strike_detachments: Array = list.get("detachments", []) if list.get("detachments", []) is Array else []
+					tier_points_label += " · %d detachments" % strike_detachments.size()
+					if bool(list.get("allow_allies", false)):
+						tier_points_label += " · allies"
+				picker.add_item("P%d • [%s] %s — %s • %s" % [owner, tier_label, list.faction, list.name, tier_points_label])
+			else:
+				var report: Variant = host.Combat.RosterValidation.inspect(list) if str(list.get("id", "")).begins_with("preset:checked-mfm16") else host.TrainingRoster.inspect(list)
+				picker.add_item("P%d • %s • %d/%d pts" % [owner, list.name, report.total, list.points_limit])
 			picker.set_item_metadata(picker.item_count - 1, list.duplicate(true))
 			if list.id == previous or (previous.is_empty() and str(list.id) == "reference:core-v2:Space Marines"): picker.select(picker.item_count - 1)
 		for profile: Dictionary in host.army_builder.store.data.profiles:
@@ -541,7 +571,7 @@ static func refresh_army_choices(host) -> void:
 				picker.add_item("%s / %s" % [profile.name, list.name])
 				picker.set_item_metadata(picker.item_count - 1, list.duplicate(true))
 				if list.id == previous: picker.select(picker.item_count - 1)
-		if host.checked_rosters_choice.button_pressed and (previous.is_empty() or previous.begins_with("preset:") or previous.begins_with("reference:")):
+		if checked_rosters and (previous.is_empty() or previous.begins_with("preset:") or previous.begins_with("reference:")):
 			for index in range(picker.item_count):
 				var candidate: Variant = picker.get_item_metadata(index)
 				if candidate is Dictionary and candidate.get("id", "") == "preset:checked-mfm16:" + ("Space Marines" if owner == 1 else "Necrons"): picker.select(index)

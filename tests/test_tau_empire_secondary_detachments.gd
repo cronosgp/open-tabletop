@@ -1,6 +1,7 @@
 extends SceneTree
 ## Focused checks for the five remaining T'au Empire secondary detachments.
 const Rules = preload("res://scripts/edition_11/tau_empire_rules.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 const DetachmentCatalog = preload("res://scripts/edition_11/detachment_catalog.gd")
 
 var failures := 0
@@ -71,11 +72,15 @@ func run() -> void:
 	_add(state, 2, 2, 2, "intercessor-squad", Vector2(7, 0), ["ADEPTUS ASTARTES", "INFANTRY"])
 	var near_profile := {"strength": 4, "damage": 1, "ap": 0, "attacks": 2, "range_inches": 18.0, "keywords": {}}
 	Rules.apply_weapon_bonuses(state, 1, 1, 2, false, near_profile)
-	check(int(near_profile.strength) == 5 and int(near_profile.ap) == -1, "Bonded Heroes grants +1 S and +1 AP within 8\"")
+	check(int(near_profile.strength) == 4 and int(near_profile.ap) == 0, "Bonded Heroes legacy weapon branch is guarded after promotion")
+	var near_ctx := {}
+	var near_fired := EffectDescriptorEngine.apply_to_combat(state, 1, 2, 1, false, near_ctx, near_profile)
+	check(int(near_profile.strength) == 5 and int(near_profile.ap) == -1 and near_fired.any(func(row: Dictionary) -> bool: return str(row.get("id", "")) == "retaliation-strength") and near_fired.any(func(row: Dictionary) -> bool: return str(row.get("id", "")) == "retaliation-ap"), "Bonded Heroes authoritative descriptors grant +1 S and +1 AP within 8\" once")
 	state.units[2].position = Vector2(11, 0)
 	var mid_profile := {"strength": 4, "damage": 1, "ap": 0, "attacks": 2, "range_inches": 18.0, "keywords": {}}
-	Rules.apply_weapon_bonuses(state, 1, 1, 2, false, mid_profile)
-	check(int(mid_profile.strength) == 5 and int(mid_profile.ap) == 0, "Bonded Heroes grants only +1 S between 8\" and 12\"")
+	var mid_ctx := {}
+	var mid_fired := EffectDescriptorEngine.apply_to_combat(state, 1, 2, 1, false, mid_ctx, mid_profile)
+	check(int(mid_profile.strength) == 5 and int(mid_profile.ap) == 0 and mid_fired.any(func(row: Dictionary) -> bool: return str(row.get("id", "")) == "retaliation-strength") and not mid_fired.any(func(row: Dictionary) -> bool: return str(row.get("id", "")) == "retaliation-ap"), "Bonded Heroes authoritative descriptors grant only +1 S between 8\" and 12\"")
 
 	# Kroot Hunting Pack: Hunter's Instincts and Skirmish Fighters.
 	state = _state("kroot-hunting-pack")

@@ -9,6 +9,7 @@ const WarHorde = preload("res://scripts/edition_11/war_horde.gd")
 const Stratagems = preload("res://scripts/edition_11/stratagems.gd")
 const Groups = preload("res://scripts/edition_11/defender_groups.gd")
 const UnitAbilities = preload("res://scripts/edition_11/unit_abilities.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 
 var failures := 0
 
@@ -110,7 +111,10 @@ func run() -> void:
 	state.units[10].enhancement = "headwoppas-killchoppa"
 	var melee_prof := {"id": "power-klaw", "name": "Power klaw", "range_inches": 0.0, "attacks": 4, "skill": 3, "strength": 10, "ap": -2, "damage": 2, "keywords": {}}
 	WarHorde.apply_melee_weapon_bonuses(state, 1, 10, melee_prof)
-	check(int(melee_prof.keywords.get("sustained-hits", 0)) == 1 and int(melee_prof.ap) == -3, "War Horde Get Stuck In grants Sustained Hits 1 and Headwoppa's Killchoppa grants +1 AP on charge")
+	check(int(melee_prof.keywords.get("sustained-hits", 0)) == 0, "War Horde Get Stuck In legacy branch is guarded after descriptor promotion")
+	var ork_ctx := {}
+	var ork_fired := EffectDescriptorEngine.apply_to_combat(state, 1, 2, 10, true, ork_ctx, melee_prof)
+	check(int(melee_prof.keywords.get("sustained-hits", 0)) == 1 and int(melee_prof.ap) == -3 and ork_fired.any(func(row: Dictionary) -> bool: return str(row.get("id", "")) == "war-horde-sustained"), "War Horde Get Stuck In authoritative descriptor grants Sustained Hits 1 and Headwoppa's Killchoppa grants +1 AP on charge")
 	state.units[10].enhancement = "kunnin-but-brutal"
 	state.squads[1].advanced = false
 	state.squads[1].fell_back = true

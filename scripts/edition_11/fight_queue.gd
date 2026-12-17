@@ -18,11 +18,38 @@ static func first(state: Dictionary, squad: int) -> bool:
 		if state.units[model].get("definition_id", "") == "40kdc:11e:adeptus-astartes:judiciar": return true
 	return false
 
+static func _spatial_extent(unit: Dictionary) -> float:
+	var base_value: Variant = unit.get("base", {})
+	if base_value is Dictionary:
+		var base: Dictionary = base_value
+		var shape := str(base.get("shape", "circle"))
+		if base.has("half_length_inches") and shape in ["oval", "hull"]:
+			var half_length := float(base.get("half_length_inches", 0.0))
+			var half_width := float(base.get("half_width_inches", half_length))
+			if shape == "oval": return maxf(half_length, half_width)
+			return sqrt(half_length * half_length + half_width * half_width)
+		if base.has("radius_inches"):
+			return float(base.get("radius_inches"))
+	return maxf(1.0, float(unit.get("radius", 10.0)))
+
 static func engaged(state: Dictionary, squad: int) -> bool:
-	for id: int in Geometry.alive(state, squad):
+	var squad_record: Dictionary = state.squads[squad]
+	var own_owner := int(squad_record.get("owner", -1))
+	var own_ids := Geometry.alive(state, squad)
+	if own_ids.is_empty(): return false
+	for id: int in own_ids:
+		var a: Dictionary = state.units[id]
+		var a_pos: Vector2 = a.get("position", Vector2.ZERO)
+		var a_elev := float(a.get("elevation", 0.0))
+		var a_ext := _spatial_extent(a)
 		for other: int in state.units:
-			if state.units[other].wounds <= 0 or not state.units[other].get("on_battlefield", true) or state.units[other].owner == state.squads[squad].owner: continue
-			if Geometry.within_engagement(state.units[id], state.units[other]): return true
+			var b: Dictionary = state.units[other]
+			if int(b.wounds) <= 0 or not b.get("on_battlefield", true) or int(b.owner) == own_owner: continue
+			if absf(float(b.get("elevation", 0.0)) - a_elev) > Geometry.MAX_ENGAGEMENT_VERTICAL_DISTANCE + Geometry.EPSILON: continue
+			var b_pos: Vector2 = b.get("position", Vector2.ZERO)
+			var reach := a_ext + _spatial_extent(b) + 2.001 + Geometry.EPSILON
+			if absf(a_pos.x - b_pos.x) > reach or absf(a_pos.y - b_pos.y) > reach: continue
+			if Geometry.within_engagement(a, b): return true
 	return false
 
 static func eligible(state: Dictionary, squad: int) -> bool:

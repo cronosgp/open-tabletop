@@ -15,7 +15,11 @@ func run() -> void:
 	game._start_allocation_practice()
 	check("Intercessor" in game.selection_card.text and "W 2/2" in game.selection_card.text, "Selected unit and model wounds are visible")
 	check("models alive" not in game.selection_card.text and "P1" not in game.selection_card.text, "Compact card omits repeated owner and living-count information")
-	check(game.selection_stats.visible and game.selection_stats.get_child_count() == 3, "Selection footer previews Movement, Save and Objective Control")
+	var stat_texts: Array[String] = []
+	for stat_box: Node in game.selection_stats.get_children():
+		for sub: Node in stat_box.get_children():
+			if sub is Label: stat_texts.append((sub as Label).text)
+	check(game.selection_stats.visible and game.selection_stats.get_child_count() == 6 and stat_texts.has("M") and stat_texts.has("Sv") and stat_texts.has("OC"), "Selection footer previews Movement, Save and Objective Control")
 	check(game.army_card_host.get_index() > game.army_roster.get_parent().get_index(), "Selection footer sits below the scrollable roster")
 	for phase: String in ["command", "movement", "shooting", "charge", "fight", "end_turn"]:
 		var previous_phase: String = game.state.phase

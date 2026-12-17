@@ -6,7 +6,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "data/battlefields/map_object_catalog.json"
-VALID_ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+VALID_ID = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 
 
 class BattlefieldCatalogSchemaTests(unittest.TestCase):
@@ -25,7 +25,7 @@ class BattlefieldCatalogSchemaTests(unittest.TestCase):
             self.assertRegex(obj_id, VALID_ID)
             self.assertNotIn(obj_id, seen_ids)
             seen_ids.add(obj_id)
-            self.assertIn(obj.get("palette_group"), ("ruins", "barricades", "wreckage", "objectives"))
+            self.assertIn(obj.get("palette_group"), ("ruins", "barricades", "wreckage", "objectives", "armageddon"))
             self.assertIn(obj.get("category"), ("dense", "light", "exposed"))
             footprint = obj.get("footprint", [])
             self.assertEqual(len(footprint), 2)

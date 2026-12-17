@@ -13,7 +13,9 @@ extends RefCounted
 
 const Capabilities = preload("res://scripts/edition_11/capabilities.gd")
 const Geometry = preload("res://scripts/edition_11/contact_movement.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 const Objectives = preload("res://scripts/edition_11/objectives.gd")
+const DetachmentStateScript = preload("res://scripts/edition_11/detachment_state.gd")
 
 const ID := "votann-secondary-detachments-2026-12-v1"
 const FACTION := "Leagues of Votann"
@@ -381,9 +383,12 @@ static func enable(state: Dictionary, detachments_by_owner: Dictionary = {}) -> 
 		if not detachments_by_owner.has(owner) and not detachments_by_owner.has(str(owner)) and not is_faction_player(state, owner):
 			continue
 		var requested: Variant = detachments_by_owner.get(owner, detachments_by_owner.get(str(owner), votann.detachments.get(owner, DETACHMENT_ID)))
-		var chosen := str(requested).strip_edges().to_lower()
+		var req_ids: Array[String] = DetachmentStateScript.normalize_ids(requested)
+		var chosen := (req_ids[0] if not req_ids.is_empty() else str(requested)).strip_edges().to_lower()
 		if chosen.is_empty() or not DETACHMENTS.has(chosen):
 			chosen = DETACHMENT_ID
+		if req_ids.size() > 1:
+			DetachmentStateScript.register_owner_detachments(state, owner, req_ids)
 		votann.detachments[owner] = chosen
 		if owner not in votann.owners:
 			votann.owners.append(owner)
@@ -391,13 +396,15 @@ static func enable(state: Dictionary, detachments_by_owner: Dictionary = {}) -> 
 			votann.yield_points[owner] = 0
 		if not votann.efficiency_modes.has(owner):
 			votann.efficiency_modes[owner] = MODE_HOSTILE
-		if chosen == "mercenary-oathband" and not votann.mercenary_mode.has(owner):
+		var all_dets := DetachmentStateScript.owner_detachments(state, owner, chosen)
+		if "mercenary-oathband" in all_dets and not votann.mercenary_mode.has(owner):
 			votann.mercenary_mode[owner] = MODE_HOSTILE
 		if not state.has("detachments") or not state.detachments is Dictionary:
 			state.detachments = {}
 		state.detachments[owner] = chosen
-		if chosen in SUPPORTED_DETACHMENT_CAPABILITIES:
-			Capabilities.admit(state, chosen, str(DETACHMENTS[chosen].get("source_id", ID)))
+		for det_id: String in all_dets:
+			if det_id in SUPPORTED_DETACHMENT_CAPABILITIES and DETACHMENTS.has(det_id):
+				Capabilities.admit(state, det_id, str(DETACHMENTS[det_id].get("source_id", ID)))
 	votann.owners.sort()
 	return state
 
@@ -412,6 +419,18 @@ static func detachment_for(state: Dictionary, player: int) -> String:
 	if not enabled(state):
 		return ""
 	return str(state.votann.get("detachments", {}).get(player, DETACHMENT_ID))
+
+static func detachments_for(state: Dictionary, player: int) -> Array[String]:
+	var primary := detachment_for(state, player)
+	if primary.is_empty():
+		return []
+	return DetachmentStateScript.owner_detachments(state, player, primary)
+
+static func has_detachment(state: Dictionary, player: int, detachment_id: String) -> bool:
+	var primary := detachment_for(state, player)
+	if primary.is_empty():
+		return false
+	return DetachmentStateScript.has_detachment(state, player, detachment_id, primary)
 
 static func active_detachment(state: Dictionary) -> String:
 	var raw: Variant = state.get("active", 1)
@@ -522,8 +541,9 @@ static func unit_has_battleline(state: Dictionary, squad: int) -> bool:
 	for model: int in _living_squad_models(state, squad):
 		if _model_has_keyword(state.units[model], "BATTLELINE"):
 			return true
-		if grants_battleline(detachment_for(state, owner), _slug(state.units[model])):
-			return true
+		for det_id: String in detachments_for(state, owner):
+			if grants_battleline(det_id, _slug(state.units[model])):
+				return true
 	return false
 
 # ---------------------------------------------------------------------------
@@ -532,7 +552,7 @@ static func unit_has_battleline(state: Dictionary, squad: int) -> bool:
 
 static func assail_target(state: Dictionary, attacker_squad: int, target_squad: int) -> Dictionary:
 	var owner := _squad_owner(state, attacker_squad)
-	if not player_enabled(state, owner) or detachment_for(state, owner) != "persecution-prospect":
+	if not player_enabled(state, owner) or not has_detachment(state, owner, "persecution-prospect"):
 		return {"error": "Guerrilla Adepts requires the Persecution Prospect detachment."}
 	if not state.get("squads", {}).has(target_squad) or _squad_owner(state, target_squad) == owner:
 		return {"error": "Guerrilla Adepts selects one enemy unit."}
@@ -563,23 +583,23 @@ static func unit_has_deep_strike(state: Dictionary, squad: int) -> bool:
 	var owner := _squad_owner(state, squad)
 	if not player_enabled(state, owner):
 		return false
-	return detachment_for(state, owner) == "delve-assault-shift" and _squad_has_keyword(state, squad, "CTHONIAN BESERKS")
+	return has_detachment(state, owner, "delve-assault-shift") and _squad_has_keyword(state, squad, "CTHONIAN BESERKS")
 
 static func scouts_inches(state: Dictionary, squad: int) -> int:
 	if not state.get("squads", {}).has(squad):
 		return 0
 	var owner := _squad_owner(state, squad)
-	if not player_enabled(state, owner) or detachment_for(state, owner) != "armoured-trailblazers":
+	if not player_enabled(state, owner) or not has_detachment(state, owner, "armoured-trailblazers"):
 		return 0
 	return 6 if _squad_has_keyword(state, squad, "SAGITAUR") else 0
 
 static func mercenary_mode(state: Dictionary, player: int) -> String:
-	if not player_enabled(state, player) or detachment_for(state, player) != "mercenary-oathband":
+	if not player_enabled(state, player) or not has_detachment(state, player, "mercenary-oathband"):
 		return ""
 	return str(state.votann.get("mercenary_mode", {}).get(player, MODE_HOSTILE))
 
 static func switch_mercenary_mode(state: Dictionary, player: int) -> Dictionary:
-	if not player_enabled(state, player) or detachment_for(state, player) != "mercenary-oathband":
+	if not player_enabled(state, player) or not has_detachment(state, player, "mercenary-oathband"):
 		return {"error": "Ruthless Reinvestment requires the Mercenary Oathband detachment."}
 	if str(state.get("phase", "")) != "command":
 		return {"error": "Ruthless Reinvestment is used at the end of your Command phase."}
@@ -599,7 +619,7 @@ static func heartfyre_end_command(state: Dictionary) -> void:
 	var turn := int(state.get("turn", 1))
 	for owner_var: Variant in state.votann.get("owners", []):
 		var owner := int(owner_var)
-		if detachment_for(state, owner) != "hearthfyre-arsenal":
+		if not has_detachment(state, owner, "hearthfyre-arsenal"):
 			continue
 		var guard_key := "%d:%d" % [owner, turn]
 		if secondary.hf_gain.has(guard_key):
@@ -644,7 +664,7 @@ static func _objective_in_own_dz(objective: Dictionary, player: int) -> bool:
 static func spend_optimal_application(state: Dictionary, squad: int) -> Dictionary:
 	var secondary := _ensure_state(state)
 	var owner := _squad_owner(state, squad)
-	if not player_enabled(state, owner) or detachment_for(state, owner) != "hearthfyre-arsenal":
+	if not player_enabled(state, owner) or not has_detachment(state, owner, "hearthfyre-arsenal"):
 		return {"error": "Optimal Application requires the Hearthfyre Arsenal detachment."}
 	if str(state.get("phase", "")) != "shooting":
 		return {"error": "Optimal Application is spent when a unit is selected to shoot."}
@@ -667,7 +687,8 @@ static func hit_bonus(state: Dictionary, squad: int, _model: int, target_squad: 
 	var owner := _squad_owner(state, squad)
 	if not player_enabled(state, owner):
 		return 0
-	if detachment_for(state, owner) == "farseekers" and _squad_has_keyword(state, squad, "HERNKYN"):
+	if has_detachment(state, owner, "farseekers") and _squad_has_keyword(state, squad, "HERNKYN") \
+			and not EffectDescriptorEngine.is_authoritative("farseekers-hit"):
 		if _distance_to_squad(state, squad, target_squad) <= 12.0 + Geometry.EPSILON:
 			return 1
 	return 0
@@ -678,6 +699,8 @@ static func hit_reroll(state: Dictionary, squad: int, _model: int, target_squad:
 	var owner := _squad_owner(state, squad)
 	if not player_enabled(state, owner):
 		return "none"
+	if _buff_active(state, squad, "huntrs-mark"):
+		return "ones"
 	if _buff_matches(state, squad, "ranger-tactics", target_squad):
 		if is_assailed(state, target_squad) or _squad_has_keyword(state, squad, "HERNKYN"):
 			return "all" if is_assailed(state, target_squad) else "ones"
@@ -698,7 +721,10 @@ static func wound_reroll(state: Dictionary, squad: int, _model: int, target_squa
 	var owner := _squad_owner(state, squad)
 	if not player_enabled(state, owner):
 		return "none"
-	if not melee and detachment_for(state, owner) == "hearthguard-covenant":
+	if _buff_active(state, squad, "huntrs-mark"):
+		return "ones"
+	if not melee and has_detachment(state, owner, "hearthguard-covenant") \
+			and not EffectDescriptorEngine.is_authoritative("hearthguard-wound-reroll"):
 		if _squad_has_keyword(state, squad, "KÂHL") or _squad_has_keyword(state, squad, "EINHYR CHAMPION") or _squad_has_keyword(state, squad, "EINHYR HEARTHGUARD") or _squad_has_keyword(state, squad, "ÛTHAR THE DESTINED"):
 			if _distance_to_squad(state, squad, target_squad) <= 9.0 + Geometry.EPSILON:
 				return "ones"
@@ -737,7 +763,7 @@ static func unit_has_cover(state: Dictionary, target_squad: int) -> bool:
 
 static func invulnerable_save_override(state: Dictionary, unit: Dictionary, _melee: bool) -> int:
 	var squad := int(unit.get("squad", -1))
-	if _buff_active(state, squad, "hearthguard-covenant-brekkeknots"):
+	if _buff_active(state, squad, "brekkeknots") or _buff_active(state, squad, "hearthguard-covenant-brekkeknots"):
 		return 4
 	return 0
 
@@ -759,10 +785,12 @@ static func move_bonus(state: Dictionary, squad: int) -> float:
 	return float(int(_buff(state, squad, "augmented-assault").get("spent_yp", 0)))
 
 static func shoot_after_fallback(state: Dictionary, squad: int) -> bool:
-	return _buff_active(state, squad, "inexorable-efficiency") or _buff_active(state, squad, "grand-artifice")
+	return _buff_active(state, squad, "inexorable-efficiency") or _buff_active(state, squad, "grand-artifice") \
+		or _buff_active(state, squad, "unyielding-aggression") or _buff_active(state, squad, "ordered-retreat")
 
 static func charge_after_fallback(state: Dictionary, squad: int) -> bool:
-	return _buff_active(state, squad, "grand-artifice")
+	return _buff_active(state, squad, "grand-artifice") \
+		or _buff_active(state, squad, "unyielding-aggression") or _buff_active(state, squad, "ordered-retreat")
 
 static func charge_after_advance(state: Dictionary, squad: int) -> bool:
 	return _buff_active(state, squad, "augmented-assault")
@@ -778,7 +806,7 @@ static func apply_weapon_bonuses(state: Dictionary, squad: int, model: int, targ
 		return
 	var kw: Dictionary = profile.get("keywords", {})
 	if not melee:
-		if detachment_for(state, owner) == "brandfast-oathband" and _squad_has_keyword(state, squad, "INFANTRY"):
+		if has_detachment(state, owner, "brandfast-oathband") and _squad_has_keyword(state, squad, "INFANTRY"):
 			for transport: Variant in state.get("squads", {}):
 				if int(transport) == squad or _squad_owner(state, int(transport)) != owner:
 					continue
@@ -793,8 +821,20 @@ static func apply_weapon_bonuses(state: Dictionary, squad: int, model: int, targ
 			profile["strength"] = int(profile.get("strength", 0)) + 1
 			if int(_buff(state, squad, "fury-of-the-hearth").get("spent_yp", 0)) > 0:
 				kw["sustained-hits"] = maxi(int(kw.get("sustained-hits", 0)), 1)
-		if _buff_active(state, squad, "optimal-application"):
-			pass
+		if _buff_active(state, squad, "ancestral-sentence"):
+			kw["sustained-hits"] = maxi(int(kw.get("sustained-hits", 0)), 1)
+		if _buff_matches(state, squad, "scornful-analysis", target):
+			kw["ignores-cover"] = true
+		if _buff_active(state, squad, "superior-craftsmanship") and (_squad_has_keyword(state, target, "MONSTER") or _squad_has_keyword(state, target, "VEHICLE")):
+			if profile.get("damage") is int:
+				profile["damage"] = int(profile.get("damage", 1)) + 1
+		if _buff_matches(state, squad, "honour-of-the-hold", target):
+			var ap_bonus := 2 if int(_buff(state, squad, "honour-of-the-hold").get("spent_yp", 0)) > 0 else 1
+			profile["ap"] = int(profile.get("ap", 0)) - ap_bonus
+	if _buff_active(state, squad, "auxiliary-contract"):
+		kw["precision"] = true
+	if _buff_active(state, squad, "optimal-application"):
+		pass
 	profile["keywords"] = kw
 
 static func _wholly_within(state: Dictionary, squad: int, anchor: int, distance: float) -> bool:
@@ -864,7 +904,7 @@ static func can_use_stratagem(state: Dictionary, player: int, squad: int, strata
 	if not STRATAGEMS.has(stratagem_id):
 		return "Unknown Leagues of Votann stratagem."
 	var spec: Dictionary = STRATAGEMS[stratagem_id]
-	if str(spec.detachment) != detachment_for(state, player):
+	if not has_detachment(state, player, str(spec.detachment)):
 		return "%s requires the %s detachment." % [str(spec.name), str(spec.detachment).capitalize()]
 	if not state.get("squads", {}).has(squad) or _squad_owner(state, squad) != player:
 		return "Select a valid friendly unit."
@@ -920,6 +960,13 @@ static func activate_stratagem(state: Dictionary, stratagem_id: String, squad: i
 		"outflanking-armour":
 			result["ingress"] = true
 	return result
+
+const STRATAGEM_IMMEDIATES := {
+	"opportunistic-escalation": {"move_allowance": "D6"},
+	"economy-of-motion": {"move_allowance": "D3+3"},
+	"materialisation-matrices": {"setup_anywhere": true, "setup_exclusion": 6, "setup_no_charge": true},
+	"hearthguard-covenant-materialisation-matrices": {"setup_anywhere": true, "setup_exclusion": 6, "setup_no_charge": true},
+}
 
 static func _place_in_reserves(state: Dictionary, squad: int) -> void:
 	state.squads[squad].in_reserves = true

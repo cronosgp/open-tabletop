@@ -10,6 +10,8 @@ Use the root [README](../README.md) for a project overview and clean-checkout st
 - [In-match UI redesign and stability](project/in-match-ui-redesign.md) — audit, crash evidence, phased implementation and acceptance limits.
 - [End-to-end gameplay flow audit](project/gameplay-flow-audit.md) — observed five-round hot-seat run, click tally, friction points and prioritized UX opportunities.
 - [Tactical training](guides/tactical-training.md) — distinct Marine forces, optional abilities and stratagems, and configuration boundaries.
+- [Classic formations & curated battles](guides/classic-formations-and-battles.md) — 8 starter patrols, 27 classic Incursion formations across all 23 factions, 10 Strike Force formations (2,000 pts, 4 DP, allied contracts) and 18 curated battles from the local catalog.
+- [Online P2P multiplayer with Room Codes](guides/online-noray-multiplayer.md) — Noray rendezvous/UDP relay over existing ENet, privacy boundaries, self-hosting and loopback verification.
 - [3D combat exercise](guides/3d-combat.md)
 - [Army builder](guides/army-builder.md)
 - [Battlefield editor & map-object library](guides/battlefield-editor.md)

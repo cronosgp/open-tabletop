@@ -1,6 +1,7 @@
 extends RefCounted
 const MatchResult = preload("res://scripts/match_result.gd")
 const LocalVisualVariants = preload("res://scripts/ui/local_visual_variants.gd")
+const NorayClientScript = preload("res://scripts/network/noray_client.gd")
 ## `_promote_primary_actions` extracted from main.gd; the host owns controls and state.
 
 static func promote_primary_actions(host) -> void:
@@ -568,27 +569,27 @@ static func menu_resume(host) -> void:
 		host.main_menu.show_status(host.status.text)
 		host._update_main_menu_resume_state()
 
-static func start_host_session(host) -> void:
+static func start_host_session(host, port_override: int = 0) -> String:
 	if not host.saved_army_mode and host.saved_training_consent.button_pressed:
 		host._start_saved_match(false)
-		if not host.saved_army_mode or not host.combat_enabled: return
+		if not host.saved_army_mode or not host.combat_enabled: return "Match setup was cancelled."
 	if host.saved_army_mode and not host.saved_training_consent.button_pressed:
 		host.status.text = "Accept the partial rules before starting LAN training."
-		return
+		return host.status.text
 	var initial: Variant = host._initial_state()
 	if initial.has("error"):
 		host.status.text = initial.error
-		return
-	var port: int = host._selected_lan_port()
+		return str(initial.error)
+	var port: int = port_override if port_override > 0 else host._selected_lan_port()
 	var port_error: String = preload("res://scripts/network/lan_connection_info.gd").validate_port(port)
 	if not port_error.is_empty():
 		host.status.text = port_error
-		return
+		return port_error
 	var max_clients := 1 + int(host.MatchSession.MAX_SPECTATORS)
 	var transport_error: String = host.session_transport.start_host(port, max_clients)
 	if not transport_error.is_empty():
 		host.status.text = transport_error
-		return
+		return transport_error
 	var save_target_notice: Variant = host._prepare_new_match_save_target()
 	host.mode = "host"
 	host.reconnect_coordinator.clear()
@@ -607,6 +608,7 @@ static func start_host_session(host) -> void:
 	host.status.text = "Waiting for player 2. Each player submits a saved list and any Warlord or Leader candidates."
 	if not save_target_notice.is_empty(): host.status.text += " " + save_target_notice
 	host._refresh()
+	return ""
 
 static func saved_appearance_readiness(host, army: Dictionary) -> Dictionary:
 	var counts := {"count": 0, "ready": 0, "pending": 0, "missing": 0, "failed": 0}
@@ -969,6 +971,163 @@ static func join(host) -> void:
 	host.status.text = "Connecting…"
 	host._refresh()
 
+static func _save_online_server(host, server_text: String) -> void:
+	var path := str(host.ui_preferences_path) if host.get("ui_preferences_path") != null else "user://ui_settings.cfg"
+	var settings := ConfigFile.new()
+	settings.load(path)
+	settings.set_value("online", "noray_server", server_text.strip_edges())
+	settings.save(path)
+
+static func _online_panel_error(host, message: String) -> void:
+	if host.lan_panel != null:
+		host.lan_panel.set_online_connecting(false)
+		host.lan_panel.set_online_status("failed", message)
+	host.status.text = message
+
+static func _prepare_online_client(host) -> String:
+	if not host.saved_army_mode and host.saved_training_consent.button_pressed:
+		host._start_saved_match(false)
+		if not host.saved_army_mode or not host.combat_enabled:
+			return "Match setup was cancelled."
+	if host.saved_army_mode:
+		if not host.saved_training_consent.button_pressed:
+			return "Accept the partial rules before joining LAN training."
+		host.submitted_army = {}
+		host.submitted_army_declaration = {}
+		host.saved_army_pickers[2].select(0)
+		host.validated_saved_setup = ""
+		host.state = host._initial_state()
+		host._reset_history()
+		host._spawn_pieces()
+	return ""
+
+static func start_online_host(host) -> void:
+	if host.network_extensions == null:
+		_online_panel_error(host, "Online multiplayer is unavailable.")
+		return
+	var panel = host.lan_panel
+	var server_text := str(panel.online_server_text()) if panel != null else ""
+	var parsed: Dictionary = NorayClientScript.parse_server_address(server_text)
+	if not str(parsed.get("error", "")).is_empty():
+		_online_panel_error(host, str(parsed.error))
+		return
+	if not host.saved_army_mode and host.saved_training_consent.button_pressed:
+		host._start_saved_match(false)
+		if not host.saved_army_mode or not host.combat_enabled:
+			return
+	if host.saved_army_mode and not host.saved_training_consent.button_pressed:
+		_online_panel_error(host, "Accept the partial rules before starting online training.")
+		return
+	var initial: Variant = host._initial_state()
+	if initial.has("error"):
+		_online_panel_error(host, str(initial.error))
+		return
+	_save_online_server(host, server_text)
+	var error: String = host.network_extensions.begin_online_host(str(parsed.address), int(parsed.port))
+	if not error.is_empty():
+		_online_panel_error(host, error)
+		return
+	if panel != null:
+		panel.set_online_connecting(true)
+		panel.set_online_status("registering_host", "")
+	host.status.text = "Registering with Noray…"
+
+static func start_online_join(host, role: String = "player") -> void:
+	if host.network_extensions == null:
+		_online_panel_error(host, "Online multiplayer is unavailable.")
+		return
+	var panel = host.lan_panel
+	var server_text := str(panel.online_server_text()) if panel != null else ""
+	var parsed: Dictionary = NorayClientScript.parse_server_address(server_text)
+	if not str(parsed.get("error", "")).is_empty():
+		_online_panel_error(host, str(parsed.error))
+		return
+	var room_code := str(panel.online_room_code()) if panel != null else ""
+	if room_code.strip_edges().is_empty():
+		_online_panel_error(host, "Room code is required.")
+		return
+	var prepare_error := _prepare_online_client(host)
+	if not prepare_error.is_empty():
+		_online_panel_error(host, prepare_error)
+		return
+	_save_online_server(host, server_text)
+	var error: String = host.network_extensions.begin_online_join(str(parsed.address), int(parsed.port), room_code, role)
+	if not error.is_empty():
+		_online_panel_error(host, error)
+		return
+	if panel != null:
+		panel.set_online_connecting(true)
+		panel.set_online_status("connecting", "")
+	host.status.text = "Connecting via room code…"
+
+static func cancel_online(host) -> void:
+	if host.network_extensions != null:
+		host.network_extensions.cancel_online()
+	if host.lan_panel != null:
+		host.lan_panel.set_online_connecting(false)
+		host.lan_panel.set_online_status("cancelled", "")
+	if host.mode == "host" or host.mode == "client" or host.awaiting_initial_authoritative_snapshot:
+		host._offline("Online connection cancelled.")
+	else:
+		host.status.text = "Online connection cancelled."
+
+static func start_online_client_transport(host, target_address: String, target_port: int, local_port: int, mode: String) -> String:
+	var ext = host.network_extensions
+	if ext == null:
+		return "Online multiplayer is unavailable."
+	var transport_error: String = host.session_transport.start_client_bound(target_address, target_port, local_port)
+	if not transport_error.is_empty():
+		return transport_error
+	if host.m11_session != null:
+		host.m11_session.disable_solo_ai()
+		host.m11_session.spectator_requested = str(ext.online_role) == "spectator"
+	host.mode = "client"
+	host.awaiting_initial_authoritative_snapshot = true
+	var target_oid := str(ext.online_pending_oid) if str(ext.online_role) != "host" else str(ext.online_room_oid)
+	if host.reconnect_coordinator != null:
+		host.reconnect_coordinator.record_attempt(str(ext.online_noray_host), int(ext.online_noray_port), host.saved_army_mode, {
+			"connection_mode": "noray",
+			"noray_host": str(ext.online_noray_host),
+			"noray_port": int(ext.online_noray_port),
+			"host_oid": target_oid,
+			"role": str(ext.online_role),
+			"transport_mode": mode,
+			"address": target_address,
+			"port": target_port,
+		})
+	host.match_session.guest_ready()
+	host.selected = -1
+	host.status.text = "Connecting…"
+	if host.lan_panel != null:
+		host.lan_panel.set_online_connecting(false)
+		host.lan_panel.set_online_transport_mode(mode)
+	host._refresh()
+	return ""
+
+static func reconnect_online(host, saved_target: Dictionary) -> void:
+	var noray_host := str(saved_target.get("noray_host", saved_target.get("address", "")))
+	var noray_port := int(saved_target.get("noray_port", 8890))
+	var room_code := str(saved_target.get("host_oid", saved_target.get("room_oid", "")))
+	var role := str(saved_target.get("role", "player"))
+	if bool(saved_target.get("saved_army_mode", false)) and not host.saved_army_mode:
+		host._start_saved_match(false)
+	var prepare_error := _prepare_online_client(host)
+	if not prepare_error.is_empty():
+		_online_panel_error(host, prepare_error)
+		return
+	if host.lan_panel != null:
+		host.lan_panel.set_mode("online")
+		host.lan_panel.set_online_server(noray_host if noray_port == 8890 else "%s:%d" % [noray_host, noray_port])
+		host.lan_panel.set_online_room_code(room_code)
+		host.lan_panel.set_online_connecting(true)
+	var error: String = host.network_extensions.begin_online_join(noray_host, noray_port, room_code, role)
+	if not error.is_empty():
+		_online_panel_error(host, error)
+		return
+	if host.lan_panel != null:
+		host.lan_panel.set_online_status("connecting", "")
+	host.status.text = "Reconnecting to online room %s…" % room_code
+
 static func request_saved_army(host, selection: Dictionary) -> void:
 	if host.mode != "host" or not host.saved_army_mode or not host.match_session.accepts_guest_command(host.multiplayer.get_remote_sender_id()): return
 	var submitted_selection := selection
@@ -1057,9 +1216,13 @@ static func reconnect_last_lan_host(host) -> void:
 	if not host.reconnect_coordinator.has_target():
 		return
 	var saved_target: Dictionary = host.reconnect_coordinator.snapshot_target()
+	if str(saved_target.get("connection_mode", "direct")) == "noray":
+		reconnect_online(host, saved_target)
+		return
 	if host.address != null:
 		host.address.text = str(saved_target.get("address", "127.0.0.1"))
 	if host.lan_panel != null:
+		host.lan_panel.set_mode("direct")
 		host.lan_panel.set_port(int(saved_target.get("port", host.PORT)))
 	if bool(saved_target.get("saved_army_mode", false)) and not host.saved_army_mode:
 		host._start_saved_match(false)

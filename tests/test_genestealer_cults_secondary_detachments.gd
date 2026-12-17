@@ -2,6 +2,7 @@ extends SceneTree
 ## Focused checks for the seven remaining Genestealer Cults secondary detachments.
 const Rules = preload("res://scripts/edition_11/genestealer_cults_rules.gd")
 const DetachmentCatalog = preload("res://scripts/edition_11/detachment_catalog.gd")
+const EffectDescriptorEngine = preload("res://scripts/edition_11/effect_descriptor_engine.gd")
 
 var failures := 0
 
@@ -108,7 +109,11 @@ func run() -> void:
 	_add(state, 2, 2, 2, "intercessor-squad", Vector2(10, 0), ["ADEPTUS ASTARTES", "INFANTRY"])
 	_enable(state, "heroes-of-the-uprising")
 	check(Rules.killer_reputation_applies(state, 1), "Killer Reputation applies to Kelermorphs")
-	check(Rules.hit_reroll(state, 1, 1, 2, false) == "ones", "Killer Reputation re-rolls Hit 1s")
+	check(Rules.hit_reroll(state, 1, 1, 2, false) == "none" and Rules.wound_reroll(state, 1, 1, 2, false) == "none", "Killer Reputation legacy re-roll branches are guarded after promotion")
+	var killer_ctx := {}
+	var killer_fired := EffectDescriptorEngine.apply_to_combat(state, 1, 2, 1, false, killer_ctx, {"keywords": {}})
+	check(str(killer_ctx.get("hit_reroll", "none")) == "ones" and str(killer_ctx.get("wound_reroll", "none")) == "ones", "Killer Reputation authoritative descriptors re-roll Hit 1s and Wound 1s once")
+	check(killer_fired.any(func(row: Dictionary) -> bool: return str(row.get("id", "")) == "killer-hit-reroll") and killer_fired.any(func(row: Dictionary) -> bool: return str(row.get("id", "")) == "killer-wound-reroll"), "Killer Reputation descriptors are attributed")
 
 	# Purestrain Broodswarm: Enemy Within.
 	state = _state()

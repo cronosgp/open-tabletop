@@ -280,60 +280,69 @@ static func resolve(faction: String, identity: String, prefer_current_reference:
 		var contract := AllyRules.contract_for(faction)
 		return {"error": "%s (%s) is registered in the ally contract registry, but %s is not yet admitted in the local runtime catalog (planned for M3)." % [faction, str(contract.get("rule_name", "")), faction]}
 	identity = canonical_id(faction, identity)
+	var direct_source := identity.get_slice(":", 3)
+	if not direct_source.is_empty() and SPECS.has(direct_source):
+		var direct_spec: Dictionary = SPECS[direct_source]
+		if str(direct_spec.get("faction", "")) == faction and identity == "40kdc:11e:%s:%s" % [direct_spec.folder, direct_source]:
+			return _resolve_spec(faction, direct_source, direct_spec, identity, prefer_current_reference)
 	for source: String in SPECS:
 		var spec: Dictionary = SPECS[source]
 		if spec.faction != faction: continue
 		var canonical := "40kdc:11e:%s:%s" % [spec.folder, source]
 		if identity != canonical: continue
-		if spec.get("current_reference", false) and prefer_current_reference:
-			if spec.get("validation_status", "") in ["tests_written_not_run", "local_checks_pending", "implemented_local_checks_pending"]: return {"error": "Local validation pending for current profile: " + source}
-			var current := current_reference_profile(faction, source)
-			if current.is_empty(): return {"error": "Missing current %s profile: %s" % [faction, source]}
-			var unit := {"id": canonical, "name": current.name, "stats": current.stats.duplicate(true), "keywords": current.keywords.duplicate(), "base": BaseGeometry.resolve_profile_base(source, current)}
-			var gun: Dictionary = current.ranged[0].profiles.values()[0].duplicate(true) if not current.ranged.is_empty() else {}
-			var blade: Dictionary = current.melee[0].profiles.values()[0].duplicate(true) if not current.melee.is_empty() else {}
-			if source in ["canoptek-doomstalker", "doomsday-ark", "doom-scythe", "monolith"]:
-				var expanded_ranged: Array = []
-				for ranged_weapon: Dictionary in current.ranged:
-					var copies := maxi(1, int(ranged_weapon.get("count", 1)))
-					for copy_index in copies:
-						var ranged_copy: Dictionary = ranged_weapon.duplicate(true)
-						ranged_copy.erase("count")
-						if copies > 1: ranged_copy.id = "%s-%d" % [str(ranged_weapon.get("id", "weapon")), copy_index + 1]
-						expanded_ranged.append(ranged_copy)
-				unit.fixed_ranged_weapons = expanded_ranged
-			unit.source_scope = str(current.get("source_scope", ""))
-			return {"error": "", "unit": unit, "spec": spec, "cost": int(current.get("points", 0)), "models": current.models,
-				"weapons": {"gun": gun, "blade": blade}, "uses_current_reference": true,
-				"pack_hash": current_reference_digest(faction), "unsupported_abilities": current.get("unsupported_abilities", []).duplicate(),
-				"unsupported_weapon_rules": current.get("unsupported_weapon_rules", []).duplicate(), "requires_current_abilities": true}
-		var pack := Pack.load_pack(DIRECTORY.path_join(spec.folder))
-		if not pack.error.is_empty(): return pack
-		for unit: Dictionary in pack.units:
-			if unit.id != canonical: continue
-			if not unit.get("base") is Dictionary or unit.base.get("shape") not in ["circle", "oval", "hull"]: return {"error": "Unresolved base geometry: " + source}
-			for key: String in ["movement_inches", "toughness", "save_target", "wounds", "leadership_target", "objective_control"]:
-				if not Roster.integer(unit.stats.get(key), 1): return {"error": "Unresolved characteristic: " + source + "/" + key}
-				unit.stats[key] = int(unit.stats[key])
-			var invulnerable: Variant = unit.stats.get("invulnerable_target", 0)
-			if invulnerable == null: invulnerable = 0
-			if not Roster.integer(invulnerable, 0, 6) or int(invulnerable) not in [0, 2, 3, 4, 5, 6]: return {"error": "Unresolved invulnerable save: " + source}
-			unit.stats.invulnerable_target = int(invulnerable)
-			var cost := 0
-			for price: Dictionary in unit.get("points", []):
-				if price.get("models") == spec.models and not price.has("unit_count_min") and Roster.integer(price.get("cost"), 1): cost = int(price.cost)
-			if cost == 0: return {"error": "Unresolved canonical cost: " + source}
-			var weapons: Dictionary = {}
-			for key: String in ["gun", "blade", "sergeant"]:
-				if not spec.has(key): continue
-				var profile := weapon(unit, spec[key])
-				if profile.is_empty(): return {"error": "Unresolved default weapon: " + source + "/" + key}
-				var issue := Attacks._validate(profile, {"toughness": 4, "save_target": 4, "wounds_per_model": 1, "remaining_wounds": [1]}, {"distance_inches": 0.0, "heavy_eligible": false, "target_model_count": 1, "target_engaged": false})
-				if not issue.is_empty(): return {"error": source + ": " + issue}
-				weapons[key] = profile
-			return {"error": "", "unit": unit, "spec": spec, "cost": cost, "models": spec.models, "weapons": weapons, "uses_current_reference": false,
-				"pack_hash": pack.manifest.units_sha256, "unsupported_abilities": unit.get("unsupported_rules", []).duplicate()}
+		return _resolve_spec(faction, source, spec, canonical, prefer_current_reference)
 	return {"error": "Unit is not implemented for this faction: " + identity}
+
+static func _resolve_spec(faction: String, source: String, spec: Dictionary, canonical: String, prefer_current_reference: bool) -> Dictionary:
+	if spec.get("current_reference", false) and prefer_current_reference:
+		if spec.get("validation_status", "") in ["tests_written_not_run", "local_checks_pending", "implemented_local_checks_pending"]: return {"error": "Local validation pending for current profile: " + source}
+		var current := current_reference_profile(faction, source)
+		if current.is_empty(): return {"error": "Missing current %s profile: %s" % [faction, source]}
+		var unit := {"id": canonical, "name": current.name, "stats": current.stats.duplicate(true), "keywords": current.keywords.duplicate(), "base": BaseGeometry.resolve_profile_base(source, current)}
+		var gun: Dictionary = current.ranged[0].profiles.values()[0].duplicate(true) if not current.ranged.is_empty() else {}
+		var blade: Dictionary = current.melee[0].profiles.values()[0].duplicate(true) if not current.melee.is_empty() else {}
+		if source in ["canoptek-doomstalker", "doomsday-ark", "doom-scythe", "monolith"]:
+			var expanded_ranged: Array = []
+			for ranged_weapon: Dictionary in current.ranged:
+				var copies := maxi(1, int(ranged_weapon.get("count", 1)))
+				for copy_index in copies:
+					var ranged_copy: Dictionary = ranged_weapon.duplicate(true)
+					ranged_copy.erase("count")
+					if copies > 1: ranged_copy.id = "%s-%d" % [str(ranged_weapon.get("id", "weapon")), copy_index + 1]
+					expanded_ranged.append(ranged_copy)
+			unit.fixed_ranged_weapons = expanded_ranged
+		unit.source_scope = str(current.get("source_scope", ""))
+		return {"error": "", "unit": unit, "spec": spec, "cost": int(current.get("points", 0)), "models": current.models,
+			"weapons": {"gun": gun, "blade": blade}, "uses_current_reference": true,
+			"pack_hash": current_reference_digest(faction), "unsupported_abilities": current.get("unsupported_abilities", []).duplicate(),
+			"unsupported_weapon_rules": current.get("unsupported_weapon_rules", []).duplicate(), "requires_current_abilities": true}
+	var pack := Pack.load_pack(DIRECTORY.path_join(spec.folder))
+	if not pack.error.is_empty(): return pack
+	for unit: Dictionary in pack.units:
+		if unit.id != canonical: continue
+		if not unit.get("base") is Dictionary or unit.base.get("shape") not in ["circle", "oval", "hull"]: return {"error": "Unresolved base geometry: " + source}
+		for key: String in ["movement_inches", "toughness", "save_target", "wounds", "leadership_target", "objective_control"]:
+			if not Roster.integer(unit.stats.get(key), 1): return {"error": "Unresolved characteristic: " + source + "/" + key}
+			unit.stats[key] = int(unit.stats[key])
+		var invulnerable: Variant = unit.stats.get("invulnerable_target", 0)
+		if invulnerable == null: invulnerable = 0
+		if not Roster.integer(invulnerable, 0, 6) or int(invulnerable) not in [0, 2, 3, 4, 5, 6]: return {"error": "Unresolved invulnerable save: " + source}
+		unit.stats.invulnerable_target = int(invulnerable)
+		var cost := 0
+		for price: Dictionary in unit.get("points", []):
+			if price.get("models") == spec.models and not price.has("unit_count_min") and Roster.integer(price.get("cost"), 1): cost = int(price.cost)
+		if cost == 0: return {"error": "Unresolved canonical cost: " + source}
+		var weapons: Dictionary = {}
+		for key: String in ["gun", "blade", "sergeant"]:
+			if not spec.has(key): continue
+			var profile := weapon(unit, spec[key])
+			if profile.is_empty(): return {"error": "Unresolved default weapon: " + source + "/" + key}
+			var issue := Attacks._validate(profile, {"toughness": 4, "save_target": 4, "wounds_per_model": 1, "remaining_wounds": [1]}, {"distance_inches": 0.0, "heavy_eligible": false, "target_model_count": 1, "target_engaged": false})
+			if not issue.is_empty(): return {"error": source + ": " + issue}
+			weapons[key] = profile
+		return {"error": "", "unit": unit, "spec": spec, "cost": cost, "models": spec.models, "weapons": weapons, "uses_current_reference": false,
+			"pack_hash": pack.manifest.units_sha256, "unsupported_abilities": unit.get("unsupported_rules", []).duplicate()}
+	return {"error": "Unit is not implemented for this faction: " + canonical}
 
 static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context: Dictionary = {}, prefer_current_reference: bool = true) -> Dictionary:
 	if not selection is Dictionary or selection.size() < 5 or selection.size() > 8 or selection.get("schema_version") != 2: return {"error": "Invalid mixed army selection."}
@@ -343,11 +352,20 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 	if selection.has("detachments") and not selection.get("detachments") is Array: return {"error": "Invalid mixed army detachments list."}
 	if selection.has("detachment_id") and not selection.get("detachment_id") is String: return {"error": "Invalid mixed army detachment_id."}
 	var allow_allies := bool(selection.get("allow_allies", false))
-	if roster_context.size() > 3 or roster_context.has("marine_detachment") and not roster_context.get("marine_detachment") is String: return {"error": "Invalid current Space Marine roster context."}
+	if roster_context.size() > 4 or roster_context.has("marine_detachment") and not roster_context.get("marine_detachment") is String: return {"error": "Invalid current Space Marine roster context."}
 	for context_key: Variant in roster_context.keys():
-		if str(context_key) not in ["marine_detachment", "detachment_id", "faction_detachments"]: return {"error": "Unsupported current roster context: " + str(context_key)}
+		if str(context_key) not in ["marine_detachment", "detachment_id", "faction_detachments", "detachments"]: return {"error": "Unsupported current roster context: " + str(context_key)}
 	var marine_detachment := str(roster_context.get("marine_detachment", "none"))
 	var active_detachment := str(roster_context.get("detachment_id", marine_detachment))
+	var context_detachments: Array[String] = []
+	for raw_source: Variant in [roster_context.get("detachments", []), selection.get("detachments", [])]:
+		if raw_source is Array:
+			for raw_det: Variant in raw_source:
+				var det_s := str(raw_det).strip_edges()
+				if not det_s.is_empty() and det_s != "none" and det_s not in context_detachments:
+					context_detachments.append(det_s)
+	if not active_detachment.is_empty() and active_detachment != "none" and active_detachment not in context_detachments:
+		context_detachments.append(active_detachment)
 	if not selection.get("faction") is String or not selection.get("category") is String or selection.category not in Roster.LIMITS: return {"error": "Invalid army identity or category."}
 	if not Roster.integer(selection.get("points_limit"), 100, 100000) or (selection.category != "custom" and selection.points_limit != Roster.LIMITS[selection.category]): return {"error": "Category and points limit do not match."}
 	if not Roster.integer(unit_cap, 1, 24): return {"error": "Invalid army unit cap."}
@@ -613,8 +631,8 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 				elif AdeptusCustodesRules.ENHANCEMENTS.has(enhancement_id) and str(selection.get("faction", "")) == "Adeptus Custodes":
 					enh_eligible = AdeptusCustodesRules.enhancement_allowed_for_unit(enhancement_id, identity, resolved.unit.get("keywords", []))
 					enh_cost = int(AdeptusCustodesRules.ENHANCEMENTS[enhancement_id].cost)
-				elif StormlanceEnhancements.valid_for(identity, enhancement_id, str(StormlanceEnhancements.RECORDS.get(enhancement_id, {}).get("detachment", ""))):
-					enh_eligible = true
+				elif StormlanceEnhancements.RECORDS.has(enhancement_id) and str(selection.get("faction", "")) == "Space Marines":
+					enh_eligible = StormlanceEnhancements.valid_for(identity, enhancement_id, str(StormlanceEnhancements.RECORDS[enhancement_id].get("detachment", "")))
 					enh_cost = int(StormlanceEnhancements.RECORDS[enhancement_id].cost)
 				else:
 					var reg_enh := FactionRegistry.enhancement_check(str(selection.get("faction", "")), enhancement_id, identity, resolved.unit.get("keywords", []))
@@ -739,10 +757,24 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 		if resolved.get("uses_current_reference", false):
 			var composed_keywords: Array = current_profile_data.get("keywords", []).duplicate()
 			if entry_faction == "Space Marines":
-				sheet_repetition_keywords[identity] = CurrentMarines.roster_keywords(identity.get_slice(":", 3), current_profile_data, {}, marine_detachment)
+				var sm_dets: Array[String] = [marine_detachment]
+				if not context_detachments.is_empty():
+					sm_dets = context_detachments
+				var merged_sm_kw: Array = []
+				for sm_det: String in sm_dets:
+					for kw_item: Variant in CurrentMarines.roster_keywords(identity.get_slice(":", 3), current_profile_data, {}, sm_det):
+						if kw_item not in merged_sm_kw:
+							merged_sm_kw.append(kw_item)
+				sheet_repetition_keywords[identity] = merged_sm_kw
 				composed_keywords = CurrentMarines.unit_keywords_for_composition(current_profile_data, composition_choice)
 			elif entry_faction == "Imperial Knights" and not is_allied_entry:
-				sheet_repetition_keywords[identity] = SpearheadAtArms.roster_keywords(composed_keywords, active_detachment)
+				var ik_dets: Array[String] = [active_detachment]
+				if not context_detachments.is_empty():
+					ik_dets = context_detachments
+				var merged_ik_kw: Array = composed_keywords.duplicate()
+				for ik_det: String in ik_dets:
+					merged_ik_kw = SpearheadAtArms.roster_keywords(merged_ik_kw, ik_det)
+				sheet_repetition_keywords[identity] = merged_ik_kw
 			else:
 				sheet_repetition_keywords[identity] = composed_keywords.duplicate()
 			if "EPIC HERO" in composed_keywords:
@@ -766,24 +798,27 @@ static func admit(selection: Variant, unit_cap: int = MAX_SQUADS, roster_context
 		var current_profile: Dictionary = current_reference_profile(entry_faction, identity.get_slice(":", 3)) if resolved.get("uses_current_reference", false) else {}
 		var effective_keywords: Array = sheet_repetition_keywords.get(identity, current_profile.get("keywords", []))
 		if not current_profile.is_empty() and entry_faction == "Orks":
-			var ork_detachment := str(roster_context.get("detachment_id", ""))
-			if ork_detachment.is_empty():
-				ork_detachment = FactionRegistry.default_detachment("Orks")
-			if OrksRules.grants_battleline(ork_detachment, identity.get_slice(":", 3)) and "BATTLELINE" not in effective_keywords:
+			var ork_dets: Array[String] = [FactionRegistry.default_detachment("Orks")]
+			if not context_detachments.is_empty():
+				ork_dets = context_detachments
+			var slug := identity.get_slice(":", 3)
+			if ork_dets.any(func(d: String) -> bool: return OrksRules.grants_battleline(d, slug)) and "BATTLELINE" not in effective_keywords:
 				effective_keywords = effective_keywords.duplicate()
 				effective_keywords.append("BATTLELINE")
 		if not current_profile.is_empty() and entry_faction == "Leagues of Votann":
-			var votann_detachment := str(roster_context.get("detachment_id", ""))
-			if votann_detachment.is_empty():
-				votann_detachment = FactionRegistry.default_detachment("Leagues of Votann")
-			if VotannRules.grants_battleline_for_slug(votann_detachment, identity.get_slice(":", 3)) and "BATTLELINE" not in effective_keywords:
+			var votann_dets: Array[String] = [FactionRegistry.default_detachment("Leagues of Votann")]
+			if not context_detachments.is_empty():
+				votann_dets = context_detachments
+			var slug := identity.get_slice(":", 3)
+			if votann_dets.any(func(d: String) -> bool: return VotannRules.grants_battleline_for_slug(d, slug)) and "BATTLELINE" not in effective_keywords:
 				effective_keywords = effective_keywords.duplicate()
 				effective_keywords.append("BATTLELINE")
 		if not current_profile.is_empty() and entry_faction == "Chaos Knights":
-			var ck_detachment := str(roster_context.get("detachment_id", ""))
-			if ck_detachment.is_empty():
-				ck_detachment = FactionRegistry.default_detachment("Chaos Knights")
-			if ChaosKnightsRules.grants_battleline_for_slug(ck_detachment, identity.get_slice(":", 3)) and "BATTLELINE" not in effective_keywords:
+			var ck_dets: Array[String] = [FactionRegistry.default_detachment("Chaos Knights")]
+			if not context_detachments.is_empty():
+				ck_dets = context_detachments
+			var slug := identity.get_slice(":", 3)
+			if ck_dets.any(func(d: String) -> bool: return ChaosKnightsRules.grants_battleline_for_slug(d, slug)) and "BATTLELINE" not in effective_keywords:
 				effective_keywords = effective_keywords.duplicate()
 				effective_keywords.append("BATTLELINE")
 		var source_limit := standard_unit_copy_limit(selection.category, effective_keywords) if not current_profile.is_empty() else 0

@@ -82,6 +82,9 @@ func add_lancer(state: Dictionary, owner: int) -> Dictionary:
 	template_unit.source_role = "Vehicle"
 	template_unit.position = Vector2(-10, 0) if owner == 1 else Vector2(0, 0)
 	template_unit.radius = profile.base_radius_inches
+	# Keep footprint geometry consistent with the copied template unit:
+	# engagement checks derive radii from the model base profile.
+	template_unit.base = {"shape": "circle", "radius_inches": float(profile.base_radius_inches)}
 	template_unit.keywords = profile.keywords.duplicate()
 	template_unit.wounds = profile.stats.wounds
 	template_unit.max_wounds = profile.stats.wounds
