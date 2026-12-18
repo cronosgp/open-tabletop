@@ -37,18 +37,20 @@ var _fallback_route_expansions := 0
 var _fallback_route_edge_checks := 0
 var _fallback_route_edge_cache: Dictionary = {}
 var _allow_intermediate_surface_search := true
+var _allow_access_edge_subdivisions := true
 var _visited_surface_ids: Array[String] = []
 
 ## `pivot_fee` is deducted up-front alongside the route distance (which
 ## already includes vertical cost through Terrain.movement_distance), so
 ## oval/hull INFANTRY, BEASTS and FLY models pay horizontal + vertical +
 ## pivot within one shared movement budget.
-func _init(state: Dictionary, model_id: int, maximum: float, move_type: String = "surge", allow_intermediate_surface_search: bool = true, visited_surface_ids: Array[String] = [], pivot_fee: float = 0.0) -> void:
+func _init(state: Dictionary, model_id: int, maximum: float, move_type: String = "surge", allow_intermediate_surface_search: bool = true, visited_surface_ids: Array[String] = [], pivot_fee: float = 0.0, allow_access_edge_subdivisions: bool = true) -> void:
 	_state = state
 	_model_id = model_id
 	_maximum = maxf(0.0, maximum - maxf(0.0, pivot_fee))
 	_move_type = move_type
 	_allow_intermediate_surface_search = allow_intermediate_surface_search
+	_allow_access_edge_subdivisions = allow_access_edge_subdivisions
 	_visited_surface_ids = visited_surface_ids.duplicate()
 	if not state.get("units", {}).has(model_id): return
 	var scratch := state.duplicate(false)
@@ -83,7 +85,7 @@ func distance_to(destination: Vector2, destination_elevation: float = -1.0) -> f
 		if not _built: _build_waypoint_nodes()
 		_add_vertical_access_nodes(origin, 0, target_elevation, Rect2(destination, Vector2.ZERO))
 		var cross_surface_distance := _distance_to_waypoint_graph(destination, vertical_blockers, target_elevation)
-		if is_inf(cross_surface_distance) and _add_vertical_access_nodes(origin, VERTICAL_ACCESS_EDGE_SUBDIVISIONS, target_elevation, Rect2(destination, Vector2.ZERO)):
+		if is_inf(cross_surface_distance) and _allow_access_edge_subdivisions and _add_vertical_access_nodes(origin, VERTICAL_ACCESS_EDGE_SUBDIVISIONS, target_elevation, Rect2(destination, Vector2.ZERO)):
 			cross_surface_distance = _distance_to_waypoint_graph(destination, vertical_blockers, target_elevation)
 		if not _allow_intermediate_surface_search: return cross_surface_distance
 		return _distance_via_intermediate_surfaces(destination, target_elevation, cross_surface_distance)
@@ -493,7 +495,7 @@ func closest_reachable_to_region(region: Rect2, target_radius: float, endpoint_f
 		_add_vertical_access_nodes(_state.units[_model_id].position, 0, target_elevation, region.grow(target_radius), true)
 	var result := _closest_reachable_to_region_on_current_graph(region, target_radius, endpoint_filter, endpoint_exclusion_circles, target_elevation)
 	var initial_gap := float(result.get("distance", INF))
-	if cross_surface and (is_inf(initial_gap) or initial_gap > EPSILON) \
+	if cross_surface and _allow_access_edge_subdivisions and (is_inf(initial_gap) or initial_gap > EPSILON) \
 		and _add_vertical_access_nodes(_state.units[_model_id].position, VERTICAL_ACCESS_EDGE_SUBDIVISIONS, target_elevation, region.grow(target_radius), true):
 		var refined_result := _closest_reachable_to_region_on_current_graph(region, target_radius, endpoint_filter, endpoint_exclusion_circles, target_elevation)
 		var refined_gap := float(refined_result.get("distance", INF))
@@ -506,6 +508,12 @@ func closest_reachable_to_region(region: Rect2, target_radius: float, endpoint_f
 	return result
 
 func _closest_region_via_intermediate_surfaces(region: Rect2, target_radius: float, endpoint_filter: Callable, endpoint_exclusion_circles: Array, target_elevation: float, best_result: Dictionary) -> Dictionary:
+	var best := _closest_region_via_intermediate_surfaces_pass(region, target_radius, endpoint_filter, endpoint_exclusion_circles, target_elevation, best_result, 4)
+	if float(best.get("distance", INF)) > EPSILON:
+		best = _closest_region_via_intermediate_surfaces_pass(region, target_radius, endpoint_filter, endpoint_exclusion_circles, target_elevation, best, VERTICAL_ACCESS_EDGE_SUBDIVISIONS)
+	return best
+
+func _closest_region_via_intermediate_surfaces_pass(region: Rect2, target_radius: float, endpoint_filter: Callable, endpoint_exclusion_circles: Array, target_elevation: float, best_result: Dictionary, edge_subdivisions: int) -> Dictionary:
 	var model: Dictionary = _state.units[_model_id]
 	var origin: Vector2 = model.position
 	var origin_elevation := float(model.get("elevation", 0.0))
@@ -523,9 +531,10 @@ func _closest_region_via_intermediate_surfaces(region: Rect2, target_radius: flo
 		if absf(next_elevation - origin_elevation) <= EPSILON or absf(next_elevation - target_elevation) <= EPSILON: continue
 		var surface_id := _surface_identity(surface)
 		if visited.has(surface_id) or not Terrain.can_end_on_surface(model, surface): continue
-		var access_points := _vertical_surface_access_points(surface, region.get_center(), target_elevation, region, target_radius, false)
+		var access_points := _vertical_surface_access_points(surface, region.get_center(), target_elevation, region, target_radius, false, edge_subdivisions)
 		if access_points.is_empty(): continue
-		var first_leg_pathfinder: Variant = get_script().new(_state, _model_id, _maximum, _move_type, false, visited)
+		var allow_inner_subdivisions := edge_subdivisions >= VERTICAL_ACCESS_EDGE_SUBDIVISIONS
+		var first_leg_pathfinder: Variant = get_script().new(_state, _model_id, _maximum, _move_type, false, visited, 0.0, allow_inner_subdivisions)
 		for access_point: Vector2 in access_points:
 			var remaining_lower_bound := _region_distance(access_point, region, target_radius) \
 				+ (0.0 if ignores_vertical else absf(target_elevation - next_elevation))
@@ -539,7 +548,7 @@ func _closest_region_via_intermediate_surfaces(region: Rect2, target_radius: flo
 			var next_state := _state_at_surface(access_point, next_elevation)
 			var next_visited := visited.duplicate()
 			next_visited.append(surface_id)
-			var next_pathfinder: Variant = get_script().new(next_state, _model_id, remaining, _move_type, true, next_visited)
+			var next_pathfinder: Variant = get_script().new(next_state, _model_id, remaining, _move_type, true, next_visited, 0.0, allow_inner_subdivisions)
 			var candidate: Dictionary = next_pathfinder.closest_reachable_to_region(region, target_radius, endpoint_filter, endpoint_exclusion_circles, target_elevation)
 			var candidate_gap := float(candidate.get("distance", INF))
 			var candidate_route := first_leg + float(candidate.get("route_distance", INF))
@@ -551,8 +560,9 @@ func _closest_region_via_intermediate_surfaces(region: Rect2, target_radius: flo
 				best.route_distance = candidate_route
 	var ground_id := _surface_identity({"id": "ground", "area_index": -1})
 	if origin_elevation > EPSILON and target_elevation > EPSILON and not visited.has(ground_id):
-		var ground_access_points := _vertical_surface_access_points(current_surface, region.get_center(), target_elevation, region, target_radius, false)
-		var ground_first_leg_pathfinder: Variant = get_script().new(_state, _model_id, _maximum, _move_type, false, visited)
+		var ground_access_points := _vertical_surface_access_points(current_surface, region.get_center(), target_elevation, region, target_radius, false, edge_subdivisions)
+		var allow_inner_subdivisions2 := edge_subdivisions >= VERTICAL_ACCESS_EDGE_SUBDIVISIONS
+		var ground_first_leg_pathfinder: Variant = get_script().new(_state, _model_id, _maximum, _move_type, false, visited, 0.0, allow_inner_subdivisions2)
 		for access_point: Vector2 in ground_access_points:
 			var ground_first_lower_bound := Terrain.movement_distance(origin, origin_elevation, access_point, 0.0, ignores_vertical)
 			var remaining_lower_bound := _region_distance(access_point, region, target_radius) \
@@ -566,7 +576,7 @@ func _closest_region_via_intermediate_surfaces(region: Rect2, target_radius: flo
 			var next_visited := visited.duplicate()
 			next_visited.append(ground_id)
 			var remaining := _maximum - first_leg
-			var next_pathfinder: Variant = get_script().new(next_state, _model_id, remaining, _move_type, true, next_visited)
+			var next_pathfinder: Variant = get_script().new(next_state, _model_id, remaining, _move_type, true, next_visited, 0.0, allow_inner_subdivisions2)
 			var candidate: Dictionary = next_pathfinder.closest_reachable_to_region(region, target_radius, endpoint_filter, endpoint_exclusion_circles, target_elevation)
 			var candidate_gap := float(candidate.get("distance", INF))
 			var candidate_route := first_leg + float(candidate.get("route_distance", INF))
@@ -1109,6 +1119,12 @@ func _add_vertical_access_nodes(origin: Vector2, edge_subdivisions: int = 0, tar
 	return false
 
 func _distance_via_intermediate_surfaces(destination: Vector2, target_elevation: float, best_route: float) -> float:
+	var best := _distance_via_intermediate_surfaces_pass(destination, target_elevation, best_route, 4)
+	if is_inf(best):
+		best = _distance_via_intermediate_surfaces_pass(destination, target_elevation, best, VERTICAL_ACCESS_EDGE_SUBDIVISIONS)
+	return best
+
+func _distance_via_intermediate_surfaces_pass(destination: Vector2, target_elevation: float, best_route: float, edge_subdivisions: int) -> float:
 	var model: Dictionary = _state.units[_model_id]
 	var origin: Vector2 = model.position
 	var origin_elevation := float(model.get("elevation", 0.0))
@@ -1136,9 +1152,10 @@ func _distance_via_intermediate_surfaces(destination: Vector2, target_elevation:
 				continue
 			var vertical_lower_bound := 0.0 if ignores_vertical else absf(next_elevation - origin_elevation) + absf(target_elevation - next_elevation)
 			if vertical_lower_bound > _maximum + EPSILON: continue
-			var access_points := _vertical_surface_access_points(surface, destination, target_elevation)
+			var access_points := _vertical_surface_access_points(surface, destination, target_elevation, Rect2(), -1.0, true, edge_subdivisions)
 			if access_points.is_empty(): continue
-			var first_leg_pathfinder: Variant = get_script().new(_state, _model_id, _maximum, _move_type, false, visited)
+			var allow_inner_subdivisions3 := edge_subdivisions >= VERTICAL_ACCESS_EDGE_SUBDIVISIONS
+			var first_leg_pathfinder: Variant = get_script().new(_state, _model_id, _maximum, _move_type, false, visited, 0.0, allow_inner_subdivisions3)
 			for access_point: Vector2 in access_points:
 				var optimistic_route := Terrain.movement_distance(origin, origin_elevation, access_point, next_elevation, ignores_vertical) \
 					+ Terrain.movement_distance(access_point, next_elevation, destination, target_elevation, ignores_vertical)
@@ -1150,13 +1167,14 @@ func _distance_via_intermediate_surfaces(destination: Vector2, target_elevation:
 				var next_state := _state_at_surface(access_point, next_elevation)
 				var next_visited := visited.duplicate()
 				next_visited.append(_surface_identity(surface))
-				var next_pathfinder: Variant = get_script().new(next_state, _model_id, remaining, _move_type, true, next_visited)
+				var next_pathfinder: Variant = get_script().new(next_state, _model_id, remaining, _move_type, true, next_visited, 0.0, allow_inner_subdivisions3)
 				var remaining_route := float(next_pathfinder.distance_to(destination, target_elevation))
 				if not is_inf(remaining_route): best = minf(best, first_leg + remaining_route)
 	var ground_id := _surface_identity({"id": "ground", "area_index": -1})
 	if origin_elevation > EPSILON and not visited.has(ground_id):
-		var ground_access_points := _vertical_surface_access_points(current_surface, destination, target_elevation, Rect2(destination, Vector2.ZERO), -1.0, false)
-		var ground_first_leg_pathfinder: Variant = get_script().new(_state, _model_id, _maximum, _move_type, false, visited)
+		var ground_access_points := _vertical_surface_access_points(current_surface, destination, target_elevation, Rect2(destination, Vector2.ZERO), -1.0, false, edge_subdivisions)
+		var allow_inner_subdivisions4 := edge_subdivisions >= VERTICAL_ACCESS_EDGE_SUBDIVISIONS
+		var ground_first_leg_pathfinder: Variant = get_script().new(_state, _model_id, _maximum, _move_type, false, visited, 0.0, allow_inner_subdivisions4)
 		for access_point: Vector2 in ground_access_points:
 			var optimistic_route := Terrain.movement_distance(origin, origin_elevation, access_point, 0.0, ignores_vertical) \
 				+ Terrain.movement_distance(access_point, 0.0, destination, target_elevation, ignores_vertical)
@@ -1168,12 +1186,12 @@ func _distance_via_intermediate_surfaces(destination: Vector2, target_elevation:
 			var next_state := _state_at_surface(access_point, 0.0)
 			var next_visited := visited.duplicate()
 			next_visited.append(ground_id)
-			var next_pathfinder: Variant = get_script().new(next_state, _model_id, remaining, _move_type, true, next_visited)
+			var next_pathfinder: Variant = get_script().new(next_state, _model_id, remaining, _move_type, true, next_visited, 0.0, allow_inner_subdivisions4)
 			var remaining_route := float(next_pathfinder.distance_to(destination, target_elevation))
 			if not is_inf(remaining_route): best = minf(best, first_leg + remaining_route)
 	return best
 
-func _vertical_surface_access_points(surface: Dictionary, destination: Vector2, target_elevation: float, goal_region: Rect2 = Rect2(), goal_radius: float = -1.0, require_goal_budget: bool = true) -> Array[Vector2]:
+func _vertical_surface_access_points(surface: Dictionary, destination: Vector2, target_elevation: float, goal_region: Rect2 = Rect2(), goal_radius: float = -1.0, require_goal_budget: bool = true, edge_subdivisions: int = VERTICAL_ACCESS_EDGE_SUBDIVISIONS) -> Array[Vector2]:
 	var points: Array[Vector2] = []
 	var model: Dictionary = _state.units[_model_id]
 	var area_index := int(surface.get("area_index", -1))
@@ -1258,8 +1276,8 @@ func _vertical_surface_access_points(surface: Dictionary, destination: Vector2, 
 		for edge_index in range(corners.size()):
 			var edge_start: Vector2 = corners[edge_index]
 			var edge_end: Vector2 = corners[(edge_index + 1) % corners.size()]
-			for subdivision in range(1, VERTICAL_ACCESS_EDGE_SUBDIVISIONS):
-				candidates.append(edge_start.lerp(edge_end, float(subdivision) / float(VERTICAL_ACCESS_EDGE_SUBDIVISIONS)))
+			for subdivision in range(1, edge_subdivisions):
+				candidates.append(edge_start.lerp(edge_end, float(subdivision) / float(edge_subdivisions)))
 		for point: Vector2 in candidates:
 			if point.distance_to(origin) > _maximum + EPSILON: continue
 			var remaining_lower_bound := point.distance_to(destination) if goal_radius < 0.0 else _region_distance(point, goal_region, goal_radius)
