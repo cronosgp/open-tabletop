@@ -610,7 +610,12 @@ func _movement_actions(state: Dictionary, ai_player: int, rev: int) -> Array[Dic
 		var models := _living_squad_models(state, sq2)
 		if models.is_empty():
 			continue
+		var best_rem := 0.0
+		for mid_chk: int in models:
+			best_rem = maxf(best_rem, Combat.movement_remaining(state, mid_chk))
 		for move_type: String in MOVE_TYPES:
+			if move_type != "stationary" and best_rem <= 0.0:
+				continue
 			var weight := 1
 			if move_type == "desperate_escape":
 				weight = 3
@@ -719,7 +724,42 @@ func _fight_actions(state: Dictionary, ai_player: int, rev: int) -> Array[Dictio
 			{"command": {"kind": MatchCommandService.FINISH_CONTACT, "cancel": false, "revision": rev}, "weight": 2, "tag": "finish-contact"},
 			{"command": {"kind": MatchCommandService.FINISH_CONTACT, "cancel": true, "revision": rev}, "weight": 1, "tag": "cancel-contact"},
 		]
-	return _pair_actions(state, ai_player, rev, MatchCommandService.FIGHT)
+	var fight_step := str(state.get("fight_step", "attacks"))
+	if fight_step not in ["attacks", "consolidation_reaction"]:
+		return []
+	var out: Array[Dictionary] = []
+	var enemy := 2 if ai_player == 1 else 1
+	var enemies := _living_owner_squads(state, enemy)
+	var eligible: Array[int] = Combat.FightQueue.choices(state, ai_player)
+	for sq: int in eligible:
+		var attackers := _living_squad_models(state, sq)
+		if attackers.is_empty():
+			continue
+		if Combat.FightQueue.engaged(state, sq):
+			for tgt: int in enemies:
+				var targets := _living_squad_models(state, tgt)
+				if targets.is_empty():
+					continue
+				var best_atk := attackers[0]
+				var best_tgt := targets[0]
+				var best_edge := INF
+				var target_pairs := 0
+				for atk: int in attackers:
+					for tmodel: int in targets:
+						var edge := Combat.BaseGeometry.edge_distance(state.units[atk], state.units[tmodel])
+						if Combat.Contact.within_engagement(state.units[atk], state.units[tmodel]):
+							if target_pairs < 4:
+								out.append({"command": {"kind": MatchCommandService.FIGHT, "attacker": atk, "target": tmodel, "revision": rev}, "weight": 3, "tag": MatchCommandService.FIGHT})
+								target_pairs += 1
+						if edge < best_edge:
+							best_edge = edge
+							best_atk = atk
+							best_tgt = tmodel
+				if target_pairs == 0 and best_edge <= 6.0:
+					out.append({"command": {"kind": MatchCommandService.FIGHT, "attacker": best_atk, "target": best_tgt, "revision": rev}, "weight": 1, "tag": MatchCommandService.FIGHT})
+		elif eligible.size() > 1:
+			out.append({"command": {"kind": MatchCommandService.ADVANCE_PHASE, "model": attackers[0], "revision": rev}, "weight": 2, "tag": "advance-empty-fight"})
+	return out
 
 
 func _option_to_choice(opt: Dictionary) -> Dictionary:

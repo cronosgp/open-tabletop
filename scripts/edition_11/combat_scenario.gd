@@ -566,6 +566,18 @@ static func movement_choice_error_after_command(state: Dictionary, player: int, 
 	var standard_move_type := "advance" if move_type == "transdimensional_advance" else move_type
 	var aircraft_error := AircraftRules.movement_type_error(state, squad, standard_move_type)
 	if not aircraft_error.is_empty(): return aircraft_error
+	if standard_move_type != "stationary" and move_type != "transdimensional_advance":
+		var can_move := false
+		for member: int in living(state, squad):
+			if standard_move_type in ["ordered_retreat", "desperate_escape"]:
+				if movement_remaining(state, member) > 0.0:
+					can_move = true
+					break
+			elif float(state.units[member].get("movement", 0.0)) > 0.0:
+				can_move = true
+				break
+		if not can_move:
+			return "Units with 0 inches of remaining movement cannot make this move." if standard_move_type in ["ordered_retreat", "desperate_escape"] else "Units with a Move characteristic of 0 inches can only Remain Stationary."
 	var engaged := _engaged(state, squad)
 	if standard_move_type in ["normal", "advance"] and _engaged_for_normal_advance(state, squad): return "Engaged squads must Fall Back or remain stationary."
 	if standard_move_type in ["ordered_retreat", "desperate_escape"] and not engaged: return "Only engaged squads can Fall Back."

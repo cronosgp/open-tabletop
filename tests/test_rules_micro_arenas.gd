@@ -55,6 +55,8 @@ func run() -> void:
 	_arena_mixed_defenders_devastating()
 	_arena_chaos_enumeration()
 	_arena_stratagem_effect_consumption()
+	_arena_immobile_movement_gate()
+	_arena_chaos_multi_model_fight()
 	print("Rules micro-arenas: %d failures" % failures)
 	quit(0 if failures == 0 else 1)
 
@@ -396,3 +398,52 @@ func _arena_chaos_enumeration() -> void:
 	for row: Dictionary in actions:
 		kinds[str(row.get("tag", "")).split(":")[0]] = true
 	check(kinds.has("deploy-suggested") or kinds.has("decision"), "arena G deployment actions tagged (tags=%s)" % str(kinds.keys()))
+
+
+## Arena I: Immobile units (M=0) cannot enter non-stationary moves even when engaged.
+func _arena_immobile_movement_gate() -> void:
+	var state := Combat.initial_state("legacy-solid-v1")
+	state.phase = "movement"
+	for id: int in state.units:
+		if id not in [100, 101, 200]:
+			state.units[id].wounds = 0
+		else:
+			state.units[id].movement = 0
+	if state.squads[1].has("stats"):
+		state.squads[1].stats.movement_inches = 0
+	state.units[100].position = Vector2(-10.0, -8.0)
+	state.units[101].position = Vector2(-11.5, -8.0)
+	state.units[200].position = Vector2(-8.5, -8.0)
+	for move_kind: String in ["normal", "advance", "ordered_retreat", "desperate_escape"]:
+		var err := Combat.begin_movement(state, 1, 100, move_kind, int(state.revision), roll_die)
+		check(not err.is_empty() and state.pending_move.is_empty(), "arena I immobile unit rejects %s (err=%s)" % [move_kind, err])
+	var chaos = ChaosAi.new()
+	chaos.configure(901)
+	var offered := chaos._movement_actions(state, 1, int(state.revision))
+	var non_stationary := offered.filter(func(row: Dictionary) -> bool:
+		var cmd: Dictionary = row.get("command", {})
+		return str(cmd.get("kind", "")) == MatchCommands.BEGIN_MOVEMENT and str(cmd.get("move_type", "")) != "stationary")
+	check(non_stationary.is_empty(), "arena I ChaosAi does not offer non-stationary moves for immobile units")
+	var stat_err := Combat.begin_movement(state, 1, 100, "stationary", int(state.revision), roll_die)
+	check(stat_err.is_empty() and bool(state.squads[1].moved), "arena I immobile unit still resolves stationary cleanly: %s" % stat_err)
+
+
+## Arena J: ChaosAi pairs the actual engaged model rather than assuming model[0].
+func _arena_chaos_multi_model_fight() -> void:
+	var state := Combat.initial_state("legacy-solid-v1")
+	for id: int in state.units:
+		if id not in [100, 101, 200]:
+			state.units[id].wounds = 0
+	state.units[100].position = Vector2(-2.0, 0.0)
+	state.units[101].position = Vector2(0.0, 0.0)
+	state.units[200].position = Vector2(1.5, 0.0)
+	state.phase = "fight"
+	state.active = 1
+	state.turn = 2
+	Combat._start_fights(state)
+	var chaos = ChaosAi.new()
+	chaos.configure(77)
+	var roller := func() -> int: return 4
+	var res: Dictionary = chaos.step(state, 1, roller)
+	check(bool(res.get("acted", false)), "arena J ChaosAi resolves multi-model engaged fight without stalling: %s" % str(res.get("error", "")))
+	check(str(res.get("command", {}).get("kind", "")) == MatchCommands.FIGHT, "arena J ChaosAi chooses fight command (got %s)" % str(res.get("command", {})))
