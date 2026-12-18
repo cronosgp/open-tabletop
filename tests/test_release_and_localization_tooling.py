@@ -80,6 +80,30 @@ class ReleaseAndLocalizationToolingTests(unittest.TestCase):
         project_txt = (ROOT / "project.godot").read_text(encoding="utf-8")
         self.assertIn("textures/vram_compression/import_etc2_astc=true", project_txt)
 
+    def test_project_branding_version_and_app_icon_are_configured(self):
+        project_txt = (ROOT / "project.godot").read_text(encoding="utf-8")
+        self.assertIn('config/name="Open Tabletop"', project_txt)
+        self.assertNotIn("Prototype", project_txt)
+        self.assertIn('config/version="0.1.0"', project_txt)
+        self.assertIn('config/icon="res://assets/ui/app_icon.png"', project_txt)
+        self.assertTrue((ROOT / "assets/ui/app_icon.png").is_file())
+
+    def test_release_doc_files_include_ofl_and_quickstart(self):
+        arc_names = [dest for _, dest in build_release.RELEASE_DOC_FILES]
+        for expected in (
+            "LICENSE",
+            "README.md",
+            "QUICKSTART.md",
+            "LICENSES/ICONS-ATTRIBUTION.md",
+            "LICENSES/FONTS-ATTRIBUTION.md",
+            "LICENSES/OFL.txt",
+        ):
+            self.assertIn(expected, arc_names)
+        for rel_src, _ in build_release.RELEASE_DOC_FILES:
+            if rel_src.startswith("assets/") or (ROOT / ".git").exists():
+                self.assertTrue((ROOT / rel_src).is_file(), f"Missing release doc source: {rel_src}")
+        self.assertEqual(len(arc_names), len(set(arc_names)))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -310,6 +310,42 @@ static func has_battleshock_flag(state: Dictionary, squad: int, stratagem_id: St
 	return {}
 
 
+const EFFECT_METADATA_KEYS := ["duration", "melee_only", "ranged_only"]
+
+
+static func _effect_has_gameplay_payload(effect: Variant) -> bool:
+	if not effect is Dictionary:
+		return false
+	for key: Variant in (effect as Dictionary).keys():
+		if str(key) not in EFFECT_METADATA_KEYS:
+			return true
+	return false
+
+
+static func is_generic_bucket_module(module_path: String) -> bool:
+	if module_path.is_empty():
+		return false
+	for faction: String in MODULES:
+		if faction in ["Necrons", "Leagues of Votann Secondary"]:
+			continue
+		if str(MODULES[faction][1]) == module_path:
+			return true
+	return false
+
+
+static func has_entry(module_path: String, stratagem_id: String) -> bool:
+	if module_path.is_empty() or stratagem_id.is_empty():
+		return false
+	var effect: Variant = _table_for(module_path, "STRATAGEM_EFFECTS").get(stratagem_id, null)
+	if _effect_has_gameplay_payload(effect):
+		return true
+	var flags: Variant = _table_for(module_path, "STRATAGEM_FLAGS").get(stratagem_id, null)
+	if flags is Dictionary and not (flags as Dictionary).is_empty():
+		return true
+	var immediate: Variant = _table_for(module_path, "STRATAGEM_IMMEDIATES").get(stratagem_id, null)
+	return immediate is Dictionary and not (immediate as Dictionary).is_empty()
+
+
 ## Immediate-effect table lookup by capability id (any module), regardless
 ## of bucket state — used by the dispatcher before/after activation.
 static func immediate_for_capability(capability_id: String) -> Dictionary:

@@ -95,7 +95,7 @@ func _build() -> void:
 	mode_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mode_picker.add_item(UiText.t("UI_NETWORK_MODE_DIRECT", "Direct LAN"))
 	mode_picker.set_item_metadata(0, "direct")
-	mode_picker.add_item(UiText.t("UI_NETWORK_MODE_ONLINE", "Online (Room Code)"))
+	mode_picker.add_item(UiText.t("UI_NETWORK_MODE_ONLINE", "Online (Room Code · Experimental)"))
 	mode_picker.set_item_metadata(1, "online")
 	mode_picker.item_selected.connect(func(index: int):
 		var metadata: Variant = mode_picker.get_item_metadata(index)
@@ -290,7 +290,7 @@ func _build_online_controls() -> void:
 	online_content.add_child(online_server_input)
 
 	online_self_host_label = Label.new()
-	online_self_host_label.text = UiText.t("UI_ONLINE_SELF_HOST_TIP", "Self-host guide: docker run -p 8890:8890 -p 8809:8809/udp ... ghcr.io/foxssake/noray:main")
+	online_self_host_label.text = UiText.t("UI_ONLINE_SELF_HOST_TIP", "Experimental: no default server is bundled. Enter a Noray relay or self-host: docker run -p 8890:8890 -p 8809:8809/udp ... ghcr.io/foxssake/noray:main")
 	online_self_host_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	online_self_host_label.max_lines_visible = -1
 	online_self_host_label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
@@ -539,14 +539,14 @@ func apply_localization() -> void:
 		mode_label.text = UiText.t("UI_NETWORK_MODE_LABEL", "Connection mode")
 	if mode_picker != null and mode_picker.item_count >= 2:
 		mode_picker.set_item_text(0, UiText.t("UI_NETWORK_MODE_DIRECT", "Direct LAN"))
-		mode_picker.set_item_text(1, UiText.t("UI_NETWORK_MODE_ONLINE", "Online (Room Code)"))
+		mode_picker.set_item_text(1, UiText.t("UI_NETWORK_MODE_ONLINE", "Online (Room Code · Experimental)"))
 	if online_server_label != null:
 		online_server_label.text = UiText.t("UI_ONLINE_SERVER_LABEL", "Relay / Noray Server")
 	if online_server_input != null:
 		online_server_input.placeholder_text = UiText.t("UI_ONLINE_SERVER_PLACEHOLDER", "relay.example.com:8890")
 		online_server_input.tooltip_text = UiText.t("UI_ONLINE_SERVER_TOOLTIP", "Noray server host:port. Leave blank until you have a relay server or self-host guide configured.")
 	if online_self_host_label != null:
-		online_self_host_label.text = UiText.t("UI_ONLINE_SELF_HOST_TIP", "Self-host guide: docker run -p 8890:8890 -p 8809:8809/udp ... ghcr.io/foxssake/noray:main")
+		online_self_host_label.text = UiText.t("UI_ONLINE_SELF_HOST_TIP", "Experimental: no default server is bundled. Enter a Noray relay or self-host: docker run -p 8890:8890 -p 8809:8809/udp ... ghcr.io/foxssake/noray:main")
 	if online_host_button != null:
 		online_host_button.text = UiText.t("UI_ONLINE_HOST_BUTTON", "Host Online")
 		online_host_button.tooltip_text = UiText.t("UI_ONLINE_HOST_TIP", "Register a room code and wait for an online player or spectator.")

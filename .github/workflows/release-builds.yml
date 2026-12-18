@@ -40,7 +40,7 @@ jobs:
           path: |
             engine
             export_templates
-          key: godot-4.7.2-release-env-${{ runner.os }}
+          key: godot-4.7.2-release-env-${{ runner.os }}-v2
       - name: Install pinned Godot 4.7.2 and official export templates
         if: steps.release-env-cache.outputs.cache-hit != 'true'
         shell: pwsh
@@ -53,9 +53,17 @@ jobs:
             $asset = 'Godot_v4.7.2-stable_linux.x86_64.zip'
           }
           Invoke-WebRequest "https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/$asset" -OutFile godot.zip
-          Expand-Archive godot.zip -DestinationPath engine
+          if ($IsWindows) {
+            Expand-Archive godot.zip -DestinationPath engine
+          } else {
+            unzip -q godot.zip -d engine
+          }
           Invoke-WebRequest "https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz" -OutFile templates.zip
-          Expand-Archive templates.zip -DestinationPath export_templates
+          if ($IsWindows) {
+            Expand-Archive templates.zip -DestinationPath export_templates
+          } else {
+            unzip -q templates.zip -d export_templates
+          }
       - name: Resolve Godot and install cached export templates
         shell: pwsh
         run: |

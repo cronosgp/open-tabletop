@@ -101,9 +101,19 @@ func _add_section(title_text: String) -> void:
 func _add_action_button(descriptor: Dictionary) -> void:
 	var button := Button.new()
 	var cost := int(descriptor.get("cp_cost", 0))
+	var automated := bool(descriptor.get("automated_effect", true))
 	var cost_text := " [%d CP]" % cost if cost > 0 else ""
-	button.text = str(descriptor.get("label", descriptor.get("action_id", ""))) + cost_text
-	button.tooltip_text = str(descriptor.get("summary", ""))
+	var log_tag := "" if automated else " · " + UiText.t("UI_FACTION_ACTION_LOG_ONLY_TAG", "Log only")
+	button.text = str(descriptor.get("label", descriptor.get("action_id", ""))) + cost_text + log_tag
+	var summary := str(descriptor.get("summary", ""))
+	if not automated:
+		var note := UiText.t(
+			"UI_FACTION_ACTION_LOG_ONLY_TIP",
+			"Spends CP and logs this activation in the match journal; apply its custom tabletop effect manually."
+		)
+		button.tooltip_text = note if summary.is_empty() else "%s\n\n%s" % [summary, note]
+	else:
+		button.tooltip_text = summary
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var captured := descriptor.duplicate(true)

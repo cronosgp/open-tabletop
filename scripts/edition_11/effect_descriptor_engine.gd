@@ -698,6 +698,14 @@ static func _detachments_for_owner(state: Dictionary, owner: int) -> Array[Strin
 	if owner < 0:
 		return []
 	var result: Array[String] = DetachmentStateScript.owner_detachments(state, owner)
+	if owner not in [1, 2]:
+		for top_key: String in ["detachments_all", "detachments"]:
+			var top_value: Variant = state.get(top_key, null)
+			if top_value is Dictionary:
+				var top_dict: Dictionary = top_value
+				for det_id: String in DetachmentStateScript.normalize_ids(top_dict.get(owner, top_dict.get(str(owner), null))):
+					if det_id not in result:
+						result.append(det_id)
 	var doctrines_value: Variant = state.get("combat_doctrines", null)
 	if doctrines_value is Dictionary:
 		var doctrines: Dictionary = doctrines_value

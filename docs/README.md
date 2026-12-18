@@ -4,6 +4,7 @@ Use the root [README](../README.md) for a project overview and clean-checkout st
 
 ## Guides and gameplay
 
+- [Quickstart (`v0.1.0` Early Access)](../QUICKSTART.md) — launching, controls, Solo vs AI / Classic Battles, LAN & Experimental Online play, unsigned binary notice, and F12 bug bundles.
 - [Dataslate menu icon attribution](../assets/ui/icons/dataslate/ATTRIBUTION.md) — Lorc / game-icons.net CC BY 3.0 credit for title-menu icons.
 - [Barlow & Barlow Condensed font attribution](../assets/fonts/ATTRIBUTION.md) — SIL OFL 1.1 license, upstream URLs, and SHA-256 provenance for bundled UI typography.
 - [UI/UX shell & night-mode design system overhaul](project/roadmap.md#uiux-shell--design-system-overhaul-night-mode-architecture) — blue/black slate tokens, selectable player palettes, modular component kit, `UIRouter`, and compact in-match HUD.

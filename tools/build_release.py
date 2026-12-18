@@ -25,6 +25,14 @@ from verify import ROOT, Runner, stage
 
 FORBIDDEN_ARCHIVE_PREFIXES = ("tests/", "tools/", "docs/", ".tools/", "data/imported/")
 FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
+RELEASE_DOC_FILES: tuple[tuple[str, str], ...] = (
+    ("LICENSE", "LICENSE"),
+    ("README.md", "README.md"),
+    ("QUICKSTART.md", "QUICKSTART.md"),
+    ("assets/ui/icons/dataslate/ATTRIBUTION.md", "LICENSES/ICONS-ATTRIBUTION.md"),
+    ("assets/fonts/ATTRIBUTION.md", "LICENSES/FONTS-ATTRIBUTION.md"),
+    ("assets/fonts/OFL.txt", "LICENSES/OFL.txt"),
+)
 
 
 def sha256_file(path: Path) -> str:
@@ -239,9 +247,10 @@ def main() -> int:
     archive_entries: list[str] = []
     if success:
         bundle_files: list[tuple[Path, str]] = [(raw_output, raw_output.name)]
-        for extra in (ROOT / "LICENSE", ROOT / "README.md", ROOT / "assets/ui/icons/dataslate/ATTRIBUTION.md"):
+        for rel_src, arc_dest in RELEASE_DOC_FILES:
+            extra = ROOT / rel_src
             if extra.is_file():
-                bundle_files.append((extra, extra.name))
+                bundle_files.append((extra, arc_dest))
         if args.target == "windows":
             final_artifact = out_dir / f"open-tabletop-{version}-windows-x86_64.zip"
             archive_entries = write_deterministic_zip(bundle_files, final_artifact)
@@ -252,7 +261,16 @@ def main() -> int:
             final_artifact = out_dir / f"open-tabletop-{version}-macos-universal.zip"
             if raw_output.resolve() != final_artifact.resolve():
                 shutil.copy2(raw_output, final_artifact)
-            archive_entries = [final_artifact.name]
+            with zipfile.ZipFile(final_artifact, "a", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+                existing = set(zf.namelist())
+                for src, arcname in bundle_files[1:]:
+                    norm_name = arcname.replace("\\", "/")
+                    if norm_name in existing:
+                        continue
+                    info = zipfile.ZipInfo(norm_name, date_time=FIXED_ZIP_TIME)
+                    info.external_attr = 0o100644 << 16
+                    zf.writestr(info, src.read_bytes())
+                archive_entries = sorted(zf.namelist())
         else:
             final_artifact = out_dir / f"open-tabletop-{version}-demo.pck"
             if raw_output.resolve() != final_artifact.resolve():

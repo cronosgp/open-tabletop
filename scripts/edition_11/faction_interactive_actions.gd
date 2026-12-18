@@ -49,6 +49,36 @@ const SM_CANDIDATE_RULES: Array[String] = [
 const SOURCE_STRATAGEM := "detachment-stratagem"
 const SOURCE_INTERACTIVE := "interactive-ability"
 const ACTIVATOR_METHODS := ["activate_stratagem", "apply_stratagem", "use_stratagem"]
+const BESPOKE_CONSUMED_STRATAGEMS := {
+	"res://scripts/edition_11/tyranids_rules.gd": ["rapid-regeneration", "adrenal-surge", "endless-swarm"],
+	"res://scripts/edition_11/death_guard_rules.gd": ["disgustingly-resilient"],
+	"res://scripts/edition_11/world_eaters_rules.gd": ["hack-and-slash"],
+	"res://scripts/edition_11/chaos_daemons_rules.gd": ["draught-of-terror", "warp-surge", "blood-begets-skulls", "corrupt-realspace"],
+	"res://scripts/edition_11/imperial_agents_rules.gd": ["displacer-field"],
+}
+
+
+static func _has_activator(mod: Script) -> bool:
+	if mod == null:
+		return false
+	for method: String in ACTIVATOR_METHODS:
+		if _has_hook(mod, method):
+			return true
+	return false
+
+
+static func _is_stratagem_automated(mod: Script, stratagem_id: String) -> bool:
+	if mod == null:
+		return false
+	var mod_path := mod.resource_path
+	if StratagemEffects.has_entry(mod_path, stratagem_id):
+		return true
+	var bespoke: Variant = BESPOKE_CONSUMED_STRATAGEMS.get(mod_path, [])
+	if bespoke is Array and stratagem_id in (bespoke as Array):
+		return true
+	if StratagemEffects.is_generic_bucket_module(mod_path):
+		return false
+	return _has_activator(mod)
 
 
 # ---------------------------------------------------------------------------
@@ -108,6 +138,7 @@ static func _space_marine_actions(state: Dictionary, player: int, friendly: Arra
 				"summary": label,
 				"module_path": "res://scripts/edition_11/detachment_stratagems.gd",
 				"stratagem_id": rule_id,
+				"automated_effect": true,
 			})
 			out[out.size() - 1] = _annotate_placement(out[out.size() - 1])
 			break
@@ -298,6 +329,7 @@ static func _stratagem_actions(state: Dictionary, player: int, mod: Script, fact
 			"summary": str(spec.get("description", spec.get("name", stratagem_id))),
 			"module_path": mod.resource_path,
 			"stratagem_id": stratagem_id,
+			"automated_effect": _is_stratagem_automated(mod, stratagem_id),
 		})
 		out[out.size() - 1] = _annotate_placement(out[out.size() - 1])
 	return out
@@ -337,6 +369,7 @@ static func _interactive_actions(state: Dictionary, player: int, mod: Script, fa
 			"summary": str(row.get("summary", row.get("description", action_id))),
 			"module_path": mod.resource_path,
 			"stratagem_id": "",
+			"automated_effect": _has_hook(mod, "execute_interactive_action"),
 			"params": row.get("params", {}) if row.get("params", {}) is Dictionary else {},
 		})
 	return out

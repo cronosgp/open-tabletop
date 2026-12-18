@@ -308,7 +308,7 @@ static func _rect_footprint(rect: Rect2) -> Dictionary:
 	}
 
 static func _shrink_footprint(fp: Dictionary, inset: float) -> Dictionary:
-	if inset <= 0.0:
+	if absf(inset) <= 1e-12:
 		return fp
 	var copy := fp.duplicate()
 	if fp.shape == "polygon":

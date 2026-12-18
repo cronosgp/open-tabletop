@@ -470,5 +470,43 @@ func run() -> void:
 	check(int(set_ignored.get("value", -1)) == 4, "Ignored skill modifiers also suppress the stratagem Set (base BS4 preserved)")
 	var set_no_effect: Dictionary = attack_plan_script.call("_resolve_skill_with_set", set_skill_state, 60, true, 4, 1, false)
 	check(int(set_no_effect.get("value", -1)) == 3 and (set_no_effect.get("pipe", {}) as Dictionary).is_empty(), "Without a Set the legacy additive path is unchanged (BS4 +1 = 3+) with no pipe evidence")
+	# Truthful Log-only disclosure for generic recorded-only stratagems.
+	check(bool(tyrant.get("automated_effect", false)), "Automated Necron stratagem exposes automated_effect=true")
+	check(bool(rapid.get("automated_effect", false)), "Automated Tyranid stratagem exposes automated_effect=true")
+	var log_only_state: Dictionary = {
+		"phase": "command", "active": 2, "turn": 2, "round": 2, "revision": 0,
+		"test_winner": 0, "cp": {1: 5, 2: 5},
+		"detachments": {2: "invasion-fleet"},
+		"tyranids": {"enabled": true, "detachments": {2: "invasion-fleet"}, "active_stratagems": {}},
+		"squads": {10: {"id": 10, "owner": 2, "faction": "Tyranids"}},
+		"units": {100: {"squad": 10, "wounds": 5, "on_battlefield": true, "definition_id": "40kdc:11e:tyranids:termagants"}},
+	}
+	var log_only_rows := FIA.available_actions(log_only_state, 2)
+	var predatory := _find(log_only_rows, "predatory-imperative")
+	check(not predatory.is_empty() and not bool(predatory.get("automated_effect", true)), "Duration-only metadata stratagem exposes automated_effect=false")
+	var panel_script: Variant = load("res://scripts/ui/faction_actions_panel.gd")
+	var panel: Control = panel_script.new()
+	root.add_child(panel)
+	await process_frame
+	var auto_panel_state := tstate.duplicate(true)
+	auto_panel_state["faction_action_uses"] = {}
+	panel.refresh_actions(auto_panel_state, 2)
+	await process_frame
+	var saw_automated_btn := false
+	for btn: Button in panel._buttons:
+		if "Rapid Regeneration" in btn.text:
+			saw_automated_btn = true
+			check("Log only" not in btn.text, "Automated stratagem button omits Log only badge: %s" % btn.text)
+	check(saw_automated_btn, "FactionActionsPanel rendered automated stratagem button")
+	panel.refresh_actions(log_only_state, 2)
+	await process_frame
+	var saw_log_only_btn := false
+	for btn2: Button in panel._buttons:
+		if "Predatory Imperative" in btn2.text:
+			saw_log_only_btn = true
+			check("Log only" in btn2.text and "manually" in btn2.tooltip_text.to_lower(), "Log-only stratagem button renders badge and tooltip: %s" % btn2.text)
+	check(saw_log_only_btn, "FactionActionsPanel rendered log-only stratagem button")
+	panel.queue_free()
+	await process_frame
 	print("Faction interactive actions: %d failures" % failures)
 	quit(0 if failures == 0 else 1)

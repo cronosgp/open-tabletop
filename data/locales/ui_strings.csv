@@ -334,7 +334,7 @@ UI_VERTICAL_CLIMB,"climb","escalada"
 UI_VERTICAL_HORIZ,"horiz","horiz"
 UI_NETWORK_MODE_LABEL,Connection mode,Modo de conexao
 UI_NETWORK_MODE_DIRECT,Direct LAN,LAN direta
-UI_NETWORK_MODE_ONLINE,Online (Room Code),Online (Codigo da Sala)
+UI_NETWORK_MODE_ONLINE,Online (Room Code · Experimental),Online (Codigo de Sala · Experimental)
 UI_ONLINE_SERVER_LABEL,Relay / Noray Server,Servidor Relay / Noray
 UI_ONLINE_SERVER_PLACEHOLDER,relay.example.com:8890,relay.exemplo.com:8890
 UI_ONLINE_SERVER_TOOLTIP,Noray server host:port. Leave blank until you have a relay server or self-host guide configured.,Host:porta do servidor Noray. Deixe em branco ate configurar um servidor relay ou o guia de auto-hospedagem.
@@ -351,7 +351,7 @@ UI_ONLINE_TRANSPORT_DIRECT,Direct P2P,P2P direto
 UI_ONLINE_TRANSPORT_RELAY,UDP Relay,Relay UDP
 UI_ONLINE_TRANSPORT_PENDING,Transport pending,Transporte pendente
 UI_ONLINE_RETRYING_RELAY,NAT punch failed — retrying via UDP Relay…,Perfuracao NAT falhou — tentando via Relay UDP…
-UI_ONLINE_SELF_HOST_TIP,Self-host guide: docker run -p 8890:8890 -p 8809:8809/udp ... ghcr.io/foxssake/noray:main,Guia de auto-hospedagem: docker run -p 8890:8890 -p 8809:8809/udp ... ghcr.io/foxssake/noray:main
+UI_ONLINE_SELF_HOST_TIP,Experimental: no default server is bundled. Enter a Noray relay or self-host: docker run -p 8890:8890 -p 8809:8809/udp ... ghcr.io/foxssake/noray:main,Experimental: nenhum servidor padrao esta embutido. Informe um relay Noray ou auto-hospede: docker run -p 8890:8890 -p 8809:8809/udp ... ghcr.io/foxssake/noray:main
 UI_ONLINE_FALLBACK_HELP,"If the relay is unavailable, use Direct LAN or a VPN with a port-forwarded host.","Se o relay estiver indisponivel, use LAN direta ou uma VPN com host encaminhado."
 UI_ONLINE_REGISTERING,Registering with Noray…,Registrando no Noray…
 UI_ONLINE_CONNECTING,Connecting via room code…,Conectando pelo codigo da sala…
@@ -370,3 +370,5 @@ UI_SETTINGS_BOARD_THEME_TIP,Local cosmetic battle mat theme. Match Default varie
 UI_BOARD_THEME_MATCH_DEFAULT,Match Default (Auto),Padrão da partida (Auto)
 UI_SETTINGS_TERRAIN_DECORATIONS,Detailed 3D terrain architecture & props,Arquitetura e detalhes 3D de terreno
 UI_HUD_MISSION_ZONES,Mission scoring zones,Zonas de pontuação da missão
+UI_FACTION_ACTION_LOG_ONLY_TAG,Log only,Apenas registro
+UI_FACTION_ACTION_LOG_ONLY_TIP,Spends CP and logs this activation in the match journal; apply its custom tabletop effect manually.,Gasta CP e registra esta ativacao no diario da partida; aplique seu efeito personalizado de mesa manualmente.

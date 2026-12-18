@@ -253,10 +253,19 @@ func _run_host() -> void:
 	check(not p1_selection.is_empty(), "Host selects Player 1 list")
 	p1_selection["visual_palette"] = {"unit": "host-only-palette"}
 	game._submit_saved_army()
+	var host_visual_entries: Array = []
+	for sel_entry: Variant in p1_selection.get("entries", []):
+		if sel_entry is Dictionary:
+			host_visual_entries.append({
+				"unit_id": str(sel_entry.get("unit_id", "")),
+				"models": int(sel_entry.get("models", 0)),
+				"copies": int(sel_entry.get("copies", 1)),
+				"visual_variants": ["host-only-variant"],
+			})
 	game.local_visual_armies[1] = {
 		"schema_version": 1,
-		"faction": "Space Marines",
-		"entries": [{"unit_id": "40kdc:11e:adeptus-astartes:intercessor-squad", "models": 5, "copies": 1, "visual_variants": ["host-only-variant"]}],
+		"faction": str(p1_selection.get("faction", "Space Marines")),
+		"entries": host_visual_entries,
 	}
 	if not await wait_for(func(): return game.state.get("phase", "") == "deployment", "deployment starts"):
 		await _finish_game(1)
