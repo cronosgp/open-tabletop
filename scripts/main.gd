@@ -329,7 +329,9 @@ var deployment_confirm_button: Button
 var deployment_card: PanelContainer
 var deployment_help: Label
 var board_root: Node3D
+var board_lighting_rig: Dictionary = {}
 var rendered_board_size := Vector2.ZERO
+var rendered_board_theme := ""
 var model_imports: VBoxContainer
 var async_board_visual_loader: Node = null
 var async_visual_loading_enabled := true
@@ -466,6 +468,9 @@ var ui_scale_picker: OptionButton
 var language_picker: OptionButton
 var player_palette_picker: OptionButton
 var text_scale_picker: OptionButton
+var board_theme_picker: OptionButton
+var board_theme_override := "match_default"
+var terrain_decorations_enabled := true
 var settings_toggles: Dictionary = {}
 var settings_audio_sliders: Dictionary = {}
 var settings_audio_mutes: Dictionary = {}
@@ -1387,7 +1392,10 @@ func _apply_unified_theme() -> void:
 		combat_hud.apply_theme_tokens()
 	if is_inside_tree():
 		rendered_board_size = Vector2.ZERO
+		rendered_board_theme = ""
+		terrain_signature = ""
 		_sync_board()
+		_sync_terrain()
 		_spawn_pieces()
 		_refresh()
 

@@ -166,7 +166,7 @@ UI_EDITOR_RULES_OVERLAY,Rules Overlay,Sobreposição de regras
 UI_EDITOR_DECORATIONS,Decorations,Decorações
 UI_EDITOR_TAB_OBJECTS,Objects,Objetos
 UI_EDITOR_TAB_MAPS,My Maps,Meus mapas
-UI_EDITOR_PLACE_HINT,Select an object above then click the board to place. Q/E rotates 90°.,Selecione um objeto acima e clique no tabuleiro para posicionar. Q/E gira 90°.
+UI_EDITOR_PLACE_HINT,"Select an object above, then click the board to place. Q/E rotates 15° (Shift+Q/E rotates 90°).","Selecione um objeto acima e clique no tabuleiro para posicionar. Q/E gira 15° (Shift+Q/E gira 90°)."
 UI_EDITOR_CANCEL_PLACE,Cancel Placement,Cancelar posicionamento
 UI_EDITOR_NEW_BLANK,New Blank Battlefield,Novo campo em branco
 UI_EDITOR_CLONE_PRESET_LABEL,Clone built-in preset:,Clonar predefinição integrada:
@@ -175,7 +175,7 @@ UI_EDITOR_SAVED_MAPS,Saved .otmap Library:,Biblioteca .otmap salva:
 UI_EDITOR_LOAD,Load,Carregar
 UI_EDITOR_DELETE,Delete,Excluir
 UI_EDITOR_INSPECTOR,OBJECT INSPECTOR,INSPETOR DE OBJETO
-UI_EDITOR_NO_SELECTION,Click an object on the 3D board to edit its position rotation or cosmetic style. Drag to reposition; Q/E rotates 90°; Delete removes.,Clique em um objeto no tabuleiro 3D para editar posição rotação ou estilo cosmético. Arraste para mover; Q/E gira 90°; Delete remove.
+UI_EDITOR_NO_SELECTION,"Click an object on the 3D board to edit its position, rotation, or cosmetic style. Drag to reposition; Q/E rotates 15° (Shift+Q/E 90°); Delete removes.","Clique em um objeto no tabuleiro 3D para editar posição, rotação ou estilo cosmético. Arraste para mover; Q/E gira 15° (Shift+Q/E 90°); Delete remove."
 UI_EDITOR_VISUAL_STYLE,Visual style (cosmetic only — no rules effect):,Estilo visual (apenas cosmético — sem efeito nas regras):
 UI_EDITOR_DUPLICATE,Duplicate,Duplicar
 UI_EDITOR_REMOVE,Remove,Remover
@@ -360,3 +360,13 @@ UI_ONLINE_COPIED,Copied room code %s.,Codigo da sala %s copiado.
 UI_ONLINE_SERVER_REQUIRED,Enter a Relay / Noray Server address first.,Informe primeiro um endereco do Servidor Relay / Noray.
 UI_ONLINE_ROOM_REQUIRED,Enter a room code first.,Informe primeiro um codigo de sala.
 UI_ONLINE_UNREACHABLE,Could not reach the Relay / Noray server. Check the address or self-host guide.,Nao foi possivel alcancar o servidor Relay / Noray. Verifique o endereco ou o guia de auto-hospedagem.
+UI_EDITOR_BOARD_THEME_TIP,Battle mat visual theme (cosmetic only — no rules effect).,Tema visual do tapete de batalha (apenas cosmético — sem efeito nas regras).
+UI_EDITOR_GRID,Grid,Grade
+UI_EDITOR_GRID_TIP,Cycle battle mat grid visibility (Standard / Subtle / Off).,Alternar visibilidade da grade do tabuleiro (Padrão / Sutil / Desligada).
+UI_EDITOR_APPLY_STYLE_ALL,Apply All,Aplicar a todos
+UI_EDITOR_APPLY_STYLE_ALL_TIP,Apply this cosmetic visual style to every object on the board (rules hash unchanged).,Aplicar este estilo visual cosmético a todos os objetos do tabuleiro (hash de regras inalterado).
+UI_SETTINGS_BOARD_THEME,Battle mat theme,Tema do tapete
+UI_SETTINGS_BOARD_THEME_TIP,Local cosmetic battle mat theme. Match Default varies automatically by mission board.,Tema visual local do tapete de batalha. Padrão da partida varia automaticamente pelo mapa.
+UI_BOARD_THEME_MATCH_DEFAULT,Match Default (Auto),Padrão da partida (Auto)
+UI_SETTINGS_TERRAIN_DECORATIONS,Detailed 3D terrain architecture & props,Arquitetura e detalhes 3D de terreno
+UI_HUD_MISSION_ZONES,Mission scoring zones,Zonas de pontuação da missão

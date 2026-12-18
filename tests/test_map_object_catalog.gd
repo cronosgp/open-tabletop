@@ -15,7 +15,12 @@ func _initialize() -> void:
 
 func run() -> void:
 	var entries := Catalog.all_entries()
-	check(entries.size() >= 12, "Catalog loads at least 12 reusable map objects")
+	check(entries.size() >= 25, "Catalog loads at least 25 reusable map objects")
+	for new_id: String in ["munitorum-container-5x2_5", "crater-field-6x4", "gothic-archway-6x4", "promethium-silos-6x4"]:
+		check(Catalog.has_entry(new_id), "Catalog includes new aesthetic piece '%s'" % new_id)
+		var new_compiled := Catalog.compile_placement({"uid": "chk-" + new_id, "catalog_id": new_id, "position": [0, 0], "rotation_deg": 45, "visual_style": "sector_mechanicus"})
+		check(str(new_compiled.get("error", "")).is_empty(), "New piece '%s' compiles cleanly at 45 deg" % new_id)
+		check(not (new_compiled.area as Dictionary).has("visual_style"), "Compiled area for '%s' excludes visual_style" % new_id)
 	check(Catalog.entries_by_group("ruins").size() >= 5, "Catalog provides >= 5 ruins")
 	check(Catalog.entries_by_group("barricades").size() >= 3, "Catalog provides >= 3 barricades")
 	check(Catalog.entries_by_group("wreckage").size() >= 3, "Catalog provides >= 3 wreckage/rubble objects")

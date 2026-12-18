@@ -28,7 +28,10 @@
     "scripts/edition_11/marine_leader_links.gd",
     "scripts/edition_11/classic_formations.gd",
     "scripts/edition_11/detachment_state.gd",
-    "scripts/ui/classic_battles_dialog.gd"
+    "scripts/ui/classic_battles_dialog.gd",
+    "scripts/ui/board_surface_builder.gd",
+    "scripts/ui/terrain_materials.gd",
+    "scripts/ui/terrain_prop_meshes.gd"
   ],
   "legacy_warning_ceiling": 22451
 }

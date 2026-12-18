@@ -50,7 +50,7 @@ static func box(host: Node3D, size: Vector3, at: Vector3, color: Color, parent: 
 	else:
 		parent.add_child(mesh)
 
-static func add_batched_boxes(host: Node3D, boxes: Array[Dictionary], color: Color, parent: Node3D) -> void:
+static func add_batched_boxes(host: Node3D, boxes: Array[Dictionary], color: Color, parent: Node3D, cast_shadows: bool = false, custom_material: Material = null) -> void:
 	if boxes.is_empty(): return
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -101,8 +101,8 @@ static func add_batched_boxes(host: Node3D, boxes: Array[Dictionary], color: Col
 		st.add_vertex(Vector3(max_p.x, max_p.y, max_p.z))
 	var mesh_instance := MeshInstance3D.new()
 	mesh_instance.mesh = st.commit()
-	mesh_instance.material_override = material(color)
-	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mesh_instance.material_override = custom_material if custom_material != null else material(color)
+	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast_shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mesh_instance)
 
 ## Unscaled elliptical prism centered vertically at y=0 (major axis +X, minor axis +Z)

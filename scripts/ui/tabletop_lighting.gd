@@ -16,8 +16,8 @@ static func configure_board_environment(
 	key_light.light_energy = 1.45
 	key_light.light_color = Color("fffaf0")
 	key_light.shadow_enabled = true
-	key_light.shadow_bias = 0.015 if shadow_distance > 30.0 else 0.005
-	key_light.shadow_normal_bias = 0.9 if shadow_distance > 30.0 else 0.3
+	key_light.shadow_bias = 0.012 if shadow_distance > 30.0 else 0.005
+	key_light.shadow_normal_bias = 0.65 if shadow_distance > 30.0 else 0.3
 	key_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	key_light.directional_shadow_max_distance = shadow_distance
 	key_light.directional_shadow_blend_splits = true
@@ -81,6 +81,95 @@ static func configure_board_environment(
 		"rim_light": rim_light,
 		"world_environment": world_env,
 	}
+
+const BOARD_THEME_LIGHTING: Dictionary = {
+	"ferrocrete_ruins": {
+		"key_color": Color("fffaf0"),
+		"key_energy": 1.45,
+		"fill_color": Color("b6cde6"),
+		"rim_color": Color("eef4fc"),
+		"bg_color": Color("172027"),
+		"sky_top": Color("6b8299"),
+		"sky_horizon": Color("364654"),
+		"ground_bottom": Color("182028"),
+		"ground_horizon": Color("2a3642"),
+	},
+	"tactical_slate": {
+		"key_color": Color("f5f9ff"),
+		"key_energy": 1.42,
+		"fill_color": Color("9fc4e8"),
+		"rim_color": Color("ddeeff"),
+		"bg_color": Color("141d26"),
+		"sky_top": Color("5d7b99"),
+		"sky_horizon": Color("2d3e50"),
+		"ground_bottom": Color("131b24"),
+		"ground_horizon": Color("243240"),
+	},
+	"ash_wastes": {
+		"key_color": Color("f7efe2"),
+		"key_energy": 1.40,
+		"fill_color": Color("b8b2a6"),
+		"rim_color": Color("ebe5d8"),
+		"bg_color": Color("1b1a18"),
+		"sky_top": Color("7d7870"),
+		"sky_horizon": Color("47423c"),
+		"ground_bottom": Color("1c1916"),
+		"ground_horizon": Color("332e29"),
+	},
+	"desert_outpost": {
+		"key_color": Color("fff2db"),
+		"key_energy": 1.50,
+		"fill_color": Color("c7c0b0"),
+		"rim_color": Color("faeed9"),
+		"bg_color": Color("1e1a15"),
+		"sky_top": Color("8f816e"),
+		"sky_horizon": Color("524637"),
+		"ground_bottom": Color("211b14"),
+		"ground_horizon": Color("3b3124"),
+	},
+	"tomb_world": {
+		"key_color": Color("edf7f4"),
+		"key_energy": 1.38,
+		"fill_color": Color("82b8aa"),
+		"rim_color": Color("cbeee4"),
+		"bg_color": Color("101716"),
+		"sky_top": Color("44665e"),
+		"sky_horizon": Color("20332e"),
+		"ground_bottom": Color("0f1715"),
+		"ground_horizon": Color("1b2925"),
+	},
+}
+
+static func apply_board_theme_lighting(rig: Dictionary, theme_id: String) -> void:
+	if rig.is_empty():
+		return
+	var clean_id := theme_id.strip_edges().to_lower()
+	var spec: Dictionary = BOARD_THEME_LIGHTING.get(clean_id, BOARD_THEME_LIGHTING["ferrocrete_ruins"])
+	var key_val: Variant = rig.get("key_light", null)
+	if key_val is DirectionalLight3D and is_instance_valid(key_val):
+		var key_light: DirectionalLight3D = key_val
+		key_light.light_color = spec.get("key_color", Color("fffaf0"))
+		key_light.light_energy = float(spec.get("key_energy", 1.45))
+	var fill_val: Variant = rig.get("fill_light", null)
+	if fill_val is DirectionalLight3D and is_instance_valid(fill_val):
+		var fill_light: DirectionalLight3D = fill_val
+		fill_light.light_color = spec.get("fill_color", Color("b6cde6"))
+	var rim_val: Variant = rig.get("rim_light", null)
+	if rim_val is DirectionalLight3D and is_instance_valid(rim_val):
+		var rim_light: DirectionalLight3D = rim_val
+		rim_light.light_color = spec.get("rim_color", Color("eef4fc"))
+	var env_node_val: Variant = rig.get("world_environment", null)
+	if env_node_val is WorldEnvironment and is_instance_valid(env_node_val):
+		var env_node: WorldEnvironment = env_node_val
+		var env: Environment = env_node.environment
+		if env != null:
+			env.background_color = spec.get("bg_color", Color("172027"))
+			if env.sky != null and env.sky.sky_material is ProceduralSkyMaterial:
+				var sky_mat: ProceduralSkyMaterial = env.sky.sky_material
+				sky_mat.sky_top_color = spec.get("sky_top", Color("6b8299"))
+				sky_mat.sky_horizon_color = spec.get("sky_horizon", Color("364654"))
+				sky_mat.ground_bottom_color = spec.get("ground_bottom", Color("182028"))
+				sky_mat.ground_horizon_color = spec.get("ground_horizon", Color("2a3642"))
 
 static func attach_hi_dpi_preview(container: SubViewportContainer, viewport: SubViewport, supersample: float = 1.5) -> TextureRect:
 	container.stretch = false

@@ -9,6 +9,7 @@ signal maps_changed
 const TableCameraMotion = preload("res://scripts/ui/table_camera_motion.gd")
 const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
 const BoardPrimitives = preload("res://scripts/ui/board_primitives.gd")
+const BoardSurfaceBuilder = preload("res://scripts/ui/board_surface_builder.gd")
 const TerrainRenderer = preload("res://scripts/ui/terrain_renderer.gd")
 const EditorPanel = preload("res://scripts/ui/battlefield_editor_panel.gd")
 const Catalog = preload("res://scripts/edition_11/map_object_catalog.gd")
@@ -32,6 +33,7 @@ var placing_rotation := 0.0
 var snap_step := 0.5
 var show_geometry_overlay := false
 var show_decorations := true
+var grid_opacity := -1.0
 
 var _undo_stack: Array[Dictionary] = []
 var _redo_stack: Array[Dictionary] = []
@@ -53,6 +55,7 @@ var orbiting := false
 
 var camera: Camera3D
 var board_root: Node3D
+var _lighting_rig: Dictionary = {}
 var terrain_root: Node3D
 var ghost_root: Node3D
 var panel: EditorPanel
@@ -71,7 +74,7 @@ func _ready() -> void:
 	_update_camera(true)
 
 func _build_environment() -> void:
-	TabletopLighting.configure_board_environment(self, EDITOR_LAYER, Color("141c22"), 120.0, true)
+	_lighting_rig = TabletopLighting.configure_board_environment(self, EDITOR_LAYER, Color("141c22"), 120.0, true)
 
 	board_root = Node3D.new()
 	board_root.name = "EditorBoardRoot"
@@ -127,22 +130,23 @@ func handle_input(event: InputEvent) -> void:
 	if _active_dialog != null and is_instance_valid(_active_dialog):
 		return
 	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
+		var mb: InputEventMouseButton = event
+		if mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
 			zoom_goal = clampf(zoom_goal - 3.0, 14.0, 95.0)
 			return
-		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
+		if mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
 			zoom_goal = clampf(zoom_goal + 3.0, 14.0, 95.0)
 			return
-		if event.button_index == MOUSE_BUTTON_MIDDLE:
-			orbiting = event.pressed
+		if mb.button_index == MOUSE_BUTTON_MIDDLE:
+			orbiting = mb.pressed
 			return
-		if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+		if mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
 			if not placing_catalog_id.is_empty():
 				cancel_placement()
 			return
-		if event.button_index == MOUSE_BUTTON_LEFT:
-			if event.pressed:
-				var hit: Variant = _raycast_board(event.position)
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			if mb.pressed:
+				var hit: Variant = _raycast_board(mb.position)
 				if hit is Vector2:
 					var pt := _snap_vec(hit)
 					if not placing_catalog_id.is_empty():
@@ -163,11 +167,12 @@ func handle_input(event: InputEvent) -> void:
 						_push_undo(_drag_start_map)
 						_drag_changed = false
 	elif event is InputEventMouseMotion:
+		var mm: InputEventMouseMotion = event
 		if orbiting:
-			angle -= event.relative.x * 0.006
-			pitch = clampf(pitch + event.relative.y * 0.005, 0.35, 1.38)
+			angle -= mm.relative.x * 0.006
+			pitch = clampf(pitch + mm.relative.y * 0.005, 0.35, 1.38)
 			return
-		var hit: Variant = _raycast_board(event.position)
+		var hit: Variant = _raycast_board(mm.position)
 		if hit is Vector2:
 			_hover_world = _snap_vec(hit)
 			_hover_valid = true
@@ -178,18 +183,20 @@ func handle_input(event: InputEvent) -> void:
 		else:
 			_hover_valid = false
 			_clear_ghost()
-	elif event is InputEventKey and event.pressed and not event.echo and not _text_input_focused():
-		if event.ctrl_pressed and event.keycode == KEY_Z:
-			if event.shift_pressed: redo()
-			else: undo()
-		elif event.ctrl_pressed and event.keycode == KEY_Y:
-			redo()
-		elif event.keycode == KEY_Q:
-			rotate_active(-90.0 if event.shift_pressed else -15.0)
-		elif event.keycode == KEY_E or event.keycode == KEY_R:
-			rotate_active(90.0 if event.shift_pressed else 15.0)
-		elif event.keycode == KEY_DELETE or event.keycode == KEY_BACKSPACE:
-			delete_selected()
+	elif event is InputEventKey:
+		var kev: InputEventKey = event
+		if kev.pressed and not kev.echo and not _text_input_focused():
+			if kev.ctrl_pressed and kev.keycode == KEY_Z:
+				if kev.shift_pressed: redo()
+				else: undo()
+			elif kev.ctrl_pressed and kev.keycode == KEY_Y:
+				redo()
+			elif kev.keycode == KEY_Q:
+				rotate_active(-90.0 if kev.shift_pressed else -15.0)
+			elif kev.keycode == KEY_E or kev.keycode == KEY_R:
+				rotate_active(90.0 if kev.shift_pressed else 15.0)
+			elif kev.keycode == KEY_DELETE or kev.keycode == KEY_BACKSPACE:
+				delete_selected()
 
 func _raycast_board(screen_pos: Vector2) -> Variant:
 	if camera == null: return null
@@ -280,25 +287,33 @@ func place_object_at(catalog_id: String, pos: Vector2, rot: float = 0.0) -> Stri
 	var normalized_rot := Catalog.normalize_rotation(rot)
 	var uid := _next_uid()
 	var objects: Array = map_data.objects
+	var active_theme := str(map_data.get("board_theme", "ferrocrete_ruins"))
+	var default_style := "imperial_stone"
+	match active_theme:
+		"tactical_slate": default_style = "forged_iron"
+		"ash_wastes": default_style = "ashen_ruin"
+		"desert_outpost": default_style = "desert_sandstone"
+		"tomb_world": default_style = "tomb_world"
 	objects.append({
 		"uid": uid,
 		"catalog_id": catalog_id,
 		"position": [snapped.x, snapped.y],
 		"rotation_deg": normalized_rot,
 		"label": str(spec.get("name", catalog_id)),
-		"visual_style": "imperial_stone",
+		"visual_style": default_style,
 	})
 	var sym := str(map_data.get("symmetry_mode", "none"))
 	if sym != "none" and snapped.length() > 0.15 and objects.size() < BattlefieldMap.MAX_OBJECTS:
 		var partner := BattlefieldMap.symmetry_partner(snapped, normalized_rot, sym)
 		if not partner.is_empty():
+			var partner_pos: Vector2 = partner.position
 			objects.append({
 				"uid": _next_uid(),
 				"catalog_id": catalog_id,
-				"position": [partner.position.x, partner.position.y],
+				"position": [partner_pos.x, partner_pos.y],
 				"rotation_deg": float(partner.rotation_deg),
 				"label": "%s (Mirror)" % str(spec.get("name", catalog_id)),
-				"visual_style": "imperial_stone",
+				"visual_style": default_style,
 			})
 	selected_uid = uid
 	_revalidate_and_render("Placed %s." % str(spec.get("name", catalog_id)))
@@ -372,6 +387,45 @@ func update_selected_visual_style(style: String) -> void:
 	_push_undo(map_data)
 	map_data.objects[idx].visual_style = style
 	_revalidate_and_render("Updated cosmetic style (rules hash unchanged).")
+
+func apply_visual_style_to_all(style: String) -> void:
+	if style not in BattlefieldMap.VALID_VISUAL_STYLES:
+		return
+	var objects: Array = map_data.get("objects", [])
+	if objects.is_empty():
+		return
+	_push_undo(map_data)
+	for obj_var: Variant in objects:
+		if obj_var is Dictionary:
+			var obj_dict: Dictionary = obj_var
+			obj_dict["visual_style"] = style
+	_revalidate_and_render("Applied '%s' style to all objects (rules hash unchanged)." % style.replace("_", " ").capitalize())
+
+func set_board_theme(theme_id: String) -> void:
+	if theme_id not in BattlefieldMap.VALID_BOARD_THEMES:
+		return
+	if theme_id == str(map_data.get("board_theme", "ferrocrete_ruins")):
+		return
+	_push_undo(map_data)
+	map_data["board_theme"] = theme_id
+	_revalidate_and_render("Updated battle mat theme (rules hash unchanged).")
+
+func grid_opacity_mode_label() -> String:
+	if grid_opacity < 0.0:
+		return "Std"
+	if grid_opacity <= 0.001:
+		return "Off"
+	return "Subtle"
+
+func cycle_grid_opacity() -> void:
+	if grid_opacity < 0.0:
+		grid_opacity = 0.08
+	elif grid_opacity > 0.001:
+		grid_opacity = 0.0
+	else:
+		grid_opacity = -1.0
+	_render_board_and_terrain()
+	_sync_panel("Grid: %s." % ("Standard" if grid_opacity < 0.0 else ("Off" if grid_opacity <= 0.001 else "Subtle")))
 
 ## Configurable multi-storey platform height (3"/6"/9" in the inspector).
 ## The override is part of the canonical rules geometry, so BattlefieldMap
@@ -574,17 +628,10 @@ func _sync_panel(status_text: String = "") -> void:
 		panel.sync_state(map_data, validation, _selected_object(), placing_catalog_id, not _undo_stack.is_empty(), not _redo_stack.is_empty(), status_text)
 
 func _render_board_and_terrain() -> void:
+	var board_theme := str(map_data.get("board_theme", "ferrocrete_ruins"))
 	if board_root != null:
-		for child in board_root.get_children():
-			board_root.remove_child(child)
-			child.queue_free()
-		var size := _board_size()
-		BoardPrimitives.box(board_root, Vector3(size.x, 0.25, size.y), Vector3(0.0, -0.125, 0.0), Color("28343d"), board_root)
-		BoardPrimitives.box(board_root, Vector3(size.x + 1.0, 0.24, size.y + 1.0), Vector3(0.0, -0.18, 0.0), Color("192228"), board_root)
-		_build_grid(board_root, size)
-		for child: Node in board_root.get_children():
-			if child is VisualInstance3D:
-				(child as VisualInstance3D).layers = EDITOR_LAYER
+		BoardSurfaceBuilder.build(board_root, _board_size(), board_theme, grid_opacity, EDITOR_LAYER)
+	TabletopLighting.apply_board_theme_lighting(_lighting_rig, board_theme)
 
 	var dep_id := str(map_data.get("deployment_map_id", "hammer-and-anvil"))
 	var dep_spec := BattlefieldMap.deployment_spec(dep_id)
@@ -617,6 +664,7 @@ func _render_board_and_terrain() -> void:
 
 	TerrainRenderer.sync(terrain_root, {
 		"areas": areas,
+		"area_styles": compiled.get("area_styles", {}),
 		"surfaces": surfaces,
 		"objectives": objectives,
 		"deployment_zones": zones,
@@ -632,24 +680,9 @@ func _render_board_and_terrain() -> void:
 		"render_layer": EDITOR_LAYER,
 	})
 
-func _build_grid(parent: Node3D, size: Vector2) -> void:
-	var half_x := int(floor(size.x * 0.5))
-	var half_z := int(floor(size.y * 0.5))
-	for major in [false, true]:
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_LINES)
-		for xi in range(-half_x, half_x + 1):
-			if major != (xi % 6 == 0): continue
-			st.add_vertex(Vector3(float(xi), 0.015, -size.y * 0.5))
-			st.add_vertex(Vector3(float(xi), 0.015, size.y * 0.5))
-		for zi in range(-half_z, half_z + 1):
-			if major != (zi % 6 == 0): continue
-			st.add_vertex(Vector3(-size.x * 0.5, 0.015, float(zi)))
-			st.add_vertex(Vector3(size.x * 0.5, 0.015, float(zi)))
-		var mesh_inst := MeshInstance3D.new()
-		mesh_inst.mesh = st.commit()
-		mesh_inst.material_override = BoardPrimitives.material(Color("3b4d59") if major else Color("2c3942"))
-		parent.add_child(mesh_inst)
+func _build_grid(_parent: Node3D, _size: Vector2) -> void:
+	# Grid lines are rendered procedurally by battle_mat.gdshader in BoardSurfaceBuilder.
+	pass
 
 func _clear_ghost() -> void:
 	if ghost_root == null: return

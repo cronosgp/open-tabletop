@@ -8,10 +8,10 @@ const TabletopLighting = preload("res://scripts/ui/tabletop_lighting.gd")
 static func build_board(host) -> void:
 	host.board_root = Node3D.new()
 	host.add_child(host.board_root)
+	host.board_lighting_rig = TabletopLighting.configure_board_environment(host, -1, Color("172027"), 120.0, true)
 	host._sync_board()
 	host.terrain_root = Node3D.new()
 	host.add_child(host.terrain_root)
-	TabletopLighting.configure_board_environment(host, -1, Color("172027"), 120.0, true)
 	host.side_anchor_root = Node3D.new()
 	host.side_anchor_root.name = "SideAnchors"
 	host.add_child(host.side_anchor_root)

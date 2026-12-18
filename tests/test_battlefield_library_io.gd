@@ -28,9 +28,11 @@ func run() -> void:
 	var cosmetic_copy: Dictionary = map_a.duplicate(true)
 	cosmetic_copy.author = "Different Painter"
 	cosmetic_copy.description = "Pure cosmetic edit"
-	cosmetic_copy.objects[0].visual_style = "forged_iron"
+	cosmetic_copy.board_theme = "tomb_world"
+	cosmetic_copy.objects[0].visual_style = "tomb_world"
 	var compiled_cosmetic := BattlefieldMap.compile_terrain(cosmetic_copy)
-	check(str(compiled_cosmetic.rules_hash) == hash_a, "Cosmetic edits (author, description, visual_style) preserve exact rules_hash")
+	check(str(compiled_cosmetic.rules_hash) == hash_a, "Cosmetic edits (author, description, board_theme, visual_style) preserve exact rules_hash")
+	check(str(compiled_cosmetic.get("board_theme", "")) == "tomb_world", "Compiled terrain preserves cosmetic board_theme")
 
 	var listed := BattlefieldLibrary.list_playable_maps(test_dir)
 	check(listed.size() == 1 and str(listed[0].layout_id) == "custom:iron-foundry", "list_playable_maps returns saved map with custom: layout ID")

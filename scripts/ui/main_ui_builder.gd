@@ -66,6 +66,10 @@ static func build(host) -> void:
 		host.tabletop_aids.los_checker_active = host.combat_hud.los_checker_active
 		if not host.tabletop_aids.los_checker_active: host.tabletop_aids.clear_los()
 	)
+	host.combat_hud.mission_zones_toggled.connect(func():
+		host.tabletop_aids.show_mission_zones = host.combat_hud.mission_zones_active
+		host.tabletop_aids.sync_mission_zones(host.state)
+	)
 	host.combat_hud.chat_requested.connect(func():
 		if host.m11_session != null: host.m11_session.open_chat_screen(host)
 	)

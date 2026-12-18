@@ -4,6 +4,9 @@ const ClassicFormations = preload("res://scripts/edition_11/classic_formations.g
 const SavedMatchLauncher = preload("res://scripts/ui/saved_match_launcher.gd")
 const MatchResult = preload("res://scripts/match_result.gd")
 const TerrainRenderer = preload("res://scripts/ui/terrain_renderer.gd")
+const BoardSurfaceBuilder = preload("res://scripts/ui/board_surface_builder.gd")
+const TerrainMaterials = preload("res://scripts/ui/terrain_materials.gd")
+const TabletopLighting = preload("res://scripts/ui/tabletop_lighting.gd")
 const BattlefieldEditor = preload("res://scripts/ui/battlefield_editor.gd")
 const BattlefieldLibrary = preload("res://scripts/battlefield_library.gd")
 const BattlefieldMap = preload("res://scripts/edition_11/battlefield_map.gd")
@@ -117,27 +120,45 @@ static func save_model_download_preference(host, enabled: bool) -> void:
 	if error != OK and host.main_menu != null: host.main_menu.show_status("Could not save model-download preference: " + error_string(error))
 	host._refresh_model_download_status()
 
+static func _resolved_board_theme(host: Node) -> String:
+	var override_theme := str(host.get("board_theme_override") if host.get("board_theme_override") != null else "match_default")
+	if not override_theme.is_empty() and override_theme != "match_default":
+		return TerrainMaterials.normalize_board_theme(override_theme)
+	var state_var: Variant = host.get("state")
+	var state_dict: Dictionary = state_var if state_var is Dictionary else {}
+	var raw_terrain: Variant = state_dict.get("terrain", {})
+	var terrain_dict: Dictionary = raw_terrain if raw_terrain is Dictionary else {}
+	var explicit_theme := str(terrain_dict.get("board_theme", ""))
+	if not explicit_theme.is_empty():
+		return TerrainMaterials.normalize_board_theme(explicit_theme)
+	var bf_map: Variant = terrain_dict.get("battlefield_map", {})
+	if bf_map is Dictionary:
+		var bf_dict: Dictionary = bf_map
+		if bf_dict.has("board_theme"):
+			return TerrainMaterials.normalize_board_theme(str(bf_dict.get("board_theme", "")))
+	var layout_id := str(terrain_dict.get("id", ""))
+	var raw_mission: Variant = state_dict.get("mission", {})
+	var mission_dict: Dictionary = raw_mission if raw_mission is Dictionary else {}
+	var dep_id := str(mission_dict.get("deployment_map_id", ""))
+	var cosmetics := TerrainMaterials.official_board_cosmetics(layout_id, dep_id)
+	return str(cosmetics.get("board_theme", "ferrocrete_ruins"))
+
 static func sync_board(host) -> void:
-	var size: Variant = host.Rules.half_board(host.state) * 2.0
-	if size == host.rendered_board_size: return
+	var size: Vector2 = host.Rules.half_board(host.state) * 2.0
+	var theme_id := _resolved_board_theme(host)
+	var size_changed: bool = size != host.rendered_board_size
+	if not size_changed and theme_id == str(host.get("rendered_board_theme")):
+		return
 	host.rendered_board_size = size
-	for child in host.board_root.get_children():
-		host.board_root.remove_child(child)
-		child.queue_free()
-	host._box(Vector3(size.x, 0.3, size.y), Vector3(0, -0.16, 0), Color("222c38"), host.board_root)
-	var grid_boxes: Array[Dictionary] = []
-	for x in range(ceili(-size.x / 2.0), floori(size.x / 2.0) + 1):
-		grid_boxes.append({"size": Vector3(0.018, 0.01, size.y), "at": Vector3(x, 0.01, 0)})
-	for z in range(ceili(-size.y / 2.0), floori(size.y / 2.0) + 1):
-		grid_boxes.append({"size": Vector3(size.x, 0.01, 0.018), "at": Vector3(0, 0.01, z)})
-	host._add_batched_boxes(grid_boxes, Color("2e3c4d"), host.board_root)
-	var border_boxes: Array[Dictionary] = []
-	for side in [-1, 1]:
-		border_boxes.append({"size": Vector3(0.035, 0.02, size.y), "at": Vector3(side * size.x / 2.0, 0.01, 0)})
-		border_boxes.append({"size": Vector3(size.x, 0.02, 0.035), "at": Vector3(0, 0.01, side * size.y / 2.0)})
-	host._add_batched_boxes(border_boxes, Color("6c7f96"), host.board_root)
-	host.zoom = maxf(18.0, maxf(size.x, size.y) * 0.82)
-	if host.camera != null: host._update_camera()
+	host.rendered_board_theme = theme_id
+	BoardSurfaceBuilder.build(host.board_root, size, theme_id, -1.0, 1)
+	var rig_var: Variant = host.get("board_lighting_rig")
+	if rig_var is Dictionary:
+		var rig: Dictionary = rig_var
+		TabletopLighting.apply_board_theme_lighting(rig, theme_id)
+	if size_changed:
+		host.zoom = maxf(18.0, maxf(size.x, size.y) * 0.82)
+		if host.camera != null: host._update_camera()
 
 ## Pure metadata resolution for one local model visual. Never loads meshes,
 ## textures or scene nodes; AsyncBoardVisualLoader uses this to determine which
@@ -2014,26 +2035,113 @@ static func selected_shooting_complete(host) -> bool:
 	if host.state.units[host.selected].wounds <= 0: return false
 	return bool(host.state.squads[host.state.units[host.selected].squad].get("shot", false))
 
+static func _collect_mission_markers(state: Dictionary) -> Dictionary:
+	var raw_mission: Variant = state.get("mission", {})
+	var mission: Dictionary = raw_mission if raw_mission is Dictionary else {}
+	var tempting_out: Dictionary = {}
+	var raw_tempting: Variant = mission.get("tempting_targets", {})
+	if raw_tempting is Dictionary:
+		var tempting_dict: Dictionary = raw_tempting
+		for owner_key: Variant in tempting_dict:
+			var obj_name := str(tempting_dict[owner_key])
+			if not obj_name.is_empty():
+				tempting_out[obj_name] = int(owner_key)
+	var obj_badges: Dictionary = {}
+	var area_badges: Dictionary = {}
+	var store_labels := {
+		"trapped": "Trapped",
+		"decoyed": "Decoy",
+		"triangulated": "Triangulated",
+		"intel_markers": "Intel",
+		"link_markers": "Vital Link",
+		"locate_markers": "Located",
+		"consecrated": "Consecrated",
+		"vanguard_completed": "Vanguard",
+	}
+	for store_key: String in store_labels:
+		var raw_store: Variant = mission.get(store_key, {})
+		if not raw_store is Dictionary:
+			continue
+		var store_dict: Dictionary = raw_store
+		for owner_var: Variant in store_dict:
+			var list_var: Variant = store_dict[owner_var]
+			if not list_var is Array:
+				continue
+			var items_arr: Array = list_var
+			for item: Variant in items_arr:
+				var label := "%s P%d" % [str(store_labels[store_key]), int(owner_var)]
+				if item is Dictionary:
+					var d: Dictionary = item
+					if d.has("terrain_area"):
+						var a_idx := int(d.get("terrain_area", -1))
+						if a_idx >= 0:
+							if not area_badges.has(a_idx): area_badges[a_idx] = []
+							var area_list: Array = area_badges[a_idx]
+							if label not in area_list: area_list.append(label)
+					elif d.has("objective"):
+						var o_idx := int(d.get("objective", -1))
+						if o_idx >= 0:
+							if not obj_badges.has(o_idx): obj_badges[o_idx] = []
+							var obj_list: Array = obj_badges[o_idx]
+							if label not in obj_list: obj_list.append(label)
+				elif typeof(item) in [TYPE_INT, TYPE_FLOAT]:
+					var o_idx2 := int(item)
+					if o_idx2 >= 0:
+						if not obj_badges.has(o_idx2): obj_badges[o_idx2] = []
+						var obj_list2: Array = obj_badges[o_idx2]
+						if label not in obj_list2: obj_list2.append(label)
+	var sab_committed: Variant = mission.get("sabotage_committed_units", {})
+	if sab_committed is Dictionary:
+		var sab_dict: Dictionary = sab_committed
+		for owner_var: Variant in sab_dict:
+			var list_var: Variant = sab_dict[owner_var]
+			if not list_var is Array:
+				continue
+			var sab_arr: Array = list_var
+			for item: Variant in sab_arr:
+				if item is Dictionary:
+					var sab_item: Dictionary = item
+					if sab_item.has("objective"):
+						var o_idx3 := int(sab_item.get("objective", -1))
+						if o_idx3 >= 0:
+							if not obj_badges.has(o_idx3): obj_badges[o_idx3] = []
+							var sab_list: Array = obj_badges[o_idx3]
+							var s_label := "Sabotaged P%d" % int(owner_var)
+							if s_label not in sab_list: sab_list.append(s_label)
+	return {
+		"tempting_targets": tempting_out,
+		"objectives": obj_badges,
+		"areas": area_badges,
+	}
+
 static func sync_terrain(host) -> void:
 	if host.terrain_root == null: return
 	if host._selection_refresh and not host.terrain_signature.is_empty(): return
 	var areas: Array = host.Combat.Terrain.areas(host.state)
 	var surfaces: Array = host.Combat.Terrain.surfaces(host.state)
 	var objectives: Array = host.state.get("mission", {}).get("objectives", [])
-	var visual_props: Array = host.state.get("terrain", {}).get("visual_props", [])
+	var terrain_dict: Dictionary = host.state.get("terrain", {}) if host.state.get("terrain", {}) is Dictionary else {}
+	var visual_props: Array = terrain_dict.get("visual_props", [])
+	var area_styles: Dictionary = terrain_dict.get("area_styles", {}) if terrain_dict.get("area_styles", {}) is Dictionary else {}
+	var show_decorations := bool(host.get("terrain_decorations_enabled")) if host.get("terrain_decorations_enabled") != null else true
+	var active_theme := _resolved_board_theme(host)
+	var default_style := str(TerrainMaterials.board_theme_spec(active_theme).get("default_visual_style", "imperial_stone"))
+	var mission_markers := _collect_mission_markers(host.state)
 	var show_zones: bool = host.state.get("phase", "") == "deployment"
 	var zones: Dictionary = host.state.get("deployment", {}).get("zones", {})
 	var deployment_map_id := str(host.state.get("mission", {}).get("deployment_map_id", ""))
 	if deployment_map_id.is_empty():
-		deployment_map_id = host.Combat.Terrain.deployment_map_for_layout(str(host.state.get("terrain", {}).get("id", host.Combat.Terrain.DEFAULT_LAYOUT)))
+		deployment_map_id = host.Combat.Terrain.deployment_map_for_layout(str(terrain_dict.get("id", host.Combat.Terrain.DEFAULT_LAYOUT)))
 	var territory_line: Dictionary = host.Combat.Mission.deployment_map_spec(deployment_map_id).get("territory_line", {})
 	var obj_key := ""
 	for obj: Variant in objectives:
 		if obj is Dictionary:
-			obj_key += "%s:%d;" % [str(obj.get("name", "")), int(obj.get("controller", 0))]
+			obj_key += "%s:%d:%d;" % [str(obj.get("name", "")), int(obj.get("controller", 0)), int(obj.get("secured", 0))]
+	var marker_key := var_to_str(mission_markers) + "|" + active_theme + "|" + str(show_decorations)
+	obj_key += "|" + marker_key
 	if not host.terrain_signature.is_empty() and is_same(host._terrain_areas_ref, areas) and is_same(host._terrain_surfaces_ref, surfaces) and is_same(host._terrain_props_ref, visual_props) and is_same(host._terrain_zones_ref, zones) and host._terrain_show_zones == show_zones and host._terrain_objectives_key == obj_key:
 		return
-	var signature: Variant = var_to_str(areas) + var_to_str(surfaces) + var_to_str(objectives) + var_to_str(visual_props) + str(show_zones) + var_to_str(zones) + var_to_str(territory_line)
+	var signature: Variant = var_to_str(areas) + var_to_str(surfaces) + var_to_str(objectives) + var_to_str(visual_props) + str(show_zones) + var_to_str(zones) + var_to_str(territory_line) + "|" + marker_key
 	host._terrain_areas_ref = areas
 	host._terrain_surfaces_ref = surfaces
 	host._terrain_props_ref = visual_props
@@ -2047,14 +2155,17 @@ static func sync_terrain(host) -> void:
 	var board_size_value: Variant = host.state.get("board_size", fallback_board_size)
 	TerrainRenderer.sync(host.terrain_root, {
 		"areas": areas,
+		"area_styles": area_styles,
+		"default_visual_style": default_style,
 		"surfaces": surfaces,
 		"objectives": objectives,
+		"mission_markers": mission_markers,
 		"deployment_zones": zones,
 		"show_deployment_zones": show_zones,
 		"territory_line": territory_line,
 		"board_size": board_size_value if board_size_value is Vector2 else fallback_board_size,
 		"visual_props": visual_props,
-		"show_decorations": true,
+		"show_decorations": show_decorations,
 		"show_geometry_overlay": false,
 		"show_annotations": true,
 		"annotations_out": host.terrain_annotations,

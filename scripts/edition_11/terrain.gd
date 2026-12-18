@@ -117,7 +117,9 @@ static func _official_board_layout(id: String) -> Dictionary:
 		"rules_hash": str(compiled.get("rules_hash", "")),
 		"deployment_map_id": str(board.get("deployment_map_id", "hammer-and-anvil")),
 		"board_size": compiled.board_size,
+		"board_theme": str(compiled.get("board_theme", "ferrocrete_ruins")),
 		"areas": compiled.areas,
+		"area_styles": compiled.get("area_styles", {}),
 		"visual_props": compiled.visual_props,
 		"battlefield_map": compiled.battlefield_map,
 	}

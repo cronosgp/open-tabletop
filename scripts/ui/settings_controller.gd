@@ -4,6 +4,7 @@ extends RefCounted
 const UiTokens = preload("res://scripts/ui/theme/ui_tokens.gd")
 const UiTheme = preload("res://scripts/ui/theme/ui_theme.gd")
 const UiText = preload("res://scripts/ui/ui_text.gd")
+const TerrainMaterials = preload("res://scripts/ui/terrain_materials.gd")
 
 static func build_settings_panel(host) -> void:
 	var WorkspaceTheme := preload("res://scripts/ui/workspace_theme.gd")
@@ -142,12 +143,34 @@ static func build_settings_panel(host) -> void:
 	options_heading.text = UiText.t("UI_SETTINGS_PRESENTATION", "BOARD + DICE PRESENTATION")
 	options_heading.add_theme_color_override("font_color", WorkspaceTheme.GOLD)
 	host.settings_content.add_child(options_heading)
+	var board_theme_row := HBoxContainer.new()
+	board_theme_row.add_theme_constant_override("separation", 12)
+	host.settings_content.add_child(board_theme_row)
+	var board_theme_label := Label.new()
+	board_theme_label.text = UiText.t("UI_SETTINGS_BOARD_THEME", "Battle mat theme")
+	board_theme_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	board_theme_row.add_child(board_theme_label)
+	host.board_theme_picker = OptionButton.new()
+	host.board_theme_picker.tooltip_text = UiText.t("UI_SETTINGS_BOARD_THEME_TIP", "Local cosmetic battle mat theme. Match Default varies automatically by mission board.")
+	for theme_entry: Array in [
+		["match_default", UiText.t("UI_BOARD_THEME_MATCH_DEFAULT", "Match Default (Auto)")],
+		["ferrocrete_ruins", "Ferrocrete Ruins"],
+		["tactical_slate", "Tactical Slate"],
+		["ash_wastes", "Ash Wastes"],
+		["desert_outpost", "Desert Outpost"],
+		["tomb_world", "Tomb World"],
+	]:
+		host.board_theme_picker.add_item(str(theme_entry[1]))
+		host.board_theme_picker.set_item_metadata(host.board_theme_picker.item_count - 1, str(theme_entry[0]))
+	host.board_theme_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	board_theme_row.add_child(host.board_theme_picker)
 	for entry: Dictionary in [
 		{"key": "health", "label": "Show Wounds and status above models", "source": "health_overlay_toggle"},
 		{"key": "board", "label": "Animate board and camera", "source": "board_feedback_toggle"},
 		{"key": "camera", "label": "Auto-frame decisions", "source": "auto_frame_toggle"},
 		{"key": "dice", "label": "Animate new dice results", "source": "dice_animation_toggle"},
 		{"key": "audio", "label": "Combat sound cues", "source": "combat_audio_toggle"},
+		{"key": "terrain_decorations", "label": UiText.t("UI_SETTINGS_TERRAIN_DECORATIONS", "Detailed 3D terrain architecture & props"), "source": ""},
 		{"key": "confirm_end_phase", "label": UiText.t("UI_SETTINGS_CONFIRM_END_PHASE", "Confirm End Phase when units remain unacted"), "source": ""},
 		{"key": "high_contrast", "label": UiText.t("UI_SETTINGS_HIGH_CONTRAST", "High-contrast panel borders"), "source": ""},
 		{"key": "reduced_motion", "label": UiText.t("UI_SETTINGS_REDUCED_MOTION", "Reduced motion (disable shake and impact flashes)"), "source": ""},
@@ -160,6 +183,8 @@ static func build_settings_panel(host) -> void:
 			toggle.button_pressed = not bool(host.get("end_phase_confirm_disabled"))
 		elif str(entry.key) == "high_contrast":
 			toggle.button_pressed = UiTokens.high_contrast_borders
+		elif str(entry.key) == "terrain_decorations":
+			toggle.button_pressed = bool(host.get("terrain_decorations_enabled")) if host.get("terrain_decorations_enabled") != null else true
 		elif str(entry.key) == "playtest_telemetry":
 			toggle.button_pressed = bool(host.get("playtest_telemetry_enabled"))
 		elif src_key.is_empty():
@@ -245,6 +270,7 @@ static func build_settings_panel(host) -> void:
 		"language_label": language_label,
 		"palette_label": palette_label,
 		"text_label": text_label,
+		"board_theme_label": board_theme_label,
 		"controls_heading": controls_heading,
 		"reset_controls": reset_controls,
 		"options_heading": options_heading,
@@ -264,6 +290,7 @@ static func capture_applied_display(host) -> void:
 		"locale": UiText.current_locale(),
 		"player_palette": UiTokens.player_palette_id,
 		"text_scale_percent": int(round(UiTokens.text_scale * 100.0)),
+		"board_theme_override": str(host.get("board_theme_override") if host.get("board_theme_override") != null else "match_default"),
 		"presentation": {},
 		"controls": host._read_control_bindings_from_input_map(),
 	}
@@ -274,6 +301,8 @@ static func capture_applied_display(host) -> void:
 			host.applied_display_settings.presentation[key] = not bool(host.get("end_phase_confirm_disabled"))
 		elif key == "high_contrast":
 			host.applied_display_settings.presentation[key] = UiTokens.high_contrast_borders
+		elif key == "terrain_decorations":
+			host.applied_display_settings.presentation[key] = bool(host.get("terrain_decorations_enabled")) if host.get("terrain_decorations_enabled") != null else true
 		elif key == "playtest_telemetry":
 			host.applied_display_settings.presentation[key] = bool(host.get("playtest_telemetry_enabled"))
 		elif src_key.is_empty():
@@ -308,6 +337,12 @@ static func sync_settings_from_applied(host) -> void:
 	if host.get("text_scale_picker") != null:
 		var text_pct := int(host.applied_display_settings.get("text_scale_percent", 100))
 		host.text_scale_picker.select(maxi(0, host.text_scale_picker.get_item_index(text_pct)))
+	if host.get("board_theme_picker") != null:
+		var theme_id := str(host.applied_display_settings.get("board_theme_override", "match_default"))
+		for idx in range(host.board_theme_picker.item_count):
+			if str(host.board_theme_picker.get_item_metadata(idx)) == theme_id:
+				host.board_theme_picker.select(idx)
+				break
 	for key: String in host.settings_toggles:
 		var default_checked := key not in ["reduced_motion", "high_contrast", "playtest_telemetry"]
 		host.settings_toggles[key].set_pressed_no_signal(bool(host.applied_display_settings.get("presentation", {}).get(key, default_checked)))
@@ -337,6 +372,10 @@ static func _refresh_localized_surfaces(host) -> void:
 			refs.palette_label.text = UiText.t("UI_SETTINGS_PLAYER_COLORS", "Player colors")
 		if refs.has("text_label"):
 			refs.text_label.text = UiText.t("UI_SETTINGS_TEXT_SIZE", "Text size")
+		if refs.has("board_theme_label"):
+			refs.board_theme_label.text = UiText.t("UI_SETTINGS_BOARD_THEME", "Battle mat theme")
+		if host.settings_toggles.has("terrain_decorations"):
+			host.settings_toggles["terrain_decorations"].text = UiText.t("UI_SETTINGS_TERRAIN_DECORATIONS", "Detailed 3D terrain architecture & props")
 		if host.settings_toggles.has("confirm_end_phase"):
 			host.settings_toggles["confirm_end_phase"].text = UiText.t("UI_SETTINGS_CONFIRM_END_PHASE", "Confirm End Phase when units remain unacted")
 		if host.settings_toggles.has("high_contrast"):
@@ -407,6 +446,8 @@ static func apply_ui_preferences(host) -> void:
 			UiTokens.set_player_palette(next_pal)
 	if host.get("text_scale_picker") != null and host.text_scale_picker.selected >= 0:
 		UiTokens.set_text_scale(float(host.text_scale_picker.get_selected_id()) / 100.0)
+	if host.get("board_theme_picker") != null and host.board_theme_picker.selected >= 0:
+		host.board_theme_override = str(host.board_theme_picker.get_item_metadata(host.board_theme_picker.selected))
 	var resolutions := {}
 	for resolution: Vector2i in host._display_resolution_choices(): resolutions[resolution.x] = resolution
 	var window: Window = host.get_window()
@@ -420,6 +461,8 @@ static func apply_ui_preferences(host) -> void:
 			host.end_phase_confirm_disabled = not toggle.button_pressed
 		elif key == "high_contrast":
 			UiTokens.high_contrast_borders = toggle.button_pressed
+		elif key == "terrain_decorations":
+			host.terrain_decorations_enabled = toggle.button_pressed
 		elif key == "playtest_telemetry":
 			host.playtest_telemetry_enabled = toggle.button_pressed
 			if host.get("playtest_telemetry") != null:
@@ -430,6 +473,7 @@ static func apply_ui_preferences(host) -> void:
 				host.attack_feedback.reduced_motion = toggle.button_pressed
 			if host.combat_vfx != null:
 				host.combat_vfx.reduced_motion = toggle.button_pressed
+			TerrainMaterials.set_reduced_motion(toggle.button_pressed)
 		elif not src_key.is_empty():
 			var source: Variant = host._source_presentation_toggle(src_key)
 			if source != null: source.button_pressed = toggle.button_pressed
@@ -462,6 +506,7 @@ static func revert_ui_preferences(host) -> void:
 	UiText.set_locale(str(host.applied_display_settings.get("locale", UiText.DEFAULT_LOCALE)))
 	UiTokens.set_player_palette(str(host.applied_display_settings.get("player_palette", UiTokens.PALETTE_BLUE_RED)))
 	UiTokens.set_text_scale(float(host.applied_display_settings.get("text_scale_percent", 100)) / 100.0)
+	host.board_theme_override = str(host.applied_display_settings.get("board_theme_override", "match_default"))
 	for key: String in host.settings_toggles:
 		var toggle: CheckButton = host.settings_toggles[key]
 		var src_key := str(toggle.get_meta("source_key", ""))
@@ -472,6 +517,8 @@ static func revert_ui_preferences(host) -> void:
 			host.end_phase_confirm_disabled = not pressed
 		elif key == "high_contrast":
 			UiTokens.high_contrast_borders = pressed
+		elif key == "terrain_decorations":
+			host.terrain_decorations_enabled = pressed
 		elif key == "playtest_telemetry":
 			host.playtest_telemetry_enabled = pressed
 			if host.get("playtest_telemetry") != null:
@@ -480,6 +527,7 @@ static func revert_ui_preferences(host) -> void:
 			host.reduced_motion_enabled = pressed
 			if host.attack_feedback != null: host.attack_feedback.reduced_motion = pressed
 			if host.combat_vfx != null: host.combat_vfx.reduced_motion = pressed
+			TerrainMaterials.set_reduced_motion(pressed)
 		elif not src_key.is_empty():
 			var source: Variant = host._source_presentation_toggle(src_key)
 			if source != null: source.button_pressed = pressed
@@ -512,6 +560,8 @@ static func save_ui_preferences(host) -> Error:
 	host.screen_settings.set_value("presentation", "options", presentation)
 	host.screen_settings.set_value("presentation", "combat_speed", host.combat_tray.speed.selected)
 	host.screen_settings.set_value("presentation", "reduced_motion", bool(host.get("reduced_motion_enabled")))
+	host.screen_settings.set_value("presentation", "board_theme_override", str(host.get("board_theme_override") if host.get("board_theme_override") != null else "match_default"))
+	host.screen_settings.set_value("presentation", "terrain_decorations", bool(host.get("terrain_decorations_enabled")) if host.get("terrain_decorations_enabled") != null else true)
 	var audio_mgr: Variant = host.get("audio_manager")
 	if audio_mgr != null:
 		var audio_cfg: Dictionary = audio_mgr.export_settings()
@@ -556,8 +606,18 @@ static func load_ui_preferences(host) -> void:
 				break
 	var saved_reduced: Variant = host.screen_settings.get_value("presentation", "reduced_motion", false)
 	host.reduced_motion_enabled = bool(saved_reduced) if typeof(saved_reduced) == TYPE_BOOL else false
+	var saved_theme: Variant = host.screen_settings.get_value("presentation", "board_theme_override", "match_default")
+	host.board_theme_override = str(saved_theme) if saved_theme is String else "match_default"
+	var saved_deco: Variant = host.screen_settings.get_value("presentation", "terrain_decorations", true)
+	host.terrain_decorations_enabled = bool(saved_deco) if typeof(saved_deco) == TYPE_BOOL else true
+	if host.get("board_theme_picker") != null:
+		for idx in range(host.board_theme_picker.item_count):
+			if str(host.board_theme_picker.get_item_metadata(idx)) == host.board_theme_override:
+				host.board_theme_picker.select(idx)
+				break
 	if host.attack_feedback != null: host.attack_feedback.reduced_motion = host.reduced_motion_enabled
 	if host.combat_vfx != null: host.combat_vfx.reduced_motion = host.reduced_motion_enabled
+	TerrainMaterials.set_reduced_motion(host.reduced_motion_enabled)
 	var saved_presentation: Variant = host.screen_settings.get_value("presentation", "options", {})
 	var presentation: Dictionary = saved_presentation if typeof(saved_presentation) == TYPE_DICTIONARY else {}
 	for key: String in host.settings_toggles:
@@ -568,6 +628,8 @@ static func load_ui_preferences(host) -> void:
 		var src_key := str(host.settings_toggles[key].get_meta("source_key", ""))
 		if key == "reduced_motion":
 			host.reduced_motion_enabled = pressed
+		elif key == "terrain_decorations":
+			host.terrain_decorations_enabled = pressed
 		elif key == "playtest_telemetry":
 			host.playtest_telemetry_enabled = pressed
 			if host.get("playtest_telemetry") != null:

@@ -543,6 +543,113 @@
         {"affects_rules": false, "kind": "post", "bounds": [-2.95, -0.3, 0.28, 0.6], "y_base": 0.0, "height": 1.35, "color_role": "metal_trim"},
         {"affects_rules": false, "kind": "post", "bounds": [2.67, -0.3, 0.28, 0.6], "y_base": 0.0, "height": 1.35, "color_role": "metal_trim"}
       ]
+    },
+    {
+      "id": "munitorum-container-5x2_5",
+      "name": "Armoured Cargo Container (5x2.5\")",
+      "palette_group": "wreckage",
+      "category": "dense",
+      "description": "5x2.5\" solid armored cargo container (2.5\" tall) with a climbable roof deck.",
+      "footprint": [5.0, 2.5],
+      "gameplay": {
+        "category": "dense",
+        "bounds": [-2.5, -1.25, 5.0, 2.5],
+        "features": [
+          {"bounds": [-2.4, -1.15, 4.8, 2.3], "height": 2.5, "blocks_end": true, "category": "dense"}
+        ],
+        "surfaces": [
+          {
+            "id_suffix": "roof",
+            "name_suffix": "container roof",
+            "bounds": [-2.35, -1.1, 4.7, 2.2],
+            "elevation": 2.5,
+            "elevation_options": [2.5, 5.0],
+            "access_features": [0],
+            "requires_keywords": ["infantry", "beasts", "swarm", "fly"]
+          }
+        ]
+      },
+      "visual_props": [
+        {"affects_rules": false, "kind": "bastion_cap", "bounds": [-2.42, -1.18, 0.35, 2.36], "y_base": 0.0, "height": 2.58, "color_role": "metal_trim"},
+        {"affects_rules": false, "kind": "bastion_cap", "bounds": [2.07, -1.18, 0.35, 2.36], "y_base": 0.0, "height": 2.58, "color_role": "metal_trim"},
+        {"affects_rules": false, "kind": "aquila_beam", "bounds": [-0.9, -1.2, 1.8, 0.14], "y_base": 1.15, "height": 0.55, "color_role": "brass_accent"}
+      ]
+    },
+    {
+      "id": "crater-field-6x4",
+      "name": "Artillery Crater Cluster (6x4\")",
+      "palette_group": "wreckage",
+      "category": "exposed",
+      "description": "6x4\" exposed shell-crater impact zone providing area cover without impeding movement.",
+      "footprint": [6.0, 4.0],
+      "gameplay": {
+        "category": "exposed",
+        "bounds": [-3.0, -2.0, 6.0, 4.0],
+        "features": [
+          {"bounds": [-1.4, -1.2, 2.8, 2.4], "height": 0.28, "blocks_end": false, "category": "exposed"}
+        ],
+        "surfaces": []
+      },
+      "visual_props": [
+        {"affects_rules": false, "kind": "scatter_stone", "bounds": [-2.4, -1.4, 0.9, 0.7], "y_base": 0.0, "height": 0.24, "color_role": "rubble"},
+        {"affects_rules": false, "kind": "scatter_stone", "bounds": [1.5, 0.7, 0.95, 0.75], "y_base": 0.0, "height": 0.26, "color_role": "rubble"},
+        {"affects_rules": false, "kind": "debris_block", "bounds": [-0.8, 1.0, 0.75, 0.55], "y_base": 0.0, "height": 0.22, "color_role": "rusted_steel"}
+      ]
+    },
+    {
+      "id": "gothic-archway-6x4",
+      "name": "Ruined Gothic Archway (6x4\")",
+      "palette_group": "ruins",
+      "category": "dense",
+      "description": "6x4\" dense twin-pier Gothic ruin with 4.5\" buttress walls and a 3\" walkway lintel.",
+      "footprint": [6.0, 4.0],
+      "gameplay": {
+        "category": "dense",
+        "bounds": [-3.0, -2.0, 6.0, 4.0],
+        "features": [
+          {"bounds": [-3.0, -2.0, 1.6, 0.45], "height": 4.5, "blocks_end": true, "category": "dense"},
+          {"bounds": [1.4, -2.0, 1.6, 0.45], "height": 4.5, "blocks_end": true, "category": "dense"},
+          {"bounds": [-3.0, -2.0, 0.4, 3.4], "height": 4.5, "blocks_end": true, "category": "dense"}
+        ],
+        "surfaces": [
+          {
+            "id_suffix": "lintel",
+            "name_suffix": "archway deck",
+            "bounds": [-2.6, -1.6, 5.2, 3.2],
+            "elevation": 3.0,
+            "elevation_options": [3.0, 6.0, 9.0],
+            "access_features": [0, 1, 2],
+            "requires_keywords": ["infantry", "beasts", "swarm", "fly"]
+          }
+        ]
+      },
+      "visual_props": [
+        {"affects_rules": false, "kind": "pillar", "bounds": [-3.02, -2.04, 0.55, 0.55], "y_base": 0.0, "height": 4.8, "color_role": "stone_trim"},
+        {"affects_rules": false, "kind": "pillar", "bounds": [2.47, -2.04, 0.55, 0.55], "y_base": 0.0, "height": 4.8, "color_role": "stone_trim"},
+        {"affects_rules": false, "kind": "aquila_beam", "bounds": [-1.5, -2.02, 3.0, 0.35], "y_base": 3.55, "height": 0.65, "color_role": "brass_accent"}
+      ]
+    },
+    {
+      "id": "promethium-silos-6x4",
+      "name": "Twin Promethium Silos (6x4\")",
+      "palette_group": "wreckage",
+      "category": "dense",
+      "description": "6x4\" dense industrial fuel depot with two 4\" armored refinery tanks.",
+      "footprint": [6.0, 4.0],
+      "gameplay": {
+        "category": "dense",
+        "bounds": [-3.0, -2.0, 6.0, 4.0],
+        "features": [
+          {"bounds": [-2.3, -1.1, 2.0, 2.2], "height": 4.0, "blocks_end": true, "category": "dense"},
+          {"bounds": [0.3, -1.1, 2.0, 2.2], "height": 4.0, "blocks_end": true, "category": "dense"}
+        ],
+        "surfaces": []
+      },
+      "visual_props": [
+        {"affects_rules": false, "kind": "reactor_stack", "bounds": [-1.75, -0.55, 0.9, 1.1], "y_base": 4.0, "height": 0.5, "color_role": "brass_accent"},
+        {"affects_rules": false, "kind": "reactor_stack", "bounds": [0.85, -0.55, 0.9, 1.1], "y_base": 4.0, "height": 0.5, "color_role": "brass_accent"},
+        {"affects_rules": false, "kind": "pipe_manifold", "bounds": [-0.35, -0.4, 0.7, 0.8], "y_base": 0.0, "height": 2.4, "color_role": "metal_trim"}
+      ]
     }
   ]
 }

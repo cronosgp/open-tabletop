@@ -692,7 +692,9 @@ static func terrain(s: Dictionary, two: bool, terrain_layout: String = DEFAULT_T
 			"id": str(compiled_custom.id),
 			"source": selected_source,
 			"rules_hash": str(compiled_custom.get("rules_hash", "")),
+			"board_theme": str(compiled_custom.get("board_theme", "ferrocrete_ruins")),
 			"areas": areas,
+			"area_styles": compiled_custom.get("area_styles", {}),
 			"visual_props": compiled_custom.get("visual_props", []),
 			"battlefield_map": compiled_custom.get("battlefield_map", {}),
 		}
@@ -702,6 +704,10 @@ static func terrain(s: Dictionary, two: bool, terrain_layout: String = DEFAULT_T
 	if not selected_layout.is_empty():
 		if not str(selected_layout.get("rules_hash", "")).is_empty():
 			s.terrain["rules_hash"] = str(selected_layout.rules_hash)
+		if not str(selected_layout.get("board_theme", "")).is_empty():
+			s.terrain["board_theme"] = str(selected_layout.board_theme)
+		if selected_layout.get("area_styles", null) is Dictionary:
+			s.terrain["area_styles"] = selected_layout.area_styles
 		if selected_layout.get("visual_props", null) is Array:
 			s.terrain["visual_props"] = selected_layout.visual_props
 		if selected_layout.get("battlefield_map", null) is Dictionary:

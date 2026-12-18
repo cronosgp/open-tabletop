@@ -313,5 +313,6 @@ static func compile_placement(placement: Dictionary) -> Dictionary:
 		"error": "",
 		"area": area,
 		"visual_props": visual_props,
+		"visual_style": visual_style,
 		"palette_group": str(spec.get("palette_group", "ruins")),
 	}

@@ -16,8 +16,10 @@ var _dock_row: HBoxContainer
 var _center_spacer: Control
 var name_edit: LineEdit
 var deployment_picker: OptionButton
+var board_theme_picker: OptionButton
 var symmetry_picker: OptionButton
 var snap_picker: OptionButton
+var grid_button: Button
 var undo_button: Button
 var redo_button: Button
 var geometry_overlay_toggle: Button
@@ -53,6 +55,7 @@ var rot_buttons: Dictionary = {}
 var rules_summary_label: Label
 var surface_height_rows: VBoxContainer
 var visual_style_picker: OptionButton
+var apply_style_all_button: Button
 var duplicate_obj_button: Button
 var delete_obj_button: Button
 
@@ -143,6 +146,25 @@ func _build_top_bar(parent: Control) -> void:
 	)
 	row1.add_child(deployment_picker)
 
+	board_theme_picker = OptionButton.new()
+	board_theme_picker.name = "BoardThemePicker"
+	board_theme_picker.custom_minimum_size = Vector2(148, 32)
+	board_theme_picker.tooltip_text = UiText.t("UI_EDITOR_BOARD_THEME_TIP", "Battle mat visual theme (cosmetic only — no rules effect).")
+	for entry: Array in [
+		["ferrocrete_ruins", "Mat: Ferrocrete Ruins"],
+		["tactical_slate", "Mat: Tactical Slate"],
+		["ash_wastes", "Mat: Ash Wastes"],
+		["desert_outpost", "Mat: Desert Outpost"],
+		["tomb_world", "Mat: Tomb World"],
+	]:
+		board_theme_picker.add_item(str(entry[1]))
+		board_theme_picker.set_item_metadata(board_theme_picker.item_count - 1, str(entry[0]))
+	board_theme_picker.item_selected.connect(func(idx: int) -> void:
+		if _suppress_top_signals: return
+		editor.call("set_board_theme", str(board_theme_picker.get_item_metadata(idx)))
+	)
+	row1.add_child(board_theme_picker)
+
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row1.add_child(spacer)
@@ -221,6 +243,11 @@ func _build_top_bar(parent: Control) -> void:
 	decorations_toggle.toggle_mode = true
 	decorations_toggle.button_pressed = true
 	decorations_toggle.toggled.connect(func(pressed: bool): editor.set_show_decorations(pressed))
+
+	grid_button = _compact_button(row2, UiText.t("UI_EDITOR_GRID", "Grid"))
+	grid_button.name = "GridOpacityButton"
+	grid_button.tooltip_text = UiText.t("UI_EDITOR_GRID_TIP", "Cycle battle mat grid visibility (Standard / Subtle / Off).")
+	grid_button.pressed.connect(func() -> void: editor.call("cycle_grid_opacity"))
 
 	status_label = Label.new()
 	status_label.name = "EditorStatusLabel"
@@ -401,7 +428,7 @@ func _build_right_dock(parent: Control) -> void:
 	inspector_empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	inspector_empty_label.add_theme_font_size_override("font_size", 12)
 	inspector_empty_label.add_theme_color_override("font_color", WorkspaceTheme.MUTED)
-	inspector_empty_label.text = UiText.t("UI_EDITOR_NO_SELECTION", "Click an object on the 3D board to edit its position, rotation, or cosmetic style. Drag to reposition; Q/E rotates 90°; Delete removes.")
+	inspector_empty_label.text = UiText.t("UI_EDITOR_NO_SELECTION", "Click an object on the 3D board to edit its position, rotation, or cosmetic style. Drag to reposition; Q/E rotates 15° (Shift+Q/E 90°); Delete removes.")
 	col.add_child(inspector_empty_label)
 
 	inspector_box = VBoxContainer.new()
@@ -498,20 +525,36 @@ func _build_right_dock(parent: Control) -> void:
 	style_lbl.add_theme_color_override("font_color", WorkspaceTheme.MUTED)
 	inspector_box.add_child(style_lbl)
 
+	var style_row := HBoxContainer.new()
+	style_row.add_theme_constant_override("separation", 6)
+	inspector_box.add_child(style_row)
+
 	visual_style_picker = OptionButton.new()
+	visual_style_picker.name = "VisualStylePicker"
+	visual_style_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for entry: Array in [
 		["imperial_stone", "Imperial Stone"],
 		["forged_iron", "Forged Iron"],
 		["ashen_ruin", "Ashen Ruin"],
 		["desert_sandstone", "Desert Sandstone"],
+		["tomb_world", "Tomb World"],
+		["sector_mechanicus", "Sector Mechanicus"],
 	]:
 		visual_style_picker.add_item(str(entry[1]))
 		visual_style_picker.set_item_metadata(visual_style_picker.item_count - 1, str(entry[0]))
-	visual_style_picker.item_selected.connect(func(idx: int):
+	visual_style_picker.item_selected.connect(func(idx: int) -> void:
 		if not _suppress_inspector_signals:
-			editor.update_selected_visual_style(str(visual_style_picker.get_item_metadata(idx)))
+			editor.call("update_selected_visual_style", str(visual_style_picker.get_item_metadata(idx)))
 	)
-	inspector_box.add_child(visual_style_picker)
+	style_row.add_child(visual_style_picker)
+
+	apply_style_all_button = _compact_button(style_row, UiText.t("UI_EDITOR_APPLY_STYLE_ALL", "Apply All"))
+	apply_style_all_button.name = "ApplyStyleAllButton"
+	apply_style_all_button.tooltip_text = UiText.t("UI_EDITOR_APPLY_STYLE_ALL_TIP", "Apply this cosmetic visual style to every object on the board (rules hash unchanged).")
+	apply_style_all_button.pressed.connect(func() -> void:
+		if visual_style_picker.selected >= 0:
+			editor.call("apply_visual_style_to_all", str(visual_style_picker.get_item_metadata(visual_style_picker.selected)))
+	)
 
 	var obj_actions := HBoxContainer.new()
 	obj_actions.add_theme_constant_override("separation", 6)
@@ -581,14 +624,20 @@ func _refresh_catalog_list() -> void:
 	if group_picker != null and group_picker.selected >= 0:
 		group = str(group_picker.get_item_metadata(group_picker.selected))
 	_catalog_entries = Catalog.entries_by_group(group)
-	for item: Dictionary in _catalog_entries:
-		var fp: Array = item.get("footprint", [4, 2])
-		var gp: Dictionary = item.get("gameplay", {})
-		var floors: int = gp.get("surfaces", []).size()
-		var cat := "D" if str(item.get("category", "")) == "dense" else ("L" if str(item.get("category", "")) == "light" else "E")
+	for item: Variant in _catalog_entries:
+		if not item is Dictionary: continue
+		var item_dict: Dictionary = item
+		var fp_val: Variant = item_dict.get("footprint", [4, 2])
+		var fp: Array = fp_val if fp_val is Array else [4, 2]
+		var gp_val: Variant = item_dict.get("gameplay", {})
+		var gp: Dictionary = gp_val if gp_val is Dictionary else {}
+		var surf_val: Variant = gp.get("surfaces", [])
+		var surf_arr: Array = surf_val if surf_val is Array else []
+		var floors: int = surf_arr.size()
+		var cat := "D" if str(item_dict.get("category", "")) == "dense" else ("L" if str(item_dict.get("category", "")) == "light" else "E")
 		var floor_txt := " %dF" % floors if floors > 0 else ""
-		catalog_list.add_item("%s · %dx%d\" %s%s" % [str(item.name), int(fp[0]), int(fp[1]), cat, floor_txt])
-		catalog_list.set_item_tooltip(catalog_list.item_count - 1, str(item.get("description", "")))
+		catalog_list.add_item("%s · %dx%d\" %s%s" % [str(item_dict.name), int(fp[0]), int(fp[1]), cat, floor_txt])
+		catalog_list.set_item_tooltip(catalog_list.item_count - 1, str(item_dict.get("description", "")))
 
 func sync_saved_maps(maps: Array[Dictionary]) -> void:
 	_saved_maps = maps
@@ -608,6 +657,12 @@ func sync_state(map_data: Dictionary, validation: Dictionary, selected_obj: Dict
 			if str(deployment_picker.get_item_metadata(i)) == dep:
 				deployment_picker.select(i)
 				break
+	if board_theme_picker != null:
+		var theme_id := str(map_data.get("board_theme", "ferrocrete_ruins"))
+		for i in range(board_theme_picker.item_count):
+			if str(board_theme_picker.get_item_metadata(i)) == theme_id:
+				board_theme_picker.select(i)
+				break
 	if symmetry_picker != null:
 		var sym := str(map_data.get("symmetry_mode", "rotational_180"))
 		for i in range(symmetry_picker.item_count):
@@ -618,6 +673,8 @@ func sync_state(map_data: Dictionary, validation: Dictionary, selected_obj: Dict
 
 	if undo_button != null: undo_button.disabled = not can_undo
 	if redo_button != null: redo_button.disabled = not can_redo
+	if grid_button != null and editor != null and editor.has_method("grid_opacity_mode_label"):
+		grid_button.text = "%s: %s" % [UiText.t("UI_EDITOR_GRID", "Grid"), str(editor.call("grid_opacity_mode_label"))]
 	if status_label != null and not status_text.is_empty():
 		status_label.text = status_text
 

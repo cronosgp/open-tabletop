@@ -832,6 +832,7 @@ static func refresh_result_summary(host) -> void:
 		host.combat_vfx.sync_status_badges(host.state, host.combat_enabled and not host.main_menu.visible and host.tactical_overlay_content == null)
 	if host.tabletop_aids != null:
 		host.tabletop_aids.sync_rings(host.state, host.selected)
+		host.tabletop_aids.sync_mission_zones(host.state)
 	host.result_summary.visible = host.combat_enabled and host.state.has("last_attack")
 	host.health_overlay_toggle.visible = host.combat_enabled
 	host.dice_toggle.visible = host.result_summary.visible

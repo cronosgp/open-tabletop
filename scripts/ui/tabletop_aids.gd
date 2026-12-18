@@ -4,17 +4,20 @@ extends Node3D
 ## threat rings, and 3D true-LOS checker matching terrain.gd / base_geometry.gd 1:1.
 
 const BaseGeometry = preload("res://scripts/edition_11/base_geometry.gd")
+const DeploymentGeometry = preload("res://scripts/edition_11/deployment_geometry.gd")
 const Terrain = preload("res://scripts/edition_11/terrain.gd")
 
 var tape_active := false
 var show_screening_rings := false
 var show_threat_rings := false
 var los_checker_active := false
+var show_mission_zones := false
 var aura_radius_inches := 0.0
 
 var _tape_root: Node3D
 var _rings_root: Node3D
 var _los_root: Node3D
+var _mission_zones_root: Node3D
 var _tape_start := Vector3.ZERO
 var _tape_has_start := false
 
@@ -117,10 +120,18 @@ func clear_rings() -> void:
 		_rings_root.queue_free()
 		_rings_root = null
 
+func clear_mission_zones() -> void:
+	if _mission_zones_root != null:
+		if _mission_zones_root.get_parent() == self:
+			remove_child(_mission_zones_root)
+		_mission_zones_root.queue_free()
+		_mission_zones_root = null
+
 func clear_all() -> void:
 	clear_tape()
 	clear_los()
 	clear_rings()
+	clear_mission_zones()
 
 func set_tape_anchor(world_point: Vector3) -> void:
 	_tape_start = world_point
@@ -228,6 +239,122 @@ func sync_rings(state: Dictionary, selected_model: int) -> void:
 		mi.mesh = mesh
 		_rings_root.add_child(mi)
 	add_child(_rings_root)
+
+func sync_mission_zones(state: Dictionary) -> void:
+	clear_mission_zones()
+	var raw_squads: Variant = state.get("squads", {})
+	var squads: Dictionary = raw_squads if raw_squads is Dictionary else {}
+	var raw_units: Variant = state.get("units", {})
+	var units: Dictionary = raw_units if raw_units is Dictionary else {}
+	var active_action_squads: Array[Dictionary] = []
+	for squad_id: Variant in squads:
+		var sq_var: Variant = squads[squad_id]
+		if not sq_var is Dictionary:
+			continue
+		var sq: Dictionary = sq_var
+		var action_val: Variant = sq.get("action", null)
+		if action_val is Dictionary:
+			var action_dict: Dictionary = action_val
+			if not action_dict.is_empty():
+				var centroid := Vector2.ZERO
+				var max_r := 0.6
+				var count := 0
+				for unit_id: Variant in units:
+					var u_var: Variant = units[unit_id]
+					if not u_var is Dictionary: continue
+					var u: Dictionary = u_var
+					if int(u.get("squad", -1)) == int(squad_id) and int(u.get("wounds", 0)) > 0 and bool(u.get("on_battlefield", true)):
+						centroid += Vector2(u.get("position", Vector2.ZERO))
+						count += 1
+				if count > 0:
+					centroid /= float(count)
+					for unit_id: Variant in units:
+						var u_var2: Variant = units[unit_id]
+						if not u_var2 is Dictionary: continue
+						var u2: Dictionary = u_var2
+						if int(u2.get("squad", -1)) == int(squad_id) and int(u2.get("wounds", 0)) > 0 and bool(u2.get("on_battlefield", true)):
+							max_r = maxf(max_r, centroid.distance_to(Vector2(u2.get("position", Vector2.ZERO))) + BaseGeometry.bounding_radius(u2) + 0.35)
+					active_action_squads.append({
+						"center": centroid,
+						"radius": max_r,
+						"label": str(action_dict.get("id", "Action")).replace("-", " ").capitalize(),
+					})
+	if not show_mission_zones and active_action_squads.is_empty():
+		return
+	_mission_zones_root = Node3D.new()
+	_mission_zones_root.name = "MissionZonesOverlay"
+	var mesh := ImmediateMesh.new()
+	var mat := _line_material()
+	mesh.surface_begin(Mesh.PRIMITIVE_LINES, mat)
+	var board_size_var: Variant = state.get("board_size", Vector2(60.0, 44.0))
+	var bsize: Vector2 = board_size_var if board_size_var is Vector2 else Vector2(60.0, 44.0)
+	var hx := bsize.x * 0.5
+	var hz := bsize.y * 0.5
+	if show_mission_zones:
+		var quarter_col := Color("66c7e8")
+		# Table Quarters (X = 0 and Z = 0)
+		mesh.surface_set_color(quarter_col)
+		mesh.surface_add_vertex(Vector3(0.0, 0.08, -hz))
+		mesh.surface_add_vertex(Vector3(0.0, 0.08, hz))
+		mesh.surface_add_vertex(Vector3(-hx, 0.08, 0.0))
+		mesh.surface_add_vertex(Vector3(hx, 0.08, 0.0))
+		# 6" Center exclusion circle (Engage on All Fronts / Recon Sweep)
+		_draw_circle(mesh, Vector3(0.0, 0.09, 0.0), 6.0, Color("e8c468"))
+		# 3" Center ring (Centre Ground)
+		_draw_circle(mesh, Vector3(0.0, 0.09, 0.0), 3.0, Color("f2df83"))
+		# 6" Battlefield Edge inset (Outflank)
+		var edge_col := Color("a88ce8")
+		mesh.surface_set_color(edge_col)
+		var ix := maxf(1.0, hx - 6.0)
+		var iz := maxf(1.0, hz - 6.0)
+		var corners := [Vector3(-ix, 0.08, -iz), Vector3(ix, 0.08, -iz), Vector3(ix, 0.08, iz), Vector3(-ix, 0.08, iz)]
+		for c_i in range(4):
+			mesh.surface_add_vertex(corners[c_i])
+			mesh.surface_add_vertex(corners[(c_i + 1) % 4])
+		_mission_zones_root.add_child(_make_label(Vector3(0.0, 0.55, 6.4), "6\" Center", Color("e8c468")))
+		_mission_zones_root.add_child(_make_label(Vector3(-ix + 2.5, 0.55, -iz + 1.0), "6\" Edge Band", edge_col))
+		# No Man's Land inner deployment boundaries (Display of Might / Secure No Man's Land)
+		var dep_var: Variant = state.get("deployment", {})
+		var dep_dict: Dictionary = dep_var if dep_var is Dictionary else {}
+		var zones_var: Variant = dep_dict.get("zones", {})
+		var zones_dict: Dictionary = zones_var if zones_var is Dictionary else {}
+		if not zones_dict.is_empty():
+			var nml_col := Color("56c8a8")
+			mesh.surface_set_color(nml_col)
+			var nml_drawn := false
+			for zone_key: Variant in [1, 2, "1", "2"]:
+				if not zones_dict.has(zone_key):
+					continue
+				for seg: Dictionary in DeploymentGeometry.zone_outline_segments(zones_dict[zone_key]):
+					var a: Vector2 = seg.get("a", Vector2.ZERO)
+					var b: Vector2 = seg.get("b", Vector2.ZERO)
+					var on_edge_x := absf(a.x - b.x) < 0.05 and absf(absf(a.x) - hx) < 0.05
+					var on_edge_z := absf(a.y - b.y) < 0.05 and absf(absf(a.y) - hz) < 0.05
+					if on_edge_x or on_edge_z:
+						continue
+					mesh.surface_add_vertex(Vector3(a.x, 0.095, a.y))
+					mesh.surface_add_vertex(Vector3(b.x, 0.095, b.y))
+					nml_drawn = true
+			if nml_drawn:
+				var z1: Variant = zones_dict.get(1, zones_dict.get("1", null))
+				var z2: Variant = zones_dict.get(2, zones_dict.get("2", null))
+				var label_pt := Vector2(0.0, -8.5)
+				for cand: Vector2 in [Vector2(8.0, -8.0), Vector2(-8.0, 8.0), Vector2(0.0, -8.5), Vector2(0.0, 0.0)]:
+					var in_z1 := z1 != null and DeploymentGeometry.point_in_zone(cand, z1, 0.0)
+					var in_z2 := z2 != null and DeploymentGeometry.point_in_zone(cand, z2, 0.0)
+					if not in_z1 and not in_z2:
+						label_pt = cand
+						break
+				_mission_zones_root.add_child(_make_label(Vector3(label_pt.x, 0.55, label_pt.y), "No Man's Land", nml_col))
+	for act_item: Dictionary in active_action_squads:
+		var act_center: Vector2 = act_item.center
+		_draw_circle(mesh, Vector3(act_center.x, 0.10, act_center.y), float(act_item.radius), Color("f2df83"))
+		_mission_zones_root.add_child(_make_label(Vector3(act_center.x, 1.35, act_center.y), "Action: %s" % str(act_item.label), Color("f2df83")))
+	mesh.surface_end()
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	_mission_zones_root.add_child(mi)
+	add_child(_mission_zones_root)
 
 func _draw_circle(mesh: ImmediateMesh, center: Vector3, radius: float, color: Color) -> void:
 	mesh.surface_set_color(color)

@@ -13,7 +13,8 @@ const MAX_FILE_BYTES := 512 * 1024
 const MAX_OBJECTS := 64
 const CUSTOM_LAYOUT_PREFIX := "custom:"
 const VALID_SYMMETRY_MODES := ["none", "rotational_180", "mirror_x", "mirror_z"]
-const VALID_VISUAL_STYLES := ["imperial_stone", "forged_iron", "ashen_ruin", "desert_sandstone"]
+const VALID_VISUAL_STYLES := ["imperial_stone", "forged_iron", "ashen_ruin", "desert_sandstone", "tomb_world", "sector_mechanicus"]
+const VALID_BOARD_THEMES := ["ferrocrete_ruins", "tactical_slate", "ash_wastes", "desert_outpost", "tomb_world"]
 static var _official_cache: Dictionary = {}
 static var _official_loaded := false
 static var _disposition_matrix: Dictionary = {}
@@ -251,10 +252,61 @@ static func official_board(board_id: String) -> Dictionary:
 	var cached_board: Dictionary = _official_cache.get(board_id, {})
 	return cached_board.duplicate(true)
 
+static func official_board_cosmetics(board_id: String, deployment_map_id: String = "") -> Dictionary:
+	var lower_id := board_id.to_lower()
+	var theme := "ferrocrete_ruins"
+	var style := "imperial_stone"
+	if "purge-the-foe" in lower_id:
+		theme = "ash_wastes"
+		style = "ashen_ruin"
+	elif "disruption" in lower_id:
+		theme = "tactical_slate"
+		style = "forged_iron"
+	elif "reconnaissance" in lower_id:
+		theme = "desert_outpost"
+		style = "desert_sandstone"
+	elif "priority-assets" in lower_id:
+		theme = "tomb_world"
+		style = "tomb_world"
+	elif "take-and-hold" in lower_id or "skirmish" in lower_id:
+		theme = "ferrocrete_ruins"
+		style = "imperial_stone"
+	elif not deployment_map_id.is_empty():
+		match deployment_map_id:
+			"search-and-destroy":
+				theme = "ash_wastes"
+				style = "ashen_ruin"
+			"crucible-of-battle":
+				theme = "desert_outpost"
+				style = "desert_sandstone"
+			"sweeping-engagement":
+				theme = "tactical_slate"
+				style = "forged_iron"
+			"tipping-point":
+				theme = "ferrocrete_ruins"
+				style = "sector_mechanicus"
+	return {"board_theme": theme, "visual_style": style}
+
 static func official_board_map(board_id: String) -> Dictionary:
 	var board := official_board(board_id)
 	if board.is_empty():
 		return {}
+	var dep_id := str(board.get("deployment_map_id", "hammer-and-anvil"))
+	var cosmetics := official_board_cosmetics(board_id, dep_id)
+	var board_theme := str(board.get("board_theme", cosmetics.board_theme))
+	if board_theme not in VALID_BOARD_THEMES:
+		board_theme = str(cosmetics.board_theme)
+	var default_style := str(cosmetics.visual_style)
+	var styled_objects: Array = []
+	for raw_obj: Variant in board.get("objects", []):
+		if not raw_obj is Dictionary:
+			continue
+		var raw_dict: Dictionary = raw_obj
+		var obj_copy: Dictionary = raw_dict.duplicate(true)
+		var cur_style := str(obj_copy.get("visual_style", "")).strip_edges()
+		if cur_style.is_empty() or (cur_style == "imperial_stone" and default_style != "imperial_stone"):
+			obj_copy["visual_style"] = default_style
+		styled_objects.append(obj_copy)
 	var map := {
 		"format": FORMAT_ID,
 		"schema_version": SCHEMA_VERSION,
@@ -263,9 +315,10 @@ static func official_board_map(board_id: String) -> Dictionary:
 		"author": str(board.get("author", "Event Companion 11e")),
 		"description": str(board.get("description", "")),
 		"board_size": board.get("board_size", [60.0, 44.0]),
-		"deployment_map_id": str(board.get("deployment_map_id", "hammer-and-anvil")),
+		"deployment_map_id": dep_id,
 		"symmetry_mode": str(board.get("symmetry_mode", "rotational_180")),
-		"objects": board.get("objects", []),
+		"board_theme": board_theme,
+		"objects": styled_objects,
 	}
 	return map
 
@@ -305,11 +358,12 @@ static func ca_deployment_map_ids() -> Array[String]:
 static func deployment_spec(deployment_map_id: String) -> Dictionary:
 	return DEPLOYMENT_SPECS.get(deployment_map_id, DEPLOYMENT_SPECS["hammer-and-anvil"])
 
-static func new_blank(map_name: String = "Custom Battlefield", deployment_map_id: String = "hammer-and-anvil", symmetry_mode: String = "rotational_180") -> Dictionary:
+static func new_blank(map_name: String = "Custom Battlefield", deployment_map_id: String = "hammer-and-anvil", symmetry_mode: String = "rotational_180", board_theme: String = "ferrocrete_ruins") -> Dictionary:
 	var resolved_dep := deployment_map_id if DEPLOYMENT_SPECS.has(deployment_map_id) else "hammer-and-anvil"
 	var spec: Dictionary = DEPLOYMENT_SPECS[resolved_dep]
 	var size: Vector2 = spec.board_size
 	var resolved_sym := symmetry_mode if symmetry_mode in VALID_SYMMETRY_MODES else "rotational_180"
+	var resolved_theme := board_theme if board_theme in VALID_BOARD_THEMES else "ferrocrete_ruins"
 	var slug := slugify(map_name)
 	return {
 		"format": FORMAT_ID,
@@ -321,6 +375,7 @@ static func new_blank(map_name: String = "Custom Battlefield", deployment_map_id
 		"board_size": [size.x, size.y],
 		"deployment_map_id": resolved_dep,
 		"symmetry_mode": resolved_sym,
+		"board_theme": resolved_theme,
 		"objects": [],
 	}
 
@@ -462,29 +517,33 @@ static func symmetry_partner(position: Vector2, rotation_deg: float, symmetry_mo
 static func normalize_map(raw: Variant) -> Dictionary:
 	if not raw is Dictionary:
 		return {"error": "Battlefield map must be a JSON object."}
-	if str(raw.get("format", "")) != FORMAT_ID:
+	var raw_dict: Dictionary = raw
+	if str(raw_dict.get("format", "")) != FORMAT_ID:
 		return {"error": "Unsupported battlefield map format."}
-	var raw_version: Variant = raw.get("schema_version", null)
+	var raw_version: Variant = raw_dict.get("schema_version", null)
 	if typeof(raw_version) not in [TYPE_INT, TYPE_FLOAT] or int(raw_version) != SCHEMA_VERSION or float(raw_version) != float(SCHEMA_VERSION):
 		return {"error": "Unsupported battlefield map schema version."}
-	var dep := str(raw.get("deployment_map_id", "hammer-and-anvil")).strip_edges().to_lower()
+	var dep := str(raw_dict.get("deployment_map_id", "hammer-and-anvil")).strip_edges().to_lower()
 	if not DEPLOYMENT_SPECS.has(dep):
 		return {"error": "Unsupported deployment map '%s'." % dep}
 	var spec: Dictionary = DEPLOYMENT_SPECS[dep]
-	var raw_size: Variant = raw.get("board_size", null)
+	var raw_size: Variant = raw_dict.get("board_size", null)
 	var board_size: Vector2 = spec.board_size
-	if raw_size is Array and raw_size.size() == 2:
-		if typeof(raw_size[0]) not in [TYPE_INT, TYPE_FLOAT] or typeof(raw_size[1]) not in [TYPE_INT, TYPE_FLOAT]:
-			return {"error": "Board size entries must be numeric."}
-		board_size = Vector2(float(raw_size[0]), float(raw_size[1]))
+	if raw_size is Array:
+		var raw_size_arr: Array = raw_size
+		if raw_size_arr.size() == 2:
+			if typeof(raw_size_arr[0]) not in [TYPE_INT, TYPE_FLOAT] or typeof(raw_size_arr[1]) not in [TYPE_INT, TYPE_FLOAT]:
+				return {"error": "Board size entries must be numeric."}
+			board_size = Vector2(float(raw_size_arr[0]), float(raw_size_arr[1]))
 	if not board_size.is_finite() or board_size.x < 24.0 or board_size.y < 24.0 or board_size.x > 120.0 or board_size.y > 120.0:
 		return {"error": "Board size must be between 24x24 and 120x120 inches."}
-	var sym := str(raw.get("symmetry_mode", "rotational_180")).strip_edges().to_lower()
+	var sym := str(raw_dict.get("symmetry_mode", "rotational_180")).strip_edges().to_lower()
 	if sym not in VALID_SYMMETRY_MODES:
 		sym = "none"
-	var raw_objects: Variant = raw.get("objects", [])
-	if not raw_objects is Array:
+	var raw_objects_var: Variant = raw_dict.get("objects", [])
+	if not raw_objects_var is Array:
 		return {"error": "Battlefield map 'objects' must be a list."}
+	var raw_objects: Array = raw_objects_var
 	if raw_objects.size() > MAX_OBJECTS:
 		return {"error": "Battlefield map exceeds the %d object limit." % MAX_OBJECTS}
 	var objects: Array[Dictionary] = []
@@ -493,10 +552,13 @@ static func normalize_map(raw: Variant) -> Dictionary:
 			return {"error": "Each battlefield object entry must be an object."}
 		var item_dict: Dictionary = item
 		var pos_val: Variant = item_dict.get("position", null)
-		if not pos_val is Array or pos_val.size() != 2 or typeof(pos_val[0]) not in [TYPE_INT, TYPE_FLOAT] or typeof(pos_val[1]) not in [TYPE_INT, TYPE_FLOAT]:
+		if not pos_val is Array:
 			return {"error": "Each object position must be a [x, z] pair."}
-		var px := float(pos_val[0])
-		var pz := float(pos_val[1])
+		var pos_arr: Array = pos_val
+		if pos_arr.size() != 2 or typeof(pos_arr[0]) not in [TYPE_INT, TYPE_FLOAT] or typeof(pos_arr[1]) not in [TYPE_INT, TYPE_FLOAT]:
+			return {"error": "Each object position must be a [x, z] pair."}
+		var px := float(pos_arr[0])
+		var pz := float(pos_arr[1])
 		if not is_finite(px) or not is_finite(pz):
 			return {"error": "Object coordinates must be finite."}
 		var rot_val: Variant = item_dict.get("rotation_deg", 0)
@@ -511,7 +573,8 @@ static func normalize_map(raw: Variant) -> Dictionary:
 		if raw_elevations != null:
 			if not raw_elevations is Array:
 				return {"error": "Each object surface_elevations entry must be a list of heights."}
-			for raw_elev: Variant in raw_elevations:
+			var elev_arr: Array = raw_elevations
+			for raw_elev: Variant in elev_arr:
 				if typeof(raw_elev) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(float(raw_elev)) or float(raw_elev) < 1.0 or float(raw_elev) > 12.0:
 					return {"error": "Object surface elevations must be finite heights between 1 and 12 inches."}
 				surface_elevations.append(snappedf(float(raw_elev), 0.001))
@@ -531,21 +594,25 @@ static func normalize_map(raw: Variant) -> Dictionary:
 		if not surface_elevations.is_empty():
 			normalized_object["surface_elevations"] = surface_elevations
 		objects.append(normalized_object)
-	var display_name := str(raw.get("name", "Custom Battlefield")).strip_edges().left(64)
+	var display_name := str(raw_dict.get("name", "Custom Battlefield")).strip_edges().left(64)
 	if display_name.is_empty():
 		display_name = "Custom Battlefield"
-	var raw_id := str(raw.get("id", "")).strip_edges()
+	var raw_id := str(raw_dict.get("id", "")).strip_edges()
 	var slug := slugify(raw_id if not raw_id.is_empty() else display_name)
+	var theme := str(raw_dict.get("board_theme", "ferrocrete_ruins")).strip_edges().to_lower()
+	if theme not in VALID_BOARD_THEMES:
+		theme = "ferrocrete_ruins"
 	return {
 		"format": FORMAT_ID,
 		"schema_version": SCHEMA_VERSION,
 		"id": slug,
 		"name": display_name,
-		"author": str(raw.get("author", "Local Commander")).strip_edges().left(64),
-		"description": str(raw.get("description", "")).strip_edges().left(240),
+		"author": str(raw_dict.get("author", "Local Commander")).strip_edges().left(64),
+		"description": str(raw_dict.get("description", "")).strip_edges().left(240),
 		"board_size": [board_size.x, board_size.y],
 		"deployment_map_id": dep,
 		"symmetry_mode": sym,
+		"board_theme": theme,
 		"objects": objects,
 	}
 
@@ -555,9 +622,11 @@ static func compile_terrain(raw: Variant) -> Dictionary:
 		return map_data
 	var areas: Array[Dictionary] = []
 	var visual_props: Array[Dictionary] = []
+	var area_styles: Dictionary = {}
 	var seen_uids: Dictionary = {}
-	for index in range(map_data.objects.size()):
-		var obj: Dictionary = map_data.objects[index]
+	var map_objects: Array = map_data.objects
+	for index in range(map_objects.size()):
+		var obj: Dictionary = map_objects[index]
 		var uid := str(obj.get("uid", ""))
 		if uid.is_empty():
 			return {"error": "Object at index %d is missing a uid." % index}
@@ -571,6 +640,7 @@ static func compile_terrain(raw: Variant) -> Dictionary:
 		if obj.has("area_group_id"):
 			compiled_area["area_group_id"] = str(obj.get("area_group_id", "")).strip_edges()
 		areas.append(compiled_area)
+		area_styles[uid] = str(compiled.get("visual_style", "imperial_stone"))
 		for prop: Dictionary in compiled.visual_props:
 			visual_props.append(prop)
 	var layout_id := layout_id_for_slug(str(map_data.id))
@@ -581,7 +651,9 @@ static func compile_terrain(raw: Variant) -> Dictionary:
 		"rules_hash": hash_value,
 		"deployment_map_id": str(map_data.deployment_map_id),
 		"board_size": Vector2(float(map_data.board_size[0]), float(map_data.board_size[1])),
+		"board_theme": str(map_data.get("board_theme", "ferrocrete_ruins")),
 		"areas": areas,
+		"area_styles": area_styles,
 		"visual_props": visual_props,
 		"battlefield_map": map_data,
 	}
@@ -590,7 +662,9 @@ static func compile_terrain(raw: Variant) -> Dictionary:
 ## Intentionally excludes author, description, name, and cosmetic visual_style/visual_props.
 static func rules_hash(map_data: Dictionary, compiled_areas: Array = []) -> String:
 	var areas_to_hash := compiled_areas
-	if areas_to_hash.is_empty() and not map_data.get("objects", []).is_empty():
+	var raw_hash_objs: Variant = map_data.get("objects", [])
+	var hash_objs: Array = raw_hash_objs if raw_hash_objs is Array else []
+	if areas_to_hash.is_empty() and not hash_objs.is_empty():
 		var compiled := compile_terrain(map_data)
 		if compiled.has("error"):
 			return ""

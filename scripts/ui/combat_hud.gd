@@ -18,6 +18,7 @@ signal tape_toggled
 signal screening_rings_toggled
 signal threat_rings_toggled
 signal los_checker_toggled
+signal mission_zones_toggled
 signal chat_requested
 signal ping_mode_toggled
 signal yield_mode_cycled
@@ -33,7 +34,7 @@ const ASSET_TOAST_WIDTH := 320.0
 
 enum Tool {
 	CONNECTION, OVERVIEW, FOCUS, ACTIVE_ACTION, PLAYER_1_SIDE, PLAYER_2_SIDE,
-	DATASHEET, ARMY, MISSION, TAPE_MEASURE, SCREENING_RINGS, THREAT_RINGS, LOS_CHECKER,
+	DATASHEET, ARMY, MISSION, TAPE_MEASURE, SCREENING_RINGS, THREAT_RINGS, LOS_CHECKER, MISSION_ZONES,
 	CHAT, BOARD_PING, YIELD_P1, YIELD_P2, GUIDE, HISTORY, DIAGNOSTICS, GUIDE_PROGRESS,
 }
 
@@ -85,6 +86,7 @@ var tape_active := false
 var screening_rings_active := false
 var threat_rings_active := false
 var los_checker_active := false
+var mission_zones_active := false
 var ping_mode_active := false
 var spectator_mode := false
 var focus_binding := ""
@@ -429,6 +431,11 @@ func _build_quick_tool_rail() -> void:
 		los_checker_toggled.emit()
 		_sync_quick_buttons()
 	)
+	_add_quick_btn(row, "zones", "Zones", "Toggle mission scoring zones (Quarters, 6\" Center, 6\" Edges)", true, func() -> void:
+		mission_zones_active = not mission_zones_active
+		mission_zones_toggled.emit()
+		_sync_quick_buttons()
+	)
 	row.add_child(VSeparator.new())
 	_add_quick_btn(row, "overview", "Overview", "Reset camera to battlefield overview [1]", false, func() -> void:
 		overview_requested.emit()
@@ -463,6 +470,7 @@ func _sync_quick_buttons() -> void:
 		"rings": threat_rings_active,
 		"screen": screening_rings_active,
 		"los": los_checker_active,
+		"zones": mission_zones_active,
 	}
 	for id: String in states:
 		var btn := _quick_buttons.get(id) as Button
@@ -471,6 +479,9 @@ func _sync_quick_buttons() -> void:
 	var mission_btn := _quick_buttons.get("mission") as Button
 	if mission_btn != null:
 		mission_btn.visible = mission_available
+	var zones_btn := _quick_buttons.get("zones") as Button
+	if zones_btn != null:
+		zones_btn.visible = mission_available
 
 
 func set_quick_rail_suppressed(suppressed: bool) -> void:
@@ -858,6 +869,8 @@ func _refresh_tools_menu() -> void:
 	_add_tool(Tool.SCREENING_RINGS, ("✓ " if screening_rings_active else "") + UiText.t("UI_HUD_SCREENING_RINGS", "9″ screening rings"), true, "Toggle 9-inch Deep Strike / Reserves exclusion rings around enemy models.")
 	_add_tool(Tool.THREAT_RINGS, ("✓ " if threat_rings_active else "") + UiText.t("UI_HUD_THREAT_RINGS", "Move & charge rings"), true, "Toggle Movement, Advance, and Charge reach rings around the selected unit.")
 	_add_tool(Tool.LOS_CHECKER, ("✓ " if los_checker_active else "") + UiText.t("UI_HUD_LOS_CHECKER", "3D LOS checker"), true, "Preview exact 3D line of sight from the selected model to hovered units.")
+	if mission_available:
+		_add_tool(Tool.MISSION_ZONES, ("✓ " if mission_zones_active else "") + UiText.t("UI_HUD_MISSION_ZONES", "Mission scoring zones"), true, "Show table quarters, 6-inch center circle, 3-inch center, and 6-inch edge bands.")
 	_add_tool(Tool.CHAT, UiText.t("UI_HUD_CHAT", "Match chat"), true, "Open the match chat log and board ping controls.")
 	_add_tool(Tool.BOARD_PING, ("✓ " if ping_mode_active else "") + UiText.t("UI_HUD_PING", "Board ping"), not spectator_mode, "Click the 3D board to place a temporary ping for players.")
 	_add_tool(Tool.YIELD_P1, UiText.t("UI_YIELD_TOOL_P1", "Player 1 auto-pass: %s", [yield_p1_label]), not spectator_mode, "Cycle Player 1 auto-pass for 0 CP optional reactions (Off → Phase → Round).")
@@ -913,6 +926,10 @@ func _activate_tool(id: int) -> void:
 		Tool.LOS_CHECKER:
 			los_checker_active = not los_checker_active
 			los_checker_toggled.emit()
+			_sync_quick_buttons()
+		Tool.MISSION_ZONES:
+			mission_zones_active = not mission_zones_active
+			mission_zones_toggled.emit()
 			_sync_quick_buttons()
 		Tool.CHAT: chat_requested.emit()
 		Tool.BOARD_PING:

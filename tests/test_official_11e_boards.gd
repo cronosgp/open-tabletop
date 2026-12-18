@@ -253,14 +253,39 @@ func _test_wave2_matrix_and_renderers() -> void:
 		{"name": "Central", "bounds": Rect2(-4, -5.75, 8, 11.5), "polygons": central_polygons, "role": "central", "controller": 0},
 	]
 	TerrainRenderer.sync(render_root, {
-		"areas": layout_a.get("areas", []), "objectives": objectives,
+		"areas": layout_a.get("areas", []), "area_styles": layout_a.get("area_styles", {}),
+		"visual_props": layout_a.get("visual_props", []), "objectives": objectives,
+		"mission_markers": {"tempting_targets": {"Central": 1}, "objectives": {2: ["Decoy P2"]}, "areas": {0: ["Trapped P1"]}},
 		"show_annotations": true, "annotations_out": annotations, "board_size": Vector2(60, 44),
 	})
 	var texts: Array[String] = []
 	for child: Node in render_root.get_children():
 		if child is Label3D: texts.append((child as Label3D).text)
-	for marker: String in ["HOME P1", "HOME P2", "EXP", "CENTER"]:
-		check(marker in texts, "terrain objective role marker rendered: %s" % marker)
+	for marker: String in ["HOME P1", "HOME P2", "EXP", "CENTER", "TEMPTING TARGET (P1)", "Decoy P2", "Trapped P1"]:
+		check(marker in texts, "terrain objective / mission role marker rendered: %s" % marker)
+	var aids := (load("res://scripts/ui/tabletop_aids.gd") as GDScript).new() as Node3D
+	root.add_child(aids)
+	aids.set("show_mission_zones", true)
+	aids.call("sync_mission_zones", {
+		"board_size": Vector2(60.0, 44.0),
+		"deployment": {"zones": {1: BattlefieldMap.deployment_spec("hammer-and-anvil").attacker_zone, 2: BattlefieldMap.deployment_spec("hammer-and-anvil").defender_zone}},
+		"squads": {1: {"action": {"id": "sabotage"}}},
+		"units": {10: {"squad": 1, "wounds": 2, "on_battlefield": true, "position": Vector2(-10.0, 5.0), "base_radius": 0.6}},
+	})
+	var zones_node := aids.get_node_or_null("MissionZonesOverlay")
+	check(zones_node != null, "TabletopAids.sync_mission_zones renders MissionZonesOverlay")
+	if zones_node != null:
+		var action_labels: Array[String] = []
+		for child: Node in zones_node.get_children():
+			if child is Label3D:
+				action_labels.append((child as Label3D).text)
+		check(action_labels.any(func(t: String) -> bool: return "Sabotage" in t), "active mission action ring label rendered on squad")
+		check("No Man's Land" in action_labels, "No Man's Land label rendered in MissionZonesOverlay")
+	aids.set("show_mission_zones", false)
+	aids.call("sync_mission_zones", {"board_size": Vector2(60.0, 44.0)})
+	check(aids.get_node_or_null("MissionZonesOverlay") == null, "TabletopAids.sync_mission_zones clears overlay when disabled and no actions")
+	root.remove_child(aids)
+	aids.free()
 	root.remove_child(render_root)
 	render_root.free()
 
